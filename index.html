@@ -2947,8 +2947,8 @@
   .today-fab:active{transform:scale(0.92);}
 
   .coach-fab-modal{
-    position:fixed; inset:0; z-index:80;
-    display:flex; align-items:flex-end; justify-content:flex-end;
+    position:fixed; inset:0; z-index:120; /* v3.696 (UX-56): the sheets' layer (.sub-modal-overlay), over the tab bar */
+    display:flex; align-items:flex-end; justify-content:center; /* v3.696 (UX-56): a bottom sheet, centred, not a corner card */
     opacity:0; visibility:hidden; pointer-events:none;
     transition:opacity 0.25s var(--ease-smooth), visibility 0s linear 0.25s;
   }
@@ -2957,27 +2957,34 @@
     transition:opacity 0.25s var(--ease-smooth), visibility 0s linear 0s;
   }
   .coach-fab-backdrop{
-    position:absolute; inset:0; background:rgba(var(--overlay-black-rgb),0.28);
+    position:absolute; inset:0; background:rgba(var(--overlay-black-rgb),0.6); /* v3.696 (UX-56): dimmed as the other sheets' (.sub-modal-overlay) */
   }
+  /* v3.696 (UX-56, owner 2026-11-24: A): the coach chat is a sheet like
+     every other: from the bottom, full width up to 520px, --r-sheet top
+     corners, a grabber, 62-88vh tall; a 1px --rule edge and the float
+     shadow, no lit inset. Unfolded it takes the right column (below). */
   .coach-fab-panel{
-    position:relative; z-index:1; margin:0 18px 90px 0;
-    width:min(380px, calc(100vw - 36px)); max-height:min(64vh, 560px);
+    position:relative; z-index:1; margin:0;
+    width:100%; max-width:520px; min-height:62vh; max-height:88vh;
     display:flex; flex-direction:column;
     background:var(--surface-1);
-    border:1px solid rgba(var(--surface-white-rgb),0.1); border-radius:22px;
-    padding:16px;
-    box-shadow:0 30px 70px -18px rgba(var(--overlay-black-rgb),0.7), 0 1px 0 rgba(var(--surface-white-rgb),0.08) inset;
-    transform:translateY(18px) scale(0.9); transform-origin:bottom right;
-    transition:transform 0.34s var(--ease-smooth);
+    border:1px solid var(--rule); border-bottom:none;
+    border-radius:var(--r-sheet) var(--r-sheet) 0 0;
+    padding:24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    box-shadow:0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6);
+    transform:translateY(100%);
+    transition:transform 0.32s var(--ease-spring);
   }
-  .coach-fab-modal.active .coach-fab-panel{transform:translateY(0) scale(1);}
+  .coach-fab-panel::before{content:''; position:absolute; top:8px; left:50%; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:var(--rule-strong);} /* the grabber */
+  .coach-fab-modal.active .coach-fab-panel{transform:translateY(0);}
   .coach-fab-panel > *{opacity:0; transition:opacity 0.2s var(--ease-smooth);}
   .coach-fab-modal.active .coach-fab-panel > *{opacity:1; transition:opacity 0.26s var(--ease-smooth) 0.14s;}
   .coach-fab-header{
     display:flex; align-items:center; justify-content:space-between; font-weight:700; font-size:15px;
-    margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--line-soft);
+    margin-bottom:10px; padding-bottom:10px; border-bottom:1px solid var(--rule);
   }
-  .coach-fab-close{background:none; border:none; color:var(--text-muted); font-size:18px; cursor:pointer; padding:4px;}
+  .coach-fab-header > span{font-family:var(--font-display); font-stretch:68%; font-size:30px; font-weight:800; line-height:1.05;} /* v3.696 (UX-56): the sheet's title in the display face */
+  .coach-fab-close{background:none; border:none; color:var(--text); font-size:18px; cursor:pointer; padding:4px;} /* v3.696 (UX-56): the ink; its ::after is the 44pt target */
   .coach-fab-panel .coach-chat-log{flex:1; max-height:none;}
   .photo-lightbox-actions button{
     padding:10px 20px; border-radius:var(--radius-sm); font-weight:600; font-size:13px; cursor:pointer; font-family:var(--font-sans); border:none;
@@ -5609,6 +5616,15 @@
     .sub-modal-sheet{ padding-bottom:20px; }
     .calendar-modal-sheet{ padding-bottom:18px; }
     #navMoreOverlay .sub-modal-sheet{ width:var(--open-col-w); }
+    /* v3.696 (UX-56): the coach sheet, as the other sheets: a panel in the right column. */
+    .coach-fab-modal{ justify-content:flex-start; padding-left:var(--open-col2-left); }
+    .coach-fab-panel{
+      width:var(--open-col2-w); max-width:none;
+      margin-bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+      border-radius:var(--r-sheet); border-bottom:1px solid var(--rule);
+      max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      transform:translateY(calc(100% + 24px));
+    }
     .set-sheet{
       left:var(--open-col2-left); right:auto; width:var(--open-col2-w); max-width:none; margin:0;
       bottom:calc(12px + env(safe-area-inset-bottom, 0px));
@@ -7793,7 +7809,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.695';
+const APP_VERSION = '3.696';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9724,6 +9740,9 @@ const WHATS_NEW = {
   ]},
   '3.695': { headline: 'The More sheet, matching', points: [
     'The More sheet lists Care, Coach and Learn in the same bold face as their titles, with plain icons and a line between them, instead of blue icon tiles in a glass box.',
+  ]},
+  '3.696': { headline: 'The coach chat, a proper sheet', points: [
+    'Ask Your Coach now slides up from the bottom like every other sheet, with a bigger title, instead of popping out of the corner as a small card.',
   ]},
 };
 
