@@ -47,8 +47,8 @@ const strip = sel => sel.replace(/::?(before|after|placeholder|hover|active|focu
 const matching = el => rules.filter(r => r.selectorText.split(/,(?![^(]*\))/).some(sel => { try{ return el.matches(strip(sel.trim()) || '*'); }catch(e){ return false; } }));
 
 // The shared rules this item leaves to the items that own them app-wide.
+// 2026-11-29 (v3.692, UX-50): cards and notices left this list (sections, flat notices).
 const LEFT_TO = {
-  '.card': 'UX-50', '.privacy-note, .care-disclaimer-card .care-disclaimer, .notice': 'UX-50',
   '.macro-input-row input': 'UX-54', '.weight-input-row input': 'UX-54', '.care-input': 'UX-54', '.care-input:focus': 'UX-54',
   '.food-search-input': 'UX-54', '.custom-form input[type=text]': 'UX-54',
 };
@@ -62,7 +62,7 @@ test('criterion 1: inside Food (#logView and its date bar), no rule reads --glas
   assert.deepStrictEqual([...offenders], [], 'Food still reads the 2.0 tokens on: ' + [...offenders].join(' | '));
   // The exceptions are real (each still matches something in Food), so this list shrinks as UX-50 / UX-54 land.
   assert.deepStrictEqual([...seen].sort(), Object.keys(LEFT_TO).filter(k => seen.has(k)).sort());
-  assert.ok(seen.has('.card') && seen.has('.food-search-input'), 'anchor: the exceptions are live');
+  assert.ok(seen.has('.food-search-input'), 'anchor: the exceptions are live');
 });
 
 test('the date bar is flat; the quick picks are ruled rows; the Log/Add buttons are --r-control', (assert)=>{

@@ -100,14 +100,15 @@ const doc = new JSDOM(`<div class="card">${LISTS.map(([id, cls]) => row(id, cls,
 const $ = id => doc.getElementById(id);
 
 test('criterion 1: every list row is square with no gap, and its .swipe-content is an opaque fill equal to the card\'s surface in both themes', (assert)=>{
+  // 2026-11-29 (v3.692, UX-50): a card is a section with no fill, so a row's opaque fill is the ground it sits on.
   const card = winning(doc.querySelector('.card'), 'background');
-  assert.strictEqual(card, 'var(--glass-fill)', 'anchor: the card\'s own fill');
+  assert.strictEqual(card, 'none', 'anchor: the section has no fill of its own');
   for(const t of ['dark', 'light']) for(const [id] of LISTS){
     assert.ok(zero(winning($(id + '-i'), 'radius', t)), `${id} ${t} radius: ` + winning($(id + '-i'), 'radius', t));
     assert.ok(zero(winning($(id + '-i'), 'margin-bottom', t)), `${id} ${t} gap: ` + winning($(id + '-i'), 'margin-bottom', t));
-    const fill = winning($(id + '-c'), 'background', t), cardFill = winning(doc.querySelector('.card'), 'background', t);
+    const fill = winning($(id + '-c'), 'background', t);
     assert.ok(opaque(resolve(fill, t)), `${id} ${t}: ${fill} -> ${resolve(fill, t)} is opaque (alpha 1)`);
-    assert.strictEqual(resolve(fill, t), resolve(cardFill, t), `${id} ${t}: equal to the card's fill`);
+    assert.strictEqual(resolve(fill, t), resolve('var(--ground)', t), `${id} ${t}: equal to the ground the section sits on`);
   }
 });
 
@@ -163,7 +164,7 @@ test('criterion 3: .weight-item\'s value is in the text face (not --font-mono) w
 });
 
 test('criterion 4: a .food-log-item row\'s .swipe-content is the card surface, so it reads as UX-13\'s ruled row', (assert)=>{
-  assert.strictEqual(winning($('foodLogList-c'), 'background'), 'var(--surface-1)');
+  assert.strictEqual(winning($('foodLogList-c'), 'background'), 'var(--ground)'); // 2026-11-29 (v3.692, UX-50): the section's ground
   assert.strictEqual(winning($('foodLogList-r'), 'border-bottom'), '1px solid var(--rule)');
 });
 
