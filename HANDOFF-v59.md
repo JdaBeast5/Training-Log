@@ -1942,3 +1942,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.693 (PR #292, on #291, owner request): the pull-refresh strip is `--ground` with a `--rule` under it and an ink arrow; `test-pull-refresh-ink.js` pins it.
 - v3.694 (UX-54, PR #293): one outlined field block (nine classes) plus a field focus rule in the ink. `test-food-lower.js`'s `LEFT_TO` is empty, so Food's sweep is strict. **Flagged:** `--rim` (12 non-field users), the light-blue `--focus-ring-color` (buttons), and the unused `--focus-ring-glow`.
 - **Next:** 80m2 UX-55 (the More sheet: ruled rows and bare icons, option B).
+- v3.695 (UX-55, PR #294): the More sheet is ruled rows with display-face names; the harness has `tabs-more-<theme>-402`.
+- **Next:** 80m3 UX-56 (the coach chat as a bottom sheet, option A).

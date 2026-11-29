@@ -269,6 +269,7 @@ function buildTabsStates(){
     ['learn', { view: 'learn' }],
     ['masterclass', { view: 'learn', masterclass: true }],
     ['settings', { view: 'today', settings: true, grow: TABS_GROW.settings }],
+    ['more', { view: 'today', more: true }], // v3.695 (UX-55): the More sheet, opened from the tab bar
   ];
   for(const theme of ['dark', 'light']) for(const [name, extra] of tabs) t(name, theme, 402, extra);
   // The Duo unfolded: Progress (the dashboard grid) and Learn (a split tab).
@@ -291,6 +292,11 @@ async function runTabsStep(page, state){
     await btn.click();
     await settle(page);
     await page.waitForSelector('#masterclassIndex .masterclass-index-btn[aria-expanded="true"]:not(.current)', { timeout: 10000 });
+  }
+  if(state.more){
+    await page.click('#navMore');
+    await page.waitForSelector('#navMoreOverlay.active', { timeout: 10000 });
+    await settle(page);
   }
   if(state.settings){
     await page.click('#settingsCog');
@@ -780,7 +786,7 @@ const GROUP_TITLES = {
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
-  tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
+  tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
 async function contactSheet(states, headDir, file, meta, report){

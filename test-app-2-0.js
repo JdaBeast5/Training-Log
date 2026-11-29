@@ -74,7 +74,7 @@ test('REAL markup + CSSOM (v3.306): More is a grouped list — icon, name, descr
     assert.ok(r.querySelector('.nav-more-icon svg[aria-hidden="true"]'), `${r.id}: drawn icon`);
     assert.ok(r.querySelector('.nav-more-label').textContent && r.querySelector('.nav-more-desc').textContent.length > 10, `${r.id}: name and description`);
     assert.ok(r.querySelector('.nav-more-chev'), `${r.id}: chevron`);
-    assert.strictEqual(window.getComputedStyle(r).minHeight, '60px');
+    assert.strictEqual(window.getComputedStyle(r).minHeight, '64px'); // 2026-11-29 (v3.695, UX-55): ruled rows, 64px (test-more-sheet.js)
   }
   assert.strictEqual(rows.map(r => r.querySelector('.nav-more-label').textContent).join(','), 'Care,Coach,Learn');
 });
