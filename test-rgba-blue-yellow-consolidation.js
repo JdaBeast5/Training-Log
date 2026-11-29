@@ -184,12 +184,12 @@ test('REMOVED (v3.304): .exercise-block.superset-pair carries no yellow tint or 
   assert.doesNotMatch(pairBlock, /plate-yellow|background|border-left/, 'no yellow, no tint, no coloured edge');
 });
 
-test('REAL CASCADE: .sub-option.selected gradient+border-color (blue) resolve to the exact pre-conversion literals', (assert)=>{
+// Re-pinned v3.682 (UX-42): .sub-option.selected is the ink now (UX-10's selected chip), with no blue at all.
+test('REAL CASCADE: .sub-option.selected is declared once and carries no blue (UX-42)', (assert)=>{
   assert.strictEqual(countRuleOpenings(src, '.sub-option.selected'), 1, '.sub-option.selected must be declared exactly once');
   const block = extractRuleBlock(src, '.sub-option.selected');
-  assert.doesNotMatch(block, /rgba\(91,\s*124,\s*255,/, 'the literal blue rgba() must be gone');
-  const resolved = resolveVars(block);
-  assert.match(resolved, /background:linear-gradient\(160deg, rgba\(91,124,255,0\.18\), rgba\(91,124,255,0\.08\)\); border-color:rgba\(91,124,255,0\.45\);/, 'resolved gradient+border-color must byte-match the original literals');
+  assert.doesNotMatch(block, /rgba\(91,\s*124,\s*255,|plate-blue/, 'no blue');
+  assert.match(block, /background:var\(--text\);/);
 });
 
 test('REAL CASCADE: .calendar-cell.today gradient+border (blue) resolve to the exact pre-conversion literals', (assert)=>{

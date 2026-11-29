@@ -53,7 +53,8 @@ test('REAL source (v3.580, UX-03): the former --cta-gradient-blue sites are flat
   assert.match(extractRuleBlock(src, '.coach-fab'), /background:var\(--glass-fill\);/);
   assert.doesNotMatch(extractRuleBlock(src, '.coach-fab'), /gradient/);
   assert.match(extractRuleBlock(src, '.vol-bar-fill'), /background:var\(--spot-blue\);/);
-  assert.match(extractRuleBlock(src, '.calendar-cell.selected'), /background:var\(--spot-blue\);/);
+  // Re-pinned v3.682 (UX-42): the selected calendar day is the ink (UX-10's selected chip), not --spot-blue.
+  assert.match(extractRuleBlock(src, '.calendar-cell.selected'), /background:var\(--text\);/);
   assert.match(extractRuleBlock(src, '.coach-progress-fill'), /background:linear-gradient\(90deg, var\(--plate-blue\), #6E8AFF\);/);
 });
 

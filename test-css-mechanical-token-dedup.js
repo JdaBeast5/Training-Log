@@ -126,7 +126,8 @@ test('sabotage-relevant: --focus-ring-glow is declared exactly once, in :root; -
 // ── Focus-ring glow: 4 real call sites ──────────────────────────────────
 test('sabotage-relevant: var(--focus-ring-glow) appears at exactly 4 real call sites (the base rule + 3 component overrides), matching what this pass actually touched', (assert)=>{
   const count = (src.match(/var\(--focus-ring-glow\)/g) || []).length;
-  assert.strictEqual(count, 4, `expected 4 usage sites, found ${count}`);
+  // Re-pinned v3.682 (UX-42): .program-select:focus is the ink now (no glow; a :focus-visible outline in --text). 4 -> 3.
+  assert.strictEqual(count, 3, `expected 3 usage sites, found ${count}`);
 });
 
 test('REAL CASCADE: the base input:focus/select:focus/textarea:focus rule resolves to the exact pre-conversion literal', (assert)=>{
@@ -143,8 +144,8 @@ test('REAL CASCADE: .ex-input:focus, .program-select:focus, .care-input:focus ea
   const ex = resolveToken(extractRuleBlock(src, '.ex-input:focus'), 'focus-ring-glow', glow);
   assert.strictEqual(ex, '.ex-input:focus{outline:none; border-color:var(--plate-blue); box-shadow:0 1px 3px rgba(var(--overlay-black-rgb),0.25) inset, 0 0 0 3px rgba(var(--plate-blue-rgb),0.15);}');
 
-  const prog = resolveToken(extractRuleBlock(src, '.program-select:focus'), 'focus-ring-glow', glow);
-  assert.strictEqual(prog, '.program-select:focus{outline:none; border-color:var(--plate-blue); box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.06) inset, 0 4px 14px -8px rgba(var(--plate-blue-rgb),0.5), 0 0 0 3px rgba(var(--plate-blue-rgb),0.15);}');
+  // Re-pinned v3.682 (UX-42): .program-select:focus is the ink now (no glow; a :focus-visible outline in --text).
+  assert.strictEqual(extractRuleBlock(src, '.program-select:focus'), '.program-select:focus{outline:none; border-color:var(--text); box-shadow:none;}');
 
   const care = resolveToken(extractRuleBlock(src, '.care-input:focus'), 'focus-ring-glow', glow);
   // 2026-10-27 (v3.402): the dark inset layer became var(--rim), the glass
