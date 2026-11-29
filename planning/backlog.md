@@ -4774,7 +4774,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** extend `test-food-recents.js` or add `test-selected-chips.js`. Sabotage: restore the blue fill, and criterion 1 must fail.
 - **Files:** `index.html` (4346, 1614, 3669, 3708; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
-- **Status:** ready
+- **Status:** shipped in v3.682 (PR #281), awaiting the owner's merge
 
 ### UX-43: State notes are flat, with a state bar and no glow
 - **Why:** the glowing yellow box in the Progress screenshot. `.goal-feedback-good/-neutral/-warn` (1404–1418) are tinted fills with a matching coloured border, coloured text and a coloured glow. The same recipe is on:
