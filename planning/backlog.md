@@ -4927,7 +4927,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-care-learn-ink.js`. Sabotage: restore the gradient track, and criterion 1 must fail.
 - **Files:** `index.html` (2414–2420, 2958–2964, 3920–3947, 4472; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. The slider loses its colour cue, and the number already says it.
-- **Status:** shipped in v3.691 (PR #290), awaiting the owner's merge. The fill up to the thumb exists in Firefox only; WebKit (iPhone) shows the thumb alone (a fill needs a gradient image, forbidden by criterion 1, or new markup and JS). Offered to the owner as a follow-up.
+- **Status:** done (v3.691, PR #290, merged 2026-11-29).
 
 ### UX-50: Cards become ruled sections, as on Today
 - **Why:** the largest remaining "old app" signal in the screenshots is the 28 px rounded card around every section on Food, Progress, History and More. UX-03 sanctioned cards as `--surface-1` with a 1 px rule. But the mock-ups and the rebuilt screens (Today, the top of Progress) put sections directly on the ground: a section head in 22/700 and ruled rows. And the vision's radius scale has no 28 px card (14 for controls, 28 for sheets). `--rim` (288) still paints a lit inset top edge on about 45 rules.
@@ -4945,7 +4945,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-sections.js`. Sabotage: restore `border-radius:var(--radius-card)`, and criterion 1 must fail.
 - **Files:** `index.html` (`.card` 1171, `--rim` 288 and the non-gym block, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium-high visually (every tab at once), but it's one rule and reverts cleanly. Ship it after UX-39 to UX-49, so only the frame changes in this version.
-- **Status:** ready (owner 2026-11-23: ruled sections, not cards). Ships after UX-38 to UX-49.
+- **Status:** shipped in v3.692 (PR #291), awaiting the owner's merge. --rim / --elev-1 left as they are (Settings stays identical; most --rim users are UX-54's fields). Today's lower cards became sections too (the cover is unchanged).
 
 ### UX-51: The footer's version line passes contrast
 - **Why:** found while specifying MKT-21 (2026-11-24, v3.645). `.app-footer` (3811) sets `color:#4A5057`. On the dark ground that's under 4.5:1 at 11 px, which breaks the rule every UX item keeps. MKT-21's new slogan line already uses `--text-2`; this item brings the version line up to match.
@@ -5046,6 +5046,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - B reads as a tile on UX-50's ruled sections.
   - The fill alone is about 1.2:1 against the ground, so B would need a border anyway.
 - **Change (either option, outside gym mode, off the cover and `.up-next`):**
+  - From UX-50 (2026-11-29): `--rim` is still a lit inset edge, and most of its users are these fields. Retire it here, keeping the Settings sheet's cards (`--elev-1`) as they are.
   - When this lands, remove the six field rules from `LEFT_TO` in `test-food-lower.js` (UX-46's sweep).
   - One field declaration for text inputs, number inputs, `textarea` and the free-standing `select`s.
   - The per-component rules above keep only their layout: width, flex and margins.
