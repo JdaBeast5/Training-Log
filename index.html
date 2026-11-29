@@ -533,17 +533,19 @@
        every other floating layer instead of sitting flat on --bg. Modest
        blur: this animates under an active gesture, and 18px over a 70px
        strip is cheap where 26px over a full sheet would not be. */
-    background:var(--surface-1);
-    box-shadow:var(--rim), 0 8px 22px -14px rgba(var(--overlay-black-rgb),0.7);
+    /* v3.693 (owner 2026-11-29): as the rest of the app now, flat on the
+       ground with a 1px --rule under it (a section's line), no shadow, no
+       lit edge; the arrow in the ink, not blue. */
+    background:var(--ground); border-bottom:1px solid var(--rule);
   }
   .pull-refresh-indicator.dragging{ transition:none; }
   .pull-refresh-spinner{
-    font-size:20px; color:var(--plate-blue); transition:transform 0.2s var(--ease-smooth);
+    font-size:20px; color:var(--text); transition:transform 0.2s var(--ease-smooth);
   }
   .pull-refresh-spinner.past-threshold{ transform:rotate(180deg); }
   .pull-refresh-spinner.spinning{ animation:pullRefreshSpin 0.7s linear infinite; }
   @keyframes pullRefreshSpin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
-  .pull-refresh-label{ font-size:11px; color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums; }
+  .pull-refresh-label{ font-size:13px; color:var(--text-2); font-family:var(--font-sans); font-variant-numeric:tabular-nums; } /* v3.693: the meta size, --text-2 */
   button, input, select, textarea{ font-family:inherit; }
   /* iOS Safari auto-zooms the whole page when a focused input's font-size is
      under 16px, and doesn't zoom back out on blur — this is what was causing
@@ -5014,7 +5016,7 @@
     .user-picker-box, .calendar-modal-sheet, .sub-modal-sheet, .coach-fab-panel{
       background:var(--surface);
     }
-    .sticky-day-header, .undo-toast, .celebrate-banner, .pull-refresh-indicator{
+    .sticky-day-header, .undo-toast, .celebrate-banner{ /* v3.693: .pull-refresh-indicator left (opaque --ground, no blur to make up for) */
       background:var(--surface2);
     }
     .photo-lightbox{ background:rgba(var(--overlay-black-rgb),0.97); }
@@ -7789,7 +7791,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.692';
+const APP_VERSION = '3.693';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9711,6 +9713,9 @@ const WHATS_NEW = {
   ]},
   '3.692': { headline: 'Sections, not boxes', points: [
     'Every tab\'s sections now sit straight on the page under a thin line, with a larger heading, instead of inside rounded boxes, the way Today already looks. Notes like the privacy one are a flat panel.',
+  ]},
+  '3.693': { headline: 'Pull to refresh, matching', points: [
+    'Pulling down to refresh shows a plain strip in the page\'s colour with a thin line under it and a dark arrow, instead of a shaded panel with a blue arrow.',
   ]},
 };
 

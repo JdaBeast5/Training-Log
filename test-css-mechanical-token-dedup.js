@@ -259,9 +259,10 @@ test('REAL source (v3.585, UX-04): .nav-pills is opaque --surface-1 with no back
 });
 
 // 2026-11-16 (v3.580, UX-03, flat ground): the indicator is a solid --surface-1 with no blur.
-test('REAL source (v3.580, UX-03): the pull-refresh indicator is solid --surface-1 with no blur', (assert)=>{
+// 2026-11-29 (v3.693, owner): the indicator is the ground with a --rule under it (test-pull-refresh-ink.js); still solid, still no blur.
+test('REAL source (v3.580, UX-03): the pull-refresh indicator is solid (now --ground) with no blur', (assert)=>{
   const block = extractRuleBlock(src, '.pull-refresh-indicator');
-  assert.match(block, /background:var\(--surface-1\);/);
+  assert.match(block, /background:var\(--ground\);/);
   assert.doesNotMatch(block, /backdrop-filter|var\(--nav-glass-bg\)/);
 });
 
@@ -297,7 +298,7 @@ test('sabotage-relevant: the neutral rgba(23,25,29,…)/rgba(31,34,38,…) liter
 
 // 2026-11-16 (v3.580, UX-03, flat ground): the translucent sites this sample checked are solid now.
 test('REAL source (v3.580, UX-03): the formerly translucent panels are solid surfaces (pull-refresh, the 360px picker box, sticky day header, celebrate banner, undo toast, food-add pop)', (assert)=>{
-  assert.match(extractRuleBlock(src, '.pull-refresh-indicator'), /background:var\(--surface-1\);/);
+  assert.match(extractRuleBlock(src, '.pull-refresh-indicator'), /background:var\(--ground\);/); // 2026-11-29 (v3.693, owner): the ground, still solid
   const box = src.split('\n').find(line => line.includes('max-width:360px') && line.includes('background:'));
   assert.ok(box && box.includes('background:var(--surface-1);'), box);
   for(const sel of ['.sticky-day-header', '.undo-toast', '.food-add-pop']) assert.match(extractRuleBlock(src, sel), /background:var\(--surface-2\);/, sel);
