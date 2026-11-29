@@ -208,9 +208,9 @@ const CARE_INPUT_BASE_SELECTOR = '\n  .care-input';
 
 test('a new input[type="date"].care-input rule trims vertical padding by 1px a side to offset the UA-added internal height, without touching every other .care-input', (assert)=>{
   const block = extractRuleBlock(src, 'input[type="date"].care-input');
-  assert.match(block, /padding:9px 10px/, 'expected 9px vertical / 10px horizontal padding on the date input specifically');
-  const sharedBlock = extractRuleBlock(src, CARE_INPUT_BASE_SELECTOR);
-  assert.match(sharedBlock, /padding:10px/, 'the shared .care-input rule every other field relies on must be untouched at 10px');
+  // 2026-11-29 (v3.694, UX-54): the one field's padding is 12px 14px (its shared block); the date input trims 1px a side from it.
+  assert.match(block, /padding:11px 14px/, 'expected 11px vertical / 14px horizontal padding on the date input specifically');
+  assert.match(src, /\.program-select\{\s*background:transparent;[^}]*padding:12px 14px;/, 'the shared field block every other field relies on is 12px 14px');
 });
 
 test('REAL invocation: getComputedStyle on the actual #cycleLastPeriod input, through the real extracted <input> tag and real extracted :root/.care-input/date-specific rules, resolves both fixes at once', (assert)=>{
@@ -221,9 +221,10 @@ test('REAL invocation: getComputedStyle on the actual #cycleLastPeriod input, th
   const dateCss = extractRuleBlock(src, 'input[type="date"].care-input');
   const cs = computedStyleFor([rootCss, careInputCss, dateCss], inputHtml, '#cycleLastPeriod');
   assert.strictEqual(cs.colorScheme, 'dark');
-  assert.strictEqual(cs.paddingTop, '9px');
-  assert.strictEqual(cs.paddingBottom, '9px');
-  assert.strictEqual(cs.paddingLeft, '10px');
+  // 2026-11-29 (v3.694, UX-54): 12px less 1px vertically, 14px horizontally.
+  assert.strictEqual(cs.paddingTop, '11px');
+  assert.strictEqual(cs.paddingBottom, '11px');
+  assert.strictEqual(cs.paddingLeft, '14px');
 });
 
 run();

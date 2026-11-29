@@ -4945,7 +4945,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-sections.js`. Sabotage: restore `border-radius:var(--radius-card)`, and criterion 1 must fail.
 - **Files:** `index.html` (`.card` 1171, `--rim` 288 and the non-gym block, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium-high visually (every tab at once), but it's one rule and reverts cleanly. Ship it after UX-39 to UX-49, so only the frame changes in this version.
-- **Status:** shipped in v3.692 (PR #291), awaiting the owner's merge. --rim / --elev-1 left as they are (Settings stays identical; most --rim users are UX-54's fields). Today's lower cards became sections too (the cover is unchanged).
+- **Status:** done (v3.692, PR #291, merged 2026-11-29).
 
 ### UX-51: The footer's version line passes contrast
 - **Why:** found while specifying MKT-21 (2026-11-24, v3.645). `.app-footer` (3811) sets `color:#4A5057`. On the dark ground that's under 4.5:1 at 11 px, which breaks the rule every UX item keeps. MKT-21's new slogan line already uses `--text-2`; this item brings the version line up to match.
@@ -5064,7 +5064,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-field-grammar.js`. Sabotage: restore `background:var(--glass-fill)` on `.care-input`, and criterion 1 must fail.
 - **Files:** `index.html` (550, 568, 580, 2149, 2439, 2459, 3885, 3908, 4147, 4427; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Re-pin with dated notes: `test-fields-translucent.js`.
 - **Risk:** low to medium. Many forms change at once; the harness covers each one.
-- **Status:** ready. Owner's answer (2026-11-24): all as recommended: **A, outlined**.
+- **Status:** shipped in v3.694 (PR #293), awaiting the owner's merge. Fields no longer read --rim; its 12 other users (buttons, chips, sheets) and the light-blue global --focus-ring-color are flagged for a later pass.
 
 ### UX-55: The More sheet: ruled rows, bare icons
 - **Why:**

@@ -1940,3 +1940,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.692 (UX-50, PR #291): `.card` is a ruled section; `.settings-panel-body .card` restates the panel. Notices are flat `--surface-2`. Swipe rows fill with `--ground` (`--surface-1` inside the Settings sheet). `--rim` is deferred to UX-54.
 - **Next:** 80m1 UX-54 (one text field, option A outlined). Then remove the six field rules from `LEFT_TO` in `test-food-lower.js`.
 - v3.693 (PR #292, on #291, owner request): the pull-refresh strip is `--ground` with a `--rule` under it and an ink arrow; `test-pull-refresh-ink.js` pins it.
+- v3.694 (UX-54, PR #293): one outlined field block (nine classes) plus a field focus rule in the ink. `test-food-lower.js`'s `LEFT_TO` is empty, so Food's sweep is strict. **Flagged:** `--rim` (12 non-field users), the light-blue `--focus-ring-color` (buttons), and the unused `--focus-ring-glow`.
+- **Next:** 80m2 UX-55 (the More sheet: ruled rows and bare icons, option B).
