@@ -43,7 +43,8 @@ const FIELDS = ['.care-input', '.food-search-input', '.weight-input-row input', 
 // 2026-10-27 (v3.402): the fields moved on from --row-fill to the cards' glass
 // (see the v3.402 test below); only the hidden set-row .ex-input keeps it.
 test('REAL CSSOM (v3.397): every entry field is translucent, never opaque --surface2', (assert)=>{
-  for(const sel of FIELDS) assert.match(declared(sel, 'background'), /^var\(--(row|glass)-fill\)$/, sel);
+  // 2026-11-29 (v3.694, UX-54): the fields are the one outlined field, a transparent fill (test-field-grammar.js); never opaque.
+  for(const sel of FIELDS) assert.match(declared(sel, 'background'), /^(var\(--(row|glass)-fill\)|transparent)$/, sel);
   assert.match(html.match(/--row-fill:([^;]+);/)[1], /rgba\(var\(--surface-white-rgb\),\s*\.045\)/, 'anchor: the token is translucent');
 });
 
@@ -110,14 +111,15 @@ test('REAL CSSOM (v3.399): the secondary controls inside cards are translucent; 
 const GLASS_FIELDS = ['.care-input', '.food-search-input', '.weight-input-row input', '.macro-input-row input', '.history-export-select',
   '.set-note-input', '.gsearch-input', '.custom-form input[type=text]', '.program-select'];
 test('REAL CSSOM (v3.402): fields and pickers wear the glass — fill, hairline, highlight; no dark inset; no opaque gradient', (assert)=>{
+  // 2026-11-29 (v3.694, UX-54, owner: A, outlined): the glass fields became the one outlined field (test-field-grammar.js).
   for(const sel of GLASS_FIELDS){
-    assert.strictEqual(declared(sel, 'background'), 'var(--glass-fill)', sel);
-    assert.match(declared(sel, 'border'), /var\(--glass-hair\)/, sel + ' edge');
-    if(sel !== '.program-select') assert.strictEqual(declared(sel, 'box-shadow'), 'var(--rim)', sel + ' highlight');
+    assert.strictEqual(declared(sel, 'background'), 'transparent', sel);
+    assert.strictEqual(declared(sel, 'border'), '1px solid var(--text-3)', sel + ' edge');
+    assert.strictEqual(declared(sel, 'box-shadow'), 'none', sel + ' no highlight');
   }
   assert.strictEqual(declared('.ex-input', 'background'), 'var(--row-fill)', 'the set-row fields are unchanged');
-  assert.strictEqual(declared('.program-select', 'box-shadow'), '', 'the picker keeps v3.283\'s no-shadow rule');
-  assert.strictEqual(declared('.care-input:focus', 'box-shadow'), 'var(--rim), var(--focus-ring-glow)', 'focus keeps its ring, loses the dark inset');
+  assert.strictEqual(declared('.program-select', 'box-shadow'), 'none', 'the picker has no shadow (v3.283; since UX-54 stated by the shared field block)');
+  assert.strictEqual(declared('.care-input:focus', 'outline'), '2px solid var(--text)', 'focus is an ink ring (UX-54), no glow');
   assert.doesNotMatch(CSS, /gradient\(160deg, var\(--surface2\)/, 'no gradient starts on the opaque surface any more');
 });
 

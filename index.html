@@ -569,7 +569,7 @@
   /* Brand the controls the OS draws for us so they stop rendering in the
      system's default blue, which clashes with the plate palette. */
   input[type=checkbox], input[type=radio], input[type=range], progress{ accent-color:var(--plate-blue); }
-  input, textarea{ caret-color:var(--plate-blue); }
+  input, textarea{ caret-color:var(--text); } /* v3.694 (UX-54): the ink */
   button{ transition:transform 0.15s var(--ease-smooth), opacity 0.15s var(--ease-smooth), background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth); }
   button:active{ transform:scale(0.96); }
   button:disabled, button[disabled]{ cursor:default; }
@@ -581,8 +581,22 @@
   select option{ background:var(--surface2); color:var(--text); }
   input[type=number]::-webkit-outer-spin-button,
   input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
-  input:focus, select:focus, textarea:focus{
-    outline:none; border-color:var(--plate-blue); box-shadow:var(--focus-ring-glow);
+  input:focus, select:focus, textarea:focus{ /* v3.694 (UX-54): the ink, no blue glow */
+    outline:2px solid var(--text); outline-offset:2px; border-color:var(--text); box-shadow:none;
+  }
+  /* v3.694 (UX-54, owner 2026-11-24: A, outlined): one text field, as the
+     cover's: a transparent fill, a 1px --text-3 boundary (>= 3:1 on every
+     surface a field sits on), --r-control, 48px tall, 12/14px padding. The
+     component rules below keep only their layout. (16px comes from the iOS
+     zoom guard above.) */
+  .care-input, .food-search-input, .weight-input-row input, .macro-input-row input, .history-export-select, .set-note-input, .gsearch-input, .custom-form input[type=text], .program-select{
+    background:transparent; border:1px solid var(--text-3); border-radius:var(--r-control); box-shadow:none;
+    min-height:48px; padding:12px 14px; color:var(--text); font-family:var(--font-sans); font-variant-numeric:tabular-nums;
+  }
+  /* Focus: the ink, on the border and as a 2px ring (the global ring colour is a light blue for buttons). */
+  .care-input:focus, .food-search-input:focus, .weight-input-row input:focus, .macro-input-row input:focus, .history-export-select:focus, .set-note-input:focus, .gsearch-input:focus, .custom-form input[type=text]:focus, .program-select:focus,
+  .care-input:focus-visible, .food-search-input:focus-visible, .weight-input-row input:focus-visible, .macro-input-row input:focus-visible, .history-export-select:focus-visible, .set-note-input:focus-visible, .gsearch-input:focus-visible, .custom-form input[type=text]:focus-visible, .program-select:focus-visible{
+    outline:2px solid var(--text); outline-offset:2px; border-color:var(--text); box-shadow:none;
   }
   /* 18px sides gives every card the same inset. The bottom was 0, so the
      last card ended 18px from the page edge against 22px above the first;
@@ -1781,7 +1795,7 @@
     box-shadow:0 1px 3px rgba(var(--overlay-black-rgb),0.25) inset;
     transition:border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
   }
-  .ex-input:focus{outline:none; border-color:var(--plate-blue); box-shadow:0 1px 3px rgba(var(--overlay-black-rgb),0.25) inset, var(--focus-ring-glow);}
+  .ex-input:focus{outline:none; border-color:var(--text); box-shadow:none;} /* v3.694 (UX-54): the ink, no blue glow */
   .ex-input::placeholder{color:var(--text-muted); opacity:1;}
   /* A suggested placeholder is a different KIND of thing from last session's
      ghost number — one is a record, the other is a target — so it is tinted to
@@ -2108,7 +2122,6 @@
     margin-top:14px; padding:14px; border-radius:var(--radius-md);
     background:var(--row-fill); border:1px solid var(--line-bright);
   }
-  .custom-program-box .care-input{box-shadow:var(--rim);}
   .custom-program-row{
     display:flex; align-items:center; justify-content:space-between; gap:10px;
     padding:8px 2px; font-size:13px; color:var(--text);
@@ -2215,7 +2228,7 @@
      the rounded corners never clip a mid-scroll row. */
   .settings-panel-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-right:2px;}
   .settings-panel-body .card{margin-bottom:0; box-shadow:var(--elev-1); background:var(--surface2); border:1px solid var(--glass-hair); border-radius:var(--radius-card); padding:22px;} /* v3.692 (UX-50): the sheet's grouped cards keep their panel (the base .card is a section now) */
-  .settings-panel-body select, .settings-panel-body input{box-shadow:var(--rim);}
+  /* v3.694 (UX-54): Settings' fields take the one field (no --rim); its inline pickers keep their own rule below. */
   .calendar-legend{
     display:flex; flex-wrap:wrap; gap:14px; justify-content:center;
     margin-top:12px; padding-top:10px; border-top:1px solid var(--line-bright);
@@ -2507,8 +2520,7 @@
   }
   .macro-input-row{display:flex; gap:8px; margin-top:14px;}
   .macro-input-row input{
-    width:100%; background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim); color:var(--text);
-    border-radius:var(--radius-sm); padding:9px 6px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:13px; text-align:center;
+    width:100%; padding-left:6px; padding-right:6px; font-variant-numeric:tabular-nums; text-align:center; /* v3.694 (UX-54): the field above, narrower sides */
   }
   .save-btn{
     position:relative; overflow:hidden;
@@ -2526,8 +2538,7 @@
   /* v3.431: min-width:0 — a number input keeps an intrinsic minimum width
      (~250px), so Bodyweight's and Sleep's Log button ran 13px past the card. */
   .weight-input-row input{
-    flex:1; min-width:0; background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim); color:var(--text);
-    border-radius:var(--radius-sm); padding:10px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:14px;
+    flex:1; min-width:0; font-variant-numeric:tabular-nums; /* v3.694 (UX-54): the field above */
   }
   /* v3.355 (audit): mono is for the numbers you type, not words. The two
      text fields here (grocery item, supplement name) and every placeholder
@@ -3581,10 +3592,7 @@
 
   /* [GLOBAL SEARCH] */
   .gsearch-input{
-    width:100%; box-sizing:border-box; margin-bottom:10px;
-    background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim);
-    border-radius:var(--radius-sm); color:var(--text);
-    font-family:var(--font-sans); font-size:16px; padding:12px 14px;
+    width:100%; box-sizing:border-box; margin-bottom:10px; /* v3.694 (UX-54): the field above */
   }
   .gsearch-results{ max-height:60vh; overflow-y:auto; overscroll-behavior:contain; }
   .gsearch-group{
@@ -3780,13 +3788,11 @@
   .program-select-wrap{position:relative; z-index:1; margin:8px 0 0;}
   .program-select{
     width:100%; appearance:none; -webkit-appearance:none;
-    background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text);
-    border-radius:var(--radius-md); padding:12px 36px 12px 14px;
-    font-family:var(--font-sans); font-size:14.5px; font-weight:700; letter-spacing:-0.01em;
+    padding-right:36px; /* v3.694 (UX-54): the field above; room for the chevron */
+    font-weight:700; letter-spacing:-0.01em;
     cursor:pointer;
     transition:border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
   }
-  .program-select:focus{outline:none; border-color:var(--text); box-shadow:none;}
   .program-select:focus-visible{outline:2px solid var(--text); outline-offset:2px;} /* v3.682 (UX-42): a visible ring, in the ink */
   .program-select-wrap::after{
     /* v3.421: a drawn chevron (was the '▾' glyph), same 1.6px line as ICONS.chevron. */
@@ -3963,7 +3969,7 @@
   .coach-chat-send-btn{width:auto; margin:0; padding:11px 18px; white-space:nowrap;}
 
   .care-form{display:flex; flex-direction:column; gap:10px;}
-  .care-label{font-size:11.5px; color:var(--text-muted); margin-top:4px;}
+  .care-label{font-size:13px; color:var(--text-2); margin-top:4px;} /* v3.694 (UX-54) */
   .ai-key-connected{
     display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--surface2);
     border:1px solid var(--line); border-radius:var(--radius-sm); font-size:13px; color:var(--text);
@@ -3987,18 +3993,15 @@
      at opaque --surface2 — without the highlight: v3.283 took every shadow
      off resting pickers (test-today-no-glow). .ex-input keeps --row-fill. */
   .care-input{
-    width:100%; background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text);
-    border-radius:var(--radius-sm); padding:10px; font-family:var(--font-sans); font-size:13.5px;
-    box-shadow:var(--rim);
+    width:100%; /* v3.694 (UX-54): the field above; focus is the global ink focus */
     transition:border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
   }
-  .care-input:focus{outline:none; border-color:var(--plate-blue); box-shadow:var(--rim), var(--focus-ring-glow);}
   /* type=date carries its own UA-drawn internal layout (the day/month/year segments
      plus the calendar-icon button) that adds height .care-input's shared padding doesn't
      account for — 2px taller than the identically-padded number input sitting right below
      it (#cycleLength), enough to visibly break the vertical rhythm of the care-input stack.
      Trimming the vertical padding by 1px a side brings it back to the same rendered height. */
-  input[type="date"].care-input{padding:9px 10px;}
+  input[type="date"].care-input{padding:11px 14px;} /* v3.694 (UX-54): the field's 12px less the 1px the UA adds */
   .care-textarea{min-height:60px; resize:vertical; font-family:var(--font-sans);}
   /* v3.691 (UX-49): pain is a value, not a heat map: a flat --surface-2
      track, an ink thumb, the "N/10" label carries the number. 44px tall, so
@@ -4144,12 +4147,9 @@
   .set-note-wrap.open{display:block; animation:noteReveal 0.22s var(--ease-smooth) both;}
   @keyframes noteReveal{ from{opacity:0; transform:translateY(-4px);} to{opacity:1; transform:translateY(0);} }
   .set-note-input{
-    width:100%; box-sizing:border-box; background:var(--glass-fill); color:var(--text); box-shadow:var(--rim);
-    border:1px solid var(--glass-hair); border-radius:var(--radius-sm);
-    padding:7px 10px; font-size:12.5px; font-family:var(--font-sans);
+    width:100%; box-sizing:border-box; /* v3.694 (UX-54): the field above */
   }
   .set-note-input::placeholder{color:var(--text-muted); opacity:0.8;}
-  .set-note-input:focus{outline:none; border-color:var(--plate-blue);}
   /* Notes shown back in History/summary — quieter than the numbers beside
      them, since they're context rather than data. */
   .logged-note{
@@ -4223,8 +4223,7 @@
   }
   .history-export-row{display:flex; gap:8px; margin:12px 0 4px;}
   .history-export-select{
-    flex:0 0 auto; padding:9px 10px; background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim);
-    border-radius:var(--radius-md); color:var(--text); font-size:12.5px; font-family:var(--font-sans);
+    flex:0 0 auto; /* v3.694 (UX-54): the field above */
   }
   .history-export-btn{flex:1; margin-top:0; width:auto;}
   .history-search{margin:10px 0 4px; width:100%; box-sizing:border-box;}
@@ -4399,8 +4398,7 @@
     .food-log-item .fl-chevron{transition:none;}
   }
   .food-search-input{
-    width:100%; background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim); color:var(--text);
-    border-radius:var(--radius-md); padding:11px 14px; font-family:var(--font-sans); font-size:13.5px; margin-bottom:10px;
+    width:100%; margin-bottom:10px; /* v3.694 (UX-54): the field above */
   }
   .food-search-input::placeholder{color:var(--text-muted);}
   .food-cats{
@@ -4496,8 +4494,7 @@
   .adapt-workout-toggle:active{transform:scale(0.98); border-color:rgba(var(--plate-blue-rgb),0.55);}
   .custom-form{display:flex; flex-direction:column; gap:8px; margin-top:10px;}
   .custom-form input[type=text]{
-    background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim); color:var(--text);
-    border-radius:var(--radius-sm); padding:10px; font-family:var(--font-sans); font-size:13.5px;
+    /* v3.694 (UX-54): the field above */
   }
   .save-to-library-label{
     display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-muted); padding:4px 0;
@@ -7791,7 +7788,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.693';
+const APP_VERSION = '3.694';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9716,6 +9713,9 @@ const WHATS_NEW = {
   ]},
   '3.693': { headline: 'Pull to refresh, matching', points: [
     'Pulling down to refresh shows a plain strip in the page\'s colour with a thin line under it and a dark arrow, instead of a shaded panel with a blue arrow.',
+  ]},
+  '3.694': { headline: 'One kind of text field', points: [
+    'Every text box and picker outside Today is the same now: an outlined box with rounded corners, a little taller, and it shows a dark outline when you tap into it instead of a blue glow.',
   ]},
 };
 

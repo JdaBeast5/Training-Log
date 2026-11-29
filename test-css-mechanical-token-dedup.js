@@ -127,31 +127,16 @@ test('sabotage-relevant: --focus-ring-glow is declared exactly once, in :root; -
 test('sabotage-relevant: var(--focus-ring-glow) appears at exactly 4 real call sites (the base rule + 3 component overrides), matching what this pass actually touched', (assert)=>{
   const count = (src.match(/var\(--focus-ring-glow\)/g) || []).length;
   // Re-pinned v3.682 (UX-42): .program-select:focus is the ink now (no glow; a :focus-visible outline in --text). 4 -> 3.
-  assert.strictEqual(count, 3, `expected 3 usage sites, found ${count}`);
+  // 2026-11-29 (v3.694, UX-54): focus is the ink everywhere (border and ring in --text, no glow): 3 -> 0 (test-field-grammar.js).
+  assert.strictEqual(count, 0, `expected no usage sites, found ${count}`);
 });
 
-test('REAL CASCADE: the base input:focus/select:focus/textarea:focus rule resolves to the exact pre-conversion literal', (assert)=>{
-  const glow = extractCustomProp(rootBlock, 'focus-ring-glow');
-  assert.strictEqual(glow, '0 0 0 3px rgba(var(--plate-blue-rgb),0.15)', 'sanity: token holds the known pre-conversion literal');
-  const block = extractRuleBlock(src, 'input:focus, select:focus, textarea:focus');
-  const resolved = resolveToken(block, 'focus-ring-glow', glow);
-  assert.strictEqual(resolved, 'input:focus, select:focus, textarea:focus{\n    outline:none; border-color:var(--plate-blue); box-shadow:0 0 0 3px rgba(var(--plate-blue-rgb),0.15);\n  }');
-});
-
-test('REAL CASCADE: .ex-input:focus, .program-select:focus, .care-input:focus each resolve to their exact pre-conversion multi-layer box-shadow', (assert)=>{
-  const glow = extractCustomProp(rootBlock, 'focus-ring-glow');
-
-  const ex = resolveToken(extractRuleBlock(src, '.ex-input:focus'), 'focus-ring-glow', glow);
-  assert.strictEqual(ex, '.ex-input:focus{outline:none; border-color:var(--plate-blue); box-shadow:0 1px 3px rgba(var(--overlay-black-rgb),0.25) inset, 0 0 0 3px rgba(var(--plate-blue-rgb),0.15);}');
-
-  // Re-pinned v3.682 (UX-42): .program-select:focus is the ink now (no glow; a :focus-visible outline in --text).
-  assert.strictEqual(extractRuleBlock(src, '.program-select:focus'), '.program-select:focus{outline:none; border-color:var(--text); box-shadow:none;}');
-
-  const care = resolveToken(extractRuleBlock(src, '.care-input:focus'), 'focus-ring-glow', glow);
-  // 2026-10-27 (v3.402): the dark inset layer became var(--rim), the glass
-  // highlight the fields now wear (test-fields-translucent.js); the focus ring
-  // layer this test is about still resolves to the same literal.
-  assert.strictEqual(care, '.care-input:focus{outline:none; border-color:var(--plate-blue); box-shadow:var(--rim), 0 0 0 3px rgba(var(--plate-blue-rgb),0.15);}');
+// 2026-11-29 (v3.694, UX-54): the glow these two tests resolved is gone; focus is the ink (test-field-grammar.js).
+test('REAL source (v3.694, UX-54): the base focus rule and the field focus rules are the ink, no glow', (assert)=>{
+  const base = extractRuleBlock(src, 'input:focus, select:focus, textarea:focus');
+  assert.match(base, /outline:2px solid var\(--text\); outline-offset:2px; border-color:var\(--text\); box-shadow:none;/);
+  assert.strictEqual(extractRuleBlock(src, '.ex-input:focus'), '.ex-input:focus{outline:none; border-color:var(--text); box-shadow:none;}');
+  assert.doesNotMatch(src, /\.care-input:focus\{/, 'no separate .care-input focus rule: the shared field focus covers it');
 });
 
 // ── Gym-panel gradient: 4 real call sites ───────────────────────────────
