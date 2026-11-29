@@ -1919,3 +1919,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.682 (UX-42): selected chips, the calendar's selected day and the program select's focus are ink (`--text` on `--surface-1`), not blue. Food category buttons carry `aria-pressed`. Test: `test-selected-chips.js`.
 - v3.683 (UX-43): the tokens `--positive` / `--warning` / `--negative` alias the plate colours. State notes (goal feedback, progress badges, program / cycle / care banners, cautions, supplement streak) are flat `--surface-2` with a 4 px state bar on the left and `--text` ink, with no glow. Backdating's date bar uses the same recipe. Test: `test-state-notes.js`.
 - **Next:** 80g UX-44 (trend charts drawn as ink lines with no fill).
+- v3.684 (UX-44, PR #283, on #282): `trendLineSvg(pts, opts)` draws every trend chart (ink `.trend-line`, `.trend-dot` on the last point, `.trend-target` in `--text-3`). `.trend-labels` use Geist in `--text-2`. **Fixture rule:** any test extracting `renderDayValueTrend`, `renderSparkline`, `renderCardioTrend` or `renderRpeTrend` needs `trendLineSvg`.
+- **Next:** 80h UX-45 (Geist Mono leaves the UI except the build stamp).

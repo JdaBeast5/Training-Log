@@ -441,7 +441,9 @@ test('every <svg> in index.html is hidden from assistive tech, except the sparkl
   // reason. These 5 are the flagged, deliberately-untouched data-vizzes: each
   // one is a real chart, and inventing an aria-label for it would be worse
   // coverage than none.
-  assert.strictEqual(sparklines.length, 4);
+  // v3.684 (UX-44): the four trend builders draw through one trendLineSvg, so
+  // the four literal sparkline tags are one (it still draws every chart).
+  assert.strictEqual(sparklines.length, 1);
   assert.strictEqual(sparklines.filter(t=> /aria-hidden|aria-label/.test(t)).length, 0,
     'the sparklines were left alone on purpose — neither hidden nor given a guessed label');
 });

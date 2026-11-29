@@ -24,7 +24,7 @@ const key = (d) => { const x = new Date(); x.setDate(x.getDate() - d); return `$
 function mount(entries, {goal = null, stubPace = false} = {}){
   const { window } = runJsdom('<div id="weightChart"></div>', `var weightUnit = 'lb'; var LB_PER_KG = 0.453592; var userProfile = ${JSON.stringify(goal ? {goalWeight: goal} : {})};`,
     [...BASE, stubPace ? 'window.__pace = []; function describeGoalPace(...a){ window.__pace.push(a); return ""; }' : extractFunction(src, 'describeGoalPace'),
-     extractFunction(src, 'renderSparkline'), `renderSparkline(${JSON.stringify(entries)});`]);
+     extractFunction(src, 'trendLineSvg') /* v3.684 (UX-44) */, extractFunction(src, 'renderSparkline'), `renderSparkline(${JSON.stringify(entries)});`]);
   return window;
 }
 const trendOf = (entries) => { const { window } = runJsdom('', '', [extractFunction(src, 'computeWeightTrend'), `window.__t = JSON.stringify(computeWeightTrend(${JSON.stringify(entries)}));`]); return JSON.parse(window.__t); };

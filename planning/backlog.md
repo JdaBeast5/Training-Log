@@ -4819,7 +4819,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Files:** `index.html` (≈45264–45330 and the four builders; `.trend-labels` 2392; `.sparkline` 3748; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Read and keep green: `test-analysis-2-0.js`, `test-analysis-export.js` (the print report reads these cards), `test-weight-trend*.js` (BL-16's smoothed line, which stays).
 - **Risk:** medium (data viz). Without colour, the six charts are told apart by their titles, which they all have.
 - **Tools:** `Skill: dataviz`.
-- **Status:** ready (owner 2026-11-23: every trend line in ink)
+- **Status:** shipped in v3.684 (PR #283, on #282), awaiting the owner's merge
 
 ### UX-45: Geist Mono leaves the rest of the UI
 - **Why:** vision §3.3: "Geist Mono is retired from the UI; it stays for the build stamp only." UX-22 did this for Today, but about 45 rules elsewhere still set `--font-mono`. Examples:
