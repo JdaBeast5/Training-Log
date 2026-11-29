@@ -50,7 +50,8 @@ test('REAL source (v3.580, UX-03): the former --cta-gradient-blue sites are flat
   const rootBlock = extractRuleBlock(src, ':root');
   assert.doesNotMatch(rootBlock, /--cta-gradient-blue:/, 'the token is retired');
   // 2026-11-16 (v3.586, UX-16): the coach button is a header button now, the same circle as Search and Settings.
-  assert.match(extractRuleBlock(src, '.coach-fab'), /background:var\(--glass-fill\);/);
+  // 2026-11-29 (v3.686, UX-52): the coach button is a bare icon, as on Today (test-tab-header.js).
+  assert.match(extractRuleBlock(src, '.coach-fab'), /background:none;/);
   assert.doesNotMatch(extractRuleBlock(src, '.coach-fab'), /gradient/);
   assert.match(extractRuleBlock(src, '.vol-bar-fill'), /background:var\(--spot-blue\);/);
   // Re-pinned v3.682 (UX-42): the selected calendar day is the ink (UX-10's selected chip), not --spot-blue.

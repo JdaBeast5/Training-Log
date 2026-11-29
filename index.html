@@ -604,7 +604,7 @@
     padding:calc(22px + env(safe-area-inset-top, 0px)) var(--gutter-r) 4px var(--gutter-l);
   }
   header{padding:8px 0 18px;}
-  .eyebrow-row{display:flex; align-items:center; gap:8px; padding-right:148px;} /* v3.586 (UX-16): clears the three header buttons (search, coach, settings: 144px) so a long name wraps before them */
+  .eyebrow-row{display:flex; align-items:center; gap:8px; padding-right:126px;} /* v3.586 (UX-16): clears the three header buttons so a long name wraps before them. v3.686 (UX-52): three 44px icons, the cog at right:-10px, so they end 122px in */
   /* v3.386: the app icon's mark (the plate, its lit seventh and bore) at
      header size — the hub ring is dropped, it can't resolve at 14px. */
   /* v3.390: 20px (was 14px), and a home button — tap it from any tab to go
@@ -626,9 +626,9 @@
      landing page, and every view shares this header. */
   .eyebrow{
     font-family:var(--font-sans);
-    font-size:12px;
+    font-size:14px; /* v3.686 (UX-52): 14/500 in --text-2 */
     font-weight:500;
-    color:var(--text-muted);
+    color:var(--text-2);
     transition:color 0.3s var(--ease-smooth);
   }
   /* [GLASS & GLOW, v3.289] An iOS-style large title that names where you are
@@ -642,6 +642,9 @@
     line-height:1.05;
     margin-top:6px;
   }
+  /* v3.686 (UX-52): off Today the tab's title is in the display face, as
+     Today names its day (.cover-day). On Today it stays visually hidden. */
+  #viewTitle{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:44px; line-height:1; letter-spacing:-0.01em;}
   .sub{color:var(--text-muted); font-size:13.5px; margin-top:5px; letter-spacing:-0.005em;}
   /* v3.305: off Today, the large title stands alone (see switchView). */
   header.header-compact .streak-badge, header.header-compact .sub{display:none !important;}
@@ -2103,27 +2106,30 @@
     border:1px solid rgba(var(--plate-red-rgb),0.3); border-radius:var(--radius-sm);
     color:var(--plate-red); font-size:12px; padding:5px 9px; cursor:pointer; font-family:var(--font-sans);
   }
-  /* v3.288: global search, beside the cog — same glass circle */
+  /* v3.288: global search, beside the cog. v3.686 (UX-52): the header's three
+     buttons are bare 44pt icons in the ink, as on Today's cover
+     (.cover-icons > button): no fill, ring or shadow; one row, the cog at
+     right:-10px (its icon sits on the gutter), search and coach 44px apart. */
   .header-search{
-    position:absolute; top:0; right:50px; z-index:5;
-    width:40px; height:40px; border-radius:50%;
+    position:absolute; top:-2px; right:34px; z-index:5;
+    width:44px; height:44px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text-muted);
+    background:none; border:0; color:var(--text);
     cursor:pointer; transition:transform 0.15s var(--ease-smooth);
   }
   .header-search:active{transform:scale(0.92);}
-  .header-search svg{width:17px; height:17px; display:block;}
+  .header-search svg{width:21px; height:21px; display:block;}
   .settings-cog{
-    position:absolute; top:0; right:0; z-index:5;
-    width:40px; height:40px; border-radius:50%;
+    position:absolute; top:-2px; right:-10px; z-index:5;
+    width:44px; height:44px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text-muted);
+    background:none; border:0; color:var(--text);
     cursor:pointer;
-    transition:color 0.2s var(--ease-smooth), transform 0.3s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
+    transition:color 0.2s var(--ease-smooth), transform 0.3s var(--ease-smooth);
   }
-  .settings-cog svg{width:19px; height:19px;}
+  .settings-cog svg{width:21px; height:21px;}
   .settings-cog:hover{color:var(--text);}
-  .settings-cog:active{transform:rotate(35deg); box-shadow:var(--elev-2);}
+  .settings-cog:active{transform:rotate(35deg);}
   header{position:relative;}
   /* Same construction as the coach panel: a blurred backdrop, and a panel that
      scales out of the corner its button lives in. transform-origin top right
@@ -2892,15 +2898,15 @@
      content, draggable, with a tuck-away on scroll). Same circle as Search
      and Settings; 44px, so it is centred 2px above their 40px row. */
   .coach-fab{
-    position:absolute; top:-2px; right:100px; z-index:5; overflow:hidden;
+    position:absolute; top:-2px; right:78px; z-index:5; overflow:hidden; /* v3.686 (UX-52): bare, as Search and Settings */
     width:44px; height:44px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text-muted);
+    background:none; border:0; color:var(--text);
     cursor:pointer; transition:transform 0.15s var(--ease-smooth);
   }
   .coach-fab span{position:relative; z-index:1; display:flex;}
   /* v3.285: the app's own chat-bubble outline (ICONS.chat's path) instead of a 💬 emoji */
-  .coach-fab-icon{ width:19px; height:19px; }
+  .coach-fab-icon{ width:21px; height:21px; }
   /* ICONS.warning's artwork inline in static markup (replaced a ⚠️ emoji in the medical-program safety note, v3.285) */
   .inline-warning{ width:1em; height:1em; vertical-align:-0.125em; display:inline-block; color:var(--plate-yellow); }
   .coach-fab:active{transform:scale(0.9);}
@@ -7783,7 +7789,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.685';
+const APP_VERSION = '3.686';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9684,6 +9690,9 @@ const WHATS_NEW = {
   ]},
   '3.685': { headline: 'One typeface for numbers', points: [
     'Numbers across the app (records, history, Care\'s log, Food\'s macros, the set sheet, the rest timer) now use the same typeface as the rest of the text, still lined up in columns. Only the build number at the bottom keeps the code font.',
+  ]},
+  '3.686': { headline: 'Every tab\'s header like Today\'s', points: [
+    'Food, Progress, History and the other tabs now name themselves in the same bold face as Today, and the search, coach and settings buttons are plain icons, as on Today.',
   ]},
 };
 

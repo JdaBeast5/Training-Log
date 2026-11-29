@@ -112,7 +112,8 @@ test('criterion 2: on Today the title is visually hidden but kept (sr-only); the
   d.querySelector('header').classList.add('header-compact');
   assert.notStrictEqual(winning(d.getElementById('headerEyebrow'), 'display'), 'none', 'other tabs: the eyebrow shows');
   assert.notStrictEqual(winning(t, 'position'), 'absolute', 'other tabs: the large title shows');
-  assert.strictEqual(winning(t, 'font-size'), '34px', 'unchanged from v3.599');
+  // 2026-11-29 (v3.686, UX-52): off Today the title is the display face at 44px (test-tab-header.js).
+  assert.strictEqual(winning(t, 'font-size'), '44px', 'the display title (UX-52)');
 });
 
 test('criterion 3: on Today the three icon buttons are flat (no fill, no border), 44 × 44, in the cover\'s ink, and keep their names', (assert)=>{
