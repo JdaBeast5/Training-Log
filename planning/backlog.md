@@ -4864,7 +4864,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-food-lower.js`. Sabotage: restore `background:var(--glass-fill)` on the date bar, and criterion 1 must fail.
 - **Files:** `index.html` (#logView markup and its CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Suites pinning this markup: UX-13's list.
 - **Risk:** low-medium (Food is the most-touched tab). Behaviour is unchanged, which criteria 2–3 guard.
-- **Status:** shipped in v3.688 (PR #287, on #286), awaiting the owner's merge. Scope (owner 2026-11-29): Food's own rules; the shared `.card`, notice and field rules its criterion 1 also catches are left to UX-50 and UX-54 (listed as exceptions in `test-food-lower.js`, to remove when those land).
+- **Status:** done (v3.688, PR #287, merged 2026-11-29). Scope (owner 2026-11-29): Food's own rules; the shared card, notice and field rules are left to UX-50 / UX-54 (`LEFT_TO` in `test-food-lower.js`).
 
 ### UX-47: Progress below the lead in the world's ink
 - **Why:** UX-10 rebuilt the top. Everything under the jump rail is 2.0. After UX-39 to UX-45 have shipped, what's left is specific to Progress:
@@ -4886,7 +4886,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Files:** `index.html` (the selectors above; `renderVolumeTrend` ≈45779-era; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium. Removing up/down colour changes how Week Over Week reads, which is why it's an owner option.
 - **Tools:** `Skill: dataviz`.
-- **Status:** shipped in v3.689 (PR #288, on #287), awaiting the owner's merge. Week Over Week's colour lived on `.w-*` (not `.delta-*`); both are --text-2 now, and History's day rows (deltaSpan) lose colour with them. The volume bars' floor hairline was not built: they measure pounds, the floor is sets.
+- **Status:** done (v3.689, PR #288, merged 2026-11-29).
 
 ### UX-48: History's PR timeline in the world's ink
 - **Why:**
@@ -4905,7 +4905,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-pr-timeline-ink.js`. Sabotage: restore purple on the tag, and criterion 2 must fail.
 - **Files:** `index.html` (2361–2381; the legend markup; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
-- **Status:** ready
+- **Status:** shipped in v3.690 (PR #289), awaiting the owner's merge. Rest dot via a new `--rest-dot` token per theme (no single spot ink reads in both).
 
 ### UX-49: Care and Learn in the world's ink
 - **Why:**
@@ -4998,7 +4998,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js` and the test.
   - Re-pin with dated notes, if they pin the glass or the 40 px circles (grep): `test-coach-header-button.js`, `test-header-refresh.js` and `test-nav-search-pill-peek-through.js`.
 - **Risk:** low. A long profile name still wraps before the icons.
-- **Status:** shipped in v3.686 (PR #285, on #284), awaiting the owner's merge
+- **Status:** done (v3.686, PR #285, merged 2026-11-29).
 
 ### UX-53: Buttons: the ink rectangle and the secondary control, never a pill
 - **Why:**
@@ -5029,7 +5029,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js` and the test.
   - Re-pin with dated notes: `test-glass-controls.js` (the `.save-btn` pill) and `test-app-2-0.js` (grep for `radius-pill` on these classes).
 - **Risk:** low. Many screens change at once, but it is one shape.
-- **Status:** shipped in v3.687 (PR #286, on #285), awaiting the owner's merge
+- **Status:** done (v3.687, PR #286, merged 2026-11-29).
 
 ### UX-54: Text fields and pickers, one field
 - **Why:**

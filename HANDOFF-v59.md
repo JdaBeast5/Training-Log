@@ -1932,3 +1932,6 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80j UX-47 (Progress below the lead).
 - v3.689 (UX-47, PR #288, on #287): `.w-*` and `.delta-*` are --text-2. Volume bars are ink, with `.is-under` from renderVolumeTrend. The jump-rail chip is outlined --rule. `.perf-*` (the UX-10 lead) still carries colour.
 - **Next:** 80k UX-48 (History's PR timeline).
+- v3.690 (UX-48, PR #289): `.pr-stat` is --text 600. `.pr-type-tag` is a plain --text-2 label. `--rest-dot` (per theme) colours `.calendar-cell-dot.mark-rest`. UX-46, 47, 52 and 53 are merged and marked done.
+- **Flagged:** `.calendar-cell-dot.mark-trained` (the date picker) is still green with a glow.
+- **Next:** 80l UX-49 (Care and Learn in the world's ink).

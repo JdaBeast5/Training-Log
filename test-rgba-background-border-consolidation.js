@@ -198,9 +198,8 @@ test('REAL CASCADE: .rest-timer.tier-endurance border+filter drop-shadow (teal, 
 test('REAL CASCADE: .pr-type-tag background+border (purple) resolve to the exact pre-conversion literals', (assert)=>{
   assert.strictEqual(countRuleOpenings(src, '.pr-type-tag'), 1, '.pr-type-tag must be declared exactly once');
   const block = extractRuleBlock(src, '.pr-type-tag');
-  const resolved = resolveVars(block);
-  assert.match(resolved, /background:rgba\(178,107,255,0\.12\);/, 'resolved background must byte-match the original literal');
-  assert.match(resolved, /border:1px solid rgba\(178,107,255,0\.3\);/, 'resolved border must byte-match the original literal');
+  // 2026-11-29 (v3.690, UX-48): the tag is a plain --text-2 label now, with no fill or outline (test-pr-timeline-ink.js).
+  assert.doesNotMatch(block, /background|border|plate-purple/, 'no purple fill or outline left');
 });
 
 test('REAL CASCADE: .drop-set-row and its children (teal) resolve to the exact pre-conversion literals', (assert)=>{

@@ -146,6 +146,7 @@
     --spot-green:#1E9E4A; /* target #1E9E4A */
     --spot-white:#E6E6E2; /* target #E6E6E2 */
     --spot-off:#3A3A3D; /* target #3A3A3D */
+    --rest-dot:var(--spot-white); /* v3.690 (UX-48): a rest day's dot, the spot ink that reads on this theme's card */
     --on-red:#FFFFFF; /* target #FFFFFF */
     --on-blue:#FFFFFF; /* target #FFFFFF */
     --on-yellow:#0C0C0D; /* target #0C0C0D */
@@ -442,6 +443,7 @@
       --spot-green:#1E9E4A; /* target #1E9E4A */
       --spot-white:#E6E6E2; /* target #E6E6E2 */
       --spot-off:#2E2E31; /* target #2E2E31 */
+      --rest-dot:var(--spot-off);
       --on-red:#FFFFFF; /* target #FFFFFF */
       --on-blue:#FFFFFF; /* target #FFFFFF */
       --on-yellow:#0C0C0D; /* target #0C0C0D */
@@ -2220,7 +2222,7 @@
   /* Filled for what happened, hollow for what didn't — so a missed day reads
      as an absence at a glance rather than as another kind of mark. */
   .calendar-cell-dot.mark-trained{background:var(--plate-green); box-shadow:0 0 6px -1px rgba(var(--plate-green-rgb),0.65);}
-  .calendar-cell-dot.mark-rest{background:var(--plate-blue); opacity:0.75;}
+  .calendar-cell-dot.mark-rest{background:var(--rest-dot);} /* v3.690 (UX-48): a spot ink, not blue; the legend and the month's rest days share this one rule */
   .calendar-cell-dot.mark-off{background:transparent; border:1px solid var(--text-muted); opacity:0.6;}
   .settings-section{margin-bottom:20px;}
   .settings-section > .care-label:first-child{
@@ -2433,13 +2435,13 @@
      row's font-weight/size from the print stylesheet instead. Disambiguated
      rather than left as a landmine. */
   .prt-ex-name{font-weight:600; font-size:13.5px;}
+  /* v3.690 (UX-48): a plain label, no pill and no purple (not a plate ink). */
   .pr-type-tag{
-    font-size:11px; font-weight:700; color:var(--plate-purple); background:rgba(var(--plate-purple-rgb),0.12);
-    border:1px solid rgba(var(--plate-purple-rgb),0.3); border-radius:var(--radius-pill); padding:1px 7px; margin-left:4px; vertical-align:1px;
+    font-size:12px; font-weight:500; color:var(--text-2); /* no margin: the space before it separates it, and a wrapped tag starts flush */
   }
   .pr-day-label{font-size:11px; color:var(--text-muted); margin-top:1px;}
   .pr-stat{
-    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:15px; letter-spacing:-0.01em; color:var(--plate-yellow); font-weight:700; flex:0 0 auto; text-align:right;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:15px; letter-spacing:-0.01em; color:var(--text); font-weight:600; flex:0 0 auto; text-align:right; /* v3.690 (UX-48): the figure in the type, not a hue */
   }
   /* v3.435: every sparkline's footer (start · summary · end). The summary sat
      squeezed between the two end values and wrapped them ("1560 / cal").
@@ -7793,7 +7795,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.689';
+const APP_VERSION = '3.690';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9706,6 +9708,9 @@ const WHATS_NEW = {
   ]},
   '3.689': { headline: 'Progress, calmer', points: [
     'Further down Progress, changes read as plain numbers with their + or − (no red and green), the weekly volume bars are ink (grey when a group is under its weekly floor), and the jump chips match the lift chips above them.',
+  ]},
+  '3.690': { headline: 'Records in plain ink', points: [
+    'History\'s PR timeline shows each record in plain text (no yellow figures or purple tags), and rest days on the calendars are a grey-white dot instead of blue.',
   ]},
 };
 
