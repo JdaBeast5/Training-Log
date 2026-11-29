@@ -176,6 +176,7 @@
     --plate-blue:#5B7CFF;
     --plate-yellow:#F5C518;
     --plate-green:#32D74B;
+    --positive:var(--plate-green); --warning:var(--plate-yellow); --negative:var(--plate-red); /* v3.683 (UX-43): the state inks, named */
     --plate-purple:#B26BFF;
     --plate-orange:#FF7A33;
     --plate-teal:#2FB8C4;
@@ -481,6 +482,7 @@
       --plate-orange:#B04400;
       --plate-yellow:#8F6200;
       --plate-green:#187A33;
+      --positive:var(--plate-green); --warning:var(--plate-yellow); --negative:var(--plate-red); /* v3.683 (UX-43): the state inks, named */
       --plate-teal:#0B7480;
       --plate-purple:#8436D6;
       --plate-blue:#3A57E0;
@@ -657,13 +659,12 @@
   .streak-badge.zero{background:var(--surface2); border-color:var(--line); color:var(--text-muted); font-weight:500; box-shadow:none;}
   .streak-badge.streak-pulse{ animation:streakPulse 0.7s var(--ease-spring); }
   @keyframes streakPulse{ 0%{transform:scale(1);} 35%{transform:scale(1.18);} 60%{transform:scale(0.94);} 100%{transform:scale(1);} }
+  /* v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in the ink, no glow. */
   .supplement-streak{
     display:inline-flex; align-items:center; margin-bottom:10px;
-    background:linear-gradient(160deg, rgba(var(--plate-green-rgb),0.14), rgba(var(--plate-green-rgb),0.05));
-    border:1px solid rgba(var(--plate-green-rgb),0.32);
-    border-radius:var(--radius-pill); padding:4px 12px; font-family:var(--font-mono); font-variant-numeric:tabular-nums;
-    font-size:12px; color:var(--plate-green); font-weight:600;
-    box-shadow:inset 0 1px 0 rgba(var(--surface-white-rgb),0.08), 0 4px 12px -7px rgba(var(--plate-green-rgb),0.35);
+    background:var(--surface-2); border:0; border-left:4px solid var(--positive); color:var(--text); box-shadow:none;
+    border-radius:var(--radius-sm); padding:4px 12px; font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-size:12px; font-weight:600;
   }
 
   .tabs-header{display:flex; align-items:center; justify-content:space-between; padding-top:14px;}
@@ -1467,21 +1468,9 @@
   .pf-condition-text{ font-size:12.5px; line-height:1.45; }
   .pf-condition-note{ color:var(--text-muted); font-size:11.5px; display:block; margin-top:2px; }
 
-  .goal-feedback-good{
-    padding:10px 12px; background:rgba(var(--plate-green-rgb),0.1); border:1px solid rgba(var(--plate-green-rgb),0.32);
-    border-radius:var(--radius-sm); font-size:12.5px; line-height:1.5; color:var(--plate-green);
-    box-shadow:var(--rim), 0 4px 14px -8px rgba(var(--plate-green-rgb),0.35);
-  }
-  .goal-feedback-neutral{
-    padding:10px 12px; background:rgba(var(--plate-blue-rgb),0.08); border:1px solid rgba(var(--plate-blue-rgb),0.28);
-    border-radius:var(--radius-sm); font-size:12.5px; line-height:1.5; color:var(--text);
-    box-shadow:var(--rim), 0 4px 14px -8px rgba(var(--plate-blue-rgb),0.35);
-  }
-  .goal-feedback-warn{
-    padding:10px 12px; background:rgba(var(--plate-yellow-rgb),0.12); border:1px solid rgba(var(--plate-yellow-rgb),0.38);
-    border-radius:var(--radius-sm); font-size:12.5px; line-height:1.5; color:var(--plate-yellow);
-    box-shadow:var(--rim), 0 4px 14px -8px rgba(var(--plate-yellow-rgb),0.35);
-  }
+  .goal-feedback-good{padding:10px 12px; background:var(--surface-2); border:0; border-left:4px solid var(--positive); color:var(--text); box-shadow:none; border-radius:var(--radius-sm); font-size:12.5px; line-height:1.5;}
+  .goal-feedback-neutral{padding:10px 12px; background:var(--surface-2); border:0; border-left:4px solid var(--text-3); color:var(--text); box-shadow:none; border-radius:var(--radius-sm); font-size:12.5px; line-height:1.5;}
+  .goal-feedback-warn{padding:10px 12px; background:var(--surface-2); border:0; border-left:4px solid var(--warning); color:var(--text); box-shadow:none; border-radius:var(--radius-sm); font-size:12.5px; line-height:1.5;}
   /* v3.437: on Analysis a neutral note is just the sentence under its chart —
      only good and warning earn a tinted box, so the box itself means
      something. (Elsewhere, e.g. AI replies on Today and Log, the neutral
@@ -1846,21 +1835,13 @@
   .progress-hint{
     padding:2px 0; font-size:11.5px; color:var(--text-muted); font-family:var(--font-mono); font-variant-numeric:tabular-nums;
   }
-  .progress-badge{
-    margin:4px 0 2px; padding:7px 10px; background:rgba(var(--plate-yellow-rgb),0.12); border:1px solid rgba(var(--plate-yellow-rgb),0.38);
-    border-radius:var(--radius-sm); font-size:12px; color:var(--plate-yellow); line-height:1.4;
-    box-shadow:var(--rim), 0 4px 12px -7px rgba(var(--plate-yellow-rgb),0.35);
-  }
+  .progress-badge{margin:4px 0 2px; padding:7px 10px; background:var(--surface-2); border:0; border-left:4px solid var(--warning); color:var(--text); box-shadow:none; border-radius:var(--radius-sm); font-size:12px; line-height:1.4;}
   .progress-badge-decrease{
     margin:4px 0 2px; padding:7px 10px; background:rgba(230,126,34,0.12); border:1px solid rgba(230,126,34,0.38);
     border-radius:var(--radius-sm); font-size:12px; color:#E67E22; line-height:1.4;
     box-shadow:var(--rim), 0 4px 12px -7px rgba(230,126,34,0.35);
   }
-  .progress-badge-deload{
-    margin:4px 0 2px; padding:7px 10px; background:rgba(var(--plate-red-rgb),0.12); border:1px solid rgba(var(--plate-red-rgb),0.38);
-    border-radius:var(--radius-sm); font-size:12px; color:var(--plate-red); line-height:1.4;
-    box-shadow:var(--rim), 0 4px 12px -7px rgba(var(--plate-red-rgb),0.35);
-  }
+  .progress-badge-deload{margin:4px 0 2px; padding:7px 10px; background:var(--surface-2); border:0; border-left:4px solid var(--negative); color:var(--text); box-shadow:none; border-radius:var(--radius-sm); font-size:12px; line-height:1.4;}
 
   .ex-rpe{width:var(--set-meta-col);}
   /* Describe a Meal's dictation button. These were the set row's voice-button
@@ -2643,11 +2624,7 @@
   .profile-row-2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .height-inputs{display:flex; align-items:center; gap:6px;}
   .height-unit{font-size:12px; color:var(--text-muted);}
-  .program-rec-banner{
-    margin:0 0 18px; padding:14px 16px; background:rgba(var(--plate-green-rgb),0.12); border:1px solid rgba(var(--plate-green-rgb),0.38);
-    border-radius:var(--radius-lg); font-size:13px; line-height:1.5;
-    box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.06) inset, 0 8px 22px -12px rgba(var(--plate-green-rgb),0.4);
-  }
+  .program-rec-banner{margin:0 0 18px; padding:14px 16px; background:var(--surface-2); border:0; border-left:4px solid var(--positive); color:var(--text); box-shadow:none; border-radius:var(--radius-lg); font-size:13px; line-height:1.5;}
   .program-rec-banner b{color:var(--plate-green);}
   .program-rec-actions{display:flex; gap:8px; margin-top:10px;}
   .program-rec-btn{
@@ -3035,11 +3012,7 @@
   #barWater{background:var(--text);}
   .sleep-avg{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12px; color:var(--plate-blue); margin:8px 0; font-weight:600;}
 
-  .cycle-current-banner{
-    margin-top:14px; padding:14px; background:rgba(var(--plate-blue-rgb),0.1); border:1px solid rgba(var(--plate-blue-rgb),0.32);
-    border-radius:var(--radius-md);
-    box-shadow:var(--rim), 0 6px 16px -9px rgba(var(--plate-blue-rgb),0.35);
-  }
+  .cycle-current-banner{margin-top:14px; padding:14px; background:var(--surface-2); border:0; border-left:4px solid var(--text-3); color:var(--text); box-shadow:none; border-radius:var(--radius-md);}
   .cycle-current-title{font-family:var(--font-sans); font-size:16px; font-weight:700; letter-spacing:-0.01em; color:var(--plate-blue); margin-bottom:4px;}
   .cycle-current-day{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-muted); margin-bottom:10px;}
   .cycle-phase-card{
@@ -3665,11 +3638,7 @@
     box-shadow:var(--rim), 0 8px 20px -14px rgba(var(--overlay-black-rgb),0.5);
     transition:background 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
   }
-  .log-date-bar.backdating{
-    background:linear-gradient(160deg, rgba(var(--plate-yellow-rgb),0.14), rgba(var(--plate-yellow-rgb),0.05));
-    border-color:rgba(var(--plate-yellow-rgb),0.32);
-    box-shadow:inset 0 1px 0 rgba(var(--surface-white-rgb),0.08), 0 10px 24px -14px rgba(var(--plate-yellow-rgb),0.35);
-  }
+  .log-date-bar.backdating{background:var(--surface-2); border-color:var(--rule); border-left:4px solid var(--warning); box-shadow:none;} /* v3.683 (UX-43): the yellow label stays */
   .log-date-nav{
     flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:1px solid rgba(var(--surface-white-rgb),0.07);
     background:var(--row-fill); color:var(--text); font-size:15px; cursor:pointer; line-height:1;
@@ -4046,9 +4015,9 @@
     margin-top:14px; padding:12px 14px; border-radius:var(--radius-md); font-size:13px; line-height:1.5;
     box-shadow:var(--rim), 0 6px 16px -9px rgba(var(--overlay-black-rgb),0.4);
   }
-  .care-banner-urgent{background:rgba(var(--plate-red-rgb),0.12); border:1px solid rgba(var(--plate-red-rgb),0.42); color:var(--text); box-shadow:var(--rim), 0 6px 16px -9px rgba(var(--plate-red-rgb),0.4);}
+  .care-banner-urgent{background:var(--surface-2); border:0; border-left:4px solid var(--negative); color:var(--text); box-shadow:none;}
   .care-banner-urgent b{color:var(--plate-red);}
-  .care-banner-caution{background:rgba(var(--plate-yellow-rgb),0.1); border:1px solid rgba(var(--plate-yellow-rgb),0.38); color:var(--text); box-shadow:var(--rim), 0 6px 16px -9px rgba(var(--plate-yellow-rgb),0.35);}
+  .care-banner-caution{background:var(--surface-2); border:0; border-left:4px solid var(--warning); color:var(--text); box-shadow:none;}
   .care-banner-caution b{color:var(--plate-yellow);}
   .care-banner ul{margin:8px 0 0 18px; padding:0;}
   .care-banner li{margin-bottom:4px;}
@@ -4363,17 +4332,10 @@
     color:var(--text); font-size:12px; line-height:1.45;
   }
 
-  .ex-caution{
-    margin-top:4px; padding:6px 10px; background:rgba(var(--plate-red-rgb),0.1); border:1px solid rgba(var(--plate-red-rgb),0.32);
-    border-radius:var(--radius-sm); font-size:11.5px; color:var(--plate-red);
-    box-shadow:var(--rim), 0 4px 12px -7px rgba(var(--plate-red-rgb),0.32);
-  }
+  .ex-caution{margin-top:4px; padding:6px 10px; background:var(--surface-2); border:0; border-left:4px solid var(--negative); color:var(--text); box-shadow:none; border-radius:var(--radius-sm); font-size:11.5px;}
   /* v3.523 (BL-70): a relief move on its own resting region. Advice, not a
      warning: neutral blue instead of the red caution, and an info icon. */
-  .ex-caution.ex-caution-relief{
-    background:rgba(var(--plate-blue-rgb),0.08); border-color:rgba(var(--plate-blue-rgb),0.28); color:var(--text-muted);
-    box-shadow:var(--rim);
-  }
+  .ex-caution.ex-caution-relief{border-left-color:var(--text-3); color:var(--text-muted);} /* v3.683 (UX-43): informational, the neutral bar */
   .ex-ai-tailor-btn{
     display:block; margin-top:6px; background:none; border:none; color:var(--plate-blue); font-size:11px; font-weight:600;
     text-decoration:underline; cursor:pointer; padding:0; font-family:var(--font-sans);
@@ -7815,7 +7777,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.682';
+const APP_VERSION = '3.683';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9707,6 +9669,9 @@ const WHATS_NEW = {
   ]},
   '3.682': { headline: 'One way to select', points: [
     'Selected chips and options (Food categories, exercise swaps, the calendar day) now select in the app\'s ink, like Progress\'s lift chips, instead of blue.',
+  ]},
+  '3.683': { headline: 'Calmer notes', points: [
+    'Warnings, cautions and good-news notes are flat now: a coloured bar on the left and plain text, with no glowing tinted box.',
   ]},
 };
 

@@ -58,7 +58,8 @@ test('REAL CSSOM (v3.398): the date bar is glass, its arrows and the calendar ar
   assert.strictEqual(declared('.log-date-bar', 'background'), 'var(--glass-fill)');
   assert.strictEqual(declared('.log-date-nav', 'background'), 'var(--row-fill)');
   assert.strictEqual(declared('.calendar-nav-btn', 'background'), 'var(--row-fill)');
-  assert.match(declared('.log-date-bar.backdating', 'background'), /plate-yellow-rgb/);
+  // Re-pinned v3.683 (UX-43): backdating is a flat bar with the --warning edge (its label stays yellow), not a yellow tint.
+  assert.strictEqual(declared('.log-date-bar.backdating', 'background'), 'var(--surface-2)');
 });
 
 // v3.399 — The secondary buttons and chips inside cards: History / Edit /
