@@ -1924,3 +1924,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.685 (UX-45, PR #284): Geist Mono is used only by `.app-footer`; `test-mono-retired.js` pins that. Any new figure rule should use `--font-sans` with `tabular-nums`.
 - **Flagged:** in `--today` full-page shots, the fixed "Pull to refresh" pill and tab bar can land at different scroll points between runs (dark tday diff of 8%, with identical content).
 - **Next:** 80h1 UX-52.
+- v3.686 (UX-52, PR #285, on #284): off Today the header's three buttons are bare 44px icons in `--text`. The cog is at `right:-10px`, search at 34px and coach at 78px, all `top:-2px`; `.eyebrow-row` clears 126px. `#viewTitle` is the display face at 44px. Don't add `box-shadow` to those buttons: the no-glow suites forbid it.
+- **Next:** 80i UX-46 (Food's lower half in the world's ink).
