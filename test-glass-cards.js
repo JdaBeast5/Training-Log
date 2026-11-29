@@ -45,12 +45,13 @@ test('sabotage anchor: the real document holds cards in every main view', (asser
   assert.ok(cards().length >= 40, `found ${cards().length}`);
 });
 
-test('REAL CSSOM: base .card is a glass panel built from the glass tokens', (assert)=>{
+// 2026-11-29 (v3.692, UX-50, owner 2026-11-23): cards stop being panels; a card is a ruled section on the ground (test-sections.js).
+test('REAL CSSOM: base .card is a ruled section, no longer a glass panel', (assert)=>{
   const c = only('.card');
-  assert.strictEqual(c.getPropertyValue('background'), 'var(--glass-fill)');
-  assert.match(c.getPropertyValue('border'), /var\(--glass-hair\)/);
-  assert.strictEqual(c.getPropertyValue('border-radius'), 'var(--radius-card)');
-  assert.match(c.getPropertyValue('box-shadow'), /var\(--glass-shine\).*var\(--glass-shadow\)/);
+  assert.strictEqual(c.getPropertyValue('background'), 'none');
+  assert.strictEqual(c.getPropertyValue('border-top'), '1px solid var(--rule)');
+  assert.strictEqual(c.getPropertyValue('border-radius'), '0px');
+  assert.strictEqual(c.getPropertyValue('box-shadow'), 'none');
 });
 
 test('REAL :root: the glass tokens exist and are built from the shared rgb tokens (no literals)', (assert)=>{

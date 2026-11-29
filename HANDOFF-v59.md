@@ -1937,3 +1937,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80l UX-49 (Care and Learn in the world's ink).
 - v3.691 (UX-49, PR #290): the pain slider is a flat track with an ink thumb. Its fill exists in Firefox only (`::-moz-range-progress`); an iPhone fill would need a wrapper and a JS width. `.care-type-tag` is one plain rule. `.masterclass-close-btn` joins the secondary block.
 - **Next:** 80m UX-50 (cards become ruled sections; notices are included, owner 2026-11-29). Remove `.card` and the notice rule from `LEFT_TO` in `test-food-lower.js` when it lands.
+- v3.692 (UX-50, PR #291): `.card` is a ruled section; `.settings-panel-body .card` restates the panel. Notices are flat `--surface-2`. Swipe rows fill with `--ground` (`--surface-1` inside the Settings sheet). `--rim` is deferred to UX-54.
+- **Next:** 80m1 UX-54 (one text field, option A outlined). Then remove the six field rules from `LEFT_TO` in `test-food-lower.js`.
