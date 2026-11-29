@@ -72,7 +72,7 @@ test('REAL invocation (v3.472): the goal sentence for each kind of pace', (asser
   assert.match(w.describeGoalPace(180, 170, -0.2, `${year}-11-01`), new RegExp(`around [A-Z][a-z]{2} \\d+, ${year + 1}\\.$`), 'a date in another year names the year');
 });
 
-const SPARK = [...fns('getTodayKey', 'dateKeyMinusDays', 'getAnalysisTrendRangeDays', 'toDisplayWeight', 'trimUnitNum', 'fmtWeight', 'parseDateKey', 'formatDate', 'describeGoalPace', 'computeWeightTrend' /* v3.576 (BL-16) */, 'renderSparkline')];
+const SPARK = [...fns('getTodayKey', 'dateKeyMinusDays', 'getAnalysisTrendRangeDays', 'toDisplayWeight', 'trimUnitNum', 'fmtWeight', 'parseDateKey', 'formatDate', 'describeGoalPace', 'computeWeightTrend' /* v3.576 (BL-16) */, 'trendLineSvg' /* v3.684 (UX-44) */, 'renderSparkline')];
 function spark(goalWeight){
   const today = new Date(); const key = d => { const x = new Date(today); x.setDate(x.getDate() - d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
   const entries = [21, 14, 7, 0].map((d, i) => ({date:key(d), weight:184 - i}));

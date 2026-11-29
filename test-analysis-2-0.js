@@ -39,7 +39,7 @@ test('REAL CSSOM (v3.435): the ends share the first line, the summary takes its 
 
 test('REAL invocation (v3.435): a day-value trend reads "Avg … · target … · N days"', (assert)=>{
   const { window } = runJsdom('<div id="c"></div>', 'window.filterDatesByRange = d => d;',
-    [extractFunction(src, 'renderDayValueTrend'),
+    [extractFunction(src, 'trendLineSvg') /* v3.684 (UX-44) */, extractFunction(src, 'renderDayValueTrend'),
      `renderDayValueTrend('c', {'2026-10-01':1500, '2026-10-02':1700, '2026-10-03':1600}, {label:'calorie', color:'red', target:2000, rangeDays:null, formatValue:v=>Math.round(v)+' cal'});`]);
   const spans = [...window.document.querySelectorAll('#c .trend-labels > span')].map(s => s.textContent);
   assert.deepStrictEqual(spans, ['1500 cal', 'Avg 1600 cal · target 2000 cal · 3 days', '1600 cal']);
@@ -51,7 +51,7 @@ test('REAL invocation (v3.435): a day-value trend reads "Avg … · target … �
 // on the chart — 29% under target reads as a gap, not just a number.
 function dayChart(target){
   const { window } = runJsdom('<div id="c"></div>', 'window.filterDatesByRange = d => d;',
-    [extractFunction(src, 'renderDayValueTrend'),
+    [extractFunction(src, 'trendLineSvg') /* v3.684 (UX-44) */, extractFunction(src, 'renderDayValueTrend'),
      `renderDayValueTrend('c', {'2026-10-01':1500, '2026-10-02':1700, '2026-10-03':1600}, {label:'calorie', color:'red', ${target ? `target:${target},` : ''} rangeDays:null, formatValue:v=>Math.round(v)+' cal'});`]);
   return window.document;
 }
@@ -72,7 +72,8 @@ test('REAL invocation (v3.436): no target (Care\'s pain trend), no line, scale u
 });
 
 test('REAL CSS (v3.436): the target line is quiet — muted, dashed, a fixed hairline', (assert)=>{
-  assert.match(CSS, /\.trend-target\{stroke:var\(--text-muted\); stroke-width:1\.2; stroke-dasharray:5 5;[^}]*vector-effect:non-scaling-stroke;\}/);
+  // v3.684 (UX-44): the target line is --text-3 (was --text-muted).
+  assert.match(CSS, /\.trend-target\{stroke:var\(--text-3\); stroke-width:1\.2; stroke-dasharray:5 5;[^}]*vector-effect:non-scaling-stroke;\}/);
 });
 
 // v3.437 — Fewer boxes. Every Analysis chart ended in a tinted, glowing box,
@@ -170,7 +171,7 @@ test('REAL source (v3.441): the RPE footer and note never print a bare 0', (asse
 async function rpeYs(avgs){
   const { window } = runJsdom('<div id="rpeTrend"></div>', `
     window.computeWeeklyRpeAvg = async () => ${JSON.stringify(avgs.map((avg, i) => ({weekStart:'w' + i, label:'W' + i, avg})))};
-    window.icon = () => '';`, [extractFunction(src, 'renderRpeTrend'), 'window.__done = renderRpeTrend();']);
+    window.icon = () => '';`, [extractFunction(src, 'trendLineSvg') /* v3.684 (UX-44) */, extractFunction(src, 'renderRpeTrend'), 'window.__done = renderRpeTrend();']);
   await window.__done;
   const line = window.document.querySelector('#rpeTrend polyline');
   return line.getAttribute('points').split(' ').map(p => +(+p.split(',')[1]).toFixed(2));

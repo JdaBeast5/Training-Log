@@ -2436,13 +2436,19 @@
      summary gets its own line in the text face. One class for all five
      (was .rpe-trend-labels on three and the same rule inline on two). */
   /* v3.436: the target as a quiet dashed reference line across the chart. */
-  .trend-target{stroke:var(--text-muted); stroke-width:1.2; stroke-dasharray:5 5; opacity:0.7; vector-effect:non-scaling-stroke;}
+  .trend-target{stroke:var(--text-3); stroke-width:1.2; stroke-dasharray:5 5; opacity:0.7; vector-effect:non-scaling-stroke;}
   /* v3.576 (BL-16): the smoothed trend over the raw weigh-ins. */
   .weight-trend-line{stroke:var(--text); stroke-width:2; opacity:0.9; vector-effect:non-scaling-stroke; stroke-linejoin:round;}
+  /* v3.684 (UX-44): the trend line is ink, 2 px at any width, no fill; the
+     target line is --text-3. On the weight chart the weigh-ins are the quiet
+     line and the smoothed trend (above) the ink one. */
+  .trend-line{stroke:var(--text); stroke-width:2; vector-effect:non-scaling-stroke; stroke-linejoin:round; stroke-linecap:round;}
+  .trend-line.trend-line-raw{stroke:var(--text-3); stroke-width:1.5;}
+  .trend-dot{stroke:var(--text); stroke-width:6; stroke-linecap:round; vector-effect:non-scaling-stroke; fill:none;}
   .trend-labels{
     display:grid; grid-template-columns:auto auto; grid-template-areas:"start end" "sum sum";
     column-gap:12px; row-gap:4px; margin-top:6px;
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-muted);
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-2);
   }
   .trend-labels > :nth-child(1){grid-area:start; white-space:nowrap;}
   .trend-labels > :nth-child(3){grid-area:end; justify-self:end; white-space:nowrap;}
@@ -7777,7 +7783,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.683';
+const APP_VERSION = '3.684';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9672,6 +9678,9 @@ const WHATS_NEW = {
   ]},
   '3.683': { headline: 'Calmer notes', points: [
     'Warnings, cautions and good-news notes are flat now: a coloured bar on the left and plain text, with no glowing tinted box.',
+  ]},
+  '3.684': { headline: 'Plainer trend charts', points: [
+    'The trend charts in Progress and Care are a single line now, with no shaded area under it and a dot on the latest day.',
   ]},
 };
 
@@ -44862,6 +44871,23 @@ function filterDatesByRange(dates, rangeDays){
   return dates.filter(d=> d >= cutoff);
 }
 
+// v3.684 (UX-44): one drawing for the trend charts. The line is the data:
+// ink, 2 px at any width, no area fill, a dot on the latest point, and the
+// dashed target line (if any) under it. pts is the "x,y x,y" string the
+// builders already make; opts.extra is drawn last (the weight trend's
+// smoothed line), opts.lineClass replaces the line's class.
+function trendLineSvg(pts, opts){
+  const o = opts || {}, w = o.w || 600, h = o.h || 70, pad = o.pad == null ? 8 : o.pad;
+  const last = String(pts).trim().split(/\s+/).pop().split(',');
+  const target = o.targetY == null ? '' : `<line class="trend-target" x1="${pad}" y1="${o.targetY}" x2="${w-pad}" y2="${o.targetY}"/>`;
+  return `<svg class="sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+      ${target}
+      <polyline class="${o.lineClass || 'trend-line'}" fill="none" points="${pts}"/>
+      ${o.extra || ''}
+      <path class="trend-dot" d="M${last[0]},${last[1]}h0"/>
+    </svg>`;
+}
+
 function renderDayValueTrend(elId, dayTotals, opts){
   const el = document.getElementById(elId);
   const totalDates = Object.keys(dayTotals).length;
@@ -44901,17 +44927,7 @@ function renderDayValueTrend(elId, dayTotals, opts){
   const insight = opts.insight ? opts.insight(values, avg, opts.target) : null;
   const insightHtml = insight ? `<div class="${insight.status==='good'?'goal-feedback-good':insight.status==='warn'?'goal-feedback-warn':'goal-feedback-neutral'}" style="margin-top:10px;">${insight.text}</div>` : '';
   el.innerHTML = `
-    <svg class="sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="grad-${elId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${opts.color}" stop-opacity="0.32"/>
-          <stop offset="100%" stop-color="${opts.color}" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <polygon points="${pad},${h} ${pts} ${w-pad},${h}" fill="url(#grad-${elId})"/>
-      ${hasTarget ? `<line class="trend-target" x1="${pad}" y1="${targetY}" x2="${w-pad}" y2="${targetY}"/>` : ''}
-      <polyline fill="none" stroke="${opts.color}" stroke-width="2.5" points="${pts}"/>
-    </svg>
+    ${trendLineSvg(pts, {w, h, pad, targetY})}
     <div class="trend-labels">
       <span>${opts.formatValue(values[0])}</span>
       <span>Avg ${opts.formatValue(avg)}${targetNote} · ${recent.length} days</span>
@@ -44925,7 +44941,7 @@ function renderNutritionTrend(foodDays){
   const dayTotals = {};
   Object.keys(foodDays).forEach(date=> dayTotals[date] = foodDays[date].cal);
   renderDayValueTrend('nutritionChart', dayTotals, {
-    label: 'calorie', color: 'var(--plate-orange)', target: targets.cal,
+    label: 'calorie', target: targets.cal,
     rangeDays: getAnalysisTrendRangeDays(),
     formatValue: v=> `${Math.round(v)} cal`,
     insight: (values, avg, target)=>{
@@ -44940,7 +44956,7 @@ function renderNutritionTrend(foodDays){
 
 function renderWaterTrend(waterDays){
   renderDayValueTrend('waterChart', waterDays, {
-    label: 'water', color: '#4FC3F7', target: computeWaterTarget(userProfile),
+    label: 'water', target: computeWaterTarget(userProfile),
     rangeDays: getAnalysisTrendRangeDays(),
     formatValue: v=> `${Math.round(v)} oz`,
     insight: (values, avg, target)=>{
@@ -44956,7 +44972,7 @@ function renderSleepTrend(sleepEntries){
   const dayTotals = {};
   sleepEntries.forEach(e=>{ if(e.date && e.hours!=null) dayTotals[e.date] = Number(e.hours); });
   renderDayValueTrend('sleepChart', dayTotals, {
-    label: 'sleep', color: '#B39DDB', target: 8,
+    label: 'sleep', target: 8,
     rangeDays: getAnalysisTrendRangeDays(),
     formatValue: v=> `${v.toFixed(1)} hrs`,
     insight: (values, avg)=>{
@@ -44997,7 +45013,7 @@ function renderBPTrend(entries){
   const dayTotals = averageByDay(entries, e=> e.systolic);
   const diastolicByDay = averageByDay(entries, e=> e.diastolic);
   renderDayValueTrend('bpChart', dayTotals, {
-    label: 'blood pressure', color: 'var(--plate-orange)',
+    label: 'blood pressure',
     rangeDays,
     formatValue: v=> `${Math.round(v)}`,
     insight: (values, avg)=>{
@@ -45021,7 +45037,7 @@ function renderGlucoseTrend(entries){
   }
   const dayTotals = averageByDay(entries, e=> e.value);
   renderDayValueTrend('glucoseChart', dayTotals, {
-    label: 'glucose', color: '#4FC3F7',
+    label: 'glucose',
     rangeDays: getAnalysisTrendRangeDays(),
     formatValue: v=> `${Math.round(v)} mg/dL`,
     insight: (values, avg)=>{
@@ -45237,18 +45253,7 @@ function renderSparkline(entries){
     insightHtml = `<div class="${status==='good'?'goal-feedback-good':status==='warn'?'goal-feedback-warn':'goal-feedback-neutral'}" style="margin-top:10px;">${text}</div>`;
   }
   el.innerHTML = `
-    <svg class="sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="gradWeightTrend" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#5B7CFF" stop-opacity="0.32"/>
-          <stop offset="100%" stop-color="#5B7CFF" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <polygon points="${pad},${h} ${pts} ${w-pad},${h}" fill="url(#gradWeightTrend)"/>
-      <polyline fill="none" stroke="#5B7CFF" stroke-width="2.5" points="${pts}"/>
-      <polyline class="weight-trend-line" fill="none" points="${trendPts}"/>
-      ${goalY == null ? '' : `<line class="trend-target" x1="${pad}" x2="${w-pad}" y1="${goalY}" y2="${goalY}"/>`}
-    </svg>
+    ${trendLineSvg(pts, {w, h, pad, targetY: goalY, lineClass: 'trend-line trend-line-raw', extra: `<polyline class="weight-trend-line" fill="none" points="${trendPts}"/>`})}
     <div class="trend-labels">
       <span>${fmtWeight(sorted[0].weight)}</span>
       <span class="${deltaClass}">${deltaSign}${deltaDisplay} ${weightUnit} over ${sorted.length} entries</span>
@@ -48883,7 +48888,7 @@ async function fetchPainDays(preloadedLog){
 
 function renderPainTrend(painDays){
   renderDayValueTrend('painChart', painDays, {
-    label: 'pain', color: 'var(--plate-red)',
+    label: 'pain',
     formatValue: v=> `${v}/10`,
     insight: (values, avg)=>{
       const recentAvg = values.slice(-3).reduce((a,b)=>a+b,0) / Math.min(3, values.length);
@@ -50944,16 +50949,7 @@ async function renderCardioTrend(){
   }
 
   el.innerHTML = `
-    <svg class="sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="gradCardioTrend" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="var(--plate-teal)" stop-opacity="0.30"/>
-          <stop offset="100%" stop-color="var(--plate-teal)" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <polygon points="${pad},${h} ${pts} ${w-pad},${h}" fill="url(#gradCardioTrend)"/>
-      <polyline fill="none" stroke="var(--plate-teal)" stroke-width="2.5" points="${pts}"/>
-    </svg>
+    ${trendLineSvg(pts, {w, h, pad})}
     <div class="trend-labels">
       <span>${fmtDistance(first.metres)}</span>
       <span class="${deltaClass}">${distPct!=null ? `${distPct>=0?'+':''}${distPct}%` : 'new'} over ${withData.length} weeks</span>
@@ -51008,16 +51004,7 @@ async function renderRpeTrend(){
   }
 
   el.innerHTML = `
-    <svg class="sparkline" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="gradRpeTrend" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#4FC3F7" stop-opacity="0.30"/>
-          <stop offset="100%" stop-color="#4FC3F7" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <polygon points="${pad},${h} ${pts} ${w-pad},${h}" fill="url(#gradRpeTrend)"/>
-      <polyline fill="none" stroke="#4FC3F7" stroke-width="2.5" points="${pts}"/>
-    </svg>
+    ${trendLineSvg(pts, {w, h, pad})}
     <div class="trend-labels">
       <span>RPE ${withData[0].avg.toFixed(1)}</span>
       <span class="${deltaClass}">${delta ? `${deltaSign}${delta} RPE` : 'No change'} over ${withData.length} weeks</span>

@@ -27,6 +27,7 @@ test('renderPainTrend: a "trending down" verdict renders the real check icon SVG
   const scriptChunks = [
     extractConst(src, 'ICONS'),
     extractFunction(src, 'icon'),
+    extractFunction(src, 'trendLineSvg'), // v3.684 (UX-44)
     extractFunction(src, 'renderDayValueTrend'),
     extractFunction(src, 'renderPainTrend'),
     // Pain trending down over the window: first entry high, last two entries

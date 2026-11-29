@@ -14,7 +14,7 @@ const getTodayKeySrc = extractFunction(src, 'getTodayKey');
 const dateKeyMinusDaysSrc = extractFunction(src, 'dateKeyMinusDays');
 const getAnalysisTrendRangeDaysSrc = extractFunction(src, 'getAnalysisTrendRangeDays');
 const filterDatesByRangeSrc = extractFunction(src, 'filterDatesByRange');
-const renderDayValueTrendSrc = extractFunction(src, 'renderDayValueTrend');
+const renderDayValueTrendSrc = extractFunction(src, 'trendLineSvg') /* v3.684 (UX-44): the charts' one drawing */ + '\n' + extractFunction(src, 'renderDayValueTrend');
 const averageByDaySrc = extractFunction(src, 'averageByDay');
 const categorizeBPSrc = extractFunction(src, 'categorizeBP');
 const categorizeGlucoseSrc = extractFunction(src, 'categorizeGlucose');
@@ -24,7 +24,7 @@ const renderBPTrendSrc = extractFunction(src, 'renderBPTrend');
 const renderGlucoseTrendSrc = extractFunction(src, 'renderGlucoseTrend');
 // 2026-10-28 (v3.472): renderSparkline adds the goal weight sentence through
 // describeGoalPace (test-goal-weight.js), so it and its date helpers load too.
-const renderSparklineSrc = ['parseDateKey', 'formatDate', 'describeGoalPace', 'computeWeightTrend' /* v3.576 (BL-16) */, 'renderSparkline'].map(n => extractFunction(src, n)).join('\n');
+const renderSparklineSrc = ['parseDateKey', 'formatDate', 'describeGoalPace', 'computeWeightTrend' /* v3.576 (BL-16) */, 'trendLineSvg' /* v3.684 (UX-44) */, 'renderSparkline'].map(n => extractFunction(src, n)).join('\n');
 const toDisplayWeightSrc = extractFunction(src, 'toDisplayWeight');
 const trimUnitNumSrc = extractFunction(src, 'trimUnitNum');
 const fmtWeightSrc = extractFunction(src, 'fmtWeight');
