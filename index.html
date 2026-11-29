@@ -3640,22 +3640,27 @@
   /* v3.306 (2.0, Apple HIG inset grouped list): one glass group, hairline
      separators, each row an icon, a name, one line on what is inside, and a
      chevron. The current view is marked, not filled white like a tab. */
-  .nav-more-list{display:flex; flex-direction:column; border-radius:20px; overflow:hidden;
-    background:var(--glass-fill); border:1px solid var(--glass-hair);}
+  /* v3.695 (UX-55, owner 2026-11-24: B, the display face): ruled rows, as
+     Today: no glass group; a 1px --rule above and under each row; a bare
+     22px icon in --text-2 (no blue tile); the tab's name in the display face
+     (as every tab's title since UX-52), the line under it 14px --text-2, the
+     chevron --text-3. The current view is marked by a 2px ink bar at the
+     row's leading edge, not a fill. */
+  .nav-more-list{display:flex; flex-direction:column; border-bottom:1px solid var(--rule);}
   .nav-more-item{
-    flex:none; width:100%; text-align:left; padding:12px 14px; min-height:60px;
-    display:flex; align-items:center; gap:12px; border-radius:0; border:0; background:transparent;
+    position:relative; flex:none; width:100%; text-align:left; padding:12px 4px 12px 12px; min-height:64px;
+    display:flex; align-items:center; gap:14px; border-radius:0; border:0; border-top:1px solid var(--rule); background:transparent;
     scroll-snap-align:none;
   }
-  .nav-more-item + .nav-more-item{border-top:1px solid var(--glass-hair);}
-  .nav-more-icon{flex:0 0 32px; height:32px; border-radius:9px; display:grid; place-items:center;
-    background:rgba(var(--plate-blue-rgb),0.16); color:var(--plate-blue);}
-  .nav-more-icon svg{width:18px; height:18px;}
+  .nav-more-icon{flex:0 0 22px; height:22px; display:grid; place-items:center; color:var(--text-2);}
+  .nav-more-icon svg{width:22px; height:22px;}
   .nav-more-text{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
-  .nav-more-label{font-size:16px; font-weight:600; color:var(--text);}
-  .nav-more-desc{font-size:13px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .nav-more-chev{color:var(--text-muted); font-size:20px; line-height:1;}
-  .nav-more-item.active{background:rgba(var(--surface-white-rgb),0.06); border-color:transparent; color:var(--text);}
+  .nav-more-label{font-family:var(--font-display); font-stretch:68%; font-size:26px; font-weight:800; line-height:1.05; color:var(--text);}
+  .nav-more-desc{font-size:14px; color:var(--text-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .nav-more-chev{color:var(--text-3); font-size:20px; line-height:1;}
+  .nav-more-item.active{background:transparent; border-color:transparent; border-top-color:var(--rule); color:var(--text);}
+  .nav-more-item.active::before{content:''; position:absolute; left:0; top:12px; bottom:12px; width:2px; background:var(--text);}
+  #navMoreTitle{font-family:var(--font-display); font-stretch:68%; font-size:30px; font-weight:800; line-height:1.05;} /* as the finish sheet's head */
 
   /* --- Log date selector: lets Today/Log tab actions apply to a past date
      instead of the real current day. Uses the same translucent-gradient +
@@ -7788,7 +7793,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.694';
+const APP_VERSION = '3.695';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9716,6 +9721,9 @@ const WHATS_NEW = {
   ]},
   '3.694': { headline: 'One kind of text field', points: [
     'Every text box and picker outside Today is the same now: an outlined box with rounded corners, a little taller, and it shows a dark outline when you tap into it instead of a blue glow.',
+  ]},
+  '3.695': { headline: 'The More sheet, matching', points: [
+    'The More sheet lists Care, Coach and Learn in the same bold face as their titles, with plain icons and a line between them, instead of blue icon tiles in a glass box.',
   ]},
 };
 
