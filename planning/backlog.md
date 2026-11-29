@@ -4905,7 +4905,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-pr-timeline-ink.js`. Sabotage: restore purple on the tag, and criterion 2 must fail.
 - **Files:** `index.html` (2361–2381; the legend markup; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
-- **Status:** shipped in v3.690 (PR #289), awaiting the owner's merge. Rest dot via a new `--rest-dot` token per theme (no single spot ink reads in both).
+- **Status:** done (v3.690, PR #289, merged 2026-11-29).
 
 ### UX-49: Care and Learn in the world's ink
 - **Why:**
@@ -4927,7 +4927,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-care-learn-ink.js`. Sabotage: restore the gradient track, and criterion 1 must fail.
 - **Files:** `index.html` (2414–2420, 2958–2964, 3920–3947, 4472; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. The slider loses its colour cue, and the number already says it.
-- **Status:** ready
+- **Status:** shipped in v3.691 (PR #290), awaiting the owner's merge. The fill up to the thumb exists in Firefox only; WebKit (iPhone) shows the thumb alone (a fill needs a gradient image, forbidden by criterion 1, or new markup and JS). Offered to the owner as a follow-up.
 
 ### UX-50: Cards become ruled sections, as on Today
 - **Why:** the largest remaining "old app" signal in the screenshots is the 28 px rounded card around every section on Food, Progress, History and More. UX-03 sanctioned cards as `--surface-1` with a 1 px rule. But the mock-ups and the rebuilt screens (Today, the top of Progress) put sections directly on the ground: a section head in 22/700 and ruled rows. And the vision's radius scale has no 28 px card (14 for controls, 28 for sheets). `--rim` (288) still paints a lit inset top edge on about 45 rules.

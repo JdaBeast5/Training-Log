@@ -1935,3 +1935,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.690 (UX-48, PR #289): `.pr-stat` is --text 600. `.pr-type-tag` is a plain --text-2 label. `--rest-dot` (per theme) colours `.calendar-cell-dot.mark-rest`. UX-46, 47, 52 and 53 are merged and marked done.
 - **Flagged:** `.calendar-cell-dot.mark-trained` (the date picker) is still green with a glow.
 - **Next:** 80l UX-49 (Care and Learn in the world's ink).
+- v3.691 (UX-49, PR #290): the pain slider is a flat track with an ink thumb. Its fill exists in Firefox only (`::-moz-range-progress`); an iPhone fill would need a wrapper and a JS width. `.care-type-tag` is one plain rule. `.masterclass-close-btn` joins the secondary block.
+- **Next:** 80m UX-50 (cards become ruled sections; notices are included, owner 2026-11-29). Remove `.card` and the notice rule from `LEFT_TO` in `test-food-lower.js` when it lands.
