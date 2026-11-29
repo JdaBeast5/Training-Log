@@ -1921,3 +1921,6 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80g UX-44 (trend charts drawn as ink lines with no fill).
 - v3.684 (UX-44, PR #283, on #282): `trendLineSvg(pts, opts)` draws every trend chart (ink `.trend-line`, `.trend-dot` on the last point, `.trend-target` in `--text-3`). `.trend-labels` use Geist in `--text-2`. **Fixture rule:** any test extracting `renderDayValueTrend`, `renderSparkline`, `renderCardioTrend` or `renderRpeTrend` needs `trendLineSvg`.
 - **Next:** 80h UX-45 (Geist Mono leaves the UI except the build stamp).
+- v3.685 (UX-45, PR #284): Geist Mono is used only by `.app-footer`; `test-mono-retired.js` pins that. Any new figure rule should use `--font-sans` with `tabular-nums`.
+- **Flagged:** in `--today` full-page shots, the fixed "Pull to refresh" pill and tab bar can land at different scroll points between runs (dark tday diff of 8%, with identical content).
+- **Next:** 80h1 UX-52.
