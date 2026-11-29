@@ -202,7 +202,8 @@ test('REAL CASCADE: a representative sample of --cta-gloss-inset call sites reso
   // .save-btn left this sample in v3.280: it is flat now, with no shadow at all.
   // v3.287: no gloss inset on .save-btn; its only shadow is the --cta-glow token.
   assert.doesNotMatch(extractRuleBlock(src, '.save-btn'), /cta-gloss-inset/);
-  assert.match(extractRuleBlock(src, '.save-btn'), /box-shadow:var\(--cta-glow\);/);
+  // 2026-11-29 (v3.687, UX-53): .save-btn is Today's ink rectangle with no shadow at all (test-button-grammar.js).
+  assert.doesNotMatch(extractRuleBlock(src, '.save-btn'), /box-shadow/);
 
   const compareBtnBlock = resolveToken(extractRuleBlock(src, '.compare-confirm-btn'), 'cta-gloss-inset', gloss);
   assert.ok(compareBtnBlock.includes('box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.25) inset, 0 4px 12px -6px rgba(var(--plate-blue-rgb),0.5);'), `.compare-confirm-btn must resolve to its exact original shadow, got: ${compareBtnBlock}`);

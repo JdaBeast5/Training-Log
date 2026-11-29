@@ -47,7 +47,8 @@ const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - 
 const GREEN_FILLS = ['.day-done-badge', '.supplement-row.done .supplement-check', '.grocery-item.done .grocery-check', '.program-rec-btn', '.recipe-log-btn, .supplement-add-btn'];
 // 2026-11-25 (v3.660, UX-39): .show-more-btn left this list: it is a ruled row now (test-show-more-row.js).
 // 2026-11-29 (v3.686, UX-52): .settings-cog left: the header's buttons are bare icons (test-tab-header.js).
-const GLASS_SECONDARY = ['.switch-profile-btn', '.custom-toggle', '.adapt-workout-toggle', '.reorder-btn'];
+// 2026-11-29 (v3.687, UX-53): .switch-profile-btn, .custom-toggle and .reorder-btn left: they are the secondary control (test-button-grammar.js).
+const GLASS_SECONDARY = ['.adapt-workout-toggle'];
 
 // 2026-11-16 (v3.580, UX-03, flat ground): the gradients are retired. The primary is ink (--text on --ground);
 // green fills are --spot-green with --on-green; the primary no longer glows
@@ -70,7 +71,8 @@ test('REAL CSSOM (v3.580, UX-03): the primary .save-btn is a flat ink pill — n
   const b = rule('.save-btn');
   assert.strictEqual(b.getPropertyValue('background'), 'var(--text)');
   assert.strictEqual(b.getPropertyValue('color'), 'var(--ground)');
-  assert.strictEqual(b.getPropertyValue('border-radius'), 'var(--radius-pill)');
+  // 2026-11-29 (v3.687, UX-53): Today's ink rectangle, not a pill (test-button-grammar.js).
+  assert.strictEqual(b.getPropertyValue('border-radius'), 'var(--r-control)');
   const flat = allRules().find(r => r.selectorText === ':root body' && !r.parentRule);
   assert.strictEqual(flat.style.getPropertyValue('--cta-glow').trim(), 'none', 'the glow is off outside Gym mode');
   assert.strictEqual(allRules().filter(r => r.selectorText === '.save-btn::after').length, 0);

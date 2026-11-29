@@ -75,7 +75,9 @@ const GLOW_ALLOWED = new Set(['.save-btn', '.coach-fab']);
 // so the primary button is the token's one reader (anchor 2 -> 1).
 test('GUARD: --cta-glow (the only glow) is used only by the primary button (the coach button no longer floats)', (assert)=>{
   const users = allRules().filter(r => /var\(--cta-glow\)/.test(r.style.getPropertyValue('box-shadow'))).map(r => r.selectorText);
-  assert.ok(users.length >= 1, 'anchor: the token is in use');
+  // 2026-11-29 (v3.687, UX-53): the primary lost its glow too (Today's ink rectangle), so no rule uses the token now (test-button-grammar.js).
+  assert.ok(allRules().length > 100, 'anchor: the stylesheet was read');
+  assert.deepStrictEqual(users, [], 'nothing glows');
   assert.ok(!users.includes('.coach-fab'), 'the header coach button does not glow');
   assert.deepStrictEqual(users.filter(sel => !GLOW_ALLOWED.has(sel)), []);
   for(const sel of ['.coach-fab::before', '.today-fab::before']) assert.strictEqual(allRules().find(r => r.selectorText === sel), undefined, `${sel} gloss must stay gone`);
