@@ -53,7 +53,8 @@ test('REAL source (v3.580, UX-03): the former --cta-gradient-blue sites are flat
   // 2026-11-29 (v3.686, UX-52): the coach button is a bare icon, as on Today (test-tab-header.js).
   assert.match(extractRuleBlock(src, '.coach-fab'), /background:none;/);
   assert.doesNotMatch(extractRuleBlock(src, '.coach-fab'), /gradient/);
-  assert.match(extractRuleBlock(src, '.vol-bar-fill'), /background:var\(--spot-blue\);/);
+  // 2026-11-29 (v3.689, UX-47): the volume bar is ink (test-progress-lower.js).
+  assert.match(extractRuleBlock(src, '.vol-bar-fill'), /background:var\(--text\);/);
   // Re-pinned v3.682 (UX-42): the selected calendar day is the ink (UX-10's selected chip), not --spot-blue.
   assert.match(extractRuleBlock(src, '.calendar-cell.selected'), /background:var\(--text\);/);
   assert.match(extractRuleBlock(src, '.coach-progress-fill'), /background:linear-gradient\(90deg, var\(--plate-blue\), #6E8AFF\);/);

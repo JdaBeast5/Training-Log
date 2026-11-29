@@ -167,7 +167,8 @@ test('REAL CASCADE: .ex-input:focus, .program-select:focus, .care-input:focus ea
 
 test('REAL source (v3.580, UX-03): .vol-bar-fill is the flat --spot-blue, and no --cta-gradient token remains', (assert)=>{
   assert.strictEqual(countRuleOpenings(src, '.vol-bar-fill'), 1);
-  assert.match(extractRuleBlock(src, '.vol-bar-fill'), /background:var\(--spot-blue\)/);
+  // 2026-11-29 (v3.689, UX-47): the volume bar is ink, the muscle ledger's grammar (test-progress-lower.js).
+  assert.match(extractRuleBlock(src, '.vol-bar-fill'), /background:var\(--text\)/);
   assert.doesNotMatch(src, /var\(--cta-gradient-|--cta-gradient-[a-z]+:/, 'no use and no declaration (the retirement comment may name it)');
 });
 
