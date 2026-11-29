@@ -4846,7 +4846,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-mono-retired.js`. Sabotage: restore mono on `.pr-stat`, and criterion 1 must fail.
 - **Files:** `index.html` (the rules listed; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Column alignment holds through `tabular-nums`; check Week Over Week's columns in the harness.
-- **Status:** shipped in v3.685 (PR #284), awaiting the owner's merge
+- **Status:** done (v3.685, PR #284, merged 2026-11-29)
 
 ### UX-46: Food's lower half in the world's ink
 - **Why:** UX-13 rebuilt Food's summary and logged rows. Below them, the quick-pick list, the date bar, Grocery, Supplements, Body Measurements, Progress Photos and the Log/Add pill buttons are 2.0.
@@ -5028,7 +5028,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js` and the test.
   - Re-pin with dated notes: `test-glass-controls.js` (the `.save-btn` pill) and `test-app-2-0.js` (grep for `radius-pill` on these classes).
 - **Risk:** low. Many screens change at once, but it is one shape.
-- **Status:** ready (one option: Today's Log set and UX-38's secondary).
+- **Status:** shipped in v3.687 (PR #286, on #285), awaiting the owner's merge
 
 ### UX-54: Text fields and pickers, one field
 - **Why:**

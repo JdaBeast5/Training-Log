@@ -1926,3 +1926,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80h1 UX-52.
 - v3.686 (UX-52, PR #285, on #284): off Today the header's three buttons are bare 44px icons in `--text`. The cog is at `right:-10px`, search at 34px and coach at 78px, all `top:-2px`; `.eyebrow-row` clears 126px. `#viewTitle` is the display face at 44px. Don't add `box-shadow` to those buttons: the no-glow suites forbid it.
 - **Next:** 80i UX-46 (Food's lower half in the world's ink).
+- v3.687 (UX-53, PR #286, on #285): `.save-btn` is the ink rectangle (`--r-control`, 52px, no shadow). One shared block makes `.reorder-btn, .switch-profile-btn, .custom-toggle, .photo-log-btn, .settings-jump, .finish-share` the secondary control. **Flagged:** `--cta-glow` has no users.
+- **Correction:** after UX-52 the order is 80h2 UX-53, then 80i UX-46. **Next:** 80i UX-46 (Food's lower half). Its criterion 1 sweep will hit global rules (`.card`, `.notice`, the fields' `--glass-fill` / `--rim`), not only Food's. Note that `--glass-fill` is `var(--surface-1)` in the current theme. Decide the scope with the owner if the sweep reaches beyond Food.
