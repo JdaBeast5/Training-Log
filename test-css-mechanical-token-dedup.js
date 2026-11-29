@@ -183,7 +183,8 @@ test('sabotage-relevant: var(--cta-gloss-inset) appears at exactly 10 real call 
   // 10 -> 3 in v3.280: the gloss highlight came off .save-btn (base + :active),
   // .day-done-badge, the supplement/grocery checks, .program-rec-btn and
   // .recipe-log-btn/.supplement-add-btn when filled controls went flat.
-  assert.strictEqual((src.match(/var\(--cta-gloss-inset\)/g) || []).length, 3);
+  // 3 -> 2 on 2026-11-29 in v3.688 (UX-46): the date bar's Today button became the flat ink rectangle (test-food-lower.js).
+  assert.strictEqual((src.match(/var\(--cta-gloss-inset\)/g) || []).length, 2);
   // 6, not the original 5 — .coach-fab.dragging (the drag-to-reposition
   // feature) reuses this same token for its own lift-shadow, consistent
   // with every other FAB active/hover state already doing so.

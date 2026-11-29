@@ -959,7 +959,7 @@
   .cover .log-date-nav{width:44px; height:44px; background:none; border:0; box-shadow:none; color:inherit; font-size:18px;}
   .cover .log-date-label-wrap{flex:0 1 auto; min-height:44px; padding:0 2px; color:inherit;} /* v3.612 (UX-31): the cover's ink, not the generic button's white (invisible on a white rest day) */
   .cover #logDateLabelText{color:inherit; font-size:var(--meta-on-spot); font-weight:600;}
-  .cover .log-date-today-btn{background:var(--cover-action); color:var(--on-cover-action); box-shadow:none; font-size:var(--meta-on-spot); min-height:32px; padding:6px 12px; margin-left:4px;}
+  .cover .log-date-today-btn{border-radius:var(--radius-pill); /* v3.688: the cover keeps its pill (UX-46 changed only the base) */ background:var(--cover-action); color:var(--on-cover-action); box-shadow:none; font-size:var(--meta-on-spot); min-height:32px; padding:6px 12px; margin-left:4px;}
   .cover-where-row{display:flex; align-items:center; gap:6px; font-size:var(--meta-on-spot); font-weight:500; margin-top:2px;}
   .cover-where-row .cover-where{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;} /* one line: the streak stays whole */
   .cover-streak{flex:0 0 auto;}
@@ -2538,8 +2538,8 @@
   .weight-input-row input::placeholder{font-family:var(--font-sans);}
   /* v3.309 (2.0): every inline submit (Log, Add) is the app's primary — the
      blue-to-purple pill, compact and without the glow — not a green button. */
-  .weight-input-row button{
-    padding:0 18px; min-height:44px; border:none; border-radius:var(--radius-pill); background:var(--text);
+  .weight-input-row button{ /* v3.688 (UX-46): the ink rectangle (--r-control), as .save-btn (UX-53) */
+    padding:0 18px; min-height:44px; border:none; border-radius:var(--r-control); background:var(--text);
     color:var(--ground); font-weight:600; cursor:pointer; font-family:var(--font-sans); font-size:15px;
   }
   .weight-list{margin-top:12px; display:flex; flex-direction:column; gap:6px;}
@@ -3647,17 +3647,18 @@
      reminder that new entries are being backdated, not logged for right now. */
   /* v3.398: the date bar ("‹ Today ›" on Today and Log) is glass like the
      cards, and its arrows (and the calendar's) take the translucent row fill. */
+  /* v3.688 (UX-46): flat, as the world: --surface-1 with a 1px --rule, no
+     rim highlight, no drop shadow, no sheen line (the cover's own rules
+     still strip it to nothing there). */
   .log-date-bar{
     position:relative; display:flex; align-items:center; gap:8px; padding:9px 12px; margin-bottom:12px;
-    border-radius:var(--radius-md); background:var(--glass-fill); border:1px solid rgba(var(--surface-white-rgb),0.07);
-    box-shadow:var(--rim), 0 8px 20px -14px rgba(var(--overlay-black-rgb),0.5);
-    transition:background 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+    border-radius:var(--radius-md); background:var(--surface-1); border:1px solid var(--rule);
+    transition:background 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth);
   }
   .log-date-bar.backdating{background:var(--surface-2); border-color:var(--rule); border-left:4px solid var(--warning); box-shadow:none;} /* v3.683 (UX-43): the yellow label stays */
-  .log-date-nav{
-    flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:1px solid rgba(var(--surface-white-rgb),0.07);
-    background:var(--row-fill); color:var(--text); font-size:15px; cursor:pointer; line-height:1;
-    box-shadow:var(--rim);
+  .log-date-nav{ /* v3.688 (UX-46): the secondary control's fill and rule, no rim (the cover's own rule still makes them bare) */
+    flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:1px solid var(--rule);
+    background:var(--surface-2); color:var(--text); font-size:15px; cursor:pointer; line-height:1;
     display:flex; align-items:center; justify-content:center; transition:transform 0.15s var(--ease-smooth);
   }
   .log-date-nav:active{transform:scale(0.9);}
@@ -3667,15 +3668,9 @@
   }
   .log-date-label-text{font-family:var(--font-sans); font-weight:600; font-size:13.5px; color:var(--text);}
   .log-date-bar.backdating .log-date-label-text{color:var(--plate-yellow);}
-  .log-date-bar::before{
-    content:''; position:absolute; top:0; left:12px; right:12px; height:1px;
-    background:linear-gradient(90deg, transparent, var(--sheen-strong) 40%, var(--sheen-strong) 60%, transparent);
-    border-radius:1px; pointer-events:none;
-  }
-  .log-date-today-btn{
-    flex:0 0 auto; background:var(--text); color:var(--ground); border:none; border-radius:var(--radius-pill);
+  .log-date-today-btn{ /* v3.688 (UX-46): the ink rectangle, no gloss or blue glow */
+    flex:0 0 auto; background:var(--text); color:var(--ground); border:none; border-radius:var(--r-control);
     font-size:11px; font-weight:700; padding:6px 11px; cursor:pointer;
-    box-shadow:var(--cta-gloss-inset), 0 4px 12px -6px rgba(var(--plate-blue-rgb),0.55);
   }
 
   /* --- Calendar picker: same bottom-sheet-overlay convention as the
@@ -4422,22 +4417,25 @@
   .repeat-yesterday-list{display:flex; flex-direction:column; gap:6px; padding-bottom:10px;}
   .repeat-yesterday-row{display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:13.5px; color:var(--text);}
   .repeat-yesterday-row .food-cat-btn{min-height:44px; min-width:64px;}
-  .food-items{display:flex; flex-direction:column; gap:6px; margin-bottom:12px;}
+  /* v3.688 (UX-46): the quick picks are ruled rows, as UX-40's lists: no
+     tile, no gap, a 1px --rule under each; the name, then calories and
+     macros in --text-2 on a second line; the + keeps its 44pt hit area. */
+  .food-items{display:flex; flex-direction:column; gap:0; margin-bottom:12px;}
   .food-item-btn{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    background:var(--row-fill); border:1px solid var(--line); border-radius:var(--radius-md);
-    padding:11px 13px; cursor:pointer; text-align:left;
-    transition:transform 0.15s var(--ease-smooth), border-color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth);
+    display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px;
+    background:none; border:0; border-bottom:1px solid var(--rule); border-radius:0;
+    padding:12px 0; cursor:pointer; text-align:left; color:var(--text);
+    transition:background 0.2s var(--ease-smooth);
   }
-  .food-item-btn:active{transform:scale(0.98); border-color:var(--plate-blue);}
-  .food-item-btn .fi-name{font-size:13.5px; font-weight:500;}
+  .food-item-btn:active{background:var(--surface-2);}
+  .food-item-btn .fi-name{font-size:15px; font-weight:500;}
   .food-item-btn .fi-cat{font-size:11px; color:var(--plate-blue); margin-top:1px;}
   .food-item-btn .fi-source{font-size:11px; color:var(--plate-teal); margin-top:1px;}
   /* .food-result-row (buildFoodResultRow — barcode/Snap-a-Meal/Describe It)
      reuses this exact rule rather than a second near-identical one: same
      flag, same reasoning, just a different card shape it sits inside. */
   .food-item-btn .fi-avoid-flag, .food-result-row .fi-avoid-flag{font-size:11px; color:var(--plate-red); font-weight:600; margin-top:2px;}
-  .food-item-btn .fi-macro{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted); margin-top:2px;}
+  .food-item-btn .fi-macro{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:13px; color:var(--text-2); margin-top:2px;} /* v3.688 (UX-46) */
   .food-item-btn .fi-actions{display:flex; align-items:center; gap:8px; flex:0 0 auto;}
   .fi-star{
     background:none; border:none; font-size:18px; cursor:pointer; padding:2px; color:var(--text-muted); line-height:1;
@@ -7790,7 +7788,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.687';
+const APP_VERSION = '3.688';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9697,6 +9695,9 @@ const WHATS_NEW = {
   ]},
   '3.687': { headline: 'Buttons, one shape', points: [
     'Main buttons are the same dark rectangle as Today\'s Log set, without the glow, and the quieter buttons (Add from yesterday, Save as meal, Print, Share and the rest) are one plain rounded rectangle instead of glass pills.',
+  ]},
+  '3.688': { headline: 'Food, tidied', points: [
+    'Food\'s quick picks are a plain list now, one food per line with its calories and macros under the name, the date bar is flat, and the Log and Add buttons are the same rectangle as the rest.',
   ]},
 };
 

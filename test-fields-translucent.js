@@ -55,8 +55,9 @@ test('REAL CSSOM (v3.397): a picker\'s option list stays solid (it is its own su
 // sits on the page like a card, so it takes the cards' glass; its arrows and
 // the History calendar's take the row fill. Backdating keeps its yellow wash.
 test('REAL CSSOM (v3.398): the date bar is glass, its arrows and the calendar arrows translucent; backdating still yellow', (assert)=>{
-  assert.strictEqual(declared('.log-date-bar', 'background'), 'var(--glass-fill)');
-  assert.strictEqual(declared('.log-date-nav', 'background'), 'var(--row-fill)');
+  // 2026-11-29 (v3.688, UX-46): the date bar is flat (--surface-1, a 1px --rule) and its arrows the secondary fill (test-food-lower.js).
+  assert.strictEqual(declared('.log-date-bar', 'background'), 'var(--surface-1)');
+  assert.strictEqual(declared('.log-date-nav', 'background'), 'var(--surface-2)');
   assert.strictEqual(declared('.calendar-nav-btn', 'background'), 'var(--row-fill)');
   // Re-pinned v3.683 (UX-43): backdating is a flat bar with the --warning edge (its label stays yellow), not a yellow tint.
   assert.strictEqual(declared('.log-date-bar.backdating', 'background'), 'var(--surface-2)');
