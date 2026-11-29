@@ -4864,7 +4864,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-food-lower.js`. Sabotage: restore `background:var(--glass-fill)` on the date bar, and criterion 1 must fail.
 - **Files:** `index.html` (#logView markup and its CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Suites pinning this markup: UX-13's list.
 - **Risk:** low-medium (Food is the most-touched tab). Behaviour is unchanged, which criteria 2–3 guard.
-- **Status:** ready
+- **Status:** shipped in v3.688 (PR #287, on #286), awaiting the owner's merge. Scope (owner 2026-11-29): Food's own rules; the shared `.card`, notice and field rules its criterion 1 also catches are left to UX-50 and UX-54 (listed as exceptions in `test-food-lower.js`, to remove when those land).
 
 ### UX-47: Progress below the lead in the world's ink
 - **Why:** UX-10 rebuilt the top. Everything under the jump rail is 2.0. After UX-39 to UX-45 have shipped, what's left is specific to Progress:
@@ -4932,6 +4932,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 ### UX-50: Cards become ruled sections, as on Today
 - **Why:** the largest remaining "old app" signal in the screenshots is the 28 px rounded card around every section on Food, Progress, History and More. UX-03 sanctioned cards as `--surface-1` with a 1 px rule. But the mock-ups and the rebuilt screens (Today, the top of Progress) put sections directly on the ground: a section head in 22/700 and ruled rows. And the vision's radius scale has no 28 px card (14 for controls, 28 for sheets). `--rim` (288) still paints a lit inset top edge on about 45 rules.
 - **Change (owner 2026-11-23: sections):**
+  - Notices too (owner 2026-11-29): `.privacy-note, .care-disclaimer-card .care-disclaimer, .notice` (still `--glass-fill`) become flat, the same kind of boxed panel as cards. When this lands, remove `.card` and the notice rule from `LEFT_TO` in `test-food-lower.js`.
   - Outside gym mode, `.card` loses its fill, border, radius and padding. It becomes a section: a 1 px `--rule` top border, 24 px vertical rhythm, the `.card-title` at `--fs-title` (22) with the outline icon kept at 20 px.
   - The Settings sheet's grouped cards stay as they are (the iOS settings grammar; `.settings-panel-body .card`, 2148/2203).
   - `--rim` and `--elev-1` resolve to no shadow outside gym mode for non-floating elements; sheets and the toast keep `--float-shadow`.
@@ -5045,6 +5046,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - B reads as a tile on UX-50's ruled sections.
   - The fill alone is about 1.2:1 against the ground, so B would need a border anyway.
 - **Change (either option, outside gym mode, off the cover and `.up-next`):**
+  - When this lands, remove the six field rules from `LEFT_TO` in `test-food-lower.js` (UX-46's sweep).
   - One field declaration for text inputs, number inputs, `textarea` and the free-standing `select`s.
   - The per-component rules above keep only their layout: width, flex and margins.
   - Labels (`.care-label`, 3885) go to 13 px in `--text-2`.
