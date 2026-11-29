@@ -5064,7 +5064,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-field-grammar.js`. Sabotage: restore `background:var(--glass-fill)` on `.care-input`, and criterion 1 must fail.
 - **Files:** `index.html` (550, 568, 580, 2149, 2439, 2459, 3885, 3908, 4147, 4427; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Re-pin with dated notes: `test-fields-translucent.js`.
 - **Risk:** low to medium. Many forms change at once; the harness covers each one.
-- **Status:** shipped in v3.694 (PR #293), awaiting the owner's merge. Fields no longer read --rim; its 12 other users (buttons, chips, sheets) and the light-blue global --focus-ring-color are flagged for a later pass.
+- **Status:** done (v3.694, PR #293, merged 2026-11-29).
 
 ### UX-55: The More sheet: ruled rows, bare icons
 - **Why:**
@@ -5090,7 +5090,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-more-sheet.js`. Sabotage: restore the blue tile background, and criterion 1 must fail.
 - **Files:** `index.html` (3540–3556, the 904 override 6221; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, and `tools/visual/harness.js` (one state).
 - **Risk:** low.
-- **Status:** ready. Owner's answer (2026-11-24): all as recommended: **B, display face**.
+- **Status:** shipped in v3.695 (PR #294), awaiting the owner's merge. The harness gained tabs-more-<theme>-402.
 
 ### UX-56: The coach chat: a sheet like every other
 - **Why:**
