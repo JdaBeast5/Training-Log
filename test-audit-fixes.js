@@ -104,7 +104,9 @@ test('REAL CSSOM (v3.355): Log text fields and placeholders use the text face; t
   const ff = id => window.getComputedStyle(window.document.getElementById(id)).fontFamily;
   assert.strictEqual(ff('groceryAddInput'), 'var(--font-sans)');
   assert.strictEqual(ff('mySupplementAddInput'), 'var(--font-sans)');
-  assert.strictEqual(ff('weightInput'), 'var(--font-mono)', 'a typed weight stays in the figure face');
+  // 2026-11-29 (v3.685, UX-45, mono retired): the typed weight is Geist, tabular.
+  assert.strictEqual(ff('weightInput'), 'var(--font-sans)', 'a typed weight is in the text face, tabular (UX-45)');
+  assert.strictEqual(window.getComputedStyle(window.document.getElementById('weightInput')).fontVariantNumeric, 'tabular-nums');
   assert.strictEqual(declared('.weight-input-row input::placeholder', 'font-family'), 'var(--font-sans)');
   assert.ok(/id="groceryAddInput"[^>]*|type="text" id="groceryAddInput"/.test(src) && src.includes('class="weight-input-row"'), 'anchor: the real markup uses these classes');
 });
