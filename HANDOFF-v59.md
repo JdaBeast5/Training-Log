@@ -1914,3 +1914,8 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.677 #276: timed rest stepper (Seconds / Minutes, 5 s steps, no Reps left). v3.678 #277: rows marked data-bw, chips BW×11 / BW+25×8. v3.679 #278: a seconds target chip reads "45 s". v3.680 #279: Cancel, Back, swap icon, supplement links, Settings notify row in the ink. v3.681 #280: in the drop-offer state the drop line is the band.
 - **Flagged:** the Undo toast floats over the cover's band.
 - **Next:** back to the roadmap (80c15 BL-86, then UX-42…), unless the owner names more minor items.
+
+## Addendum 198: UX-42 and UX-43 (v3.682 PR #281, v3.683 PR #282, stacked on #280)
+- v3.682 (UX-42): selected chips, the calendar's selected day and the program select's focus are ink (`--text` on `--surface-1`), not blue. Food category buttons carry `aria-pressed`. Test: `test-selected-chips.js`.
+- v3.683 (UX-43): the tokens `--positive` / `--warning` / `--negative` alias the plate colours. State notes (goal feedback, progress badges, program / cycle / care banners, cautions, supplement streak) are flat `--surface-2` with a 4 px state bar on the left and `--text` ink, with no glow. Backdating's date bar uses the same recipe. Test: `test-state-notes.js`.
+- **Next:** 80g UX-44 (trend charts drawn as ink lines with no fill).

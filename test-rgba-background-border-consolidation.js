@@ -143,15 +143,14 @@ function resolveVars(ruleText){
 //    declaration TYPE this pass touched (plain background, border/
 //    border-color, a multi-stop linear-gradient, and a filter drop-shadow) ──
 
-test('REAL CASCADE: .supplement-streak gradient+border (green) resolve to the exact pre-conversion literals', (assert)=>{
-  assert.strictEqual(countRuleOpenings(src, '.supplement-streak'), 1, '.supplement-streak must be declared exactly once');
-  const block = extractRuleBlock(src, '.supplement-streak');
-  assert.doesNotMatch(block, /rgba\(50,\s*215,\s*75,/, 'the literal green rgba() must be gone');
-  assert.match(block, /background:linear-gradient\(160deg, rgba\(var\(--plate-green-rgb\),0\.14\), rgba\(var\(--plate-green-rgb\),0\.05\)\);/, 'gradient stops must reference the token with alphas preserved');
-  assert.match(block, /border:1px solid rgba\(var\(--plate-green-rgb\),0\.32\);/, 'border must reference the token with alpha preserved');
-  const resolved = resolveVars(block);
-  assert.match(resolved, /background:linear-gradient\(160deg, rgba\(50,215,75,0\.14\), rgba\(50,215,75,0\.05\)\);/, 'resolved gradient must byte-match the original literal gradient');
-  assert.match(resolved, /border:1px solid rgba\(50,215,75,0\.32\);/, 'resolved border must byte-match the original literal border');
+// Re-pinned v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in --text, no glow.
+test('.supplement-streak is a flat note with the --positive bar (UX-43)', (assert)=>{
+  assert.strictEqual(countRuleOpenings(src, '.supplement-streak'), 1);
+  const b = extractRuleBlock(src, '.supplement-streak');
+  assert.match(b, /background:var\(--surface-2\);/);
+  assert.match(b, /border-left:4px solid var\(--positive\);/);
+  assert.match(b, /box-shadow:none;/);
+  assert.doesNotMatch(b, /plate-[a-z]+-rgb/, 'no tint and no glow');
 });
 
 // v3.300 (owner request): the plate calculator and voice set logging were removed with the set chips.
@@ -221,8 +220,10 @@ test('REAL CASCADE: .warmup-set-row-content gradient background and .warmup-rest
 });
 
 test('REAL CASCADE: .care-banner-urgent (red) resolves to the exact pre-conversion literals', (assert)=>{
+  // Re-pinned v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in --text, no glow.
   const careBlock = extractRuleBlock(src, '.care-banner-urgent');
-  assert.match(resolveVars(careBlock), /background:rgba\(255,69,58,0\.12\); border:1px solid rgba\(255,69,58,0\.42\);/, 'resolved care banner must byte-match the original literal');
+  assert.match(careBlock, /border-left:4px solid var\(--negative\);/);
+  assert.doesNotMatch(careBlock, /rgba\(/, 'no tint');
   // 2026-11-23 (v3.644, UX-37): the app banner went flat: no red tint, a 4 px bar instead (test-app-banners.js).
   const appBlock = extractRuleBlock(src, '.app-banner-urgent');
   assert.doesNotMatch(appBlock, /rgba\(/, 'the app banner carries no tint any more');

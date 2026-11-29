@@ -200,19 +200,20 @@ test('REAL CASCADE: .calendar-cell.today gradient+border (blue) resolve to the e
   assert.match(resolved, /border:1px solid rgba\(91,124,255,0\.4\);/, 'resolved border must byte-match the original literal border');
 });
 
-test('REAL CASCADE: .log-date-bar.backdating gradient+border-color (yellow) resolve to the exact pre-conversion literals', (assert)=>{
-  assert.strictEqual(countRuleOpenings(src, '.log-date-bar.backdating'), 1, '.log-date-bar.backdating must be declared exactly once');
-  const block = extractRuleBlock(src, '.log-date-bar.backdating');
-  const resolved = resolveVars(block);
-  assert.match(resolved, /background:linear-gradient\(160deg, rgba\(245,197,24,0\.14\), rgba\(245,197,24,0\.05\)\);/, 'resolved gradient must byte-match the original literal gradient');
-  assert.match(resolved, /border-color:rgba\(245,197,24,0\.32\);/, 'resolved border-color must byte-match the original literal');
+// Re-pinned v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in --text, no glow.
+test('.log-date-bar.backdating is flat with the --warning bar; its label stays yellow (UX-43)', (assert)=>{
+  assert.strictEqual(countRuleOpenings(src, '.log-date-bar.backdating'), 1);
+  const b = extractRuleBlock(src, '.log-date-bar.backdating');
+  assert.match(b, /border-left:4px solid var\(--warning\);/);
+  assert.doesNotMatch(b, /plate-yellow-rgb|gradient/);
 });
 
-test('REAL CASCADE: .care-banner-caution background+border (yellow, single-line rule) resolves to the exact pre-conversion literals', (assert)=>{
-  assert.strictEqual(countRuleOpenings(src, '.care-banner-caution'), 1, '.care-banner-caution must be declared exactly once');
-  const block = extractRuleBlock(src, '.care-banner-caution');
-  const resolved = resolveVars(block);
-  assert.match(resolved, /background:rgba\(245,197,24,0\.1\); border:1px solid rgba\(245,197,24,0\.38\);/, 'resolved background+border must byte-match the original literals');
+// Re-pinned v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in --text, no glow.
+test('.care-banner-caution is a flat note with the --warning bar (UX-43)', (assert)=>{
+  assert.strictEqual(countRuleOpenings(src, '.care-banner-caution'), 1);
+  const b = extractRuleBlock(src, '.care-banner-caution');
+  assert.match(b, /border-left:4px solid var\(--warning\);/);
+  assert.doesNotMatch(b, /rgba\(/);
 });
 
 test('REAL CASCADE: .program-limits background+border (yellow, declared on separate lines) resolve to the exact pre-conversion literals', (assert)=>{

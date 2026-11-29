@@ -4800,7 +4800,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-state-notes.js`. Sabotage: restore the yellow glow on `.goal-feedback-warn`, and criterion 1 must fail.
 - **Files:** `index.html` (the selectors above; the `:root` and light token blocks; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Re-pin with dated notes: `test-rgba-blue-yellow-consolidation.js` and `test-neutral-rgba-consolidation.js` (they count these rgba sites; grep first).
 - **Risk:** low-medium. Many selectors in one version, but one recipe. A warning stays visibly a warning (the bar, the icon, the word).
-- **Status:** ready
+- **Status:** shipped in v3.683 (PR #282, on #281), awaiting the owner's merge
 
 ### UX-44: Lines are the data: the trend charts lose their fills
 - **Why:** vision §3.6: "2 px straight lines, no area fill … one hue per chart." `renderDayValueTrend` (≈45264) paints a `<linearGradient>` area under every Body & Health line (nutrition, water, sleep, BP, glucose, pain), and the weight, cardio and RPE trends (≈45643, ≈51351, ≈51415) do the same. The hues are 2.0's per-metric code: `--plate-orange`, `#4FC3F7` and `#B39DDB`, two of them off the palette. Their end labels are mono (`.trend-labels`, 2392).

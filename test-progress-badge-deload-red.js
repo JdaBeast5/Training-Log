@@ -36,30 +36,22 @@ test('sabotage-relevant: the old unlinked literal red (224,80,80 / #E05050) is c
   assert.doesNotMatch(src, /224,80,80/, 'the old off-token literal must not remain anywhere, not even in a comment referencing it as still-current');
 });
 
-test('.progress-badge-deload now uses rgba(var(--plate-red-rgb),X) for background/border/box-shadow, matching its own text color', (assert)=>{
-  const block = extractRuleBlock(src, '.progress-badge-deload');
-  assert.match(block, /background:rgba\(var\(--plate-red-rgb\),0\.12\);/, 'background must resolve through the real --plate-red-rgb token');
-  assert.match(block, /border:1px solid rgba\(var\(--plate-red-rgb\),0\.38\);/, 'border must resolve through the real --plate-red-rgb token');
-  assert.match(block, /box-shadow:var\(--rim\), 0 4px 12px -7px rgba\(var\(--plate-red-rgb\),0\.35\);/, 'box-shadow glow must resolve through the real --plate-red-rgb token');
-  assert.match(block, /color:var\(--plate-red\);/, 'text color must still be --plate-red, now matching its own background/border/glow instead of standing alone');
+// Re-pinned v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in --text, no glow.
+test('.progress-badge-deload is a flat note with the --negative bar (UX-43)', (assert)=>{
+  const b = extractRuleBlock(src, '.progress-badge-deload');
+  assert.match(b, /background:var\(--surface-2\);/);
+  assert.match(b, /border-left:4px solid var\(--negative\);/);
+  assert.match(b, /box-shadow:none;/);
+  assert.doesNotMatch(b, /plate-[a-z]+-rgb/, 'no tint and no glow');
 });
 
-test('sabotage-relevant: .progress-badge-deload is now internally consistent the same way its sibling .progress-badge already is — text and fill both trace to the SAME token family', (assert)=>{
-  const deloadBlock = extractRuleBlock(src, '.progress-badge-deload');
-  const increaseBlock = extractRuleBlock(src, '.progress-badge');
-
-  // .progress-badge (increase/yellow): every color-bearing declaration
-  // references --plate-yellow or --plate-yellow-rgb.
-  assert.match(increaseBlock, /rgba\(var\(--plate-yellow-rgb\),0\.12\)/);
-  assert.match(increaseBlock, /rgba\(var\(--plate-yellow-rgb\),0\.38\)/);
-  assert.match(increaseBlock, /rgba\(var\(--plate-yellow-rgb\),0\.35\)/);
-  assert.match(increaseBlock, /color:var\(--plate-yellow\)/);
-
-  // .progress-badge-deload (deload/red): same shape, --plate-red family.
-  assert.match(deloadBlock, /rgba\(var\(--plate-red-rgb\),0\.12\)/);
-  assert.match(deloadBlock, /rgba\(var\(--plate-red-rgb\),0\.38\)/);
-  assert.match(deloadBlock, /rgba\(var\(--plate-red-rgb\),0\.35\)/);
-  assert.match(deloadBlock, /color:var\(--plate-red\)/);
+// Re-pinned v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in --text, no glow.
+test('the progress badges keep one grammar: increase on the --warning bar, deload on the --negative bar (UX-43)', (assert)=>{
+  const b = extractRuleBlock(src, '.progress-badge');
+  assert.match(b, /background:var\(--surface-2\);/);
+  assert.match(b, /border-left:4px solid var\(--warning\);/);
+  assert.match(b, /box-shadow:none;/);
+  assert.doesNotMatch(b, /plate-[a-z]+-rgb/, 'no tint and no glow');
 });
 
 test('regression guard: .progress-badge-decrease (the deliberately self-consistent custom-orange sibling) is untouched by this fix', (assert)=>{
