@@ -126,10 +126,13 @@ test('REAL CSSOM (v3.402): fields and pickers wear the glass — fill, hairline,
 // edge was the opaque --line. Inside the settings sheet .settings-jump stays a
 // transparent row. No shadow is added (v3.283).
 test('REAL CSSOM (v3.403): in-card buttons and chips wear the glass; settings rows stay transparent; no opaque --line edge left on them', (assert)=>{
-  for(const sel of [...FILLED, '.settings-jump']){
+  for(const sel of FILLED){
     assert.strictEqual(firstDeclared(sel, 'background'), 'var(--glass-fill)', sel);
     assert.doesNotMatch(firstDeclared(sel, 'border'), /var\(--line\)/, sel + ' edge');
   }
+  // 2026-11-29 (v3.687, UX-53): in a card, .settings-jump is the secondary control (--surface-2, a 1px --rule; test-button-grammar.js).
+  assert.strictEqual(firstDeclared('.settings-jump', 'background'), 'var(--surface-2)');
+  assert.strictEqual(firstDeclared('.settings-jump', 'border'), '1px solid var(--rule)');
   assert.strictEqual(declared('.settings-group .settings-jump', 'background'), 'transparent');
   assert.strictEqual(declared('.food-cat-btn.active', 'background') === 'var(--glass-fill)', false, 'the selected category stays blue');
 });

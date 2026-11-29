@@ -113,7 +113,8 @@ test('REAL CSSOM + markup (v3.308): notices share one neutral style with a drawn
   assert.match(rule('.privacy-note::before'), /mask:url\("data:image\/svg\+xml/, 'drawn lock');
   assert.strictEqual(cs('d').paddingLeft, '40px', 'room for the leading icon');
   assert.match(rule('.care-disclaimer b'), /color:var\(--text\)/, 'the bold safety lead stays bold, in text colour');
-  assert.match(rule('.photo-log-btn'), /border-radius:var\(--radius-pill\)/);
+  // 2026-11-29 (v3.687, UX-53): the upload buttons are the secondary control (--r-control, from the shared block), never a pill (test-button-grammar.js).
+  assert.doesNotMatch(rule('.photo-log-btn'), /radius-pill|glass-fill/);
   assert.doesNotMatch(rule('.photo-log-btn'), /dashed/);
   // The three upload buttons and two privacy notes carry no emoji now.
   for(const id of ['scanLabelBtn', 'photoAddBtn', 'coachVideoBtn']){

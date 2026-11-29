@@ -672,14 +672,21 @@
 
   .tabs-header{display:flex; align-items:center; justify-content:space-between; padding-top:14px;}
   .tabs-header .hint{font-size:11px; color:var(--text-muted); font-family:var(--font-sans);}
+  /* v3.687 (UX-53): one secondary control, as UX-38's water buttons: a
+     --surface-2 fill, a 1px --rule, --r-control (never a pill), the label in
+     --text at 15/600, 44pt tall. The six classes keep only their own layout
+     below; their contextual variants (the day sheet's, Settings' rows) still
+     override this. */
+  .reorder-btn, .switch-profile-btn, .custom-toggle, .photo-log-btn, .settings-jump, .finish-share{
+    min-height:44px; background:var(--surface-2); border:1px solid var(--rule); border-radius:var(--r-control);
+    color:var(--text); font-family:var(--font-sans); font-size:15px; font-weight:600; cursor:pointer; box-shadow:none;
+  }
   .reorder-btn{
-    background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text);
-    font-family:var(--font-sans); font-size:12px; font-weight:600;
-    padding:7px 12px; border-radius:var(--radius-pill); cursor:pointer;
+    padding:7px 12px;
     transition:background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
   .reorder-btn:active{transform:scale(0.96);}
-  .reorder-btn.active{background:var(--plate-blue); border-color:var(--plate-blue); color:#fff;}
+  .reorder-btn.active{background:var(--text); border-color:var(--text); color:var(--surface-1);} /* v3.687 (UX-53): selects in the ink, as UX-42's chips */
 
   .tabs{
     display:flex; gap:10px; overflow-x:auto; padding:14px 2px 18px;
@@ -1001,7 +1008,7 @@
   .finish-next-why{font-size:13px; font-weight:400; color:var(--text-2); margin-top:2px;}
   .finish-next-load{font-family:var(--font-sans); font-size:16px; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums;}
   .finish-actions{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:12px; margin-top:18px;}
-  .finish-share{min-height:48px; border-radius:var(--radius-pill); border:1px solid var(--rule-strong); background:none; color:var(--text); font-family:var(--font-sans); font-size:16px; font-weight:600; cursor:pointer;}
+  .finish-share{min-height:48px;} /* v3.687 (UX-53): the secondary control (above), at the sheet's 48px */
   .finish-share[hidden]{display:none;}
   .finish-photo{display:block; width:100%; margin-top:10px;}
   .finish-sheet .finish-done{margin:0; min-height:48px;}
@@ -2279,9 +2286,7 @@
   .settings-group .card .expand-wrap > div{padding-left:0;}
   .settings-jump{
     display:flex; align-items:center; justify-content:space-between; width:100%;
-    background:var(--glass-fill); border:1px solid var(--line-bright); border-radius:var(--radius-sm);
-    color:var(--text); font-family:var(--font-sans); font-size:13px;
-    padding:12px 14px; margin-top:8px; cursor:pointer; box-shadow:var(--elev-1);
+    padding:12px 14px; margin-top:8px; /* v3.687 (UX-53): the secondary control (with .reorder-btn) */
   }
   .settings-jump span:last-child{color:var(--text-muted);}
   .rest-timer-panel-notify{display:flex; padding:0 2px 6px;}
@@ -2504,9 +2509,8 @@
   }
   .save-btn{
     position:relative; overflow:hidden;
-    width:100%; margin-top:14px; padding:14px; border:none; border-radius:var(--radius-pill);
-    background:var(--text); color:var(--ground); font-weight:600; font-size:14.5px;
-    box-shadow:var(--cta-glow);
+    width:100%; margin-top:14px; padding:14px; border:none; border-radius:var(--r-control); min-height:52px;
+    background:var(--text); color:var(--ground); font-weight:600; font-size:16px; /* v3.687 (UX-53): Today's ink rectangle (.cover-go), no glow */
     letter-spacing:-0.005em;
     font-family:var(--font-sans); cursor:pointer;
     transition:transform 0.15s var(--ease-smooth), opacity 0.15s var(--ease-smooth);
@@ -2704,9 +2708,8 @@
   /* v3.308 (2.0): the app's secondary button — a glass pill with a drawn
      icon — instead of a dashed blue box with an emoji. */
   .photo-log-btn{
-    width:100%; margin:12px 0; min-height:48px; padding:12px; background:var(--glass-fill); border:1px solid var(--glass-hair);
-    border-radius:var(--radius-pill); color:var(--text); font-weight:600; font-size:15px; cursor:pointer;
-    font-family:var(--font-sans); display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; margin:12px 0; min-height:48px; padding:12px; /* v3.687 (UX-53): the secondary control (with .reorder-btn) */
+    display:flex; align-items:center; justify-content:center; gap:8px;
   }
   .btn-icon{width:18px; height:18px; flex:0 0 auto;}
   .photo-preview{width:100%; max-width:200px; border-radius:var(--radius-md); margin:10px 0; display:block;}
@@ -3929,11 +3932,10 @@
     font-size:12.5px; cursor:pointer; font-family:var(--font-sans);
   }
   .switch-profile-btn{
-    width:100%; margin-top:12px; padding:11px; background:var(--glass-fill); border:1px solid var(--glass-hair);
-    border-radius:var(--radius-pill); color:var(--text-muted); font-size:12.5px; font-weight:600; cursor:pointer;
-    font-family:var(--font-sans); transition:border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
+    width:100%; margin-top:12px; padding:11px; /* v3.687 (UX-53): the secondary control (with .reorder-btn) */
+    transition:border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
-  .switch-profile-btn:active{transform:scale(0.98); border-color:var(--line-bright); box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.04) inset;}
+  .switch-profile-btn:active{transform:scale(0.98); border-color:var(--line-bright);}
   /* v3.308: the disclaimer card is just its notice — no yellow outline, no
      second box around the box. The bold lead stays bold, in the text colour. */
   .care-disclaimer-card{background:none; border:0; box-shadow:none; padding:0;}
@@ -4475,8 +4477,7 @@
   }
   .back-btn:active{transform:scale(0.96);}
   .custom-toggle{
-    width:100%; background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text-muted);
-    padding:11px; min-height:44px; border-radius:var(--radius-pill); font-size:15px; font-weight:500; cursor:pointer; font-family:var(--font-sans);
+    width:100%; padding:11px; /* v3.687 (UX-53): the secondary control (with .reorder-btn) */
     margin-bottom:4px; transition:border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
   .custom-toggle:active{transform:scale(0.98); border-color:var(--line-bright);}
@@ -7789,7 +7790,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.686';
+const APP_VERSION = '3.687';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9693,6 +9694,9 @@ const WHATS_NEW = {
   ]},
   '3.686': { headline: 'Every tab\'s header like Today\'s', points: [
     'Food, Progress, History and the other tabs now name themselves in the same bold face as Today, and the search, coach and settings buttons are plain icons, as on Today.',
+  ]},
+  '3.687': { headline: 'Buttons, one shape', points: [
+    'Main buttons are the same dark rectangle as Today\'s Log set, without the glow, and the quieter buttons (Add from yesterday, Save as meal, Print, Share and the rest) are one plain rounded rectangle instead of glass pills.',
   ]},
 };
 
