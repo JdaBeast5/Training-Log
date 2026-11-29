@@ -1677,10 +1677,9 @@
     transition:background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
   .sub-option:active{transform:scale(0.98);}
-  .sub-option.selected{
-    background:linear-gradient(160deg, rgba(var(--plate-blue-rgb),0.18), rgba(var(--plate-blue-rgb),0.08)); border-color:rgba(var(--plate-blue-rgb),0.45);
-    box-shadow:inset 0 1px 0 rgba(var(--surface-white-rgb),0.08), 0 8px 20px -12px rgba(var(--plate-blue-rgb),0.4);
-  }
+  /* v3.682 (UX-42): selected in the ink, as Progress's lift chips (UX-10): no blue, no glow. */
+  .sub-option.selected{background:var(--text); border-color:var(--text); color:var(--surface-1); box-shadow:none;}
+  .sub-option.selected .sub-option-check{color:var(--surface-1);}
   .sub-option-text{min-width:0;}
   .sub-option-name{font-family:var(--font-sans); font-weight:600; font-size:14px; color:var(--text);}
   .sub-option-default-tag{font-size:11px; color:var(--text-muted); font-weight:700; margin-left:6px;}
@@ -3752,7 +3751,7 @@
     position:absolute; bottom:3px; left:50%; transform:translateX(-50%);
     width:4px; height:4px; border-radius:50%; background:var(--plate-green);
   }
-  .calendar-cell.selected .calendar-cell-dot{background:#fff;}
+  .calendar-cell.selected .calendar-cell-dot{background:var(--surface-1);}
   .calendar-cell:active{transform:scale(0.85);}
   .calendar-cell.empty{cursor:default; pointer-events:none;}
   .calendar-cell.today{
@@ -3760,10 +3759,7 @@
     border:1px solid rgba(var(--plate-blue-rgb),0.4); color:var(--plate-blue); font-weight:700;
     box-shadow:inset 0 1px 0 rgba(var(--surface-white-rgb),0.06);
   }
-  .calendar-cell.selected{
-    background:var(--spot-blue); color:var(--on-blue); font-weight:700;
-    box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.3) inset, 0 6px 16px -8px rgba(var(--plate-blue-rgb),0.6);
-  }
+  .calendar-cell.selected{background:var(--text); color:var(--surface-1); font-weight:700; box-shadow:none;} /* v3.682 (UX-42) */
   .calendar-cell.future-disabled{opacity:0.25; cursor:default; pointer-events:none;}
   /* v3.589 (UX-12): History's month as plate blocks: a trained date is filled
      with its session's day ink (the same --spot-* as the day discs), its
@@ -3801,7 +3797,8 @@
     cursor:pointer;
     transition:border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
   }
-  .program-select:focus{outline:none; border-color:var(--plate-blue); box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.06) inset, 0 4px 14px -8px rgba(var(--plate-blue-rgb),0.5), var(--focus-ring-glow);}
+  .program-select:focus{outline:none; border-color:var(--text); box-shadow:none;}
+  .program-select:focus-visible{outline:2px solid var(--text); outline-offset:2px;} /* v3.682 (UX-42): a visible ring, in the ink */
   .program-select-wrap::after{
     /* v3.421: a drawn chevron (was the '▾' glyph), same 1.6px line as ICONS.chevron. */
     content:''; position:absolute; right:16px; top:50%; width:6px; height:6px; transform:translateY(-70%) rotate(45deg);
@@ -4440,7 +4437,7 @@
     flex:0 0 auto; background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text-muted);
     font-family:var(--font-sans); font-size:12.5px; font-weight:600; padding:7px 13px; border-radius:var(--radius-pill); cursor:pointer;
   }
-  .food-cat-btn.active{background:var(--plate-blue); border-color:var(--plate-blue); color:#fff;}
+  .food-cat-btn.active{background:var(--text); border-color:var(--text); color:var(--surface-1);} /* v3.682 (UX-42) */
   /* v3.574 (BL-18): recent-food chips reuse the category chip, at a 44pt target. */
   .food-recents{display:flex; gap:8px; overflow-x:auto; margin:0 0 10px; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
   .food-recents[hidden]{display:none;}
@@ -7818,7 +7815,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.681';
+const APP_VERSION = '3.682';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9707,6 +9704,9 @@ const WHATS_NEW = {
   ]},
   '3.681': { headline: 'Log drop where Log set is', points: [
     'When a drop set is offered, Log drop and Not now sit where Log set always is, at the bottom of the cover.',
+  ]},
+  '3.682': { headline: 'One way to select', points: [
+    'Selected chips and options (Food categories, exercise swaps, the calendar day) now select in the app\'s ink, like Progress\'s lift chips, instead of blue.',
   ]},
 };
 
@@ -41181,6 +41181,7 @@ function renderFoodCats(){
   cats.forEach(cat=>{
     const btn = document.createElement('button');
     btn.className = 'food-cat-btn' + (cat===activeCat ? ' active' : '');
+    btn.setAttribute('aria-pressed', String(cat === activeCat)); // v3.682 (UX-42)
     // v3.311 (2.0): shown without the glyph; the key (stored and compared
     // everywhere as "★ Favorites" / "📁 My Foods") is unchanged.
     btn.textContent = cat.replace(/^(★|📁)\s*/u, '');
