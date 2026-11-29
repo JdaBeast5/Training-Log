@@ -4997,7 +4997,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js` and the test.
   - Re-pin with dated notes, if they pin the glass or the 40 px circles (grep): `test-coach-header-button.js`, `test-header-refresh.js` and `test-nav-search-pill-peek-through.js`.
 - **Risk:** low. A long profile name still wraps before the icons.
-- **Status:** ready (one option: Today shows the answer).
+- **Status:** shipped in v3.686 (PR #285, on #284), awaiting the owner's merge
 
 ### UX-53: Buttons: the ink rectangle and the secondary control, never a pill
 - **Why:**
