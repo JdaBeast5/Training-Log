@@ -46,7 +46,9 @@ test('REAL source: the estimated-max and distance trends use the performance col
   assert.match(src, /const cls = delta > 0 \? 'perf-up'[^\n]*\n\s*chartHtml = `/, 'estimated-max trend');
   assert.match(src, /const deltaClass = distDelta > 0 \? 'perf-up'/, 'distance trend');
   assert.match(src, /const deltaClass = deltaLb > 0 \? 'w-up'/, 'bodyweight trend unchanged');
-  assert.match(CSS, /\.w-up\{color:var\(--plate-red\);\}/, 'bodyweight up is still red');
+  // 2026-11-29 (v3.689, UX-47, owner default): no up/down colour on Progress's deltas; the sign says it (test-progress-lower.js). The performance colours (.perf-*) stay.
+  assert.match(CSS, /\.w-up, \.w-down, \.w-flat\{color:var\(--text-2\);\}/, 'bodyweight deltas carry no colour');
+  assert.match(CSS, /\.perf-up\{color:var\(--plate-green\);\}/, 'the performance colours are untouched');
 });
 
 run();

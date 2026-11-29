@@ -51,7 +51,9 @@ test('sabotage-relevant: .analysis-index-chip padding is smaller than the origin
   assert.ok(paddingMatch, '.analysis-index-chip must declare real padding');
   assert.ok(Number(paddingMatch[1]) < 7, `vertical chip padding should be reduced below 7px, got ${paddingMatch[1]}px`);
   assert.ok(Number(paddingMatch[2]) < 12, `horizontal chip padding should be reduced below 12px, got ${paddingMatch[2]}px`);
-  assert.match(block, /box-shadow:0 1px 0 rgba\(var\(--surface-white-rgb\),0\.04\) inset;/, 'the inset top highlight must remain (still reads as a real, tactile chip) — the literal white rgba() was later factored into var(--surface-white-rgb) by the neutral-rgba consolidation pass, same computed color');
+  // 2026-11-29 (v3.689, UX-47): the chip is UX-10's outlined chip (a --rule outline, no fill), so the inset highlight went too (test-progress-lower.js).
+  assert.doesNotMatch(block, /box-shadow/, 'no shadow of any kind now');
+  assert.match(block, /border:1px solid var\(--rule\);/, 'the outline does the work the highlight did');
   assert.doesNotMatch(block, /0 4px 12px -8px rgba\(var\(--overlay-black-rgb\),0\.5\)/, 'the outer drop-shadow component must be gone — that duplicated .nav-pill\'s own shadow directly beneath it');
 });
 

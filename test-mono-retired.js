@@ -41,7 +41,8 @@ test('criterion 1: the only rule that sets mono is the build stamp (.app-footer)
 test('criterion 2: each of the 51 retired rules is the text face with tabular figures', (assert)=>{
   assert.strictEqual(RETIRED.length, 51, 'anchor: the list');
   for(const sel of RETIRED){
-    const r = rules.filter(x => x.selectorText === sel && x.style.getPropertyValue('font-family'));
+    // 2026-11-29 (v3.689, UX-47): .delta-up/-down/-flat share one rule now, so match within a selector list.
+    const r = rules.filter(x => x.selectorText.split(',').map(s => s.trim()).includes(sel) && x.style.getPropertyValue('font-family'));
     assert.strictEqual(r.length, 1, sel + ': one rule sets its face');
     assert.strictEqual(r[0].style.getPropertyValue('font-family'), 'var(--font-sans)', sel);
     assert.strictEqual(r[0].style.getPropertyValue('font-variant-numeric'), 'tabular-nums', sel);

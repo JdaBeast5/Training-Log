@@ -2558,7 +2558,7 @@
 
   .tip{display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line-soft); font-size:13.5px; line-height:1.45; color:var(--text-muted);}
   .tip:last-child{border-bottom:none;}
-  .tip-icon{flex:0 0 auto; width:6px; height:6px; border-radius:50%; background:var(--plate-yellow); margin-top:7px;}
+  .tip-icon{flex:0 0 auto; width:6px; height:6px; border-radius:50%; background:var(--text-3); margin-top:7px;} /* v3.689 (UX-47): a quiet --text-3 dot */
   .tip b{color:var(--text);}
 
   /* v3.660 (UX-39): the fold is a quiet ruled row, as Today's lists are: full
@@ -3039,14 +3039,19 @@
   .vol-row{padding:10px 0; border-bottom:1px solid var(--line-soft);}
   .vol-row:last-child{border-bottom:none;}
   .vol-row-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:13px; font-weight:600;}
-  .vol-bar-track{height:8px; background:var(--surface2); border-radius:5px; overflow:hidden;}
-  .vol-bar-fill{position:relative; height:100%; background:var(--spot-blue); border-radius:5px; transition:width 0.5s var(--ease-smooth);}
-  .vol-bar-fill::after{content:''; position:absolute; inset:0; border-radius:5px; background:var(--shine-gloss);}
+  /* v3.689 (UX-47): the muscle ledger's grammar (BL-20, UX-10): an ink fill
+     on a --surface-2 track, grey when the group is under its weekly floor;
+     no gloss. */
+  .vol-bar-track{height:8px; background:var(--surface-2); border-radius:5px; overflow:hidden;}
+  .vol-bar-fill{position:relative; height:100%; background:var(--text); border-radius:5px; transition:width 0.5s var(--ease-smooth);}
+  .vol-bar-fill.is-under{background:var(--text-3);}
   .vol-bar-labels{display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:4px; font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
   /* v3.439: a sentence, so the text face (it was mono, like the figures above it). */
   .vol-landmark{font-size:12.5px; line-height:1.4; margin-top:6px; font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
-  .vol-landmark-within{color:var(--plate-green);}
-  .vol-landmark-below{color:var(--plate-yellow);}
+  /* v3.689 (UX-47): only the shortfall is coloured (--warning, and the
+     sentence says it); within and above read in --text-2. */
+  .vol-landmark-within{color:var(--text-2);}
+  .vol-landmark-below{color:var(--warning);}
   /* v3.590 (BL-20): the per-muscle ledger under the group rows. Grey under the
      10-set floor, the day's ink at or above it; the fill stops at the floor. */
   .muscle-ledger{margin-top:14px; padding-top:12px; border-top:1px solid var(--rule);}
@@ -3059,7 +3064,7 @@
   .ml-val{font-variant-numeric:tabular-nums; font-size:13px; color:var(--text); white-space:nowrap;}
   .ml-floor{color:var(--text-2);}
   .ml-note{grid-column:1 / -1; font-size:12px; color:var(--text-2); margin-top:3px;}
-  .vol-landmark-above{color:#4FC3F7;}
+  .vol-landmark-above{color:var(--text-2);} /* v3.689 (UX-47): was the 2.0 cyan */
 
   /* Reusable swipe-to-delete for list entries — pointer events work for both touch and mouse */
   .swipe-item{position:relative; overflow:hidden; border-radius:var(--radius-sm); margin-bottom:2px;}
@@ -3430,16 +3435,17 @@
      ~4px off each) and the drop shadow dropped, keeping only the inset
      top highlight — .nav-pill is untouched, so the index still reads as
      clearly secondary/lighter, just no longer independently "heavy". */
+  /* v3.689 (UX-47): UX-10's lift chip (.pl-lift) at the rail's compact
+     size: outlined in --rule, no fill, the label in --text-2. */
   .analysis-index-chip{
-    flex:0 0 auto; background:var(--glass-fill); border:1px solid var(--glass-hair);
-    color:var(--text-muted); font-family:var(--font-sans); font-size:11.5px;
+    flex:0 0 auto; background:none; border:1px solid var(--rule);
+    color:var(--text-2); font-family:var(--font-sans); font-size:11.5px;
     font-weight:600; letter-spacing:-0.01em; padding:5px 10px;
-    border-radius:var(--radius-sm); cursor:pointer;
-    box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.04) inset;
+    border-radius:var(--radius-pill); cursor:pointer;
     transition:background 0.25s var(--ease-smooth), border-color 0.25s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
   .analysis-index-chip:active{transform:scale(0.95);}
-  .analysis-index-chip:focus-visible{ outline:2px solid var(--plate-blue); outline-offset:2px; }
+  .analysis-index-chip:focus-visible{ outline:2px solid var(--text); outline-offset:2px; } /* v3.689 (UX-47): the ink */
   /* Marks where the rail's chips cross into a new group, mirroring the
      labelled dividers in the scroll itself below. aria-hidden and inert to
      pointer events on purpose — it is a visual cue only, never a 21st chip
@@ -3808,9 +3814,9 @@
   .week-row.week-head{padding:8px 0 6px;}
   .week-row.week-head .w-label{margin:0;}
   .week-col .w-date{font-size:12.5px; font-weight:600; font-family:var(--font-sans);}
-  .w-up{color:var(--plate-red);}
-  .w-down{color:var(--plate-green);}
-  .w-flat{color:var(--text-muted);}
+  /* v3.689 (UX-47, owner default): Week Over Week's change, and the weight
+     and RPE trends' summaries, carry no up/down colour: the sign says it. */
+  .w-up, .w-down, .w-flat{color:var(--text-2);}
   /* v3.322: performance deltas (a lift's weight, estimated max, distance)
      read the other way round from bodyweight — up is the good direction. They
      borrowed .w-up/.w-down, so a heavier lift showed red. */
@@ -3869,9 +3875,8 @@
   }
   .day-ex-name{color:var(--text); font-weight:500;}
   .day-ex-day{font-size:11px; color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
-  .delta-up{color:var(--plate-green); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;}
-  .delta-down{color:var(--plate-red); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;}
-  .delta-flat{color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;}
+  /* v3.689 (UX-47, owner default): deltas (Weekly Volume, History's day rows) in --text-2 with their sign, no colour. */
+  .delta-up, .delta-down, .delta-flat{color:var(--text-2); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;}
   .day-ex-vol{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);}
   /* v3.444: a logged exercise is two lines — name and changes, then sets. */
   .day-ex-row.day-ex-logged{display:grid; grid-template-columns:1fr auto; column-gap:10px; row-gap:1px; padding:5px 0;}
@@ -7788,7 +7793,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.688';
+const APP_VERSION = '3.689';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9698,6 +9703,9 @@ const WHATS_NEW = {
   ]},
   '3.688': { headline: 'Food, tidied', points: [
     'Food\'s quick picks are a plain list now, one food per line with its calories and macros under the name, the date bar is flat, and the Log and Add buttons are the same rectangle as the rest.',
+  ]},
+  '3.689': { headline: 'Progress, calmer', points: [
+    'Further down Progress, changes read as plain numbers with their + or − (no red and green), the weekly volume bars are ink (grey when a group is under its weekly floor), and the jump chips match the lift chips above them.',
   ]},
 };
 
@@ -50805,7 +50813,7 @@ async function renderVolumeTrend(){
           <span class="vol-group-name"><button type="button" class="xlink" data-search-for="${escapeHtml(g)}">${escapeHtml(g)}<span class="xlink-chev" aria-hidden="true">${icon('chevron')}</span></button></span>
           ${deltaHtml}
         </div>
-        <div class="vol-bar-track"><div class="vol-bar-fill" style="width:${Math.min(100,(thisWeek/maxVal)*100)}%"></div></div>
+        <div class="vol-bar-track"><div class="vol-bar-fill${landmark && landmark.status === 'below' ? ' is-under' : ''}" style="width:${Math.min(100,(thisWeek/maxVal)*100)}%"></div></div>
         <div class="vol-bar-labels">
           <span>This week: ${toDisplayWeight(thisWeek).toLocaleString()} ${weightUnit}</span>
           <span>Last week: ${toDisplayWeight(lastWeek).toLocaleString()} ${weightUnit}</span>
