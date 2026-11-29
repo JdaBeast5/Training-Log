@@ -4886,7 +4886,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Files:** `index.html` (the selectors above; `renderVolumeTrend` ≈45779-era; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium. Removing up/down colour changes how Week Over Week reads, which is why it's an owner option.
 - **Tools:** `Skill: dataviz`.
-- **Status:** ready (no colour on deltas, the default)
+- **Status:** shipped in v3.689 (PR #288, on #287), awaiting the owner's merge. Week Over Week's colour lived on `.w-*` (not `.delta-*`); both are --text-2 now, and History's day rows (deltaSpan) lose colour with them. The volume bars' floor hairline was not built: they measure pounds, the floor is sets.
 
 ### UX-48: History's PR timeline in the world's ink
 - **Why:**
