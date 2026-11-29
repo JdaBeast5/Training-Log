@@ -162,7 +162,8 @@ test('REAL markup (v3.405): shorter Learn card titles and hints', (assert)=>{
 test('REAL CSSOM (v3.420): the masterclass close button is glass', (assert)=>{
   const raw = CSS;
   const rule = raw.match(/\.masterclass-close-btn\{[^}]*\}/)[0];
-  assert.match(rule, /background:var\(--glass-fill\)/);
+  // 2026-11-29 (v3.691, UX-49): the secondary control (UX-53's shared block), not glass (test-care-learn-ink.js).
+  assert.match(rule, /background:var\(--surface-2\)/);
   assert.doesNotMatch(rule, /var\(--surface2\)/);
 });
 

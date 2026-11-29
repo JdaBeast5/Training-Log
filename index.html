@@ -679,7 +679,7 @@
      --text at 15/600, 44pt tall. The six classes keep only their own layout
      below; their contextual variants (the day sheet's, Settings' rows) still
      override this. */
-  .reorder-btn, .switch-profile-btn, .custom-toggle, .photo-log-btn, .settings-jump, .finish-share{
+  .reorder-btn, .switch-profile-btn, .custom-toggle, .photo-log-btn, .settings-jump, .finish-share, .masterclass-close-btn{
     min-height:44px; background:var(--surface-2); border:1px solid var(--rule); border-radius:var(--r-control);
     color:var(--text); font-family:var(--font-sans); font-size:15px; font-weight:600; cursor:pointer; box-shadow:none;
   }
@@ -2480,13 +2480,10 @@
     order:1; margin:0 3px 0 auto; width:7px; height:7px;
     border-right-width:2px; border-bottom-width:2px; color:var(--text-muted);
   }
-  .care-type-tag{
-    font-size:11px; font-weight:700;
-    padding:2px 7px; border-radius:var(--radius-md); flex:0 0 auto;
-  }
-  .care-type-tag.stretch{background:rgba(79,195,247,0.15); color:#4FC3F7;}
-  .care-type-tag.strengthen{background:rgba(var(--plate-yellow-rgb),0.15); color:var(--plate-yellow);}
-  .care-type-tag.mobility{background:rgba(var(--plate-green-rgb),0.15); color:var(--plate-green);}
+  /* v3.691 (UX-49): a plain 12px --text-2 label; Mobility, Stretch and
+     Strengthen (and Learn's "push", "hinge") are told apart by their words,
+     not a tinted pill. One rule, so the type classes carry no colour. */
+  .care-type-tag{font-size:12px; font-weight:500; color:var(--text-2); flex:0 0 auto;}
 
   .macro-row{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
   .macro-row:last-child{margin-bottom:0;}
@@ -3030,7 +3027,7 @@
   .sleep-avg{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12px; color:var(--plate-blue); margin:8px 0; font-weight:600;}
 
   .cycle-current-banner{margin-top:14px; padding:14px; background:var(--surface-2); border:0; border-left:4px solid var(--text-3); color:var(--text); box-shadow:none; border-radius:var(--radius-md);}
-  .cycle-current-title{font-family:var(--font-sans); font-size:16px; font-weight:700; letter-spacing:-0.01em; color:var(--plate-blue); margin-bottom:4px;}
+  .cycle-current-title{font-family:var(--font-sans); font-size:16px; font-weight:700; letter-spacing:-0.01em; color:var(--text); margin-bottom:4px;} /* v3.691 (UX-49): the ink, not blue */
   .cycle-current-day{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-muted); margin-bottom:10px;}
   .cycle-phase-card{
     margin-top:10px; padding:12px 14px; background:var(--row-fill); border:1px solid var(--line); border-radius:var(--radius-md);
@@ -3998,34 +3995,31 @@
      Trimming the vertical padding by 1px a side brings it back to the same rendered height. */
   input[type="date"].care-input{padding:9px 10px;}
   .care-textarea{min-height:60px; resize:vertical; font-family:var(--font-sans);}
+  /* v3.691 (UX-49): pain is a value, not a heat map: a flat --surface-2
+     track, an ink thumb, the "N/10" label carries the number. 44px tall, so
+     the whole row is the touch target. Firefox fills up to the thumb in the
+     ink (::-moz-range-progress); WebKit has no fill element, so there the
+     thumb alone marks it (a fill would need a gradient image). */
   .care-slider{
-    width:100%; -webkit-appearance:none; appearance:none; background:transparent; height:22px; margin:6px 0;
+    width:100%; -webkit-appearance:none; appearance:none; background:transparent; height:44px; margin:0;
   }
-  .care-slider::-webkit-slider-runnable-track{
-    height:6px; border-radius:4px;
-    background:linear-gradient(90deg, var(--plate-green), var(--plate-yellow) 50%, var(--plate-red));
-  }
-  .care-slider::-moz-range-track{
-    height:6px; border-radius:4px;
-    background:linear-gradient(90deg, var(--plate-green), var(--plate-yellow) 50%, var(--plate-red));
-  }
+  .care-slider::-webkit-slider-runnable-track{height:6px; border-radius:4px; background:var(--surface-2);}
+  .care-slider::-moz-range-track{height:6px; border-radius:4px; background:var(--surface-2);}
+  .care-slider::-moz-range-progress{height:6px; border-radius:4px; background:var(--text);}
   .care-slider::-webkit-slider-thumb{
     -webkit-appearance:none; appearance:none;
-    width:20px; height:20px; border-radius:50%; margin-top:-7px;
-    background:linear-gradient(160deg, #fff, #d7dae0 60%);
-    border:1px solid rgba(var(--overlay-black-rgb),0.15);
-    box-shadow:0 2px 6px rgba(var(--overlay-black-rgb),0.4), 0 0 0 4px rgba(var(--surface-white-rgb),0.06);
+    width:22px; height:22px; border-radius:50%; margin-top:-8px;
+    background:var(--text); border:2px solid var(--surface-1); box-shadow:none;
     cursor:pointer;
   }
   .care-slider::-moz-range-thumb{
-    width:20px; height:20px; border-radius:50%; border:1px solid rgba(var(--overlay-black-rgb),0.15);
-    background:linear-gradient(160deg, #fff, #d7dae0 60%);
-    box-shadow:0 2px 6px rgba(var(--overlay-black-rgb),0.4), 0 0 0 4px rgba(var(--surface-white-rgb),0.06);
+    width:22px; height:22px; border-radius:50%; box-sizing:border-box;
+    background:var(--text); border:2px solid var(--surface-1); box-shadow:none;
     cursor:pointer;
   }
   .care-slider:focus{outline:none;}
-  .care-slider:focus::-webkit-slider-thumb{box-shadow:0 2px 6px rgba(var(--overlay-black-rgb),0.4), 0 0 0 4px rgba(var(--plate-blue-rgb),0.35);}
-  .care-slider:focus::-moz-range-thumb{box-shadow:0 2px 6px rgba(var(--overlay-black-rgb),0.4), 0 0 0 4px rgba(var(--plate-blue-rgb),0.35);}
+  .care-slider:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--rule-strong);}
+  .care-slider:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--rule-strong);}
 
   .care-banner{
     margin-top:14px; padding:12px 14px; border-radius:var(--radius-md); font-size:13px; line-height:1.5;
@@ -4541,11 +4535,8 @@
   .masterclass-index-btn:active{ opacity:0.6; }
   .masterclass-index-btn.opened .ex-chevron{ transform:rotate(90deg); display:inline-block; }
   /* v3.420: glass, like the other in-card buttons (v3.403); it sits at the foot of an open masterclass card. */
-  .masterclass-close-btn{
-    width:100%; margin-top:14px; padding:10px; background:var(--glass-fill);
-    border:1px solid var(--glass-hair); border-radius:var(--radius-md);
-    color:var(--text-muted); font-size:12.5px; font-weight:600; cursor:pointer;
-    font-family:var(--font-sans); letter-spacing:-0.005em;
+  .masterclass-close-btn{ /* v3.691 (UX-49): the secondary control (the shared block with .reorder-btn) */
+    width:100%; margin-top:14px; padding:10px; letter-spacing:-0.005em;
   }
   .masterclass-close-btn:active{ transform:scale(0.98); }
   /* Sits directly under its input, so it reads as belonging to it rather than
@@ -7795,7 +7786,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.690';
+const APP_VERSION = '3.691';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9711,6 +9702,9 @@ const WHATS_NEW = {
   ]},
   '3.690': { headline: 'Records in plain ink', points: [
     'History\'s PR timeline shows each record in plain text (no yellow figures or purple tags), and rest days on the calendars are a grey-white dot instead of blue.',
+  ]},
+  '3.691': { headline: 'Care and Learn, calmer', points: [
+    'Care\'s pain slider is a plain track with a dark handle instead of a green-to-red bar (the number says how much), the Mobility, Stretch and Strengthen tags are plain words instead of coloured pills, and Learn\'s movement tags match.',
   ]},
 };
 

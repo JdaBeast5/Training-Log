@@ -26,13 +26,13 @@ test('sabotage-relevant: the old unlinked literal backgrounds (224,163,80 / 126,
   assert.doesNotMatch(src, /126,211,140/, 'the old off-token mobility literal must not remain anywhere');
 });
 
-test('.care-type-tag.strengthen and .mobility now use rgba(var(--plate-*-rgb),0.15) backgrounds matching their own text color', (assert)=>{
-  assert.match(src, /\.care-type-tag\.strengthen\{background:rgba\(var\(--plate-yellow-rgb\),0\.15\); color:var\(--plate-yellow\);\}/, 'strengthen background must match its own --plate-yellow text');
-  assert.match(src, /\.care-type-tag\.mobility\{background:rgba\(var\(--plate-green-rgb\),0\.15\); color:var\(--plate-green\);\}/, 'mobility background must match its own --plate-green text');
-});
-
-test('regression guard: .care-type-tag.stretch (the already-self-consistent sibling that established the pattern) is untouched by this fix', (assert)=>{
-  assert.match(src, /\.care-type-tag\.stretch\{background:rgba\(79,195,247,0\.15\); color:#4FC3F7;\}/, '.stretch must keep its own literal-matching pair exactly as it was');
+// 2026-11-29 (v3.691, UX-49): the tinted pills went: the tags are one plain
+// --text-2 label, so the colour pairs these two tests guarded no longer exist
+// (test-care-learn-ink.js covers the new rule).
+test('UX-49: no type tag carries its own colour or tint; one plain rule', (assert)=>{
+  assert.doesNotMatch(src, /\.care-type-tag\.(stretch|strengthen|mobility)\{/, 'no per-type rule');
+  assert.doesNotMatch(src, /79,195,247|#4FC3F7;\}\s*\n\s*\.care-type-tag/, 'the 2.0 cyan pair is gone from the tags');
+  assert.match(src, /\.care-type-tag\{font-size:12px; font-weight:500; color:var\(--text-2\); flex:0 0 auto;\}/);
 });
 
 run();
