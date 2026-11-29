@@ -4774,7 +4774,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** extend `test-food-recents.js` or add `test-selected-chips.js`. Sabotage: restore the blue fill, and criterion 1 must fail.
 - **Files:** `index.html` (4346, 1614, 3669, 3708; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
-- **Status:** shipped in v3.682 (PR #281), awaiting the owner's merge
+- **Status:** done (v3.682, PR #281, merged 2026-11-29)
 
 ### UX-43: State notes are flat, with a state bar and no glow
 - **Why:** the glowing yellow box in the Progress screenshot. `.goal-feedback-good/-neutral/-warn` (1404–1418) are tinted fills with a matching coloured border, coloured text and a coloured glow. The same recipe is on:
@@ -4800,7 +4800,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-state-notes.js`. Sabotage: restore the yellow glow on `.goal-feedback-warn`, and criterion 1 must fail.
 - **Files:** `index.html` (the selectors above; the `:root` and light token blocks; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Re-pin with dated notes: `test-rgba-blue-yellow-consolidation.js` and `test-neutral-rgba-consolidation.js` (they count these rgba sites; grep first).
 - **Risk:** low-medium. Many selectors in one version, but one recipe. A warning stays visibly a warning (the bar, the icon, the word).
-- **Status:** shipped in v3.683 (PR #282, on #281), awaiting the owner's merge
+- **Status:** done (v3.683, PR #282, merged 2026-11-29)
 
 ### UX-44: Lines are the data: the trend charts lose their fills
 - **Why:** vision §3.6: "2 px straight lines, no area fill … one hue per chart." `renderDayValueTrend` (≈45264) paints a `<linearGradient>` area under every Body & Health line (nutrition, water, sleep, BP, glucose, pain), and the weight, cardio and RPE trends (≈45643, ≈51351, ≈51415) do the same. The hues are 2.0's per-metric code: `--plate-orange`, `#4FC3F7` and `#B39DDB`, two of them off the palette. Their end labels are mono (`.trend-labels`, 2392).
@@ -4819,7 +4819,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Files:** `index.html` (≈45264–45330 and the four builders; `.trend-labels` 2392; `.sparkline` 3748; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Read and keep green: `test-analysis-2-0.js`, `test-analysis-export.js` (the print report reads these cards), `test-weight-trend*.js` (BL-16's smoothed line, which stays).
 - **Risk:** medium (data viz). Without colour, the six charts are told apart by their titles, which they all have.
 - **Tools:** `Skill: dataviz`.
-- **Status:** shipped in v3.684 (PR #283, on #282), awaiting the owner's merge
+- **Status:** done (v3.684, PR #283, merged 2026-11-29)
 
 ### UX-45: Geist Mono leaves the rest of the UI
 - **Why:** vision §3.3: "Geist Mono is retired from the UI; it stays for the build stamp only." UX-22 did this for Today, but about 45 rules elsewhere still set `--font-mono`. Examples:
@@ -4846,7 +4846,7 @@ The owner sent five screenshots of the live app (v3.645) and asked whether the t
 - **Test plan:** new `test-mono-retired.js`. Sabotage: restore mono on `.pr-stat`, and criterion 1 must fail.
 - **Files:** `index.html` (the rules listed; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Column alignment holds through `tabular-nums`; check Week Over Week's columns in the harness.
-- **Status:** ready
+- **Status:** shipped in v3.685 (PR #284), awaiting the owner's merge
 
 ### UX-46: Food's lower half in the world's ink
 - **Why:** UX-13 rebuilt Food's summary and logged rows. Below them, the quick-pick list, the date bar, Grocery, Supplements, Body Measurements, Progress Photos and the Log/Add pill buttons are 2.0.

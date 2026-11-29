@@ -541,7 +541,7 @@
   .pull-refresh-spinner.past-threshold{ transform:rotate(180deg); }
   .pull-refresh-spinner.spinning{ animation:pullRefreshSpin 0.7s linear infinite; }
   @keyframes pullRefreshSpin{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
-  .pull-refresh-label{ font-size:11px; color:var(--text-muted); font-family:var(--font-mono); font-variant-numeric:tabular-nums; }
+  .pull-refresh-label{ font-size:11px; color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums; }
   button, input, select, textarea{ font-family:inherit; }
   /* iOS Safari auto-zooms the whole page when a focused input's font-size is
      under 16px, and doesn't zoom back out on blur — this is what was causing
@@ -663,7 +663,7 @@
   .supplement-streak{
     display:inline-flex; align-items:center; margin-bottom:10px;
     background:var(--surface-2); border:0; border-left:4px solid var(--positive); color:var(--text); box-shadow:none;
-    border-radius:var(--radius-sm); padding:4px 12px; font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    border-radius:var(--radius-sm); padding:4px 12px; font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-size:12px; font-weight:600;
   }
 
@@ -704,7 +704,7 @@
     position:relative; overflow:hidden;
     width:46px; height:46px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; font-size:12px;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-weight:600; font-size:12px;
     border:3px solid rgba(var(--overlay-black-rgb),0.25);
     color:#14171A;
     /* Top rim bright, bottom falling away, disc sitting on the surface —
@@ -845,13 +845,13 @@
   .set-sheet-pm{flex:0 0 56px; height:56px; border-radius:16px; border:0; background:rgba(var(--surface-white-rgb),.08); color:var(--text); font-size:26px; cursor:pointer;}
   .set-sheet-pm:active{transform:scale(0.94);}
   .set-sheet-value{flex:1; display:flex; flex-direction:column; align-items:center; gap:0;}
-  .set-sheet .set-sheet-value input{width:100%; text-align:center; background:none; border:0; padding:0; color:var(--text); font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:34px !important; font-weight:600;}
+  .set-sheet .set-sheet-value input{width:100%; text-align:center; background:none; border:0; padding:0; color:var(--text); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:34px !important; font-weight:600;}
   .set-sheet .set-sheet-value input:focus{outline:none; box-shadow:none;}
   .set-sheet-value:focus-within{outline:2px solid var(--focus-ring-color); outline-offset:4px; border-radius:12px;}
   .set-sheet-value small{font-size:12px; color:var(--text-muted);}
   .set-sheet-rpe{display:flex; align-items:center; gap:6px; margin-top:12px;}
   .set-sheet-rpe-label{font-size:13px; color:var(--text-muted); width:34px;}
-  .set-sheet-rpe button{flex:1; min-height:44px; border-radius:999px; border:0; background:rgba(var(--surface-white-rgb),.06); color:var(--text-muted); font-family:var(--font-mono); font-size:15px; cursor:pointer;}
+  .set-sheet-rpe button{flex:1; min-height:44px; border-radius:999px; border:0; background:rgba(var(--surface-white-rgb),.06); color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:15px; cursor:pointer;}
   .set-sheet-rpe button[aria-checked="true"]{background:#fff; color:#000; font-weight:650;}
   .set-sheet-note{margin-top:12px;}
   .set-sheet-note input{width:100%;}
@@ -859,9 +859,9 @@
   .set-sheet-drop{margin-top:12px; padding-top:10px; border-top:1px solid var(--rule);}
   .set-sheet-drop-cue{font-size:13px; color:var(--text-2); margin:0 0 6px;}
   .set-sheet-drop-fields{display:flex; align-items:center; gap:8px;}
-  .set-sheet .set-sheet-drop-fields input{flex:1; min-width:0; min-height:44px; text-align:center; background:none; border:0; border-bottom:1px solid var(--rule-strong); border-radius:0; color:var(--text); font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:22px !important; font-weight:600;}
+  .set-sheet .set-sheet-drop-fields input{flex:1; min-width:0; min-height:44px; text-align:center; background:none; border:0; border-bottom:1px solid var(--rule-strong); border-radius:0; color:var(--text); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:22px !important; font-weight:600;}
   .set-sheet-drop-fields .set-sheet-pm{flex:0 0 44px; height:44px; font-size:22px;}
-  .set-sheet-drop-x{color:var(--text-muted); font-family:var(--font-mono);}
+  .set-sheet-drop-x{color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
   .set-sheet-drop-note{font-size:13px; color:var(--text-muted); margin:6px 0 0;}
   .set-sheet-drop-note[hidden]{display:none;}
   .set-sheet-tools{display:flex; gap:8px; margin-top:14px;}
@@ -1207,7 +1207,7 @@
   .up-next-field small{font-size:12px; color:var(--text-muted);}
   /* 22px !important: the global `input{font-size:16px !important}` (iOS zoom guard) would
      otherwise shrink these digits; 22px still satisfies that guard's >=16px intent. */
-  .up-next .up-next-field input{width:100%; background:none; border:0; padding:0; color:var(--text); font-family:var(--font-mono); font-size:22px !important; font-variant-numeric:tabular-nums;}
+  .up-next .up-next-field input{width:100%; background:none; border:0; padding:0; color:var(--text); font-family:var(--font-sans); font-size:22px !important; font-variant-numeric:tabular-nums;}
   /* The focus ring moves to the whole tile instead of a box inside it; still visible. */
   .up-next .up-next-field input:focus, .up-next .up-next-field input:focus-visible{outline:none; box-shadow:none; border-color:transparent;}
   .up-next-field input::placeholder{color:rgba(var(--surface-white-rgb),.28);}
@@ -1672,10 +1672,10 @@
   .sub-option-text{min-width:0;}
   .sub-option-name{font-family:var(--font-sans); font-weight:600; font-size:14px; color:var(--text);}
   .sub-option-default-tag{font-size:11px; color:var(--text-muted); font-weight:700; margin-left:6px;}
-  .sub-option-history{font-size:11.5px; color:var(--text-muted); margin-top:2px; font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+  .sub-option-history{font-size:11.5px; color:var(--text-muted); margin-top:2px; font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
   .sub-option-check{color:var(--plate-blue); font-size:17px; flex:0 0 auto; font-weight:700;}
   .ex-sets{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-size:12.5px;
     color:var(--text-muted);
     margin-left:auto;
@@ -1757,11 +1757,11 @@
     min-height:34px;
   }
   .set-num{
-    width:var(--set-gutter); text-align:center; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted); flex:0 0 auto;
+    width:var(--set-gutter); text-align:center; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted); flex:0 0 auto;
   }
   .ex-input{
     width:62px; background:var(--row-fill); border:1px solid var(--line); color:var(--text);
-    border-radius:var(--radius-sm); padding:6px 2px; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:13px; text-align:center;
+    border-radius:var(--radius-sm); padding:6px 2px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:13px; text-align:center;
     box-shadow:0 1px 3px rgba(var(--overlay-black-rgb),0.25) inset;
     transition:border-color 0.2s var(--ease-smooth), box-shadow 0.2s var(--ease-smooth);
   }
@@ -1797,7 +1797,7 @@
   .ex-input-suggested:focus::placeholder{color:var(--text-muted); font-weight:400;}
   .ex-x{color:var(--text-muted); font-size:12px;}
   .set-status{
-    width:36px; flex:0 0 auto; font-size:12px; font-family:var(--font-mono); font-variant-numeric:tabular-nums; text-align:center;
+    width:36px; flex:0 0 auto; font-size:12px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; text-align:center;
   }
   .set-status-saved{color:var(--plate-green);}
   .set-status-pr{color:var(--plate-yellow); font-weight:700; animation:pr-pop .4s var(--ease-spring);}
@@ -1831,9 +1831,9 @@
   .session-summary{
     display:flex; gap:14px; padding:4px 0 2px; font-size:11.5px; color:var(--text-muted);
   }
-  .session-summary b{color:var(--text); font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+  .session-summary b{color:var(--text); font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
   .progress-hint{
-    padding:2px 0; font-size:11.5px; color:var(--text-muted); font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    padding:2px 0; font-size:11.5px; color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums;
   }
   .progress-badge{margin:4px 0 2px; padding:7px 10px; background:var(--surface-2); border:0; border-left:4px solid var(--warning); color:var(--text); box-shadow:none; border-radius:var(--radius-sm); font-size:12px; line-height:1.4;}
   .progress-badge-decrease{
@@ -1915,7 +1915,7 @@
   .warmup-strip .warmup-title{
     color:var(--plate-orange); font-weight:600; font-size:12px;
   }
-  .warmup-box .warmup-row{display:flex; justify-content:space-between; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12px;}
+  .warmup-box .warmup-row{display:flex; justify-content:space-between; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12px;}
 
   .sticky-day-header{
     position:fixed; left:0; right:0; z-index:20;
@@ -2285,14 +2285,14 @@
   .rt-notify{flex:1; font-family:var(--font-sans); font-size:12px; box-shadow:var(--elev-1);}
   .rt-adjust{
     flex:1; min-width:50px; padding:8px 6px; background:rgba(var(--plate-blue-rgb),0.1); border:1px solid rgba(var(--plate-blue-rgb),0.3);
-    border-radius:var(--radius-sm); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font-mono);
+    border-radius:var(--radius-sm); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     box-shadow:var(--rim); transition:transform 0.15s var(--ease-smooth), background 0.15s var(--ease-smooth);
   }
   .rt-adjust:active{transform:scale(0.94); background:rgba(var(--plate-blue-rgb),0.2);}
   .rest-timer-main{
     position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
   }
-  .rest-timer-time{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:700; font-size:15px; color:var(--text); text-align:center; letter-spacing:-0.02em;}
+  .rest-timer-time{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-weight:700; font-size:15px; color:var(--text); text-align:center; letter-spacing:-0.02em;}
   .rest-timer button{
     background:none; border:none; color:var(--text-muted); font-size:13px; cursor:pointer; font-family:var(--font-sans);
     transition:transform 0.15s var(--ease-smooth), opacity 0.15s var(--ease-smooth);
@@ -2327,7 +2327,7 @@
     transform:translate(-50%,0) scale(0.85); opacity:0; pointer-events:none;
     background:var(--surface-2); box-shadow:var(--rim);
     border:1px solid var(--line-bright); border-radius:var(--radius-pill-lg);
-    padding:8px 20px; font-family:var(--font-mono); font-weight:700; font-size:15px; color:var(--plate-green);
+    padding:8px 20px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-weight:700; font-size:15px; color:var(--plate-green);
     box-shadow:0 10px 24px -8px rgba(var(--overlay-black-rgb),0.5);
     transition:transform 0.25s var(--ease-spring), opacity 0.2s var(--ease-smooth);
   }
@@ -2408,7 +2408,7 @@
   .pr-row:last-child{border-bottom:none;}
   .pr-date.is-repeat{color:transparent;}
   .pr-date{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted); flex:0 0 66px;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted); flex:0 0 66px;
   }
   .pr-body{flex:1; min-width:0;}
   /* Named prt- (PR Timeline), not pr-ex-name, deliberately: the print-only
@@ -2428,7 +2428,7 @@
   }
   .pr-day-label{font-size:11px; color:var(--text-muted); margin-top:1px;}
   .pr-stat{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:15px; letter-spacing:-0.01em; color:var(--plate-yellow); font-weight:700; flex:0 0 auto; text-align:right;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:15px; letter-spacing:-0.01em; color:var(--plate-yellow); font-weight:700; flex:0 0 auto; text-align:right;
   }
   /* v3.435: every sparkline's footer (start · summary · end). The summary sat
      squeezed between the two end values and wrapped them ("1560 / cal").
@@ -2489,12 +2489,12 @@
        actual flex:1 sibling) give up the room instead — same division of labor .fl-macro /
        .fl-name already use in the food log list. */
     min-width:78px; flex-shrink:0; white-space:nowrap;
-    text-align:right; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12.5px; color:var(--text);
+    text-align:right; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12.5px; color:var(--text);
   }
   .macro-input-row{display:flex; gap:8px; margin-top:14px;}
   .macro-input-row input{
     width:100%; background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim); color:var(--text);
-    border-radius:var(--radius-sm); padding:9px 6px; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:13px; text-align:center;
+    border-radius:var(--radius-sm); padding:9px 6px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:13px; text-align:center;
   }
   .save-btn{
     position:relative; overflow:hidden;
@@ -2514,7 +2514,7 @@
      (~250px), so Bodyweight's and Sleep's Log button ran 13px past the card. */
   .weight-input-row input{
     flex:1; min-width:0; background:var(--glass-fill); border:1px solid var(--glass-hair); box-shadow:var(--rim); color:var(--text);
-    border-radius:var(--radius-sm); padding:10px; font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:14px;
+    border-radius:var(--radius-sm); padding:10px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:14px;
   }
   /* v3.355 (audit): mono is for the numbers you type, not words. The two
      text fields here (grocery item, supplement name) and every placeholder
@@ -2761,7 +2761,7 @@
   .frr-name{color:var(--text); min-width:0;}
   .frr-name-input{flex:1; min-width:0;}
   .frr-total{
-    flex:0 0 auto; font-family:var(--font-mono);
+    flex:0 0 auto; font-family:var(--font-sans);
     font-variant-numeric:tabular-nums; color:var(--text-muted);
     transition:color 0.2s var(--ease-smooth);
   }
@@ -2803,7 +2803,7 @@
   .qty-btn:disabled:active{transform:none; background:none;}
   .qty-count{
     min-width:34px; text-align:center;
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-size:13.5px; font-weight:600; color:var(--text);
   }
   .describe-save-btn{
@@ -2995,7 +2995,7 @@
      card in its own right, that box would just double up the card's own
      background/border — this is the readout line alone. */
   .water-value-line{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-weight:500; color:var(--text-muted); font-size:12px; margin-bottom:8px;
   }
   .water-btn-row{display:flex; gap:8px; margin-top:10px;}
@@ -3016,11 +3016,11 @@
     padding:8px; border-radius:var(--r-control); font-size:12.5px; font-weight:600; cursor:pointer; font-family:var(--font-sans);
   }
   #barWater{background:var(--text);}
-  .sleep-avg{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12px; color:var(--plate-blue); margin:8px 0; font-weight:600;}
+  .sleep-avg{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12px; color:var(--plate-blue); margin:8px 0; font-weight:600;}
 
   .cycle-current-banner{margin-top:14px; padding:14px; background:var(--surface-2); border:0; border-left:4px solid var(--text-3); color:var(--text); box-shadow:none; border-radius:var(--radius-md);}
   .cycle-current-title{font-family:var(--font-sans); font-size:16px; font-weight:700; letter-spacing:-0.01em; color:var(--plate-blue); margin-bottom:4px;}
-  .cycle-current-day{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-muted); margin-bottom:10px;}
+  .cycle-current-day{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-muted); margin-bottom:10px;}
   .cycle-phase-card{
     margin-top:10px; padding:12px 14px; background:var(--row-fill); border:1px solid var(--line); border-radius:var(--radius-md);
   }
@@ -3033,7 +3033,7 @@
   .vol-bar-track{height:8px; background:var(--surface2); border-radius:5px; overflow:hidden;}
   .vol-bar-fill{position:relative; height:100%; background:var(--spot-blue); border-radius:5px; transition:width 0.5s var(--ease-smooth);}
   .vol-bar-fill::after{content:''; position:absolute; inset:0; border-radius:5px; background:var(--shine-gloss);}
-  .vol-bar-labels{display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:4px; font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
+  .vol-bar-labels{display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:4px; font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
   /* v3.439: a sentence, so the text face (it was mono, like the figures above it). */
   .vol-landmark{font-size:12.5px; line-height:1.4; margin-top:6px; font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
   .vol-landmark-within{color:var(--plate-green);}
@@ -3719,7 +3719,7 @@
   .calendar-cell{
     aspect-ratio:1; display:flex; align-items:center; justify-content:center; position:relative;
     background:none; border:none; border-radius:50%; color:var(--text); font-size:13.5px;
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; cursor:pointer;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; cursor:pointer;
     transition:background 0.15s var(--ease-smooth), transform 0.15s var(--ease-smooth), box-shadow 0.15s var(--ease-smooth);
   }
   .calendar-cell-dot{
@@ -3796,7 +3796,7 @@
   .week-row:last-child{border-bottom:none;}
   .week-col{flex:1; text-align:center;}
   .week-col.label{flex:1.4; text-align:left;}
-  .week-col .w-val{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:14.5px; font-weight:700; letter-spacing:-0.01em;}
+  .week-col .w-val{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:14.5px; font-weight:700; letter-spacing:-0.01em;}
   .week-col .w-label{font-size:11px; color:var(--text-muted); margin-top:2px;}
   /* v3.438: column names live in the header row; in data rows they stay for
      screen readers only. */
@@ -3864,17 +3864,17 @@
     padding:3px 0;
   }
   .day-ex-name{color:var(--text); font-weight:500;}
-  .day-ex-day{font-size:11px; color:var(--text-muted); font-family:var(--font-mono); font-variant-numeric:tabular-nums;}
-  .delta-up{color:var(--plate-green); font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11.5px;}
-  .delta-down{color:var(--plate-red); font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11.5px;}
-  .delta-flat{color:var(--text-muted); font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11.5px;}
-  .day-ex-vol{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);}
+  .day-ex-day{font-size:11px; color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
+  .delta-up{color:var(--plate-green); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;}
+  .delta-down{color:var(--plate-red); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;}
+  .delta-flat{color:var(--text-muted); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;}
+  .day-ex-vol{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);}
   /* v3.444: a logged exercise is two lines — name and changes, then sets. */
   .day-ex-row.day-ex-logged{display:grid; grid-template-columns:1fr auto; column-gap:10px; row-gap:1px; padding:5px 0;}
   .day-ex-logged .day-ex-name{grid-column:1; font-size:13.5px;}
   .day-ex-logged .day-ex-changes{grid-column:2; justify-self:end; display:flex; gap:8px; white-space:nowrap;}
   .day-ex-logged > :not(.day-ex-name):not(.day-ex-changes){grid-column:1 / -1;}
-  .day-ex-logged .day-ex-sets{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-muted);}
+  .day-ex-logged .day-ex-sets{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12px; color:var(--text-muted);}
 
   /* v3.649 (UX-51): the build stamp in --text-3 (>= 4.5:1 on both grounds; #4A5057 was 2.4:1 on dark). */
   .app-footer{
@@ -4079,7 +4079,7 @@
   .storage-meter{height:5px; border-radius:3px; background:var(--surface2); overflow:hidden; margin:9px 0 5px;}
   .storage-meter-fill{height:100%; border-radius:3px; transition:width 0.5s var(--ease-smooth);}
   .storage-meter-label{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);
     display:flex; justify-content:space-between;
   }
 
@@ -4093,7 +4093,7 @@
   }
   .equip-plates{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
   .equip-plate{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:12.5px; font-weight:600;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12.5px; font-weight:600;
     padding:7px 12px; border-radius:var(--radius-sm); cursor:pointer;
     background:var(--glass-fill); color:var(--text-muted); border:1px solid var(--glass-hair);
     transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-spring);
@@ -4192,7 +4192,7 @@
     padding:9px 10px; text-align:center;
   }
   .exh-stats b{
-    display:block; font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    display:block; font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-size:17px; color:var(--text); font-weight:600; line-height:1.2;
   }
   .exh-stats span{
@@ -4209,7 +4209,7 @@
   .exh-row-head{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
   .exh-date{font-size:12px; color:var(--text); font-weight:600;}
   .exh-vol{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-size:11px; color:var(--text-muted);
   }
   .history-export-row{display:flex; gap:8px; margin:12px 0 4px;}
@@ -4222,12 +4222,12 @@
   .history-filter-row .history-search{margin:0; flex:1; min-width:0;}
   .history-print-btn{width:100%; margin-top:14px;}
   .history-search-status{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-size:11.5px; color:var(--text-muted); margin-bottom:8px; min-height:0;
   }
   .history-search-status b{color:var(--text); font-weight:600;}
   .exh-sets{
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
     font-size:12px; color:var(--text-muted); margin-top:3px; line-height:1.5;
   }
   /* The sheet can hold years of sessions, so it scrolls rather than growing
@@ -4237,7 +4237,7 @@
   .whats-new-entry{padding:12px 0; border-bottom:1px solid var(--line-soft);}
   .whats-new-entry:last-child{border-bottom:none;}
   .whats-new-version{
-    font-family:var(--font-mono); font-size:11px; color:var(--text-muted);
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);
   }
   .whats-new-headline{font-size:14px; font-weight:600; margin-top:2px;}
   .whats-new-points{
@@ -4296,7 +4296,7 @@
      no corners, and a --rule under each (the tiles had no line). */
   #careLogList .swipe-item, #coachHistoryList .swipe-item{border-radius:0; margin-bottom:0;}
   #careLogList .care-log-item, #coachHistoryList .care-log-item{padding:12px 14px; border-bottom:1px solid var(--rule);}
-  .care-log-date{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-weight:600; font-size:11.5px; color:var(--text);}
+  .care-log-date{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-weight:600; font-size:11.5px; color:var(--text);}
   .care-log-detail{color:var(--text-muted); margin-top:3px; line-height:1.4;}
   .care-pattern-title{
     font-size:11.5px; font-weight:600;
@@ -4311,7 +4311,7 @@
   .care-pattern-row{ padding:8px 0; border-bottom:1px solid var(--line); }
   .care-pattern-row:last-child{ border-bottom:none; }
   .care-pattern-name{ font-size:13px; font-weight:600; color:var(--text); }
-  .care-log-pain{color:var(--plate-red); font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11px;}
+  .care-log-pain{color:var(--plate-red); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px;}
   /* v3.451: a check-in's pain is coloured by how bad it is (every one was red,
      2/10 included), like the slider it was logged on; the date in the text
      face with the pain at the row's end; Edit without the underline. */
@@ -4382,7 +4382,7 @@
   .fl-detail.open{border-bottom:1px solid var(--line-soft);}
   .fl-macro-breakdown{
     display:flex; gap:14px; padding:2px 0 9px;
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11.5px;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;
   }
   .fl-macro-breakdown .fl-macro-chip{color:var(--text-muted);}
   .fl-macro-breakdown .fl-macro-chip strong{color:var(--text); font-weight:600;}
@@ -4429,7 +4429,7 @@
      reuses this exact rule rather than a second near-identical one: same
      flag, same reasoning, just a different card shape it sits inside. */
   .food-item-btn .fi-avoid-flag, .food-result-row .fi-avoid-flag{font-size:11px; color:var(--plate-red); font-weight:600; margin-top:2px;}
-  .food-item-btn .fi-macro{font-family:var(--font-mono); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted); margin-top:2px;}
+  .food-item-btn .fi-macro{font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted); margin-top:2px;}
   .food-item-btn .fi-actions{display:flex; align-items:center; gap:8px; flex:0 0 auto;}
   .fi-star{
     background:none; border:none; font-size:18px; cursor:pointer; padding:2px; color:var(--text-muted); line-height:1;
@@ -4656,7 +4656,7 @@
   .drop-step-label{
     width:var(--set-meta-col); flex:0 0 auto; text-align:center;
     font-size:11px; color:var(--plate-teal);
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
   }
   .set-drop-btn{
     flex:0 0 auto; width:28px; height:28px; border-radius:var(--radius-sm);
@@ -4683,7 +4683,7 @@
   .warmup-step-label{
     width:var(--set-meta-col); flex:0 0 auto; text-align:center;
     font-size:11px; color:var(--plate-orange);
-    font-family:var(--font-mono); font-variant-numeric:tabular-nums;
+    font-family:var(--font-sans); font-variant-numeric:tabular-nums;
   }
   /* Deliberately NOT `flex:1`. Stretching the inputs to fill the row is what
      made a ramp step twice the width of the set below it. */
@@ -7783,7 +7783,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.684';
+const APP_VERSION = '3.685';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9681,6 +9681,9 @@ const WHATS_NEW = {
   ]},
   '3.684': { headline: 'Plainer trend charts', points: [
     'The trend charts in Progress and Care are a single line now, with no shaded area under it and a dot on the latest day.',
+  ]},
+  '3.685': { headline: 'One typeface for numbers', points: [
+    'Numbers across the app (records, history, Care\'s log, Food\'s macros, the set sheet, the rest timer) now use the same typeface as the rest of the text, still lined up in columns. Only the build number at the bottom keeps the code font.',
   ]},
 };
 
