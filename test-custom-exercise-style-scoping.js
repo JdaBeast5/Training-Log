@@ -20,7 +20,7 @@
 // shape of bug on ex:/workout: keys (there is no way to know which style a
 // pre-existing key belonged to, so it's attributed to the style each
 // activeX variable already defaults to).
-const { readIndexSource, extractFunction, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, extractFunction, extractConst, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 const vm = require('vm');
 
 const src = readIndexSource();
@@ -30,6 +30,8 @@ const customExStorageKeySrc = extractFunction(src, 'customExStorageKey');
 const getCustomExercisesSrc = extractFunction(src, 'getCustomExercises');
 const saveCustomExercisesSrc = extractFunction(src, 'saveCustomExercises');
 const runMigrationsSrc = extractFunction(src, 'runMigrations');
+/* 2026-11-30 (v3.706, BL-90): entriesForExercise / getCustomExercises / saveExSet compare by library spelling */
+const CANON = [extractConst(src, 'exerciseInfo'), "let _exNameIndex = null;", extractFunction(src, 'exerciseNameIndex'), extractFunction(src, 'canonicalExerciseName')];
 
 test('REAL invocation: customExStorageKey namespaces Combat/Cycling/Watersports/Medical by their active style, and leaves other programs unscoped', (assert)=>{
   const context = vm.createContext({
@@ -45,7 +47,7 @@ test('REAL invocation: customExStorageKey namespaces Combat/Cycling/Watersports/
 });
 
 test('REAL invocation: a custom exercise added under one Combat style does NOT appear under a different style sharing the same day slot — the actual bug scenario', async (assert)=>{
-  const captured = await runSandboxAsync([customExStorageKeySrc, getCustomExercisesSrc, saveCustomExercisesSrc], `
+  const captured = await runSandboxAsync([customExStorageKeySrc, getCustomExercisesSrc, saveCustomExercisesSrc, ...CANON], `
     // activeMartialArt is a bare top-level identifier in the real app (let
     // activeMartialArt = 'kickboxing'), not window.activeMartialArt — customExStorageKey
     // reads it the same way.

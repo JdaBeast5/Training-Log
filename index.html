@@ -5979,7 +5979,9 @@
     <div id="exerciseList"></div>
     <button class="custom-toggle" id="addCustomExerciseBtn"><svg class="extra-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Add custom exercise</span></button>
     <div id="customExerciseForm" class="smooth-toggle"><div>
-      <input type="text" id="customExName" class="care-input" placeholder="Exercise name" aria-label="Exercise name">
+      <input type="text" id="customExName" class="care-input" placeholder="Exercise name" aria-label="Exercise name" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="customExNameSuggest">
+      <div id="customExNameSuggest" class="ex-suggest" role="listbox" aria-label="Matching exercises" style="display:none"></div>
+      <div class="history-hint field-note" id="customExNameNote" hidden>Not in the library: no warm-up or load step.</div>
       <input type="text" id="customExSets" class="care-input" placeholder="Sets × reps (e.g. 3x10)" style="margin-top:8px;" aria-label="Sets × reps (e.g. 3x10)">
       <label class="save-to-library-label">
         <input type="checkbox" id="customExNoWeight">
@@ -7811,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.705';
+const APP_VERSION = '3.706';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9773,6 +9775,9 @@ const WHATS_NEW = {
   ]},
   '3.705': { headline: 'Deloads and volume, your choice', points: [
     'On a program you made, Training Style in Settings has a switch: "Use Platestep\'s deloads and volume". Off, your sets stay as written; on, every 5th week is a deload and sets build through each block.',
+  ]},
+  '3.706': { headline: 'Your exercises, matched to the library', points: [
+    'Adding an exercise now suggests names from the library as you type. A name typed in any case, like "bench press", is saved and read as Bench Press, so it gets its warm-up, effort target and load step, and its history stays together.',
   ]},
 };
 
@@ -29144,7 +29149,10 @@ async function getExLog(dayId, idx, subVariant){
 // for yoga the default 'flow' style). History views still show every entry.
 function entriesForExercise(log, name){
   const legacyOk = legacyEntriesUnambiguous();
-  return (log || []).filter(e=> e.n != null ? e.n === name : legacyOk);
+  // v3.706 (BL-90): stamps compare by library spelling ('bench press' is Bench
+  // Press). An exact case-insensitive lookup: two library names never meet.
+  const want = canonicalExerciseName(name);
+  return (log || []).filter(e=> e.n != null ? canonicalExerciseName(e.n) === want : legacyOk);
 }
 // Unstamped entries can be trusted only where today's layout is the authored
 // one the key was written under: no day-count pref, a program without
@@ -30828,7 +30836,7 @@ async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, dist
   // Unstamped legacy entries still do, as before: leaving them out could
   // celebrate a false PR against a hidden heavier history.
   log.forEach(e=>{
-    if(e !== entry && stampName && e.n != null && e.n !== stampName) return;
+    if(e !== entry && stampName && e.n != null && canonicalExerciseName(e.n) !== canonicalExerciseName(stampName)) return; // v3.706 (BL-90)
     e.sets.forEach((s,i)=>{
       if(e===entry && i===setIdx) return;
       if(isMissedSet(s)) return; // v3.537 (BL-77): a miss never sets the bar
@@ -31879,7 +31887,7 @@ async function renderWorkout(){
       deleteCustomBtn.addEventListener('click', async (e)=>{
         e.stopPropagation();
         const list = await getCustomExercises(activeProgram, activeDay);
-        await saveCustomExercises(activeProgram, activeDay, list.filter(c=>c.name !== ex.name));
+        await saveCustomExercises(activeProgram, activeDay, list.filter(c=>canonicalExerciseName(c.name) !== canonicalExerciseName(ex.name))); // v3.706 (BL-90)
         renderWorkout();
       });
     }
@@ -35316,7 +35324,7 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
     return `
       <div class="exh-row">
         <div class="exh-row-head">
-          <span class="exh-date">${formatShortDate(e.date)}${e.n && e.n !== ex.name ? ' · ' + escapeHtml(e.n) : ''}</span>
+          <span class="exh-date">${formatShortDate(e.date)}${e.n && canonicalExerciseName(e.n) !== canonicalExerciseName(ex.name) ? ' · ' + escapeHtml(e.n) : ''}</span>
           ${vol > 0 ? `<span class="exh-vol">Vol ${toDisplayWeight(vol).toLocaleString()}</span>` : ''}
         </div>
         <div class="exh-sets">${setsStr}</div>
@@ -36332,7 +36340,11 @@ function customExStorageKey(program, dayId){
 async function getCustomExercises(program, dayId){
   try{
     const res = await window.storage.get(customExStorageKey(program, dayId));
-    if(res && res.value) return JSON.parse(res.value);
+    if(res && res.value){
+      const list = JSON.parse(res.value);
+      // v3.706 (BL-90): read with the library's spelling; the stored list is left as typed.
+      return Array.isArray(list) ? list.map(ex => (ex && typeof ex.name === 'string') ? {...ex, name: canonicalExerciseName(ex.name)} : ex) : list;
+    }
   }catch(e){}
   return [];
 }
@@ -42350,14 +42362,15 @@ document.getElementById('addCustomExerciseSubmit').addEventListener('click', asy
   const setsInput = document.getElementById('customExSets');
   const noWeight = document.getElementById('customExNoWeight').checked;
   const statusEl = document.getElementById('customExStatus');
-  const name = nameInput.value.trim();
+  // v3.706 (BL-90): saved with the library's spelling ('bench press' is Bench Press).
+  const name = canonicalExerciseName(nameInput.value);
   const sets = setsInput.value.trim();
 
   if(!name){
     statusEl.textContent = 'Give it a name first.';
     return;
   }
-  if(dayDefs[activeDay].exercises.some(ex=>ex.name===name) || (await getCustomExercises(activeProgram, activeDay)).some(ex=>ex.name===name)){
+  if(dayDefs[activeDay].exercises.some(ex=>canonicalExerciseName(ex.name)===name) || (await getCustomExercises(activeProgram, activeDay)).some(ex=>ex.name===name)){
     statusEl.textContent = 'Already on this day — pick a different name, or edit the existing one.';
     return;
   }
@@ -42367,6 +42380,7 @@ document.getElementById('addCustomExerciseSubmit').addEventListener('click', asy
   await saveCustomExercises(activeProgram, activeDay, list);
 
   nameInput.value = '';
+  document.getElementById('customExNameNote').hidden = true;
   setsInput.value = '';
   document.getElementById('customExNoWeight').checked = false;
   document.getElementById('customExerciseForm').classList.remove('open');
@@ -49266,6 +49280,29 @@ function canonicalExerciseName(text){
 }
 
 const EXERCISE_SUGGEST_LIMIT = 8;
+
+// v3.706 (BL-90): the one library matcher every suggestion box uses (Care, the
+// coach, the add form; UX-74's builder next). Every word typed must start a
+// word of the name, so "lat" finds Lat Pulldown and Lateral Raise but never a
+// name with "lat" inside a word. "dumbbell" and "DB", "barbell" and "BB" are
+// the same word. Names starting with the whole query come first.
+const EXERCISE_NAME_ALIASES = {dumbbell: 'db', db: 'dumbbell', barbell: 'bb', bb: 'barbell'};
+function matchExerciseNames(query, limit){
+  const q = String(query || '').trim().toLowerCase();
+  if(!q) return [];
+  const qWords = q.split(/[\s\-()\/,]+/).filter(Boolean);
+  const wordsOf = name => name.toLowerCase().split(/[\s\-()\/,]+/).filter(Boolean);
+  const starts = (words, w) => words.some(x => x.startsWith(w)
+    || (EXERCISE_NAME_ALIASES[x] && EXERCISE_NAME_ALIASES[x].startsWith(w)));
+  return Object.keys(exerciseInfo)
+    .filter(name => { const ws = wordsOf(name); return qWords.every(w => starts(ws, w)); })
+    .sort((a, b) => {
+      const as = a.toLowerCase().startsWith(q), bs = b.toLowerCase().startsWith(q);
+      if(as !== bs) return as ? -1 : 1;
+      return a.localeCompare(b);
+    })
+    .slice(0, limit == null ? EXERCISE_SUGGEST_LIMIT : limit);
+}
 // One character matches most of a 311-entry library and is never what someone
 // meant. The rule lives HERE and is enforced in exactly one place: it was
 // briefly duplicated between the input handler and the renderer, and sabotage
@@ -49295,16 +49332,8 @@ function wireExerciseSuggest(inputId, panelId){
   function render(q){
     const query = q.trim().toLowerCase();
     if(query.length < EXERCISE_SUGGEST_MIN_CHARS){ closeExerciseSuggest(panelId); return; }
-    const matches = Object.keys(exerciseInfo)
-      .filter(name=> name.toLowerCase().includes(query))
-      .sort((a,b)=>{
-        // A name that STARTS with what you typed is almost always the one you
-        // meant; plain alphabetical buries "Squat" under "Bulgarian Split Squat".
-        const as = a.toLowerCase().startsWith(query), bs = b.toLowerCase().startsWith(query);
-        if(as !== bs) return as ? -1 : 1;
-        return a.localeCompare(b);
-      })
-      .slice(0, EXERCISE_SUGGEST_LIMIT);
+    // v3.706 (BL-90): word starts, through the one matcher.
+    const matches = matchExerciseNames(query, EXERCISE_SUGGEST_LIMIT);
     // An exact match needs no menu — showing one option identical to what is
     // already typed is noise in front of the Save button.
     if(matches.length === 0 || (matches.length === 1 && matches[0].toLowerCase() === query)){
@@ -49376,6 +49405,21 @@ function renderExerciseSearchResults(query){
 let _exSearchTimer = null;
 wireExerciseSuggest('careExercise', 'careExerciseSuggest');
 wireExerciseSuggest('coachExerciseInput', 'coachExerciseSuggest');
+wireExerciseSuggest('customExName', 'customExNameSuggest'); // v3.706 (BL-90)
+// v3.706 (BL-90): a name with no library match runs with no warm-up, RIR or load step; say so.
+(function wireCustomExNameNote(){
+  const input = document.getElementById('customExName');
+  const note = document.getElementById('customExNameNote');
+  if(!input || !note) return;
+  const sync = ()=>{
+    const t = input.value.trim();
+    note.hidden = t.length < EXERCISE_SUGGEST_MIN_CHARS || !!exerciseInfo[canonicalExerciseName(t)];
+  };
+  // Hidden while typing (a half-typed name is not a verdict); said once you leave the field.
+  input.addEventListener('input', ()=>{ note.hidden = true; });
+  input.addEventListener('change', sync);
+  input.addEventListener('blur', sync);
+})();
 
 document.getElementById('exerciseSearchInput').addEventListener('input', (e)=>{
   const value = e.target.value;

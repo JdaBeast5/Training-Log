@@ -22,13 +22,13 @@ const { readIndexSource, extractFunction, extractConst, runSandboxAsync, runJsdo
 const src = readIndexSource();
 const { test, run } = makeRunner('test-history-name-stamp.js');
 
-const FNS = ['exKey', 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous',
+const FNS = ['exerciseNameIndex', 'canonicalExerciseName', 'exKey', 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous',
   'todayEntryFor', 'saveExSet', 'saveExWarmupSet', 'getStyleContainerAccessor',
   'isMissedSet', 'topSetOf', 'sessionTopOf', 'buildPastSessions', 'analyzeProgressionSignal', 'buildProgressBadge', 'computeSuggestedSet',
   'priorSetForSlot', 'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'roundToIncrement', 'snapToLoadable',
   'getEquipment', 'isBarbellExercise', 'isDumbbellExercise', 'toDisplayWeight', 'trimUnitNum', 'fmtWeight',
   'smallestLoadStep', 'capClinicalRpeLoad', 'rpeTargetFor', 'targetRpeForWeek', 'cycleWeekOf', 'rirFromRpe', 'loadForRpeTarget', 'estimated1RM', 'recentBestE1RM']; // v3.552 (BL-24): the last two
-const CONSTS = ['CATEGORY_LOAD_INCREMENT', 'LOAD_INCREMENT_SCALE', 'RPE_E1RM_LOOKBACK_SESSIONS', 'MEDICAL_STYLES', 'BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS',
+const CONSTS = ['exerciseInfo' /* 2026-11-30 (v3.706, BL-90): entriesForExercise / getCustomExercises / saveExSet compare by library spelling */, 'CATEGORY_LOAD_INCREMENT', 'LOAD_INCREMENT_SCALE', 'RPE_E1RM_LOOKBACK_SESSIONS', 'MEDICAL_STYLES', 'BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS',
   'BARBELL_EXERCISES', 'LB_PER_KG', 'DELOAD_CYCLE_WEEKS', 'RPE_BY_CYCLE_WEEK',
   'DAYS_PER_WEEK_PROGRAMS', 'DAYS_PER_WEEK_STYLE_CONTAINERS', 'PROGRAM_DAY_COUNT_VARIANTS'];
 
@@ -57,7 +57,7 @@ function sandbox(store, globals, body){
      function markMilestone(){} function recordWorkoutTime(){}
      ${globals}`,
     ...CONSTS.map(c => extractConst(src, c)),
-    ...FNS.map(f => extractFunction(src, f)),
+    "let _exNameIndex = null;", ...FNS.map(f => extractFunction(src, f)),
   ], body);
 }
 
@@ -171,7 +171,9 @@ test('History (real buildExerciseHistoryHtml) lists every entry and labels one s
   const HIST = ['escapeHtml', 'normalizeExEntry', 'subVariantOf', 'isMissedSet', 'topSetOf', 'estimated1RM', 'toDisplayWeight', 'trimUnitNum', 'distanceOf', 'dropVolumeOf', 'volumeOf', 'parseDateKey', 'formatDate', 'formatShortDate', 'toDisplayDistance', 'metresPerDisplayUnit', 'slugifyExerciseName', 'slotIdOf' /* v3.561 (BL-72) */, 'dayInk', 'e1rmChartSvg' /* 2026-11-22 (v3.621, UX-10): the sheet's chart is the shared one */, 'buildExerciseHistoryHtml'];
   const { window } = runJsdom('<div id="h"></div>', `
     var weightUnit = 'lb', distanceUnit = 'mi', activeDay = 'd5', LB_PER_KG = 0.453592, M_PER_MI = 1609.344, M_PER_KM = 1000; var activeProgram, MEDICAL_STYLES = {}; function progressCardData(){ return null; } const progressShareCards = new Map(); // v3.639 (MKT-07): no progress card here (test-pr-gain-card.js)
-    async function getExLog(){ return ${JSON.stringify(log)}; }`, HIST.map(n => { try{ return extractFunction(src, n); }catch(e){ return ''; } }));
+    async function getExLog(){ return ${JSON.stringify(log)}; }
+    let _exNameIndex = null; ${extractConst(src, 'exerciseInfo')} // 2026-11-30 (v3.706, BL-90): the label compares by library spelling
+    ${extractFunction(src, 'exerciseNameIndex')} ${extractFunction(src, 'canonicalExerciseName')}`, HIST.map(n => { try{ return extractFunction(src, n); }catch(e){ return ''; } }));
   window.document.getElementById('h').innerHTML = await window.buildExerciseHistoryHtml(0, {name: 'Incline DB Press'}, {});
   const dates = [...window.document.querySelectorAll('.exh-date')].map(d => d.textContent);
   assert.strictEqual(dates.length, 3, 'every entry listed');
