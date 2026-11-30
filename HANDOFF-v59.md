@@ -2009,3 +2009,7 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - **Sandbox rule:** anything that extracts `getExLog`, `entriesForExercise`, `buildExerciseHistoryHtml` or `getFallbackPriorEntry` also needs `entryOwnerName`, `markLegacyOwners` and `legacySlotOwners`.
   - **Warning:** `groupCorpusByExercise` groups by key, not by stamp (flagged in the backlog). Raise it with the owner as an item before BL-39/40 change more slots.
 - **Next:** BL-39 (append-only accessories; extends `legacySlotOwners` and uses `relocateStampedEntries`), then BL-40.
+- 2026-11-30: #322 and #323 (BL-107's plan) merged.
+- **Missed in order:** 72f1–72f4 (BIZ-35, BL-99, BL-100, UX-93) sit before BL-52. BIZ-35 arrived with #316 before BL-52 was picked; the other three came with #321 during BL-37. Always re-read the roadmap's 72f* block before picking.
+- v3.712 (BIZ-35, PR #324): the promise, reworded in its five places.
+- **Next:** 72f2 BL-99, 72f3 BL-100, 72f4 UX-93; then 75-0 BL-107; then BL-39 and BL-40.

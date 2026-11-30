@@ -1389,7 +1389,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   - Re-grepped and written out in full.
   - The "quads 2×/wk" criterion was wrong for H-4's own layout and is corrected (criterion 2).
   - Found in the refresh: "Incline DB Curl" wasn't in the library, and unstamped legacy entries on the replaced slots would feed the new exercises' suggestions under the default day count. That's fixed at read time, with no stored change.
-- **Status:** shipped in v3.711 (PR #322), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
+- **Status:** done (v3.711, PR #322, merged 2026-11-30).
   - **Built against v3.710:** `SCHEMA_VERSION` 13. BL-37's v12 body is now `relocateStampedEntries(scopes, backupKey)` (v12 calls it unchanged; its suite still passes). v13 calls it over the base d4-d6 keys (`DAYS_PER_WEEK_ORIGINAL.bodybuilding.days`), from init after v12 (`finishUpperDetailMove`), with `migration-backup-v13`.
   - **Read-time legacy rule:** the table is a function, `legacySlotOwners()`, so test sandboxes extract it by name. BL-39 and BL-40 extend it. `getExLog` and `getFallbackPriorEntry` mark unstamped entries on listed keys with a non-enumerable `__legacyOwner`, which JSON never writes. `entryOwnerName(e)` gives the stamp or that owner. `entriesForExercise`, the PR check and History's label read it.
   - **Checked in Chromium:** a v3.710 profile on base Bodybuilding reloads with Day 6 "Upper Detail", the stamped Romanian Deadlift on d5 slot 1, the unstamped Cable Row log untouched on d6 slot 0, and Incline DB Press showing "First time".
@@ -3460,7 +3460,11 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:**
   - It's public copy, but the owner approved the wording with C.
   - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
-- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 72f1: the next build after the routine bug batch (BL-92), ahead of the foldables and BL-52, and outside the Phase 3 gate** (owner 2026-11-30, "2 yes": the live README and first screen carry the old promise today, so the new line goes live before any public step). Nothing blocks it: it has no dependency, and it stacks on the open routine PRs like any build. *(Earlier slots: 91a, then 89a on 2026-11-30.)*
+- **Status:** shipped in v3.712 (PR #324), awaiting merge.
+  - **Built:** the sentence is in all five places, plus both `PROMISE` constants. `test-metadata-truth.js` gains a BIZ-35 case: no "Free, no ads," in any of the three files, and no "proven" in any place the promise lives.
+  - **Criterion 2 read narrowly:** `index.html` also says "provenance" and "a proven extra" in unrelated program copy, which is outside the promise.
+  - **First screen:** 5 lines at 320 px, 4 at 402 px (was 4 and 3); no horizontal overflow. Screenshots sent.
+  - **Order (builder's own slip):** this item reached slot 72f1 with #316 before BL-52 was picked, so BL-52, BL-37 and BL-38 were built ahead of it.
 
 ### BIZ-36: The clinical programs wait for their review ("coming soon"), without moving anyone off theirs
 - **Why:** the owner chose slimmer reviews on 2026-11-30 ("As you recommend"), so the clinician can't hold up the 19 January 2027 launch. If no physical therapist or doctor is booked by about 15 December, the medically modified programs and Senior Strength & Balance launch unreviewed unless they're held back. The fallback holds them back from **new** selection only. **Hiding them outright would interrupt existing users** (the owner's friends in the soft launch, and anyone on `medical` or `senior` today), because `renderProgramSelector` (`index.html:17010`) builds the only list a user can stay on.

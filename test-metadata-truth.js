@@ -19,7 +19,8 @@ const src = readIndexSource();
 const doc = new JSDOM(src.slice(0, src.indexOf('</head>') + 7) + '<body></body>').window.document;
 const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, 'manifest.json'), 'utf8'));
 const readme = fs.readFileSync(path.join(__dirname, 'README.md'), 'utf8');
-const PROMISE = 'Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.';
+// 2026-11-30 (v3.712, BIZ-35, owner "C" and "4 softer"): the promise under hybrid C, research-based wording until BIZ-15's review.
+const PROMISE = 'Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.';
 const meta = sel => { const m = doc.querySelectorAll(sel); return m.length === 1 ? m[0].getAttribute('content') : `(${m.length} matches)`; };
 
 const programCount = (() => {
@@ -104,6 +105,18 @@ test('README: every outside host the app contacts is named; the rest are only li
 test('the manifest keeps its name and icons (test-icon-manifest-paths.js owns the icons)', (assert)=>{
   assert.strictEqual(manifest.name, 'Platestep');
   assert.strictEqual(manifest.icons.length, 4);
+});
+
+// 2026-11-30 (v3.712, BIZ-35): the old promise is gone from every file, and
+// the promise nowhere says "Proven" ("4 softer": back only after BIZ-15's review).
+test('BIZ-35: no "Free, no ads," anywhere, and no "Proven" in any place the promise lives', (assert)=>{
+  const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  const raw = fs.readFileSync(path.join(__dirname, 'manifest.json'), 'utf8');
+  for(const [name, text] of [['index.html', html], ['manifest.json', raw], ['README.md', readme]]) assert.ok(!text.includes('Free, no ads,'), name);
+  const promise = doc.getElementById('userPickerPromise') || new (require('jsdom').JSDOM)(html).window.document.getElementById('userPickerPromise');
+  const places = [meta('meta[name="description"]'), meta('meta[property="og:description"]'), promise.textContent, manifest.description, readme];
+  for(const t of places) assert.doesNotMatch(t, /proven/i);
+  assert.strictEqual(promise.textContent, PROMISE);
 });
 
 run();

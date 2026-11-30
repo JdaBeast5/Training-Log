@@ -10,10 +10,10 @@
      name here can't come from APP_NAME: test-metadata-truth.js ties og:title,
      <title>, the iOS title and the manifest name to APP_NAME instead. og:url
      and og:image are absolute, as previewers require. -->
-<meta name="description" content="Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.">
+<meta name="description" content="Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Platestep">
-<meta property="og:description" content="Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.">
+<meta property="og:description" content="Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.">
 <meta property="og:url" content="https://jdabeast5.github.io/Training-Log/">
 <meta property="og:image" content="https://jdabeast5.github.io/Training-Log/icon-512.png">
 <meta property="og:image:width" content="512">
@@ -5719,7 +5719,7 @@
     <!-- v3.630 (BIZ-17): on a first launch, one line on what the app is (the
          business.md §1 promise, the same words as the page metadata, BIZ-07).
          showUserPicker shows it only when there are no profiles yet. -->
-    <p class="user-picker-promise" id="userPickerPromise" hidden>Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.</p>
+    <p class="user-picker-promise" id="userPickerPromise" hidden>Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.</p>
     <div id="userPickerList" class="user-picker-list"></div>
     <div class="user-picker-divider">— or —</div>
     <label class="care-label" for="newUserNameInput">Create a new profile</label>
@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.711';
+const APP_VERSION = '3.712';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9799,6 +9799,9 @@ const WHATS_NEW = {
     'Chest, back, shoulders and arms now get a second session each week.',
     'Extra side-delt sets on Day 4 and a seated leg curl on Day 5.',
     'Your old Day 6 sets stay in History under their own names.',
+  ]},
+  '3.712': { headline: 'The promise, said plainly', points: [
+    'The first screen now says: free to log and to start, with no ads and no account, and your logs stay on your phone.',
   ]},
 };
 

@@ -37,7 +37,8 @@ test('REAL invocation (v3.467): with profiles, the list and the divider show', (
 // app does. One line now carries the business.md §1 promise (the page
 // metadata's words, BIZ-07), on a first launch only. Sabotage: show it
 // regardless of the list and criterion 2 fails.
-const PROMISE = 'Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.';
+// 2026-11-30 (v3.712, BIZ-35, owner "C" and "4 softer"): the promise under hybrid C, research-based wording until BIZ-15's review.
+const PROMISE = 'Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.';
 
 test('REAL invocation (v3.630, criteria 1 and 3): first launch shows the promise line; the divider stays hidden', (assert)=>{
   const doc = picker([]);

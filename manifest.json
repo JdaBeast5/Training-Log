@@ -1,7 +1,7 @@
 {
   "name": "Platestep",
   "short_name": "Platestep",
-  "description": "Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.",
+  "description": "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
