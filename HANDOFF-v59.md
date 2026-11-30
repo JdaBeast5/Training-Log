@@ -1966,5 +1966,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - **Warning:** a new class built from a prefix the scanner doesn't know (e.g. `'x' + name`, with no dash before the `+`) reads as unproduced; name it in a string or widen the prefix scan.
 - **Next:** BL-52 when the owner releases it (about 2026-12-01), then BL-37/38, BL-39/40; BL-27 from 2026-12-07.
 - 2026-11-30: #301 merged. #303 (planning) added the "Bring your own routine" batch at 72a–72f, ahead of BL-52.
-- v3.703 (BL-87, slot 72a): `enterProgram(key)` (save, loadDayOrder, loadWeekProgress, renderTabs, renderWorkout) is the create handler's way in; UX-74's builder should call it too. `renderTabs` skips a day id with no `dayDefs` entry. Test: `test-custom-program-create.js`, the first suite to drive `wireCustomProgramUI`.
+- v3.703 (BL-87, slot 72a, PR #304): `enterProgram(key)` (save, loadDayOrder, loadWeekProgress, renderTabs, renderWorkout) is the create handler's way in; UX-74's builder should call it too. `renderTabs` skips a day id with no `dayDefs` entry. Test: `test-custom-program-create.js`, the first suite to drive `wireCustomProgramUI`.
 - **Next:** 72b BL-88 needs the owner's choice 1; 72c BL-89 waits on BL-88; so 72d BL-90 (library names whatever the case) is next ready.

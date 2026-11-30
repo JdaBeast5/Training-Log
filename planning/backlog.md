@@ -5838,7 +5838,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - **Guards:** the suites that drive `renderTabs` (`test-a11y-keyboard-focus.js`, `test-day-sheet.js`, `test-today-relocations.js`, `test-superset-field-chaining.js`, `test-sheet-focus-and-figures.js`, `test-share-card-privacy.js`) must stay green unchanged.
   - **Tap counts:** creating a program takes no extra tap.
   - Not a stored-data change.
-- **Status:** shipped in v3.703 (PR pending), awaiting merge. Reproduced on Branch-1 in Chromium (a 7-day profile, create a 4-day program: `renderTabs` throws on `d.label`, `dayOrder` still 7 ids); fixed on the branch. **Flagged:** the selector's `onchange` still runs its own copy of the steps (left as specified).
+- **Status:** shipped in v3.703 (PR #304), awaiting merge. Reproduced on Branch-1 in Chromium (a 7-day profile, create a 4-day program: `renderTabs` throws on `d.label`, `dayOrder` still 7 ids); fixed on the branch. **Flagged:** the selector's `onchange` still runs its own copy of the steps (left as specified).
 
 ### BL-88: Your own program runs as written: no goal volume, block or scheduled deload unless you switch them on
 - **Why (exercise-auditor, verified at v3.701):**
