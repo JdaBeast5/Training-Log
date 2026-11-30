@@ -4,6 +4,8 @@
 >
 > **Scope.** Platestep v3.517, `Branch-1` at `0868e23`. Every row is a user-facing string with its `file:line`, so the reviewer can read it in context and the build-automator can change exactly that line.
 
+> **Added 2026-11-30 (business manager; owner: "C").** One new public line, outside the inventory below, also needs this review. `whats-free.md`'s paragraph now says "…and so do every medically modified program and the senior program" (they stay free). It names the clinical programs in public copy, which store copy otherwise avoids until this review is done. Mark it keep, reword, or remove (and then the paragraph says "every safety-led program").
+
 ## How to use this list
 
 1. **Mark each row** keep, reword (with the new wording), remove, or needs a source. Rows in the same program can be reviewed together.
@@ -76,6 +78,8 @@ The clinician might also choose specific vetted videos for the clinical and Care
 | `planning/pitch.md:9` | The owner's summary |
 
 **Question for the reviewer:** is "proven" defensible for every built-in program, including the clinical ones and the low day-count variants? The program audit scores the 2- to 4-day Bodybuilding and 3-day Powerlifting variants as under-dosed (H-3; BL-37 is needs-owner), and business.md:47 already says "proven" holds only for established programs at a proper dose. **Recommendation:** until BL-37 ships and this review passes, use marketing.md §2's fallback: "Programs built on published research, with the sources shown in the app." It's true today, because every program has a basis string and the Research sources view.
+
+**Owner's answer (2026-11-30, "4 softer"):** the recommendation is adopted. BIZ-35's promise reads "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." "Proven" can return after this review passes, as its own item, with the clinician's yes on record.
 
 ## 11. Existing disclaimers to confirm
 

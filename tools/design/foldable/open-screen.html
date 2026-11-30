@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- Platestep, the open screen of a book foldable (the iPhone Duo unfolded), proposed.
+     Dev tooling only (planning/design-vision.md §10); nothing here is loaded by the app.
+     Geometry: 951×669 pt with an 84 pt right safe-area inset (the iOS status column) and a 34 pt bottom inset,
+     inferred from the owner's v3.701 screenshots (§10.1) and still to be read on the device.
+     Frames: ?f=today | food | coach. Overlays: the status column (hatched) and the crease (dashed, at 50vw).
+     Sample data: the harness fixture's Jordan (Strength & Size, Bench 185). Other figures are plausible samples. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=951">
+<title>Platestep, open screen (proposed)</title>
+<link rel="stylesheet" href="../world.css">
+<style>
+  html,body{margin:0; background:var(--ground); color:var(--text); font-family:var(--font-text); -webkit-font-smoothing:antialiased;}
+  body{width:951px; height:669px; overflow:hidden; position:relative;}
+  .frame[hidden]{display:none !important;}
+  /* The geometry the vision proposes (§10.3): rail 0–72, left pane 84–463.5, crease gap 463.5–487.5, right pane 487.5–867, status column 867–951. */
+  .rail{position:absolute; left:0; top:0; bottom:0; width:72px; display:flex; flex-direction:column; align-items:center; padding:18px 0 34px; box-sizing:border-box; border-right:1px solid var(--rule); background:var(--ground);}
+  .rail .grp{display:flex; flex-direction:column; align-items:center; gap:2px;}
+  .rail .grow{flex:1;}
+  .ri{width:64px; min-height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; color:var(--text-3); font-size:11px; font-weight:550; letter-spacing:.01em; border-radius:12px;}
+  .ri.fx-tab{min-height:54px;}
+  .ri svg{width:22px; height:22px;}
+  .ri.on{color:var(--text);}
+  .ri.on .pill{background:var(--surface-2);}
+  .ri .pill{width:52px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center;}
+  .mark{width:22px; height:22px; margin:4px 0 10px;}
+  .pane{position:absolute; top:0; bottom:0; box-sizing:border-box; overflow:hidden;}
+  .pane.l{left:84px; width:379.5px;}
+  .pane.r{left:487.5px; width:379.5px;}
+  .eyebrow{font-size:13px; color:var(--text-2); padding-top:22px; height:18px; display:flex; align-items:center; gap:8px;}
+  .eyebrow .streak{margin-left:auto; font-size:12px; font-weight:650; color:var(--spot-yellow); border:1px solid #5a4a00; border-radius:11px; padding:2px 8px;}
+  .titlerow{display:flex; align-items:baseline; gap:10px; margin-top:6px;}
+  h1{font-family:var(--font-display); font-stretch:var(--wdth-cond); font-weight:800; font-size:40px; line-height:1; margin:0; letter-spacing:-.005em;}
+  .step{margin-left:auto; display:flex; align-items:center; gap:2px; font-size:14px; color:var(--text-2);}
+  .step b{color:var(--text); font-weight:600; padding:0 6px;}
+  .cbtn{width:36px; height:36px; border-radius:18px; border:1px solid var(--rule); display:flex; align-items:center; justify-content:center; color:var(--text-2);}
+  .cbtn svg{width:16px; height:16px;}
+  .runhead{padding-top:22px; height:18px; font-size:13px; color:var(--text-2); display:flex; gap:8px; align-items:center;}
+  h2{font-family:var(--font-display); font-stretch:var(--wdth-semi); font-weight:750; font-size:28px; line-height:1.05; margin:6px 0 0;}
+  .sub{font-size:13px; color:var(--text-2); margin-top:4px;}
+  .rule{height:1px; background:var(--rule); margin:14px 0;}
+  /* Today's cover in the left pane, at pane scale */
+  .fx-cover{margin-top:14px; background:var(--spot-red); color:var(--on-red); border-radius:22px; padding:16px 18px 18px; box-sizing:border-box; display:flex; flex-direction:column;}
+  .fx-cover .fx-meta{font-size:14px; font-weight:500;}
+  .fx-cover .day{font-family:var(--font-display); font-stretch:var(--wdth-cond); font-weight:800; font-size:28px; line-height:1.05; margin-top:2px;}
+  .fx-cover .ex{display:flex; justify-content:space-between; align-items:baseline; margin-top:10px; font-size:20px; font-weight:650;}
+  .fx-cover .ex small{font-size:14px; font-weight:650;}
+  .fx-cover .rx{font-size:14px; font-weight:500; margin-top:2px;}
+  .fx-num{display:flex; align-items:baseline; gap:8px; margin-top:4px;}
+  .fx-num b{font-family:var(--font-display); font-stretch:var(--wdth-cond); font-weight:850; font-size:120px; line-height:.92; letter-spacing:-.01em;}
+  .fx-num span{font-size:22px; font-weight:650;}
+  .chips{display:flex; gap:6px; margin-top:14px;}
+  .chip{flex:1; height:44px; border-radius:12px; color:#fff; border:1.5px solid rgba(255,255,255,.6); display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:650; font-variant-numeric:tabular-nums;}
+  .chip.done{background:rgba(0,0,0,.24); border-color:transparent;}
+  .chip.now{background:#fff; color:var(--spot-red); border-color:#fff;}
+  .logbtn{margin-top:10px; height:56px; border-radius:var(--r-control); background:#fff; color:#111; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:700;}
+  .then{display:flex; justify-content:space-between; font-size:15px; color:var(--text-2); padding:11px 0; border-bottom:1px solid var(--rule);}
+  .then:first-of-type{margin-top:6px;}
+  .then b{color:var(--text); font-weight:600;}
+  /* Bar diagram (right pane) */
+  .bar{position:relative; height:74px; margin:12px 0 4px;}
+  .bar .shaft{position:absolute; left:0; right:0; top:34px; height:6px; background:#B9B9B4; border-radius:3px;}
+  .bar .p{position:absolute; top:6px; width:16px; height:62px; border-radius:3px;}
+  .fx-cap{font-size:12px; color:var(--text-2);}
+  .chart{margin-top:10px;}
+  .fx-rows .row{display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-top:1px solid var(--rule); font-size:15px;}
+  .fx-rows .row span{color:var(--text-2); font-size:13px;}
+  .fx-rows .row b{font-weight:600; font-variant-numeric:tabular-nums;}
+  .up{color:var(--positive); font-size:12px; margin-left:6px;}
+  /* Food */
+  .big{font-family:var(--font-display); font-stretch:var(--wdth-cond); font-weight:800; font-size:56px; line-height:1;}
+  .macros{display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); margin-top:12px;}
+  .macros div{padding:9px 0 9px 10px; border-left:1px solid var(--rule); font-size:12px; color:var(--text-2);}
+  .macros div:first-child{border-left:0; padding-left:0;}
+  .macros b{display:block; font-size:20px; color:var(--text); font-weight:650; font-variant-numeric:tabular-nums;}
+  .lab{font-size:12px; color:var(--text-2); letter-spacing:.02em; margin-top:14px;}
+  .strip{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:14px;}
+  .strip .track{flex:1; height:6px; border-radius:3px; background:var(--surface-2); position:relative;}
+  .strip .track i{position:absolute; left:0; top:0; bottom:0; border-radius:3px; background:var(--text);}
+  .sbtn{height:44px; padding:0 12px; border-radius:12px; background:var(--surface-2); display:flex; align-items:center; font-size:14px; font-weight:650;}
+  .search{height:48px; border-radius:14px; border:1.5px solid var(--text); display:flex; align-items:center; padding:0 14px; font-size:16px; color:var(--text); gap:10px; margin-top:12px;}
+  .search svg{width:18px; height:18px; color:var(--text-2);}
+  .search i{width:1.5px; height:20px; background:var(--text); margin-left:-6px;}
+  .rchips{display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;}
+  .rchips span{height:36px; padding:0 12px; border-radius:18px; border:1px solid var(--rule-strong); display:flex; align-items:center; font-size:13.5px;}
+  .res .row{display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--rule);}
+  .res .row div{flex:1; font-size:15px;}
+  .res .row small{display:block; font-size:12.5px; color:var(--text-2); margin-top:2px;}
+  .plus{width:44px; height:44px; border-radius:22px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:400;}
+  /* Coach */
+  .thread{position:absolute; left:0; right:0; top:110px; bottom:104px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:10px;}
+  .msg{max-width:88%; font-size:15px; line-height:1.42; padding:11px 14px; border-radius:18px; background:var(--surface-2);}
+  .msg.me{align-self:flex-end; background:var(--text); color:var(--ground);}
+  .composer{position:absolute; left:0; right:0; bottom:46px; display:flex; gap:8px;}
+  .composer div{flex:1; height:48px; border-radius:24px; border:1.5px solid var(--rule-strong); display:flex; align-items:center; padding:0 16px; color:var(--text-3); font-size:16px;}
+  .composer b{width:48px; height:48px; border-radius:24px; background:var(--text); color:var(--ground); display:flex; align-items:center; justify-content:center;}
+  .note{font-size:12.5px; color:var(--text-2); display:flex; gap:6px; align-items:flex-start; line-height:1.4;}
+  .field{height:48px; border-radius:14px; border:1.5px solid var(--rule-strong); display:flex; align-items:center; padding:0 14px; color:var(--text-3); font-size:15px; margin-top:6px;}
+  .cta{height:52px; border-radius:var(--r-control); background:var(--text); color:var(--ground); display:flex; align-items:center; justify-content:center; gap:8px; font-weight:700; font-size:16px; margin-top:14px;}
+  .q{font-size:13px; color:var(--text-2); margin-top:12px;}
+  /* Overlays: the device's status column and the crease, so collisions are visible */
+  .fx-status{position:absolute; right:0; top:0; bottom:0; width:84px; background:repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 6px, transparent 6px 12px); border-left:1px dashed rgba(255,255,255,.18);}
+  .fx-status .clock{position:absolute; top:22px; left:13px; font-size:17px; font-weight:700;}
+  .fx-status .ring{position:absolute; top:52px; left:22px; width:34px; height:34px; border-radius:50%; border:3px solid #555; border-left-color:var(--spot-yellow);}
+  .crease{position:absolute; top:0; bottom:0; left:475px; width:1px; background:repeating-linear-gradient(180deg, rgba(255,255,255,.35) 0 5px, transparent 5px 10px);}
+  .tag{position:absolute; font:600 10.5px/1 var(--font-text); color:rgba(255,255,255,.6); letter-spacing:.04em; text-transform:uppercase;}
+  @media (prefers-color-scheme:light){
+    .fx-status{background:repeating-linear-gradient(135deg, rgba(0,0,0,.05) 0 6px, transparent 6px 12px); border-left-color:rgba(0,0,0,.2);}
+    .crease{background:repeating-linear-gradient(180deg, rgba(0,0,0,.35) 0 5px, transparent 5px 10px);}
+    .tag{color:rgba(0,0,0,.55);}
+    .fx-status .clock{color:#111;}
+    .eyebrow .streak{color:var(--warning); border-color:#C9A54A;}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-today" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></g></symbol>
+    <symbol id="i-food" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 7h3v11"/></g></symbol>
+    <symbol id="i-prog" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M5 15l5-5 3 3 6-6"/></g></symbol>
+    <symbol id="i-hist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></g></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.7 1 2.3-.8 1.7 2.9-1.8 1.6v2l1.8 1.6-1.7 2.9-2.3-.8-1.7 1-.5 2.4h-3.4l-.5-2.4-1.7-1-2.3.8-1.7-2.9 1.8-1.6v-2L3.9 8.5l1.7-2.9 2.3.8 1.7-1z"/></g></symbol>
+    <symbol id="i-l" viewBox="0 0 24 24"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="15 5.5 8.5 12 15 18.5"/></symbol>
+    <symbol id="i-r" viewBox="0 0 24 24"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="9 5.5 15.5 12 9 18.5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- The rail (§10.3 F5). Its width balances the 84 pt status column, so the panes sit symmetric about the crease. -->
+<template id="rail">
+  <nav class="rail" aria-label="Tabs">
+    <svg class="mark" viewBox="0 0 22 22"><g transform="rotate(-30 11 11)"><rect x="-2" y="5" width="26" height="2.4" fill="#D42F25"/><rect x="-2" y="8" width="26" height="2.4" fill="#2C5BD8"/><rect x="-2" y="11" width="26" height="2.4" fill="#F2C200"/><rect x="-2" y="14" width="26" height="2.4" fill="#1E9E4A"/></g></svg>
+    <div class="grp">
+      <div class="ri"><svg><use href="#i-search"/></svg></div>
+      <div class="ri"><svg><use href="#i-chat"/></svg></div>
+    </div>
+    <div class="grow"></div>
+    <div class="grp">
+      <div class="ri fx-tab" data-t="today"><span class="pill"><svg><use href="#i-today"/></svg></span>Today</div>
+      <div class="ri fx-tab" data-t="food"><span class="pill"><svg><use href="#i-food"/></svg></span>Food</div>
+      <div class="ri fx-tab" data-t="progress"><span class="pill"><svg><use href="#i-prog"/></svg></span>Progress</div>
+      <div class="ri fx-tab" data-t="history"><span class="pill"><svg><use href="#i-hist"/></svg></span>History</div>
+      <div class="ri fx-tab" data-t="more"><span class="pill"><svg><use href="#i-more"/></svg></span>More</div>
+    </div>
+    <div class="ri" style="margin-top:6px"><svg><use href="#i-gear"/></svg></div>
+  </nav>
+</template>
+
+<!-- TODAY: the session on the left page, the lift on the right page. -->
+<section class="frame" id="f-today" data-tab="today" hidden>
+  <div class="pane l">
+    <div class="eyebrow">Jordan · Lean Bulk program <span class="streak">8 wk</span></div>
+    <div class="titlerow"><h1>Today</h1>
+      <div class="step"><span class="cbtn"><svg><use href="#i-l"/></svg></span><b>Mon, Nov 2</b><span class="cbtn" style="opacity:.4"><svg><use href="#i-r"/></svg></span></div>
+    </div>
+    <div class="fx-cover">
+      <div class="fx-meta">Strength &amp; Size · Week 4 of 5</div>
+      <div class="day">Upper · Strength</div>
+      <div class="ex">Bench Press <small>Set 3 of 4</small></div>
+      <div class="rx">4×4–6 reps · Stop 2–3 reps short; last set 1–2</div>
+      <div class="fx-num"><b>185</b><span>lb × 6</span></div>
+      <div class="chips"><span class="chip done">185×6</span><span class="chip done">185×6</span><span class="chip now">185×6</span><span class="chip">185×6</span></div>
+      <div class="logbtn">Log set</div>
+    </div>
+    <div class="then"><span>Then</span><b>Incline DB Press · 3×8–10</b></div>
+    <div class="then"><span>&nbsp;</span><b>Cable Row · 3×10–12</b></div>
+    <div class="then"><span>&nbsp;</span><b>Lateral Raise · 3×12–15</b></div>
+  </div>
+  <div class="pane r">
+    <div class="runhead">The lift you're on</div>
+    <h2>Bench Press</h2>
+    <div class="sub">Next set 185 lb · a blue 45, a white 10 and a 2.5 a side</div>
+    <div class="bar"><div class="shaft"></div>
+      <div class="p" style="left:92px;background:#2C5BD8"></div><div class="p" style="left:110px;width:10px;height:40px;top:17px;background:#E6E6E2"></div><div class="p" style="left:122px;width:6px;height:28px;top:23px;background:#8a8a86"></div>
+      <div class="p" style="right:92px;background:#2C5BD8"></div><div class="p" style="right:110px;width:10px;height:40px;top:17px;background:#E6E6E2"></div><div class="p" style="right:122px;width:6px;height:28px;top:23px;background:#8a8a86"></div>
+    </div>
+    <div class="rule"></div>
+    <div class="fx-cap">Estimated max · 8 weeks</div>
+    <svg class="chart" viewBox="0 0 380 120" width="380" height="120">
+      <g stroke="var(--rule)" stroke-width="1"><line x1="30" y1="15" x2="340" y2="15"/><line x1="30" y1="55" x2="340" y2="55"/><line x1="30" y1="95" x2="340" y2="95"/></g>
+      <g fill="var(--text-3)" font-size="11" font-family="Geist"><text x="0" y="19">220</text><text x="0" y="59">200</text><text x="0" y="99">180</text></g>
+      <polyline fill="none" stroke="var(--spot-red)" stroke-width="2" points="30,98 75,92 120,86 165,80 210,72 255,63 300,52 336,44"/>
+      <circle cx="336" cy="44" r="3.5" fill="var(--spot-red)"/><text x="344" y="48" fill="var(--text)" font-size="13" font-weight="650" font-family="Geist">216</text>
+    </svg>
+    <div class="fx-rows">
+      <div class="row"><span>Oct 29</span><b>185 × 6, 6, 5, 5<span class="up">+5</span></b></div>
+      <div class="row"><span>Oct 26</span><b>180 × 6, 6, 6, 5</b></div>
+      <div class="row"><span>Oct 22</span><b>180 × 6, 5, 5, 5</b></div>
+      <div class="row"><span>Oct 19</span><b>175 × 6, 6, 6, 6</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOD: the day's diary on the left, adding on the right (a list/detail pair). -->
+<section class="frame" id="f-food" data-tab="food" hidden>
+  <div class="pane l">
+    <div class="eyebrow">Jordan · Lean Bulk program</div>
+    <div class="titlerow"><h1>Food</h1>
+      <div class="step"><span class="cbtn"><svg><use href="#i-l"/></svg></span><b>Today</b><span class="cbtn" style="opacity:.4"><svg><use href="#i-r"/></svg></span></div>
+    </div>
+    <div style="margin-top:16px; display:flex; align-items:baseline; gap:8px"><span class="big">1568</span><span class="sub" style="margin:0">cal left of 3008</span></div>
+    <div class="macros"><div><b>1440</b>cal</div><div><b>124</b>of 184g protein</div><div><b>152</b>of 366g carbs</div><div><b>36</b>of 90g fat</div></div>
+    <div class="lab">EATEN</div>
+    <div class="fx-rows">
+      <div class="row"><span>Breakfast</span><b>Oats, whey, banana · 640</b></div>
+      <div class="row"><span>Lunch</span><b>Chicken burrito bowl · 800</b></div>
+    </div>
+    <div class="lab">WATER · 64 / 130 OZ</div>
+    <div class="strip"><div class="track"><i style="width:49%"></i></div><span class="sbtn">+8</span><span class="sbtn">+16</span><span class="sbtn">+24</span></div>
+    <div class="lab">BODYWEIGHT</div>
+    <div class="strip" style="font-size:15px"><b style="font-weight:650">184.1 lb</b><span class="sub" style="margin:0">this morning · −0.1</span></div>
+  </div>
+  <div class="pane r">
+    <div class="runhead">Add to today</div>
+    <h2>Add a food</h2>
+    <div class="search"><svg><use href="#i-search"/></svg>chick<i></i></div>
+    <div class="rchips"><span>Add from yesterday</span><span>Greek yogurt</span><span>Protein shake</span></div>
+    <div class="res" style="margin-top:8px">
+      <div class="row"><div>Chicken breast, grilled<small>6 oz · 280 cal · 52g protein</small></div><span class="plus">+</span></div>
+      <div class="row"><div>Chicken burrito bowl<small>Chipotle · 1 bowl · 800 cal</small></div><span class="plus">+</span></div>
+      <div class="row"><div>Chicken thigh, roasted<small>5 oz · 310 cal · 38g protein</small></div><span class="plus">+</span></div>
+      <div class="row"><div>Chickpeas, canned<small>1 cup · 210 cal · 11g protein</small></div><span class="plus">+</span></div>
+    </div>
+    <div class="fx-rows" style="margin-top:4px"><div class="row"><span>Grocery list</span><b>3 items ›</b></div></div>
+  </div>
+</section>
+
+<!-- COACH: the conversation on the left with its composer docked at the pane's foot; form feedback on the right. -->
+<section class="frame" id="f-coach" data-tab="more" hidden>
+  <div class="pane l">
+    <div class="eyebrow">Jordan · Lean Bulk program</div>
+    <div class="titlerow"><h1>Coach</h1></div>
+    <div class="thread">
+      <div class="msg me">Should I switch programs? My bench is moving but I'm not leaning out.</div>
+      <div class="msg">The program is doing its job: Bench is up 30 lb in 8 weeks. The gap is the food side. You're averaging 2,780 against a 3,008 target and 132 g protein against 184. Close those first; keep the program.</div>
+    </div>
+    <div class="composer"><div>Ask something…</div><b><svg width="20" height="20"><use href="#i-send"/></svg></b></div>
+  </div>
+  <div class="pane r">
+    <div class="runhead">Form check</div>
+    <h2>Get form feedback</h2>
+    <div class="sub" style="line-height:1.45">Record a full working set from the side or a 3/4 angle. Under 60 seconds.</div>
+    <div class="q">What exercise is this?</div>
+    <div class="field">e.g. Back Squat</div>
+    <div class="q">Anything specific to check? (optional)</div>
+    <div class="field">e.g. my knee caving in, bar path</div>
+    <div class="cta"><svg width="20" height="20"><use href="#i-cam"/></svg>Record or upload a clip</div>
+    <div class="rule"></div>
+    <div class="note">Uses your Anthropic key (Settings). The clip goes straight to Anthropic; only the written feedback is saved. Not medical advice.</div>
+  </div>
+</section>
+
+<div class="crease"></div>
+<div class="fx-status"><span class="clock">22:01</span><span class="ring"></span></div>
+<span class="tag" style="left:481px; top:654px">crease (50vw)</span>
+<span class="tag" style="left:874px; top:654px">status 84pt</span>
+
+<script>
+  const f = new URLSearchParams(location.search).get('f') || 'today';
+  const frame = document.getElementById('f-' + f);
+  frame.hidden = false;
+  const rail = document.getElementById('rail').content.cloneNode(true);
+  rail.querySelector('[data-t="' + frame.dataset.tab + '"]').classList.add('on');
+  document.body.prepend(rail);
+</script>
+</body>
+</html>

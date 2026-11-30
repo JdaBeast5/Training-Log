@@ -16,6 +16,7 @@ The owner's mission (2026-11-07): "the best tracking app and the best workout pl
 | `design-vision.md` (+ `tools/design/`) | design-engineer | The high-end redesign vision, mock-ups, staged UX-nn items |
 | `summit.md` | project-manager (chair) | The 2026-11-07 cross-review of all eight agents and its resolutions (R1–R11) |
 | `pitch.md` | project-manager (chair) | The owner-facing pitch: promise, plan, and the decisions only the owner can make |
+| `launch-checklist.md` | project-manager | The pre-launch checklist: build gates, owner tasks with costs, reviews, launch content, dates and the proposed launch window |
 
 Flow: research + audit + business + marketing + design vision → roadmap → backlog → build runs (one item per run, as a PR) → owner review → live.
 
