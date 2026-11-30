@@ -5895,7 +5895,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
     - running migrations twice changes nothing.
     - This is a **stored-data change**.
   - **(b) Everyone goes off.** No migration and no stored change; the What's New line tells existing users where the switch is (BL-89).
-- **Status:** needs-owner: choice 1, (a) or (b). Recommendation (a), so nobody's current block disappears. Under (a) it's a stored-data change with a migration, and the owner also confirms it in the builder session. Otherwise ready (owner 2026-11-30). Roadmap slot 72b.
+- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, existing custom programs keep their blocks through a one-time migration flag (`SCHEMA_VERSION` bump). **Stored-data change:** the owner also confirms it in the builder session before it is built. Roadmap slot 72b.
 
 ### BL-89: One switch per program for the blocks and goal volume (default off) — **stored-data change**
 - **Why:** BL-88 turns goal volume, the 5-week block and the ±1 set off for custom programs. The auditor's rule keeps them available as one opt-in per program, so a lifter who wants the app's periodisation on their own split can have it.
@@ -6042,7 +6042,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - **Guards:** `test-quick-start.js` (the three questions and their routing are unchanged) and `test-tap-counts.js` (no existing count rises).
   - **Known limit:** the harness's `tday-firstrun` state times out on `Branch-1` (build-log 2026-11-26, UX-70), so the first-run render may need that fixed first. Flag it if so.
   - **Not a stored-data change:** it writes only `custom-programs` (the existing `sub` field) and `custom-ex:` lists, as today's form does.
-- **Status:** needs-owner: choice 3 (default sets; recommendation (a), through BL-98) and choice 4 (placement; recommendation (a), last under "Or", as rendered). After the answers, it's ready after BL-37 and BL-38, BL-87 to BL-92, BL-96 and BL-98 (if 3(a)). It builds to the renders in `tools/design/byo/renders/` once they're committed. Not a stored-data change. Roadmap slot 75d.
+- **Status:** ready. Owner's answer (2026-11-30): "All recommended": default sets **(a)** through BL-98, and placement **(a)**, last under "Or", as rendered. Ready after BL-37 and BL-38, BL-87 to BL-92, BL-96 and BL-98. It builds to the renders in `tools/design/byo/renders/` once they're committed. Not a stored-data change. Roadmap slot 75d.
 
 ### BL-93: Turn my imported routine into a program
 - **Why:**
@@ -6119,7 +6119,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** extend BL-96's `test-history-by-name.js`. `test-strong-hevy-import.js` criterion 2 (no `ex:` key changes) must pass unchanged.
 - **Files:** `index.html` (`getFallbackPriorEntry` 29051, `programLabelFor` 29078 for the label; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test; `planning/pitch.md`'s D6 entry gets the amendment noted in the record commit.
 - **Risk:** medium. It amends an owner decision (D6). That's read-only, with no stored-data change.
-- **Status:** needs-owner: choice 2, (a) or (b). Recommendation (a): a switcher's first session should start from their real weights. After BL-96. Roadmap slot 75b.
+- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, imported weights seed Day 1 until the first set is logged here (amends D6). After BL-96. Roadmap slot 75b.
 
 ### BL-98: Default sets know compound from single-joint (owner's choice 3)
 - **Why (design-engineer's point 6, verified):** the builder (UX-74) gives each picked lift default sets. The only grouping the library has is the movement-pattern `category`, and `COMPOUND_CATEGORIES` (index.html:28434) counts `hinge` and `push` as compound. So Leg Curl (`hinge`, content-exercises.js:253) and Cable Fly (`push`, 222) would get a compound default, while Lateral Raise is `shoulder` (252).
@@ -6137,7 +6137,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** a new `test-default-sets.js`.
 - **Files:** `index.html` (beside `COMPOUND_CATEGORIES` 28434; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Nothing reads it until UX-74.
-- **Status:** needs-owner: choice 3, (a) or (b). Recommendation (a). Under (b), this item is a one-line constant folded into UX-74 and dropped here. Roadmap slot 75c.
+- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, compound 3×8–12 and single-joint 3×12–15. Roadmap slot 75c.
 
 ### BL-94: Paste a routine as text
 - **Why:** a lot of routines live in notes and messages ("Push: Bench 4x6-8, OHP 3x8…"). Pasting one would skip the picker entirely.
