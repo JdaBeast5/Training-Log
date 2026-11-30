@@ -5959,7 +5959,12 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Risk:** medium. `entriesForExercise` serves every row.
   - **Guards:** `test-history-name-stamp.js` (BL-51's own cases, including "another exercise's entries never count") must pass unchanged, apart from the sandbox. Two different library names never canonicalise together, because `canonicalExerciseName` is an exact case-insensitive lookup; this is not BL-54's alias map.
   - **Not a stored-data change:** the same shapes. New entries store the library's spelling; old ones are read through the normaliser.
-- **Status:** ready (owner 2026-11-30). Roadmap slot 72d.
+- **Status:** shipped in v3.706 (PR pending, stacked on #309), awaiting merge.
+  - `matchExerciseNames(query, limit)` and `EXERCISE_NAME_ALIASES` are new. Every typed word must start a word of the name, and the aliases are two-way: dumbbell↔DB, barbell↔BB (the library has 3 "DB …" names, "Barbell Row" and no "BB" or "Dumbbell" names).
+  - Canonical compares sit in `entriesForExercise`, saveExSet's PR check, History's "· name" label and the delete filter.
+  - **One change from the spec:** the "Not in the library" note shows on change/blur, not while typing; a half-typed "lat" showed it under the suggestions in the first screenshot.
+  - **Note:** saving a day's list (add or delete) writes the read list back, so stored names on that day take the library spelling then. The read never writes.
+  - Re-pinned sandboxes: test-history-name-stamp, test-muscle-set-autoreg, test-pr-gain-card, test-custom-exercise-style-scoping. The other spec-named suites needed no change.
 
 ### BL-91: A blank sets field never silently becomes 3×10
 - **Why (exercise-auditor, verified at v3.701):** the add form's submit handler (index.html:42327) saves `sets: sets || '3×10'`. A lifter who leaves the box empty gets a prescription they never chose, and it's shown as theirs. It also contradicts the routine builder, where defaults are shown, never hidden (UX-74, BL-98).

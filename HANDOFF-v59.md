@@ -1980,3 +1980,10 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - Test: `test-custom-program-blocks-switch.js`.
   - **Flagged:** the manual deload note's "Every 5th week is already a deload".
 - **Next:** 72d BL-90 (library names whatever the case).
+- v3.706 (BL-90, slot 72d, on #309):
+  - `matchExerciseNames` is the one library matcher (Care, the coach, the add form; UX-74 should use it).
+  - Names compare through `canonicalExerciseName` in `entriesForExercise`, the PR check, History's label and the custom delete.
+  - `getCustomExercises` reads names canonicalised.
+  - `#customExNameSuggest` and `#customExNameNote` are in the add form.
+  - **Sandbox rule:** a suite extracting `entriesForExercise`, `getCustomExercises` or `saveExSet` needs `exerciseInfo`, `let _exNameIndex = null;`, `exerciseNameIndex` and `canonicalExerciseName`.
+- **Next:** 72e BL-91 (a blank sets field never silently becomes 3×10).
