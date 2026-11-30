@@ -31,7 +31,11 @@ Owner: business-manager. Written 2026-11-30 against **v3.701** (`APP_VERSION` = 
    | **Base** | 2,000 / 8,000 / 20,000 | **Around Q1 2029** (Y3 total ≈ $83k) | **Around Q4 2029**; not a full year until 2030 |
    | **Strong** | 10,000 / 35,000 / 80,000 | **Around Q1 2028** | **Around Q3 2028** (Y2 total ≈ $101k) |
 
-5. **What it costs the owner:** in the base case, replacing an income takes about **20–25 hours a week of non-development work** by 2029: coaching, coach support, content and sales. It's a job, not passive income.
+5. **Checked against real apps (§1.5).**
+   - **Liftosaur**, a solo developer's strength app, reached about $36k a year after about four years (Starter Story, 2024; secondary). Our base case's consumer lines (Plus and lifetime) reach about $19k in Y3, below that, so they aren't aggressive.
+   - **Hevy**, a small unfunded team, went from about $1M in 2021 to an expected $2M in 2023, with 9 people and 1.5M users (self-reported). That's the shape of our strong case, and it's the exception.
+   - **Coach-led apps** (Caliber, Future, Ladder) charge $30–400 a month. That's why coaching carries the early numbers here.
+6. **What it costs the owner:** in the base case, replacing an income takes about **20–25 hours a week of non-development work** by 2029: coaching, coach support, content and sales. It's a job, not passive income.
 6. **The three moves to start now, before the public launch** (§4):
    1. Open the owner's coaching offer on the website, paid through Stripe, in January 2027.
    2. Line up 5–10 coaches as design partners for Coach Lite, and pre-sell it.
@@ -49,6 +53,81 @@ Owner: business-manager. Written 2026-11-30 against **v3.701** (`APP_VERSION` = 
 - MAU is the lever, and MAU grows slowly for a no-ads app with no marketing budget.
 - A 5% paying share is at the top of the freemium range. The median download-to-paid rate for freemium is about 2.1% ([RevenueCat blog, 2026](https://www.revenuecat.com/blog/growth/subscription-app-trends-benchmarks-2026), via search, quoted in monetization §1.1).
 - So the other lines in §2 aren't extras. They're how the target is reached before the app has tens of thousands of users.
+
+---
+
+## 1.5 Competitor earnings benchmark
+
+Added 2026-11-30 at the owner's request ("use proper market data from other apps as well to compare earnings"). It anchors every projection in §2 and §3.
+
+**What kind of figures these are:**
+- **Almost nothing here is audited.** None of these companies publishes accounts.
+- **Self-reported** means the company or founder said it, in a press interview, podcast, store listing or its own profile.
+- **Estimate** means a third-party tracker or data broker produced it: AppGoblin, Adapty, Starter Story, Latka, Growjo, ZoomInfo, LeadIQ and similar. Trackers disagree with each other by 5× to 300× for the same app, so a single tracker figure is weak evidence.
+- **Sensor Tower and Appfigures** revenue pages sit behind paid accounts. We found only one Sensor Tower figure, quoted second-hand (MacroFactor).
+- **Funding** comes from press releases (self-reported) or CB Insights and PitchBook (aggregators).
+- **Pricing** is from monetization §3.3 and business.md §3.7 unless a source is given.
+- **"Not found"** means we searched and found nothing citable. No figure in this section is our guess.
+
+### 1.5.1 Consumer apps
+
+| App | Revenue (monthly / annual) | Downloads and users | Team | Price (US) | In market since | Revenue per user (derived) | Source, type and date |
+|---|---|---|---|---|---|---|---|
+| **Hevy** | **About $2M a year expected for 2023, double 2021** (so 2021 was about $1M). Starter Story: **$160k a month** (about $1.9M a year). Adapty: about $1M a month | **1.5M users** (Mar 2023). **2M+ downloads** in about 4 years, half of them in the 5 months before Jun 2023, on **$15k of total ad spend** | **9** (Mar 2023); Starter Story estimates 13 plus 2 founders | $2.99 / $23.99 / $74.99 lifetime | About 2019 | About **$1.33 a year per user** ($2M ÷ 1.5M users, 2023) | [Ottawa Business Journal, 17 Mar 2023](https://obj.ca/fitness-app-entrepreneur-pumped-by-hevys-progress-to-2m-in-annual-revenue) (**self-reported**, co-founder); [RevenueCat podcast, 28 Jun 2023](https://revenuecat.com/blog/growth/guillem-ros-hevy-podcast) (**self-reported**); [Starter Story, Nov 2024](https://www.starterstory.com/hevy-breakdown) (**estimate**, source unclear); [Adapty](https://adapty.io/paywall-library/hevy/) (**estimate**, 2026) |
+| **Liftosaur** | **About $3k a month, $36k a year** | Not found | **1** (solo founder, who kept a full-time job) | From $3.99 a month | 2020 | Not derivable | [Starter Story, 22 Nov 2024](https://www.starterstory.com/liftosaur-breakdown) (**secondary**; the page doesn't say whether the founder reported it) |
+| **StrongLifts** | Conflicting: **under $10k a month** (AppGoblin), **$50k a month** (Screens Design), **$50–200k a month** (Adapty) | About 4.6M installs, about 231k MAU (AppGoblin) | Not found | Subscription required to use (Screens Design) | Not verified | Not derivable: the range is too wide | [AppGoblin](https://appgoblin.info/apps/488580022), [Screens Design](https://screensdesign.com/discover/apps/stronglifts-weight-lifting-log/), [Adapty](https://adapty.io/paywall-library/stronglifts-weight-lifting-log/) (all **estimates**, 2026) |
+| **Strong** | **$10k+ a month**, a floor (AppGoblin); no Sensor Tower or Appfigures figure found | **1.2M+ downloads** (developer's own App Store text); about 489k MAU (AppGoblin) | Not found (Strong Fitness PTE Ltd, Singapore) | $4.99 / $29.99 / $99.99 lifetime | Not verified | At least **$0.25 a year per MAU** (from the floor) | [App Store listing](https://apps.apple.com/app/id464254577) (**self-reported**, 2026); [AppGoblin](https://appgoblin.info/apps/464254577) (**estimate**) |
+| **Fitbod** | **$5–25M a year**: Growjo $7.9M, ZoomInfo $7.6M, Similarweb $5–10M, LeadIQ $10–25M | Not found | About **57** (LeadIQ, Oct 2025); 51–100 elsewhere | $15.99 / $95.99 | Not verified | Not derivable | [Growjo](https://growjo.com/company/Fitbod), [LeadIQ](https://leadiq.com/c/fitbod/5a1dacb52300005b00a21763) (**estimates**); funding about **$4.7–5.4M**, last round Mar 2020 ([CB Insights](https://www.cbinsights.com/company/fitbod), aggregator) |
+| **Boostcamp** | Conflicting: **under $10k a month** (AppGoblin; 69% ads), **$100k** (Screens Design, undated) | About 513k iOS installs, about 30.7k MAU (AppGoblin) | **2** (PitchBook; it may describe a different company) | $14.99 / $59.99 | About 2020 (pre-seed in 2021) | Not derivable | [AppGoblin](https://appgoblin.info/apps/1529354455) (**estimate**); pre-seed from Hustle Fund, Nov 2021 ([CB Insights](https://www.cbinsights.com/company/boostcamp), aggregator, **unverified match**) |
+| **JEFIT** | **$1–10M a year**: Prospeo about $3M, ZoomInfo under $5M, RocketReach $1M (2026) | **10M+ users**, self-reported; 9M+ downloads | About **21** (LeadIQ, Mar 2026); 8–50 elsewhere | Not checked | 2010 | Not derivable | [Wellfound](https://wellfound.com/company/jefit) (**self-reported**); [LeadIQ](https://www.leadiq.com/c/jefit-inc/5a1dbf5f2300005300bf09f5), [Prospeo](https://prospeo.io/c/jefit-revenue) (**estimates**) |
+| **MacroFactor** | Sensor Tower figure, quoted second-hand: about **$2.6M a month** (more than $30M a year); Screens Design $3.3M a month | **About 75,000 paying subscribers** (Jun 2023); 500k+ users across two apps | 11–50 (LinkedIn); bootstrapped, no outside funding | $11.99 / $71.99; no free tier | 2021 | 75k payers × $71.99 ≈ **$5.4M a year** at list annual (Jun 2023, derived). That conflicts with the $30M+ estimate unless the base grew several-fold | [Foundry case study](https://www.builtbyfoundry.io/blog/jeff-nippard-macrofactor-nutrition-app) (**secondary**: a founder quote and the Sensor Tower figure); [LinkedIn](https://linkedin.com/company/macrofactor) (**self-reported**) |
+| **Cronometer** | **$3.8M (2024)** (Latka); about $15M (Techlist); $5.1M (RocketReach, 2026) | "Helped over 15 million people" (own blog, undated); 3.5M customers (Latka) | About **75–86** (Revelio Labs, 2025–Jun 2026); its own blog says 50 | Not checked | Not verified | Not derivable | [Latka](https://getlatka.com/companies/cronometer-software), [Revelio](https://www.reveliolabs.com/companies/cronometer-software/employees) (**estimates**); [Cronometer blog](https://cronometer.com/blog/our-story) (**self-reported**) |
+| **Ladder** (app plus coach-led teams) | **No reported revenue.** Its goal was **$100M ARR by early 2026** | "On track to exceed **400,000 members** by end of 2025" (Jul 2025) | Not found | **$29.99 a month** | Not verified | Not derivable | Funding **$105M** in Nov 2024 ([Business Wire](https://www.businesswire.com/news/home/20241120017577/en/Ladder-Secures-100-Million-New-Funding-Scale), **self-reported**); the ARR goal ([Fortune, Dec 2024](https://www.fortune.com/2024/12/10/strength-training-ladder-app-users-growth), **goal, not a result**); members ([Business Wire, Jul 2025](https://www.businesswire.com/news/home/20250707361917/en), **self-reported**) |
+| **Caliber** (app plus human coaches) | **"North of $1M ARR"** at launch (Oct 2020) | Not found | 7–18 (PitchBook, Built In); 51–100 elsewhere | Coached plan **$200–400 a month** (2020); self-serve Caliber Plus $6 a month or $36 a year (App Store); **coaches keep 60%** | About 2020 | Not derivable | [TechCrunch, 13 Oct 2020](https://techcrunch.com/2020/10/13/caliber-with-2-2-million-in-seed-funding-launches-a-fitness-coaching-platform) (**self-reported**, $2.2M seed) |
+| **Future** (remote personal trainer) | **No reported revenue.** Its goal was **$100M ARR by early 2023** (unconfirmed) | Not found | Not found | **$149–199 a month** | About 2018–2019 | Not derivable | Funding **over $110M** by Feb 2022 ([Fortune](https://fortune.com/2022/02/03/kate-hudson-backed-digital-fitness-company-future-raises-75-million-in-funding/), **self-reported**); the goal ([Built In SF](https://www.builtinsf.com/articles/future-raises-75m-series-c-digital-coaching-app-kate-hudson-kevin-durant), **goal, not a result**) |
+
+### 1.5.2 Coach platforms (B2B)
+
+| Platform | Revenue | Customers | Team | Funding | Source, type and date |
+|---|---|---|---|---|---|
+| **TrueCoach** | **$1.3M a year** (Apr 2021) | Not found | Not found | $2.6M over 4 rounds | [Latka](https://getlatka.com/companies/truecoach) (**estimate**, no source recorded; dated 2021) |
+| **Trainerize** | **$5M a year** (Apr 2021) | Not found | 51 (Jul 2023) | Owned by ABC Fitness | [Latka](https://getlatka.com/companies/trainerize) (**estimate**, 2021) |
+| **Everfit** | Not found | "200,000+ coaches and training businesses" (G2, **unverified**); 140+ countries (its own site) | 21–139 (sources conflict) | About $900k, a convertible note in Oct 2019 | [CB Insights](https://www.cbinsights.com/company/everfit/financials) (aggregator); [everfit.io](https://everfit.io/llms.txt) (**self-reported**) |
+
+**For context only:** Strava, the outlier at the top of fitness, made an estimated **about $13M net in May 2024** ([Appfigures, Jun 2024](https://appfigures.com/resources/insights/20240621/4-the-fitness-app-thats-beating-all-the-trends-and-making-all-the-money), **estimate**).
+
+### 1.5.3 What the benchmark says about our targets
+
+1. **Solo and part-time: about $36k a year after four years.** Liftosaur is the closest match we found: a solo developer, a strength logbook, a programs focus, growth from Reddit communities, and a founder who kept his day job. It reached **about $36k a year** around four years in (Starter Story, Nov 2024; secondary). That's below the $50k floor. Our base case's **consumer lines** (Plus and lifetime) reach **about $19k in Y3** (§3.2), below Liftosaur's figure at year four, so they aren't aggressive. Adding the coach plan, a B2B line Liftosaur doesn't sell, brings the app's own lines to about $44k.
+   - **Lesson:** an app-only path for a solo founder lands in the tens of thousands of dollars, not $100k, on a three-to-four-year horizon.
+   - StrongLifts might be a solo or small-team counterexample at a higher level, but its estimates span $10k to $200k a month, so it proves nothing either way.
+2. **A small, profitable, unfunded team: about $1M a year by year 2–3.** Hevy reached about $1M in 2021 and expected $2M in 2023, with 9 people, 1.5M users and only $15k of ads (self-reported).
+   - **Its turning point** was a top-five Play Store placement in January 2022, which was **distribution, not price.** Hevy's Pro is cheaper than Plus.
+   - **What it earns per user:** about **$1.33 a year per registered user.** Our base model earns about **$0.73 a year per MAU** from Plus in Y3 ($14,700 ÷ about 20,000 MAU). That's **below** Hevy's figure, and registered users are a larger count than MAU. So our conversion assumptions are **not aggressive**. Our *user growth* is the assumption to watch.
+   - **Strong's floor** of at least $0.25 per MAU (AppGoblin) sits below both figures. It's a floor, not a measurement.
+3. **Funded apps: millions of dollars, with dozens of staff.** Fitbod (about 57 staff, an estimated $5–25M a year), JEFIT (about 21 staff, $1–10M), Cronometer (about 75–86 staff, $4–15M) and MacroFactor (11–50 staff, at least about $5M a year on its 2023 subscriber count).
+   - These show the category can pay well. They also show **how far $50–100k is from where these companies operate.**
+   - MacroFactor is the warning on positioning: a **hard paywall, launched with an existing audience** (Stronger By Science), reached 75,000 payers in about two years. Our free floor gives up that kind of conversion by design (§1).
+4. **Coach-led apps earn per user what logbooks earn per thousand users.**
+   - **Caliber** charged $200–400 a month for coaching, and was "north of $1M ARR" at launch with 60% going to its coaches.
+   - **Future** charges $149–199 a month.
+   - **Ladder** charges $29.99 a month and targeted 400,000 members.
+   - This is the strongest evidence for §2.3 (the owner's coaching at $150–175 a month) and for treating coaching, not Plus, as the line that makes the early numbers.
+   - It's also why these companies needed $100M+ of funding: human coaching doesn't scale without hiring. Our version stays the owner's own capacity, so **it's capped at about 12–18 clients** (§2.3).
+5. **The coach-platform market is real, and modest.** TrueCoach was estimated at about $1.3M a year and Trainerize at about $5M in 2021 (Latka; estimates).
+   - Our base Y3 coach line, $25k from about 150 coaches, would be **about 2% of TrueCoach's 2021 estimate.** That's plausible for a newcomer that's cheaper and free for clients.
+   - **The strong case** (300 coaches, about $55k) needs real share-taking. Treat it as an upside, not a plan.
+6. **How long it takes:**
+   - **Liftosaur:** about 4 years to about $36k a year.
+   - **Hevy:** about 2–3 years to about $1M, with two full-time founders and then a small team.
+   - **The RevenueCat base rates:** only 17% of new apps reach $1k a month within two years, and 4.6% reach $10k a month (§0).
+   - **So our base case** ($50k run rate around Q1 2029, about 2 years after Plus v1) depends on doing better than Liftosaur. It gets there mainly through coaching and the coach plan, which Liftosaur doesn't sell. **Its consumer part (about $19k in Y3) stays below Liftosaur's trajectory.**
+   - **Our strong case** ($100k by Q3 2028) needs a Hevy-like distribution break. Hevy's own break came about 2.5 years in, and it came from a store placement.
+
+**What the benchmark changes in the plan:**
+- **Nothing in the numbers.** Every row of §3.2 sits inside the range that comparable apps show.
+- **It sharpens two warnings.** First, **income replacement from the app alone isn't supported by any solo comparable we found.** Second, **the strong case is a Hevy-class outcome**, which is the exception, not the expectation.
+- **It strengthens the case for coaching and the coach plan as the lines that close the gap** (§4, moves 1 and 2).
 
 ---
 
@@ -550,3 +629,11 @@ These are **sketches only**. `planning/backlog.md` isn't edited. IDs are provisi
 - **Florida's nutrition-counselling rules:** flagged for counsel, not researched.
 - **Certification costs:** not found.
 - **Every projection in §2 and §3:** an assumption, as stated. The quarterly run rates in §3.3 are interpolated from those assumptions, not computed from data.
+- **Competitor earnings (§1.5):**
+  - No company here publishes accounts.
+  - **Self-reported figures** are press quotes, podcasts, store text and company profiles: Hevy 2021 and 2023, MacroFactor's subscriber count, Ladder's members, Caliber's launch ARR, JEFIT's and Cronometer's user claims.
+  - **Every other revenue and headcount figure is a third-party estimate,** and the estimates conflict by up to about 300× for the same app (MacroFactor: under $10k against $2.6M a month).
+  - **Sensor Tower and Appfigures** pages need paid accounts. Their only figures here are MacroFactor's, quoted second-hand, and Strava's.
+  - **Not found:** revenue for Strong beyond a tracker's floor; StrongLifts' team and founding year; Liftosaur's user count; Ladder's and Future's actual ARR (only goals); Everfit's revenue.
+  - **Founder Indie Hackers posts:** none found with revenue figures for these apps.
+  - **Liftosaur's $36k** comes from Starter Story, which doesn't say whether the founder reported it.
