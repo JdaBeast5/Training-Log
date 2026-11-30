@@ -1,6 +1,6 @@
 # Platestep
 
-Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.
+Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.
 
 **Open it:** https://jdabeast5.github.io/Training-Log/
 
