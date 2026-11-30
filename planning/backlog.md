@@ -5924,7 +5924,12 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Risk:** low. It writes one field on one stored object, and only on a tap.
   - Guarded by BL-88's suite and `test-volume-modifier-gate.js`.
   - Resetting the clock moves the deload, which is what a switch should do. The note says so.
-- **Status:** ready, after BL-88 (owner 2026-11-30: "Go with your recommendations"). **Stored-data change:** it writes a new field, `blocks`, on a custom program in `custom-programs`, with no SCHEMA bump or migration. So the builder builds it only after the owner confirms in the builder session (automation.md §4a). Roadmap slot 72c.
+- **Owner's confirmation (2026-11-30, builder session):** "Go", in reply to the stored-data question.
+- **Status:** shipped in v3.705 (PR pending, stacked on #306), awaiting merge.
+  - **One change from the spec:** unchecking writes `blocks: false` rather than deleting the field. BL-88's v10 step gives `blocks: true` to a stored program with no field, so a deleted field could come back on if that step re-ran. Criterion 3 is tested as `false`.
+  - `toggleCustomBlocksCard` follows the `toggle*Card` naming that `renderProgramSelector`'s other visibility toggles use (test-today-relocations stubs them by that pattern).
+  - Screenshots, dark and light, were sent in the session.
+  - **Flagged:** the manual deload toggle's note ("Every 5th week is already a deload") is untrue on a program run as written.
 
 ### BL-90: Exercise names match the library whatever the case, and the add form suggests library names
 - **Why (exercise-auditor, verified at v3.701):**
