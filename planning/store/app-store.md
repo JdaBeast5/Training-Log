@@ -123,7 +123,7 @@ PRIVATE BY DEFAULT
 • Food searches go to the food databases named above. Optional AI features use an AI key you add yourself, and send only what you ask about, to that provider
 
 FREE
-Platestep is free, with no ads.
+Platestep is free to log and to start, with no ads.
 [At public launch, replace the line above with the "What's free" paragraph from planning/launch-copy/whats-free.md, pasted verbatim, so the store, the README, the landing page and the app say exactly the same thing. See §5.1.]
 
 Platestep is a training log and planner, not medical advice. If you have a health condition, talk to your doctor before you start a new program.
@@ -133,7 +133,8 @@ Platestep is a training log and planner, not medical advice. If you have a healt
 
 - The business manager is drafting the public wording at `planning/launch-copy/whats-free.md` (BIZ-18; owner decision D9(a): publish it at launch).
 - The store description must use it **verbatim**, the same as the README, the landing page and the in-app note. BIZ-18's own test keeps the app and the README equal; add the store copy to the launch checklist (`README.md` in this folder) by hand, since the store isn't in the repo.
-- Until then the placeholder line "Platestep is free, with no ads." is true today and promises nothing about the future.
+- Until then the placeholder line "Platestep is free to log and to start, with no ads." is true and promises nothing about the future. *(Revised 2026-11-30, owner "C": it was "Platestep is free, with no ads.", which stops being true for the full program library once Platestep Plus can be bought.)*
+- **In-app purchases (2026-11-30, owner "C"):** once Platestep Plus is sold in a store build, the listing declares in-app purchases (the store shows it), and the description names Platestep Plus only through the "What's free" paragraph.
 - Apple allows pricing information in the description; it is the name, subtitle, screenshots and previews that must not carry prices (2.3.7). The draft BIZ-18 wording also mentions a possible future paid plan. That's accurate and fine in the description; just don't move it into the promotional text.
 
 ### 5.2 Lines deliberately left out

@@ -25,13 +25,13 @@ Owner: marketing-manager. Drafted **2026-11-08** against **v3.517**. Every post 
 **So:** message the moderators first (modmail), with the draft below, and ask whether and where it may go. Post only with their yes, under whatever flair or thread they name. If they say no, don't post, and don't ask again.
 
 **Modmail (short):**
-> Hi mods. I've built a free strength-training app (no ads, no account, data stays on the phone) and I'd like to ask this sub for critique of its progression rules, which is the part I most want experienced lifters to poke at. I'm the developer, and I'd disclose that in the post. Is that welcome, and if so, where and with which flair? Draft below. Happy to take no for an answer.
+> Hi mods. I've built a strength-training app that's free to log and to start (no ads, no account, data stays on the phone) and I'd like to ask this sub for critique of its progression rules, which is the part I most want experienced lifters to poke at. I'm the developer, and I'd disclose that in the post. Is that welcome, and if so, where and with which flair? Draft below. Happy to take no for an answer.
 
 **Post (if allowed). Title:**
 > I built an app that decides your next set by rules I'd like this sub to tear apart (I'm the developer)
 
 **Body:**
-> I'm the developer of Platestep, so weigh this accordingly. It's free, with no ads and no account, and your log stays on your phone. As of {POST_DATE} (v{APP_VERSION}), this is how it decides what you lift next:
+> I'm the developer of Platestep, so weigh this accordingly. It's free to log and to start, with no ads and no account, and your log stays on your phone. The full program library is in an optional membership with a two-week free trial. As of {POST_DATE} (v{APP_VERSION}), this is how it decides what you lift next:
 >
 > - Every set gets a target weight and reps from the program and your recent sessions.
 > - Hit the top of your rep range two sessions in a row and it tells you to add weight next time (double progression, with the smallest plate step you set).
@@ -62,7 +62,7 @@ Why this framing: r/weightroom is the most programming-literate audience we'll r
 **So:** modmail first (same note as §1, with "Self-Promotion Saturday" named), then **one comment in the Self-Promotion Saturday thread** on the agreed Saturday. Optionally, a separate, shorter comment in that month's Apps thread if the mods say both are fine. Never a standalone post.
 
 **Comment (Self-Promotion Saturday):**
-> I made Platestep, a strength app that tells you what to lift next. Free, no ads, no account, and your log stays on your phone. (As of {POST_DATE}, v{APP_VERSION}.)
+> I made Platestep, a strength app that tells you what to lift next. Free to log and to start, no ads, no account, and your log stays on your phone. (As of {POST_DATE}, v{APP_VERSION}.)
 >
 > You pick a program (strength, size, powerlifting, powerbuilding, Olympic lifting, calisthenics, bodyweight at home), and every set comes with a target weight and reps. One tap logs it. When you've hit the top of your rep range two sessions running, it tells you to add weight; when you're stuck at RPE 9+, it suggests a lighter week. Each program shows the research or coaching practice it's based on.
 >
@@ -80,11 +80,12 @@ Why this framing: r/weightroom is the most programming-literate audience we'll r
 - Posts must be discussion-oriented and related to bodyweight, gymnastics or calisthenics.
 
 ### 3.1 Does Platestep qualify?
-- Today, yes on price: free, with no in-app purchases and no ads.
-- **But** the plan of record is "free at launch, a subscription later" for server-run extras only (business.md §3.3, D9). The honest move is to say so in the modmail and let the moderators decide whether that matters. The "What's free" paragraph says exactly what will stay free.
+- **Revised 2026-11-30 (owner "C"): no, once Platestep Plus is on sale.** The library (Calisthenics included) is in Platestep Plus, and the sub allows apps only if they're totally free. The Bodyweight program stays free, but the rule is about the app. Before Plus launches the app is still entirely free, so ask the mods with the modmail below, which says so plainly, and don't post if they say no.
+- *(Kept as the record:)* Today, yes on price: free, with no in-app purchases and no ads.
+- **But** the plan of record was "free at launch, a subscription later" for server-run extras only (business.md §3.3, D9). The honest move is to say so in the modmail and let the moderators decide whether that matters. The "What's free" paragraph says exactly what will stay free.
 
 ### 3.2 Modmail
-> Hi mods. I've built a strength app with bodyweight and calisthenics programs. It's free: no ads, no in-app purchases, no account. In full honesty, I may one day add an optional paid plan, but only for things that run on a server (like AI without your own key, or cloud sync); everything on the phone stays free, and I've published that promise: {WHATS_FREE_URL}. Would a post asking for feedback on the bodyweight programs be allowed under your app rule? I'm the developer and would say so.
+> Hi mods. I've built a strength app with bodyweight and calisthenics programs. Today it's free, with no ads and no account. In full honesty, from {PLUS_MONTH} it will have an optional paid membership: logging, your own routines and the Bodyweight program stay free for everyone, and the rest of the program library (Calisthenics included) is in the membership after a two-week free trial. I've published exactly what stays free: {WHATS_FREE_URL}. Would a post asking for feedback on the bodyweight programs be allowed under your app rule? I'm the developer and would say so.
 
 ### 3.3 Check before posting (the honesty gate)
 The post must only promise what the bodyweight programs actually do. Before posting:
@@ -95,10 +96,10 @@ The post must only promise what the bodyweight programs actually do. Before post
 
 ### 3.4 Post (if allowed and the gate passes)
 **Title:**
-> Feedback wanted on the bodyweight and calisthenics programs in a free app I built (developer here)
+> Feedback wanted on the bodyweight and calisthenics programs in an app I built, free to log and to start (developer here)
 
 **Body:**
-> I'm the developer of Platestep. It's free, with no ads, no in-app purchases and no account; your log stays on your phone. As of {POST_DATE} (v{APP_VERSION}), it has a bodyweight program for training at home and a calisthenics program built around static-hold progressions, and it shows what each one is based on. For the calisthenics one, that's a 2023 gymnastics review and a 2019 isometric-training review, and it says plainly that the straight-arm versus bent-arm split is coaching tradition rather than something those studies tested.
+> I'm the developer of Platestep. It's free to log and to start, with no ads and no account; your log stays on your phone. The Bodyweight program is free for everyone; the Calisthenics program is in the optional membership after a two-week trial. As of {POST_DATE} (v{APP_VERSION}), it has a bodyweight program for training at home and a calisthenics program built around static-hold progressions, and it shows what each one is based on. For the calisthenics one, that's a 2023 gymnastics review and a 2019 isometric-training review, and it says plainly that the straight-arm versus bent-arm split is coaching tradition rather than something those studies tested.
 >
 > I'd like this sub's view on two things: are the progression steps in the right order, and is anything in the [Recommended Routine]'s territory that I should simply point people to instead of re-inventing?
 >
@@ -124,7 +125,7 @@ The post must only promise what the bodyweight programs actually do. Before post
   Pick a program and Platestep gives you the weight and reps for every set, logs it in one tap, and adds weight when you've earned it. Each program shows its sources. No ads, no account, and your training log stays on your phone.
   ```
 - **Topics:** Health & Fitness, Productivity (if a third is allowed: Android or iOS, whichever is live). Not "Open Source": the repo is public but has no licence file, so it isn't open source.
-- **Pricing field:** Free.
+- **Pricing field:** Free before Platestep Plus launches; "Free Options" (or the site's freemium label) after. *(Revised 2026-11-30, owner "C".)*
 - **Thumbnail:** the Sash icon (`icon-512.png`), downscaled.
 - **Gallery** (1270 × 760 each; the storyboard frames laid out landscape, two phones per image where it helps):
   1. Frame 1 + frame 2: "Tells you what to lift next" / "One tap logs the set"
@@ -142,7 +143,7 @@ The post must only promise what the bodyweight programs actually do. Before post
 >
 > A few things I care about:
 > - No ads and no account. Your training log is stored on your phone, and you can back it up to a file any time.
-> - Everything it does on your phone is free, for good. The exact promise, including what a paid plan could ever cover, is here: {WHATS_FREE_URL}
+> - Logging, your own routines, your data and three starter programs are free, for good. The rest of the program library is in an optional membership with a two-week free trial. The exact promise is here: {WHATS_FREE_URL}
 > - It works offline, because gyms are basements.
 >
 > What it doesn't do yet: import from other apps, a watch app, or syncing between devices. If those are deal-breakers, I'd like to hear it.
@@ -155,7 +156,7 @@ The post must only promise what the bodyweight programs actually do. Before post
 
 ## 5. Dating and versioning the posts
 
-- Replace `{POST_DATE}` with the posting date, `{APP_VERSION}` with `APP_VERSION` from `index.html` that day, `{APP_URL}` with the app's address, and `{WHATS_FREE_URL}` with the landing page's `#free` anchor.
+- Replace `{PLUS_MONTH}` with the month Platestep Plus launches (from BIZ-33's recorded launch date). Replace `{POST_DATE}` with the posting date, `{APP_VERSION}` with `APP_VERSION` from `index.html` that day, `{APP_URL}` with the app's address, and `{WHATS_FREE_URL}` with the landing page's `#free` anchor.
 - Before posting, re-run the claim check in `app-store.md` §9 against that day's build. If a rule threshold has changed (27505, 27518, 27532), change the post.
 - Keep a dated copy of what was posted, and where, in `planning/store/posted/` (a later commit), so that if a rule changes later we can see what we promised and when.
 

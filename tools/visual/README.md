@@ -122,6 +122,48 @@ That's 18 PNGs: eight tabs in dark and light at 402×874, plus two at 904×678 i
 - **Page errors** fail a `--tabs` run (exit code 3), as blocked requests fail every run (exit code 2).
 - A full-page shot draws `position: fixed` elements (the tab bar) where the viewport was, part-way down the page, as in `--today`.
 
+## Duo mode (`--duo`)
+
+```
+node tools/visual/harness.js --duo --base <commit>
+```
+
+Added 2026-11-30 (TOOL-03, F2 in `planning/design-vision.md` §10.7). The 904×678 states are a generic 4:3 passport foldable with no safe-area insets, so no contact sheet showed what the owner sees on the iPhone Duo's open screen. Three defects (D1 the cog under the clock, D2 the bar over the right pane, D3 the gutter off the crease) only appear once the right inset is emulated. This mode shoots that screen. It doesn't touch the other modes: its states and output are separate (`out/duo/`), and a default run gives the same state list and PNG bytes with or without it. `--base`, `--rev` and `--only` work.
+
+- **The size:** `DUO` in `harness.js`, **951×669** with safe-area insets **top 0, right 84, bottom 34, left 0**, set through CDP `Emulation.setSafeAreaInsetsOverride` before the page loads. These are inferred from the owner's v3.701 screenshots (§10.1), not measured. UX-92's Settings → Diagnostics → Screen readout measures them; replace them in `DUO`, the one place they live.
+- **`904` stays** as the generic 4:3 passport foldable (and Play's 4:3 foldable class), so every `*-904` state stays comparable.
+- **DPR 2.** At 951 the panes are 412.5 px wide, so the bar, the left pane and their contents sit on half pixels. At DPR 1 those layers rasterised differently run to run (a few anti-aliased pixels), which broke byte identity. At DPR 2 every half pixel is a whole device pixel. The geometry report is in CSS px and is the same at either DPR.
+- **Viewport shots,** not full page: the subject is what's on the screen. Each state puts the page and every pane at the top first, and hides the panes' overlay scrollbars (CDP `Emulation.setScrollbarsHidden`), which otherwise flash and fade on their own clock.
+
+| State (each in dark and light) | What |
+|---|---|
+| `duo-today-<theme>` | Today |
+| `duo-food-<theme>` | Food (the `log` view) |
+| `duo-progress-<theme>` | Progress (the Analysis dashboard) |
+| `duo-history-<theme>` | History |
+| `duo-coach-<theme>` | Coach |
+| `duo-learn-<theme>` | Learn |
+| `tday-<theme>-duo` | Today ready: Bench set 3 of 6 (the same screen as `duo-today`, named for the `--today` family) |
+| `tday-rest-<theme>-duo` | Resting, 2:30 of 4:00 |
+| `tday-warmup-<theme>-duo` | Bench not started: the cover's warm-up line |
+| `tday-dropoffer-<theme>-duo` | Lateral Raise's sets logged on the cover: the drop offer |
+| `tday-milestone-<theme>-duo` | The 8-week streak milestone as it opens on load (the one state where check 6 has a banner to measure) |
+
+That's 22 PNGs. Every state except the milestone seeds the streak as already celebrated.
+
+**The contact sheet** (`out/duo/contact-sheet.png`) puts each state's dark and light side by side. Over each shot, on the sheet only (never the page), the right inset (the status column) and the bottom inset are hatched, and a cyan hairline at 50vw is labelled "crease (50vw)". Under each shot are the six checks' results.
+
+**The geometry report** is measured in the page after each shot (it only reads). It's printed after the run and written to `out/duo/<label>/geometry.txt` (no timings, so two runs give the same bytes). Each state gets a header line (viewport, insets, crease, the two panes' edges from the visible grid's own tracks) and one line per check, `ok`, `FAIL` or `n/a` (nothing to measure in that state):
+
+1. The tab bar's right edge ≤ the left pane's right edge (D2).
+2. No header button's right edge > `innerWidth − inset-right` (D1).
+3. No `.posture-split > .split-primary` with `scrollWidth > clientWidth` (D4).
+4. No text box crossing 50vw ± 12 (D3). Each element's own text nodes are measured as glyph boxes, cut by every clipping ancestor and the viewport, so text scrolled out of a pane doesn't count.
+5. On Today, `#upNextLog`'s bottom ≤ `innerHeight − inset-bottom` and not clipped by its pane, with no pane scrolled (D5).
+6. `#celebrateBanner`, when active, inside the right column (D8).
+
+A `FAIL` is a defect being measured, so it never fails the run: UX-75 to UX-77 fix them. Blocked requests fail the run (exit 2), as in every mode, and page errors fail it (exit 3), as in `--tabs`.
+
 ## Why two runs give the same bytes
 
 - **Fixture:** `fixture.json` is the committed seed (store mode adds two variants of it, above). Jordan, 31, on a lean bulk, has run Strength & Size since 7 September 2026, with eight weeks of history. Bench Press has the richest log, and today's Day 1 is in progress with two Bench sets logged. `make-fixture.js` generated the file deterministically. Edit that script, then rerun `node tools/visual/make-fixture.js`; don't hand-edit the JSON. `whats-new-last-seen` is filled with the shot commit's `APP_VERSION`, so What's New never opens over a state.

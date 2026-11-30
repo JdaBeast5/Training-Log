@@ -32,13 +32,20 @@ This is the one order every build run follows. It supersedes the "Requested buil
 
 - **Bring your own routine (2026-11-30, against v3.701; owner: "Go with your recommendations"):** thirteen new items, with specs in `backlog.md` → "Bring your own routine". The design-engineer's renders are named there. No existing slot moved.
   - **The bug batch:** BL-87 to BL-92 go in at **72a–72f**, numbered so they come before BL-52 (73a, held until about 1 December). The build order then takes them right after UX-61 (v3.701).
-    - BL-88 waits for the owner's choice 1 (existing custom programs: keep their blocks through a migration flag, recommended, or all off).
+    - BL-88: owner picked (a) on 2026-11-30. It is a stored-data change, so it waits for the owner's confirmation in the builder session.
     - BL-89 is a **stored-data change** and waits for the owner's confirmation in the builder session.
   - **The features:** BL-96, BL-97, BL-98, UX-74 and BL-93 go in at **75a–75e**, after BL-37 and BL-38.
     - BL-96 comes after BL-52, because it reads keys through `exKeyForLocation`, which BL-52 changes.
-    - BL-97, BL-98 and UX-74 wait for choices 2–4 (imported weights, default sets and placement).
+    - BL-97, BL-98 and UX-74: owner picked all recommended on 2026-11-30.
   - **Parked:** BL-94 and BL-95.
   - **Count:** net **+7 ready** (BL-87, BL-89 after BL-88, BL-90, BL-91, BL-92, BL-96, BL-93 after UX-74), **4 †** (BL-88, BL-97, BL-98, UX-74), and 2 parked.
+
+- **Foldables (2026-11-30; business-manager against v3.701, build-automator review against v3.703):** 18 items and TOOL-03, with specs in `backlog.md` → "Design (UX): foldables".
+  - **Now, at 72g–72q,** after the routine bug batch and before BL-52. They were written for 61a–61k, which would have put them ahead of the bug batch the owner had already approved. The reasons are in the note at 72g.
+  - **Later, at 86a–86g,** after the launch gate. UX-85 to UX-89 are `ready (after BL-38)`, so the loop can't take them early.
+  - **Renumbered:** the foldables' UX-74 (the Screen readout) is now **UX-92**, because the routine builder at 75d already had UX-74.
+  - **Count:** **6 ready** (UX-92 now; UX-75, UX-76 and UX-77 after TOOL-03; UX-78 and UX-81 after UX-75), **1 ready on a chain** (UX-80, after UX-79), **5 later and ready after BL-38** (UX-85 to UX-89), **5 †** (UX-79 through UX-82, UX-82, UX-84, UX-90 and UX-91), and UX-83 waiting on the device.
+  - **After the owner's answers (2026-11-30):** **10 ready on a chain** (UX-92 now; UX-75, UX-76, UX-77 and UX-84 after TOOL-03; UX-78 and UX-81 after UX-75; UX-82 after UX-77; UX-79 after UX-82; UX-80 after UX-79), **5 later** (UX-85 to UX-89, after BL-38), **2 not ready** (UX-90, render first; UX-91, revisit), and UX-83 waiting on the device. No dagger is left in 72g–72q.
 
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
@@ -176,11 +183,14 @@ This is the one order every build run follows. It supersedes the "Requested buil
 59. UX-10: Progress leads with the answer
 60. UX-14: the unfolded two-pane Today
 61. UX-11: the weekly recap sheet with the week strip
+- *(Foldables, now: written for 61a–61k on 2026-11-30, moved to **72g–72q** the same day by the build-automator, after the routine bug batch. See there.)*
 62. ~~UX-16~~ *(moved to 41a, owner 2026-11-16)*
 
 ### Phase 3: The first week, data trust, and the launch gates (11 builds, plus 5 if approved)
 **Hard gate:** before any Phase 5 public step:
-- all of Phase 3 is merged, **including BL-37 and BL-38** (or an alternative the owner records for the 2–4-day bodybuilding variants);
+- all of Phase 3 is merged **except UX-83**, **including BL-37 and BL-38** (or an alternative the owner records for the 2–4-day bodybuilding variants);
+- **UX-83 is the one exception** (owner 2026-11-30, launch answers: the gate doesn't wait for it). Since 2026-11-30 Phase 3 also holds the routine bug batch (72a–72f), the foldables (72g–72q) and the routine features (75a–75e). **The gate is all of Phase 3 except UX-83,** which waits on the owner's device readout and builds whenever that arrives.
+- **BIZ-35 (72f1) sits in Phase 3's numbering but isn't a gate item either way:** it ships early on purpose (owner "2 yes").
 - **UX-17 has shipped or been dropped.** *(2026-11-24: on track. The owner confirmed on device that the new Today does Gym mode's job ("the new set up does very well"), and UX-17a–c now sit at 80s–80u. He waived the 14-day wait the same day, so nothing gates it now.)*
 
 63. BIZ-02: one name, asked once
@@ -195,20 +205,38 @@ This is the one order every build run follows. It supersedes the "Requested buil
 72. **BL-50:** AI prompts know the clinical style (SAF-9)
    - *Bring your own routine, the bug batch (owner 2026-11-30; specs in `backlog.md` → "Bring your own routine"). These are numbered after slot 72 so the build order takes them before BL-52 (73a), right after UX-61. They fix trust bugs in a shipped feature: a lifter's own routine has to run as written before the launch gates.*
    - 72a. **BL-87:** creating a program never crashes the day picker *(ready)*
-   - 72b. **BL-88:** your own program runs as written: no goal volume, block or scheduled deload unless you switch them on † *(needs-owner, choice 1: (a) existing programs keep their blocks through a migration flag (recommended; stored-data change); (b) all off)*
+   - 72b. **BL-88:** your own program runs as written: no goal volume, block or scheduled deload unless you switch them on *(ready; owner picked (a) on 2026-11-30: stored-data change with a migration, so the owner confirms it in the builder session)*
    - 72c. **BL-89:** one switch per program, "Use Platestep's deloads and volume", default off *(ready after BL-88: **stored-data change**, a `blocks` field on the custom program with no migration; the owner confirms in the builder session)*
    - 72d. **BL-90:** exercise names match the library whatever the case, and the add form suggests library names *(ready)*
    - 72e. **BL-91:** a blank sets field never silently becomes 3×10 *(ready)*
    - 72f. **BL-92:** a custom exercise can be swapped like any other *(ready; after BL-90)*
+   - 72f1. **BIZ-35: the promise reworded everywhere at once** ("Free to log and to start", with the research-based wording in place of "Proven programs"; README, page metadata, manifest, first screen, and both tests that pin it) *(owner 2026-11-30, "2 yes": ships before the Phase 3 gate, as the next build after the bug batch. The live README and first screen state the old promise today, so it changes before any public step. Nothing blocks it. It sits after BL-92 rather than before BL-91, so the approved bug batch stays one unbroken stack; that costs two builds. Was 91a, then 89a.)*
+   - *Foldables, now (business-manager 2026-11-30, from `design-vision.md` §10; specs in `backlog.md` → "Design (UX): foldables"; reasons in `business.md` §9; re-slotted and re-ordered by the build-automator the same day, against v3.703). These are defects on the owner's daily device: the tab bar over text, the cog under the clock, clipped letters, the banner across the fold, and Log set off screen unfolded. Each is small CSS confined to the open posture, with phones pixel-identical. Device checks come after merge and don't hold the stack.*
+     - *Why here and not at 61a–61k:* the business call was written against v3.701, before the routine bug batch (72a–72f) reached `Branch-1`. At 61a these items would have jumped ahead of it. The owner approved the bug batch "right after UX-61": a crash and trust bugs in a shipped feature. So the foldables go straight after it and still ahead of BL-52 (73a), as the business call wanted, so they aren't stacked behind the launch-gate migrations. The cost to the bug batch is nothing (BL-90 and BL-91 build first). The cost to the foldables is one or two PRs.
+     - *No collisions:* the bug batch edits the custom-program code (`createCustomProgram`, `wireCustomProgramUI`, the add form, the name matcher). These items edit the `[OPEN POSTURE]` and `[HINGE]` CSS, Diagnostics, the header buttons and Coach's composer. The only shared lines are `APP_VERSION`, `WHATS_NEW` and sw.js `VERSION`, which stacking handles. No `claude/auto-*` PR is open (2026-11-30).
+     - *Order inside the block:* UX-82 now comes before UX-79 and UX-80. UX-79's narrowed header carries the header buttons with it (`header{position:relative}`), and only the rail is rendered, so UX-79 waits for the owner's rail-or-bar answer. UX-78 and UX-81 move ahead of it because they don't depend on that answer.
+     - *Owner's answers, 2026-11-30:* the rail (A); the foldables stay ahead of the held migrations at 72g–72q ("yes"); the footer moves (UX-84); a render for UX-90; Bench mode revisited later; no mirrored rail. The full list is in `backlog.md` → "Design (UX): foldables" → "Owner's answers, 2026-11-30".
+     - *What gates what:* UX-75 to UX-77 wait for **TOOL-03** (the harness at the Duo's shape, outside the loop), which must mark itself `done` in `backlog.md` when it merges. An "after X" item waits until X is merged (`automation.md` §1.8), so a dependent item never stacks in the same batch as its prerequisite.
+   - 72g. **UX-92:** Settings → Diagnostics shows the screen (viewport, DPR, insets, zoom, posture) and a crease guide *(ready; first because it turns the inferred geometry into measurements, and needs no harness. Written as UX-74, renumbered because the routine builder at 75d has that id)*
+   - 72h. **UX-75:** the bar, date bar, toasts and sheets match the panes (D2) *(ready after TOOL-03)*
+   - 72i. **UX-76:** unfolded panes never scroll sideways (D4, Food's clipped letters) *(ready after TOOL-03)*
+   - 72j. **UX-77:** the header's buttons stay out of the status column (D1, the cog under the clock) *(ready after TOOL-03)*
+   - 72k. **UX-78:** the milestone banner docks to the right page (D8) *(ready after UX-75, whose column tokens it docks to)*
+   - 72l. **UX-81:** Coach's composer at the left page's foot, above the keyboard; the disclaimers keep their words *(ready after UX-75)*
+   - 72m. **UX-82:** unfolded navigation: the rail on the left *(ready after UX-77; owner 2026-11-30: option A, "Go with your recommendation"; always on the left, because the clock stays on the right in both orientations)*
+   - 72n. **UX-79:** one row of chrome per page; the right page starts at the top (D5, D9) *(ready after UX-82; built to the rail renders)*
+   - 72o. **UX-80:** Log set on screen unfolded, without scrolling *(ready after UX-79; the mission item: one tap per set on the device he trains with)*
+   - 72p. **UX-83:** Progress scrolls inside itself unfolded (D6, the device-only bar drift) *(waiting on UX-92's readout, which the owner sends once UX-92 ships)*
+   - 72q. **UX-84:** the build stamp ends the right page, not a fixed strip (D7) *(ready after TOOL-03; owner yes 2026-11-30)*
 73. **BIZ-26:** the barcode library loads with an integrity hash
 73a. **BL-52:** variant- and style-scoped history keys, with a migration *(audit fold-in; owner yes 2026-11-08; after BL-51 has stamped names for some weeks, and before BL-37 so its migration can attribute entries)*
 74. BL-37: rebuild the low day-count variants *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
 75. BL-38: Bodybuilding d6 "Upper Detail" *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
    - *Bring your own routine, the features (owner 2026-11-30). They come after the launch gates' program rewrites, and they build on the bug batch at 72a–72f.*
    - 75a. **BL-96:** your history follows the lift into a new routine (custom rows join the by-name history index) *(ready; after BL-52)*
-   - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here † *(needs-owner, choice 2: (a) amend D6 (recommended); (b) keep D6)*
-   - 75c. **BL-98:** default sets know compound from single-joint † *(needs-owner, choice 3: (a) 3×8–12 and 3×12–15 (recommended); (b) 3×10 for everything)*
-   - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) † *(needs-owner, choices 3 and 4: placement (a) last, under "Or", as rendered (recommended), or (b) first)*
+   - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here *(ready; owner picked (a) on 2026-11-30, amending D6)*
+   - 75c. **BL-98:** default sets know compound from single-joint *(ready; owner picked (a) on 2026-11-30)*
+   - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) *(ready; owner picked (a) for both choices on 2026-11-30)*
    - 75e. **BL-93:** "Make it your program?" after a Strong or Hevy import, from the file's workout titles *(ready, after UX-74)*
 76. BL-28: saved meals *(owner yes 2026-11-08, D5)*
 77. BL-29: import from Strong or Hevy into a separate "Imported" archive *(owner yes 2026-11-08, D6)*
@@ -282,6 +310,14 @@ This is the one order every build run follows. It supersedes the "Requested buil
 84. BL-39: append-only accessory volume *(owner yes 2026-11-07, D4; 2026-11-08 option (b): a relocation step that needs BL-51's stamps; after BL-72)*
 85. BL-40: hypertension isometrics and medical notes *(owner yes 2026-11-07, D4; 2026-11-08: wall squat 3×/wk on d2, d5 and d6, plus a relocation step; after BL-72)*
 86. *(UX-17 moved to 80s–80u on 2026-11-24: the owner confirmed tap parity on device and waived the 14-day wait.)*
+- *Foldables, later (business-manager 2026-11-30; `business.md` §9). Polish on a small but growing segment, so it comes after the launch gate (73a–75). UX-15's sweep shipped in v3.702, so no sweep follows: each item removes any rule it replaces. **Their statuses say `ready (after BL-38)`** (build-automator, 2026-11-30). The loop skips held items and takes the next `ready` one, so without that the slot number alone wouldn't keep them behind the gate.*
+  - 86a. **UX-85:** folding keeps your place (the day, the open item, typed text, an open sheet) *(ready after BL-38; first of these because Google Play requires state kept through fold and unfold from April 2027, and Play is the first store)*
+  - 86b. **UX-86:** Food unfolded: the day on the left page, adding on the right *(ready after BL-38 and UX-81)*
+  - 86c. **UX-87:** no motion when the screen folds or unfolds *(ready after BL-38)*
+  - 86d. **UX-88:** History unfolded: a compact month with its sessions under it *(ready after BL-38)*
+  - 86e. **UX-89:** Learn unfolded: the right page is never empty *(ready after BL-38)*
+  - 86f. **UX-90:** the finish sheet and weekly recap as a two-page spread *(not ready: owner yes 2026-11-30 to a render; the design-engineer renders it after UX-80 ships, and it builds after he approves the render)*
+  - 86g. **UX-91:** Bench mode, "Prop it up" *(† owner 2026-11-30: "I have not tested it, so revisit")*
 87. UX-15: the dead-CSS sweep (always the last UX item; it runs after UX-17c and after UX-61)
 88. **Program extensions** (written by the exercise-auditor 2026-11-09, against v3.528; full specs in `backlog.md` → "Program extensions"). BL-43, BL-46, BL-47 and BL-48 are written and slotted at 24a and 38a–c; BL-49 is unassigned.
    - 88a. **BL-41:** Powerlifting top single at RPE 8 with −10% back-offs (RPE mode only), then an optional meet peak from a stored meet date. Two versions, part 1 first. *(owner (a) 2026-11-09; ready after Phase 3, after BL-34)*
@@ -302,12 +338,38 @@ This is the one order every build run follows. It supersedes the "Requested buil
     - BIZ-30: Plus prices;
     - BIZ-31: a free membership for anyone who needs it;
     - BIZ-32: the LLC, tax and accounts before the first sale (owner action O7 in `pitch.md`).
+  - **Answered 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`, PR #307):** hybrid C.
+    - **Free forever:** logging, your own routines, your data, BYO-key AI, Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance.
+    - **Platestep Plus:** the other 20 built-in programs, after a 14-day trial.
+    - **Grandfathering:** anyone who trains before Plus launches keeps every program.
+    - **The free list is fixed at launch.**
+  - **Answered 2026-11-30 (owner's launch answers, on `launch-checklist.md` §6):**
+    - **The public web launch is Tue 19 Jan 2027.**
+    - **Platestep Plus goes on sale in March 2027,** announced on launch day. The exact day is still open, and it needs at least 30 days' notice (BIZ-33).
+    - **BIZ-35 ships early,** at 72f1.
+    - **"Proven programs" becomes research-based wording** until the clinician's review passes.
+    - **The email list is a yes,** on the landing page only. The provider is the owner's choice; Buttondown is recommended (BIZ-16).
+    - **The Phase 3 gate is all of Phase 3 except UX-83.**
+    - **The clinician and counsel:** the owner is arranging both (in progress).
+  - **Answered 2026-11-30 (owner: "As you recommend"): slimmer reviews, and the email provider.**
+    - **The clinician** (a physical therapist or doctor) reviews only the medically modified programs, Senior Strength & Balance, and the "What's free" clause that names them. That replaces the 566-item list. **If nobody is booked by about 15 December, the launch stays on 19 January** with those programs held back from new selection by BIZ-36 (89b), and they return after the review. **The launch no longer slides to February.**
+    - **Counsel, in two steps:**
+      - **(a) before launch:** a privacy page and terms of use from a template service, then a flat-fee review of about 1–2 hours of the privacy page and the "What's free" copy. It covers the FTC Health Breach Notification Rule.
+      - **(b) before Plus charges in March 2027:** the terms of sale.
+    - **The email provider is Buttondown.**
+    - **New items:** BIZ-33, BIZ-34 and BIZ-35 (slots 99b, 99a and 72f1; BIZ-35 moved from 91a to 89a, then to 72f1 on the owner's "2 yes", 2026-11-30).
+- **The public-copy gate (project-manager, 2026-11-30, from the owner's "Get all of them updated accordingly before anything goes public"; checklist in `planning/launch-checklist.md`).** Every merge to `Branch-1` is public the moment Pages deploys it, so the order of the launch builds is itself a public sequence. Two rules:
+  1. **BIZ-35 ships first, at 72f1, before the Phase 3 gate** (owner "2 yes", 2026-11-30; it was 91a, then 89a). It lands ahead of BIZ-16 (`privacy.html`) and MKT-14 (`about.html`), which publish new pages on merge. At 91a the landing page could have gone live beside the old "Free, no ads" line, or with a promise that disagreed with the app. Now every page built after it starts from the hybrid wording.
+  2. **No public step until all of these are merged:** BIZ-35, BIZ-16, MKT-14 and BIZ-18. A public step is any of: a launch post or creator note (MKT-13), a store submission or public test track, turning on `platestep.app` or `platestep.com` forwarding, BIZ-08's address on cards, the BIZ-28 payment link, a social bio or profile, or the email-list form (MKT-14 carries it; the owner said yes on 2026-11-30, and merges MKT-14 and BIZ-18 in the same sitting). **Before merging BIZ-16 and BIZ-18 the owner has counsel's read** (the flat-fee review) of the privacy page and the "What's free" paragraph. **Before BIZ-18 he has the clinician's read** of the clause naming the medically modified and senior programs (moved up from "before 99b": BIZ-18 publishes that clause in the README on merge), **or BIZ-36 is merged instead** (the fallback, owner 2026-11-30). The off-app copy (`store/*`, `launch-posts.md`, the social bio in `slogan.md` §10.2, `PRODUCT.md`) is re-checked against `launch-copy/whats-free.md` on the day of the first public step.
+
 - **Builds:**
 
 89. BIZ-15: the clinical acknowledgement and no form-video links on clinical items. A paid clinician reviews all clinical, tip and nutrient copy (D9(e)), outside the loop and before any listing.
-90. BIZ-16: `privacy.html`, listing every host
-91. MKT-14: `about.html` *(after BIZ-16)*
-92. BIZ-18: "What's free" (BIZ-27's paragraph, as held in `launch-copy/whats-free.md`; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
+- *(BIZ-35 moved to 72f1 on 2026-11-30, owner "2 yes".)*
+89b. **BIZ-36: the clinical programs wait for their review, as "coming soon" for new selection only;** anyone already on one stays on it *(owner "As you recommend", 2026-11-30; conditional: a run skips it unless the owner records "fallback on", which he does if no clinician is booked by about 15 December)*
+90. BIZ-16: `privacy.html`, listing every host, and the email list (Buttondown) *(after BIZ-35; a run skips it until the owner records the Buttondown form endpoint, 2026-11-30)*
+91. MKT-14: `about.html` *(after BIZ-16 and BIZ-35)*
+92. BIZ-18: "What's free" (the paragraph in `launch-copy/whats-free.md`, rewritten 2026-11-30 for hybrid C; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
 92a. BIZ-28: the web-only "Support Platestep" Founding Supporter link *(owner yes 2026-11-23; after BIZ-18. A run also skips it until the owner records the Stripe link and that BIZ-32 steps 1–4 and 10 are done.)*
 93. BIZ-08: the address on cards (a forwarded domain, never `github.io`) *(also waits for the owner to confirm the domain forwards)*
 94. MKT-10: program links *(after BIZ-08)*
@@ -315,6 +377,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
 96. MKT-08: side-by-side progress photos *(parked until Phase 4 is done, then ready)*
 97. MKT-12: one dated, sourced comparison page, `compare.html` *(owner yes 2026-11-08, D6; after BL-29 and MKT-14)*
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)*
+99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
+99b. **BIZ-33: the trial notices and the trial-end screen** (free program, Plus and free membership, at the same size) *(owner "C", 2026-11-30; after 99a. A run also skips it until the owner records `PLUS_LAUNCH_DATE`, announced at least 30 days earlier.)*
 
 - ~~BIZ-25: move the app's origin~~ (parked: owner chose forward only, 2026-11-08);
 - the BIZ-13 follow-up: own-cloud backup through the share sheet (no item written yet; it gets slot 98 when it is).
@@ -542,7 +606,7 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
 - **Nothing in the build sequence moves for money.** There's no billing or server code until BIZ-21's six triggers hold (business.md §3.5). This replaces summit R3's "90 days of retention data" rule; please note it in R3.
 - **Add BIZ-19 (ready, small) to Phase 2 or 3,** after MKT-17 if possible so they share one corpus pass. It's the on-device "Training since" date that makes founding-member eligibility provable without accounts.
 - **Phase 5 gains BIZ-18 once approved:** the "What's free" note ships with BIZ-16 and MKT-14, so the promise is public before any paid plan exists.
-- **Guard the free list in every later item:** no quotas, locks or "Pro" labels on logging, programs, progression, history, charts, food, backups or BYO-key AI. BIZ-18 criterion 4 tests for it.
+- **Guard the free list in every later item:** no quotas, locks or "Pro" labels on logging, programs, progression, history, charts, food, backups or BYO-key AI. BIZ-18 criterion 4 tests for it. *(Revised 2026-11-30, owner "C": "programs" now means the free-forever programs: Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance. Only the 20 library programs may carry BIZ-34's Plus label.)*
 - **The Capacitor dependency:** store billing (BIZ-22, path A) needs the native build to support it. That effort is owned elsewhere; this is recorded only so nothing here waits on it by mistake.
 
 **Money model answered (business-manager, 2026-11-23; owner "1-6 yes", "Call it Plus"; plan in `planning/monetization-2026-11.md`).** Applied to the sequence above:
@@ -551,3 +615,22 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
 - **BIZ-29 is slot 99** (Platestep Plus v1): after the launch builds, and no sooner than 2027-02-01. Its coaching-note content needs the exercise-auditor's review time in January and February.
 - **Nothing in Phases 0–4 moves.** No shipped feature becomes paid.
 - **BIZ-21's six triggers still gate hosted AI and sync** (BIZ-13, BIZ-14, Plus v2). T1 and T3 no longer gate Plus v1.
+
+**Hybrid membership adopted (business-manager, 2026-11-30; owner "C"; reasoning in `planning/trial-paywall-2026-12.md`).** Re-rank requests for the project-manager:
+- **The free list is fixed at launch** and never shrinks:
+  - logging, your own routines, history and charts, food, health, backup and export, BYO-key AI;
+  - Strength & Size, Bodyweight and Mobility & Flexibility;
+  - every Medically Modified style and Senior Strength & Balance.
+  
+  Any later item that labels, gates or limits one of these is out of scope, and BIZ-34's test and the free-list guard fail it.
+- **BIZ-35 is slot 72f1** (was 91a, then 89a; owner "2 yes", 2026-11-30: before the Phase 3 gate, as the next build after the routine bug batch), well before BIZ-18 at 92. The README promise changes there, together with the page metadata, the manifest and the first screen, because two suites pin the five copies as one string. Today's line stays true until Plus goes on sale.
+- **BIZ-34 is 99a and BIZ-33 is 99b,** right after BIZ-29. Both wait for 2027-02-01. BIZ-34 ships inert, and BIZ-33 switches the gate on with the owner's recorded launch date. **No paywall goes live without the trial notices.**
+- **Nothing in Phases 0–4 moves,** and no program a user has today is taken from them. Anyone who logs a set before Plus launches keeps every program (BIZ-20's 2026-11-30 note).
+- **Owner actions before 99b:** record `PLUS_LAUNCH_DATE` and announce it at least 30 days ahead; get the clinician's read (BIZ-15) of the "What's free" clause naming the medically modified and senior programs; and have counsel read the rewritten paragraph with the privacy page. *(2026-11-30, project-manager: both reads now come before the owner merges BIZ-18 at slot 92, not before 99b, because BIZ-18 publishes the clause in the README on merge. See the public-copy gate in Phase 5.)*
+
+**Foldables (business-manager, 2026-11-30, against v3.701; reasoning in `business.md` §9).** Re-rank requests for the project-manager:
+- **The foldable defects go ahead of BL-52** (slots 61a–61h as written; now **72g–72q**, after the routine bug batch, by the build-automator's review the same day: see the note at 72g). The owner is the one confirmed user, the Duo is his daily device, and unfolded v3.701 hides text, puts the cog under the clock and puts Log set off screen. The fixes are small, open-posture-only CSS with no data change, so they shouldn't wait in a stack behind migration PRs he reviews slowly. If he'd rather the migrations go first, move 72h–72q to just after 75; UX-92 (written as UX-74) can stay.
+- **TOOL-03 is the one dependency outside the loop.** Please get it built (by the design-engineer, as TOOL-02 was) before the 2026-12-01 runs. Until it merges, the loop skips UX-75 to UX-81 and goes on to BL-52 as before, so nothing stalls.
+- **Foldable polish waits for the launch gate** (86a–86g), with UX-85 first because Google Play requires state kept through fold and unfold from April 2027, and foldable screenshots on every listing ([Android Developers, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). Tell the Capacitor track's owner about that date; this plan doesn't assess their build.
+- **UX-15 stays last.** Every new UX item sits before slot 87. *(Build-automator, 2026-11-30: UX-15 shipped in v3.702, PR #301, so nothing sweeps after these items. Each removes what it replaces.)*
+- **Nowhere:** the propped camera form check, drag between pages, and hinge or tabletop detection (iOS exposes none of it).
