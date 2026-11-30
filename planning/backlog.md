@@ -1,5 +1,16 @@
 # Backlog
 
+**Foldables (2026-11-30, against v3.701, business-manager from the design-engineer's `design-vision.md` §10; build-automator review against v3.703 the same day).** The owner sent eight screenshots of v3.701 unfolded on his iPhone Duo: the tab bar covering text, the cog under the clock, Food's clipped first letters, the milestone banner across the fold, and Log set off screen. There are 18 new items, UX-75 to UX-92, plus TOOL-03 (the harness at the Duo's shape, outside the loop), in a new section before "Tooling and docs outside the build loop". The business call is `business.md` §9, and the slots are roadmap 72g–72q and 86a–86g.
+- **Renumbered:** the Screen readout is **UX-92**. It was written as UX-74, but the routine builder ("Bring your own routine", below) had already taken UX-74 on `Branch-1`.
+- **Owner's answers (2026-11-30):** the rail (UX-82 A); the footer moves (UX-84); a render of the two-page finish (UX-90); Bench mode not yet (UX-91); the foldables go ahead of the held migrations. The full list is in the section's "Owner's answers, 2026-11-30".
+- **`ready` now:** UX-92 (no gate). Then UX-75, UX-76, UX-77 and UX-84 after TOOL-03; UX-78 and UX-81 after UX-75; UX-82 (the rail) after UX-77; UX-79 after UX-82; UX-80 (Log set on screen) after UX-79.
+- **Waiting:** UX-83 waits on UX-92's readout from the device, which the owner sends once UX-92 ships.
+- **Later, `ready (after BL-38)`:** UX-85 to UX-89, after the launch gate. UX-86 also waits for UX-81.
+- **Later, not ready:** UX-90 (the design-engineer renders it after UX-80 ships; the owner approves the render) and UX-91 (revisit once he has tried the Duo half-open).
+- **Noted:**
+  - UX-14 and UX-21 name a test that no longer exists (a dated note on each).
+  - TOOL-03 is outside the loop and needs a builder (the design-engineer, as with TOOL-02). Its PR must mark it `done` in this file, or the loop never sees it.
+
 **Bring your own routine (2026-11-30, against v3.701, `origin/Branch-1` 0b84ab0).** The owner approved the team's recommendation ("Go with your recommendations"). Thirteen new items sit in a new section before "Tooling and docs":
 - **The bug batch, BL-87 to BL-92, at roadmap 72a–72f:** they run right after UX-61 and before BL-52 (73a).
   - BL-87, BL-90, BL-91 and BL-92 are `ready`.
@@ -2677,6 +2688,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - `location.reload()` in `switchToUser` (9626): the quick start must run after the reload. Use the empty profile name as the trigger, not in-memory state.
 - **Summit note (summit 2026-11-07):** Routing guard (summit R9). The "gym" answer filters to lifting programs. A "gain" answer with 3 days or fewer must not land on Bodybuilding 3-day until BL-37 ships. The PR attaches the real `recommendProgram` table (goal × days × location). With today's scores, gain → bodybuilding 95 and lose → jumprope 95 (33544–33545). If this can't be done with existing keys, stop and mark needs-owner. Units (lb/kg) aren't asked here; that's flagged, not in scope.
 - **Status:** done (v3.626, PR #205, stacked on #204). Trigger: createNewUser's session marker + nothing saved + one profile + no training. Home = an equipment-free allow-list; <=3 days never Bodybuilding (all goals). Flagged: the profile's recommendation card still suggests Bodybuilding for 3-day gain (recommendProgram ignores days).
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Beginners go to a free program.** The quick start's default recommendation must be a program that's open to the user, as `programAccess` from BIZ-34 decides. A gym beginner lands on Strength & Size; a home answer lands on Bodyweight. A paid library program may appear only as a second option, labelled with its trial, never as the default. This item stays done. The change and its test are BIZ-34 criterion 9, which also re-runs `test-quick-start.js`. Before Platestep Plus launches nothing is gated, so today's behaviour is unchanged.
 
 ### BIZ-02: The name typed at "Who's training?" fills the profile name
 - **Why:** after creating "Alex", the header still says "Set up your profile below to personalize this" (`renderHeader`, 33790), and Getting Started's "Set up your profile" stays unticked (33895). The picker name goes into the user list (`createNewUser` 9629), never into `userProfile.name`. So the app asks for the name twice.
@@ -2867,6 +2879,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   1. Every `https://` host literal in `index.html` (comments excluded) is classified in the test as either **"the app contacts"** or **"links you open"** (for example youtube.com, google.com and doi.org). Every "the app contacts" host is named in `privacy.html`, with what is sent to it. The hosts reached through constants (`USDA_API_BASE` ~35042, `DSLD_API_BASE` ~35792) and by `<script src>` (the barcode library from `cdn.jsdelivr.net` and `unpkg.com`, ~35227) are included. The Anthropic row names the health categories that Cross-Metric Insights sends (BIZ-06). *(Alignment round, business-manager B2: a `fetch(`-only parse finds just `api.anthropic.com` at v3.516.)*
   2. `privacy.html` contains no analytics or tracking script tag (count 0).
   3. Settings has one link whose `href` is `privacy.html`.
+  4. *(Owner 2026-11-30, "5 yes": the email list.)* `privacy.html` has a section, `#email-list`, that names the email provider recorded in this item and its host. It says what the list holds (the email address only), that sign-up is double opt-in, that every email has an unsubscribe link, that the provider's open and click tracking are off, and that the list lives on the website, never in the app. The test reads the provider host from MKT-14's form `action` once that exists; until then, from the constant recorded here. It asserts the host appears in `#email-list`.
 - **Test plan:** new `test-privacy-policy-hosts.js`: collect every `https://` host literal from `index.html` (comments excluded), require each to be in the test's classification table (an unclassified host fails), then load `privacy.html` in jsdom and assert each "the app contacts" host appears in its text. Sabotage: add a fake `'https://example.org/api'` constant to the extracted source, and the test must fail.
 - **Files:** `privacy.html` (new), `index.html` (Settings link), `README.md`, `sw.js` (version; precache the page), the test.
 - **Risk:**
@@ -2874,6 +2887,8 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - A second HTML file beside `index.html` is a new file, which CLAUDE.md asks the owner to confirm.
   - The page drifts when a new host is added; criterion 1 catches that.
 - **Status:** ready (after the Phase 3 gate) (owner yes 2026-11-08, D8). The new `privacy.html` file is approved with it; the owner approves the exact wording in the PR review. Roadmap slot 90.
+- **Email list (owner 2026-11-30, "5 yes"; provider "As you recommend", the same day):** criterion 4 above. **The provider is Buttondown** (host `buttondown.com`), so the provider no longer holds this item. Its open and click tracking are off by default and author-controlled ([Buttondown, opt-in analytics](https://buttondown.com/blog/opt-in-analytics); [open tracking docs](https://docs.buttondown.com/open-tracking)), and it takes a plain HTML form. **What the owner still records here:** the newsletter's form endpoint, once he has signed up and checked two things that are *unverified* here, its double opt-in setting (on) and its free-tier limits (checklist O-9b). The draft wording is in `launch-copy/privacy.md` §7.
+- **Counsel, slimmer (owner "As you recommend", 2026-11-30):** the owner generates the privacy page and the general terms of use with a reputable template service (checklist O-7a). The BM merges that output with `launch-copy/privacy.md`'s host facts, which criterion 1 still tests. Then counsel does one flat-fee review of about 1–2 hours, covering this page and the "What's free" copy (BIZ-18), before the owner merges either. The review covers the FTC's amended Health Breach Notification Rule, which names fitness apps (`business.md` §3.8).
 
 ### BIZ-15: Clinical-content review and disclaimer before any public listing
 - **Why:**
@@ -2897,6 +2912,12 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Health-claim and legal wording; the owner (or a clinician) must approve it.
   - One extra tap on clinical programs, once. Guarded by `test-program-recommendation.js`.
 - **Status:** ready (after the Phase 3 gate) (owner yes 2026-11-08, D8 and D9(e): **a paid clinician reviews the clinical copy** before any listing). The build ships the acknowledgement and criterion 4. The clinician's review is the owner's step, outside the loop; any wording changes it asks for become their own item, and BIZ-12's store step waits for it. Roadmap slot 89. *Original question:* "Before going public, add a one-time care-team acknowledgement to clinical programs and have their claims, tips and nutrient notes reviewed, by a clinician?" **Recommendation:** yes, a paid clinician before listing. Keep the programs, because they're a differentiator no competitor has.
+- **Slimmer review (owner "As you recommend", 2026-11-30; `launch-checklist.md` §3).** The review no longer covers the full 566-item `claims-review.md` list. **A physical therapist or doctor reviews only:**
+  - the medically modified programs (every `MEDICAL_STYLES` style: prenatal, postpartum, rehab, hypertension and the rest);
+  - Senior Strength & Balance;
+  - the public "What's free" clause that names them.
+
+  This item's build (the acknowledgement and criterion 4) is unchanged. **If nobody is booked by about 15 December,** the launch still goes ahead on 19 January 2027 with those programs held back by **BIZ-36** (slot 89b) and brought back after the review. The rest of `claims-review.md` (tips, supplements, cycle advice, Care cues) stays as a post-launch review list. "Proven" stays out of the promise until the owner asks a reviewer about it.
 
 ### BIZ-11: Business model
 - **Why:**
@@ -3006,6 +3027,8 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Ship it after BIZ-07 and BIZ-16 so all three say the same thing.
 - **Status:** ready (after BIZ-16 and MKT-14) (owner yes 2026-11-08, D9(a)). At public launch (Phase 5) and not before; `{name}` is filled from `APP_NAME` (Platestep). Roadmap slot 92.
 - **Hold lifted (owner yes to BIZ-27, 2026-11-23):** ships BIZ-27's paragraph above, with these criteria. BIZ-29's later guard allowlists `#whatsFreeNote`, because the paragraph names Platestep Plus.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The text is now `launch-copy/whats-free.md` as rewritten 2026-11-30.** It's free to log and to start; it names the three starter programs and says every medically modified program and the senior program stay free; it puts the rest of the library in Platestep Plus with a two-week trial; and it adds grandfathering. The criteria hold as written: the new paragraph contains "free forever", "no ads" and "safety", and no digit, currency symbol or date. **Also:** `test-metadata-truth.js` today fails any README containing "free forever" (its "BIZ-18 hold" check), so this build relaxes that one check for the "What's free" section only. Ship after BIZ-35, so the promise line and the paragraph agree. The 2026-11-23 text above is kept as the record.
+- **Project-manager 2026-11-30 (`launch-checklist.md`):** MKT-14 (slot 91) ships `about.html` before this item, so this build also puts the paragraph in `about.html`'s `#free` section, and criterion 2 extends to it: the `#whatsFreeNote` text, the README paragraph and `about.html`'s `#free` paragraph are equal after normalising whitespace. Add `about.html` to `Files:`. Sabotage: change one word in `about.html` only, and criterion 2 must fail. **Merge order (owner):** counsel's read of this paragraph and the clinician's read of its clause naming the medically modified and senior programs come before the merge, because the README is public on merge.
 
 ### BIZ-18a: The free-list guard test
 - **Why:** BIZ-18's criterion 4 (no lock, upgrade or "Pro" label in free areas) only protects the free list if it runs on **every** later build. Inside a needs-owner Phase 5 item it would run on none (business-manager, non-blocking; roadmap "Business priorities" asked for it).
@@ -3021,6 +3044,12 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:** false positives on words like "progress" or "protein". The word-boundary regex and the named allowlist handle them; the test prints any match.
 - **Spec refresh 3 (2026-11-09, against v3.528):** ran the regex over the real v3.528 markup: 5 false positives, all the class `usda-key-upgrade-toggle`, so the allowlist is now exact instead of "for example". "Rendering the real Today" can't be done in jsdom (`renderWorkout`), so the criteria now name the four renderers that can be driven, plus a stated source scan of `renderWorkout`. Scope unchanged.
 - **Status:** done (v3.571, PR #147)
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The guard now names the free list.** BIZ-34 extends `test-free-list-guard.js`:
+  - a constant `FREE_FOREVER` holds `strength`, `bodyweight`, `mobility`, `medical` (every `MEDICAL_STYLES` style) and `senior`;
+  - any lock, "Pro", Plus or trial element on one of those programs, anywhere in the picker or on Today, fails;
+  - the only Plus element allowed in the picker is BIZ-34's label, on the 20 library keys.
+  
+  This item stays done; BIZ-34 carries the change and its sabotage.
 
 ### BIZ-20: The founding-member promise
 - **Why:**
@@ -3040,6 +3069,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - On-device proof can be faked by editing data. That's accepted as a small cost.
   - The store offer mechanics (Apple offer codes, Google Play offers) aren't verified here.
 - **Status:** answered (owner yes 2026-11-08, D9(b): half the list price, locked while subscribed, on the server-run subscription only; no lifetime plan on hosted AI). No code until billing exists; the answer is recorded in `business.md` §3.4. *Original question:* "Promise a founding price (half of list, locked while subscribed, on the server-run subscription only) to everyone who trains with the app before the subscription is announced, and announce the promise at public launch?" **Recommendation:** yes. Offer no lifetime plan on hosted AI. Coach programs and the coach plan are priced separately (business.md §3.4, §3.8).
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The promise grows.** Anyone with a logged set dated before Platestep Plus launches (`PLUS_LAUNCH_DATE`, recorded in BIZ-33) keeps **every built-in program free, for good**, and keeps the founding price ($19.99 a year, locked) on the extras. Eligibility is still read on the device from `earliestTrainingDate`, with no new data. It's built and tested in BIZ-34 criterion 5. The original promise above is kept as the record.
 
 ### BIZ-21: Switch the subscription on by metrics, not by a date
 - **Why:**
@@ -3120,6 +3150,10 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Liability for third-party programming: we publish it, so it must meet our safety bar and make no health claims (BIZ-15).
   - A bought program lives in the user's own data and can be copied. That's accepted.
 - **Status:** plan of record (owner yes 2026-11-08, "plus-items yes"). After public launch and BIZ-21's triggers; the last of the three layers.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Guardrails 1 and 5 change.**
+  - **Guardrail 1:** no program on the free-forever list (Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style, Senior Strength & Balance) ever moves into the coach store or behind Plus. The other built-in programs are in Platestep Plus, not sold one by one, and we still never sell a program we wrote on its own.
+  - **Guardrail 5:** the picker lists built-in programs first. The 20 library programs carry only BIZ-34's Plus label. Free-forever programs and a client's coach-assigned programs carry no price, lock or label.
+  - **Criterion 2, first bullet,** reads: "every free-forever key renders with no price, lock, Plus or 'Pro' element; library keys show only BIZ-34's label".
 
 ---
 
@@ -3167,6 +3201,14 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Reviewers may read any paid tier as "the free app got worse". The guard is that the floor is everything at launch, published before any paid extra exists.
   - Ads stay out, and that leaves money on the table at scale: monetization §1.4 puts it at about $13,000–38,000 a year in gross ad revenue at 10k active users (an assumption).
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"). Recorded in business.md §3 (adopted note) and monetization §6; `whats-free.md` and BIZ-18 carry the §3.6 paragraph, naming Platestep Plus. *Original question:* "Replace 'free forever on the phone, Pro only for server costs' with 'everything at launch free forever, safety never paid, and a membership for new extras on the phone or server, no ads ever', and publish monetization §3.6's paragraph at launch?" **Recommendation:** yes. It makes income possible in 2027 without taking anything from anyone, and it keeps every promise that protects users.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Superseded by hybrid C.** The rule is now:
+  - **Free forever:** logging, your own routines, history and charts, food, health, backup and export, BYO-key AI, the three starter programs, every Medically Modified style and Senior Strength & Balance, and a free membership on request.
+  - **Platestep Plus:** the other 20 built-in programs after a 14-day trial, plus the new extras.
+  - **Grandfathering:** anyone who trains before Plus launches keeps every program free.
+  - **The free list is fixed at launch,** and nothing on it ever moves behind Plus.
+  - **Unchanged:** no ads, no data selling, no quotas on the free list, BYO-key AI free.
+  
+  Recorded in `business.md` §3 (the 2026-11-30 note) and `whats-free.md`. The answer above is kept as the record.
 
 ### BIZ-28: A "Founding Supporter" link on the web build at launch
 - **Why:**
@@ -3191,6 +3233,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - It's money, an account (Stripe, in the LLC's name, BIZ-32) and a promise: a year of Platestep Plus to deliver. So the supporter terms say "refundable on request until Platestep Plus v1 ships".
   - The privacy page must name Stripe as the payment processor (BIZ-16). Stripe holds the buyer's email; the app holds nothing.
 - **Status:** ready (owner yes 2026-11-23, "1-6 yes"). **Roadmap slot 92a, Phase 5, after BIZ-18**, behind the Phase 3 hard gate like every Phase 5 slot. **A run also skips it until the owner records two things in this item:** the Stripe Payment Link URL for `SUPPORT_URL`, and that BIZ-32 steps 1–4 and 10 are done (LLC, registered agent, EIN, bank account, and terms, refund policy and privacy line). The same pattern as BIZ-08's domain. *Original question:* "At the web launch, add a 'Support Platestep' link (Stripe, $19.99, a year of founding membership paid in advance, refundable until it ships; web build only)?" **Recommendation:** yes. It's honest, it's first income in December 2026, and it locks nothing.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The support line changes.** "Nothing in the app is locked" stops being true once Platestep Plus launches. The line becomes: "Founding Supporters pay for development and get a year of Platestep Plus at the founding price when it launches." The criteria are unchanged: still no digit and no currency symbol.
 
 ### BIZ-29: Platestep Plus v1: on-device extras behind an offline, signed licence
 - **Why:**
@@ -3223,6 +3266,11 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Money, accounts (Stripe), terms of sale and refunds, which counsel should read.
   - Note content must pass the auditor and BIZ-15's claims rules.
 - **Status:** ready (owner yes 2026-11-23, "1-6 yes"; name "Plus"). **Roadmap slot 99:** after the Phase 5 launch builds (slots 89–92a) are merged, and **no sooner than 2027-02-01**, so it ships around March 2027. **A run also skips it until the owner records `LICENCE_PUBLIC_KEY_JWK` here** (public key only; he generates the key pair on his own machine). Coaching notes need the exercise-auditor's review; a first version may ship the licence check, the Plus section and the early-access flag with notes for one program, and later items add notes for more programs. *Original question:* "Build membership v1 (coaching notes, early-access programs, then reports and Year in Lifting extras) behind offline signed licence codes sent by hand after a Stripe sale, about March 2027, with Play Billing added when the Capacitor track supports it?" **Recommendation:** yes, after BIZ-27 and BIZ-30.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The scope gains the library gate and the trial clock,** built as **BIZ-34** (slot 99a) and **BIZ-33** (slot 99b), right after this item. This item's own criteria stand, with two readings:
+  - criterion 3's "free areas" means everywhere except the picker's library labels from BIZ-34;
+  - criterion 5's guard (no launch program has `earlyAccessUntil`) is unchanged.
+  
+  A valid licence with plan `member` or `community` opens every program (BIZ-34 criterion 7).
 
 ### BIZ-30: Platestep Plus prices, trial, lifetime and name
 - **Why:**
@@ -3241,6 +3289,11 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Files:** `planning/monetization-2026-11.md`, `planning/business.md`.
 - **Risk:** a price that's too low can't carry hosted AI. BIZ-21's T4 measures AI cost per member before v2, and the list price can still be raised for new members then. Founding prices never change.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"; the name **Platestep Plus**, "Call it Plus"). Recorded in monetization §3.3, §3.4 and §6. *Original question:* "$5.99 a month or $39.99 a year list; $19.99 a year founding (locked); v1 at the founding price only; a trial only from v2; no lifetime at launch; and do you want 'Membership' or 'Plus'?" **Recommendation:** yes to the numbers. The name is your call; "Membership" is plainest. *(Superseded: the owner chose "Plus" on 2026-11-23.)*
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Trial terms change; prices don't.**
+  - **Prices:** $5.99 a month or $39.99 a year, and $19.99 a year founding, locked.
+  - **The trial:** **14 days of the library from Plus v1,** starting at the first logged set of a paid program. On the web it takes no card: it's an on-device clock read from the log, and nothing converts automatically. On Play it's Play Billing's own trial, with the end date in the same size as the offer.
+  - **Notices:** the end date is shown when the trial starts, with a reminder 2 days before it ends (BIZ-33).
+  - **Superseded:** "none on v1; 7-day trial on the annual plan from v2".
 
 ### BIZ-31: A free membership for anyone who needs it, plus gifted memberships
 - **Why:**
@@ -3259,6 +3312,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - People who could pay may ask. That's accepted: the on-device extras cost nothing, and the AI pool is capped.
   - It handles the requester's email. That's support mail, the same as any support request, and the privacy page says so.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"). It's built through BIZ-29 (plan `community`) and runs as an owner process by support email. *Original question:* "Offer a free one-year membership to anyone who asks and says money is tight, with no proof, renewable, with hosted AI from a capped pool; and let members gift memberships into that pool?" **Recommendation:** yes.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The free membership now also opens the program library.** The trial-end screen (BIZ-33) offers it at the same size as "subscribe". "The free floor already includes all of training" now reads: logging, your own routines, the starter programs and every safety-led program.
 
 ### BIZ-32: Business setup before the first sale: LLC, tax and payment accounts
 - **Why:**
@@ -3282,6 +3336,127 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Files:** `planning/monetization-2026-11.md`.
 - **Risk:** this is not legal or tax advice. Using the owner's SSN instead of an EIN, or mixing personal and business money, weakens the LLC's protection.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"). It's the owner's action **O7** in `pitch.md`, due before the first sale (target 12 December 2026). BIZ-28 can't go live until steps 1–4 and 10 are recorded. *Original question:* "Form the Florida LLC, get the EIN and open a business bank account before the first sale (target 12 December), and use Stripe Tax or a merchant of record before selling outside the US?" **Recommendation:** yes.
+
+### BIZ-33: The trial notices and the trial-end screen (hybrid C, T1)
+- **Why:**
+  - The owner chose hybrid C on 2026-11-30 ("C"): the 20 library programs are in Platestep Plus after a 14-day trial (`planning/trial-paywall-2026-12.md`; `pitch.md` Owner's answers).
+  - A trial is "having it yesterday" for every new user. Without a clear start and end it becomes "it was free and then it wasn't" reviews, the MyFitnessPal lesson (business.md §3.2). Monetization §3.3's rule: the end date is stated at the start, in the same size as the offer, with a reminder 2 days before.
+  - The mission: someone who can't pay must see the free path at the moment the trial ends. That means the free programs and the free membership (BIZ-31), shown at the same size as "subscribe".
+- **Change** (after BIZ-34; extends Today and the existing sheet pattern; no new abstraction):
+  - **Trial start:** on the day of a user's first logged set in a library program, Today shows `#trialNotice`. It's one plain line with the end date: "Free until {date}. After that, this program is part of Platestep Plus. Your logs stay yours either way."
+  - **Reminder:** on the trial's last 2 days, `#trialNotice` says "Your free trial of this program ends {date}." It isn't modal, and it isn't shown on other days. Nothing is stored to remember it, because the day decides.
+  - **Trial end:** opening Today on a closed library program (BIZ-34's `programAccess` says `closed`) shows `#trialEndSheet` with three buttons of one class and the same size, in this order:
+    1. "Pick a free program": opens the picker filtered to open programs;
+    2. "Join Platestep Plus": opens `#plusSection`;
+    3. "Ask for a free membership": a `mailto:` to `support@platestep.com`.
+    
+    It has one close control. History, the log and export stay reachable.
+  - **The launch date:** this item sets `PLUS_LAUNCH_DATE` (a constant next to `APP_NAME`; `null` until now) to the date the owner records below. That's the moment the gate in BIZ-34 starts to apply to new users.
+  - **No payment is taken in the app:** on the web, "Join" goes to the Plus section and its Stripe link (BIZ-29). In the native build, Play Billing belongs to the Capacitor track.
+- **Acceptance criteria:**
+  1. With a stubbed date equal to the trial start, the real Today render contains exactly one `#trialNotice`, and its text contains the formatted end date (start + 13 days). On trial days 1–11 it's absent (count 0). On days 12 and 13 it's present and contains "ends".
+  2. With access `closed`, the real Today render shows `#trialEndSheet` with exactly 3 buttons. They share one class and no inline `style`, and their order is free program, Plus, free membership. No button has `autofocus` or a default or primary class that the others lack.
+  3. "Pick a free program" opens the picker. Every program it lists is open by `programAccess`, and Strength & Size, Bodyweight and Mobility & Flexibility are among them.
+  4. In the mid-block grace (BIZ-34 criterion 4), `#trialEndSheet` is absent.
+  5. Closing the sheet changes no storage key (snapshot before and after) and starts no timer (stubbed `setTimeout` and `setInterval` count 0). Nothing switches to a paid state.
+  6. Every string in the notice and the sheet matches none of `/\b(pro|premium|upgrade|unlock|hurry|last chance|only \d)\b/i`, and has no countdown.
+  7. 0 network calls in all of the above (stubbed `fetch`).
+  8. With `PLUS_LAUNCH_DATE` still `null`, none of these elements ever renders.
+- **Test plan:** new `test-trial-screens.js`, in jsdom with the real Today render, the real `programAccess` and `earliestTrainingDate`, and a fixture corpus of `ex:` keys under a library program. Sabotage: give the "Join" button a `primary` class, and criterion 2 must fail; show the reminder from day 10, and criterion 1 must fail.
+- **Files:** `index.html` (Today, the sheet markup, the constant), `sw.js`, the test.
+- **Risk:**
+  - Money and a public promise. The copy is owner-approved through C, but the exact sentences go in the PR's description for him to see.
+  - **Not a stored-data change:** it reads the log and the date and stores nothing new.
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 99b, after BIZ-29 and BIZ-34, and no sooner than 2027-02-01.** A run also skips it until the owner records `PLUS_LAUNCH_DATE` here: the day Platestep Plus goes on sale, announced at least 30 days earlier in What's New and on the landing page (business.md §3.4).
+- **Owner 2026-11-30 (launch answers, `launch-checklist.md` §5):** **the Plus month is March 2027**, announced on the public launch day (Tue 19 Jan 2027) in What's New and on the landing page. **The exact day isn't set yet.** It must be at least 30 days after the announcement and no sooner than 2027-02-01; any day in March meets both. `PLUS_LAUNCH_DATE` stays unrecorded until he picks it.
+
+### BIZ-34: The program gate and the trial clock, read from the log (hybrid C, T2)
+- **Why:**
+  - The owner chose hybrid C on 2026-11-30 ("C"). Free forever: Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance. The other 20 built-in programs are in Platestep Plus after a 14-day trial. Anyone who logs a set before Plus launches keeps everything (`planning/trial-paywall-2026-12.md` §4–§5).
+  - There are no accounts and no server, so the clock has to come from data the device already holds. Each `ex:` key carries its program (`parseExKey`, `parts[1]`), and `earliestTrainingDate` already reads the first logged set (BIZ-19).
+  - Safety is never paid, so the clinical and senior programs must be provably ungateable.
+- **Change** (extends existing functions; no new abstraction):
+  - **The free list:** a constant `FREE_PROGRAM_KEYS = ['strength','bodyweight','mobility','medical','senior']` next to `programs`. `medical` covers every `MEDICAL_STYLES` style.
+  - **A pure function, `programAccess(key, {corpus, licence, today, launchDate})`,** returns `{open, reason}`, with `reason` one of `free`, `not-built-in`, `prelaunch`, `grandfathered`, `member`, `trial`, `grace` or `closed`:
+    - **`free`:** `key` is in `FREE_PROGRAM_KEYS`.
+    - **`not-built-in`:** `key` isn't a built-in program (custom routines, imported or coach-assigned programs).
+    - **`prelaunch`:** `launchDate` is `null`, so nothing is gated.
+    - **`grandfathered`:** `earliestTrainingDate(corpus)` is before `launchDate`.
+    - **`member`:** a valid BIZ-29 licence (plan `member` or `community`).
+    - **`trial`:** the trial start is the earliest logged-set date, on or after `launchDate`, in any `ex:` key whose program is a library key. The trial is open for 14 days, from start through start + 13 days.
+    - **`grace`:** after day 14, until the Sunday of the calendar week that holds the trial's last day (the existing `mondayOf` + 6). This is "finish the current week".
+    - **`closed`:** none of the above.
+  - **A user who hasn't started a trial** can start any library program from the picker. Their first logged set starts the clock.
+  - **The picker:** each library key shows one label, "Plus", or "Plus · 14 days free" before a trial starts, and only when `programAccess` isn't open for a reason other than `trial`. Free-forever keys show nothing.
+  - **Nothing logged is ever locked.** History, PRs, charts, export and backup read every `ex:` key whatever the access. `closed` only stops new sessions of that program from rendering on Today (BIZ-33's sheet takes their place).
+  - **The quick start (BIZ-01)** only defaults to an open program.
+  - **The free-list guard** (`test-free-list-guard.js`) gains `FREE_FOREVER` and the picker-label allowlist (BIZ-18a note).
+  - **Not a stored-data change.** It adds no storage key and no field. The trial start, grandfathering and access are all derived from existing `ex:` keys, the licence BIZ-29 already stores, and a code constant (`PLUS_LAUNCH_DATE`, which is `null` until BIZ-33 sets it). Clearing the log resets the clock, but it also deletes the user's history. That's accepted, like the public-repo licence check (monetization §4).
+- **Acceptance criteria:**
+  1. `FREE_PROGRAM_KEYS` is exactly those 5 keys, each a real key of the evaluated `programs`. The library is the other built-in keys, 20 at v3.703: count them from `programs`, don't hard-code the number.
+  2. **Safety is never gated.** For every combination of: no licence; `launchDate` set; a corpus that started a trial 60 days ago; and today far past it, `programAccess` is open for `medical` (each `MEDICAL_STYLES` style key in the corpus), `senior`, `strength`, `bodyweight` and `mobility`. Sabotage: remove `medical` from `FREE_PROGRAM_KEYS`, and this fails; remove `senior`, and it fails.
+  3. **Prelaunch:** with `launchDate === null`, all built-in keys are open (count equals `Object.keys(programs).length`).
+  4. **The clock:**
+     - a corpus whose first library-program set is on date D (≥ `launchDate`) is open with reason `trial` on D and on D + 13;
+     - it's `grace` on D + 14 when that day falls in the same calendar week as D + 13;
+     - it's `closed` the Monday after that week.
+     - Sets with 0 reps (BL-77: not a logged set) don't start the clock.
+  5. **Grandfathering:**
+     - a single logged set dated `launchDate − 1`, in any program (free or library), opens every built-in key with reason `grandfathered`;
+     - the same set dated on `launchDate` doesn't;
+     - a 0-rep entry dated before `launchDate` doesn't.
+  6. **Not built-in:** a key that isn't in `programs` (a custom routine or coach program fixture) is open with reason `not-built-in`.
+  7. **Members:** a valid `member` licence and a valid `community` licence (BIZ-29's test key pair) open every key; a tampered code doesn't.
+  8. **Logs are never locked:** with a library key `closed`, the real `renderHistory` output and the real JSON export still contain that program's entries (count unchanged from the open case).
+  9. **The quick start:** with `launchDate` set and no grandfathering, the real BIZ-01 path never sets `activeProgram` to a key whose access is `closed`. The gym default is `strength`, and the home default is `bodyweight`.
+  10. **Stores nothing:** a storage-key snapshot before and after rendering the picker and calling `programAccess` across criteria 2–9 is identical, and there are 0 network calls (stubbed `fetch`).
+  11. **The guard:** `test-free-list-guard.js` passes, with any Plus label on a `FREE_FOREVER` key failing it. Sabotage: label `senior` "Plus", and it fails.
+- **Test plan:** new `test-program-gate.js`, in jsdom with the real `programs`, `MEDICAL_STYLES`, `parseExKey`, `earliestTrainingDate`, `mondayOf`, `programAccess`, picker render, `renderHistory` and export. Also re-run `test-quick-start.js`, `test-membership-licence.js` and `test-free-list-guard.js`. The sabotages are as listed above.
+- **Files:** `index.html` (the constant near `programs`; `programAccess` near `earliestTrainingDate`; the picker; the BIZ-01 default), `sw.js`, `test-program-gate.js` (new), `test-free-list-guard.js`.
+- **Risk:**
+  - Money, and the free/paid line in code. A bug that gates a free program would break a public promise, which is why criteria 2 and 11 exist.
+  - Re-grep every line number: they drift.
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 99a, right after BIZ-29, and no sooner than 2027-02-01.** It ships inert (`PLUS_LAUNCH_DATE = null`, so nothing is gated) until BIZ-33 sets the date.
+
+### BIZ-35: The promise, reworded everywhere at once: "Free to log and to start"
+- **Why:**
+  - The owner chose hybrid C on 2026-11-30 ("C"). Once the library is in Platestep Plus, "Free, no ads, no account" overstates what's free.
+  - The promise lives in five places that BIZ-07 deliberately keeps identical, and two tests pin it: `test-metadata-truth.js` (`PROMISE`: the meta description, `og:description`, `manifest.json` and the README) and `test-first-launch.js` (`#userPickerPromise`).
+  - So it can't change in the README alone: that would split the promise and fail both suites. *(That's why the 2026-11-30 planning PR didn't edit the README itself.)*
+- **Change:** the one sentence, in all five places plus both tests' `PROMISE` constants, becomes: "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." Nothing else in the README changes.
+  - *(Owner 2026-11-30, "4 softer": "Proven programs" becomes the research-based wording from `launch-copy/claims-review.md` §10 until the clinician's review (BIZ-15) passes. It can return after that review, as its own item with the clinician's yes on record. The sentence with "Proven" ("Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.") is kept here as the record.)*
+- **Acceptance criteria:**
+  1. The parsed `index.html` meta description, `og:description`, `#userPickerPromise`, `manifest.json`'s `description` and a line of `README.md` each equal the new sentence exactly.
+  2. The old sentence's "Free, no ads," appears 0 times across those files, and so does "Proven" (case-insensitive; owner 2026-11-30, "4 softer").
+  3. `test-metadata-truth.js` and `test-first-launch.js` pass with their `PROMISE` constants updated, and both keep their existing sabotages.
+- **Test plan:** update the two existing suites. Sabotage: change one word in `manifest.json` only, and `test-metadata-truth.js` must fail. The sentence is longer than the old one: check the first screen in the harness at 320 and 402 px (`firstrun-*`), and note the line count in the PR.
+- **Files:** `index.html` (head meta, `#userPickerPromise`), `manifest.json`, `README.md`, `sw.js`, `test-metadata-truth.js`, `test-first-launch.js`.
+- **Risk:**
+  - It's public copy, but the owner approved the wording with C.
+  - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 72f1: the next build after the routine bug batch (BL-92), ahead of the foldables and BL-52, and outside the Phase 3 gate** (owner 2026-11-30, "2 yes": the live README and first screen carry the old promise today, so the new line goes live before any public step). Nothing blocks it: it has no dependency, and it stacks on the open routine PRs like any build. *(Earlier slots: 91a, then 89a on 2026-11-30.)*
+
+### BIZ-36: The clinical programs wait for their review ("coming soon"), without moving anyone off theirs
+- **Why:** the owner chose slimmer reviews on 2026-11-30 ("As you recommend"), so the clinician can't hold up the 19 January 2027 launch. If no physical therapist or doctor is booked by about 15 December, the medically modified programs and Senior Strength & Balance launch unreviewed unless they're held back. The fallback holds them back from **new** selection only. **Hiding them outright would interrupt existing users** (the owner's friends in the soft launch, and anyone on `medical` or `senior` today), because `renderProgramSelector` (`index.html:17010`) builds the only list a user can stay on.
+- **Change:**
+  - Add a constant `CLINICAL_REVIEW_PENDING` next to `APP_NAME`.
+  - While it's `true`, `renderProgramSelector` leaves the `medical` and `senior` options out of every optgroup, **unless that key is the active program**. In that case its option stays and stays selected, and `toggleMedicalCard`'s style selector works as today.
+  - Add one line under `#programSelectDesc`: "Medically modified and senior programs are coming soon, after a clinician's review. Platestep is for general fitness, not medical advice." No `disabled` option, no lock and no pay words, so `test-free-list-guard.js` still passes.
+  - `quickStartAllows` (`index.html:10640`) returns `false` for `senior` while the flag is on; `medical` is already excluded.
+  - **No stored data changes.** It reads `activeProgram` and writes nothing. Bringing the programs back is a one-line build that sets the flag to `false` once the owner records the clinician's yes.
+- **Acceptance criteria:**
+  1. With the flag `true` and `activeProgram='strength'`, the real `renderProgramSelector` renders 0 options with value `medical` or `senior`, and the "coming soon" line is present once.
+  2. With the flag `true` and `activeProgram='medical'`, the `medical` option renders once and is selected. The medical card shows, and its style selector lists every `MEDICAL_STYLES` key. The same holds for `senior`.
+  3. With the flag `true`, `quickStartAllows('senior', 3, 'home')` is `false`. With it `false`, the result matches today's.
+  4. With the flag `false`, the selector's options and text are identical to today's (a before/after snapshot), and the line is absent.
+  5. 0 `window.storage.set` or `localStorage.setItem` calls during render (stub-counted).
+- **Test plan:** new `test-clinical-coming-soon.js`, with the real `renderProgramSelector`, `toggleMedicalCard` and `quickStartAllows`, and the fixture pattern of `test-program-recommendation.js`. Sabotage: drop the active-program exception, and criterion 2 must fail; drop the flag check, and criterion 1 must fail.
+- **Files:** `index.html` (the constant, `renderProgramSelector`, `quickStartAllows`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:**
+  - A user who leaves `medical` or `senior` while the flag is on can't pick it again until the review. The line says why, and their logs stay. Accepted: the alternative, reading history to decide visibility, adds a corpus pass to the picker.
+  - `whats-free.md` still names these programs as free forever, which stays true, because they're held back, not paid. BIZ-18 ships unchanged.
+  - Guarded by `test-program-recommendation.js` and `test-free-list-guard.js`.
+- **Status:** ready, **conditional** (owner "As you recommend", 2026-11-30). **Roadmap slot 89b** (Phase 5, after BIZ-15). **A run skips it unless the owner records "fallback on" here.** He does that if no clinician is booked by about 15 December. If the review is booked, or passes, before 19 January, this item is dropped.
 
 ## Marketing (MKT): added by marketing-manager, 2026-11-07
 
@@ -3556,10 +3731,12 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
   2. 0 `<script src>`, `<link href>` or `<img src>` pointing at another host, and 0 analytics or tracking script tags.
   3. It links to `index.html` (the app) and `privacy.html` (BIZ-16), one each.
   4. `sw.js`'s precache list doesn't include `about.html`.
-- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail.
+  5. *(Project-manager 2026-11-30, hybrid C; `launch-copy/whats-free.md` rule 4.)* `about.html`'s text contains none of "Free, no ads", "the whole app is free", "every built-in program is free" or "everything on your phone is free" (case-insensitive count 0). If it quotes the promise, it quotes BIZ-35's sentence exactly. BIZ-35 (slot 89a) ships first.
+  6. *(Owner 2026-11-30, "5 yes": the email list.)* `about.html` has exactly one `<form id="emailSignup">`, with `method="post"` and an `https://` `action` on the provider host recorded in BIZ-16. It holds exactly one visible input, `type="email"`, `required`, with a `<label>`. It has no other input apart from any hidden field the provider requires to name the list; no name, source, UTM or referrer fields. It's plain HTML: 0 `<script>` tags and 0 provider `<img>`, `<iframe>` or `<link>`, so criterion 2 still holds and nothing loads from the provider until someone submits. Under the button, one line says what happens ("We'll email you to confirm. Unsubscribe any time.") and links to `privacy.html#email-list`. The form is never in `index.html` (count 0).
+- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail; put "Free, no ads" in the hero, and criterion 5 must fail; add a `<input name="utm_source">`, or the provider's embed `<script>`, and criterion 6 must fail.
 - **Files:** `about.html` (new), `README.md` (link), `sw.js` (version), `index.html` (`APP_VERSION` and `WHATS_NEW` only), the test.
 - **Risk:** a new file beside `index.html`, which CLAUDE.md restricts. That's why it needs the owner.
-- **Status:** ready (after BIZ-16) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91.
+- **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91. **Email list (owner 2026-11-30, "5 yes"):** criterion 6. It posts to Buttondown (owner "As you recommend", 2026-11-30), so the provider choice no longer holds it. It waits only for the form endpoint the owner records in BIZ-16 once he has signed up. **The form goes live only with all four of BIZ-35, BIZ-16, MKT-14 and BIZ-18** (the roadmap's public-copy gate). BIZ-35 and BIZ-16 are merged before MKT-14 by slot order, so the owner merges MKT-14 and BIZ-18 in the same sitting: the form is never live without the "What's free" paragraph beside it. Nothing links to the form until the first public step.
 
 ### MKT-15: Any referral attribution
 - **Why:** to learn which share moments bring people in, the share link would need to say where it came from (`?ref=pr`, `?ref=week`). That's attribution, which is tracking in kind even if nothing is stored.
@@ -4227,6 +4404,7 @@ Ready items are listed in build order, then needs-owner items.
 - **Tools:** TOOL-01's harness at 904×678 (WebKit when installed); `Skill: dataviz`.
 - **Spec refresh 3 (2026-11-09, against v3.528):** found that v3.499's open-screen pane already does the two-pane Today with the lift's history and e1RM trend, keyed to `OPEN_POSTURE_QUERY`. The item is narrowed to what's missing (the plate stack and the shared chart in that pane) and drops the new 720 px container query, which would have been a parallel layout system (CLAUDE.md, "Consolidate duplication"). The summit's "drive it from a `matchMedia` listener" is exactly what exists. The owner may want to know the Duo work is smaller than planned; no question needed.
 - **Today audit note (2026-11-17):** at v3.599 the cover is in the right pane on the Duo (UX-06a made `#upNext` a direct child of `.posture-split`). UX-21 moves it to the head of the left pane first, so this item's "the left column is the cover and session list" holds when it builds.
+- **Stale reference (2026-11-30, business-manager, from `design-vision.md` §10.2):** criterion 4 names `test-foldable-tabletop.js`, which no longer exists in the repo (it went with Gym mode). Read it as `test-foldable-hinge.js` plus every `test-duo-*.js`. The open posture's current work is UX-75 to UX-92 (the Screen readout was UX-74 until 2026-11-30, renumbered because the routine builder already had that id).
 - **Status:** done (v3.622, PR #201). Pane leads with "Next set · N" and the loaded bar (plateStackInner, shared with the cover); refreshed on every renderUpNext exit and on cover steps. Flagged: a rest-day switch leaves the old pane visible (pre-existing).
 
 ### UX-15: Retire the legacy look's leftovers
@@ -4503,6 +4681,7 @@ The owner, on live v3.599: Today "looks hodgepodge right now, stuck between old 
 - **Files:** `index.html` (6210–6290, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-today-cover.js`. Read: `test-duo-open-posture-layout.js`, `test-duo-open-posture-log-split.js`, `test-open-screen-2-0.js`, `test-pull-to-refresh.js`, `test-free-list-guard.js`, `test-today-session-first.js`.
 - **Risk:** low. The sticky left pane scrolls itself (v3.509), so a 600 px cover makes the list start lower in the pane; that is the intended order.
 - **Tools:** TOOL-01 at 904×678 (`tday-left-*`, `tday-right-*`).
+- **Stale reference (2026-11-30, business-manager, from `design-vision.md` §10.2):** criterion 4 names `test-foldable-tabletop.js`, which no longer exists in the repo (it went with Gym mode). Read it as `test-foldable-hinge.js` plus every `test-duo-*.js`. The open posture's current work is UX-75 to UX-92 (the Screen readout was UX-74 until 2026-11-30, renumbered because the routine builder already had that id).
 - **Status:** done (v3.602, PR #181). Deviation: the cover moves into the pane only when unfolded (syncTodayChrome's marker move); a markup move would put the phone cover below Today's Priorities.
 
 ### UX-22: One figure face on Today, and a numeral that fits
@@ -6051,7 +6230,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - **Guards:** `test-quick-start.js` (the three questions and their routing are unchanged) and `test-tap-counts.js` (no existing count rises).
   - **Known limit:** the harness's `tday-firstrun` state times out on `Branch-1` (build-log 2026-11-26, UX-70), so the first-run render may need that fixed first. Flag it if so.
   - **Not a stored-data change:** it writes only `custom-programs` (the existing `sub` field) and `custom-ex:` lists, as today's form does.
-- **Status:** needs-owner: choice 3 (default sets; recommendation (a), through BL-98) and choice 4 (placement; recommendation (a), last under "Or", as rendered). After the answers, it's ready after BL-37 and BL-38, BL-87 to BL-92, BL-96 and BL-98 (if 3(a)). It builds to the renders in `tools/design/byo/renders/` once they're committed. Not a stored-data change. Roadmap slot 75d.
+- **Status:** ready. Owner's answer (2026-11-30): "All recommended": default sets **(a)** through BL-98, and placement **(a)**, last under "Or", as rendered. Ready after BL-37 and BL-38, BL-87 to BL-92, BL-96 and BL-98. It builds to the renders in `tools/design/byo/renders/` once they're committed. Not a stored-data change. Roadmap slot 75d.
 
 ### BL-93: Turn my imported routine into a program
 - **Why:**
@@ -6128,7 +6307,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** extend BL-96's `test-history-by-name.js`. `test-strong-hevy-import.js` criterion 2 (no `ex:` key changes) must pass unchanged.
 - **Files:** `index.html` (`getFallbackPriorEntry` 29051, `programLabelFor` 29078 for the label; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test; `planning/pitch.md`'s D6 entry gets the amendment noted in the record commit.
 - **Risk:** medium. It amends an owner decision (D6). That's read-only, with no stored-data change.
-- **Status:** needs-owner: choice 2, (a) or (b). Recommendation (a): a switcher's first session should start from their real weights. After BL-96. Roadmap slot 75b.
+- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, imported weights seed Day 1 until the first set is logged here (amends D6). After BL-96. Roadmap slot 75b.
 
 ### BL-98: Default sets know compound from single-joint (owner's choice 3)
 - **Why (design-engineer's point 6, verified):** the builder (UX-74) gives each picked lift default sets. The only grouping the library has is the movement-pattern `category`, and `COMPOUND_CATEGORIES` (index.html:28434) counts `hinge` and `push` as compound. So Leg Curl (`hinge`, content-exercises.js:253) and Cable Fly (`push`, 222) would get a compound default, while Lateral Raise is `shoulder` (252).
@@ -6146,7 +6325,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** a new `test-default-sets.js`.
 - **Files:** `index.html` (beside `COMPOUND_CATEGORIES` 28434; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Nothing reads it until UX-74.
-- **Status:** needs-owner: choice 3, (a) or (b). Recommendation (a). Under (b), this item is a one-line constant folded into UX-74 and dropped here. Roadmap slot 75c.
+- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, compound 3×8–12 and single-joint 3×12–15. Roadmap slot 75c.
 
 ### BL-94: Paste a routine as text
 - **Why:** a lot of routines live in notes and messages ("Push: Bench 4x6-8, OHP 3x8…"). Pasting one would skip the picker entirely.
@@ -6159,6 +6338,325 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 ### BL-95: Copy a built-in program to edit
 - **Why:** some lifters want "Strength & Size, but with my own accessories".
 - **Status:** parked: a copy would freeze a program that BL-37, BL-38 and the audit items are still rewriting, and would drop its engine gates (BL-01's allowlist, the clinical caps). So it waits until Phase 3's program rewrites have merged, and until the owner asks.
+
+---
+
+## Design (UX): foldables, the owner's iPhone Duo and any book foldable (2026-11-30, against v3.701)
+
+Written by the business-manager from the design-engineer's plan, `design-vision.md` §10 (proposals F1–F21; the defects D1–D10 are in §10.2), and the owner's eight unfolded screenshots of v3.701. The before and after: `tools/design/foldable/renders/contact-sheet.png`. The business call is in `business.md` §9; the slots are in `roadmap.md` (72g–72q now and waiting, after the routine bug batch; 86a–86g later). They were 61a–61k until the build-automator's review, 2026-11-30.
+
+**Rules for every item in this section** (on top of the backlog's own rules):
+- **Open posture only.** All CSS goes inside the existing `[OPEN POSTURE]` media block (`index.html` 5504–5686 at v3.701) or `[HINGE]` (5687–5707). Every 402 harness state stays pixel-identical apart from the build stamp; an item says so where that isn't literally true.
+- **The suites that pin the open layout's maths** are `test-open-screen-2-0.js`, `test-duo-open-posture-layout.js`, `test-duo-open-posture-log-split.js`, `test-duo-posture-continuity.js`, `test-duo-orientation-unlock.js` and `test-foldable-hinge.js` (`[HINGE]`). Re-pin them only where the item's own change moves a pinned number, with a dated note, never silently.
+- **Evidence:** the harness at the Duo's shape (`duo`, from TOOL-03), dark and light, with its geometry report in the PR. Where an item is `ready (after TOOL-03)`, it waits until TOOL-03 is merged into `Branch-1`.
+- **Device checks come after merge and don't hold the stack.** The owner is the only Duo user, and every change here is confined to the open posture. Each PR names the one thing to look at on the Duo; a miss becomes a follow-up item.
+- **The geometry is inferred until UX-92 measures it:** viewport 951×669 pt, right inset about 84 (the status column), bottom 34, crease assumed at 50vw (§10.1). Nothing below hard-codes 84 or 951. Every rule reads `env(safe-area-inset-*)` and `100vw`.
+- **No stored data.** No item adds a `window.storage` or `localStorage` key or touches `SCHEMA_VERSION`. A build that finds it needs one stops and marks the item `needs-owner` (`automation.md` §4a).
+- **Line numbers are v3.701's** (`0b84ab0`), checked by the build-automator on 2026-11-30. At v3.703 (UX-15's sweep and BL-87) they sit 36–53 lines lower: for example `[OPEN POSTURE]` 5451, `[HINGE]` 5634, `.wrap`'s gutters 569–570, `runDiagnostics` 51892, `isAppScroll` 44540. Re-grep by the names given, as every run does.
+- **No dead-CSS sweep follows these items.** UX-15 shipped in v3.702 (PR #301), so it no longer runs after them. An item that replaces an open-posture rule removes the old one in the same version.
+- **Build-automator review (2026-11-30, against v3.703, `origin/Branch-1` 9c0c0b6).** Changes made: UX-74 renumbered **UX-92** (the routine builder took UX-74 on Branch-1 first); UX-75's 904 values and its Files line; UX-76's overflow value and risk note; UX-77's zoom run made evidence, not a pass condition; UX-78 now waits for UX-75; UX-79 now waits for the owner's UX-82 answer; UX-81's selectors; UX-82 moved ahead of UX-79; UX-85 to UX-89 now wait for BL-38 in their status, so the loop can't take them before the launch gate; UX-92's Files line; TOOL-03 records itself `done`. Reasons are in each item.
+
+**Owner's answers, 2026-11-30** (to the numbered list from the build-automator's review, relayed by the coordinator; recorded by the build-automator against v3.703 plus open PRs #306 and #309):
+1. **Rail or bar:** "Go with your recommendation": **the rail, UX-82 option A.** UX-82 is `ready (after UX-77)`, and UX-79 is `ready (after UX-82)`, built to the rail renders. Option B (F6) isn't built.
+2. **The 2.6% zoom on History and Coach:** "no I did not" pinch them. So the zoom is real and unexplained: **a defect to find, not user zoom.** It isn't iOS's focus auto-zoom, because every input already has the 16 px floor (`input, select, textarea{font-size:16px !important}`, 504). UX-92's readout records `visualViewport.scale` per tab, and UX-77's zoom run is evidence for the defect, not a pass condition. If the readout shows a scale other than 1 without a pinch, the cause becomes its own item.
+3. **Rotation:** "if you rotate the phone, the screen does too, clock is always on the right side." The status column is on the right in both unfolded orientations, so **the rail stays on the left**, with no mirrored variant (UX-82's risk note).
+4. **Bench mode:** "I have not tested it, so revisit." UX-91 stays not ready, and is revisited once he has tried standing the Duo half-open.
+5. **The footer line:** "yes": the version line moves to the end of the right page unfolded, and stays in Diagnostics. UX-84 is `ready (after TOOL-03)`.
+6. **The device readout:** "yes": once UX-92 ships he sends Settings → Diagnostics → Screen screenshots (unfolded on Progress and on History, and folded) and a photo of the crease guide. That's what unblocks UX-83.
+7. **Order:** "yes": the foldable fixes go ahead of the held migrations (BL-52, BL-37, BL-38). Slots **72g–72q** stand, after the routine bug batch.
+8. **The two-page finish (UX-90):** "yes" to a render. **The design-engineer renders it after UX-80 ships** (Log set on screen), and writes the spec with it. It's built only after the owner approves the render.
+9. **TOOL-03:** "Partner with the other agents to coordinate that." The coordinator has the design-engineer building it next, as its own PR, and that PR marks TOOL-03 `done` itself (see TOOL-03).
+
+**Stale references found (flagged, not edited in the items' specs):** UX-14 criterion 4 and UX-21 criterion 4 name `test-foldable-tabletop.js`, which no longer exists in the repo (it went with Gym mode). Both items are done; a dated note is added to each. The `[OPEN POSTURE]` comment (`index.html` 5505) says "about 890x626pt on the iPhone Duo"; UX-92 corrects it, because it's the item that measures it.
+
+**Kept out (business.md §9):** P3, the propped live camera form check; P4, drag between pages; hinge-angle, auto-tabletop and split-keyboard layouts. F6 (the gutter on the crease) is option B of UX-82, and F21 (keyboard-aware pages) is inside UX-81 and UX-86.
+
+### TOOL-03: The harness at the Duo's real shape, with the insets, the crease and a geometry report (F2)
+- **Why:** the harness's `SIZES` (`tools/visual/harness.js` 60) has 402×874 and 904×678 only, with no safe-area insets, so no contact sheet has ever shown what the owner sees. Three of the defects (D2 the bar over the right pane, D3 the gutter off the crease, D1 the cog under the clock) only appear once the right inset is emulated (`design-vision.md` §10.1–10.2). The designer's `tools/design/foldable/render.js` already emulates it for one screenshot, with CDP `Emulation.setSafeAreaInsetsOverride`.
+- **Change:**
+  - A `duo` size: 951×669 at DPR 1, with the safe-area insets right 84 and bottom 34 emulated through `Emulation.setSafeAreaInsetsOverride`, read from one constant so UX-92's measurement replaces them in one edit.
+  - `--duo` mode, opt-in like `--today` and `--tabs`: each of the six tabs (Today, Food, Progress, History, Coach, Learn) at `duo`, dark and light, plus `tday-duo` states for ready, resting, warm-up and drop offer.
+  - Overlays drawn on the contact sheet, not the page: the status column (the right inset) hatched, and a hairline at 50vw labelled "crease (50vw)".
+  - A geometry report printed per state, each line `ok` or `FAIL`:
+    1. the tab bar's right edge ≤ the left pane's right edge;
+    2. no header button's right edge > `innerWidth − inset-right`;
+    3. no `.posture-split > .split-primary` with `scrollWidth > clientWidth`;
+    4. no text box (an element with direct text) crossing 50vw ± 12;
+    5. on Today, `#upNextLog`'s bottom ≤ `innerHeight − inset-bottom` with no pane scroll;
+    6. `#celebrateBanner`, when active, inside the right column.
+  - `904` stays as the generic 4:3 passport foldable (and Play's 4:3 foldable class), so `*-904` states stay comparable.
+- **Acceptance criteria:**
+  1. `node tools/visual/harness.js --duo` writes the named PNGs with 0 page errors and 0 blocked requests, and prints the report.
+  2. Against v3.701 the report prints `FAIL` for checks 1, 2 (History), 3 (Food) and 5. That proves the checks can fail (the sabotage step in reverse).
+  3. Two runs give byte-identical PNGs and reports (TOOL-01's determinism rule).
+  4. A default run's state list and bytes are unchanged (`--base`).
+- **Test plan:** run it as above; criterion 2 is the sabotage check.
+- **Files:** `tools/visual/harness.js`, `tools/visual/README.md`. Tooling only: no version bump, no `index.html` or `sw.js`.
+- **Risk:** none to the app.
+- **Who builds it:** outside the loop (as TOOL-02 was), by the design-engineer, as its own PR. The loop's UX-75 to UX-77 and UX-84 wait for it, and UX-78 to UX-82 wait for it through UX-75 and UX-77.
+- **Scheduled (owner 2026-11-30, "Partner with the other agents to coordinate that"):** the coordinator has the design-engineer build it **next**, as its own PR into `Branch-1`. Its PR also sets this status to `done (PR #<n>, <date>; tooling only, no version)` in the same change, so the loop sees it on the merge. It was planned as stacked on #308 ("Merge #308 first"), but #308 merged on 2026-11-30, so it goes straight onto `Branch-1`, after the PR that records these answers if that one is still open.
+- **Recording it (build-automator, 2026-11-30):** the loop reads `ready (after TOOL-03)` as "TOOL-03's status is `done` in `backlog.md` on `origin/Branch-1`" (`automation.md` §1.8 and §4 step 5). Its "already has a merged PR" fallback only sees `claude/auto-*` heads, so it can't see this PR. **TOOL-03's own PR must set this status to `done (PR #<n>, <date>; tooling only, no version)`**, as TOOL-02's did. Otherwise the loop skips UX-75 to UX-81 indefinitely.
+- **Built (design-engineer, 2026-11-30):** `--duo`, 22 PNGs in `out/duo/`, the report also in `out/duo/<label>/geometry.txt`. Three differences from the spec above:
+  - **DPR 2, not 1.** At 951 the panes are 412.5 wide, so the bar and the panes sit on half pixels, and at DPR 1 a few anti-aliased pixels changed run to run, which broke criterion 3. At DPR 2 two runs give identical bytes. The report is in CSS px and identical at either DPR.
+  - **One extra state per theme,** `tday-milestone-*-duo`: the milestone as it opens on load, so check 6 has a banner to measure (D8). Elsewhere check 6 prints `n/a`.
+  - **Check 2 fails on every tab, not only History:** with no zoom the cog ends at 877 against the 867 limit (`.settings-cog{right:-10px}`, D1). The v3.701 screenshots only showed it under the clock on History and Coach because of their 1.026 zoom.
+  - Against v3.701 (`134fb3f`), checks 1, 2, 3 (Food and History) and 5 print `FAIL`, as criterion 2 asks; v3.703's report is identical. Default mode: the same 33 states and PNG bytes as the parent's harness.
+- **Status:** done (PR #314, 2026-11-30; tooling only, no version)
+
+### UX-92: Settings → Diagnostics shows the screen, and a crease guide (F1)
+- **Why:** every number in `design-vision.md` §10.1 is inferred from screenshots: the viewport (951×669), the right inset (about 84), where the crease is, and why History and Coach render 2.6% larger. Two defects can't be reproduced off the device (D6, Progress's bar drifting while scrolling; the zoom). The owner can photograph a readout, which makes every later item exact. It's harmless on a phone.
+- **Change:**
+  - A `checkScreen()` beside `checkFirstMonth()`, and a "Screen" row in `runDiagnostics` (51928) through `diagRow` (51921). It reports:
+    - `innerWidth×innerHeight`, `devicePixelRatio`, `screen.width×screen.height` and orientation (`screen.orientation.type`, if present);
+    - `visualViewport.scale`, `offsetLeft` and `offsetTop` (or "n/a");
+    - the four safe-area insets, read with `getComputedStyle` from a probe element padded with `env(safe-area-inset-top|right|bottom|left)`, then removed;
+    - whether `OPEN_POSTURE_QUERY` (30962) matches, and whether `(horizontal-viewport-segments: 2)` matches.
+  - A "Show crease guide" button under the row. For 10 seconds it draws a fixed, `pointer-events:none` overlay: a hairline at 50vw and the two pane edges (the left pane's right edge and the right pane's left edge, measured from the live `.posture-split` children). It then removes itself. Nothing is stored.
+  - The `[OPEN POSTURE]` comment's "about 890x626pt on the iPhone Duo" (5505) becomes "about 951x669pt (inferred, v3.701 screenshots; Settings → Diagnostics → Screen measures it)".
+  - `WHATS_NEW`: "Settings → Diagnostics now shows your screen's size and safe areas, with a guide that marks the fold."
+- **Acceptance criteria:**
+  1. The real `checkScreen()` in jsdom, with `innerWidth` 951, `innerHeight` 669, `devicePixelRatio` 3, `visualViewport` `{scale:1.026, offsetLeft:0, offsetTop:4}`, `matchMedia` stubbed to match `OPEN_POSTURE_QUERY`, and `getComputedStyle` stubbed so the probe's `paddingTop`/`paddingRight`/`paddingBottom`/`paddingLeft` are `0px`/`84px`/`34px`/`0px` (jsdom doesn't resolve `env()`), returns `{ok:true, detail}` (the shape `diagRow` reads) with a detail containing `951×669`, `@3x`, `scale 1.026`, `insets 0 / 84 / 34 / 0` and `open posture: yes`.
+  2. With no `visualViewport` and no `screen.orientation`, it returns without throwing and says "n/a" for them.
+  3. The probe element is gone from the document after the call (the count of probe elements is 0).
+  4. The real `runDiagnostics` (stubbing the other checks at their boundary, as `test-diagnostics-first-month.js` does) renders exactly one row labelled "Screen".
+  5. Clicking the guide button appends one overlay with three lines. After 10 s of fake timers it's removed, and a second click while it shows doesn't add a second overlay.
+  6. No `window.storage` or `localStorage` write happens during criteria 1–5 (both stubbed and counted).
+- **Test plan:** new `test-diagnostics-screen.js`, with the real extracted `checkScreen`, `diagRow` and the guide handler. Sabotage: drop the inset probe (return zeros), and criterion 1 must fail.
+- **Files:** `index.html` (`diagRow` 51921, `runDiagnostics` 51928, the Diagnostics markup near `#diagResults`, the comment at 5505; `APP_VERSION` 7863; `WHATS_NEW` 7887), `sw.js` (195), `test-diagnostics-screen.js` (new), `test-diagnostics-first-month.js` (re-pin: add a `checkScreen` stub, with a dated note).
+  - **Why that suite is on this line (build-automator, 2026-11-30):** it builds its page from named stubs (`checkBootPerformance`, `icon`, …) plus the extracted `runDiagnostics`. Once `runDiagnostics` calls `checkScreen()`, that suite throws a `ReferenceError` until it gets a stub. None of its assertions change.
+  - **The guide button** is rendered and wired inside `runDiagnostics`, beside `#diagForceRefresh` and `#diagWhatsNew`, because `#diagResults` is rewritten on every run. There's no static markup to add.
+- **Risk:** low. It's read-only and drawn on demand. The probe must not be left behind (criterion 3).
+- **Device (after merge):** the owner sends a screenshot of the row unfolded on Progress and on History, folded, and in any other orientation he uses, plus a photo of the crease guide. That settles the inset, the crease, the zoom and D6. **Owner 2026-11-30: "yes", he'll send them once this ships.** He did not pinch History or Coach, so a `scale` other than 1 on those tabs is the unexplained-zoom defect (owner's answer 2). It's recorded, not fixed, here, and it becomes its own item once the readout shows it.
+- **Status:** ready
+
+### UX-75: The bar, date bar, toasts and sheets match the panes (F3, D2)
+- **Why:** on the owner's Today, Progress and History screenshots, the first letters of lines in the right pane are hidden ("ıis week", "ov 24", "/hat needs attention"). That isn't clipping: the tab bar covers them. `--open-col-w` (5537) is `(min(100vw, --wrap-max) − 36 − 24) / 2`, which assumes 18 px gutters on both sides. With an 84 pt right inset, the panes are 412.5 wide but the bar, the date bar and the floating layer are 445.5, so the bar ends 9 pt inside the right pane (§10.1's table, measured to within 0.5 pt). Sheets dock to `--open-col2-left` and are offset by the same error.
+- **Change:**
+  - In the open-posture `:root` rule (5533–5541), add `--open-gutter-l` and `--open-gutter-r` with the same expressions `.wrap` uses (622–623: `max(18px, env(safe-area-inset-*, 0px) − var(--wrap-side-margin))`). They must be restated, not referenced, because `--gutter-l`/`--gutter-r` are declared on `.wrap` and the banner, rest timer and undo toast (7343–7454) sit outside it. **The side margin must be restated too** (build-automator, 2026-11-30): `--wrap-side-margin` is also declared on `.wrap` (621), not `:root`. Write it inline, `max(0px, (100vw - var(--wrap-max)) / 2)`, the expression `--open-col-left` already uses, rather than adding a third token.
+  - `--open-col-left` = side margin + `--open-gutter-l`; `--open-col-w` = `(min(100vw, --wrap-max) − --open-gutter-l − --open-gutter-r − --pane-gap) / 2`; `--open-col2-*` follow as now.
+  - At 904 with no insets, every value is unchanged (18 + 18 = 36).
+  - **Found, not fixed here (no drive-by):** `[HINGE]` (5706–5707) sets `--open-col-left:var(--gutter-l, 18px)` and `--open-col2-w:… var(--gutter-r, 18px)` on `:root`, where neither is defined, so both always take 18px. The same block's `.posture-split` and `#analysisView` rules read `--gutter-l` correctly, because they sit inside `.wrap`. It's harmless on Android today (side insets are 0 there in book posture), so it's noted for UX-82, whose Files line includes it.
+- **Acceptance criteria:**
+  1. CSSOM in jsdom: inside the open-posture `:root` rule, `--open-col-w`'s value references `--open-gutter-r` and `--open-gutter-l` and no longer contains `36px`; `--open-gutter-r` contains `env(safe-area-inset-right`.
+  2. The computed arithmetic, evaluated by the test from the rule's own text with `100vw = 951`, `env(right) = 84`, `env(left) = 0` and `--pane-gap 24`: `--open-col-w` = 412.5 and `--open-col2-left` = 454.5. With `100vw = 904` and no insets: 422 and 464 (v3.701's values, as `test-open-screen-2-0.js` pins them: the date bar `904 / 2 − 12 − 18`, the right column at 464. Corrected 2026-11-30 by the build-automator: the spec said 419 and 461, which v3.701 never produced).
+  3. The rules that read the tokens are unchanged in number: `.nav-pills` (5645), `.log-date-bar` (5646), the toast (5648–5649) and the sheets (5658–5685) still read `--open-col-*` (a count of `var(--open-col` uses equals v3.701's).
+  4. Harness `--duo` (TOOL-03): checks 1 and 6 print `ok` on all six tabs; all `*-904` and every 402 state are pixel-identical.
+- **Test plan:** new `test-open-col-gutters.js` (the CSSOM rule plus a small `calc` evaluator over the extracted values, the method `test-duo-open-posture-layout.js` uses). Sabotage: restore the `− 36px` expression, and criterion 2's 412.5 must fail.
+- **Files:** `index.html` (5533–5541; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, `test-open-screen-2-0.js` (re-pin: its `px()` evaluator and `openVars()`, with a dated note). Guards: `test-duo-open-posture-layout.js`, `test-foldable-hinge.js`, `test-floating-layer.js` (UX-61), `test-coach-sheet.js` (it reads `--open-col2-w` on the sheets).
+  - **Why `test-open-screen-2-0.js` is on this line (build-automator, 2026-11-30):** its `px()` resolves `var()` and the hinge's `env(viewport-segment-*)`, but throws on an unknown token with no fallback, and on any other `env()`. Once `--open-col-w` reads `--open-gutter-*`, its tab bar, date bar and toast tests throw. `openVars()` needs `--open-gutter-l`/`-r`, and `px()` needs `env(safe-area-inset-*, 0px)` → 0. Every pinned number stays the same at 0 insets, which is the proof that phones and Android are unchanged. The new test can share that evaluator rather than add a second one.
+- **Risk:** low. The arithmetic doesn't change where insets are 0.
+- **Device (after merge):** the first letters of the right pane's lines on Today, Progress and History are intact.
+- **Status:** ready (after TOOL-03)
+
+### UX-76: Unfolded panes never scroll sideways (F5, D4)
+- **Why:** on the Food screenshot, every line of the left pane has lost its first letter ("Ɔf 2313 cal", "Ξaten", "\dd a food"). The pane rule (5584–5589) sets `overflow-y:auto`, which makes `overflow-x` compute to `auto` too. The first card's collapse chevron (`#nutritionChevron` 6445; History's `#historyLogChevron` 7002) overhangs by 2 pt (scrollWidth 426 against clientWidth 424), so a diagonal swipe drifts the pane sideways.
+- **Change:** `overflow-x:hidden` on `:root body .posture-split > .split-primary` (5584). UX-23's 12 px reach for the session pane (5593, `margin-left:-12px; padding-left:12px`) stays, so the "now" rule beside the cover's row is still drawn (it sits inside the padding, not outside the box).
+  - **Why `hidden`, not `clip` (build-automator, 2026-11-30):** the same rule keeps `overflow-y:auto`. When one axis is a scroller, CSS Overflow 3 computes the other axis's `clip` to `hidden`. Writing `clip` would ship `hidden` while the CSS says otherwise. `hidden` stops the swipe drift, which is the defect.
+  - **Flagged, not fixed:** the cause is the chevron's 2 pt overhang (`#nutritionChevron`, `#historyLogChevron`). A hidden axis can still be moved programmatically, for example by a focus scroll near the edge. If the device check still shows drift after a focus, the overhang becomes its own item.
+- **Acceptance criteria:**
+  1. CSSOM: the pane rule has `overflow-x: hidden` and still `overflow-y: auto`.
+  2. CSSOM: the `.today-session-pane` rule at 5593 is unchanged.
+  3. Harness `--duo`: check 3 prints `ok` on all six tabs, and `tday-duo` shows the "now" rule (the UX-23 element's bounding box is within the pane's).
+- **Test plan:** extend `test-duo-open-posture-layout.js` with criteria 1–2. Sabotage: drop `overflow-x`, and criterion 1 must fail.
+- **Files:** `index.html` (5584–5593; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. The pane is already a scroll container (`overflow-y:auto`), so `position:sticky` inside it works as before, and `hidden` works in every Safari.
+- **Device (after merge):** Food's first letters are intact after a diagonal swipe.
+- **Status:** ready (after TOOL-03)
+
+### UX-77: Unfolded, the header's buttons stay out of the status column (F4, D1)
+- **Why:** on the History and Coach screenshots, the Settings cog sits under the clock. `.settings-cog{right:-10px}` (2169) puts the header's last button 10 pt past the gutter, so it ends at about 877 pt while the status column starts at about 880. Any zoom (History and Coach render ×1.026, §10.1) pushes it under the clock. Search (2159, `right:34px`) and the coach button (2944) are placed from the same edge.
+- **Change:** inside the open-posture block only, `.settings-cog` is `right:0`, and search and the coach button keep their 44 px spacing from it (each moves left by 10 px). The phone keeps `right:-10px`, where the cog's icon sits on the gutter by design (UX-52).
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, `.settings-cog` resolves `right` to `0px`, and the gaps between the three buttons' `right` values are 44 px each.
+  2. CSSOM: outside it, `.settings-cog` is still `right:-10px` (402 unchanged).
+  3. Harness `--duo`: check 2 prints `ok` on all six tabs.
+  - **Evidence, not a pass condition (build-automator, 2026-11-30):** the same check with the page at scale 1.026 (CDP `Emulation.setPageScaleFactor`), if TOOL-03's harness supports it. Otherwise the PR says it didn't run. **The owner didn't pinch (2026-11-30), so the 1.026 is a defect to find, not user zoom** (UX-92 measures it). Don't tune this rule to absorb it. No right-anchored button can clear the column at that scale: about 867 × 1.026 ≈ 890, past the column's start. So expect that run to show the overlap until the zoom's cause is fixed, and say so in the PR. The rail (UX-82 A, chosen) then moves these buttons to the left edge.
+- **Test plan:** new `test-header-open-inset.js`. Sabotage: drop the open rule, and criterion 1 must fail.
+- **Files:** `index.html` (2159, 2168, 2944, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-header-refresh.js`, `test-tab-header.js` (UX-52; it pins `right:-10px`).
+- **Risk:** low. The owner picked the rail (UX-82 A, 2026-11-30), so UX-82 moves these buttons into it and **removes this item's open-posture rule in the same version** (no sweep follows). It still ships first: it's one small version, it fixes D1 now, and UX-82 waits for it.
+- **Device (after merge):** the cog clears the clock on every tab.
+- **Status:** ready (after TOOL-03)
+
+### UX-78: The milestone banner docks to the right page, like the sheets (F7, D8)
+- **Why:** on the owner's Today screenshot, "8 weeks in a row" spans both pages across the crease, over the cover. `.celebrate-banner` (2008) is `position:fixed` from `left:16` to `right:16` across the whole screen. Sheets have docked to the right pane since v3.505 (5658–5685); the banner never joined them.
+- **Change:** inside the open-posture block, `.celebrate-banner` takes `left:var(--open-col2-left); right:auto; width:var(--open-col2-w)`, the way `.set-sheet` (5680) does. Its bottom offset is unchanged. `triggerCelebration` (32033) is untouched.
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, `.celebrate-banner` has `left: var(--open-col2-left)`, `right: auto` and `width: var(--open-col2-w)`.
+  2. CSSOM: the phone rule (2009) is unchanged.
+  3. Harness `--duo`, the streak-milestone state: check 6 prints `ok`.
+- **Test plan:** extend `test-duo-open-posture-layout.js`. Sabotage: remove the rule, and criterion 1 must fail.
+- **Files:** `index.html` (2008, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: the suites that read `celebrate-banner` (`test-moments.js`, `test-coach-header-button.js`, `test-tap-counts.js`, `test-css-mechanical-token-dedup.js`; re-grep). A rule count that moves because of this one added rule is a §4a re-pin.
+- **Risk:** low.
+- **Status:** ready (after UX-75) *(build-automator, 2026-11-30: was "after TOOL-03". It docks to `--open-col2-left`/`--open-col2-w`, which are off by the inset error until UX-75 lands, so check 6 can't honestly pass before then. UX-75 waits for TOOL-03, so this still does too.)*
+
+### UX-79: Unfolded, one row of chrome per page; the right page starts at the top (F10, D5, D9)
+- **Why:** unfolded, Today's header takes 237 pt (eyebrow, title, profile line, streak, then the date bar) across both pages, but only fills the left. The left pane's visible window is 321 pt, less than half a phone's, and the right page opens on a 237 pt empty band (the Today screenshot; §10.2 D5, D9). Height is the scarce dimension at 669 pt; this item gives it back.
+- **Change:** inside the open-posture block, and with the marker-class pattern `syncTodayChrome` (43730) and `arrangeLearnForPosture` (16702) already use (a class set on posture change, no new layout layer):
+  - the header (`<header>` 5799) is confined to the left page's width (`--open-col-w`, from UX-75), and its rows collapse to one: the eyebrow and the title on one line, the streak beside them; `#headerSub` (the profile line, for example "6'2" · 245 lb · recomp") is hidden unfolded, since it's in Settings;
+  - on Today, the date stepper sits on the title row, on the right of the left page, in place of its own full row;
+  - the right page (the split tab's column 2) starts at the top of the screen, with the tab's existing card titles as its running head. Nothing is added to the markup for it: the column's grid rows start at the top because the header no longer spans it;
+  - search, the coach button and Settings are in the rail (UX-82 A, which now lands first), so nothing of theirs is left in the header.
+- **Acceptance criteria:**
+  1. jsdom, with `matchMedia` stubbed to match `OPEN_POSTURE_QUERY`, after the real posture handler runs: the marker class is on the element the CSS keys on, and with `matchMedia` not matching after a `change` event it's removed (both directions, one call each).
+  2. CSSOM: inside the open-posture block, `#headerSub` is `display:none` under the marker, and the header's width is `var(--open-col-w)`.
+  3. CSSOM: outside the block nothing in the header's rules changed (402 identical).
+  4. Harness `--duo`: on Today the right page's first card's top ≤ 40 pt, and the left pane's visible height (from its top to the bar's top) ≥ 440 pt.
+  5. `test-today-chrome.js` and `test-header-refresh.js` pass, re-pinned only for open-posture assertions, with a dated note.
+- **Test plan:** new `test-open-header.js`. Sabotage: skip the class removal on the `change` back to folded, and criterion 1 must fail.
+- **Files:** `index.html` (`<header>` 5799–5820, its CSS near 2140–2176, the date bar's open rule 5646, `syncTodayChrome` 43730, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-open-screen-2-0.js` (the left pane's height sum), `test-duo-open-posture-log-split.js`, `test-duo-posture-continuity.js`.
+- **Risk:** medium. The header is global, so every tab's open layout moves up. Each tab's `duo` state must be looked at in the PR's contact sheet. Phones are untouched.
+- **Why it waits for UX-82 (build-automator, 2026-11-30):** as written, it can't be built with the bar kept.
+  - `header{position:relative}` (2179) is the containing block for search, the coach button and Settings (`right:34px`/`78px`/`-10px`). Confining the header to `--open-col-w` carries all three onto the left page's top-right, so "they stay where UX-77 put them" can't hold.
+  - Every "after" render (`contact-sheet.png`, `today-dark.png`) draws the **rail**, with those buttons in it. No render shows this header with the bar.
+  - The Change asks for "the eyebrow and the title on one line" and also "the date stepper on the title row", while the renders show the running head above the title. It doesn't name the marker class or which posture handler sets it, although criterion 1 tests both.
+  - With A (the rail), the buttons leave the header in UX-82, and this item builds as written. With B, the design-engineer first has to say where the three buttons go, and render it.
+- **Status:** ready (after UX-82) (owner 2026-11-30: the rail, "Go with your recommendation"; build-automator, was needs-owner through UX-82). **Build to the rail renders** (`tools/design/foldable/renders/contact-sheet.png`, `today-dark.png`) where the Change's wording differs: the running head (eyebrow) on its own short row, then the title with the date stepper and the streak on one row. Name the marker class and the posture handler that sets it in the PR, following `syncTodayChrome`'s pattern.
+
+### UX-80: Unfolded, Log set is on screen without scrolling (F11, D5)
+- **Why:** on the owner's Today unfolded, "5 reps" fills the cover while **Log set is off screen** (y 641–711 of a 669 pt screen, §10.2 D5). The mission line is one tap per set; on the device he trains with, it's a scroll and a tap. UX-67 (v3.675) pinned Log in a band at the cover's foot, but the cover is sized for a phone screen (`min-height` to the tab bar), not for the pane.
+- **Change:** inside the open-posture block, the cover's height is the left pane's visible height (after UX-79), so UX-67's band (`.cover-log`, 1134, `margin-top:auto`) sits at the page's foot, not the screen's. If the band still doesn't fit in the warm-up or drop-offer state, the numeral may step down to UX-73's narrow size inside the open block only; the PR says whether it did. No markup or handler changes.
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, `.cover` (Today's `#upNext`) has a `max-height` or `height` derived from the pane's container height (`cqh`, as the pane rule at 5584 uses), and `.cover-log` keeps `margin-top:auto`.
+  2. CSSOM: outside the block, `test-cover-band.js`'s pins hold unchanged (402 identical).
+  3. Harness `--duo`: `#upNextLog`'s bottom ≤ `innerHeight − inset-bottom − 12` with the pane at scroll 0, in the ready, resting (`#coverRestSkip`), warm-up and drop-offer states (check 5).
+  4. `test-tap-counts.js` unchanged.
+- **Test plan:** extend `test-cover-band.js` with an open-posture case (criterion 1), with a dated note that only the open block is added. Sabotage: drop the open rule, and criterion 3's harness check prints `FAIL`, plus criterion 1 fails.
+- **Files:** `index.html` (cover CSS: `.cover` 911 to `.cover-log` 1134 and the rules near it, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-cover-band.js`. Guards: `test-today-cover.js`, `test-rest-cover.js`, `test-cover-warmup.js`, `test-cover-drop-offer.js`, `test-cover-small-fixes.js` (UX-73).
+- **Risk:** medium: the cover is the app's centre. With the rail (UX-82 A, the owner's pick, built before this) the left page also gains the bar's 111 pt.
+- **Device (after merge):** Log set and the chips are on screen on Today unfolded, ready and resting.
+- **Status:** ready (after UX-79)
+
+### UX-81: Unfolded Coach: the composer at the left page's foot, and the disclaimers without their cards (F13, F21)
+- **Why:** on the Coach screenshot, the input is under the tab bar. The conversation card (`.split-primary`, ~7189) grows with the thread, so the composer (`.coach-chat-input-row` 4024, `#coachChatInput`) ends below the fold. On the right, the key disclaimer and the clip-privacy note are two framed cards that push the form check below the fold (7156–7176).
+- **Change:** inside the open-posture block only:
+  - the Coach pane is a column: the thread (`#coachChatLog`) scrolls, and the composer row and Clear sit at its foot, the Messages pattern;
+  - **F21:** when `visualViewport.height` drops below `innerHeight` (the keyboard), the pane's height follows `visualViewport.height`, so the composer and the newest message stay above the keyboard. A `resize` listener on `visualViewport` sets one CSS variable, only while Coach is the active view;
+  - the disclaimer (`#coachView .care-disclaimer-card .care-disclaimer`) and the clip note (`#coachView .privacy-note`) lose their boxed fill and padding. **Their words are unchanged**, and both stay visible before the form, at first view.
+  - **Which rule (build-automator, 2026-11-30):** the box comes from the shared rule `.privacy-note, .care-disclaimer-card .care-disclaimer, .notice` (1352: `--surface-2` fill, 12/14/40 padding). `.care-disclaimer-card` itself has had no frame since 4008. Scope the override to `#coachView`: `#careView` (7069) and the progress-photo note (6722) use the same classes and must not change.
+- **Acceptance criteria:**
+  1. jsdom: with `visualViewport` stubbed (`height` 669 then 360, dispatching `resize`) while `coachView` is active, the real listener sets the variable to 360px; with another view active it doesn't.
+  2. The send flow is unchanged: a real click on `#coachChatSend` with `callClaudeChat` stubbed at the network boundary appends the user's message exactly once (as `test-coach-tab-order.js` does).
+  3. The disclaimer's and the clip note's `textContent` equals v3.701's, byte for byte (a pinned string in the test).
+  4. Harness `--duo`, Coach: `#coachChatInput`'s bottom ≤ `innerHeight − inset-bottom − 12` at first view, and the form's first input's top is within the screen.
+  5. CSSOM: outside the block, nothing changed (402 identical). Inside it, every new disclaimer or note selector starts with `#coachView`, so `#careView`'s disclaimer keeps its box unfolded.
+- **Test plan:** new `test-coach-open-composer.js`. Sabotage: drop the `visualViewport` listener, and criterion 1 must fail.
+- **Files:** `index.html` (`#coachView` 7155–7210, `.coach-chat-input-row` 4024, the open-posture block (the `#coachView`-scoped overrides of the 1352 rule go there; 1352 itself is untouched); `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-coach-tab-order.js` (it drives `coachChatSend`), `test-coach-2-0.js`, `test-app-2-0.js` and `test-sections.js` (they read `care-disclaimer`).
+- **Risk:** low to medium. The listener must be removed or idle off Coach. The disclaimer words are pinned (BIZ-06).
+- **Status:** ready (after UX-75)
+
+### UX-82: Unfolded navigation: a rail on the left, or keep the half-width bar (F9, or F6)
+- **Why:** height is the scarce dimension unfolded (669 pt), and the device already takes an 84 pt column on the right. The half-width bottom bar costs the left page 111 pt, and two equal columns put the gutter 33 pt left of the crease, so the right page's first 21 pt sit on it (D3). `design-vision.md` §10.3 compares five options; the contact sheet shows today and the rail side by side (`tools/design/foldable/renders/contact-sheet.png`).
+- **Options (the owner picks):**
+  - **A, the rail (recommended):** a 72 pt rail on the left edge, `clamp(64px, env(safe-area-inset-right) − 12px, 96px)` wide. From the top: the mark, search and coach (moved from the header), space, the five tabs bottom-weighted (44×54 each), and Settings last. It balances the status column, so the pages are symmetric about the crease, 379.5 pt each (wider than a 375 pt iPhone; the cover fits 320 since UX-73). It returns the 111 pt to the left page and fixes D3 by construction. The order, labels, `aria-label`s and `VIEW_RENDERERS` routing are unchanged, with no DOM move: it's CSS on the same `.nav-pills` and header buttons. More opens beside the rail. v3.498 rejected a 116 pt sidebar on the assumption of no right inset, which no longer holds.
+  - **B, keep the bar, and put the gutter on the crease (F6):** the pane gap is centred on 50vw rather than the column's middle. It needs UX-92's crease photo first, to confirm the crease really is at 50vw.
+- **Acceptance criteria (A):**
+  1. jsdom: the five tabs' order, labels, `aria-label`s and click routing through `showView` are identical to v3.701 (the tab bar suites unchanged); every rail target's CSSOM size ≥ 44 pt.
+  2. CSSOM: outside the open-posture block nothing changed (402 identical).
+  3. Harness `--duo`: the rail at `[0, 0, rail-w, 669]`; the two pages symmetric about 50vw ± 1; checks 1, 2, 3, 4 and 6 `ok`. *(Build-automator, 2026-11-30: was "checks 1–6". Check 5, Log set on screen, is UX-80's, which now builds after this item, so it can't be a pass condition here. The PR reports check 5's result as information.)*
+- **Acceptance criteria (B):** harness `--duo` check 4 `ok` on every tab; the gap's centre at 50vw ± 1.
+- **Test plan:** new `test-open-rail.js` (A) or an extension of `test-duo-open-posture-layout.js` (B). Sabotage (A): reorder two tabs in the rail CSS with `order`, and criterion 1 must fail.
+- **Files:** `index.html` (`.nav-pills` 5840 and its CSS, the header buttons, the open-posture block 5645–5686, `[HINGE]` 5706–5707 including the `--gutter-l` fallback noted in UX-75; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-tab-bar.js`, `test-nav-pill-visual-weight.js`, `test-floating-layer.js`, `test-open-screen-2-0.js`.
+- **Risk:** medium (A): navigation on the open screen changes; the owner chose it (2026-11-30). **No mirrored variant:** the owner says the status column stays on the right in both unfolded orientations ("clock is always on the right side"), so the rail is always on the left.
+- **Also in this version:** remove UX-77's open-posture header-button rule, because the buttons move into the rail. Fix the `[HINGE]` `:root` fallbacks (`var(--gutter-l, 18px)`, `var(--gutter-r, 18px)`), as the Files line says.
+- **Status:** ready (after UX-77) (owner 2026-11-30: "Go with your recommendation": **option A, the rail**). Build A only; criteria (A) apply, and (B) is not built. It goes before UX-79 and UX-80, whose header and cover build on it.
+
+### UX-83: Unfolded Progress scrolls inside itself, like every other tab (F14, D6, D10)
+- **Why:** on the device only, Progress's tab bar rides up the screen while scrolling, then off it (D6); Chromium doesn't reproduce it. Progress is the one tab that scrolls the **page** unfolded, because Analysis is a dashboard, not a `.posture-split` (the comment at 5564–5565: "Analysis … keeps scrolling the page"). The likely causes are WebKit's fixed positioning under a zoomed visual viewport, or the page-scroll and pane-scroll models alternating between tabs. Neither is confirmed.
+- **Change (once diagnosed):** unfolded, `#analysisView` (6821) is the scroller (`height:100dvh` column, `overflow-y:auto`, as the split tabs use). `isAppScroll` (44576), which knows only `.posture-split` and its `.split-primary`, learns `#analysisView`, and so do the posture anchor (`wirePostureContinuity`, 44592) and the jump rail's scroll-to.
+- **Acceptance criteria:**
+  1. jsdom: the real `isAppScroll` returns true for `#analysisView` unfolded, and false folded.
+  2. The posture anchor restores the reading line inside `#analysisView` across a posture change (extend `test-duo-posture-continuity.js`).
+  3. The jump rail's chip scrolls `#analysisView`, not the window, unfolded; `test-analysis-collapse.js` passes.
+  4. Harness `--duo`: `scrollY` stays 0 after a wheel scroll on Progress, and the bar's top is unchanged.
+- **Test plan:** extend `test-duo-posture-continuity.js` and `test-analysis-collapse.js`; each new behaviour gets its own sabotage (drop the `#analysisView` branch from `isAppScroll`, and criterion 1 must fail).
+- **Files:** `index.html` (6821, the open-posture block ~5574–5600, `isAppScroll` 44576, `wirePostureContinuity` 44592, the jump rail's scroll target; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests. Guards: `test-progress-lead-open.js` (UX-60).
+- **Risk:** medium: three scroll consumers move together.
+- **Status:** waiting on the device (not ready). It becomes `ready` when the owner's UX-92 screenshots unfolded on Progress confirm the page-scroll cause. The owner will send them once UX-92 ships (2026-11-30, "yes"). He also confirmed he didn't pinch (2026-11-30), so the readout's zoom on Progress counts as evidence. If they point elsewhere, the item is rewritten first.
+
+### UX-84: Unfolded, the build stamp ends the right page instead of a fixed strip (F8, D7)
+- **Why:** every pane is cut off at the bottom by "Platestep v3.701 · schema v9" (D7). Unfolded, the footer is fixed under the right pane at 20 pt plus the inset (5596–5598), and the left pane's height formula assumes it (5587–5588). The stamp is for support, not for reading mid-session.
+- **Change:** unfolded, `#appFooter` (7340) leaves the fixed strip and renders as the last row of the right pane, in the same text that `renderAppFooter` (53113) writes. The pane's `max-height` sum drops the footer's 20 pt. The stamp also stays where it already is in Settings → Diagnostics.
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, the `.app-footer` rule has no fixed `height`, and the pane's `max-height` no longer subtracts it.
+  2. The real `renderAppFooter` output is unchanged (`test-app-slogan.js` passes).
+  3. Harness `--duo`: no fixed element overlaps any pane's content box.
+- **Test plan:** re-pin `test-open-screen-2-0.js` (the footer height pin, 424) with a dated note; extend `test-app-slogan.js` for criterion 1. Sabotage: restore the fixed height, and criterion 1 must fail.
+- **Files:** `index.html` (5584–5600, 7340; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** low.
+- **Status:** ready (after TOOL-03) (owner yes 2026-11-30: "yes", the version line ends the right page unfolded and stays in Diagnostics). It waits for TOOL-03 because criterion 3 is a `--duo` harness check.
+
+### UX-85: Folding keeps your place: the day, the open item, typed text and an open sheet (F17)
+- **Why:** `wirePostureContinuity` (44592) keeps the reading line, and `renderExerciseDetail` and `syncTodayChrome` re-render on the posture change. But a selection isn't carried: History's open day, Learn's open item, Food's half-typed search with its focus, and an open sheet. **Google Play requires this from April 2027:** Tier 3 of its adaptive app quality guidelines says apps "must preserve state (scroll position, text input, media playback) during … folding/unfolding" ([Android Developers, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). Play is the first store (D8).
+- **Change:** on the `OPEN_POSTURE_QUERY` change, one handler records the active element (if it's a text field: its id, value and selection), the open sheet's id, History's selected day and Learn's open item, all **in memory** (folding is a resize, not a reload, so no stored key). After the re-layout it restores each: the focus and caret, the sheet re-docked rather than closed, and the selection scrolled to. It reuses the existing handlers' order; there's no new listener per tab.
+- **Acceptance criteria:**
+  1. jsdom: with `#foodSearchInput` focused, its value "chick" and the caret at 5, a posture `change` (stub `matchMedia`, dispatch) leaves the same element focused with the same value and caret.
+  2. With History's day "2026-11-24" selected, after `change` the same day is selected.
+  3. With the set sheet open, after `change` it's still open (`active`), and its inputs keep their values.
+  4. No `window.storage` or `localStorage` write occurs (counted).
+  5. `test-duo-posture-continuity.js` passes unchanged (the anchor still works).
+- **Test plan:** extend `test-duo-posture-continuity.js`; harness resize `duo` → 402 → `duo` with the selection asserted as PR evidence. Sabotage: skip the focus restore, and criterion 1 must fail.
+- **Files:** `index.html` (`wirePostureContinuity` 44592, the posture listeners at 16730, 35000 and 35375; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** medium: several listeners share the change event; order matters. iOS may blur the field on a resize; the device check says whether the keyboard reopens.
+- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
+
+### UX-86: Unfolded Food: the day on the left page, adding on the right (F12, F21)
+- **Why:** on the Food screenshot, "Add a food" and its chips sit at the left pane's foot under the bar, while the right page holds the grocery list. Adding is the task, so it gets a page. Mock-up: `tools/design/foldable/renders/food-dark.png`.
+- **Change:** on the posture change, the "Add a food" group (the label, `#foodSearchInput` 6487, `#foodRecents`, the results and the USDA slot) moves into a right-page container, and back when folded, with `arrangeLearnForPosture`'s pattern (16702): listeners move with the nodes, and the phone order never changes. The keyboard rule from UX-81 (F21) keeps the field and its results above the keyboard.
+- **Acceptance criteria:**
+  1. jsdom, `matchMedia` matching: the search field's closest container is the right-page container, and it's in grid column 2.
+  2. Not matching (after `change`): the document order of the Food view's children equals v3.701's (a pinned list of ids).
+  3. A search typed before the move still returns results after it (the real input handler, with the food search stubbed at the network boundary).
+  4. Harness `--duo`, Food: the search field's top ≤ 200.
+- **Test plan:** new `test-food-open-pages.js`. Sabotage: skip the move back, and criterion 2 must fail.
+- **Files:** `index.html` (`#logView` 6439–6500, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-duo-open-posture-log-split.js`, `test-food-recents.js`, `test-tap-counts.js`.
+- **Risk:** medium: moved nodes must keep their listeners (they do, as Learn's do).
+- **Status:** ready (after BL-38, UX-81) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)* *It also needs UX-81: its Change reuses UX-81's keyboard rule (F21).*
+
+### UX-87: No motion when the screen folds or unfolds (F18)
+- **Why:** Safari reports a fold only as a resize, after the fact, so `expand-wrap` and the sheets animate from their old geometry. The right feel is instant and in place (`design-vision.md` §10.5).
+- **Change:** on the `OPEN_POSTURE_QUERY` change, a class on `<html>` sets `transition:none` on everything for one animation frame, then is removed. Reduce Motion is unaffected.
+- **Acceptance criteria:**
+  1. jsdom with a stubbed `requestAnimationFrame`: after the change the class is present; after one frame it's gone.
+  2. CSSOM: the class's rule sets `transition: none` and is not inside a `prefers-reduced-motion` block.
+- **Test plan:** new `test-posture-no-motion.js`. Sabotage: never remove the class, and criterion 1 must fail.
+- **Files:** `index.html` (the posture listener, the CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low.
+- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
+
+### UX-88: Unfolded History: a compact month with its sessions under it (F15)
+- **Why:** on the History screenshot, the month alone fills the left page: the cells scale to the pane's width, at 128 pt per row.
+- **Change:** inside the open-posture block, `#historyHeatmapGrid` (7018) cells are capped at 44–56 pt tall, so the month and at least three of its sessions fit on the left page.
+- **Acceptance criteria:**
+  1. CSSOM: the open rule caps the cell height between 44 and 56 px.
+  2. Harness `--duo`, History: the cell height is 44–56, and ≥ 3 session rows are on the left page at scroll 0.
+  3. Outside the block nothing changed (`test-heatmap-future-days.js` passes).
+- **Test plan:** extend `test-heatmap-future-days.js` or new `test-history-open-month.js`. Sabotage: drop the cap, and criterion 1 must fail.
+- **Files:** `index.html` (7009–7020, the calendar CSS, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low.
+- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
+
+### UX-89: Unfolded Learn: the right page is never empty (F16)
+- **Why:** on the Learn screenshot, the right page's lower half is empty. `arrangeLearnForPosture` (16702) puts search, Recently trained and the index on the left; an opened exercise or technique still opens as a sheet.
+- **Change:** unfolded, opening an exercise or a technique renders it into the right page instead of a sheet; folded, it's the sheet as now. By default (nothing opened) the right page shows the first lift of today's session.
+- **Acceptance criteria:**
+  1. jsdom, `matchMedia` matching: the real open call for an exercise renders it in the right page, and no sheet gains `active`.
+  2. Not matching: the same call opens the sheet (v3.701's behaviour).
+  3. Unfolded with nothing opened, the right page holds today's first lift's name.
+- **Test plan:** new `test-learn-open-page.js`. Sabotage: always open the sheet, and criterion 1 must fail.
+- **Files:** `index.html` (`arrangeLearnForPosture` 16702, the open functions near 16642–16760; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-learn-tab-card-order.js`, `test-sheet-focus-and-figures.js` (UX-57).
+- **Risk:** medium: two open paths for one action. Focus must land on the opened item (UX-57's rule).
+- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
+
+### UX-90: The finish sheet and the weekly recap as a two-page spread (F19)
+- **Why:** the one place where open is better than folded, not just bigger. Left page: the result (the week strip, three numbers, the best set huge). Right page: "Next time" and why, and the share card as it will look. It's layout only: UX-09a and UX-11 own the content. It's also the strongest foldable screenshot for Play's foldable listing slots (business.md §9).
+- **Change:** to be written after the owner sees a render (design-engineer, `tools/design/foldable/`).
+- **Acceptance criteria:** jsdom on the open layout's rules, and the harness at `duo`; written with the render.
+- **Status:** needs-owner (owner yes 2026-11-30 to a render). **Next step: the design-engineer renders it after UX-80 ships** (Log set on screen), in `tools/design/foldable/`, and writes the Change, criteria and Files with it. It becomes `ready` only after the owner approves the render.
+
+### UX-91: Bench mode, "Prop it up", on the open Today (F20)
+- **Why:** for the Duo stood half-open on a bench like a book. iOS gives no posture or hinge API, so it can only be offered, not detected (`design-vision.md` §10.6). The left page becomes the next set at full height with the rest countdown; the right becomes the cues and the form video; Screen Wake Lock if it works in a home-screen app (unverified).
+- **Change:** written only if the owner says he props it up.
+- **Status:** needs-owner (owner 2026-11-30: "I have not tested it, so revisit"). Revisit once he has tried standing the Duo half-open at the gym. On a yes, it's written after UX-80. On a no, it's dropped, with P3, the propped camera check.
 
 ---
 
