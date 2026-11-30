@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.712';
+const APP_VERSION = '3.713';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9802,6 +9802,9 @@ const WHATS_NEW = {
   ]},
   '3.712': { headline: 'The promise, said plainly', points: [
     'The first screen now says: free to log and to start, with no ads and no account, and your logs stay on your phone.',
+  ]},
+  '3.713': { headline: 'Tabata rests the way it\'s written', points: [
+    'The Tabata intervals on Jump Rope Day 5 now rest 10 seconds between rounds, as the protocol is written, instead of 90. Walks, runs, rides and burpees no longer say "Hypertrophy" on the rest timer.',
   ]},
 };
 
@@ -30485,6 +30488,9 @@ function restUnitKind(ex){
   // trailing multipliers (yoga holds and flows, Tai Chi forms), swim repeats
   // (their own cue says 15-30 s), plyometrics (full recovery), and mobility
   // and technique drills (never the strength tier's 4 minutes).
+  // v3.713 (BL-99): the Tabata protocol rests 10 s between its 20 s bouts
+  // (Tabata et al. 1996), whatever its rounds are written as.
+  if(/tabata/i.test(name)) return 'tabata';
   const trailing = /^\d+(?:-\d+)?\s*(reps?|breaths?|min)[^×]*×\s*\d+\s*$/i.exec(sets);
   if(trailing) return /^reps?$/i.test(trailing[1]) ? 'multiplier' : 'flow';
   const swim = /\d+\s*×\s*(\d+)\s*m\b/i.exec(sets);
@@ -30494,14 +30500,25 @@ function restUnitKind(ex){
   const unitKind = c && c.unit && NON_REP_UNITS.test(c.unit);
   const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight)
     || (typeof EXERCISE_MOVE !== 'undefined' && EXERCISE_MOVE[name] === 'mobility');
-  if(!unitKind) return mobility ? 'mobility' : null;
+  if(!unitKind) return mobility ? 'mobility' : cardioRestKind(ex);
   const secs = /^s|^sec/.test(c.unit), dist = /^(?:m|yds?|yards?)$/.test(c.unit);
   if(/jump rope/i.test(name)) return 'jumpRope';
   if(/\brounds?\b/i.test(sets) || cat === 'punch' || cat === 'kick') return 'rounds';
   if((dist && c.hi <= 40) || (secs && c.hi <= 20 && (/sprint/i.test(name) || cat === 'cardio' || cat === 'jump'))) return 'sprint';
   if(secs && (cat === 'pull' || cat === 'push' || cat === 'shoulder')) return 'hold';
   if(cat === 'cardio' || /sprint|interval|row|erg|run|bike|ski|swim/i.test(name)) return 'interval';
-  return mobility ? 'mobility' : null;
+  return mobility ? 'mobility' : cardioRestKind(ex);
+}
+// v3.713 (BL-99): cardio that no unit rule placed never reads "Hypertrophy":
+// one block of minutes is continuous; rep work in the hypertrophy range (or
+// none) is conditioning. Same 90 s; only the label is true. Endurance-range
+// cardio (Wall Balls) keeps its own rule.
+function cardioRestKind(ex){
+  const sets = (ex && ex.sets) || '';
+  if(((exerciseInfo[(ex && ex.name) || ''] || {}).category) !== 'cardio') return null;
+  if(parseSetCount(sets) === 1 && /\bmin/i.test(sets)) return 'continuous';
+  const tier = getRepRangeTier(sets);
+  return (tier === 'hypertrophy' || tier == null) ? 'conditioning' : null;
 }
 const REST_BY_UNIT = {
   jumpRope: {sec: 45, label: 'Jump rope · short reset'},
@@ -30516,6 +30533,9 @@ const REST_BY_UNIT = {
   jump: {sec: 90, label: 'Plyometrics · full recovery'},
   jumpHeavy: {sec: 120, label: 'Heavy plyometrics · full recovery'},
   mobility: {sec: 45, label: 'Mobility · easy pace'},
+  tabata: {sec: 10, label: 'Tabata · 10 s between rounds'}, // v3.713 (BL-99)
+  continuous: {sec: 90, label: 'Continuous cardio · move on when ready'},
+  conditioning: {sec: 90, label: 'Conditioning · partial recovery'},
 };
 
 function getDefaultRestSeconds(ex){
@@ -33511,6 +33531,10 @@ const REST_TIER_TIPS = {
   'Hypertrophy · compound': "Schoenfeld's 2016 trial found 3-minute rests produced more muscle and strength than 1-minute rests on the same compound lifts — the extra rest isn't wasted time.",
   'Hypertrophy · isolation': 'Isolation work recovers faster than compound lifts — 1-2 minutes is well-supported here, so there\u2019s little benefit to resting as long as you would on a squat or bench.',
   'Endurance range · high reps': 'Short rest here is intentional — deliberate fatigue accumulation is the actual training stimulus at this rep range, not something to avoid.',
+  // v3.713 (BL-99)
+  'Tabata · 10 s between rounds': 'The Tabata protocol is 20 seconds all-out, then 10 seconds of rest, for 7-8 rounds (Tabata 1996); the short rest is the point.',
+  'Continuous cardio · move on when ready': 'This was one steady block, not sets, so there\u2019s no recovery to time; take a breather and start the next exercise when ready.',
+  'Conditioning · partial recovery': 'Conditioning work keeps rests short and incomplete on purpose; start the next set once your breathing settles enough to keep good form.',
 };
 
 function formatTimer(s){
