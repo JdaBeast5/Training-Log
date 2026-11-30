@@ -5090,7 +5090,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-more-sheet.js`. Sabotage: restore the blue tile background, and criterion 1 must fail.
 - **Files:** `index.html` (3540–3556, the 904 override 6221; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, and `tools/visual/harness.js` (one state).
 - **Risk:** low.
-- **Status:** shipped in v3.695 (PR #294), awaiting the owner's merge. The harness gained tabs-more-<theme>-402.
+- **Status:** done (v3.695, PR #294, merged 2026-11-29).
 
 ### UX-56: The coach chat: a sheet like every other
 - **Why:**
@@ -5116,7 +5116,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-coach-sheet.js`. Sabotage: restore `border-radius:22px` and the corner margin, and criterion 1 must fail (for A).
 - **Files:** `index.html` (2836–2900, 4946–4948, the 904 block ~6219; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, and `tools/visual/harness.js` (one state). Re-pin `test-coach-header-button.js` if it pins the panel geometry.
 - **Risk:** low.
-- **Status:** ready. Owner's answer (2026-11-24): all as recommended: **A, a bottom sheet**.
+- **Status:** shipped in v3.696 (PR #295), awaiting the owner's merge. The harness gained tabs-chat-<theme>-402 (a viewport shot).
 
 ### UX-57: Exercise history and Search sheets: ruled figures, no mono, and focus that lands on the sheet
 - **Why:**
