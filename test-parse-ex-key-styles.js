@@ -16,7 +16,7 @@
 // Sabotage: drop medical from parseExKey's style table, and criteria 1 and 2
 // and the round trip fail; drop exKeyForLocation's watersports branch, and
 // criterion 3 and the round trip fail.
-const { readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-parse-ex-key-styles.js');
@@ -50,6 +50,7 @@ test('criterion 2: readExCorpus with one medical key returns 1 entry', async (as
 test('criterion 3: exKeyForLocation builds the styled watersports key, matching what exKey writes', (assert)=>{
   const [r] = runSandbox([extractFunction(src, 'exKeyForLocation'), extractFunction(src, 'slugifyExerciseName'),
     `var activeMartialArt = 'boxing', activeCyclingStyle = 'road', activeWatersportsStyle = 'surfing', activeMedicalStyle = 'diabetes';`,
+    ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52): exKey's helpers */
     extractFunction(src, 'exKey')],
     `__capture.push([exKeyForLocation({program: 'watersports', style: 'surfing', dayId: 'd1', idx: 0}), exKey('watersports', 'd1', 0)]);`);
   assert.strictEqual(r[0], 'ex:watersports:surfing:d1:0');
@@ -78,7 +79,7 @@ test('criterion 4: combat, cycling, watersports, plain, :sub: and unresolvable k
 });
 
 test('round trip: for every style of every styled program, the key exKey writes parses back, and the location index points at that same key', (assert)=>{
-  const [r] = runSandbox([...DATA, extractFunction(src, 'parseExKey'), extractFunction(src, 'slugifyExerciseName'), extractFunction(src, 'exKey'),
+  const [r] = runSandbox([...DATA, ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52) */ extractFunction(src, 'parseExKey'), extractFunction(src, 'slugifyExerciseName'), extractFunction(src, 'exKey'),
     extractFunction(src, 'exKeyForLocation'), extractConst(src, 'YOGA_STYLES'), 'var exerciseLocationIndex = null;', extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), /* v3.549 (BL-54) */ extractFunction(src, 'getExerciseLocationIndex'),
     `var activeMartialArt, activeCyclingStyle, activeWatersportsStyle, activeMedicalStyle;`], `
     const bad = []; let checked = 0;

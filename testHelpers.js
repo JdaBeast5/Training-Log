@@ -435,7 +435,23 @@ function runJsdom(bodyHtml, globalsSetup, scriptChunks){
   return { window: dom.window, document: dom.window.document };
 }
 
+// v3.709 (BL-52): exKey builds its key through exKeyBase, which reads the
+// active day-count variant (dayCountVariantFor) and the style segment
+// (exStyleOf). A sandbox that extracts exKey, subSelectionKey or
+// exKeyForLocation's index adds these real chunks. `declare` adds the two
+// globals they read (daysPerWeekPref = null, activeYogaStyle = 'flow') for a
+// sandbox that doesn't declare them itself; `consts` false skips the
+// DAYS_PER_WEEK_* tables for a sandbox that already extracts them.
+function exKeyChunks(src, {declare = true, consts = true} = {}){
+  return [
+    ...(declare ? ["var daysPerWeekPref = null, activeYogaStyle = 'flow';"] : []),
+    ...(consts ? ['DAYS_PER_WEEK_PROGRAMS', 'DAYS_PER_WEEK_STYLE_CONTAINERS', 'PROGRAM_DAY_COUNT_VARIANTS'].map(n => extractConst(src, n)) : []),
+    ...['dayCountVariantFor', 'exStyleOf', 'exKeyBase'].map(n => extractFunction(src, n)),
+  ];
+}
+
 module.exports = {
+  exKeyChunks,
   readIndexSource,
   extractFunction,
   extractConst,

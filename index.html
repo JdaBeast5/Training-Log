@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.708';
+const APP_VERSION = '3.709';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -7826,7 +7826,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 10; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 11; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -9785,6 +9785,10 @@ const WHATS_NEW = {
   '3.708': { headline: 'Swap your own exercises too', points: [
     'An exercise you added yourself, if it\'s in the library, can now be swapped for an alternative like any other. Before, the swap was saved but never took effect.',
   ]},
+  '3.709': { headline: 'Each weekly schedule keeps its own history', points: [
+    'When you train a program on a different number of days a week, each schedule now keeps its own exercise history, so last time and your records always match the exercise in front of you. Each yoga style keeps its own too.',
+    'Sets you logged since early November move to the schedule they were done on, once, with a copy kept first. Anything the app can\'t place for certain stays where it was.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -9884,6 +9888,7 @@ function blobToBase64(blob){
 }
 
 let trailingSlotsMovePending = false; // v3.561 (BL-72): set by runMigrations, cleared by finishTrailingSlotsMove
+let variantKeysMovePending = false; // v3.709 (BL-52): set by runMigrations, cleared by finishVariantKeysMove
 async function runMigrations(){
   let version = 0;
   try{
@@ -10197,6 +10202,12 @@ async function runMigrations(){
   // custom programs are loaded (finishTrailingSlotsMove); until it succeeds,
   // the stamp below stays at the old version so the next launch retries it.
   if(version < 9) trailingSlotsMovePending = true;
+  // v11 (v3.709, BL-52): day-count variants and yoga styles get their own
+  // history keys. Name-stamped entries move to the key whose slot holds that
+  // name; nothing unstamped moves. It runs from init after the v9 move
+  // (finishVariantKeysMove), with a backup first; until it succeeds the stamp
+  // stays at 10, so the next launch retries it.
+  if(version < 11) variantKeysMovePending = true;
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -10223,7 +10234,7 @@ async function runMigrations(){
     // leave them stranded there forever, which is the failure worth avoiding.
     if(photoMigrationComplete){
       // v9 (BL-72): stamp 8 until the trailing-slot move has completed.
-      const stamp = trailingSlotsMovePending ? Math.min(SCHEMA_VERSION, 8) : SCHEMA_VERSION;
+      const stamp = trailingSlotsMovePending ? Math.min(SCHEMA_VERSION, 8) : variantKeysMovePending ? Math.min(SCHEMA_VERSION, 10) : SCHEMA_VERSION;
       if(stamp > version){ try{ await window.storage.set('meta:schemaVersion', String(stamp)); }catch(e){} }
     }
   }
@@ -10275,7 +10286,167 @@ async function finishTrailingSlotsMove(){
   try{ ok = await migrateTrailingSlotsV9(); }catch(e){ ok = false; }
   if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
   trailingSlotsMovePending = false;
+  // v3.709 (BL-52): the v11 move still to come holds the stamp at 10.
+  try{ await window.storage.set('meta:schemaVersion', String(variantKeysMovePending ? Math.min(SCHEMA_VERSION, 10) : SCHEMA_VERSION)); }catch(e){}
+}
+
+// v3.709 (BL-52, owner 2026-11-30): the v11 move. Runs after the v9 move has
+// completed (it needs the trailing rows already off their positional keys).
+async function finishVariantKeysMove(){
+  if(!variantKeysMovePending || trailingSlotsMovePending) return;
+  let ok = false;
+  try{ ok = await migrateVariantKeysV11(); }catch(e){ ok = false; }
+  if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
+  variantKeysMovePending = false;
   try{ await window.storage.set('meta:schemaVersion', String(SCHEMA_VERSION)); }catch(e){}
+}
+const MIGRATION_BACKUP_V11_KEY = 'migration-backup-v11';
+// Every layout a stored built-in key's slot could have been written under:
+// for a plain key, the authored days (its own) and each day-count variant;
+// for yoga's shared keys, Flow's days (its own) and every other style, each
+// with its variants. Built from the static tables, never today's layout.
+function variantLayoutsFor(program, style){
+  const vt = PROGRAM_DAY_COUNT_VARIANTS[program] || {};
+  const out = [];
+  if(program === 'yoga'){
+    for(const [s, def] of Object.entries(YOGA_STYLES)){
+      if(s !== 'flow') out.push({style: s, variant: null, days: def.days});
+      for(const [n, v] of Object.entries(vt[s] || {})) if(v && v.days) out.push({style: s === 'flow' ? null : s, variant: Number(n), days: v.days});
+    }
+    return {own: YOGA_STYLES.flow.days, others: out};
+  }
+  if(DAYS_PER_WEEK_STYLE_CONTAINERS.includes(program)){
+    const styles = getStyleContainerAccessor(program).styles;
+    for(const [n, v] of Object.entries(vt[style] || {})) if(v && v.days) out.push({style, variant: Number(n), days: v.days});
+    return {own: ((styles || {})[style] || {}).days || null, others: out};
+  }
+  for(const [n, v] of Object.entries(vt)) if(v && v.days) out.push({style: null, variant: Number(n), days: v.days});
+  return {own: (DAYS_PER_WEEK_ORIGINAL[program] || {}).days || null, others: out};
+}
+// Whether a slot holds the exercise a stamped entry (or a stored swap) names.
+// A plain key holds the slot's exercise (a replaced slot's old one, BL-35);
+// a :sub: key holds a listed substitute, or a replaced slot's new exercise.
+function variantSlotHolds(slotEx, name, subSlug){
+  if(!slotEx || !slotEx.name || typeof name !== 'string') return false;
+  const same = (a, b)=> canonicalExName(canonicalExerciseName(a)) === canonicalExName(canonicalExerciseName(b));
+  if(subSlug == null) return same(name, slotEx.legacyName || slotEx.name);
+  if(slugifyExerciseName(name) !== subSlug) return false;
+  if(slotEx.legacyName && same(name, slotEx.name)) return true;
+  return (EXERCISE_SUBS[slotEx.name] || []).some(n => same(n, name));
+}
+function variantTargetKey(prefix, program, layout, dayId, idx, rest){
+  return `${prefix}:${program}:${layout.style ? layout.style + ':' : ''}${layout.variant ? 'v' + layout.variant + ':' : ''}${dayId}:${idx}${rest}`;
+}
+// Returns true when the move is complete (or there was nothing to move),
+// false when the backup couldn't be written (nothing moved).
+async function migrateVariantKeysV11(){
+  const get = async (k)=>{ try{ const r = await window.storage.get(k); return r && r.value != null ? r.value : null; }catch(e){ return null; } };
+  const list = async (prefix)=>{ try{ const r = await window.storage.list(prefix); return (r && r.keys) || []; }catch(e){ return []; } };
+  // Reads a stored key as plain parts: [program, style|null, dayId, idx, subSlug|null].
+  const read = (key, prefix)=>{
+    const parts = key.slice(prefix.length + 1).split(':');
+    const program = parts[0];
+    if(!DAYS_PER_WEEK_PROGRAMS.includes(program)) return null;
+    let at = 1, style = null;
+    if(program === 'yoga'){ if(Object.prototype.hasOwnProperty.call(YOGA_STYLES, parts[1])) return null; } // already a style key
+    else if(DAYS_PER_WEEK_STYLE_CONTAINERS.includes(program)){ style = parts[1]; at = 2; }
+    if(/^v\d+$/.test(parts[at] || '')) return null; // already a variant key
+    const dayId = parts[at], idxStr = parts[at + 1];
+    if(!dayId || !/^\d+$/.test(idxStr || '')) return null; // only built-in (numeric) slots
+    const tail = parts.slice(at + 2);
+    if(tail.length && !(tail.length === 2 && tail[0] === 'sub')) return null;
+    return {program, style, dayId, idx: Number(idxStr), subSlug: tail.length ? tail[1] : null, rest: tail.length ? ':' + tail.join(':') : ''};
+  };
+  const slotIn = (days, dayId, idx)=> ((days || {})[dayId] && days[dayId].exercises || [])[idx];
+  // The layout you're on now, for this key's program (and style): the tie-break
+  // when several layouts hold the same exercise at that slot.
+  const activeFor = (k)=>{
+    const st = k.program === 'yoga' ? activeYogaStyle : k.style;
+    return {variant: dayCountVariantFor(k.program, st), style: k.program === 'yoga' ? (st && st !== 'flow' ? st : null) : k.style};
+  };
+  const pick = (k, hits)=>{
+    if(hits.length === 1) return hits[0];
+    const a = activeFor(k);
+    const mine = hits.filter(l => (l.variant || null) === a.variant && (l.style || null) === (a.style || null));
+    return mine.length === 1 ? mine[0] : null;
+  };
+  // One target layout for a name, or null: its own layout first; else exactly
+  // one other, or (when several hold it) the one you're on now.
+  const targetFor = (k, name)=>{
+    const {own, others} = variantLayoutsFor(k.program, k.style);
+    if(variantSlotHolds(slotIn(own, k.dayId, k.idx), name, k.subSlug)) return null;
+    return pick(k, others.filter(l => variantSlotHolds(slotIn(l.days, k.dayId, k.idx), name, k.subSlug)));
+  };
+
+  const writes = new Map(); // key -> new value (null deletes)
+  const sources = new Set(); // keys entries leave (written after every destination)
+  const original = new Map();
+  const value = async (k)=>{ if(!original.has(k)) original.set(k, await get(k)); return writes.has(k) ? writes.get(k) : original.get(k); };
+
+  for(const key of await list('ex:')){
+    const k = read(key, 'ex');
+    if(!k) continue;
+    let log;
+    try{ log = JSON.parse(await value(key)); }catch(e){ continue; }
+    if(!Array.isArray(log)) continue;
+    const keep = [], moved = new Map(); // dst -> entries
+    for(const e of log){
+      const t = e && typeof e.n === 'string' ? targetFor(k, e.n) : null;
+      if(!t){ keep.push(e); continue; }
+      const dst = variantTargetKey('ex', k.program, t, k.dayId, k.idx, k.rest);
+      if(!moved.has(dst)) moved.set(dst, []);
+      moved.get(dst).push(e);
+    }
+    if(!moved.size) continue;
+    for(const [dst, entries] of moved){
+      let have = [];
+      try{ const v = await value(dst); have = v ? JSON.parse(v) : []; }catch(e){ have = []; }
+      if(!Array.isArray(have)) have = [];
+      const dates = new Set(have.map(x => x && x.date));
+      // A date already logged at the destination stays where it is.
+      for(const e of entries){ if(dates.has(e.date)) keep.push(e); else { have.push(e); dates.add(e.date); } }
+      have.sort((a, b)=> (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+      writes.set(dst, JSON.stringify(have));
+    }
+    keep.sort((a, b)=> (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    writes.set(key, keep.length ? JSON.stringify(keep) : null);
+    sources.add(key);
+  }
+  // A stored swap moves with its slot when exactly one other layout lists it.
+  for(const key of await list('exercise-sub:')){
+    const k = read(key, 'exercise-sub');
+    if(!k || k.subSlug != null) continue;
+    const chosen = await value(key);
+    if(!chosen) continue;
+    const {own, others} = variantLayoutsFor(k.program, k.style);
+    const lists = (days)=>{ const ex = slotIn(days, k.dayId, k.idx); return !!ex && (EXERCISE_SUBS[ex.name] || []).includes(chosen); };
+    if(lists(own)) continue;
+    const hit = pick(k, others.filter(l => lists(l.days)));
+    if(!hit || !hit.variant) continue;
+    // Selections key by style only for medical (not a day-count program), so a yoga style's choice keys as Flow's.
+    const dst = variantTargetKey('exercise-sub', k.program, {style: null, variant: hit.variant}, k.dayId, k.idx, '');
+    if(await value(dst) != null) continue;
+    writes.set(dst, chosen);
+    writes.set(key, null);
+    sources.add(key);
+  }
+  if(!writes.size) return true;
+
+  // Backup: every key this move changes, as it was (null: it didn't exist). No backup, no move.
+  let backup = {};
+  { const v = await get(MIGRATION_BACKUP_V11_KEY); try{ backup = v ? JSON.parse(v) : {}; }catch(e){ backup = {}; } }
+  for(const k of writes.keys()) if(!(k in backup)) backup[k] = original.has(k) ? original.get(k) : await get(k);
+  try{
+    await window.storage.set(MIGRATION_BACKUP_V11_KEY, JSON.stringify(backup));
+    if(await get(MIGRATION_BACKUP_V11_KEY) == null) return false;
+  }catch(e){ return false; }
+  // Destinations first, then sources, so an interrupted move never loses an entry.
+  const order = [...writes.keys()].sort((a, b)=> sources.has(a) - sources.has(b));
+  for(const k of order){
+    const v = writes.get(k);
+    try{ if(v == null) await window.storage.delete(k); else await window.storage.set(k, v); }catch(e){ return false; }
+  }
+  return true;
 }
 // Returns true when the move is complete (or there was nothing to move),
 // false when the backup couldn't be written (nothing moved).
@@ -28967,21 +29138,50 @@ function slotIdOf(ex, i){
   return ex.__srcIndex ?? i;
 }
 
+// v3.709 (BL-52, owner 2026-11-30): the day-count variant a program's days
+// come from right now (daysPerWeekPref with a variant for this program, and
+// for a style container, for its style), or null for the authored days.
+function dayCountVariantFor(program, style){
+  if(daysPerWeekPref == null || !DAYS_PER_WEEK_PROGRAMS.includes(program)) return null;
+  const v = PROGRAM_DAY_COUNT_VARIANTS[program] || {};
+  const table = DAYS_PER_WEEK_STYLE_CONTAINERS.includes(program) ? (v[style] || {}) : v;
+  return table[daysPerWeekPref] ? daysPerWeekPref : null;
+}
+// The style segment of a program's history keys: combat, cycling,
+// watersports and medical always; yoga (BL-52) for every style but Flow,
+// which keeps the keys all yoga styles shared before v3.709.
+function exStyleOf(program){
+  if(program === 'combat') return activeMartialArt;
+  if(program === 'cycling') return activeCyclingStyle;
+  if(program === 'watersports') return activeWatersportsStyle;
+  if(program === 'medical') return activeMedicalStyle;
+  if(program === 'yoga') return activeYogaStyle && activeYogaStyle !== 'flow' ? activeYogaStyle : null;
+  return null;
+}
+// v3.709 (BL-52): a built-in row (a numeric slot) on a day-count variant keys
+// as ex:<program>[:<style>]:v<N>:<dayId>:<idx>, so each day count keeps its
+// own history. Rows keyed by name (custom c-, focus f-, bonus a-; BL-72) are
+// the same exercise whatever the day count and keep one key (owner).
+function exKeyBase(program, dayId, idx){
+  const style = exStyleOf(program);
+  const styleForVariant = program === 'yoga' ? activeYogaStyle : style;
+  const v = typeof idx === 'number' ? dayCountVariantFor(program, styleForVariant) : null;
+  return `${style ? style + ':' : ''}${v ? 'v' + v + ':' : ''}${dayId}:${idx}`;
+}
 function exKey(program, dayId, idx, subVariant){
   const suffix = subVariant ? `:sub:${slugifyExerciseName(subVariant)}` : '';
-  if(program === 'combat') return `ex:${program}:${activeMartialArt}:${dayId}:${idx}${suffix}`;
-  if(program === 'cycling') return `ex:${program}:${activeCyclingStyle}:${dayId}:${idx}${suffix}`;
-  if(program === 'watersports') return `ex:${program}:${activeWatersportsStyle}:${dayId}:${idx}${suffix}`;
-  if(program === 'medical') return `ex:${program}:${activeMedicalStyle}:${dayId}:${idx}${suffix}`;
-  return `ex:${program}:${dayId}:${idx}${suffix}`;
+  return `ex:${program}:${exKeyBase(program, dayId, idx)}${suffix}`;
 }
 
 // Storage key for which substitute (if any) is currently selected for one
 // exact program/day/slot — namespaced the same way as exKey so medical
-// styles don't collide with each other.
+// styles don't collide with each other. v3.709 (BL-52): and so a day-count
+// variant's slot keeps its own choice (its exercise differs).
 function subSelectionKey(program, dayId, idx){
+  const v = typeof idx === 'number' ? dayCountVariantFor(program, program === 'yoga' ? activeYogaStyle : exStyleOf(program)) : null;
+  const vSeg = v ? 'v' + v + ':' : '';
   if(program === 'medical') return `exercise-sub:${program}:${activeMedicalStyle}:${dayId}:${idx}`;
-  return `exercise-sub:${program}:${dayId}:${idx}`;
+  return `exercise-sub:${program}:${vSeg}${dayId}:${idx}`;
 }
 
 // True whenever `ex` is the result of an active substitution swap — the
@@ -29048,38 +29248,46 @@ let exerciseLocationIndex = null;
 function getExerciseLocationIndex(){
   if(exerciseLocationIndex) return exerciseLocationIndex;
   const index = {};
-  const addDays = (progKey, days, style) => {
+  const addDays = (progKey, days, style, variant) => {
     Object.entries(days || {}).forEach(([dayId, day]) => {
       (day.exercises || []).forEach((ex, idx) => {
         if(!ex || !ex.name) return;
         // v3.564 (BL-35): a replaced slot's plain key holds the OLD exercise's sets, so index it under legacyName.
         const name = canonicalExName(ex.legacyName || ex.name); // v3.549 (BL-54): keyed by the canonical name
         if(!index[name]) index[name] = [];
-        index[name].push({program: progKey, dayId, idx, style});
+        index[name].push({program: progKey, dayId, idx, style, variant: variant || null});
       });
     });
   };
+  // v3.709 (BL-52): each day-count variant's days log under their own keys.
+  const addVariants = (progKey, table, style) => Object.entries(table || {}).forEach(([n, v]) => { if(v && v.days) addDays(progKey, v.days, style, Number(n)); });
   Object.entries(programs).forEach(([progKey, prog]) => {
     // medical/combat/cycling/watersports/yoga are placeholders here (days:{})
     // — their real content lives in the *_STYLES consts, added below instead.
     if(['medical','combat','cycling','watersports','yoga'].includes(progKey)) return;
-    addDays(progKey, prog.days, null);
+    // v3.709 (BL-52): the authored days (programs[key].days follows the active day count).
+    const authored = (typeof DAYS_PER_WEEK_ORIGINAL !== 'undefined' && DAYS_PER_WEEK_ORIGINAL[progKey]) || prog;
+    addDays(progKey, authored.days, null);
+    if(DAYS_PER_WEEK_PROGRAMS.includes(progKey)) addVariants(progKey, PROGRAM_DAY_COUNT_VARIANTS[progKey], null);
   });
   Object.entries(MEDICAL_STYLES).forEach(([styleKey, style]) => addDays('medical', style.days, styleKey));
-  Object.entries(COMBAT_STYLES).forEach(([styleKey, style]) => addDays('combat', style.days, styleKey));
-  Object.entries(CYCLING_STYLES).forEach(([styleKey, style]) => addDays('cycling', style.days, styleKey));
-  Object.entries(WATERSPORTS_STYLES).forEach(([styleKey, style]) => addDays('watersports', style.days, styleKey));
-  Object.entries(YOGA_STYLES).forEach(([styleKey, style]) => addDays('yoga', style.days, null)); // yoga styles share one storage key regardless of style — see exKey
+  // v3.709 (BL-52): each style's day-count variants too; yoga styles (but Flow) have their own keys.
+  for(const [prog, table] of [['combat', COMBAT_STYLES], ['cycling', CYCLING_STYLES], ['watersports', WATERSPORTS_STYLES], ['yoga', YOGA_STYLES]]){
+    Object.entries(table).forEach(([styleKey, style]) => {
+      addDays(prog, style.days, styleKey);
+      addVariants(prog, (PROGRAM_DAY_COUNT_VARIANTS[prog] || {})[styleKey], styleKey);
+    });
+  }
   exerciseLocationIndex = index;
   return index;
 }
 
 function exKeyForLocation(loc){
-  if(loc.program === 'combat') return `ex:combat:${loc.style}:${loc.dayId}:${loc.idx}`;
-  if(loc.program === 'cycling') return `ex:cycling:${loc.style}:${loc.dayId}:${loc.idx}`;
-  if(loc.program === 'medical') return `ex:medical:${loc.style}:${loc.dayId}:${loc.idx}`;
-  if(loc.program === 'watersports') return `ex:watersports:${loc.style}:${loc.dayId}:${loc.idx}`; // v3.536 (BL-53)
-  return `ex:${loc.program}:${loc.dayId}:${loc.idx}`;
+  // v3.709 (BL-52): the same shape exKey writes: a style segment (yoga's only
+  // when not Flow), then v<N> on a day-count variant's days.
+  const style = loc.program === 'yoga' ? (loc.style && loc.style !== 'flow' ? loc.style : null)
+    : (['combat', 'cycling', 'medical', 'watersports'].includes(loc.program) ? loc.style : null);
+  return `ex:${loc.program}:${style ? style + ':' : ''}${loc.variant ? 'v' + loc.variant + ':' : ''}${loc.dayId}:${loc.idx}`;
 }
 
 // Most recent logged top set for this exact exercise name, searched across
@@ -45606,28 +45814,43 @@ function parseExKey(key){
   // them. v3.536 (BL-53): medical joins, so medical, prenatal, postpartum and
   // rehab logs reach PRs, History and volume.
   // Read lazily, so only the table for the key's own program is touched.
-  const STYLE_TABLES = {combat: ()=> COMBAT_STYLES, cycling: ()=> CYCLING_STYLES, watersports: ()=> WATERSPORTS_STYLES, medical: ()=> MEDICAL_STYLES};
-  if(STYLE_TABLES[program] && parts.length >= 5){
-    const style = parts[2], dayId = parts[3], idx = Number(parts[4]);
-    const styleDef = STYLE_TABLES[program]()[style];
-    const dayDef = styleDef && styleDef.days[dayId];
-    if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx]) return null;
-    return {
-      program, dayId, idx,
-      exDef: legacyExDef(dayDef.exercises[idx], parts[5]),
-      dayLabel: `${(programs[program] || {}).label || program} (${styleDef.label}) · ${dayDef.label}`,
-      programLabel: `${(programs[program] || {}).label || program} (${styleDef.label})`, dayName: dayDef.label, // v3.631 (BL-22): the CSV's columns
-    };
+  const STYLE_TABLES = {combat: ()=> COMBAT_STYLES, cycling: ()=> CYCLING_STYLES, watersports: ()=> WATERSPORTS_STYLES, medical: ()=> MEDICAL_STYLES, yoga: ()=> YOGA_STYLES};
+  // v3.709 (BL-52): [style:][v<N>:]dayId:idx. A yoga key carries a style only
+  // when it isn't Flow's (Flow keeps the shared keys); a day-count variant's
+  // key carries v<N> and is read against that variant's days.
+  let at = 2, style = null, styleDef = null;
+  if(STYLE_TABLES[program] && (program !== 'yoga' || Object.prototype.hasOwnProperty.call(YOGA_STYLES, parts[2]))){
+    style = parts[2]; styleDef = STYLE_TABLES[program]()[style]; at = 3;
+    if(!styleDef) return null;
   }
-  const dayId = parts[2], idx = Number(parts[3]);
+  let variant = null;
+  if(/^v\d+$/.test(parts[at] || '')){ variant = Number(parts[at].slice(1)); at++; }
+  // A plain key reads as before (programs[key].days: today's layout), so
+  // unstamped history from before BL-51 keeps the label it had.
+  const yogaVariantStyle = program === 'yoga' && !styleDef && variant != null ? 'flow' : null;
+  if(parts.length < at + 2) return null;
+  const dayId = parts[at], idx = Number(parts[at + 1]), after = parts[at + 2];
   const progDef = programs[program];
-  const dayDef = progDef && progDef.days[dayId];
+  let days;
+  if(variant != null){
+    const vt = PROGRAM_DAY_COUNT_VARIANTS[program] || {};
+    const vStyle = style || yogaVariantStyle;
+    const v = (vStyle ? (vt[vStyle] || {}) : vt)[variant];
+    days = v && v.days;
+  }else if(styleDef){
+    days = styleDef.days;
+  }else{
+    days = progDef && progDef.days;
+  }
+  const dayDef = days && days[dayId];
   if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx]) return null;
+  const progLabel = (progDef || {}).label || program;
+  const programLabel = styleDef ? `${progLabel} (${styleDef.label})` : progLabel;
   return {
     program, dayId, idx,
-    exDef: legacyExDef(dayDef.exercises[idx], parts[4]),
-    dayLabel: `${progDef.label} · ${dayDef.label}`,
-    programLabel: progDef.label, dayName: dayDef.label, // v3.631 (BL-22): the CSV's columns
+    exDef: legacyExDef(dayDef.exercises[idx], after),
+    dayLabel: `${programLabel} · ${dayDef.label}`,
+    programLabel, dayName: dayDef.label, // v3.631 (BL-22): the CSV's columns
   };
 }
 
@@ -53270,6 +53493,7 @@ if(activeUserId){
     // key it does not recognise.
     await loadAndInstallCustomPrograms();
     await finishTrailingSlotsMove(); // v3.561 (BL-72): needs the styles, day count and custom programs above
+    await finishVariantKeysMove(); // v3.709 (BL-52): after the v9 move
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior

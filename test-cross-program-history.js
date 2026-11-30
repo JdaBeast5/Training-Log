@@ -25,6 +25,7 @@ function buildChunks(){
     extractFunction(src, 'normalizeExEntry'),
     `var exerciseLocationIndex = null;`,
     extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), // v3.549 (BL-54)
+    extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), /* 2026-11-30 (v3.709, BL-52) */ // the index covers each day-count variant
     extractFunction(src, 'getExerciseLocationIndex'),
     extractFunction(src, 'exKeyForLocation'),
     extractFunction(src, 'programLabelFor'),

@@ -15,7 +15,7 @@
 // Sabotage 1: make slotIdOf return i for custom rows → criteria 3 and 5 fail.
 // Sabotage 2: delete the source before writing the target → 4(d) loses entries.
 const vm = require('vm');
-const { readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
+const { exKeyChunks, readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-stable-trailing-keys.js');
@@ -24,7 +24,9 @@ const CONSTS = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'MEDICAL_STYLES', 'COM
   'ACCUMULATION_ACCESSORY_POOL', 'FOCUS_ELIGIBLE_PROGRAMS', 'BODY_GOAL_FOCUS', 'EXERCISE_SUBS', 'MIGRATION_BACKUP_V9_KEY', 'TRAILING_STYLE_TABLES'];
 const FNS = ['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'normalizeExEntry', 'getExLog', 'applyExerciseSubs',
   'getBodyGoalFocusExercises', 'trailingDaysFor', 'trailingDayFor', 'trailingExKey', 'trailingSubKey', 'migrateTrailingSlotsV9'];
-const CODE = [...CONSTS.map(c => extractConst(src, c)), ...FNS.map(f => extractFunction(src, f))].join('\n');
+const CODE = [...CONSTS.map(c => extractConst(src, c)), "var daysPerWeekPref = null, activeYogaStyle = 'flow';", /* 2026-11-30 (v3.709, BL-52): exKey's helpers */
+  extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {declare: false, consts: false}),
+  ...FNS.map(f => extractFunction(src, f))].join('\n');
 
 async function sandbox(store, body){
   const ctx = vm.createContext({console, __out: null, __store: store});
@@ -157,17 +159,18 @@ test('the backup comes first: if it can\'t be written, nothing moves', async (as
 
 test('the move waits for its inputs: runMigrations marks it pending and stamps 8; finishTrailingSlotsMove (after styles and custom programs load) stamps 9 only on success', async (assert)=>{
   // 2026-11-30 (v3.704, BL-88): v10 (custom programs' blocks flag) follows v9; the v9 hold below is unchanged.
-  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 10;/);
+  // 2026-11-30 (v3.709, BL-52): v11 (the day-count history keys) follows; it holds the stamp at 10 until its own move completes.
+  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 11;/);
   const rm = extractFunction(src, 'runMigrations');
   assert.match(rm, /if\(version < 9\) trailingSlotsMovePending = true;/);
-  assert.match(rm, /const stamp = trailingSlotsMovePending \? Math\.min\(SCHEMA_VERSION, 8\) : SCHEMA_VERSION;/);
+  assert.match(rm, /const stamp = trailingSlotsMovePending \? Math\.min\(SCHEMA_VERSION, 8\) : variantKeysMovePending \? Math\.min\(SCHEMA_VERSION, 10\) : SCHEMA_VERSION;/);
   const init = src.slice(src.indexOf('(async function init(){'));
   const at = (re) => init.search(re);
   assert.ok(at(/await finishTrailingSlotsMove\(\);/) > at(/await loadAndInstallCustomPrograms\(\);/) && at(/await loadAndInstallCustomPrograms\(\);/) > at(/await loadYogaStyle\(\);/)
     && at(/await finishTrailingSlotsMove\(\);/) > at(/await loadDaysPerWeekPref\(\);/), 'after the styles, the day-count pref and the custom programs');
   const finish = extractFunction(src, 'finishTrailingSlotsMove');
   const runFinish = async (ok) => { const ctx = vm.createContext({__store: {}}); await vm.runInContext(`(async ()=>{
-    var trailingSlotsMovePending = true; const SCHEMA_VERSION = 9;
+    var trailingSlotsMovePending = true, variantKeysMovePending = false; const SCHEMA_VERSION = 9; // v3.709 (BL-52): no v11 move pending here
     var window = {storage: {set: async (k, v) => { __store[k] = v; }}};
     async function migrateTrailingSlotsV9(){ return ${ok}; }
     ${finish}

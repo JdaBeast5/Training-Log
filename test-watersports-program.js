@@ -13,7 +13,7 @@
 // STYLE_KEY_FOR_PROGRAM) get their own direct coverage since no other
 // container (combat/cycling/yoga) has this in the suite yet — this is the
 // first one to get it, not a gap unique to watersports.
-const { readIndexSource, extractConst, extractFunction, extractElementById, runSandbox, runSandboxAsync, runJsdom, makeRunner } = require('./testHelpers.js');
+const { exKeyChunks, readIndexSource, extractConst, extractFunction, extractElementById, runSandbox, runSandboxAsync, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -306,6 +306,7 @@ test('the Learn view has a real #watersportsTechniquesCard / #watersportsTechniq
 test('exKey and workoutKey namespace by the active watersports style, matching the combat/cycling pattern exactly (so Surfing and a future Skimboarding never collide on the same day/slot)', (assert)=>{
   const chunks = [
     extractFunction(src, 'slugifyExerciseName'),
+    ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52): exKey's helpers */
     extractFunction(src, 'exKey'),
     extractFunction(src, 'workoutKey'),
   ];
@@ -360,6 +361,7 @@ test('getExerciseLocationIndex includes watersports styles (excluded from the le
     extractConst(src, 'WATERSPORTS_STYLES'),
     `var exerciseLocationIndex = null;`,
     extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), // v3.549 (BL-54)
+    "var DAYS_PER_WEEK_PROGRAMS = [], PROGRAM_DAY_COUNT_VARIANTS = {};", /* 2026-11-30 (v3.709, BL-52) */ // day-count variants: outside this test
     extractFunction(src, 'getExerciseLocationIndex'),
   ];
   const [locs] = runSandbox(chunks, `__capture.push(getExerciseLocationIndex()['Straight-Arm Lat Pulldown']);`);
