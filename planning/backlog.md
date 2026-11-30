@@ -2,13 +2,11 @@
 
 **Foldables (2026-11-30, against v3.701, business-manager from the design-engineer's `design-vision.md` §10; build-automator review against v3.703 the same day).** The owner sent eight screenshots of v3.701 unfolded on his iPhone Duo: the tab bar covering text, the cog under the clock, Food's clipped first letters, the milestone banner across the fold, and Log set off screen. There are 18 new items, UX-75 to UX-92, plus TOOL-03 (the harness at the Duo's shape, outside the loop), in a new section before "Tooling and docs outside the build loop". The business call is `business.md` §9, and the slots are roadmap 72g–72q and 86a–86g.
 - **Renumbered:** the Screen readout is **UX-92**. It was written as UX-74, but the routine builder ("Bring your own routine", below) had already taken UX-74 on `Branch-1`.
-- **`ready` now:** UX-92 (no gate). Then UX-75, UX-76 and UX-77 after TOOL-03, and UX-78 and UX-81 after UX-75.
-- **Waiting:**
-  - UX-82 (rail or bar) and UX-84 (the footer) are `needs-owner`.
-  - UX-79 waits for the owner's UX-82 answer, and UX-80 (Log set on screen) waits for UX-79.
-  - UX-83 waits on UX-92's readout from the device.
+- **Owner's answers (2026-11-30):** the rail (UX-82 A); the footer moves (UX-84); a render of the two-page finish (UX-90); Bench mode not yet (UX-91); the foldables go ahead of the held migrations. The full list is in the section's "Owner's answers, 2026-11-30".
+- **`ready` now:** UX-92 (no gate). Then UX-75, UX-76, UX-77 and UX-84 after TOOL-03; UX-78 and UX-81 after UX-75; UX-82 (the rail) after UX-77; UX-79 after UX-82; UX-80 (Log set on screen) after UX-79.
+- **Waiting:** UX-83 waits on UX-92's readout from the device, which the owner sends once UX-92 ships.
 - **Later, `ready (after BL-38)`:** UX-85 to UX-89, after the launch gate. UX-86 also waits for UX-81.
-- **Later, `needs-owner`:** UX-90 and UX-91.
+- **Later, not ready:** UX-90 (the design-engineer renders it after UX-80 ships; the owner approves the render) and UX-91 (revisit once he has tried the Duo half-open).
 - **Noted:**
   - UX-14 and UX-21 name a test that no longer exists (a dated note on each).
   - TOOL-03 is outside the loop and needs a builder (the design-engineer, as with TOOL-02). Its PR must mark it `done` in this file, or the loop never sees it.
@@ -6313,6 +6311,17 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **No dead-CSS sweep follows these items.** UX-15 shipped in v3.702 (PR #301), so it no longer runs after them. An item that replaces an open-posture rule removes the old one in the same version.
 - **Build-automator review (2026-11-30, against v3.703, `origin/Branch-1` 9c0c0b6).** Changes made: UX-74 renumbered **UX-92** (the routine builder took UX-74 on Branch-1 first); UX-75's 904 values and its Files line; UX-76's overflow value and risk note; UX-77's zoom run made evidence, not a pass condition; UX-78 now waits for UX-75; UX-79 now waits for the owner's UX-82 answer; UX-81's selectors; UX-82 moved ahead of UX-79; UX-85 to UX-89 now wait for BL-38 in their status, so the loop can't take them before the launch gate; UX-92's Files line; TOOL-03 records itself `done`. Reasons are in each item.
 
+**Owner's answers, 2026-11-30** (to the numbered list from the build-automator's review, relayed by the coordinator; recorded by the build-automator against v3.703 plus open PRs #306 and #309):
+1. **Rail or bar:** "Go with your recommendation": **the rail, UX-82 option A.** UX-82 is `ready (after UX-77)`, and UX-79 is `ready (after UX-82)`, built to the rail renders. Option B (F6) isn't built.
+2. **The 2.6% zoom on History and Coach:** "no I did not" pinch them. So the zoom is real and unexplained: **a defect to find, not user zoom.** It isn't iOS's focus auto-zoom, because every input already has the 16 px floor (`input, select, textarea{font-size:16px !important}`, 504). UX-92's readout records `visualViewport.scale` per tab, and UX-77's zoom run is evidence for the defect, not a pass condition. If the readout shows a scale other than 1 without a pinch, the cause becomes its own item.
+3. **Rotation:** "if you rotate the phone, the screen does too, clock is always on the right side." The status column is on the right in both unfolded orientations, so **the rail stays on the left**, with no mirrored variant (UX-82's risk note).
+4. **Bench mode:** "I have not tested it, so revisit." UX-91 stays not ready, and is revisited once he has tried standing the Duo half-open.
+5. **The footer line:** "yes": the version line moves to the end of the right page unfolded, and stays in Diagnostics. UX-84 is `ready (after TOOL-03)`.
+6. **The device readout:** "yes": once UX-92 ships he sends Settings → Diagnostics → Screen screenshots (unfolded on Progress and on History, and folded) and a photo of the crease guide. That's what unblocks UX-83.
+7. **Order:** "yes": the foldable fixes go ahead of the held migrations (BL-52, BL-37, BL-38). Slots **72g–72q** stand, after the routine bug batch.
+8. **The two-page finish (UX-90):** "yes" to a render. **The design-engineer renders it after UX-80 ships** (Log set on screen), and writes the spec with it. It's built only after the owner approves the render.
+9. **TOOL-03:** "Partner with the other agents to coordinate that." The coordinator has the design-engineer building it next, as its own PR, and that PR marks TOOL-03 `done` itself (see TOOL-03).
+
 **Stale references found (flagged, not edited in the items' specs):** UX-14 criterion 4 and UX-21 criterion 4 name `test-foldable-tabletop.js`, which no longer exists in the repo (it went with Gym mode). Both items are done; a dated note is added to each. The `[OPEN POSTURE]` comment (`index.html` 5505) says "about 890x626pt on the iPhone Duo"; UX-92 corrects it, because it's the item that measures it.
 
 **Kept out (business.md §9):** P3, the propped live camera form check; P4, drag between pages; hinge-angle, auto-tabletop and split-keyboard layouts. F6 (the gutter on the crease) is option B of UX-82, and F21 (keyboard-aware pages) is inside UX-81 and UX-86.
@@ -6339,7 +6348,8 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** run it as above; criterion 2 is the sabotage check.
 - **Files:** `tools/visual/harness.js`, `tools/visual/README.md`. Tooling only: no version bump, no `index.html` or `sw.js`.
 - **Risk:** none to the app.
-- **Who builds it:** outside the loop (as TOOL-02 was), by the design-engineer, as its own PR. The loop's UX-75 to UX-77 wait for it, and UX-78 to UX-81 wait for it through UX-75.
+- **Who builds it:** outside the loop (as TOOL-02 was), by the design-engineer, as its own PR. The loop's UX-75 to UX-77 and UX-84 wait for it, and UX-78 to UX-82 wait for it through UX-75 and UX-77.
+- **Scheduled (owner 2026-11-30, "Partner with the other agents to coordinate that"):** the coordinator has the design-engineer build it **next**, as its own PR into `Branch-1`. Its PR also sets this status to `done (PR #<n>, <date>; tooling only, no version)` in the same change, so the loop sees it on the merge. It was planned as stacked on #308 ("Merge #308 first"), but #308 merged on 2026-11-30, so it goes straight onto `Branch-1`, after the PR that records these answers if that one is still open.
 - **Recording it (build-automator, 2026-11-30):** the loop reads `ready (after TOOL-03)` as "TOOL-03's status is `done` in `backlog.md` on `origin/Branch-1`" (`automation.md` §1.8 and §4 step 5). Its "already has a merged PR" fallback only sees `claude/auto-*` heads, so it can't see this PR. **TOOL-03's own PR must set this status to `done (PR #<n>, <date>; tooling only, no version)`**, as TOOL-02's did. Otherwise the loop skips UX-75 to UX-81 indefinitely.
 - **Status:** ready (outside the loop; the loop never picks it, because it isn't a slot in the roadmap's sequence)
 
@@ -6366,7 +6376,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - **Why that suite is on this line (build-automator, 2026-11-30):** it builds its page from named stubs (`checkBootPerformance`, `icon`, …) plus the extracted `runDiagnostics`. Once `runDiagnostics` calls `checkScreen()`, that suite throws a `ReferenceError` until it gets a stub. None of its assertions change.
   - **The guide button** is rendered and wired inside `runDiagnostics`, beside `#diagForceRefresh` and `#diagWhatsNew`, because `#diagResults` is rewritten on every run. There's no static markup to add.
 - **Risk:** low. It's read-only and drawn on demand. The probe must not be left behind (criterion 3).
-- **Device (after merge):** the owner sends a screenshot of the row unfolded on Progress and on History, folded, and in any other orientation he uses, plus a photo of the crease guide unfolded. That settles the inset, the crease, the zoom (owner question 2) and D6.
+- **Device (after merge):** the owner sends a screenshot of the row unfolded on Progress and on History, folded, and in any other orientation he uses, plus a photo of the crease guide. That settles the inset, the crease, the zoom and D6. **Owner 2026-11-30: "yes", he'll send them once this ships.** He did not pinch History or Coach, so a `scale` other than 1 on those tabs is the unexplained-zoom defect (owner's answer 2). It's recorded, not fixed, here, and it becomes its own item once the readout shows it.
 - **Status:** ready
 
 ### UX-75: The bar, date bar, toasts and sheets match the panes (F3, D2)
@@ -6410,10 +6420,10 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   1. CSSOM: inside the open-posture block, `.settings-cog` resolves `right` to `0px`, and the gaps between the three buttons' `right` values are 44 px each.
   2. CSSOM: outside it, `.settings-cog` is still `right:-10px` (402 unchanged).
   3. Harness `--duo`: check 2 prints `ok` on all six tabs.
-  - **Evidence, not a pass condition (build-automator, 2026-11-30):** the same check with the page at scale 1.026 (CDP `Emulation.setPageScaleFactor`), if TOOL-03's harness supports it. Otherwise the PR says it didn't run, and the device check covers it. As first written, this was an optional part of a criterion, and the loop stops on a criterion it can't test.
+  - **Evidence, not a pass condition (build-automator, 2026-11-30):** the same check with the page at scale 1.026 (CDP `Emulation.setPageScaleFactor`), if TOOL-03's harness supports it. Otherwise the PR says it didn't run. **The owner didn't pinch (2026-11-30), so the 1.026 is a defect to find, not user zoom** (UX-92 measures it). Don't tune this rule to absorb it. No right-anchored button can clear the column at that scale: about 867 × 1.026 ≈ 890, past the column's start. So expect that run to show the overlap until the zoom's cause is fixed, and say so in the PR. The rail (UX-82 A, chosen) then moves these buttons to the left edge.
 - **Test plan:** new `test-header-open-inset.js`. Sabotage: drop the open rule, and criterion 1 must fail.
 - **Files:** `index.html` (2159, 2168, 2944, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-header-refresh.js`, `test-tab-header.js` (UX-52; it pins `right:-10px`).
-- **Risk:** low. If the owner picks the rail (UX-82 A), the buttons move into the rail and this rule goes with them, which is fine: it costs one small version, and the rail may be weeks away.
+- **Risk:** low. The owner picked the rail (UX-82 A, 2026-11-30), so UX-82 moves these buttons into it and **removes this item's open-posture rule in the same version** (no sweep follows). It still ships first: it's one small version, it fixes D1 now, and UX-82 waits for it.
 - **Device (after merge):** the cog clears the clock on every tab.
 - **Status:** ready (after TOOL-03)
 
@@ -6435,7 +6445,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - the header (`<header>` 5799) is confined to the left page's width (`--open-col-w`, from UX-75), and its rows collapse to one: the eyebrow and the title on one line, the streak beside them; `#headerSub` (the profile line, for example "6'2" · 245 lb · recomp") is hidden unfolded, since it's in Settings;
   - on Today, the date stepper sits on the title row, on the right of the left page, in place of its own full row;
   - the right page (the split tab's column 2) starts at the top of the screen, with the tab's existing card titles as its running head. Nothing is added to the markup for it: the column's grid rows start at the top because the header no longer spans it;
-  - search, the coach button and Settings stay where UX-77 put them (or in the rail, if UX-82 A lands first).
+  - search, the coach button and Settings are in the rail (UX-82 A, which now lands first), so nothing of theirs is left in the header.
 - **Acceptance criteria:**
   1. jsdom, with `matchMedia` stubbed to match `OPEN_POSTURE_QUERY`, after the real posture handler runs: the marker class is on the element the CSS keys on, and with `matchMedia` not matching after a `change` event it's removed (both directions, one call each).
   2. CSSOM: inside the open-posture block, `#headerSub` is `display:none` under the marker, and the header's width is `var(--open-col-w)`.
@@ -6450,7 +6460,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - Every "after" render (`contact-sheet.png`, `today-dark.png`) draws the **rail**, with those buttons in it. No render shows this header with the bar.
   - The Change asks for "the eyebrow and the title on one line" and also "the date stepper on the title row", while the renders show the running head above the title. It doesn't name the marker class or which posture handler sets it, although criterion 1 tests both.
   - With A (the rail), the buttons leave the header in UX-82, and this item builds as written. With B, the design-engineer first has to say where the three buttons go, and render it.
-- **Status:** needs-owner (answered through UX-82; build-automator 2026-11-30, was `ready (after UX-75)`). **When the owner answers UX-82:** on **A**, this becomes `ready (after UX-82)`, and the builder names the marker class and handler in the PR (`syncTodayChrome`'s pattern). On **B**, it stays `needs-owner` until the design-engineer adds the bar layout: the three buttons' place, and the title row's contents with a render.
+- **Status:** ready (after UX-82) (owner 2026-11-30: the rail, "Go with your recommendation"; build-automator, was needs-owner through UX-82). **Build to the rail renders** (`tools/design/foldable/renders/contact-sheet.png`, `today-dark.png`) where the Change's wording differs: the running head (eyebrow) on its own short row, then the title with the date stepper and the streak on one row. Name the marker class and the posture handler that sets it in the PR, following `syncTodayChrome`'s pattern.
 
 ### UX-80: Unfolded, Log set is on screen without scrolling (F11, D5)
 - **Why:** on the owner's Today unfolded, "5 reps" fills the cover while **Log set is off screen** (y 641–711 of a 669 pt screen, §10.2 D5). The mission line is one tap per set; on the device he trains with, it's a scroll and a tap. UX-67 (v3.675) pinned Log in a band at the cover's foot, but the cover is sized for a phone screen (`min-height` to the tab bar), not for the pane.
@@ -6462,7 +6472,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   4. `test-tap-counts.js` unchanged.
 - **Test plan:** extend `test-cover-band.js` with an open-posture case (criterion 1), with a dated note that only the open block is added. Sabotage: drop the open rule, and criterion 3's harness check prints `FAIL`, plus criterion 1 fails.
 - **Files:** `index.html` (cover CSS: `.cover` 911 to `.cover-log` 1134 and the rules near it, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-cover-band.js`. Guards: `test-today-cover.js`, `test-rest-cover.js`, `test-cover-warmup.js`, `test-cover-drop-offer.js`, `test-cover-small-fixes.js` (UX-73).
-- **Risk:** medium: the cover is the app's centre. It fits with the bar kept; with the rail (UX-82 A) it gains 111 pt more.
+- **Risk:** medium: the cover is the app's centre. With the rail (UX-82 A, the owner's pick, built before this) the left page also gains the bar's 111 pt.
 - **Device (after merge):** Log set and the chips are on screen on Today unfolded, ready and resting.
 - **Status:** ready (after UX-79)
 
@@ -6496,8 +6506,9 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Acceptance criteria (B):** harness `--duo` check 4 `ok` on every tab; the gap's centre at 50vw ± 1.
 - **Test plan:** new `test-open-rail.js` (A) or an extension of `test-duo-open-posture-layout.js` (B). Sabotage (A): reorder two tabs in the rail CSS with `order`, and criterion 1 must fail.
 - **Files:** `index.html` (`.nav-pills` 5840 and its CSS, the header buttons, the open-posture block 5645–5686, `[HINGE]` 5706–5707 including the `--gutter-l` fallback noted in UX-75; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-tab-bar.js`, `test-nav-pill-visual-weight.js`, `test-floating-layer.js`, `test-open-screen-2-0.js`.
-- **Risk:** medium (A): navigation on the open screen changes, which is the owner's call. If the Duo can be used rotated 180° with the status column on the left (owner question 4), the rail takes the side opposite the column, which adds one rule.
-- **Status:** needs-owner. **Question:** "Unfolded: a rail on the left (A) or keep the half-width bar (B)? See the contact sheet." **Recommendation: A**, built right after UX-81 and **before UX-79 and UX-80** (build-automator, 2026-11-30: UX-79's header depends on this answer; see UX-79). On A, it's `ready (after UX-77)`, because it moves the buttons UX-77 places. On B, it's `ready (after UX-92)` once UX-92's crease photo confirms the crease is at 50vw.
+- **Risk:** medium (A): navigation on the open screen changes; the owner chose it (2026-11-30). **No mirrored variant:** the owner says the status column stays on the right in both unfolded orientations ("clock is always on the right side"), so the rail is always on the left.
+- **Also in this version:** remove UX-77's open-posture header-button rule, because the buttons move into the rail. Fix the `[HINGE]` `:root` fallbacks (`var(--gutter-l, 18px)`, `var(--gutter-r, 18px)`), as the Files line says.
+- **Status:** ready (after UX-77) (owner 2026-11-30: "Go with your recommendation": **option A, the rail**). Build A only; criteria (A) apply, and (B) is not built. It goes before UX-79 and UX-80, whose header and cover build on it.
 
 ### UX-83: Unfolded Progress scrolls inside itself, like every other tab (F14, D6, D10)
 - **Why:** on the device only, Progress's tab bar rides up the screen while scrolling, then off it (D6); Chromium doesn't reproduce it. Progress is the one tab that scrolls the **page** unfolded, because Analysis is a dashboard, not a `.posture-split` (the comment at 5564–5565: "Analysis … keeps scrolling the page"). The likely causes are WebKit's fixed positioning under a zoomed visual viewport, or the page-scroll and pane-scroll models alternating between tabs. Neither is confirmed.
@@ -6510,7 +6521,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-duo-posture-continuity.js` and `test-analysis-collapse.js`; each new behaviour gets its own sabotage (drop the `#analysisView` branch from `isAppScroll`, and criterion 1 must fail).
 - **Files:** `index.html` (6821, the open-posture block ~5574–5600, `isAppScroll` 44576, `wirePostureContinuity` 44592, the jump rail's scroll target; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests. Guards: `test-progress-lead-open.js` (UX-60).
 - **Risk:** medium: three scroll consumers move together.
-- **Status:** waiting on the device (not ready). It becomes `ready` when the owner's UX-92 screenshots unfolded on Progress (and owner question 2's answer on the zoom) confirm the page-scroll cause. If they point elsewhere, the item is rewritten first.
+- **Status:** waiting on the device (not ready). It becomes `ready` when the owner's UX-92 screenshots unfolded on Progress confirm the page-scroll cause. The owner will send them once UX-92 ships (2026-11-30, "yes"). He also confirmed he didn't pinch (2026-11-30), so the readout's zoom on Progress counts as evidence. If they point elsewhere, the item is rewritten first.
 
 ### UX-84: Unfolded, the build stamp ends the right page instead of a fixed strip (F8, D7)
 - **Why:** every pane is cut off at the bottom by "Platestep v3.701 · schema v9" (D7). Unfolded, the footer is fixed under the right pane at 20 pt plus the inset (5596–5598), and the left pane's height formula assumes it (5587–5588). The stamp is for support, not for reading mid-session.
@@ -6522,7 +6533,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** re-pin `test-open-screen-2-0.js` (the footer height pin, 424) with a dated note; extend `test-app-slogan.js` for criterion 1. Sabotage: restore the fixed height, and criterion 1 must fail.
 - **Files:** `index.html` (5584–5600, 7340; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** low.
-- **Status:** needs-owner. **Question:** "Unfolded, may the version line move to the end of the right page (it stays in Diagnostics) instead of a fixed strip?" **Recommendation: yes.**
+- **Status:** ready (after TOOL-03) (owner yes 2026-11-30: "yes", the version line ends the right page unfolded and stays in Diagnostics). It waits for TOOL-03 because criterion 3 is a `--duo` harness check.
 
 ### UX-85: Folding keeps your place: the day, the open item, typed text and an open sheet (F17)
 - **Why:** `wirePostureContinuity` (44592) keeps the reading line, and `renderExerciseDetail` and `syncTodayChrome` re-render on the posture change. But a selection isn't carried: History's open day, Learn's open item, Food's half-typed search with its focus, and an open sheet. **Google Play requires this from April 2027:** Tier 3 of its adaptive app quality guidelines says apps "must preserve state (scroll position, text input, media playback) during … folding/unfolding" ([Android Developers, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). Play is the first store (D8).
@@ -6590,12 +6601,12 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Why:** the one place where open is better than folded, not just bigger. Left page: the result (the week strip, three numbers, the best set huge). Right page: "Next time" and why, and the share card as it will look. It's layout only: UX-09a and UX-11 own the content. It's also the strongest foldable screenshot for Play's foldable listing slots (business.md §9).
 - **Change:** to be written after the owner sees a render (design-engineer, `tools/design/foldable/`).
 - **Acceptance criteria:** jsdom on the open layout's rules, and the harness at `duo`; written with the render.
-- **Status:** needs-owner. **Question:** "Want a render of the finish sheet and weekly recap as a two-page spread?" **Recommendation: yes, after UX-80 ships.**
+- **Status:** needs-owner (owner yes 2026-11-30 to a render). **Next step: the design-engineer renders it after UX-80 ships** (Log set on screen), in `tools/design/foldable/`, and writes the Change, criteria and Files with it. It becomes `ready` only after the owner approves the render.
 
 ### UX-91: Bench mode, "Prop it up", on the open Today (F20)
 - **Why:** for the Duo stood half-open on a bench like a book. iOS gives no posture or hinge API, so it can only be offered, not detected (`design-vision.md` §10.6). The left page becomes the next set at full height with the rest countdown; the right becomes the cues and the form video; Screen Wake Lock if it works in a home-screen app (unverified).
 - **Change:** written only if the owner says he props it up.
-- **Status:** needs-owner. **Question:** "Do you ever stand the Duo half-open on a bench at the gym?" **Recommendation:** build it only on a yes, after UX-80; on a no, drop it (and P3, the propped camera check, with it).
+- **Status:** needs-owner (owner 2026-11-30: "I have not tested it, so revisit"). Revisit once he has tried standing the Duo half-open at the gym. On a yes, it's written after UX-80. On a no, it's dropped, with P3, the propped camera check.
 
 ---
 
