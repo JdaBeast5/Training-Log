@@ -1653,7 +1653,12 @@ The exercise-auditor's 18 items (PR #68), folded in by the project-manager on 20
 - **Risk:** a stored-data migration on the history store. A backup export is prompted first. Needs BL-51 shipped and some weeks of `n`-stamped data to be worth it.
 - **Fold-in (2026-11-08):** placed before BL-37 (slot 73a), so the variant rebuild's own migration can attribute entries by name.
 - **Hold (owner, 2026-11-23):** wait until about 2026-12-01 (three weeks of BL-51 stamps) before building; BL-37 and BL-38 wait with it.
-- **Status:** ready (after BL-51) (owner yes 2026-11-08: "52 a"; build only once BL-51 has stamped names for a few weeks, and before BL-37). Slot 73a.
+- **Owner's answers (2026-11-30, builder session; the hold lifted with "Go"):** built-in rows only (custom, focus and bonus rows keep their name keys); Flow keeps yoga's shared keys and the other styles get their own; an automatic in-app copy before the move (`migration-backup-v11`, a new stored key) rather than an export prompt.
+- **Status:** shipped in v3.709 (PR pending), awaiting merge.
+  - **Spec refresh (built):** `SCHEMA_VERSION` 11 (BL-88 took 10). Keys are `ex:<program>[:<style>]:v<N>:<dayId>:<idx>` for numeric slots on a day-count variant, `ex:yoga:<style>:…` for yoga outside Flow, and `exercise-sub:<program>:v<N>:…` for a variant slot's swap. New: `dayCountVariantFor`, `exStyleOf`, `exKeyBase`, `variantLayoutsFor`, `variantSlotHolds`, `variantTargetKey`, `migrateVariantKeysV11`, `finishVariantKeysMove` (run from init after the v9 move; the stamp holds at 10 until it succeeds).
+  - **Attribution:** a stamped entry stays if its own (authored, or Flow) slot holds its name. Otherwise it moves to the one other layout holding it, or, when several do, to the layout the lifter is on now if that's among them. Otherwise it stays. Stored swaps move by the same rule. A date already at the destination stays on its source. Unstamped entries never move.
+  - **Kept as before (flagged):** a plain key is still labelled by today's layout in `parseExKey`, so pre-BL-51 unstamped history keeps its label. Under a day count, a built-in row no longer sees its plain key's unstamped entries (it didn't use them before either: `legacyEntriesUnambiguous`).
+  - **Checked in Chromium:** a v3.708 profile on strength at 1 day/week reloads on v3.709 with the stamped Romanian Deadlift on `ex:strength:v1:d1:3`, the authored Lat Pulldown and an unstamped entry left on `ex:strength:d1:3`, the backup written, and schema 11.
 
 ### BL-53: Medical history reaches History, PRs and volume; the watersports fallback key (D-1, D-12)
 - **Why:**
@@ -6075,7 +6080,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
     - This is a **stored-data change**.
   - **(b) Everyone goes off.** No migration and no stored change; the What's New line tells existing users where the switch is (BL-89).
 - **Owner's answer (2026-11-30, in the builder session):** "A". Choice 1 (a), and the stored-data change confirmed: the question named it.
-- **Status:** shipped in v3.704 (PR #306, stacked on #304), awaiting merge.
+- **Status:** done (v3.704, PR #306, merged 2026-11-30; live).
   - **Built:** `volumeModifiersApply` is true for a custom key only with `blocks === true`. `customRunsAsWritten(program)` gates `isDeloadWeek` (after the manual override), `mesocyclePhaseTag`, the bib's week and the recap's block variant and week title. A recap with no phase says "Your program, as you wrote it." rather than a bare ".".
   - **Stored data:** schema v10 writes `blocks:true` on each stored program without the field. `makeCustomProgram` writes `blocks:false`, so a re-run (the stamp can be held back) never touches a newer program.
   - **Checked in Chromium:** a program made on v3.703 reloads on v3.704 as `blocks:true`, schema 10, "Week 1 of 5 · Accumulation". A program made on v3.704 is `blocks:false`, with no tag and no scheduled deload.
@@ -6104,7 +6109,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - Guarded by BL-88's suite and `test-volume-modifier-gate.js`.
   - Resetting the clock moves the deload, which is what a switch should do. The note says so.
 - **Owner's confirmation (2026-11-30, builder session):** "Go", in reply to the stored-data question.
-- **Status:** shipped in v3.705 (PR #309, stacked on #306), awaiting merge.
+- **Status:** done (v3.705, PR #309, merged 2026-11-30; live).
   - **One change from the spec:** unchecking writes `blocks: false` rather than deleting the field. BL-88's v10 step gives `blocks: true` to a stored program with no field, so a deleted field could come back on if that step re-ran. Criterion 3 is tested as `false`.
   - `toggleCustomBlocksCard` follows the `toggle*Card` naming that `renderProgramSelector`'s other visibility toggles use (test-today-relocations stubs them by that pattern).
   - Screenshots, dark and light, were sent in the session.
@@ -6138,7 +6143,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Risk:** medium. `entriesForExercise` serves every row.
   - **Guards:** `test-history-name-stamp.js` (BL-51's own cases, including "another exercise's entries never count") must pass unchanged, apart from the sandbox. Two different library names never canonicalise together, because `canonicalExerciseName` is an exact case-insensitive lookup; this is not BL-54's alias map.
   - **Not a stored-data change:** the same shapes. New entries store the library's spelling; old ones are read through the normaliser.
-- **Status:** shipped in v3.706 (PR #312, stacked on #309), awaiting merge.
+- **Status:** done (v3.706, PR #312, merged 2026-11-30; live).
   - `matchExerciseNames(query, limit)` and `EXERCISE_NAME_ALIASES` are new. Every typed word must start a word of the name, and the aliases are two-way: dumbbell↔DB, barbell↔BB (the library has 3 "DB …" names, "Barbell Row" and no "BB" or "Dumbbell" names).
   - Canonical compares sit in `entriesForExercise`, saveExSet's PR check, History's "· name" label and the delete filter.
   - **One change from the spec:** the "Not in the library" note shows on change/blur, not while typing; a half-typed "lat" showed it under the suggestions in the first screenshot.
@@ -6160,7 +6165,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** extend BL-90's `test-custom-exercise-names.js` with a `BL-91` block, or add `test-custom-exercise-sets.js` if BL-90 hasn't merged.
 - **Files:** `index.html` (the submit handler 42309–42335; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Only the add form changes, and no stored data. Entries already saved as `3×10` stay as they are.
-- **Status:** shipped in v3.707 (PR #315, stacked on #312), awaiting merge. Test in `test-custom-exercise-sets.js` (BL-90 hadn't merged). Also accepts "3 X 10"; "10" alone is refused. Re-pin: test-custom-exercise-names (the sandbox gains `hasNumericSetPrefix`; "3x8" is now stored "3×8").
+- **Status:** done (v3.707, PR #315, merged 2026-11-30; live). Test in `test-custom-exercise-sets.js` (BL-90 hadn't merged). Also accepts "3 X 10"; "10" alone is refused. Re-pin: test-custom-exercise-names (the sandbox gains `hasNumericSetPrefix`; "3x8" is now stored "3×8").
 
 ### BL-92: A custom exercise can be swapped like any other
 - **Why (exercise-auditor, verified at v3.701):**
@@ -6185,7 +6190,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - An unswapped custom slot reads the same history key as before.
   - A selection the swap sheet already stored for a custom row, which never applied, starts applying. That's the fix, and it's what the lifter picked.
   - **Not a stored-data change:** no new key family or shape. The builder should still read automation.md §4a's "which stored key a slot reads" line as not triggered: the slot's own key is unchanged.
-- **Status:** shipped in v3.708 (PR #318, stacked on #315), awaiting merge. Checked in Chromium: a stored "bench press" custom row with a stored swap shows "Incline DB Press, swapped from Bench Press" (the same profile on #315's code shows Bench Press). The old "never touches custom exercises" case in test-exercise-substitution is re-pinned (its fixture's keys were never the custom row's own).
+- **Status:** done (v3.708, PR #318, merged 2026-11-30; live). Checked in Chromium: a stored "bench press" custom row with a stored swap shows "Incline DB Press, swapped from Bench Press" (the same profile on #315's code shows Bench Press). The old "never touches custom exercises" case in test-exercise-substitution is re-pinned (its fixture's keys were never the custom row's own).
 
 ### UX-74: "I have my own routine" in first run, and a quick routine builder
 - **Why:**
