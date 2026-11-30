@@ -2688,6 +2688,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - `location.reload()` in `switchToUser` (9626): the quick start must run after the reload. Use the empty profile name as the trigger, not in-memory state.
 - **Summit note (summit 2026-11-07):** Routing guard (summit R9). The "gym" answer filters to lifting programs. A "gain" answer with 3 days or fewer must not land on Bodybuilding 3-day until BL-37 ships. The PR attaches the real `recommendProgram` table (goal × days × location). With today's scores, gain → bodybuilding 95 and lose → jumprope 95 (33544–33545). If this can't be done with existing keys, stop and mark needs-owner. Units (lb/kg) aren't asked here; that's flagged, not in scope.
 - **Status:** done (v3.626, PR #205, stacked on #204). Trigger: createNewUser's session marker + nothing saved + one profile + no training. Home = an equipment-free allow-list; <=3 days never Bodybuilding (all goals). Flagged: the profile's recommendation card still suggests Bodybuilding for 3-day gain (recommendProgram ignores days).
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Beginners go to a free program.** The quick start's default recommendation must be a program that's open to the user, as `programAccess` from BIZ-34 decides. A gym beginner lands on Strength & Size; a home answer lands on Bodyweight. A paid library program may appear only as a second option, labelled with its trial, never as the default. This item stays done. The change and its test are BIZ-34 criterion 9, which also re-runs `test-quick-start.js`. Before Platestep Plus launches nothing is gated, so today's behaviour is unchanged.
 
 ### BIZ-02: The name typed at "Who's training?" fills the profile name
 - **Why:** after creating "Alex", the header still says "Set up your profile below to personalize this" (`renderHeader`, 33790), and Getting Started's "Set up your profile" stays unticked (33895). The picker name goes into the user list (`createNewUser` 9629), never into `userProfile.name`. So the app asks for the name twice.
@@ -3017,6 +3018,8 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Ship it after BIZ-07 and BIZ-16 so all three say the same thing.
 - **Status:** ready (after BIZ-16 and MKT-14) (owner yes 2026-11-08, D9(a)). At public launch (Phase 5) and not before; `{name}` is filled from `APP_NAME` (Platestep). Roadmap slot 92.
 - **Hold lifted (owner yes to BIZ-27, 2026-11-23):** ships BIZ-27's paragraph above, with these criteria. BIZ-29's later guard allowlists `#whatsFreeNote`, because the paragraph names Platestep Plus.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The text is now `launch-copy/whats-free.md` as rewritten 2026-11-30.** It's free to log and to start; it names the three starter programs and says every medically modified program and the senior program stay free; it puts the rest of the library in Platestep Plus with a two-week trial; and it adds grandfathering. The criteria hold as written: the new paragraph contains "free forever", "no ads" and "safety", and no digit, currency symbol or date. **Also:** `test-metadata-truth.js` today fails any README containing "free forever" (its "BIZ-18 hold" check), so this build relaxes that one check for the "What's free" section only. Ship after BIZ-35, so the promise line and the paragraph agree. The 2026-11-23 text above is kept as the record.
+- **Project-manager 2026-11-30 (`launch-checklist.md`):** MKT-14 (slot 91) ships `about.html` before this item, so this build also puts the paragraph in `about.html`'s `#free` section, and criterion 2 extends to it: the `#whatsFreeNote` text, the README paragraph and `about.html`'s `#free` paragraph are equal after normalising whitespace. Add `about.html` to `Files:`. Sabotage: change one word in `about.html` only, and criterion 2 must fail. **Merge order (owner):** counsel's read of this paragraph and the clinician's read of its clause naming the medically modified and senior programs come before the merge, because the README is public on merge.
 
 ### BIZ-18a: The free-list guard test
 - **Why:** BIZ-18's criterion 4 (no lock, upgrade or "Pro" label in free areas) only protects the free list if it runs on **every** later build. Inside a needs-owner Phase 5 item it would run on none (business-manager, non-blocking; roadmap "Business priorities" asked for it).
@@ -3032,6 +3035,12 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:** false positives on words like "progress" or "protein". The word-boundary regex and the named allowlist handle them; the test prints any match.
 - **Spec refresh 3 (2026-11-09, against v3.528):** ran the regex over the real v3.528 markup: 5 false positives, all the class `usda-key-upgrade-toggle`, so the allowlist is now exact instead of "for example". "Rendering the real Today" can't be done in jsdom (`renderWorkout`), so the criteria now name the four renderers that can be driven, plus a stated source scan of `renderWorkout`. Scope unchanged.
 - **Status:** done (v3.571, PR #147)
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The guard now names the free list.** BIZ-34 extends `test-free-list-guard.js`:
+  - a constant `FREE_FOREVER` holds `strength`, `bodyweight`, `mobility`, `medical` (every `MEDICAL_STYLES` style) and `senior`;
+  - any lock, "Pro", Plus or trial element on one of those programs, anywhere in the picker or on Today, fails;
+  - the only Plus element allowed in the picker is BIZ-34's label, on the 20 library keys.
+  
+  This item stays done; BIZ-34 carries the change and its sabotage.
 
 ### BIZ-20: The founding-member promise
 - **Why:**
@@ -3051,6 +3060,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - On-device proof can be faked by editing data. That's accepted as a small cost.
   - The store offer mechanics (Apple offer codes, Google Play offers) aren't verified here.
 - **Status:** answered (owner yes 2026-11-08, D9(b): half the list price, locked while subscribed, on the server-run subscription only; no lifetime plan on hosted AI). No code until billing exists; the answer is recorded in `business.md` §3.4. *Original question:* "Promise a founding price (half of list, locked while subscribed, on the server-run subscription only) to everyone who trains with the app before the subscription is announced, and announce the promise at public launch?" **Recommendation:** yes. Offer no lifetime plan on hosted AI. Coach programs and the coach plan are priced separately (business.md §3.4, §3.8).
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The promise grows.** Anyone with a logged set dated before Platestep Plus launches (`PLUS_LAUNCH_DATE`, recorded in BIZ-33) keeps **every built-in program free, for good**, and keeps the founding price ($19.99 a year, locked) on the extras. Eligibility is still read on the device from `earliestTrainingDate`, with no new data. It's built and tested in BIZ-34 criterion 5. The original promise above is kept as the record.
 
 ### BIZ-21: Switch the subscription on by metrics, not by a date
 - **Why:**
@@ -3131,6 +3141,10 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Liability for third-party programming: we publish it, so it must meet our safety bar and make no health claims (BIZ-15).
   - A bought program lives in the user's own data and can be copied. That's accepted.
 - **Status:** plan of record (owner yes 2026-11-08, "plus-items yes"). After public launch and BIZ-21's triggers; the last of the three layers.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Guardrails 1 and 5 change.**
+  - **Guardrail 1:** no program on the free-forever list (Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style, Senior Strength & Balance) ever moves into the coach store or behind Plus. The other built-in programs are in Platestep Plus, not sold one by one, and we still never sell a program we wrote on its own.
+  - **Guardrail 5:** the picker lists built-in programs first. The 20 library programs carry only BIZ-34's Plus label. Free-forever programs and a client's coach-assigned programs carry no price, lock or label.
+  - **Criterion 2, first bullet,** reads: "every free-forever key renders with no price, lock, Plus or 'Pro' element; library keys show only BIZ-34's label".
 
 ---
 
@@ -3178,6 +3192,14 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Reviewers may read any paid tier as "the free app got worse". The guard is that the floor is everything at launch, published before any paid extra exists.
   - Ads stay out, and that leaves money on the table at scale: monetization §1.4 puts it at about $13,000–38,000 a year in gross ad revenue at 10k active users (an assumption).
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"). Recorded in business.md §3 (adopted note) and monetization §6; `whats-free.md` and BIZ-18 carry the §3.6 paragraph, naming Platestep Plus. *Original question:* "Replace 'free forever on the phone, Pro only for server costs' with 'everything at launch free forever, safety never paid, and a membership for new extras on the phone or server, no ads ever', and publish monetization §3.6's paragraph at launch?" **Recommendation:** yes. It makes income possible in 2027 without taking anything from anyone, and it keeps every promise that protects users.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Superseded by hybrid C.** The rule is now:
+  - **Free forever:** logging, your own routines, history and charts, food, health, backup and export, BYO-key AI, the three starter programs, every Medically Modified style and Senior Strength & Balance, and a free membership on request.
+  - **Platestep Plus:** the other 20 built-in programs after a 14-day trial, plus the new extras.
+  - **Grandfathering:** anyone who trains before Plus launches keeps every program free.
+  - **The free list is fixed at launch,** and nothing on it ever moves behind Plus.
+  - **Unchanged:** no ads, no data selling, no quotas on the free list, BYO-key AI free.
+  
+  Recorded in `business.md` §3 (the 2026-11-30 note) and `whats-free.md`. The answer above is kept as the record.
 
 ### BIZ-28: A "Founding Supporter" link on the web build at launch
 - **Why:**
@@ -3202,6 +3224,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - It's money, an account (Stripe, in the LLC's name, BIZ-32) and a promise: a year of Platestep Plus to deliver. So the supporter terms say "refundable on request until Platestep Plus v1 ships".
   - The privacy page must name Stripe as the payment processor (BIZ-16). Stripe holds the buyer's email; the app holds nothing.
 - **Status:** ready (owner yes 2026-11-23, "1-6 yes"). **Roadmap slot 92a, Phase 5, after BIZ-18**, behind the Phase 3 hard gate like every Phase 5 slot. **A run also skips it until the owner records two things in this item:** the Stripe Payment Link URL for `SUPPORT_URL`, and that BIZ-32 steps 1–4 and 10 are done (LLC, registered agent, EIN, bank account, and terms, refund policy and privacy line). The same pattern as BIZ-08's domain. *Original question:* "At the web launch, add a 'Support Platestep' link (Stripe, $19.99, a year of founding membership paid in advance, refundable until it ships; web build only)?" **Recommendation:** yes. It's honest, it's first income in December 2026, and it locks nothing.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The support line changes.** "Nothing in the app is locked" stops being true once Platestep Plus launches. The line becomes: "Founding Supporters pay for development and get a year of Platestep Plus at the founding price when it launches." The criteria are unchanged: still no digit and no currency symbol.
 
 ### BIZ-29: Platestep Plus v1: on-device extras behind an offline, signed licence
 - **Why:**
@@ -3234,6 +3257,11 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Money, accounts (Stripe), terms of sale and refunds, which counsel should read.
   - Note content must pass the auditor and BIZ-15's claims rules.
 - **Status:** ready (owner yes 2026-11-23, "1-6 yes"; name "Plus"). **Roadmap slot 99:** after the Phase 5 launch builds (slots 89–92a) are merged, and **no sooner than 2027-02-01**, so it ships around March 2027. **A run also skips it until the owner records `LICENCE_PUBLIC_KEY_JWK` here** (public key only; he generates the key pair on his own machine). Coaching notes need the exercise-auditor's review; a first version may ship the licence check, the Plus section and the early-access flag with notes for one program, and later items add notes for more programs. *Original question:* "Build membership v1 (coaching notes, early-access programs, then reports and Year in Lifting extras) behind offline signed licence codes sent by hand after a Stripe sale, about March 2027, with Play Billing added when the Capacitor track supports it?" **Recommendation:** yes, after BIZ-27 and BIZ-30.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The scope gains the library gate and the trial clock,** built as **BIZ-34** (slot 99a) and **BIZ-33** (slot 99b), right after this item. This item's own criteria stand, with two readings:
+  - criterion 3's "free areas" means everywhere except the picker's library labels from BIZ-34;
+  - criterion 5's guard (no launch program has `earlyAccessUntil`) is unchanged.
+  
+  A valid licence with plan `member` or `community` opens every program (BIZ-34 criterion 7).
 
 ### BIZ-30: Platestep Plus prices, trial, lifetime and name
 - **Why:**
@@ -3252,6 +3280,11 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Files:** `planning/monetization-2026-11.md`, `planning/business.md`.
 - **Risk:** a price that's too low can't carry hosted AI. BIZ-21's T4 measures AI cost per member before v2, and the list price can still be raised for new members then. Founding prices never change.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"; the name **Platestep Plus**, "Call it Plus"). Recorded in monetization §3.3, §3.4 and §6. *Original question:* "$5.99 a month or $39.99 a year list; $19.99 a year founding (locked); v1 at the founding price only; a trial only from v2; no lifetime at launch; and do you want 'Membership' or 'Plus'?" **Recommendation:** yes to the numbers. The name is your call; "Membership" is plainest. *(Superseded: the owner chose "Plus" on 2026-11-23.)*
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Trial terms change; prices don't.**
+  - **Prices:** $5.99 a month or $39.99 a year, and $19.99 a year founding, locked.
+  - **The trial:** **14 days of the library from Plus v1,** starting at the first logged set of a paid program. On the web it takes no card: it's an on-device clock read from the log, and nothing converts automatically. On Play it's Play Billing's own trial, with the end date in the same size as the offer.
+  - **Notices:** the end date is shown when the trial starts, with a reminder 2 days before it ends (BIZ-33).
+  - **Superseded:** "none on v1; 7-day trial on the annual plan from v2".
 
 ### BIZ-31: A free membership for anyone who needs it, plus gifted memberships
 - **Why:**
@@ -3270,6 +3303,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - People who could pay may ask. That's accepted: the on-device extras cost nothing, and the AI pool is capped.
   - It handles the requester's email. That's support mail, the same as any support request, and the privacy page says so.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"). It's built through BIZ-29 (plan `community`) and runs as an owner process by support email. *Original question:* "Offer a free one-year membership to anyone who asks and says money is tight, with no proof, renewable, with hosted AI from a capped pool; and let members gift memberships into that pool?" **Recommendation:** yes.
+- **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The free membership now also opens the program library.** The trial-end screen (BIZ-33) offers it at the same size as "subscribe". "The free floor already includes all of training" now reads: logging, your own routines, the starter programs and every safety-led program.
 
 ### BIZ-32: Business setup before the first sale: LLC, tax and payment accounts
 - **Why:**
@@ -3293,6 +3327,103 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Files:** `planning/monetization-2026-11.md`.
 - **Risk:** this is not legal or tax advice. Using the owner's SSN instead of an EIN, or mixing personal and business money, weakens the LLC's protection.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"). It's the owner's action **O7** in `pitch.md`, due before the first sale (target 12 December 2026). BIZ-28 can't go live until steps 1–4 and 10 are recorded. *Original question:* "Form the Florida LLC, get the EIN and open a business bank account before the first sale (target 12 December), and use Stripe Tax or a merchant of record before selling outside the US?" **Recommendation:** yes.
+
+### BIZ-33: The trial notices and the trial-end screen (hybrid C, T1)
+- **Why:**
+  - The owner chose hybrid C on 2026-11-30 ("C"): the 20 library programs are in Platestep Plus after a 14-day trial (`planning/trial-paywall-2026-12.md`; `pitch.md` Owner's answers).
+  - A trial is "having it yesterday" for every new user. Without a clear start and end it becomes "it was free and then it wasn't" reviews, the MyFitnessPal lesson (business.md §3.2). Monetization §3.3's rule: the end date is stated at the start, in the same size as the offer, with a reminder 2 days before.
+  - The mission: someone who can't pay must see the free path at the moment the trial ends. That means the free programs and the free membership (BIZ-31), shown at the same size as "subscribe".
+- **Change** (after BIZ-34; extends Today and the existing sheet pattern; no new abstraction):
+  - **Trial start:** on the day of a user's first logged set in a library program, Today shows `#trialNotice`. It's one plain line with the end date: "Free until {date}. After that, this program is part of Platestep Plus. Your logs stay yours either way."
+  - **Reminder:** on the trial's last 2 days, `#trialNotice` says "Your free trial of this program ends {date}." It isn't modal, and it isn't shown on other days. Nothing is stored to remember it, because the day decides.
+  - **Trial end:** opening Today on a closed library program (BIZ-34's `programAccess` says `closed`) shows `#trialEndSheet` with three buttons of one class and the same size, in this order:
+    1. "Pick a free program": opens the picker filtered to open programs;
+    2. "Join Platestep Plus": opens `#plusSection`;
+    3. "Ask for a free membership": a `mailto:` to `support@platestep.com`.
+    
+    It has one close control. History, the log and export stay reachable.
+  - **The launch date:** this item sets `PLUS_LAUNCH_DATE` (a constant next to `APP_NAME`; `null` until now) to the date the owner records below. That's the moment the gate in BIZ-34 starts to apply to new users.
+  - **No payment is taken in the app:** on the web, "Join" goes to the Plus section and its Stripe link (BIZ-29). In the native build, Play Billing belongs to the Capacitor track.
+- **Acceptance criteria:**
+  1. With a stubbed date equal to the trial start, the real Today render contains exactly one `#trialNotice`, and its text contains the formatted end date (start + 13 days). On trial days 1–11 it's absent (count 0). On days 12 and 13 it's present and contains "ends".
+  2. With access `closed`, the real Today render shows `#trialEndSheet` with exactly 3 buttons. They share one class and no inline `style`, and their order is free program, Plus, free membership. No button has `autofocus` or a default or primary class that the others lack.
+  3. "Pick a free program" opens the picker. Every program it lists is open by `programAccess`, and Strength & Size, Bodyweight and Mobility & Flexibility are among them.
+  4. In the mid-block grace (BIZ-34 criterion 4), `#trialEndSheet` is absent.
+  5. Closing the sheet changes no storage key (snapshot before and after) and starts no timer (stubbed `setTimeout` and `setInterval` count 0). Nothing switches to a paid state.
+  6. Every string in the notice and the sheet matches none of `/\b(pro|premium|upgrade|unlock|hurry|last chance|only \d)\b/i`, and has no countdown.
+  7. 0 network calls in all of the above (stubbed `fetch`).
+  8. With `PLUS_LAUNCH_DATE` still `null`, none of these elements ever renders.
+- **Test plan:** new `test-trial-screens.js`, in jsdom with the real Today render, the real `programAccess` and `earliestTrainingDate`, and a fixture corpus of `ex:` keys under a library program. Sabotage: give the "Join" button a `primary` class, and criterion 2 must fail; show the reminder from day 10, and criterion 1 must fail.
+- **Files:** `index.html` (Today, the sheet markup, the constant), `sw.js`, the test.
+- **Risk:**
+  - Money and a public promise. The copy is owner-approved through C, but the exact sentences go in the PR's description for him to see.
+  - **Not a stored-data change:** it reads the log and the date and stores nothing new.
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 99b, after BIZ-29 and BIZ-34, and no sooner than 2027-02-01.** A run also skips it until the owner records `PLUS_LAUNCH_DATE` here: the day Platestep Plus goes on sale, announced at least 30 days earlier in What's New and on the landing page (business.md §3.4).
+
+### BIZ-34: The program gate and the trial clock, read from the log (hybrid C, T2)
+- **Why:**
+  - The owner chose hybrid C on 2026-11-30 ("C"). Free forever: Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance. The other 20 built-in programs are in Platestep Plus after a 14-day trial. Anyone who logs a set before Plus launches keeps everything (`planning/trial-paywall-2026-12.md` §4–§5).
+  - There are no accounts and no server, so the clock has to come from data the device already holds. Each `ex:` key carries its program (`parseExKey`, `parts[1]`), and `earliestTrainingDate` already reads the first logged set (BIZ-19).
+  - Safety is never paid, so the clinical and senior programs must be provably ungateable.
+- **Change** (extends existing functions; no new abstraction):
+  - **The free list:** a constant `FREE_PROGRAM_KEYS = ['strength','bodyweight','mobility','medical','senior']` next to `programs`. `medical` covers every `MEDICAL_STYLES` style.
+  - **A pure function, `programAccess(key, {corpus, licence, today, launchDate})`,** returns `{open, reason}`, with `reason` one of `free`, `not-built-in`, `prelaunch`, `grandfathered`, `member`, `trial`, `grace` or `closed`:
+    - **`free`:** `key` is in `FREE_PROGRAM_KEYS`.
+    - **`not-built-in`:** `key` isn't a built-in program (custom routines, imported or coach-assigned programs).
+    - **`prelaunch`:** `launchDate` is `null`, so nothing is gated.
+    - **`grandfathered`:** `earliestTrainingDate(corpus)` is before `launchDate`.
+    - **`member`:** a valid BIZ-29 licence (plan `member` or `community`).
+    - **`trial`:** the trial start is the earliest logged-set date, on or after `launchDate`, in any `ex:` key whose program is a library key. The trial is open for 14 days, from start through start + 13 days.
+    - **`grace`:** after day 14, until the Sunday of the calendar week that holds the trial's last day (the existing `mondayOf` + 6). This is "finish the current week".
+    - **`closed`:** none of the above.
+  - **A user who hasn't started a trial** can start any library program from the picker. Their first logged set starts the clock.
+  - **The picker:** each library key shows one label, "Plus", or "Plus · 14 days free" before a trial starts, and only when `programAccess` isn't open for a reason other than `trial`. Free-forever keys show nothing.
+  - **Nothing logged is ever locked.** History, PRs, charts, export and backup read every `ex:` key whatever the access. `closed` only stops new sessions of that program from rendering on Today (BIZ-33's sheet takes their place).
+  - **The quick start (BIZ-01)** only defaults to an open program.
+  - **The free-list guard** (`test-free-list-guard.js`) gains `FREE_FOREVER` and the picker-label allowlist (BIZ-18a note).
+  - **Not a stored-data change.** It adds no storage key and no field. The trial start, grandfathering and access are all derived from existing `ex:` keys, the licence BIZ-29 already stores, and a code constant (`PLUS_LAUNCH_DATE`, which is `null` until BIZ-33 sets it). Clearing the log resets the clock, but it also deletes the user's history. That's accepted, like the public-repo licence check (monetization §4).
+- **Acceptance criteria:**
+  1. `FREE_PROGRAM_KEYS` is exactly those 5 keys, each a real key of the evaluated `programs`. The library is the other built-in keys, 20 at v3.703: count them from `programs`, don't hard-code the number.
+  2. **Safety is never gated.** For every combination of: no licence; `launchDate` set; a corpus that started a trial 60 days ago; and today far past it, `programAccess` is open for `medical` (each `MEDICAL_STYLES` style key in the corpus), `senior`, `strength`, `bodyweight` and `mobility`. Sabotage: remove `medical` from `FREE_PROGRAM_KEYS`, and this fails; remove `senior`, and it fails.
+  3. **Prelaunch:** with `launchDate === null`, all built-in keys are open (count equals `Object.keys(programs).length`).
+  4. **The clock:**
+     - a corpus whose first library-program set is on date D (≥ `launchDate`) is open with reason `trial` on D and on D + 13;
+     - it's `grace` on D + 14 when that day falls in the same calendar week as D + 13;
+     - it's `closed` the Monday after that week.
+     - Sets with 0 reps (BL-77: not a logged set) don't start the clock.
+  5. **Grandfathering:**
+     - a single logged set dated `launchDate − 1`, in any program (free or library), opens every built-in key with reason `grandfathered`;
+     - the same set dated on `launchDate` doesn't;
+     - a 0-rep entry dated before `launchDate` doesn't.
+  6. **Not built-in:** a key that isn't in `programs` (a custom routine or coach program fixture) is open with reason `not-built-in`.
+  7. **Members:** a valid `member` licence and a valid `community` licence (BIZ-29's test key pair) open every key; a tampered code doesn't.
+  8. **Logs are never locked:** with a library key `closed`, the real `renderHistory` output and the real JSON export still contain that program's entries (count unchanged from the open case).
+  9. **The quick start:** with `launchDate` set and no grandfathering, the real BIZ-01 path never sets `activeProgram` to a key whose access is `closed`. The gym default is `strength`, and the home default is `bodyweight`.
+  10. **Stores nothing:** a storage-key snapshot before and after rendering the picker and calling `programAccess` across criteria 2–9 is identical, and there are 0 network calls (stubbed `fetch`).
+  11. **The guard:** `test-free-list-guard.js` passes, with any Plus label on a `FREE_FOREVER` key failing it. Sabotage: label `senior` "Plus", and it fails.
+- **Test plan:** new `test-program-gate.js`, in jsdom with the real `programs`, `MEDICAL_STYLES`, `parseExKey`, `earliestTrainingDate`, `mondayOf`, `programAccess`, picker render, `renderHistory` and export. Also re-run `test-quick-start.js`, `test-membership-licence.js` and `test-free-list-guard.js`. The sabotages are as listed above.
+- **Files:** `index.html` (the constant near `programs`; `programAccess` near `earliestTrainingDate`; the picker; the BIZ-01 default), `sw.js`, `test-program-gate.js` (new), `test-free-list-guard.js`.
+- **Risk:**
+  - Money, and the free/paid line in code. A bug that gates a free program would break a public promise, which is why criteria 2 and 11 exist.
+  - Re-grep every line number: they drift.
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 99a, right after BIZ-29, and no sooner than 2027-02-01.** It ships inert (`PLUS_LAUNCH_DATE = null`, so nothing is gated) until BIZ-33 sets the date.
+
+### BIZ-35: The promise, reworded everywhere at once: "Free to log and to start"
+- **Why:**
+  - The owner chose hybrid C on 2026-11-30 ("C"). Once the library is in Platestep Plus, "Free, no ads, no account" overstates what's free.
+  - The promise lives in five places that BIZ-07 deliberately keeps identical, and two tests pin it: `test-metadata-truth.js` (`PROMISE`: the meta description, `og:description`, `manifest.json` and the README) and `test-first-launch.js` (`#userPickerPromise`).
+  - So it can't change in the README alone: that would split the promise and fail both suites. *(That's why the 2026-11-30 planning PR didn't edit the README itself.)*
+- **Change:** the one sentence, in all five places plus both tests' `PROMISE` constants, becomes: "Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." Nothing else in the README changes.
+- **Acceptance criteria:**
+  1. The parsed `index.html` meta description, `og:description`, `#userPickerPromise`, `manifest.json`'s `description` and a line of `README.md` each equal the new sentence exactly.
+  2. The old sentence's "Free, no ads," appears 0 times across those files.
+  3. `test-metadata-truth.js` and `test-first-launch.js` pass with their `PROMISE` constants updated, and both keep their existing sabotages.
+- **Test plan:** update the two existing suites. Sabotage: change one word in `manifest.json` only, and `test-metadata-truth.js` must fail.
+- **Files:** `index.html` (head meta, `#userPickerPromise`), `manifest.json`, `README.md`, `sw.js`, `test-metadata-truth.js`, `test-first-launch.js`.
+- **Risk:**
+  - It's public copy, but the owner approved the wording with C.
+  - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 89a** (Phase 5; moved from 91a by the project-manager on 2026-11-30 so it lands before BIZ-16's `privacy.html` and MKT-14's `about.html` publish, and before BIZ-18 at 92, so the promise and the "What's free" paragraph publish together; see the roadmap's public-copy gate). Today the old line is still true, because nothing is paid yet. It has to ship before Platestep Plus goes on sale.
 
 ## Marketing (MKT): added by marketing-manager, 2026-11-07
 
@@ -3567,10 +3698,11 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
   2. 0 `<script src>`, `<link href>` or `<img src>` pointing at another host, and 0 analytics or tracking script tags.
   3. It links to `index.html` (the app) and `privacy.html` (BIZ-16), one each.
   4. `sw.js`'s precache list doesn't include `about.html`.
-- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail.
+  5. *(Project-manager 2026-11-30, hybrid C; `launch-copy/whats-free.md` rule 4.)* `about.html`'s text contains none of "Free, no ads", "the whole app is free", "every built-in program is free" or "everything on your phone is free" (case-insensitive count 0). If it quotes the promise, it quotes BIZ-35's sentence exactly. BIZ-35 (slot 89a) ships first.
+- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail; put "Free, no ads" in the hero, and criterion 5 must fail.
 - **Files:** `about.html` (new), `README.md` (link), `sw.js` (version), `index.html` (`APP_VERSION` and `WHATS_NEW` only), the test.
 - **Risk:** a new file beside `index.html`, which CLAUDE.md restricts. That's why it needs the owner.
-- **Status:** ready (after BIZ-16) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91.
+- **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91.
 
 ### MKT-15: Any referral attribution
 - **Why:** to learn which share moments bring people in, the share link would need to say where it came from (`?ref=pr`, `?ref=week`). That's attribution, which is tracking in kind even if nothing is stored.

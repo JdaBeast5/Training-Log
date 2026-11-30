@@ -84,8 +84,9 @@ PRIVATE BY DEFAULT
 • Food searches go to the food databases named above. Optional AI features use an AI key you add yourself, and send only what you ask about, to that provider
 
 FREE
-Platestep is free, with no ads.
+Platestep is free to log and to start, with no ads.
 [At public launch, replace the line above with the "What's free" paragraph from planning/launch-copy/whats-free.md, pasted verbatim. See app-store.md §5.1.]
+[Revised 2026-11-30 (owner "C"): "free, with no ads" became "free to log and to start, with no ads". Once Platestep Plus is sold through Play Billing, the listing shows "Contains in-app purchases", and nothing here may say otherwise.]
 
 Platestep is a training log and planner, not medical advice. If you have a health condition, talk to your doctor before you start a new program.
 ```

@@ -17,7 +17,9 @@ Owner: business-manager. Written 2026-11-07 against **v3.514** (`APP_VERSION`, `
    3. All data lives in one browser. The first backup nudge waits 10 sessions, and Safari ignores the persistence request.
    4. The AI features are wired into the most visible places, but they need the user's own Anthropic key, so for almost every stranger they are dead ends.
    5. There's no way to measure activation or retention, and nothing a user shares links back to the app.
-3. **Model (owner-approved 2026-11-07: three layers, "Love it").**
+3. **Revised 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`):** hybrid C supersedes layer 1 below. Free forever: logging, your own routines, history and charts, food, health tracking, backup and export, BYO-key AI, the three starter programs (Strength & Size, Bodyweight, Mobility & Flexibility), all 13 Medically Modified styles and Senior Strength & Balance, and a free membership on request. The other 20 built-in programs are in Platestep Plus after a 14-day trial. Anyone who logs a set before Plus launches keeps every program free.
+
+   **Earlier model, kept as the record: owner-approved 2026-11-07, three layers, "Love it".**
    1. **Free forever on the phone:** everything we build that runs on the device, with no ads and no quotas, including every built-in program.
    2. **Liftnext Pro, later:** a subscription only for new things that run on our servers (hosted AI, cloud sync). Early users get a founding price. The switch-on is triggered by metrics, not a date, and Play billing comes first.
    3. **Revenue that never touches the free app:** a coach plan where the coach pays and the clients stay free (BIZ-23), and paid programs written by real coaches with a revenue share (BIZ-24). The built-in programs stay free.
@@ -42,6 +44,8 @@ Owner: business-manager. Written 2026-11-07 against **v3.514** (`APP_VERSION`, `
 
 Every clause is true at v3.514. The privacy clause is "your **logs** stay on your phone", not "nothing leaves your phone": food search goes to USDA and Open Food Facts, and the AI features go to Anthropic with the user's key (6630).
 
+**The promise, revised 2026-11-30 (owner: "C"):** "Proven programs that tell you what to lift next, one tap per set. **Free to log and to start, with no ads and no account,** and your logs stay on your phone." Every clause stays true once the library is behind Platestep Plus. It ships everywhere at once with BIZ-35 (README, page metadata, manifest, first screen). The promise above is kept as the record.
+
 **Two conditions found in the alignment round (2026-11-07, v3.516):**
 - **The privacy clause needs its exception said where it applies.** The AI features do send logs: Cross-Metric Insights (`generateCrossMetricInsights`, `index.html:42536`) sends body weight, nutrition, sleep, water, RPE, pain check-ins and PRs to Anthropic when the user taps it with their own key. The clause stays true by default only if every AI entry point says what it sends before the first use (an extension of BIZ-06). Otherwise the public line becomes "…and your logs stay on your phone unless you use AI with your own key."
 - **"Proven programs" holds only for established programs at a proper dose.** The program audit found the low day-count variants under-dosed (H-3; BL-37 is needs-owner). Until BL-37 ships, public copy should say "programs built on published research, with the sources shown in the app" (marketing.md §2's own fallback).
@@ -61,6 +65,10 @@ Prices are from `planning/research.md` §1 (dated snapshots, third-party sources
 
 **Positioning statement:** *the free, private training app that coaches you like the paid ones.* Against Strong and Hevy we compete on coaching, against Fitbod on proven programs, against MacroFactor on price, and against WHOOP on knowing the lifting. We do **not** compete on social, wearables or watch logging until the Capacitor track exists.
 
+**Positioning, revised 2026-11-30 (owner: "C"):** *the private training app that coaches you like the paid ones, and is free to log and to start.* "The free tier is the whole app" no longer holds, so it isn't used anywhere. What we still say: logging, progression on your own routines, your data and the starter programs are free, with no quotas.
+- The first differentiator below becomes **"no ads, and no paywall on logging, your data, the starter programs or anything safety-related"**.
+- The Hevy column's "how we win" becomes "a free tier with no quotas, plus a full library for less than Boostcamp".
+
 **Differentiators to protect** (don't trade these away for growth):
 - No ads, and no paywall on anything that costs nothing to run.
 - One-tap set logging, with tap counts enforced in tests (roadmap theme 5).
@@ -70,6 +78,20 @@ Prices are from `planning/research.md` §1 (dated snapshots, third-party sources
 ---
 
 ## 3. Business model: free at launch, Platestep Plus for new extras (revised 2026-11-23)
+
+> **Adopted 2026-11-30 (owner: "C"; `planning/trial-paywall-2026-12.md`, PR #307). This note wins over the 2026-11-23 note below wherever they differ.**
+>
+> - **Free forever:**
+>   - logging, your own routines, history and charts, food, health tracking, backup and export, BYO-key AI;
+>   - the starter programs **Strength & Size, Bodyweight, Mobility & Flexibility**;
+>   - **all 13 Medically Modified styles and Senior Strength & Balance** (safety is never paid);
+>   - a free membership on request (BIZ-31).
+> - **Platestep Plus:** the other 20 built-in programs, after a **14-day trial** that starts at the first logged set of a paid program. No card on the web; the end date is shown at the start, with a reminder 2 days before (BIZ-33, BIZ-34). Plus also keeps the extras below (coaching notes, early access, and later hosted AI and sync).
+> - **Grandfathering:** anyone who logs a set before Platestep Plus launches keeps every built-in program free, for good. Founding members keep $19.99 a year for the extras (BIZ-20).
+> - **Mid-block:** a trial that ends mid-block lets the user finish the current week, and no log is ever locked. Coach-assigned programs stay free to the client (BIZ-23).
+> - **Prices unchanged:** $5.99 a month or $39.99 a year. The trial applies from Plus v1 (BIZ-30).
+> - **The free list is fixed at launch.** No program on the free list ever moves behind Plus, and grandfathered users never lose access.
+> - **The public wording** is `planning/launch-copy/whats-free.md`, as rewritten 2026-11-30.
 
 > **Adopted 2026-11-23 (owner: "1-6 yes"; the paid tier is "Platestep Plus", "Call it Plus").** The owner wants income as the primary goal, with the community mission kept (`planning/monetization-2026-11.md`). This replaces one line of this section, and nothing else. **"Free forever on the phone, Pro only for server costs"** is now **"everything in the app at public launch stays free forever, safety is never paid, and an optional membership, Platestep Plus, holds *new* extras, on the phone or on our servers."** Where §3.3–§3.7 below say otherwise, this note wins. Where they say "Liftnext Pro" or "the subscription", read Platestep Plus.
 >
@@ -391,6 +413,8 @@ Do these in order. Each step depends on the one before.
    - Google Play and the App Store need a privacy policy, a support contact and developer accounts ($25 one-time for Play, $99/yr for Apple, per their public developer pages; check before paying). These need the owner (BIZ-12, BIZ-16).
    - Store presence also brings what a PWA can't have: lock-screen logging, Health Connect and HealthKit sync (roadmap theme 7, research §7).
    - **Plan two to three weeks for Play's tester gate.** Google's help page says a personal developer account created after November 2023 must run a closed test with at least 12 opted-in testers for 14 days before it can request production access ([Google Play Console Help](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB); secondary sources differ on the exact account cutoff date). An organisation account isn't subject to it. The first founding members are the natural testers, recruited honestly (no paid tester services).
+**Revised 2026-11-30 (owner: "C"):** the switching intents below still fit logging and the starter programs ("free workout tracker no ads" is true). Don't claim "free" for the full program library on any search page. MKT-12's comparison page must say which programs are free.
+
 3. **Search:**
    - One plain landing page (GitHub Pages already serves the app).
    - Target the switching intents: "Strong alternative free", "Hevy free alternative", "free workout app no ads". These are proposed queries, not measured volumes.

@@ -6,6 +6,8 @@
 
 ## The promise
 
+> **Revised 2026-11-30 (owner: "C"):** the promise becomes **"Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone."** It ships with BIZ-35. The line below is kept as the record.
+
 **Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.**
 <sub>business.md §1. Every clause is true at v3.516, with one caveat: the AI features send data to Anthropic with your own key. BIZ-06 discloses this at each entry point before BIZ-17 prints the promise (alignment round).</sub>
 
@@ -16,6 +18,8 @@ What it should feel like: **a coach handing you a loaded bar**. The next set fil
 ## Why we win: four unfair advantages
 
 ### 1. The whole paid stack, free
+> **Superseded in part 2026-11-30 (owner: "C"):** logging, progression on your own routines, the three starter programs and every safety-led program stay free. The rest of the built-in program library is in Platestep Plus after a 14-day trial (`trial-paywall-2026-12.md`). The rows below stay true for what's free; "no paywall" no longer holds for the full library.
+
 Every app we compared charges for something we give away. We're the only one with neither ads nor a paywall (research.md §5, last row).
 
 | They charge | For | We |
@@ -112,6 +116,8 @@ Five signature moments, rendered at iPhone size in dark and light (`tools/design
 
 ## The business
 
+> **Revised again 2026-11-30 (your "C"):** hybrid C. Logging, your data, three starter programs and every safety-led program are free forever. The rest of the library is in Platestep Plus after a 14-day trial, and anyone who trains before Plus launches keeps everything free. See Owner's answers.
+
 > **Revised 2026-11-23 (your "1-6 yes", "Call it Plus"):**
 > - **Free forever:** everything in the app at public launch, plus anything safety-related, with no ads, ever.
 > - **Platestep Plus:** an optional membership for *new* extras, on the phone or on our servers.
@@ -159,6 +165,17 @@ At one merge a day (your pace, an assumption) that's about ten weeks of ready wo
 ## Decisions only you can make
 
 ### Owner's answers, 2026-11-07
+- **Owner (2026-11-30), the hybrid membership (PR #307, `planning/trial-paywall-2026-12.md`): "C".** The question was: "Adopt the hybrid (C) before launch, with those programs free forever and everyone who trains before the membership launches keeping the full library free?" His answer: **"C"**. This replaces the 2026-11-23 rule "everything in the app at public launch stays free forever" (BIZ-27), and it's decided before the public launch so it is never a clawback. What it means:
+  - **Free forever:**
+    - logging, your own routines, history and charts, food, health tracking, backup and export, and AI with your own key;
+    - three starter programs: **Strength & Size, Bodyweight, and Mobility & Flexibility**;
+    - **all 13 Medically Modified styles and Senior Strength & Balance** (safety is never paid);
+    - a free membership for anyone who asks (BIZ-31).
+  - **Behind Platestep Plus:** the other 20 built-in programs, after a **14-day trial** that starts at the first logged set of a paid program. No card on the web; the end date is shown at the start, with a reminder 2 days before.
+  - **Grandfathering:** anyone who logs a set before Plus launches keeps every built-in program free, for good. Founding members also keep $19.99 a year for the extras (BIZ-20).
+  - **Mid-block:** a trial that ends mid-block lets the user finish the current week, and every log stays. A program a coach assigns stays free to the client.
+  - **Prices unchanged:** $5.99 a month or $39.99 a year (BIZ-30).
+  - **Where it's recorded:** BIZ-27, BIZ-18, BIZ-18a, BIZ-20, BIZ-24, BIZ-28, BIZ-29, BIZ-30, BIZ-31 and BIZ-01 carry dated notes. The new items are **BIZ-33** (the trial notices and trial-end screen), **BIZ-34** (the program gate and trial clock) and **BIZ-35** (the promise reworded in the README, the page metadata, the manifest and the first screen). Also updated: `business.md` §0–§3 and §6, `monetization-2026-11.md` §3, `income-plan-2026-12.md` §3.2, `marketing.md` §2, `store/` and `launch-copy/`.
 - **Owner (2026-11-30), foldables (the iPhone Duo; `design-vision.md` §10, `business.md` §9):**
   - **The rail** for unfolded navigation (UX-82 A), "Go with your recommendation". It's always on the left, because the clock stays on the right in both orientations.
   - **The foldable fixes go ahead of the held migrations** (roadmap 72g–72q, after the routine bug batch): "yes".
