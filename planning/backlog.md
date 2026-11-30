@@ -5180,7 +5180,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-picker-frame.js`. Sabotage: drop the `is-first-run` toggle, and criterion 1 must fail.
 - **Files:** `index.html` (3818–3856, 4944, 6445–6470, `showUserPicker` 11159; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, and `tools/visual/harness.js` (one state).
 - **Risk:** low. It's the first impression, so the PR shows both states in both themes.
-- **Status:** shipped in v3.698 (PR #297), awaiting the owner's merge. The current-profile ink marker was not built (no marker in the markup, which the item keeps unchanged); offered as a follow-up.
+- **Status:** done (v3.698, PR #297, merged 2026-11-30).
 
 ### UX-59: History's month: the empty rows after today
 - **Why (by design or not):** not by design.
@@ -5203,7 +5203,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-heatmap-future-days.js`. Sabotage: restore the empty cell, and criterion 1 must fail.
 - **Files:** `index.html` (44641–44670, 3671; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
-- **Status:** ready. Owner's answer (2026-11-24): all as recommended: **A, faint future numerals**.
+- **Status:** shipped in v3.699 (PR #298), awaiting the owner's merge.
 
 ### UX-60: Progress unfolded: the lead at phone scale
 - **Why:**

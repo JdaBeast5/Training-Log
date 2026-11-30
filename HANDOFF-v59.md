@@ -1948,3 +1948,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.697 (UX-57, PR #296): `syncFocusTrap` focuses the dialog (tabindex -1); Tab goes to its first control. `--focus-ring-color` is the ink. `.exh-stats` shares `.finish-totals`. **Unverified:** VoiceOver on device (the owner checks before merge).
 - v3.698 (UX-58, PR #297): the picker is a sheet when switching and a full screen on first run (`.is-first-run`, set by showUserPicker). The harness has `tabs-switch-<theme>-402`.
 - **Next:** 80m6 UX-59 (History's month: faint numerals for the rest of the month, option A).
+- v3.699 (UX-59, PR #298): History's month draws future days as `.calendar-cell.future` (aria-hidden), sharing the picker's future-day rule.
+- **Next:** 80m7 UX-60 (Progress unfolded: the lead in two columns, option A).

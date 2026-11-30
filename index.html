@@ -3771,7 +3771,8 @@
     box-shadow:inset 0 1px 0 rgba(var(--surface-white-rgb),0.06);
   }
   .calendar-cell.selected{background:var(--text); color:var(--surface-1); font-weight:700; box-shadow:none;} /* v3.682 (UX-42) */
-  .calendar-cell.future-disabled{opacity:0.25; cursor:default; pointer-events:none;}
+  /* v3.699 (UX-59): one future-day style, for the backdating picker's days and History's month: faint numerals, not tappable. */
+  .calendar-cell.future-disabled, .calendar-cell.future{color:var(--text-3); opacity:0.55; cursor:default; pointer-events:none;}
   /* v3.589 (UX-12): History's month as plate blocks: a trained date is filled
      with its session's day ink (the same --spot-* as the day discs), its
      number in that ink's on-colour, so a month's consistency reads by colour.
@@ -7819,7 +7820,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.698';
+const APP_VERSION = '3.699';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9759,6 +9760,9 @@ const WHATS_NEW = {
   ]},
   '3.698': { headline: 'A better first screen', points: [
     'The first screen is now a full page that asks "Who\'s training?" in big type, with the name box at the bottom where your thumb is. Switching profiles opens as a sheet from the bottom, with each profile on its own line.',
+  ]},
+  '3.699': { headline: 'The whole month in History', points: [
+    'History\'s calendar shows the rest of this month as faint dates instead of an empty block under today.',
   ]},
 };
 
@@ -44339,7 +44343,8 @@ function renderHistoryHeatmapMonth(){
   for(let i = 0; i < startWeekday; i++) cells += `<div class="calendar-cell empty"></div>`;
   for(let day = 1; day <= daysInMonth; day++){
     const dateKey = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-    if(dateKey > todayKey){ cells += `<div class="calendar-cell empty"></div>`; continue; }
+    // v3.699 (UX-59): the rest of the month as faint numerals (was empty cells, a blank block under today).
+    if(dateKey > todayKey){ cells += `<div class="calendar-cell future" aria-hidden="true">${day}</div>`; continue; }
     const isToday = dateKey === todayKey;
     const status = dayStatus.get(dateKey);
     if(!status){ cells += `<div class="calendar-cell${isToday?' today':''}" aria-hidden="true">${day}</div>`; continue; }
