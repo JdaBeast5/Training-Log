@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.706';
+const APP_VERSION = '3.707';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9778,6 +9778,9 @@ const WHATS_NEW = {
   ]},
   '3.706': { headline: 'Your exercises, matched to the library', points: [
     'Adding an exercise now suggests names from the library as you type. A name typed in any case, like "bench press", is saved and read as Bench Press, so it gets its warm-up, effort target and load step, and its history stays together.',
+  ]},
+  '3.707': { headline: 'No hidden 3×10', points: [
+    'Adding an exercise with the sets box left empty no longer fills in 3×10 for you. The form asks for your sets × reps, like 3×8-12 (3x8-12 works too).',
   ]},
 };
 
@@ -42364,7 +42367,9 @@ document.getElementById('addCustomExerciseSubmit').addEventListener('click', asy
   const statusEl = document.getElementById('customExStatus');
   // v3.706 (BL-90): saved with the library's spelling ('bench press' is Bench Press).
   const name = canonicalExerciseName(nameInput.value);
-  const sets = setsInput.value.trim();
+  // v3.707 (BL-91): never a prescription nobody chose. "3x10" (the
+  // placeholder's x) is stored with ×, as the authored programs write it.
+  const sets = setsInput.value.trim().replace(/^(\d+)\s*[xX]\s*/, '$1×');
 
   if(!name){
     statusEl.textContent = 'Give it a name first.';
@@ -42375,8 +42380,14 @@ document.getElementById('addCustomExerciseSubmit').addEventListener('click', asy
     return;
   }
 
+  if(!hasNumericSetPrefix(sets) && !/^\d+(?:-\d+)?\s*min\b/i.test(sets)){
+    statusEl.textContent = 'Add sets × reps, for example 3×8-12';
+    setsInput.focus();
+    return;
+  }
+
   const list = await getCustomExercises(activeProgram, activeDay);
-  list.push({name, sets: sets || '3×10', noWeight});
+  list.push({name, sets, noWeight});
   await saveCustomExercises(activeProgram, activeDay, list);
 
   nameInput.value = '';

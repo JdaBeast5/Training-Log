@@ -46,7 +46,7 @@ const CHUNKS = [
   ...['EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS', 'EXERCISE_NAME_ALIASES', 'COMPOUND_CATEGORIES', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES',
     'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME'].map(c => extractConst(src, c)),
   ...['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'closeExerciseSuggest', 'wireExerciseSuggest', 'escapeHtml',
-    'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'entriesForExercise', 'getRepRangeTier', 'targetRirLabel']
+    'hasNumericSetPrefix' /* 2026-11-30 (v3.707, BL-91): the submit handler checks the sets */, 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'entriesForExercise', 'getRepRangeTier', 'targetRirLabel']
     .map(f => extractFunction(src, f)),
 ].join('\n');
 
@@ -116,7 +116,8 @@ test('criterion 1: the one matcher: word starts, never inside a word; dumbbell f
 test('criterion 2: submitting "bench press" stores Bench Press', async (assert)=>{
   const { w, store } = boot();
   await submit(w, 'bench press', '3x8');
-  assert.deepStrictEqual(JSON.parse(store.get(KEY)), [{name: 'Bench Press', sets: '3x8', noWeight: false}]);
+  // 2026-11-30 (v3.707, BL-91): the placeholder's x is stored as ×.
+  assert.deepStrictEqual(JSON.parse(store.get(KEY)), [{name: 'Bench Press', sets: '3×8', noWeight: false}]);
   assert.strictEqual(w.eval('repaints'), 1);
 });
 
