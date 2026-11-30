@@ -47,6 +47,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Count:** **6 ready** (UX-92 now; UX-75, UX-76 and UX-77 after TOOL-03; UX-78 and UX-81 after UX-75), **1 ready on a chain** (UX-80, after UX-79), **5 later and ready after BL-38** (UX-85 to UX-89), **5 †** (UX-79 through UX-82, UX-82, UX-84, UX-90 and UX-91), and UX-83 waiting on the device.
   - **After the owner's answers (2026-11-30):** **10 ready on a chain** (UX-92 now; UX-75, UX-76, UX-77 and UX-84 after TOOL-03; UX-78 and UX-81 after UX-75; UX-82 after UX-77; UX-79 after UX-82; UX-80 after UX-79), **5 later** (UX-85 to UX-89, after BL-38), **2 not ready** (UX-90, render first; UX-91, revisit), and UX-83 waiting on the device. No dagger is left in 72g–72q.
 
+- **Workouts in rounds (2026-11-30, against v3.709; owner: "Go with your recommendations" to all six picks):** nine items and one parked, with specs in `backlog.md` → "Workouts in rounds". No existing slot moved.
+  - **The quick fixes** BL-99, BL-100 and UX-93 go in at **72f2–72f4**, right after BIZ-35 (72f1), ahead of the foldables (72g–72q) and the routine features (75a–75e).
+  - **The rounds system** BL-101, UX-94, UX-95 and BL-102, then the content BL-103 to BL-106, go in at **75f–75m**, after BL-93 and before BL-28. They're inside Phase 3's numbering, so the launch gate includes them.
+  - **Stored data:** none. **Clinician review:** BL-104 and BL-106 change medically modified and senior days, so they merge before the clinician's review.
+  - **Count:** net **+9 ready** (each on a chain; none needs the owner), and UX-96 parked.
+
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
   - branch protection and deny rules;
@@ -211,6 +217,10 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 72e. **BL-91:** a blank sets field never silently becomes 3×10 *(ready)*
    - 72f. **BL-92:** a custom exercise can be swapped like any other *(ready; after BL-90)*
    - 72f1. **BIZ-35: the promise reworded everywhere at once** ("Free to log and to start", with the research-based wording in place of "Proven programs"; README, page metadata, manifest, first screen, and both tests that pin it) *(owner 2026-11-30, "2 yes": ships before the Phase 3 gate, as the next build after the bug batch. The live README and first screen state the old promise today, so it changes before any public step. Nothing blocks it. It sits after BL-92 rather than before BL-91, so the approved bug batch stays one unbroken stack; that costs two builds. Was 91a, then 89a.)*
+   - *Workouts in rounds, the quick fixes (project manager 2026-11-30, against v3.709; owner "Go with your recommendations"; specs in `backlog.md` → "Workouts in rounds"). They run right after BIZ-35, the next build, and ahead of the foldables and the routine features (75a–75e): each is one parser or one label, they fix what the owner hit in a flow, and none needs the round model.*
+   - 72f2. **BL-99:** the Tabata rests 10 s, as the protocol is written (not 90 s labelled "Hypertrophy · isolation"), and 402 cardio rows lose the hypertrophy label *(ready; first, because the owner's report names the Tabata and its fix is one branch)*
+   - 72f3. **BL-100:** the cover fills the breaths and rounds that were written ("5 breaths ×3" filled 3; "5 rounds" logged 25) *(ready; it stops wrong numbers going into History)*
+   - 72f4. **UX-93:** "4×2min" reads as minutes (61 prescriptions), hold chips read "30 s" with "each side" in words, and the cover chip fits *(ready; visual, with a 320 px screenshot)*
    - *Foldables, now (business-manager 2026-11-30, from `design-vision.md` §10; specs in `backlog.md` → "Design (UX): foldables"; reasons in `business.md` §9; re-slotted and re-ordered by the build-automator the same day, against v3.703). These are defects on the owner's daily device: the tab bar over text, the cog under the clock, clipped letters, the banner across the fold, and Log set off screen unfolded. Each is small CSS confined to the open posture, with phones pixel-identical. Device checks come after merge and don't hold the stack.*
      - *Why here and not at 61a–61k:* the business call was written against v3.701, before the routine bug batch (72a–72f) reached `Branch-1`. At 61a these items would have jumped ahead of it. The owner approved the bug batch "right after UX-61": a crash and trust bugs in a shipped feature. So the foldables go straight after it and still ahead of BL-52 (73a), as the business call wanted, so they aren't stacked behind the launch-gate migrations. The cost to the bug batch is nothing (BL-90 and BL-91 build first). The cost to the foldables is one or two PRs.
      - *No collisions:* the bug batch edits the custom-program code (`createCustomProgram`, `wireCustomProgramUI`, the add form, the name matcher). These items edit the `[OPEN POSTURE]` and `[HINGE]` CSS, Diagnostics, the header buttons and Coach's composer. The only shared lines are `APP_VERSION`, `WHATS_NEW` and sw.js `VERSION`, which stacking handles. No `claude/auto-*` PR is open (2026-11-30).
@@ -238,6 +248,16 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 75c. **BL-98:** default sets know compound from single-joint *(ready; owner picked (a) on 2026-11-30)*
    - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) *(ready; owner picked (a) for both choices on 2026-11-30)*
    - 75e. **BL-93:** "Make it your program?" after a Strong or Hevy import, from the file's workout titles *(ready, after UX-74)*
+   - *Workouts in rounds, the system (project manager 2026-11-30, against v3.709; owner "Go with your recommendations" to all six picks; specs in `backlog.md` → "Workouts in rounds"; renders in `tools/design/rounds/renders/`). Inside Phase 3's numbering, so the launch gate includes them: the yoga and circuit days must run right before the app says "built on published research" in public. After BL-93, so BL-37's variant rebuild has already landed in the tables BL-103 edits. No stored-data change in any of them.*
+   - 75f. **BL-101:** groups: N exercises in rounds, rest only after the round, supersets byte-identical *(ready; the model every later item builds on)*
+   - 75g. **UX-94:** the flow and circuit cover (option A: "Round 2 of 3 · Pose 3 of 5", the round track, "Then …", "Log round 2 · 3 left") and the group as one block with round dots *(ready after BL-101; the owner's pick, without which flows weave right but still read "Set 2 of 3")*
+   - 75h. **UX-95:** interval groups as a countdown on the cover (option C), with a generated sound and the wake lock, no vibration *(ready after BL-101 and UX-94; the Tabata content waits for it)*
+   - 75i. **BL-102:** progression by kind: flows hold, circuits add reps then a round, intervals add rounds only, rehab, prenatal and Senior never (cap 0) *(ready after BL-101; before any content, so no grouped day runs with the wrong progression)*
+   - 75j. **BL-103:** yoga and mobility run as flows *(ready after BL-101, UX-94 and BL-102; a launch item: it's the owner's report)*
+   - 75k. **BL-104:** the circuits run in rounds: Boxing S&C, Hyrox, Pilates, Obesity-Modified and Diabetes *(ready after BL-101, UX-94 and BL-102; a launch item; **clinician review**: it must merge before the clinician reads the medical programs)*
+   - 75l. **BL-105:** the Tabata written as 8×20s, run as an interval *(ready after BL-99 and UX-95)*
+   - 75m. **BL-106:** rehab, prenatal, postpartum and Senior sequences in rounds, with no added rounds *(ready after BL-101, UX-94 and BL-102; last; **clinician review**, as BL-104)*
+   - *Parked:* UX-96, guided timing for yoga flows (owner 2026-11-30: "a later opt-in").
 76. BL-28: saved meals *(owner yes 2026-11-08, D5)*
 77. BL-29: import from Strong or Hevy into a separate "Imported" archive *(owner yes 2026-11-08, D6)*
 
@@ -467,8 +487,11 @@ Scores run 1–5. Impact is impact on the owner's daily use; confidence is in th
 | 7 | **Recovery that understands lifting** | 3 | 3 | 3 | 27 | BL-21, BL-23, BL-32, BL-33 |
 | 8 | **Portability and reliability** (including history truth) | 2 | 5 | 3 | 30 | BL-22, BL-29, BL-52 to BL-55, BL-63 |
 | 9 | **Bring your own routine** (added 2026-11-30) | 4 | 4 | 3 | 48 | BL-87 to BL-93, BL-96 to BL-98, UX-74 (BL-94, BL-95 parked) |
+| 10 | **Workouts in rounds** (added 2026-11-30: yoga flows, circuits, intervals, rehab sequences) | 4 | 5 | 3 | 60 | BL-99 to BL-106, UX-93 to UX-95 (UX-96 parked) |
 
 Theme 7 sits above theme 8 despite the lower score. Readiness is seen every training day; import and export are one-off.
+
+Theme 10 scores level with theme 3. Its three quick fixes (BL-99, BL-100, UX-93) are one parser or label each, so they run at once (72f2–72f4). The model and content (75f–75m) run inside Phase 3, because the yoga and circuit programs ship at launch.
 
 Theme 9 scores level with themes 4 and 5. Its bug batch (BL-87 to BL-92) still runs early, at slots 72a–72f, because those are trust bugs in a feature that has already shipped. Its features wait until after BL-37 and BL-38.
 
@@ -568,6 +591,24 @@ Theme 9 scores level with themes 4 and 5. Its bug batch (BL-87 to BL-92) still r
   - The app's periodisation is one opt-in switch per program.
   - An imported routine becomes a program in one review.
 - **Not built:** a blank, freeform "just log" mode (market-researcher: every custom day keeps a suggested next set).
+
+
+### 10. Workouts in rounds
+- **Problem (v3.709, measured with the real functions):**
+  - Only pairs exist (`superTag`, `groupIntoUnits` index.html:28428, `assembleSupersetPair` 31941), so a yoga flow runs one pose's sets, then the next.
+  - Rest fires after nearly every set (`wireSetsBlock` 36184–36199): 45 s after each Sun Salutation, 30 s after each Downward Dog hold, and 90 s labelled "Hypertrophy · isolation" after each 20 s Tabata bout. The protocol's rest is 10 s ([Tabata 1996](https://pubmed.ncbi.nlm.nih.gov/8897392/)).
+  - The cover fills the set count for a dose (`coverTimedValue` 34477): "5 breaths ×3" fills 3, and "5 rounds" logs 25.
+  - "4×2min" reads as reps (`getSetFieldUnit` 28252), and hold chips read "×30s/side" (`renderSetChips` 34727).
+- **Benchmark:**
+  - Hevy builds a circuit as a superset of any length, and its help tells you to put the rest timer on the last exercise ([Hevy help](https://help.hevyapp.com/hc/en-us/articles/36954623739415)). It's set up by hand, per routine.
+  - Seconds Pro is a paid interval timer with spoken interval names and warnings ([App Store](https://apps.apple.com/us/app/seconds-pro-interval-timer-for-hiit-tabata/id363978811)), but it logs nothing.
+  - Down Dog (4.9 stars, 323K ratings, [US App Store](https://apps.apple.com/us/app/-/id983693694)) guides yoga by the clock, with an adjustable hold length, but isn't a training log.
+- **How we go one better:**
+  - The program says it's a flow, circuit or interval. Nobody sets up the rest, and it fires once per round.
+  - One tap per pose, with "Round 2 of 3 · Pose 3 of 5" and the next pose named, or the whole round in one tap.
+  - An interval countdown that logs each bout as it ends.
+  - Progression that fits the kind: none for flows, reps then rounds for circuits, rounds only for intervals, and never automatic on clinical and senior programs.
+  - Storage unchanged: a round is set *r* of each exercise, so history, PRs and export keep working.
 
 ---
 

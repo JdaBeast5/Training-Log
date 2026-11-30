@@ -1,5 +1,15 @@
 # Backlog
 
+**Workouts in rounds (2026-11-30, against v3.709, `origin/Branch-1` d8124b6).** The owner reported that Today runs yoga flows wrong (pose 1–5, rest, repeat for rounds; the app runs one exercise's sets, then the next). The exercise-auditor and the design-engineer investigated, and the owner answered "Go with your recommendations" to all six picks. There are nine new items and one parked, in a new section before "Tooling and docs":
+- **Quick fixes, `ready`, at roadmap 72f2–72f4,** right after BIZ-35 (72f1, the next build) and ahead of the foldables and the routine features: **BL-99** (the Tabata rests 10 s, not 90 s labelled "Hypertrophy"; 402 cardio rows lose the hypertrophy label), **BL-100** (the cover fills the breaths and rounds that were written: "5 breaths ×3" filled 3, "5 rounds" logged 25) and **UX-93** ("4×2min" reads as minutes, holds read "30 s each side", the cover chip fits).
+- **The rounds system, `ready`, at 75f–75m,** after BL-93 and inside Phase 3's numbering: **BL-101** (groups and the weave; supersets byte-identical), **UX-94** (the flow and circuit cover, option A, and the list block), **UX-95** (the interval countdown, option C, with a generated sound and the wake lock), **BL-102** (progression by kind, with a hard cap of 0 added rounds on rehab, prenatal and Senior), then the content: **BL-103** (yoga and mobility), **BL-104** (circuits), **BL-105** (the Tabata as 8×20s) and **BL-106** (rehab sequences).
+- **Parked:** UX-96 (guided timing for yoga, a later opt-in).
+- **Stored data:** none of them is a stored-data change. No key, field or migration; a round is set *r* of each item.
+- **Clinician review:** BL-104 (Obesity and Diabetes d5) and BL-106 (prenatal, postpartum, Senior) change the medically modified and senior programs, so they must merge before the clinician's slim review.
+- **Renders:** `tools/design/rounds/renders/rounds-yoga.png`, `rounds-circuit.png`, `rounds-tabata.png`.
+
+Baseline green: `check.sh` passed, 318/318 suites.
+
 **Foldables (2026-11-30, against v3.701, business-manager from the design-engineer's `design-vision.md` §10; build-automator review against v3.703 the same day).** The owner sent eight screenshots of v3.701 unfolded on his iPhone Duo: the tab bar covering text, the cog under the clock, Food's clipped first letters, the milestone banner across the fold, and Log set off screen. There are 18 new items, UX-75 to UX-92, plus TOOL-03 (the harness at the Duo's shape, outside the loop), in a new section before "Tooling and docs outside the build loop". The business call is `business.md` §9, and the slots are roadmap 72g–72q and 86a–86g.
 - **Renumbered:** the Screen readout is **UX-92**. It was written as UX-74, but the routine builder ("Bring your own routine", below) had already taken UX-74 on `Branch-1`.
 - **Owner's answers (2026-11-30):** the rail (UX-82 A); the footer moves (UX-84); a render of the two-page finish (UX-90); Bench mode not yet (UX-91); the foldables go ahead of the held migrations. The full list is in the section's "Owner's answers, 2026-11-30".
@@ -6675,6 +6685,324 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Status:** needs-owner (owner 2026-11-30: "I have not tested it, so revisit"). Revisit once he has tried standing the Duo half-open at the gym. On a yes, it's written after UX-80. On a no, it's dropped, with P3, the propped camera check.
 
 ---
+
+## Workouts in rounds: yoga flows, circuits, intervals and rehab sequences (project manager, 2026-11-30, against v3.709)
+
+**Why this section exists.** The owner reported that Today runs yoga flows wrong. A flow is pose 1 to 5, a rest, then the same five poses again for several rounds. The app runs one exercise and all its sets, then the next. The exercise-auditor and the design-engineer investigated at v3.708, and on 2026-11-30 the owner answered "Go with your recommendations" to all six design picks (below). Every line number here was re-grepped at **v3.709** (`origin/Branch-1` d8124b6), and every count was measured by running the real functions (`restUnitKind`, `getDefaultRestSeconds`, `getRestReasonLabel`, `getSetFieldUnit`, `parseSetCount`, `coverTimedValue`) over the program tables, not by reading them. Baseline: `check.sh` green, 318/318 suites.
+
+**What's wrong today (auditor, re-measured at v3.709):**
+- **Only pairs exist.** `superTag` fuses one exercise with the next (`groupIntoUnits` 28428, `renderWorkout`'s `isSupersetTop` and `isSupersetBottom` 31513–31514, the assembly pass 31894–31902, `assembleSupersetPair` 31941). There is no way to say "these five poses, three rounds".
+- **Rest fires after nearly every set** (`wireSetsBlock`'s rest at 36184–36199). Only a superset's lead-in skips it. Measured:
+  - Sun Salutation Flow "5 rounds": 45 s after every round ("Mobility · easy pace").
+  - Downward Dog "5 breaths ×3": 30 s after each hold ("Flow · move on when ready").
+  - Jump Rope — Tabata Intervals "8 rounds": **90 s, labelled "Hypertrophy · isolation"**. The Tabata protocol is 20 s of work and **10 s** of rest ([Tabata et al. 1996, MSSE 28:1327](https://pubmed.ncbi.nlm.nih.gov/8897392/)).
+  - Burpees "4×10" in Boxing S&C's circuit: 90 s, "Hypertrophy · isolation".
+  - 402 more cardio rows get a hypertrophy label: 388 continuous blocks ("Warm-up Jog 10 min", "Endurance Ride 45-60 min") and 14 rep rows (Burpees, Burpee Broad Jumps).
+- **The cover fills the wrong number** (`coverTimedValue` 34477 takes the first number after the `×`):
+  - "5 breaths ×3" fills **3** breaths, and "6 breaths/side ×2" fills **2**.
+  - "5 rounds" renders 5 rows (`parseSetCount` 28263) and fills **5** on each, so one tap per row logs 25 rounds.
+  - "5 breaths/side" has no multiplier, so `parseSetCount` falls back to **3 rows**.
+  - The tile's label reads "Reps" for breaths and rounds (`fillSetLogger` 34467).
+- **Labels (design-engineer):**
+  - "4×2min" (no space) reads as reps: `getSetFieldUnit` (28252) needs a word boundary before `min`, so the cover says "4×2min reps" and Log says "Enter reps". **61 prescriptions** are written this way (28× "4×1min", 18× "6×1min", 5× "4×2min", 4× "4×1min/side", 3× "3×5min", 3× "3×1min").
+  - Hold chips read "×30s/side": the v3.679 time rule in `renderSetChips` (34727) only matches a target that *ends* in "s", so "/side" and "/partner" fall through to "×".
+  - Tree Pose's cover chip is clipped to "20-30s/sid": `.cover-chip` (CSS 1156) is `overflow:hidden; white-space:nowrap`.
+- **History is per exercise** (`exKey`), with no round index. A round is simply set *r* of each item, so **nothing about storage has to change.**
+
+**Who's affected:**
+- **Yoga:** Vinyasa & Flow d1, d2, d4, d5 (Yin) (`YOGA_STYLES.flow` 14119); Hot Yoga d1, d2, d4, d5 (14181); Partner Yoga d1, d2, d4, d5 (14248); plus their day-count variants (`PROGRAM_DAY_COUNT_VARIANTS` 17959: `yoga.flow` 26881, `.hot` 27150, `.couples` 27441).
+- **Mobility** d5 "Full Body Flow" (11532).
+- **Circuits:** Boxing S&C d6 (12124), Hyrox d4 and d6 (12241, 12255), Pilates d2 and d4 (12318, 12327), Obesity-Modified d5 (12647) and Diabetes d5 (12759).
+- **Intervals:** Jump Rope d5 "HIIT Intervals" (11449; the Tabata is on **Day 5**) and its 4 variant copies (20458, 20502, 20544, 20595).
+- **Rehab:** prenatal d5 (13018), postpartum d1 (13040), Senior d2 and d6 (11897, 11931).
+- **Not affected:** Athletic jumps and sprints, BL-44's ladders, the warm-up ramp, run repeats, combat N×3-min rounds.
+
+**The model (auditor and design-engineer, owner yes 2026-11-30).** `superTag` generalises into a **group**: a kind (`superset` | `circuit` | `flow` | `interval` | `rehab`), a round count, rest between items (default 0) and rest between rounds. N exercises weave so that round *r* is set *r* of each. Rest fires only after the round's last item. A superset is a two-item group, so the 24 existing `superTag` entries keep working unchanged, and UX-63's tests pass as they are.
+
+**Owner's picks (2026-11-30, "Go with your recommendations").** The renders are in `tools/design/rounds/renders/` (`rounds-yoga.png`, `rounds-circuit.png`, `rounds-tabata.png`):
+1. **Logging, option A: tap per pose.** The cover reads "Warrior II · Round 2 of 3 · Pose 3 of 5 · 30 s each side", with a round track, a "Then Bridge Hold · no rest" line and a secondary "Log round 2 · 3 left". Circuits and rehab groups use A too. **Interval groups use option C,** the guided countdown. Guided timing for yoga is a later opt-in (UX-96, parked).
+2. **Unequal set counts:** the last rounds are shorter (a dash in the list). The program content isn't padded to align.
+3. **Tabata storage:** 8 sets of 20 s on the same exercise. Storage is unchanged, and "8 rounds" is re-authored as "8×20s".
+4. **"/side" holds:** one log per pose covers both sides.
+5. **Rest between yoga rounds:** 30 s by default.
+6. **Countdown cues:** a sound generated in the app (no audio file) plus the existing wake lock. No vibration on the iPhone PWA.
+
+**Progression by kind (auditor):**
+- **Flow:** none.
+- **Strength circuit:** reps first, then +1 round; 60–90 s between rounds.
+- **Interval:** work and rest are fixed; +rounds only, and rest is never cut.
+- **Rehab, prenatal and senior:** never automatic, with a hard cap of 0 added rounds. This extends the existing gates (`analyzeProgressionSignal`'s `clinicalProgram` 29846, `suggestRepProgression` 30478).
+
+**Stored data: none of these items is a stored-data change.** The group lives in the built-in program tables, which aren't stored. Logs keep their shape (one entry per exercise, one set per round). No key, field or migration is added, and the countdown keeps no state across a reload. So no item here needs the owner's confirmation in the builder session.
+
+**Order and slots** (roadmap): the three quick fixes at **72f2–72f4**, right after BIZ-35 (72f1, the next build) and ahead of the foldables and the bring-your-own-routine features. The rounds system at **75f–75m**, after BL-93 (75e) and inside Phase 3's numbering, so the launch gate includes it.
+
+**Clinical review.** BL-104 (Obesity and Diabetes circuits) and BL-106 (prenatal, postpartum and Senior) change what the medically modified and senior programs show. The clinician's slim review (BIZ-15, `launch-checklist.md` §3) covers exactly those programs, so both must merge **before the clinician reads**, or the review is paid for twice (the same reasoning as BL-40).
+
+### BL-99: Conditioning rest tells the truth: Tabata rests 10 s, and cardio never reads "Hypertrophy"
+- **Why:**
+  - The Tabata protocol is 7–8 bouts of 20 s at about 170% VO2max with **10 s** between them ([Tabata et al. 1996](https://pubmed.ncbi.nlm.nih.gov/8897392/)). The app rests **90 s** after each of the 8 "rounds" and calls it "Hypertrophy · isolation": the real `restUnitKind({name:'Jump Rope — Tabata Intervals', sets:'8 rounds'})` returns `null`, because `prescriptionCount` (30151) needs a `×`, so it falls to the hypertrophy branch of `getDefaultRestSeconds` (30304). A 4-minute protocol becomes 16 minutes, and it's no longer a Tabata.
+  - 402 more cardio rows show "Hypertrophy · isolation" on the rest timer and its tip (`REST_TIER_TIPS` 33292): 388 continuous blocks (Warm-up Jog, Endurance Ride, Walking, Cool-down Swim and so on) and 14 rep rows (Burpees, Burpee Broad Jumps). The tip then explains Schoenfeld's hypertrophy rest to someone who just walked for 20 minutes.
+- **Change:**
+  1. In `restUnitKind` (30263), before the `prescriptionCount` branch: a name matching `/tabata/i` returns `'tabata'`. `REST_BY_UNIT` (30289) gains `tabata: {sec: 10, label: 'Tabata · 10 s between rounds'}`.
+  2. At the end of `restUnitKind`, where it would return `null`: a `cardio`-category row returns `'continuous'` when `parseSetCount(sets) === 1` and the unit is minutes, or `'conditioning'` when its rep tier is hypertrophy or unparseable. `REST_BY_UNIT` gains `continuous: {sec: 90, label: 'Continuous cardio · move on when ready'}` and `conditioning: {sec: 90, label: 'Conditioning · partial recovery'}`. **The numbers stay at 90 s**; only the label changes. Cardio rows in the endurance tier (Wall Balls, 75 s, "Endurance range · isolation") are left alone.
+  3. `REST_TIER_TIPS` gains a tip for each of the three new labels. The Tabata tip cites Tabata 1996 in one plain sentence.
+  4. `WHATS_NEW`: "The Tabata intervals on Jump Rope Day 5 now rest 10 seconds between rounds, as the protocol is written, instead of 90. Walks, runs, rides and burpees no longer say "Hypertrophy" on the rest timer."
+- **Acceptance criteria** (the real `restUnitKind`, `getDefaultRestSeconds`, `getRestReasonLabel` with the real `exerciseInfo`):
+  1. `{name:'Jump Rope — Tabata Intervals', sets:'8 rounds', noWeight:true}` → 10 s, "Tabata · 10 s between rounds". The same for `sets:'8×20s'` (BL-105's wording), so the rest holds across the re-authoring.
+  2. `{name:'Warm-up Jog', sets:'10 min'}` → 90 s, "Continuous cardio · move on when ready". `{name:'Burpees', sets:'4×10'}` → 90 s, "Conditioning · partial recovery".
+  3. **The sweep:** over every `{name, sets}` in `programs`, `MEDICAL_STYLES`, `YOGA_STYLES`, `COMBAT_STYLES`, `CYCLING_STYLES`, `WATERSPORTS_STYLES` and `PROGRAM_DAY_COUNT_VARIANTS`, 0 rows whose `exerciseInfo` category is `cardio` get a label starting "Hypertrophy". Every row's seconds equal v3.709's except the 5 Tabata rows (a before/after table built in the test from a copy of v3.709's `REST_BY_UNIT` branch, as `test-rest-units.js` does).
+  4. Non-cardio rows are unchanged: Bench Press "4×6-8" stays 150 s "Hypertrophy · compound", and Lateral Raise "3×12-15" stays 75 s.
+  5. `REST_TIER_TIPS` has a non-empty entry for each label in `REST_BY_UNIT` (a coverage check, so a new label can't ship without its tip).
+  6. **Sabotage:** drop the tabata branch and criteria 1 and 3 fail; drop the cardio fallback and criterion 3 fails with a count of 402.
+- **Test plan:** extend `test-rest-units.js` with a `BL-99` block (criteria 1–5, plus the sweep).
+- **Files:** `index.html` (`restUnitKind` 30263, `REST_BY_UNIT` 30289, `REST_TIER_TIPS` 33292, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-rest-units.js`. Re-pin check: `test-rest-tier-parsing.js` and `test-session-time-estimate.js` extract these functions; the session estimate for Jump Rope d5 drops by about 10 minutes (8 × 80 s), so any day-total fixture on that day re-pins with a `(BL-99)` note.
+- **Risk:** low. One number changes (the Tabata's rest) and about 400 labels. The rest pill's ring colour reads the label (`startRestTimer` 33609–33611) only for the strength and endurance labels, so no colour changes. Guarded by `test-rest-units.js`, `test-rest-tier-parsing.js` and `test-rest-cover.js`.
+- **Status:** ready. **Slot 72f2** (first of the quick fixes: the owner's report names the Tabata, and its fix is one branch).
+
+### BL-100: The cover fills the breaths and rounds that were written
+- **Why:**
+  - `coverTimedValue` (34477) reads the first number after the `×`. For trailing multipliers that number is the set count, not the dose. Measured with the real functions: "5 breaths ×3" fills **3** breaths and "6 breaths/side ×2" fills **2**. These are on Vinyasa and Hot Yoga d1 and their day-count variants: 24 rows.
+  - "5 rounds" (Sun Salutation Flow) renders 5 rows (`parseSetCount`'s `roundsOnly` 28277) and fills **5** on each. One tap per row logs 25 rounds when 5 were done, and History shows it. This affects 28 rows ("3 rounds" to "8 rounds"; 5 of them are the Tabata).
+  - "5 breaths/side" has no count at all, so `parseSetCount` falls back to **3** rows (12 rows across yoga).
+  - The cover's middle tile is labelled "Reps" for breaths and rounds (`fillSetLogger` 34467), so a lifter reads "3 Reps" for a Downward Dog.
+- **Change:**
+  1. `coverTimedValue`: when the count comes before the multiplier (`/^(\d+(?:-\d+)?)\s*(breaths?|reps?|min)\b[^×]*×\s*\d+\s*$/i`, BL-57's form), it returns that leading count ("5 breaths ×3" → '5'). When the prescription is "N rounds" with no `×`, it returns '1': each row is one round. "5 breaths/side" (no multiplier) returns '5'.
+  2. `parseSetCount` (28263): a dose with no multiplier and no time unit ("5 breaths/side", "6 breaths/side") is one set, not the fallback 3. It's the same rule the function already applies to "20 min".
+  3. `fillSetLogger`'s tile label reads "Breaths" and "Rounds" for those units (`getSetFieldUnit` already returns them).
+- **Acceptance criteria:**
+  1. The real `coverTimedValue` over spans: "5 breaths ×3" → '5'; "6 breaths/side ×2" → '6'; "5 breaths/side" → '5'; "5 rounds" → '1'; "8 rounds" → '1'; "3×10 breaths" → '10'; "3×45-60s" → '45' and "20 min" → '20' (UX-71's cases unchanged).
+  2. The real `parseSetCount`: "5 breaths/side" → 1; "6 breaths/side" → 1; "5 rounds" → 5; "5 breaths ×3" → 3; "4×1min" → 4.
+  3. Real `renderUpNext` on a Downward Dog "5 breaths ×3" fixture (the `test-cover-timed-rows.js` pattern): the reps tile holds '5', its label reads "Breaths", and the real `logUpNext` writes `reps: '5'` to row 0. On a Sun Salutation "5 rounds" fixture: the tile holds '1', the label reads "Rounds", and five Logs leave five rows of '1'.
+  4. **Sabotage:** restore the split on `×` and criteria 1 and 3 fail on the breaths cases; drop the `roundsOnly` branch from `coverTimedValue` and the rounds case fails.
+- **Test plan:** extend `test-cover-timed-rows.js` with a `BL-100` block.
+- **Files:** `index.html` (`parseSetCount` 28263, `coverTimedValue` 34477, `fillSetLogger` 34467, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-cover-timed-rows.js`. Re-pin check: `test-rep-parse-qualifiers.js` pins `parseSetCount`'s outputs in `V3528_SNAPSHOT`; it has no "breaths/side" key without a multiplier, so it should pass unchanged (confirm). The 25 suites that load `coverTimedValue` run it only on rep and timed fixtures.
+- **Risk:**
+  - The session-time estimate for days with "5 breaths/side" loses two sets of that pose (3 → 1), which is the truth.
+  - Entries already logged with the wrong numbers (3 breaths, 5 rounds per row) stay as they were. No history is rewritten.
+  - Guarded by `test-cover-timed-rows.js`, `test-rep-parse-qualifiers.js` and `test-session-time-estimate.js`.
+- **Status:** ready. **Slot 72f3** (the second misread the owner hit in a flow, and the one that puts wrong numbers in History).
+
+### UX-93: Hold and interval labels read as time: "4×2min" in minutes, "30 s each side", and a cover chip that fits
+- **Why (design-engineer, re-measured at v3.709):**
+  - `getSetFieldUnit` (28252) matches `\b(min|hour|hr)\b`, and "2min" has no word boundary between the digit and the "m". The real function returns `'reps'` for "4×2min", "6×1min" and "3×5min", so the cover reads "4×2min reps", the tile says "Reps", and Log reads "Enter reps". **61 prescriptions** are written like this.
+  - The list chip for a hold prints "×30s/side": the v3.679 rule in `renderSetChips` (34727) only matches a target ending in "s", so "/side" and "/partner" fall through to `'×' + target`. A reps "×" in front of a time is wrong twice.
+  - Tree Pose's cover chip is clipped to "20-30s/sid", because `.cover-chip` (CSS 1156) is `overflow:hidden; white-space:nowrap`.
+  - The owner's pick 4: one log per pose covers both sides, so the chip needs only the time, and "each side" belongs in words on the cover's target line.
+- **Change:**
+  1. `getSetFieldUnit`: the minutes test becomes `/\d\s*(?:min|mins|minutes?|hours?|hrs?)\b|\b(?:min|hour|hr)\b/i` (still after `breaths` and `rounds`, still not when "reps" is present).
+  2. One helper, `holdTargetText(target)`, used by both `renderSetChips` (34727) and `renderUpNext`'s target line (34109). It turns "20-30s/side" into `{chip:'20-30 s', words:'20-30 s each side'}`, "45s/partner" into `{chip:'45 s', words:'45 s each partner'}`, and "45s" into `{chip:'45 s', words:'45 s'}`. A list or cover chip shows `chip`; the cover's target line ends with `words` ("3 × 20-30 s each side").
+  3. The chip's `aria-label` keeps the full words ("Tree Pose, set 1: 20-30 s each side, tap to log").
+- **Acceptance criteria:**
+  1. The real `getSetFieldUnit`: "4×2min" → 'min', "4×1min/side" → 'min', "3×5min" → 'min'; "8×2min rounds" → 'rounds'; "4×2 min" → 'min'; "4×8" → 'reps'; "3×8 reps (1 min rest)" → 'reps' (a "reps" prescription stays reps).
+  2. Real `renderUpNext` on a Jump Rope — Speed Singles "6×1min" fixture: `#upNextTarget` reads "6 × 1 min", the tile's label is "Min", and `#upNextLog` reads "Log 1 min" (UX-71's wording).
+  3. Real `renderSetChips` on a Tree Pose "3×20-30s/side" fixture: each pending chip's `.set-chip-val` is exactly "20-30 s". No chip text contains "×" or "/side". Real `renderCoverChips` copies "20-30 s". `#upNextTarget` reads "3 × 20-30 s each side".
+  4. "2×45s/partner" chips read "45 s"; "3×45s" chips still read "45 s" (v3.679's case).
+  5. **Count:** over every prescription in the program tables, `holdTargetText(...).chip` is at most 9 characters for every hold (the longest today, "30-45 s", is 7). That stands in for the clipping check, which jsdom can't measure; the PR adds a Chromium screenshot of Tree Pose's cover at 320 px.
+  6. **Sabotage:** restore the `\b` minutes test and criteria 1 and 2 fail; drop the helper from `renderSetChips` and criterion 3 fails.
+- **Test plan:** extend `test-cover-timed-rows.js` (criteria 1–2) and `test-set-chips.js` (criteria 3–5), as one `UX-93` block each. Harness: the `--today` cover on a yoga hold, at 320 and 402 px.
+- **Files:** `index.html` (`getSetFieldUnit` 28252, `renderSetChips` 34727, `renderUpNext` 34109, the new helper beside `setChipLabel` 34662, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-cover-timed-rows.js`, `test-set-chips.js`. Re-pin check: `getSetFieldUnit` is loaded by 29 suites. Grep each for "1min", "2min" and "5min" fixtures (only `test-rep-parse-qualifiers.js` has them, and it pins rep targets, not the unit).
+- **Risk:**
+  - `dropSetEligible` (30231) reads `getSetFieldUnit`, so the 61 timed rows stop being offered a drop set. That's correct: you can't drop-set a minute of skipping.
+  - `restUnitKind` doesn't use this function, so no rest changes.
+  - Guarded by `test-cover-timed-rows.js`, `test-set-chips.js`, `test-cover-drop-offer.js` and `test-drop-set-suggestion.js`.
+- **Status:** ready. **Slot 72f4** (the last quick fix; it's visual, so it comes with the 320 px screenshot).
+
+### BL-101: Groups: N exercises in rounds, with rest only after the round (supersets unchanged)
+- **Why:** the owner's report: a flow is pose 1 to 5, rest, repeat. Today only `superTag` pairs exist (`groupIntoUnits` 28428, `renderWorkout` 31513–31514, `assembleSupersetPair` 31941), and rest fires after every set except a superset's lead-in (36184). Hevy builds circuits as a superset of any length and asks you to put the rest timer on the last exercise ([Hevy help](https://help.hevyapp.com/hc/en-us/articles/36954623739415)). That's the right shape, but you have to set it up yourself. Here the program says it.
+- **Change:**
+  1. **Authoring.** A group is declared on its first exercise: `group: {kind, size, roundRest, itemRest}`. `kind` is one of `circuit`, `flow`, `interval`, `rehab`. `size` is the number of consecutive exercises in it. `roundRest` is in seconds. `itemRest` defaults to 0. Interval groups also carry `work` (seconds) and `maxRounds`. The round count is the largest member's set count (`parseSetCount`). A member with fewer sets drops out of the later rounds (owner's pick 2).
+  2. **One reader, `exerciseGroups(exercises)`,** next to `groupIntoUnits`, returns `[{start, size, kind, roundRest, itemRest, rounds}]`. A `superTag` reads as `{kind:'superset', size:2, roundRest:null}` (null keeps UX-63's "heavier lift" rule). `groupIntoUnits` becomes a wrapper over it, so session-length trimming moves a group as one unit, as it moves a pair today (rule 4 in the comment at 28408).
+  3. **Weave.** `assembleSupersetPair` becomes `assembleGroup(pieces, group)`: N members' headers, then rows in round order (set 0 of each member, then set 1 of each, and so on). This is the loop at 31965–31970, generalised from two to N. For `kind:'superset'` the markup is byte-identical to v3.709's. Other kinds add the class `round-group`, `data-group-kind` and `data-rounds`, plus one tag line: "Flow · 3 rounds · 30 s rest after each round" ("Circuit", "Sequence" for rehab, "Intervals"). Only the first member gets a warm-up ramp, as only the top of a pair does today (the `isSupersetBottom` gate at 31620 becomes "not the group's first member").
+  4. **Rest.** `wireSetsBlock` takes a group context in place of `pairLead` (35943). After a set at round *r*:
+     - if a later member of the group has a row at round *r*, it rests `itemRest`, and no timer starts when that's 0;
+     - otherwise it's the round's last item, and it rests `roundRest` with the label "Rest before round *r+2*" (or "Rest" after the final round). For a superset, the UX-63 rule stands as is: no rest after the lead-in; after the pair, the heavier lift's rest.
+  5. **The estimate.** `unitMinutes` (28453): for a non-superset group, the work time plus `roundRest` once per round, with no rest per set. A superset's estimate is unchanged.
+  6. **No content changes here.** No program uses a new kind until BL-103 to BL-106, so this ships inert for users, and the only visible change is none. The test drives it with fixture days.
+- **Acceptance criteria:**
+  1. **Supersets unchanged:** the real `renderWorkout` assembly on a v3.709 superset fixture (DB Curl + Triceps Pushdown) produces `innerHTML` identical to a snapshot taken from v3.709's `assembleSupersetPair` (stored in the test). `test-cover-superset-then.js` and the six `test-superset-*.js` suites pass **with no edits**.
+  2. **Weave:** a fixture flow of 5 poses, each "3×30s", tagged `group:{kind:'flow', size:5, roundRest:30}`, renders one `.exercise-block.round-group` with 15 set rows. Read in DOM order, their `data-ex-idx` run 0,1,2,3,4,0,1,2,3,4,0,1,2,3,4, and the real `findNextSetRow` walks them in that order as each is logged.
+  3. **Unequal counts:** with pose 3 at "2×30s", rows run 0,1,2,3,4,0,1,2,3,4,0,1,3,4 (14 rows), and round 3 has no pose 3.
+  4. **Rest:** logging poses 1–4 of round 1 through the real row save starts no rest (`startRestTimer` stub-counted at 0). Logging pose 5 starts exactly one with 30 s and the label "Rest before round 2". After round 3's last pose, one rest with "Rest".
+  5. **itemRest:** with `itemRest: 15`, each pose before the last in a round starts a 15 s rest.
+  6. **Trimming:** the real `applySessionLengthLimit` (28975) on a day with a 5-pose group never splits the group: all 5 members are kept or dropped together.
+  7. **Estimate:** the real `unitMinutes` for the 5-pose flow equals the sum of its holds plus 3 × 30 s plus `EXERCISE_TRANSITION_MINUTES`. A superset fixture's minutes equal v3.709's (`test-session-time-estimate.js` unchanged).
+  8. **No storage change:** a logged set in the flow writes the same `exKey` and entry shape as the same exercise outside a group (same stub, `window.storage.set` calls compared).
+  9. **Sabotage:** weave by member instead of by round and criterion 2 fails; start the rest after every item and criterion 4 fails; make supersets go through the new rest path and criterion 1's suites fail.
+- **Test plan:** new `test-round-groups.js`. Assembly through the real `renderWorkout` (or a real-call count plus the extracted `assembleGroup`, as BL-72 did, where `renderWorkout` can't be driven), rest through the real `wireSetsBlock` with `startRestTimer` stubbed.
+- **Files:** `index.html` (`groupIntoUnits` 28428, `unitMinutes` 28453, `applySessionLengthLimit` 28975, `renderWorkout` 31513–31514 and 31620, the assembly pass 31894–31902, `assembleSupersetPair` 31941, `wireSetsBlock` 35943 and its rest at 36094–36103 and 36184–36199, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test. Re-pin check: `test-stable-trailing-keys.js` and `test-session-time-estimate.js` extract `groupIntoUnits`; seven `wireSetsBlock` sandboxes (BL-72's list) pass `pairLead`. They should pass through the superset path unchanged; if one doesn't, that's a regression, not a re-pin.
+- **Risk:**
+  - **The superset path is the one that matters.** It has to stay identical: criterion 1's snapshot and the untouched UX-63 suites guard it.
+  - Undo, drop sets and the PR moment read rows by `data-ex-idx`, which doesn't change.
+  - **No stored-data change**, no migration: a round is set *r* of each member.
+- **Status:** ready. **Slot 75f** (the model every later item builds on; after BL-93, so BL-37's variant rebuild has already landed in the tables BL-103 edits).
+
+### UX-94: The flow and circuit cover (option A), and the group as one block in the list
+- **Why:** the owner's pick 1, option A, rendered in `rounds-yoga.png` (column A) and `rounds-circuit.png`. With BL-101 the rows are in the right order, but the cover still says "Set 2 of 3 · Warrior II", which is the wrong frame: the lifter is on round 2, pose 3. Down Dog (4.9 stars, 323K ratings on the [US App Store](https://apps.apple.com/us/app/-/id983693694)) runs a flow by the clock; that's UX-96, parked. A logger that tracks the flow pose by pose is what no tracker we know of does.
+- **Change** (for groups of kind `flow`, `circuit` and `rehab`; supersets and intervals are untouched):
+  1. **Cover label** (`#upNextLabel`): "Round 2 of 3 · Pose 3 of 5" for a flow, "Round 2 of 4 · Exercise 3 of 4" for a circuit or rehab group. The lift (`#upNextLift`) is the pose. The target line uses UX-93's words ("30 s each side").
+  2. **Round track:** a new `#upNextRounds`, with one segment per round. Done rounds are filled, the current one is outlined, and the rest are empty. It's hidden outside a group.
+  3. **Then line:** the existing `.cover-then` (`setCoverThen` 34005), generalised from `supersetThenLine` (33990): "Then Bridge Hold · no rest". On the round's last item: "Then rest 30 s · Round 3 starts with Tree Pose".
+  4. **"Log round 2 · 3 left":** a secondary control (UX-53's secondary button), shown when 2 or more items are left in the round. It logs each remaining item of the current round with the value its chip shows, through the real `commitSet`, in order. A single Undo toast takes back all of them (`showUndoToast` 32189, one callback that undoes each).
+  5. **Round end:** the rest takes the cover (`syncCoverRest` 34309) with "Rest before round 3" and "Round 3 starts with Tree Pose".
+  6. **Group end:** the label reads "Flow complete · 3 rounds · all 15 holds logged" ("Circuit complete · 4 rounds · all 13 sets logged"; "13 of 15 logged" when some were skipped). This shows for the one cover render after the group's last row. If the group ends the session, it replaces "All N sets logged" in BL-81's complete state.
+  7. **The list:** the group's block (BL-101's `.round-group`) shows its tag line, and each member's header gets one dot per round: filled once that round's set is logged, empty if not yet, and a dash where the member has no set in that round (owner's pick 2).
+- **Acceptance criteria** (real `renderUpNext`, `logUpNext` and `renderAllSetChips` on BL-101's 5-pose fixture, with round 1 done and poses 1–2 of round 2 logged):
+  1. `#upNextLabel` reads "Round 2 of 3 · Pose 3 of 5"; `#upNextLift` reads "Warrior II"; `#upNextRounds` has 3 segments, of which 1 is `.is-done` and 1 is `.is-now`.
+  2. `.cover-then` reads "Then Bridge Hold · no rest". After logging poses 3 and 4, it reads "Then rest 30 s · Round 3 starts with Tree Pose".
+  3. "Log round 2 · 3 left": one tap writes 3 rows (poses 3–5 of round 2) with their chip values, starts exactly one rest (30 s), and one Undo restores all 3 rows to empty and stops that rest.
+  4. After the last pose of round 3: `#upNextLabel` reads "Flow complete · 3 rounds · all 15 holds logged".
+  5. In the list, Triangle Pose (2 sets in the unequal fixture) shows 2 dots and 1 dash; the others show 3 dots.
+  6. **Supersets and plain lifts unchanged:** on the UX-63 superset fixture and a plain Bench Press day, `#upNextLabel` reads "Set N of M", there's no `#upNextRounds`, no "Log round" control, and `test-cover-superset-then.js`, `test-today-cover.js` and `test-tap-counts.js` pass unedited.
+  7. **Sabotage:** count poses across the whole group instead of within the round and criterion 1 reads "Pose 8 of 5"; let "Log round" start a rest per item and criterion 3 counts 3.
+- **Test plan:** new `test-cover-rounds.js`, with fixtures in the `test-cover-superset-then.js` pattern. Harness: a `--today` state for a flow mid-round and at round end, and the contact sheet in the PR against `rounds-yoga.png` column A.
+- **Files:** `index.html` (the cover markup by `#upNextThen` 5872 and its CSS by 1055; `renderUpNext` 34019; `supersetThenLine` 33990; `syncCoverRest` 34309; `renderSetChips` 34679 for the dots; `showUndoToast` 32189; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, `tools/visual/harness.js`.
+- **Risk:**
+  - The cover is the most-tested surface in the app (25 suites load `renderUpNext`'s chunk). Every new element is hidden outside a group, so their fixtures don't change.
+  - "Log round" commits several sets at once, so it's the one new way to log. It goes through `commitSet` like a chip tap, so saves, PR checks and Undo follow the existing path.
+  - **No stored-data change.**
+- **Status:** ready (after BL-101). **Slot 75g** (the owner's pick; without it, BL-103's yoga days would weave correctly but still read "Set 2 of 3").
+
+### UX-95: Interval groups run as a countdown on the cover (option C), with a generated sound and the wake lock
+- **Why:** the owner's pick 1 for intervals, and picks 3 and 6. Rendered in `rounds-tabata.png`. A Tabata is 8 × (20 s on, 10 s off): no one can tap Log and read a rest pill inside a 10 s gap. Seconds Pro is a paid interval timer, with spoken interval names and warnings before each interval ([App Store](https://apps.apple.com/us/app/seconds-pro-interval-timer-for-hiit-tabata/id363978811)), but it logs nothing. Here the countdown *is* the log: each finished work interval becomes a set.
+- **Change** (groups of kind `interval` only):
+  1. **The cover** shows the work and rest for the group ("20 s on · 10 s off · 8 rounds"), an N-segment round track (UX-94's `#upNextRounds`), a large countdown, and **Start**. While it's running, the controls are **Pause** and **Skip**.
+  2. **The timer** is deadline-based, like the rest timer (`restRemainingSeconds`), so a locked phone catches up on return instead of drifting. Work runs `work` s, then rest runs `roundRest` s, for `rounds` rounds.
+  3. **Logging:** when a work interval ends, the next unlogged row of the exercise is committed through `commitSet` with `reps` = the work seconds ('20'). **Skip** in work commits the seconds actually done; Skip in rest starts the next work interval at once. **Pause** holds the deadline. The rest pill never starts between intervals: the countdown owns the rest.
+  4. **Cues:** one short tone at each work start, a lower one at each rest start, and three short ticks over the last 3 s of a rest. They're generated with Web Audio, with no audio file. The inline beep in `completeRestTimer` (33534–33553) moves into one shared `playCue(freq, ms)`, which both call (consolidation). The `AudioContext` is created on the Start tap, because iOS only allows audio from a gesture. `navigator.vibrate` is never called (owner's pick 6).
+  5. **Wake lock:** Start and each logged interval call `noteWorkoutActivity` (33744), the existing wake lock.
+  6. **End:** "Tabata done · 8 rounds · 4:00", then the cover moves to the next lift.
+  7. **No new storage key.** A reload mid-countdown keeps the intervals already logged, and the cover offers Start for the rest.
+- **Acceptance criteria** (fake timers, with `commitSet`, `playCue`, `noteWorkoutActivity` and `navigator.vibrate` stubbed and counted):
+  1. On an interval fixture `{name:'Jump Rope — Tabata Intervals', sets:'8×20s', group:{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}}`: Start, then advance 240 s. That gives 8 `commitSet` calls, each with `reps:'20'`, then "Tabata done · 8 rounds · 4:00", and 0 `startRestTimer` calls.
+  2. Pause at 12 s into work 3, advance 60 s: no commit. Resume: work 3 commits 8 s later.
+  3. Skip at 12 s into work 4 commits `reps:'12'`. Skip in a rest starts the next work interval at once.
+  4. Cues: 8 work tones, 8 rest tones (7 if the last rest is skipped by the end) and 3 ticks before each work after the first, from `playCue`. `navigator.vibrate` is called 0 times. `noteWorkoutActivity` is called at least 9 times.
+  5. **Consolidation:** the real `completeRestTimer` calls `playCue` once and creates no oscillator of its own (counted on a stubbed `AudioContext`). `AudioContext` and `createOscillator` appear once each in the script (real calls, comments stripped).
+  6. **Locked phone:** with `Date.now` advanced 95 s while no tick ran, the next tick commits every interval that has ended (3 of them) and shows the right segment.
+  7. **Sabotage:** start the rest pill between intervals and criterion 1 counts 8 `startRestTimer` calls; add a `vibrate` call and criterion 4 fails.
+- **Test plan:** new `test-interval-countdown.js`. jsdom has no audio, so the `AudioContext` is a counted stub. **Device check after merge:** the tones with the ring/silent switch on and off. Web Audio may be muted by the switch on iOS (unverified), and that goes in the PR as a question for the owner's phone.
+- **Files:** `index.html` (the cover markup and CSS beside UX-94's, `renderUpNext` 34019, `completeRestTimer` 33534, `noteWorkoutActivity` 33744, `commitSet` 34826, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test. Re-pin check: `test-backdating-rest-timer-suppression.js` and the other suites that load `completeRestTimer` (grep `completeRestTimer`). Any that stub `AudioContext` should see one call through `playCue`.
+- **Risk:**
+  - A timer that logs on its own must never log on the wrong day: it stops when the date or day changes (`selectedLogDate`), and it never runs while backdating (`isBackdating()`, as the rest timer).
+  - Audio on iOS is the unverified part, and the visible countdown carries the timing without it.
+  - **No stored-data change.**
+- **Status:** ready (after BL-101 and UX-94, whose round track it reuses). **Slot 75h** (the Tabata's content, BL-105, waits for it).
+
+### BL-102: Progression by group kind: flows hold, circuits add reps then a round, intervals add rounds, rehab never
+- **Why:**
+  - **Flows:** BL-11's `suggestRepProgression` (30478) suggests +5 s on any hold after two sessions at the top. Inside a flow that breaks the sequence's timing for one pose. The auditor: a yoga flow's dose is the sequence, not a number to climb.
+  - **Circuits:** progressive overload still applies [ACSM26]. The order is reps to the top of each range first, then one more round, with 60–90 s between rounds [PRAC].
+  - **Intervals:** the protocol is the dose. Tabata's 20/10 is the definition ([Tabata 1996](https://pubmed.ncbi.nlm.nih.gov/8897392/)), so only rounds can go up, to an authored cap, and rest is never cut.
+  - **Rehab, prenatal and senior:** the existing gates already stop automatic load and reps there (`analyzeProgressionSignal`'s `clinicalProgram` 29846, `suggestRepProgression` 30479, BL-02's RPE cap). A round is extra volume, which SAF-1 forbids adding automatically, so the cap is 0.
+- **Change:**
+  1. One function, `groupProgression(group, memberLogs, program)`, returns `{addRound: true, words}` or `null`:
+     - `flow` → `null`;
+     - `rehab` kind, or any group while `program` is `medical` or `senior` → `null` (cap 0);
+     - `circuit` → add a round when, in each of the last two sessions, every member logged every round at or above the top of its range (the BL-08 test per member), up to the written rounds + 2;
+     - `interval` → add a round when every round was logged at the full `work` in each of the last two sessions, up to `maxRounds` (the Tabata's is 8, so it never adds).
+  2. `suggestRepProgression` returns `null` for a member of a `flow` group, and for a `circuit` member once it's at the top of its written range (the round takes over from there).
+  3. **Where it shows:** one line in the group's tag ("Ready for 5 rounds: tap + Add a round"), and the same words in `#upNextWhy` on the group's first cover. Nothing is added by itself: the lifter taps the existing "+ Add a round" (31984), which adds one set to every member.
+  4. No rest is ever shortened by progression.
+- **Acceptance criteria** (the real `groupProgression` and `suggestRepProgression` over fixture logs):
+  1. **Flow:** two sessions with every hold at the top → `groupProgression` is `null`, and `suggestRepProgression` for a member is `null`. The same hold outside a group still gets +5 s (BL-11 unchanged).
+  2. **Circuit:** 4 rounds, every member at the top in both sessions → `{addRound:true}` with words naming 5 rounds. One member short in one round → `null`. At the written rounds + 2 → `null`.
+  3. **Interval:** a Tabata at 8/8 full rounds → `null` (`maxRounds` 8). An interval group with `maxRounds: 10` at 6/6 → `{addRound:true}`.
+  4. **Hard cap:** the circuit fixture from criterion 2 with `program:'medical'` (Obesity d5's shape) or `'senior'` → `null`. A `rehab` group on any program → `null`.
+  5. **Not automatic:** after criterion 2, the rendered group has the same number of rows as written (the count is unchanged until "+ Add a round" is tapped).
+  6. **Sabotage:** remove the medical/senior gate and criterion 4 fails; let flows through and criterion 1 fails.
+- **Test plan:** new `test-group-progression.js`; `test-bodyweight-progression.js` passes unedited (criterion 1's control).
+- **Files:** `index.html` (the new function beside `suggestRepProgression` 30478, the flow/circuit guard in it, the tag line from BL-101, `renderUpNext`'s `#upNextWhy` 34115, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:**
+  - Yoga holds in flows stop suggesting +5 s. That's the auditor's rule and the owner's yes; holds outside a group keep BL-11.
+  - **No stored-data change.** A suggestion is text, and rows are only added by the lifter's tap.
+  - Guarded by `test-bodyweight-progression.js`, `test-rpe-safety-caps.js` (BL-02, BL-69) and `test-volume-modifier-gate.js` (BL-01).
+- **Status:** ready (after BL-101). **Slot 75i** (before the content items, so no grouped day ever runs with the wrong progression).
+
+### BL-103: Yoga and mobility run as flows
+- **Why:** the owner's report. The yoga days are written pose by pose and run set by set. Once BL-101 to BL-102 have shipped, the days only need their group tags and their trailing multipliers rewritten.
+- **Change** (content only, in `YOGA_STYLES` 14118, `programs.mobility` 11497, and the same days in `PROGRAM_DAY_COUNT_VARIANTS.yoga` 26881–27700; the build re-greps the variant copies by day content):
+  1. **Vinyasa & Flow d1** (14125–14129) and **Hot d1** (14188–14192): Sun Salutation Flow stays first, on its own, as the warm-up ("5 rounds", one round per row after BL-100). Then `group:{kind:'flow', size:4, roundRest:30}` on Downward Dog, with the trailing multipliers rewritten leading: "5 breaths ×3" → "3×5 breaths"; "5 breaths/side ×2" → "2×5 breaths/side"; "5 breaths/side" → "1×5 breaths/side"; Chaturanga "3×5" unchanged. That's 3 rounds, the later ones shorter (owner's pick 2). Hot uses its 6-breath doses.
+  2. **d2 Power Yoga** (14135–14139) and **Hot d2** (14199–14203): `group:{kind:'flow', size:5, roundRest:30}` on Chair Pose. The doses are unchanged (3, 3, 3, 2, 3 rounds).
+  3. **d4 Hatha Flow** (14149–14153) and **Hot d4** (14214–14218): `group:{kind:'flow', size:5, roundRest:30}` on Tree Pose. This is the rendered day: "Round 2 of 3 · Pose 3 of 5".
+  4. **d5 Yin** (14159–14163) and **Hot d5** (14225–14229): `group:{kind:'flow', size:5, roundRest:30}`, 2 rounds of 90 s holds.
+  5. **Partner Yoga** d1, d2, d4 and d5 (14255–14292): one flow group per day over its held poses. Synchronized Sun Salutation stays outside the group on d5, as the Sun Salutation does on d1.
+  6. **Mobility d5** (11534–11537): Sun Salutation Flow stays first; `group:{kind:'flow', size:3, roundRest:30}` on Deep Squat Hold (3, 2 and 2 rounds).
+  7. **Left out, on purpose:** Restorative (d6), Hot d6 and Partner d6. Grouping them would put Savasana in the middle of round 1, and re-ordering a day moves its history (BL-74 keys follow the authored position). If the owner wants them as flows, that's its own item with a migration.
+  8. No exercise is added, removed or re-ordered, and no dose changes, except BL-100's "1×" on the no-count holds.
+- **Acceptance criteria:**
+  1. The real `exerciseGroups` over each day above returns exactly the groups listed (kind, start, size, rounds). Over the three d6 days it returns none.
+  2. **Doses kept:** for every exercise on these days, the total set count × dose equals v3.709's, except "N breaths/side" with no multiplier (3 → 1, BL-100). Compared against a copy of v3.709's day tables in the test.
+  3. **History kept:** for every exercise on these days, `exKey` (through BL-52's `exKeyForLocation`) is identical before and after: no slot moves.
+  4. Every authored group has `roundRest: 30` (owner's pick 5) and no `itemRest`.
+  5. **Sabotage:** move Savasana into a group and criterion 1 fails on d6; reorder one pose and criterion 3 fails.
+- **Test plan:** new `test-rounds-content.js`, which BL-104 to BL-106 extend.
+- **Files:** `index.html` (the tables above, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test. Re-pin check: `test-concise-cues.js` and `test-safety-cues.js` snapshot exercises by `{name, sets}`, so the rewritten "3×5 breaths" strings re-pin with a `(BL-103)` note. `test-superset-all-programs-coverage.js` walks every day; check that it ignores `group`.
+- **Risk:**
+  - **No stored-data change**: built-in tables only, keys unchanged (criterion 3).
+  - Users on yoga see their days change shape, which is the point.
+  - Guarded by `test-variant-history-keys.js` (BL-52) and `test-stable-trailing-keys.js`.
+- **Status:** ready (after BL-101, UX-94 and BL-102). **Slot 75j** (a launch item: yoga is the owner's report, and "built on published research" can't ship over flows that run wrong).
+
+### BL-104: The circuits run in rounds: Boxing S&C, Hyrox, Pilates, Obesity-Modified and Diabetes — **clinician review**
+- **Why:** Boxing S&C d6 is titled "Core & Conditioning Circuit" and Obesity d5 "Full-Body Circuit", but both run each exercise's sets back to back with 90 s after every set (BL-99's measurement). A circuit's point is moving between stations with little rest and resting after the round [ACSM26].
+- **Change** (content only; the same days in `PROGRAM_DAY_COUNT_VARIANTS`, re-grepped by content):
+  1. **Boxing S&C d6** (12126–12129): `group:{kind:'circuit', size:4, roundRest:90}` on Burpees. That's 4 rounds, with round 4 only Burpees (owner's pick 2; this is the rendered day).
+  2. **Hyrox d4** (12243–12246): `group:{kind:'circuit', size:4, roundRest:90}` on Wall Balls. **Hyrox d6** (12257–12260): the same on Farmers Carry (Heavy).
+  3. **Pilates d2 and d4** (12320–12323, 12329–12332): `group:{kind:'circuit', size:4, roundRest:60}`. A mat series is done in order; the reps stay as written.
+  4. **Obesity-Modified d5** (12650–12653): `group:{kind:'circuit', size:4, roundRest:60}` on Bodyweight Squat. **Diabetes d5** (12762–12764): `group:{kind:'circuit', size:3, roundRest:60}` on Bodyweight Squat, with Walking left after the group.
+  5. No exercise is added, removed or re-ordered, and no dose changes.
+- **Acceptance criteria:**
+  1. `exerciseGroups` returns exactly these groups.
+  2. Doses and `exKey`s are unchanged for every exercise on these days (as BL-103's criteria 2 and 3).
+  3. **Progression on the medical days:** the real `groupProgression` on Obesity d5 and Diabetes d5, with a perfect two-session log, returns `null` (BL-102's cap), and `suggestRepProgression` for their members returns `null` (as at v3.709).
+  4. Boxing S&C d6's real `unitMinutes` falls from v3.709's figure (rest after every set) to work plus 4 × 90 s. The day's `duration` label ("~35 min") is checked against it and left alone if it's within 5 minutes.
+  5. **Sabotage:** tag Walking into Diabetes d5's group and criterion 1 fails.
+- **Test plan:** extend `test-rounds-content.js` with a `BL-104` block.
+- **Files:** `index.html` (the days above, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-rounds-content.js`. Re-pin check: as BL-103.
+- **Risk:**
+  - **Clinician review:** this changes how two `MEDICAL_STYLES` days are shown and rested (a "Circuit · 2 rounds · 60 s rest after each round" line, and rest after the round instead of after each set). It must merge before the clinician's slim review reads those programs (`launch-checklist.md` §3).
+  - **No stored-data change.**
+- **Status:** ready (after BL-101, UX-94 and BL-102). **Slot 75k** (a launch item; it lands before the clinician reads the medical programs).
+
+### BL-105: The Tabata is written as 8×20s and runs as an interval
+- **Why:** the owner's pick 3. "8 rounds" is the misread behind BL-99 and BL-100; the protocol is eight 20 s bouts with 10 s between them ([Tabata 1996](https://pubmed.ncbi.nlm.nih.gov/8897392/)).
+- **Change:** Jump Rope — Tabata Intervals on Jump Rope d5 (11451) and its 4 variant copies (20458, 20502, 20544, 20595) becomes `{name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}}`. Nothing else on the day changes.
+- **Acceptance criteria:**
+  1. All 5 occurrences read "8×20s" and carry the interval group. "8 rounds" appears 0 times in the script for this exercise.
+  2. The real `parseSetCount('8×20s')` → 8, `getSetFieldUnit` → 'sec', `getDefaultRestSeconds` → 10 (BL-99), and `exerciseGroups` returns one `interval` group with 8 rounds.
+  3. `exKey` is unchanged (same slot).
+  4. The real `renderUpNext` on the day shows UX-95's Start, not Log set.
+- **Test plan:** extend `test-rounds-content.js` with a `BL-105` block.
+- **Files:** `index.html` (the 5 lines, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:**
+  - Old Tabata entries hold "8" per row (the misread). They stay as logged; new entries hold "20" (seconds). History shows both as logged.
+  - **No stored-data change** (same key, same entry shape).
+- **Status:** ready (after BL-99 and UX-95). **Slot 75l**.
+
+### BL-106: Rehab, prenatal, postpartum and Senior sequences run in rounds, with no added rounds — **clinician review**
+- **Why:** the auditor's list. The breath and pelvic-floor work (postpartum d1) and the balance sets (Senior d2, d6) are taught as a sequence repeated, not one drill's sets then the next. BL-102's cap keeps these at the written rounds.
+- **Change** (content only):
+  1. **Postpartum d1** (13042–13043): `group:{kind:'rehab', size:2, roundRest:30}` on Diaphragmatic Breathing, over it and Pelvic Floor Connection Breath (3 rounds).
+  2. **Prenatal d5** (13020–13022): `group:{kind:'rehab', size:3, roundRest:60}` on Sit-to-Stand (2 rounds). Pelvic Floor Connection Breath stays after it, on its own.
+  3. **Senior d2** (11899–11903): `group:{kind:'rehab', size:5, roundRest:60}` on Single-Leg Balance (3 rounds, then shorter). **Senior d6** (11933–11937): the same, 2 rounds.
+  4. No dose, order or exercise changes.
+- **Acceptance criteria:**
+  1. `exerciseGroups` returns exactly these groups; doses and `exKey`s are unchanged (as BL-103).
+  2. The real `groupProgression` returns `null` for every one, on `medical` and `senior`, with a perfect log.
+  3. The rendered tag line reads "Sequence · N rounds · S s rest after each round". The word "Circuit" doesn't appear on these days.
+  4. BL-01's program gate (`test-volume-modifier-gate.js`) still reports 0 added sets on every `MEDICAL_STYLES` day and Senior, across goals and weeks.
+- **Test plan:** extend `test-rounds-content.js` with a `BL-106` block.
+- **Files:** `index.html` (the days above, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:**
+  - **Clinician review:** it changes how prenatal, postpartum and Senior days run, so it must merge before the clinician's slim review (`launch-checklist.md` §3).
+  - **No stored-data change.**
+- **Status:** ready (after BL-101, UX-94 and BL-102). **Slot 75m** (last: it rests on the cap from BL-102 and the cover from UX-94, and must land before the clinical review).
+
+### UX-96: Guided timing for yoga flows (opt-in)
+- **What:** UX-95's countdown, offered on a flow group as an opt-in ("Guide me through it"). Each hold runs on the clock with a cue at the change, and it logs as it goes. Down Dog's adjustable hold length is the reference ([App Store](https://apps.apple.com/us/app/-/id983693694)).
+- **Why parked:** the owner's pick 1 is tap-per-pose (option A) now, and guided timing later. It also needs a per-user preference (`window.storage`), which is new persisted state.
+- **Status:** parked (owner 2026-11-30: "later opt-in"). Revisit after UX-95 has been used on device.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
