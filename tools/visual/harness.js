@@ -277,7 +277,7 @@ function buildTabsStates(){
   ];
   for(const theme of ['dark', 'light']) for(const [name, extra] of tabs) t(name, theme, 402, extra);
   // The Duo unfolded: Progress (the dashboard grid) and Learn (a split tab).
-  t('progress', 'dark', 904, tabs[1][1]);
+  t('progress', 'dark', 904, { ...tabs[1][1], leadCheck: true }); // v3.700 (UX-60): prints the lead's geometry
   t('learn', 'dark', 904, { ...tabs[5][1], grow: TABS_GROW.split });
   // A grown viewport already holds the whole panel; a full-page shot would add
   // the page under the Settings sheet (Today) as an empty tail.
@@ -296,6 +296,25 @@ async function runTabsStep(page, state){
     await btn.click();
     await settle(page);
     await page.waitForSelector('#masterclassIndex .masterclass-index-btn[aria-expanded="true"]:not(.current)', { timeout: 10000 });
+  }
+  if(state.leadCheck){
+    // UX-60 criterion 1: at 904 x 678 the e1RM chart is <= 460px wide (its axis
+    // labels <= 16px) and the next line and the ledger sit beside it, their
+    // tops above the fold. Printed, not thrown, so a --base run still shoots.
+    const g = await page.evaluate(() => {
+      const r = sel => { const el = document.querySelector('#progressLead ' + sel); return el ? el.getBoundingClientRect() : null; };
+      const chart = r('.e1rm-chart'), next = r('.pl-next'), ledger = r('.muscle-ledger');
+      const axis = document.querySelector('#progressLead .e1rm-axis');
+      // The rendered font size: its viewBox size times the chart's scale (600 wide).
+      const axisPx = axis && chart ? parseFloat(getComputedStyle(axis).fontSize) * chart.width / 600 : null;
+      const fold = innerHeight;
+      return { chartW: chart && Math.round(chart.width), axisPx: axisPx && Math.round(axisPx * 10) / 10,
+        nextTop: next && Math.round(next.top - (chart ? chart.top : 0)), ledgerTop: ledger && Math.round(ledger.top - (chart ? chart.top : 0)),
+        nextBeside: !!(chart && next && next.left >= chart.right - 1), ledgerBeside: !!(chart && ledger && ledger.left >= chart.right - 1),
+        nextAboveFold: !!(next && next.top < fold), ledgerAboveFold: !!(ledger && ledger.top < fold) };
+    });
+    const ok = g.chartW != null && g.chartW <= 460 && g.axisPx <= 16 && g.nextBeside && g.ledgerBeside && g.nextAboveFold && g.ledgerAboveFold;
+    console.log(`lead check ${ok ? 'ok' : 'FAIL'} ${state.id}: ${JSON.stringify(g)}`);
   }
   if(state.switcher){
     await page.evaluate(() => showUserPicker());
