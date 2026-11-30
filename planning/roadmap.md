@@ -30,6 +30,16 @@ This is the one order every build run follows. It supersedes the "Requested buil
 - **Program extensions written (2026-11-09):** the slot-88 placeholder is now 88a–88d (BL-41, BL-42, BL-44 and BL-45; specs in `backlog.md`). Net **+1 ready** (BL-44) and **3 more †** (BL-41, BL-42, BL-45), each with one owner question. No other slot moved.
 - **Owner answers on PR #99 (2026-11-09, "pull the PR fix forward, 41a, 42a, 45a"):** BL-41, BL-42 and BL-45 are ready after Phase 3, so the † marks on 88a, 88b and 88d are cleared. BL-42's 0-rep fix is a new item, **BL-77**, at slot 9c. Net **+4 ready**, and no slot moved.
 
+- **Bring your own routine (2026-11-30, against v3.701; owner: "Go with your recommendations"):** thirteen new items, with specs in `backlog.md` → "Bring your own routine". The design-engineer's renders are named there. No existing slot moved.
+  - **The bug batch:** BL-87 to BL-92 go in at **72a–72f**, numbered so they come before BL-52 (73a, held until about 1 December). The build order then takes them right after UX-61 (v3.701).
+    - BL-88 waits for the owner's choice 1 (existing custom programs: keep their blocks through a migration flag, recommended, or all off).
+    - BL-89 is a **stored-data change** and waits for the owner's confirmation in the builder session.
+  - **The features:** BL-96, BL-97, BL-98, UX-74 and BL-93 go in at **75a–75e**, after BL-37 and BL-38.
+    - BL-96 comes after BL-52, because it reads keys through `exKeyForLocation`, which BL-52 changes.
+    - BL-97, BL-98 and UX-74 wait for choices 2–4 (imported weights, default sets and placement).
+  - **Parked:** BL-94 and BL-95.
+  - **Count:** net **+7 ready** (BL-87, BL-89 after BL-88, BL-90, BL-91, BL-92, BL-96, BL-93 after UX-74), **4 †** (BL-88, BL-97, BL-98, UX-74), and 2 parked.
+
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
   - branch protection and deny rules;
@@ -183,10 +193,23 @@ This is the one order every build run follows. It supersedes the "Requested buil
 70. BIZ-09: the first-month summary in Diagnostics
 71. BIZ-19: "Training since" (reuses MKT-17's corpus pass)
 72. **BL-50:** AI prompts know the clinical style (SAF-9)
+   - *Bring your own routine, the bug batch (owner 2026-11-30; specs in `backlog.md` → "Bring your own routine"). These are numbered after slot 72 so the build order takes them before BL-52 (73a), right after UX-61. They fix trust bugs in a shipped feature: a lifter's own routine has to run as written before the launch gates.*
+   - 72a. **BL-87:** creating a program never crashes the day picker *(ready)*
+   - 72b. **BL-88:** your own program runs as written: no goal volume, block or scheduled deload unless you switch them on † *(needs-owner, choice 1: (a) existing programs keep their blocks through a migration flag (recommended; stored-data change); (b) all off)*
+   - 72c. **BL-89:** one switch per program, "Use Platestep's deloads and volume", default off *(ready after BL-88: **stored-data change**, a `blocks` field on the custom program with no migration; the owner confirms in the builder session)*
+   - 72d. **BL-90:** exercise names match the library whatever the case, and the add form suggests library names *(ready)*
+   - 72e. **BL-91:** a blank sets field never silently becomes 3×10 *(ready)*
+   - 72f. **BL-92:** a custom exercise can be swapped like any other *(ready; after BL-90)*
 73. **BIZ-26:** the barcode library loads with an integrity hash
 73a. **BL-52:** variant- and style-scoped history keys, with a migration *(audit fold-in; owner yes 2026-11-08; after BL-51 has stamped names for some weeks, and before BL-37 so its migration can attribute entries)*
 74. BL-37: rebuild the low day-count variants *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
 75. BL-38: Bodybuilding d6 "Upper Detail" *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
+   - *Bring your own routine, the features (owner 2026-11-30). They come after the launch gates' program rewrites, and they build on the bug batch at 72a–72f.*
+   - 75a. **BL-96:** your history follows the lift into a new routine (custom rows join the by-name history index) *(ready; after BL-52)*
+   - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here † *(needs-owner, choice 2: (a) amend D6 (recommended); (b) keep D6)*
+   - 75c. **BL-98:** default sets know compound from single-joint † *(needs-owner, choice 3: (a) 3×8–12 and 3×12–15 (recommended); (b) 3×10 for everything)*
+   - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) † *(needs-owner, choices 3 and 4: placement (a) last, under "Or", as rendered (recommended), or (b) first)*
+   - 75e. **BL-93:** "Make it your program?" after a Strong or Hevy import, from the file's workout titles *(ready, after UX-74)*
 76. BL-28: saved meals *(owner yes 2026-11-08, D5)*
 77. BL-29: import from Strong or Hevy into a separate "Imported" archive *(owner yes 2026-11-08, D6)*
 
@@ -322,6 +345,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - the 20-set ceiling on the ledger band.
 - **Deferred or recommended "no":**
   - BL-30 (the ledger stays in Progress; parked, owner no 2026-11-08, D3);
+  - BL-94, pasting a routine as text (parked 2026-11-30: it shares one parser with MKT-10, which waits on BIZ-08);
+  - BL-95, copying a built-in program to edit (parked 2026-11-30: a copy freezes programs Phase 3 is still rewriting, and drops their gates);
   - MKT-15 (no attribution);
   - BIZ-14 (no hosted AI yet);
   - a sync server;
@@ -377,8 +402,11 @@ Scores run 1–5. Impact is impact on the owner's daily use; confidence is in th
 | 6 | **Program quality** (dose, frequency, selection, copy truth) | 4 | 4 | 2 | 32 | BL-14, BL-26, BL-37 to BL-40, BL-43, BL-46 to BL-48, BL-56, BL-57, BL-59, BL-60, BL-64 |
 | 7 | **Recovery that understands lifting** | 3 | 3 | 3 | 27 | BL-21, BL-23, BL-32, BL-33 |
 | 8 | **Portability and reliability** (including history truth) | 2 | 5 | 3 | 30 | BL-22, BL-29, BL-52 to BL-55, BL-63 |
+| 9 | **Bring your own routine** (added 2026-11-30) | 4 | 4 | 3 | 48 | BL-87 to BL-93, BL-96 to BL-98, UX-74 (BL-94, BL-95 parked) |
 
 Theme 7 sits above theme 8 despite the lower score. Readiness is seen every training day; import and export are one-off.
+
+Theme 9 scores level with themes 4 and 5. Its bug batch (BL-87 to BL-92) still runs early, at slots 72a–72f, because those are trust bugs in a feature that has already shipped. Its features wait until after BL-37 and BL-38.
 
 ### 1. Program safety gates
 - **Problem:**
@@ -461,6 +489,21 @@ Theme 7 sits above theme 8 despite the lower score. Readiness is seen every trai
   - A Strong-style CSV export, so leaving is easy too. That builds trust.
   - Import with a review step for unmatched exercise names.
   - PRs rebuilt through the existing `reconstructAllPRs` (41641).
+
+### 9. Bring your own routine
+- **Problem (v3.701):**
+  - There's no first-run path for a lifter who arrives with a routine.
+  - A 4 × 6 routine takes about 110 taps, 48 typed fields and a relaunch (the day picker crashes after a create).
+  - The engine rewrites the routine's sets: goal volume, the block, ±1 set per muscle and a scheduled 55% deload.
+  - Lower-case names miss the library, so those rows lose their warm-ups, RIR label and load step.
+  - Imported history never becomes a routine, and a lift logged only in another custom routine doesn't follow it.
+- **Benchmark:** Hevy's routine builder, a searchable library with sets pre-filled. Both Hevy and Strong cap free routines, at 4 and 3 (`research.md`, the competitor table). Hevy's own double progression needs Trainer (`research.md`, the progression table).
+- **How we go one better:**
+  - Up to 12 routines free.
+  - The routine runs as written, and every day still gets a suggested next set from double progression within the lifter's own rep range, plus PRs, e1RM and the load step.
+  - The app's periodisation is one opt-in switch per program.
+  - An imported routine becomes a program in one review.
+- **Not built:** a blank, freeform "just log" mode (market-researcher: every custom day keeps a suggested next set).
 
 ---
 
