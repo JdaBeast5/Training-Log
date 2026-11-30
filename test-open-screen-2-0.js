@@ -93,7 +93,7 @@ test('REAL source (v3.498): none of this applies on a phone — every rule lives
 // only): its history (the same builder as the history sheet, latest five
 // sessions), cues and form video. It follows Up next until you open an
 // exercise yourself, then stays on yours until the day changes.
-const HIST_FNS = ['escapeHtml', 'normalizeExEntry', 'subVariantOf', 'isMissedSet' /* v3.537 (BL-77) */, 'topSetOf', 'estimated1RM', 'toDisplayWeight', 'trimUnitNum', 'distanceOf', 'dropVolumeOf', 'volumeOf', 'parseDateKey', 'formatDate', 'formatShortDate', 'toDisplayDistance', 'slugifyExerciseName', 'slotIdOf' /* v3.561 (BL-72) */, 'dayInk', 'e1rmChartSvg' /* 2026-11-22 (v3.621, UX-10): the sheet's chart is the shared one */, 'buildExerciseHistoryHtml'];
+const HIST_FNS = ['escapeHtml', 'normalizeExEntry', 'subVariantOf', 'isMissedSet' /* v3.537 (BL-77) */, 'topSetOf', 'estimated1RM', 'toDisplayWeight', 'trimUnitNum', 'distanceOf', 'dropVolumeOf', 'volumeOf', 'parseDateKey', 'formatDate', 'formatShortDate', 'toDisplayDistance', 'slugifyExerciseName', 'slotIdOf' /* v3.561 (BL-72) */, 'dayInk', 'e1rmChartSvg' /* 2026-11-22 (v3.621, UX-10): the sheet's chart is the shared one */, 'buildExerciseHistoryHtml', 'entryOwnerName' /* v3.711 (BL-38): History's label reads an entry's owner */];
 // 2026-11-22 (v3.622, UX-14): renderExerciseDetail draws the plate stack too (renderExerciseDetailBar).
 const PLATE_FNS = ['isBarbellExercise', 'getEquipment', 'platesPerSide', 'plateCaption', 'barStackSvg', 'plateStackInner', 'numericPlaceholder', 'nextSetLoadFor', 'renderExerciseDetailBar'];
 const PLATE_CONSTS = ['BARBELL_EXERCISES', 'BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS', 'PLATE_INKS'];

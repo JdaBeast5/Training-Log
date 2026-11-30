@@ -22,7 +22,7 @@ const { readIndexSource, extractFunction, extractConst, runSandboxAsync, runJsdo
 const src = readIndexSource();
 const { test, run } = makeRunner('test-history-name-stamp.js');
 
-const FNS = ['exerciseNameIndex', 'canonicalExerciseName', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52): exKey's helpers */, 'exKey', 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous',
+const FNS = ['exerciseNameIndex', 'canonicalExerciseName', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52): exKey's helpers */, 'exKey', 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'legacyEntriesUnambiguous',
   'todayEntryFor', 'saveExSet', 'saveExWarmupSet', 'getStyleContainerAccessor',
   'isMissedSet', 'topSetOf', 'sessionTopOf', 'buildPastSessions', 'analyzeProgressionSignal', 'buildProgressBadge', 'computeSuggestedSet',
   'priorSetForSlot', 'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'roundToIncrement', 'snapToLoadable',
@@ -172,7 +172,7 @@ test('a warm-up logged first (real saveExWarmupSet) creates today\'s entry stamp
 
 test('History (real buildExerciseHistoryHtml) lists every entry and labels one stamped as another exercise', async (assert)=>{
   const log = [{date: '2026-11-02', n: 'Squat', sets: [{weight: 225, reps: 8}]}, {date: '2026-11-05', n: 'Incline DB Press', sets: [{weight: 50, reps: 8}]}, {date: '2026-11-07', sets: [{weight: 55, reps: 8}]}];
-  const HIST = ['escapeHtml', 'normalizeExEntry', 'subVariantOf', 'isMissedSet', 'topSetOf', 'estimated1RM', 'toDisplayWeight', 'trimUnitNum', 'distanceOf', 'dropVolumeOf', 'volumeOf', 'parseDateKey', 'formatDate', 'formatShortDate', 'toDisplayDistance', 'metresPerDisplayUnit', 'slugifyExerciseName', 'slotIdOf' /* v3.561 (BL-72) */, 'dayInk', 'e1rmChartSvg' /* 2026-11-22 (v3.621, UX-10): the sheet's chart is the shared one */, 'buildExerciseHistoryHtml'];
+  const HIST = ['escapeHtml', 'normalizeExEntry', 'subVariantOf', 'isMissedSet', 'topSetOf', 'estimated1RM', 'toDisplayWeight', 'trimUnitNum', 'distanceOf', 'dropVolumeOf', 'volumeOf', 'parseDateKey', 'formatDate', 'formatShortDate', 'toDisplayDistance', 'metresPerDisplayUnit', 'slugifyExerciseName', 'slotIdOf' /* v3.561 (BL-72) */, 'dayInk', 'e1rmChartSvg' /* 2026-11-22 (v3.621, UX-10): the sheet's chart is the shared one */, 'buildExerciseHistoryHtml', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */];
   const { window } = runJsdom('<div id="h"></div>', `
     var weightUnit = 'lb', distanceUnit = 'mi', activeDay = 'd5', LB_PER_KG = 0.453592, M_PER_MI = 1609.344, M_PER_KM = 1000; var activeProgram, MEDICAL_STYLES = {}; function progressCardData(){ return null; } const progressShareCards = new Map(); // v3.639 (MKT-07): no progress card here (test-pr-gain-card.js)
     async function getExLog(){ return ${JSON.stringify(log)}; }
@@ -202,7 +202,7 @@ test('anchors (real-call counts, comments stripped): renderWorkout, the heads-up
   // Same as Last (in wireSetsBlock), the cross-program fallback and the swap modal ignore other exercises' entries.
   assert.strictEqual(count('wireSetsBlock', /entriesForExercise\(/g), 1);
   // v3.549 (BL-54): compared by canonical name (Back Squat's stamp is Squat's).
-  assert.strictEqual(count('getFallbackPriorEntry', /e\.n == null \|\| canonicalExName\(e\.n\) === canonical/g), 1);
+  assert.strictEqual(count('getFallbackPriorEntry', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, /e\.n == null \|\| canonicalExName\(e\.n\) === canonical/g), 1);
   assert.strictEqual(count('openExerciseSubModal', /entriesForExercise\(/g), 1);
 });
 

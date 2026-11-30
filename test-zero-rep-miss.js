@@ -61,7 +61,7 @@ function saveRun(weight, reps){
      var restTargetBySlot = {}; var DAYS_PER_WEEK_PROGRAMS = [], DAYS_PER_WEEK_STYLE_CONTAINERS = [], PROGRAM_DAY_COUNT_VARIANTS = {};
      function isBackdating(){ return false; } function noteRestAchieved(){ return null; }
      function recordActivity(){ return Promise.resolve(); } function renderStreak(){} function markMilestone(){} function recordWorkoutTime(){}`,
-    ...['exKey', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous', 'todayEntryFor', 'isMissedSet', 'saveExSet'].map(f => extractFunction(src, f)),
+    ...['exKey', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'legacyEntriesUnambiguous', 'todayEntryFor', 'isMissedSet', 'saveExSet'].map(f => extractFunction(src, f)),
   ], `const r = await saveExSet('d1', 0, 0, '${weight}', '${reps}', '', undefined, undefined, undefined, 'Back Squat');
       __capture.push({isPR: r.isPR, stored: JSON.parse(__store['ex:strength:d1:0']).find(e => e.date === '2026-11-09').sets[0]});`);
 }
@@ -93,7 +93,7 @@ test('a later miss never raises the PR bar: after a stored 210×0, logging 205×
      var restTargetBySlot = {}; var DAYS_PER_WEEK_PROGRAMS = [], DAYS_PER_WEEK_STYLE_CONTAINERS = [], PROGRAM_DAY_COUNT_VARIANTS = {};
      function isBackdating(){ return false; } function noteRestAchieved(){ return null; }
      function recordActivity(){ return Promise.resolve(); } function renderStreak(){} function markMilestone(){} function recordWorkoutTime(){}`,
-    ...['exKey', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous', 'todayEntryFor', 'isMissedSet', 'saveExSet'].map(f => extractFunction(src, f)),
+    ...['exKey', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'legacyEntriesUnambiguous', 'todayEntryFor', 'isMissedSet', 'saveExSet'].map(f => extractFunction(src, f)),
   ], `__capture.push(await saveExSet('d1', 0, 0, '205', '1', '', undefined, undefined, undefined, 'Back Squat'));`);
   assert.strictEqual(r.priorMax, 200);
   assert.strictEqual(r.isPR, true);

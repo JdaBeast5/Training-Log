@@ -66,7 +66,7 @@ test('getFallbackPriorEntry pulls real history from a DIFFERENT program when the
     }),
     `var selectedLogDate = '2026-02-01';`,
     ...buildChunks(),
-    extractFunction(src, 'getFallbackPriorEntry'),
+    extractFunction(src, 'getFallbackPriorEntry'), ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners'].map(f => extractFunction(src, f)), /* v3.711 (BL-38) */
   ];
   const [entry] = await runSandboxAsync(chunks, `
     __capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));
@@ -88,7 +88,7 @@ test('getFallbackPriorEntry never reads from the excluded (current) slot key, ev
     }),
     `var selectedLogDate = '2026-02-01';`,
     ...buildChunks(),
-    extractFunction(src, 'getFallbackPriorEntry'),
+    extractFunction(src, 'getFallbackPriorEntry'), ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners'].map(f => extractFunction(src, f)), /* v3.711 (BL-38) */
   ];
   const [entry] = await runSandboxAsync(chunks, `
     __capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));
@@ -107,7 +107,7 @@ test('getFallbackPriorEntry picks the most recent entry among several other loca
     }),
     `var selectedLogDate = '2026-02-01';`,
     ...buildChunks(),
-    extractFunction(src, 'getFallbackPriorEntry'),
+    extractFunction(src, 'getFallbackPriorEntry'), ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners'].map(f => extractFunction(src, f)), /* v3.711 (BL-38) */
   ];
   const [entry] = await runSandboxAsync(chunks, `
     __capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));
@@ -126,7 +126,7 @@ test('getFallbackPriorEntry excludes entries dated as the currently-selected (ba
     }),
     `var selectedLogDate = '2026-01-25';`,
     ...buildChunks(),
-    extractFunction(src, 'getFallbackPriorEntry'),
+    extractFunction(src, 'getFallbackPriorEntry'), ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners'].map(f => extractFunction(src, f)), /* v3.711 (BL-38) */
   ];
   const [entry] = await runSandboxAsync(chunks, `
     __capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));
@@ -139,7 +139,7 @@ test('getFallbackPriorEntry returns null when the exercise genuinely has no hist
     storageSetup({}),
     `var selectedLogDate = '2026-02-01';`,
     ...buildChunks(),
-    extractFunction(src, 'getFallbackPriorEntry'),
+    extractFunction(src, 'getFallbackPriorEntry'), ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners'].map(f => extractFunction(src, f)), /* v3.711 (BL-38) */
   ];
   const [entry] = await runSandboxAsync(chunks, `
     __capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));
@@ -159,7 +159,7 @@ test('BL-54 criterion 2: the warm-up fallback for Strength & Size Day 2 Squat fi
     }),
     `var selectedLogDate = '2026-02-01';`,
     ...buildChunks(),
-    extractFunction(src, 'getFallbackPriorEntry'),
+    extractFunction(src, 'getFallbackPriorEntry'), ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners'].map(f => extractFunction(src, f)), /* v3.711 (BL-38) */
   ];
   const [fromSquat, fromBackSquat, index] = await runSandboxAsync(chunks, `
     __capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));
@@ -180,7 +180,7 @@ test('BL-54: a stamped entry of a different lift in the slot is still skipped (B
     storageSetup({'ex:oly:d4:2': [{date:'2026-01-12', sets:[{weight:135, reps:5}], n:'Front Squat'}, {date:'2026-01-03', sets:[{weight:185, reps:3}]}]}),
     `var selectedLogDate = '2026-02-01';`,
     ...buildChunks(),
-    extractFunction(src, 'getFallbackPriorEntry'),
+    extractFunction(src, 'getFallbackPriorEntry'), ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners'].map(f => extractFunction(src, f)), /* v3.711 (BL-38) */
   ];
   const [entry] = await runSandboxAsync(chunks, `__capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));`);
   assert.ok(entry, 'anchor: the oly Back Squat slot is searched');

@@ -17,7 +17,7 @@ const { test, run } = makeRunner('test-pr-gain-card.js');
 const FMT = [extractConst(src, 'LB_PER_KG'), ...['toDisplayWeight', 'trimUnitNum', 'fmtWeight'].map(f => extractFunction(src, f))];
 
 async function prDetailAfter(history, weight, reps = 5, unit = 'lb'){
-  const [out] = await runSandboxAsync([...FMT, ...['normalizeExEntry', 'isMissedSet', 'todayEntryFor', 'getExLog', 'saveExSet', 'prGainDetail'].map(f => extractFunction(src, f)),
+  const [out] = await runSandboxAsync([...FMT, ...['normalizeExEntry', 'isMissedSet', 'todayEntryFor', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'saveExSet', 'prGainDetail'].map(f => extractFunction(src, f)),
     /* 2026-11-30 (v3.706, BL-90): entriesForExercise / getCustomExercises / saveExSet compare by library spelling */
     extractConst(src, 'exerciseInfo'), "let _exNameIndex = null;", extractFunction(src, 'exerciseNameIndex'), extractFunction(src, 'canonicalExerciseName'), `
     weightUnit = ${JSON.stringify(unit)};

@@ -53,7 +53,9 @@ test('criterion 1: every other Bodybuilding and Powerlifting variant and both ba
   const r = data(`const changed = {bodybuilding: ['2', '3', '4'], powerlifting: ['3']}; const out = {};
     for(const p of ['bodybuilding', 'powerlifting']){ out[p] = programs[p].days; for(const [n, v] of Object.entries(PROGRAM_DAY_COUNT_VARIANTS[p])) if(!changed[p].includes(n)) out[p + n] = v; }
     __capture.push(out);`);
-  assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(r)).digest('hex'), 'ea45b55378b57ff92a6fa258f8eae2ef4f7217f648e18940b0bf4af40cc77c25');
+  // 2026-11-30 (v3.711, BL-38): re-taken after base Bodybuilding's d4, d5 and d6 changed (BL-38's own
+  // layout); against v3.710 exactly those three days differ.
+  assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(r)).digest('hex'), '1a1c09e1d15b4a802d380af6883cdbcd89bcb88f03b92ba38ed35874a47b8121');
 });
 
 test('criteria 2-3: the weekly ledger meets H-3, and Powerlifting 3-day trains each lift on two days', (assert)=>{
@@ -102,7 +104,7 @@ const MIG_TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'DAYS_PER_WEEK_PRO
   'ACCUMULATION_ACCESSORY_POOL', 'BODY_GOAL_FOCUS', 'FOCUS_ELIGIBLE_PROGRAMS', 'SCHEMA_VERSION', 'MIGRATION_BACKUP_V12_KEY', 'LOW_VARIANTS_V12', 'LOW_VARIANT_OLD_LAYOUTS_V12']
   .map(c => extractConst(src, c));
 const MIG_FNS = ['canonicalExName', 'exerciseNameIndex', 'canonicalExerciseName', 'slugifyExerciseName', 'exKeyForLocation', 'variantTargetKey',
-  'customExStorageKey', 'getCustomExercises', 'getBodyGoalFocusExercises', 'heldSchemaStamp', 'finishLowVariantsMove', 'migrateLowDayVariantsV12', 'runMigrations']
+  'customExStorageKey', 'getCustomExercises', 'getBodyGoalFocusExercises', 'heldSchemaStamp', 'finishLowVariantsMove', 'migrateLowDayVariantsV12', 'relocateStampedEntries' /* v3.711 (BL-38): v12's body, shared */, 'runMigrations']
   .map(f => extractFunction(src, f));
 async function migrate(store, extra = ''){
   const ctx = vm.createContext({ __store: store, __out: null, console });
@@ -178,7 +180,7 @@ test('criterion 6: after the move, Full Body A\'s Squat row reads only Squat ent
   const DP_FNS = ['isMissedSet', 'topSetOf', 'sessionTopOf', 'buildPastSessions', 'cycleWeekOf', 'targetRpeForWeek', 'rpeTargetFor', 'rpeTargetForDay',
     'rirFromRpe', 'loadForRpeTarget', 'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'analyzeProgressionSignal', 'computeSuggestedSet', 'roundToIncrement',
     'snapToLoadable', 'getEquipment', 'isBarbellExercise', 'isDumbbellExercise', 'toDisplayWeight', 'trimUnitNum', 'fmtWeight', 'smallestLoadStep',
-    'capClinicalRpeLoad', 'estimated1RM', 'rpeAdjustedE1RM', 'recentBestE1RM', 'exerciseNameIndex', 'canonicalExerciseName', 'entriesForExercise'];
+    'capClinicalRpeLoad', 'estimated1RM', 'rpeAdjustedE1RM', 'recentBestE1RM', 'exerciseNameIndex', 'canonicalExerciseName', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */];
   const DP_CONSTS = ['DELOAD_CYCLE_WEEKS', 'RPE_BY_CYCLE_WEEK', 'CATEGORY_LOAD_INCREMENT', 'MEDICAL_STYLES', 'BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS',
     'BARBELL_EXERCISES', 'LB_PER_KG', 'LOAD_INCREMENT_SCALE', 'RPE_E1RM_LOOKBACK_SESSIONS', 'exerciseInfo'];
   const [r] = runSandbox(["var loadSuggestionMode = 'progression', weightUnit = 'lb', selectedLogDate = '2026-11-30'; let _exNameIndex = null; function legacyEntriesUnambiguous(){ return true; }",

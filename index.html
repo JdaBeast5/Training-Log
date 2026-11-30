@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.710';
+const APP_VERSION = '3.711';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -7826,7 +7826,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 12; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 13; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -9795,6 +9795,11 @@ const WHATS_NEW = {
     'Powerlifting 3-day trains squat, bench and deadlift twice a week each: one heavy day, one lighter volume day.',
     'Your logged sets move with their exercise wherever the app can tell which exercise they were.',
   ]},
+  '3.711': { headline: 'Bodybuilding Day 6 is now an upper-body detail day', points: [
+    'Chest, back, shoulders and arms now get a second session each week.',
+    'Extra side-delt sets on Day 4 and a seated leg curl on Day 5.',
+    'Your old Day 6 sets stay in History under their own names.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -9896,12 +9901,14 @@ function blobToBase64(blob){
 let trailingSlotsMovePending = false; // v3.561 (BL-72): set by runMigrations, cleared by finishTrailingSlotsMove
 let variantKeysMovePending = false; // v3.709 (BL-52): set by runMigrations, cleared by finishVariantKeysMove
 let lowVariantsMovePending = false; // v3.710 (BL-37): set by runMigrations, cleared by finishLowVariantsMove
+let upperDetailMovePending = false; // v3.711 (BL-38): set by runMigrations, cleared by finishUpperDetailMove
 // The stamp a launch may write: held below each move still to run, so the
 // next launch retries it (v9: 8, v11: 10, v12: 11).
 function heldSchemaStamp(){
   if(trailingSlotsMovePending) return Math.min(SCHEMA_VERSION, 8);
   if(variantKeysMovePending) return Math.min(SCHEMA_VERSION, 10);
   if(lowVariantsMovePending) return Math.min(SCHEMA_VERSION, 11);
+  if(upperDetailMovePending) return Math.min(SCHEMA_VERSION, 12);
   return SCHEMA_VERSION;
 }
 async function runMigrations(){
@@ -10228,6 +10235,10 @@ async function runMigrations(){
   // name-stamped entry moves to the slot that now holds its exercise. Runs
   // from init after the v11 move (finishLowVariantsMove), backup first.
   if(version < 12) lowVariantsMovePending = true;
+  // v13 (v3.711, BL-38): base Bodybuilding Day 6 became Upper Detail (and Days
+  // 4 and 5 gained an exercise each); BL-37's relocation over the base d4-d6
+  // keys, after the v12 move (finishUpperDetailMove), backup first.
+  if(version < 13) upperDetailMovePending = true;
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -10331,6 +10342,23 @@ async function finishLowVariantsMove(){
   try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
 }
 const MIGRATION_BACKUP_V12_KEY = 'migration-backup-v12';
+// v3.711 (BL-38): the v13 move, after the v12 move.
+async function finishUpperDetailMove(){
+  if(!upperDetailMovePending || lowVariantsMovePending || variantKeysMovePending || trailingSlotsMovePending) return;
+  let ok = false;
+  try{ ok = await relocateStampedEntries([{program: 'bodybuilding', variant: null, days: DAYS_PER_WEEK_ORIGINAL.bodybuilding.days,
+    dayIds: ['d4', 'd5', 'd6'], oldLayout: BODYBUILDING_OLD_LAYOUT_V13}], MIGRATION_BACKUP_V13_KEY); }catch(e){ ok = false; }
+  if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
+  upperDetailMovePending = false;
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
+}
+const MIGRATION_BACKUP_V13_KEY = 'migration-backup-v13';
+// Base Bodybuilding Days 4-6 before v3.711 (frozen: programs already holds the new days).
+const BODYBUILDING_OLD_LAYOUT_V13 = {
+  d4: ['Overhead Press', 'Lateral Raise', 'Rear Delt Fly', 'Cable Crunch', 'Hanging Leg Raise'],
+  d5: ['Squat', 'Romanian Deadlift', 'Leg Press', 'Leg Extension', 'Leg Curl', 'Calf Raise'],
+  d6: ['Cable Row', 'Romanian Deadlift', 'EZ Bar Curl', 'Rope Pushdown', 'Incline Walk'],
+};
 // The four rebuilt variants, and their layouts before v3.710 (frozen here:
 // PROGRAM_DAY_COUNT_VARIANTS already holds the new ones).
 const LOW_VARIANTS_V12 = [['bodybuilding', 2], ['bodybuilding', 3], ['bodybuilding', 4], ['powerlifting', 3]];
@@ -10343,6 +10371,18 @@ const LOW_VARIANT_OLD_LAYOUTS_V12 = {
 // Returns true when the move is complete (or there was nothing to move),
 // false when the backup couldn't be written (nothing moved).
 async function migrateLowDayVariantsV12(){
+  return relocateStampedEntries(LOW_VARIANTS_V12.map(([program, n])=> ({program, variant: n,
+    days: ((PROGRAM_DAY_COUNT_VARIANTS[program] || {})[n] || {}).days || {},
+    oldLayout: LOW_VARIANT_OLD_LAYOUTS_V12[program + ':' + n] || {}})), MIGRATION_BACKUP_V12_KEY);
+}
+// v3.711 (BL-38): BL-37's relocation, shared. Each scope is a program's days
+// (a day-count variant's, or the authored days with variant null), optionally
+// limited to some dayIds, with the layout those days had before. Within the
+// scope's own keys, a name-stamped entry moves to the slot that now holds its
+// exercise (same day first; a custom, focus or bonus name to its BL-72 key);
+// unstamped entries never move; a clashing date stays; a stored swap at an
+// index whose exercise changed goes. The backup key gets every changed key first.
+async function relocateStampedEntries(scopes, backupKey){
   const get = async (k)=>{ try{ const r = await window.storage.get(k); return r && r.value != null ? r.value : null; }catch(e){ return null; } };
   const list = async (prefix)=>{ try{ const r = await window.storage.list(prefix); return (r && r.keys) || []; }catch(e){ return []; } };
   const same = (a, b)=> typeof a === 'string' && typeof b === 'string' && canonicalExName(canonicalExerciseName(a)) === canonicalExName(canonicalExerciseName(b));
@@ -10352,15 +10392,17 @@ async function migrateLowDayVariantsV12(){
   const value = async (k)=>{ if(!original.has(k)) original.set(k, await get(k)); return writes.has(k) ? writes.get(k) : original.get(k); };
   const parseLog = (v)=>{ try{ const l = v ? JSON.parse(v) : []; return Array.isArray(l) ? l : null; }catch(e){ return null; } };
 
-  for(const [program, n] of LOW_VARIANTS_V12){
-    const days = ((PROGRAM_DAY_COUNT_VARIANTS[program] || {})[n] || {}).days || {};
+  for(const scope of scopes){
+    const program = scope.program, n = scope.variant || null;
+    const days = scope.days || {};
+    const inScope = (dayId)=> !scope.dayIds || scope.dayIds.includes(dayId);
     // Every slot the rebuilt variant expects, in d1…d7 order: the built-ins by
     // index (their v<N> key), then the day's focus, custom and bonus rows at
     // their BL-72 name keys (one key whatever the day count).
     const slots = [];
     for(const dayId of Object.keys(days)){
       const day = days[dayId];
-      if(!day || day.rest) continue;
+      if(!day || day.rest || !inScope(dayId)) continue;
       (day.exercises || []).forEach((ex, i)=> slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n})}));
       const named = (prefix, name)=>{ const slug = slugifyExerciseName(name || ''); if(slug) slots.push({dayId, name, key: exKeyForLocation({program, dayId, idx: prefix + slug})}); };
       try{ (getBodyGoalFocusExercises(bodyGoal, program, day) || []).forEach(ex => named('f-', ex.name)); }catch(e){}
@@ -10368,11 +10410,11 @@ async function migrateLowDayVariantsV12(){
       const bonus = ((ACCUMULATION_ACCESSORY_POOL[program] || {})[dayId] || null);
       if(bonus) named('a-', bonus.name);
     }
-    const prefix = `ex:${program}:v${n}:`;
+    const prefix = n ? `ex:${program}:v${n}:` : `ex:${program}:`;
     for(const key of await list(prefix)){
       const parts = key.slice(prefix.length).split(':');
       const dayId = parts[0], idx = parts[1];
-      if(!/^\d+$/.test(idx || '')) continue;
+      if(!/^\d+$/.test(idx || '') || !days[dayId] || !inScope(dayId)) continue; // built-in slots of this scope's days only (a plain prefix also lists v<N> keys: not days)
       const plainKey = exKeyForLocation({program, dayId, idx: Number(idx), variant: n});
       const here = slots.find(sl => sl.key === plainKey);
       const log = parseLog(await value(key));
@@ -10395,10 +10437,11 @@ async function migrateLowDayVariantsV12(){
     }
     // A stored swap at an index whose exercise changed would offer the old
     // exercise's alternates on the new one: those choices go.
-    const old = LOW_VARIANT_OLD_LAYOUTS_V12[program + ':' + n] || {};
-    for(const [dayId, names] of Object.entries(old)){
+    for(const [dayId, names] of Object.entries(scope.oldLayout || {})){
       const now = ((days[dayId] || {}).exercises || []);
-      names.forEach((oldName, i)=>{ if(!now[i] || now[i].name !== oldName) sources.add(variantTargetKey('exercise-sub', program, {style: null, variant: n}, dayId, i, '')); });
+      for(let i = 0; i < Math.max(names.length, now.length); i++){
+        if(!now[i] || now[i].name !== names[i]) sources.add(variantTargetKey('exercise-sub', program, {style: null, variant: n}, dayId, i, ''));
+      }
     }
   }
   for(const k of sources){
@@ -10408,11 +10451,11 @@ async function migrateLowDayVariantsV12(){
 
   // Backup: every key this move changes, as it was (null: it didn't exist). No backup, no move.
   let backup = {};
-  { const v = await get(MIGRATION_BACKUP_V12_KEY); try{ backup = v ? JSON.parse(v) : {}; }catch(e){ backup = {}; } }
+  { const v = await get(backupKey); try{ backup = v ? JSON.parse(v) : {}; }catch(e){ backup = {}; } }
   for(const k of writes.keys()) if(!(k in backup)) backup[k] = original.has(k) ? original.get(k) : await get(k);
   try{
-    await window.storage.set(MIGRATION_BACKUP_V12_KEY, JSON.stringify(backup));
-    if(await get(MIGRATION_BACKUP_V12_KEY) == null) return false;
+    await window.storage.set(backupKey, JSON.stringify(backup));
+    if(await get(backupKey) == null) return false;
   }catch(e){ return false; }
   // Destinations first, then sources, so an interrupted move never loses an entry.
   const order = [...writes.keys()].sort((a, b)=> sources.has(a) - sources.has(b));
@@ -11166,7 +11209,7 @@ const programs = {
   },
 
   bodybuilding: {
-    label: 'Bodybuilding', short: 'Body-part split, higher volume & isolation', overview: 'A five-day body-part split — chest/triceps, back/biceps, shoulders/abs, legs, and an arms-and-detail day — with high accessory volume and isolation work. Pick it if visible size and shape matter more to you than your total on the big three. Most muscles get one hard session a week plus indirect work; pick Strength & Size if you want each muscle twice.',
+    label: 'Bodybuilding', short: 'Body-part split, higher volume & isolation', overview: 'A five-day body-part split — chest/triceps, back/biceps, shoulders/abs, legs, and an upper-body detail day — with high accessory volume and isolation work. Pick it if visible size and shape matter more to you than your total on the big three. Chest, back, shoulders and arms are trained twice a week; legs get one big session.',
     days: {
       d1: {
         label:'Day 1', sub:'Chest & Triceps', plate:'p-red', plateNum:'25', duration:'~55 min',
@@ -11193,17 +11236,18 @@ const programs = {
         note:'20-30 min zone 2 cardio (incline walk / bike). Keep it conversational pace — this is recovery, not a second workout.'
       },
       d4: {
-        label:'Day 4', sub:'Shoulders & Abs', plate:'p-yellow', plateNum:'15', duration:'~50 min',
+        label:'Day 4', sub:'Shoulders & Abs', plate:'p-yellow', plateNum:'15', duration:'~55 min',
         exercises:[
           {name:'Overhead Press', sets:'4×8-10'},
           {name:'Lateral Raise', sets:'4×12-15'},
           {name:'Rear Delt Fly', sets:'3×12-15'},
           {name:'Cable Crunch', sets:'3×15', superTag:'Superset with next'},
           {name:'Hanging Leg Raise', sets:'3×12'},
+          {name:'Lateral Raise', sets:'2×15-20'}, // v3.711 (BL-38): side delts to twice a week
         ]
       },
       d5: {
-        label:'Day 5', sub:'Legs', plate:'p-green', plateNum:'10', duration:'~60 min',
+        label:'Day 5', sub:'Legs', plate:'p-green', plateNum:'10', duration:'~65 min',
         exercises:[
           {name:'Squat', sets:'4×8-10'},
           {name:'Romanian Deadlift', sets:'3×10-12'},
@@ -11211,33 +11255,29 @@ const programs = {
           {name:'Leg Extension', sets:'3×12-15', superTag:'Superset with next'},
           {name:'Leg Curl', sets:'3×12-15'},
           {name:'Calf Raise', sets:'4×15'},
+          {name:'Seated Leg Curl', sets:'3×10-12'}, // v3.711 (BL-38): the hamstring work Day 6 gives up, at long length
         ]
       },
-      // Day 6 restructured against the ACSM 2026 Position Stand (Currier et
-      // al., Med Sci Sports Exerc) — the first update to this guidance in 17
-      // years, pooling 137 systematic reviews over 30,000+ adults. Its
-      // clearest practical finding is that training each major muscle group
-      // at least twice a week matters more than any refinement of the split.
-      //
-      // As originally written this was a classic once-per-week bro split:
-      // back, legs and posterior chain each got a single weekly session,
-      // while arms were hit across four days for ~28 weekly sets — well
-      // above the 8-16 landmark this app already uses, and far above what
-      // back (11) or posterior chain (6, below its own 8-set floor) received.
-      //
-      // Two of the four redundant arm isolations are swapped for one back
-      // and one hamstring exposure. This is deliberately volume-neutral: it
-      // does not lengthen the session, it moves sets from the group that had
-      // a surplus to the two that were short, and it takes back and
-      // posterior chain from 1x to 2x weekly frequency. Curls and pushdowns
-      // remain, so the day is still recognisably an arm day.
+      // v3.711 (BL-38, audit H-4): Day 6 is an upper-body detail day. The
+      // overview promised every muscle twice a week; by direct sets chest (10),
+      // lats (4) and side delts (4) got one session and calves 4 sets. Day 6
+      // now trains chest, lats, side delts, triceps, biceps and calves a
+      // second time (Lateral Raise also gains 2 sets on Day 4). Measured on the
+      // base week: chest 13/2 days, lats 7/2, side delts 10/2, biceps 9/2,
+      // triceps 9/2, calves 7/2. Day 6's Romanian Deadlift and Cable Row go:
+      // hamstrings and upper back drop to one day a week (Day 5 gains a seated
+      // leg curl for the hamstring sets), and legs stay one big session; with
+      // weekly volume equal, frequency matters little [FREQ19]. The overview
+      // says so.
       d6: {
-        label:'Day 6', sub:'Arms, Back Detail & Conditioning', plate:'p-off', plateNum:'5', duration:'~40 min',
+        label:'Day 6', sub:'Upper Detail', plate:'p-off', plateNum:'5', duration:'~65 min',
         exercises:[
-          {name:'Cable Row', sets:'3×10-12'},
-          {name:'Romanian Deadlift', sets:'3×10-12'},
-          {name:'EZ Bar Curl', sets:'3×10-12'},
-          {name:'Rope Pushdown', sets:'3×12-15'},
+          {name:'Incline DB Press', sets:'3×8-12'},
+          {name:'Lat Pulldown', sets:'3×10-12'},
+          {name:'Lateral Raise', sets:'4×12-20'},
+          {name:'Overhead Triceps Extension', sets:'3×10-12'},
+          {name:'Incline DB Curl', sets:'3×10-12'},
+          {name:'Standing Calf Raise', sets:'3×10-15'},
           {name:'Incline Walk', sets:'20 min', noWeight:true},
         ]
       },
@@ -15034,7 +15074,7 @@ const EXERCISE_MOVE = {
   'Deadlift':'hinge', 'Romanian Deadlift':'hinge', 'Hip Thrust':'hinge', 'Snatch Pull':'hinge', 'Clean Pull':'hinge',
   'Power Clean':'hinge', 'Power Snatch':'hinge', 'Snatch':'hinge', 'Snatch Balance':'hinge', 'Clean & Jerk':'hinge', 'Sled Push':'hinge',
   'Bulgarian Split Squat':'lunge', 'Single-Leg Bound':'lunge',
-  'DB Curl':'curl', 'Hammer Curl':'curl', 'Cable Curl':'curl', 'EZ Bar Curl':'curl',
+  'DB Curl':'curl', 'Incline DB Curl':'curl' /* v3.711 (BL-38) */, 'Hammer Curl':'curl', 'Cable Curl':'curl', 'EZ Bar Curl':'curl',
   'Triceps Pushdown':'tricepsExt', 'Rope Pushdown':'tricepsExt', 'Overhead Triceps Extension':'tricepsExt', 'Skull Crushers':'tricepsExt',
   'Lateral Raise':'lateralRaise', 'Rear Delt Fly':'lateralRaise', 'Face Pull':'lateralRaise', 'Pallof Press':'lateralRaise',
   'Plank':'corePlank', 'Side Plank':'corePlank', 'Bird Dog':'corePlank', 'Superman Hold':'corePlank', 'McGill Curl-up':'corePlank', 'Dead Bug':'corePlank',
@@ -15194,6 +15234,7 @@ const EXERCISE_SUBS = {
   'Cable Curl': ['DB Curl', 'EZ Bar Curl'],
   'Calf Raise': ['Standing Calf Raise', 'Single-Leg Calf Raise'], // v3.570 (BL-60): calf for calf, not Leg Press
   'DB Curl': ['Cable Curl', 'Hammer Curl'],
+  'Incline DB Curl': ['DB Curl', 'Cable Curl'], // v3.711 (BL-38)
   'Dip (Bar/Ring)': ['Triceps Dip', 'Close-Grip Bench Press'],
   'EZ Bar Curl': ['Cable Curl', 'DB Curl'],
   'Hammer Curl': ['DB Curl', 'Cable Curl'],
@@ -29459,9 +29500,9 @@ async function getFallbackPriorEntry(exerciseName, excludeKey){
     try{
       const res = await window.storage.get(key);
       if(!res || !res.value) continue;
-      const log = JSON.parse(res.value).map(normalizeExEntry);
-      // v3.535 (BL-51): never another exercise's stamped entry.
-      log.filter(e=> e.date !== selectedLogDate && (e.n == null || canonicalExName(e.n) === canonical)).forEach(e=>{
+      const log = markLegacyOwners(JSON.parse(res.value).map(normalizeExEntry), key); // v3.711 (BL-38)
+      // v3.535 (BL-51): never another exercise's stamped entry (v3.711: nor a slot's old exercise's).
+      log.filter(e=>{ const owner = entryOwnerName(e); return e.date !== selectedLogDate && (owner === undefined || (owner !== null && canonicalExName(owner) === canonical)); }).forEach(e=>{
         if(!best || new Date(e.date+'T00:00:00') > new Date(best.date+'T00:00:00')){
           best = e; bestProgram = loc.program;
         }
@@ -29486,10 +29527,11 @@ function normalizeExEntry(e){
 
 async function getExLog(dayId, idx, subVariant){
   try{
-    const res = await window.storage.get(exKey(activeProgram, dayId, idx, subVariant));
+    const key = exKey(activeProgram, dayId, idx, subVariant);
+    const res = await window.storage.get(key);
     if(res && res.value){
       const raw = JSON.parse(res.value);
-      return raw.map(normalizeExEntry);
+      return markLegacyOwners(raw.map(normalizeExEntry), key); // v3.711 (BL-38)
     }
   }catch(e){}
   return [];
@@ -29507,7 +29549,40 @@ function entriesForExercise(log, name){
   // v3.706 (BL-90): stamps compare by library spelling ('bench press' is Bench
   // Press). An exact case-insensitive lookup: two library names never meet.
   const want = canonicalExerciseName(name);
-  return (log || []).filter(e=> e.n != null ? canonicalExerciseName(e.n) === want : legacyOk);
+  // v3.711 (BL-38): an unstamped entry on a slot whose exercise changed
+  // belongs to the slot's old exercise (legacySlotOwners; null: unknown).
+  return (log || []).filter(e=>{
+    const owner = entryOwnerName(e);
+    if(owner === undefined) return legacyOk;
+    return owner !== null && canonicalExerciseName(owner) === want;
+  });
+}
+// v3.711 (BL-38): the exercise an entry belongs to: its stamp (BL-51); else,
+// for an unstamped entry on a slot whose exercise changed, the slot's old
+// exercise (null: a trailing slot, owner unknown); else undefined (the slot's own).
+function entryOwnerName(e){
+  if(!e) return undefined;
+  if(e.n != null) return e.n;
+  return Object.prototype.hasOwnProperty.call(e, '__legacyOwner') ? e.__legacyOwner : undefined;
+}
+// LEGACY_SLOT_NAMES: plain slot keys whose unstamped (pre-BL-51) entries
+// belong to an exercise that no longer sits there. Read-time only: nothing
+// stored changes. BL-39 and BL-40 extend it. (A function holding the table,
+// so a test sandbox extracts it by name with the readers.)
+function legacySlotOwners(){ return {
+  // v3.711 (BL-38): base Bodybuilding Day 6 before Upper Detail.
+  'ex:bodybuilding:d6:0': 'Cable Row', 'ex:bodybuilding:d6:1': 'Romanian Deadlift', 'ex:bodybuilding:d6:2': 'EZ Bar Curl',
+  'ex:bodybuilding:d6:3': 'Rope Pushdown', 'ex:bodybuilding:d6:4': 'Incline Walk',
+  // Trailing custom, focus or bonus positions before BL-72: the owner is unknown.
+  'ex:bodybuilding:d4:5': null, 'ex:bodybuilding:d5:6': null, 'ex:bodybuilding:d6:5': null, 'ex:bodybuilding:d6:6': null,
+}; }
+// Marks each unstamped entry read from a listed key with its old owner, as a
+// non-enumerable property: JSON never writes it, so a save stores nothing new.
+function markLegacyOwners(log, key){
+  const table = legacySlotOwners();
+  if(!Object.prototype.hasOwnProperty.call(table, key)) return log;
+  for(const e of log) if(e && e.n == null) Object.defineProperty(e, '__legacyOwner', {value: table[key], enumerable: false, configurable: true});
+  return log;
 }
 // Unstamped entries can be trusted only where today's layout is the authored
 // one the key was written under: no day-count pref, a program without
@@ -31191,7 +31266,7 @@ async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, dist
   // Unstamped legacy entries still do, as before: leaving them out could
   // celebrate a false PR against a hidden heavier history.
   log.forEach(e=>{
-    if(e !== entry && stampName && e.n != null && canonicalExerciseName(e.n) !== canonicalExerciseName(stampName)) return; // v3.706 (BL-90)
+    { const owner = entryOwnerName(e); if(e !== entry && stampName && typeof owner === 'string' && canonicalExerciseName(owner) !== canonicalExerciseName(stampName)) return; } // v3.706 (BL-90); v3.711 (BL-38): an old owner too
     e.sets.forEach((s,i)=>{
       if(e===entry && i===setIdx) return;
       if(isMissedSet(s)) return; // v3.537 (BL-77): a miss never sets the bar
@@ -35679,7 +35754,7 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
     return `
       <div class="exh-row">
         <div class="exh-row-head">
-          <span class="exh-date">${formatShortDate(e.date)}${e.n && canonicalExerciseName(e.n) !== canonicalExerciseName(ex.name) ? ' · ' + escapeHtml(e.n) : ''}</span>
+          <span class="exh-date">${formatShortDate(e.date)}${entryOwnerName(e) && canonicalExerciseName(entryOwnerName(e)) !== canonicalExerciseName(ex.name) ? ' · ' + escapeHtml(entryOwnerName(e)) : ''}</span>
           ${vol > 0 ? `<span class="exh-vol">Vol ${toDisplayWeight(vol).toLocaleString()}</span>` : ''}
         </div>
         <div class="exh-sets">${setsStr}</div>
@@ -51268,6 +51343,7 @@ const EXERCISE_MUSCLES = {
   "Lat Pulldown": {p:['lats'], s:['biceps', 'upper back']},
   "Pull-ups (or assisted)": {p:['lats'], s:['biceps', 'upper back']},
   "DB Curl": {p:['biceps'], s:[]},
+  "Incline DB Curl": {p:['biceps'], s:[]}, // v3.711 (BL-38)
   "EZ Bar Curl": {p:['biceps'], s:[]},
   "Cable Curl": {p:['biceps'], s:[]},
   "Hammer Curl": {p:['biceps'], s:[]},
@@ -53636,6 +53712,7 @@ if(activeUserId){
     await finishTrailingSlotsMove(); // v3.561 (BL-72): needs the styles, day count and custom programs above
     await finishVariantKeysMove(); // v3.709 (BL-52): after the v9 move
     await finishLowVariantsMove(); // v3.710 (BL-37): after the v11 move
+    await finishUpperDetailMove(); // v3.711 (BL-38): after the v12 move
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior

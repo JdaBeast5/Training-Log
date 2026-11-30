@@ -34,7 +34,7 @@ const FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipLabel'
   'setChipValues', 'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'renderExerciseLogger', 'renderWarmupChips',
   'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep', 'loadStepFor',
   'isCoverDropRow', 'renderCoverDrop', 'endCoverDrop', 'noteSetForCoverDrop', 'holdRestForDrop', 'coverDropKey',
-  'saveExSet', 'getExLog', 'todayEntryFor', 'isMissedSet', 'sessionShareStats', 'finishSheetModel'].map(n => extractFunction(src, n));
+  'saveExSet', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'todayEntryFor', 'isMissedSet', 'sessionShareStats', 'finishSheetModel'].map(n => extractFunction(src, n));
 const DECLS = [/^const prCelebrated = new Set\(\);$/m, /^let coverDropOffer = null;$/m].map(re => { const m = src.match(re); if(!m) throw new Error('declaration not found: ' + re); return m[0]; });
 
 const DATE = '2026-11-25';

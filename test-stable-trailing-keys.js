@@ -22,7 +22,7 @@ const { test, run } = makeRunner('test-stable-trailing-keys.js');
 
 const CONSTS = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'MEDICAL_STYLES', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES',
   'ACCUMULATION_ACCESSORY_POOL', 'FOCUS_ELIGIBLE_PROGRAMS', 'BODY_GOAL_FOCUS', 'EXERCISE_SUBS', 'MIGRATION_BACKUP_V9_KEY', 'TRAILING_STYLE_TABLES'];
-const FNS = ['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'normalizeExEntry', 'getExLog', 'applyExerciseSubs',
+const FNS = ['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'applyExerciseSubs',
   'getBodyGoalFocusExercises', 'trailingDaysFor', 'trailingDayFor', 'trailingExKey', 'trailingSubKey', 'migrateTrailingSlotsV9'];
 const CODE = [...CONSTS.map(c => extractConst(src, c)), "var daysPerWeekPref = null, activeYogaStyle = 'flow';", /* 2026-11-30 (v3.709, BL-52): exKey's helpers */
   extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {declare: false, consts: false}),
@@ -161,7 +161,8 @@ test('the move waits for its inputs: runMigrations marks it pending and stamps 8
   // 2026-11-30 (v3.704, BL-88): v10 (custom programs' blocks flag) follows v9; the v9 hold below is unchanged.
   // 2026-11-30 (v3.709, BL-52): v11 (the day-count history keys) follows; it holds the stamp at 10 until its own move completes.
   // 2026-11-30 (v3.710, BL-37): v12 (the rebuilt low day-count variants) follows; one rule, heldSchemaStamp, holds the stamp below each pending move.
-  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 12;/);
+  // 2026-11-30 (v3.711, BL-38): v13 (base Bodybuilding Upper Detail) follows.
+  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 13;/);
   const rm = extractFunction(src, 'runMigrations');
   assert.match(rm, /if\(version < 9\) trailingSlotsMovePending = true;/);
   assert.match(rm, /const stamp = heldSchemaStamp\(\);/);
@@ -172,7 +173,7 @@ test('the move waits for its inputs: runMigrations marks it pending and stamps 8
     && at(/await finishTrailingSlotsMove\(\);/) > at(/await loadDaysPerWeekPref\(\);/), 'after the styles, the day-count pref and the custom programs');
   const finish = extractFunction(src, 'finishTrailingSlotsMove');
   const runFinish = async (ok) => { const ctx = vm.createContext({__store: {}}); await vm.runInContext(`(async ()=>{
-    var trailingSlotsMovePending = true, variantKeysMovePending = false, lowVariantsMovePending = false; const SCHEMA_VERSION = 9; // v3.709/v3.710: no v11 or v12 move pending here
+    var trailingSlotsMovePending = true, variantKeysMovePending = false, lowVariantsMovePending = false, upperDetailMovePending = false; const SCHEMA_VERSION = 9; // v3.709/v3.710: no v11 or v12 move pending here
     ${extractFunction(src, 'heldSchemaStamp')}
     var window = {storage: {set: async (k, v) => { __store[k] = v; }}};
     async function migrateTrailingSlotsV9(){ return ${ok}; }

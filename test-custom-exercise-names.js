@@ -46,7 +46,7 @@ const CHUNKS = [
   ...['EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS', 'EXERCISE_NAME_ALIASES', 'COMPOUND_CATEGORIES', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES',
     'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME'].map(c => extractConst(src, c)),
   ...['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'closeExerciseSuggest', 'wireExerciseSuggest', 'escapeHtml',
-    'hasNumericSetPrefix' /* 2026-11-30 (v3.707, BL-91): the submit handler checks the sets */, 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'entriesForExercise', 'getRepRangeTier', 'targetRirLabel']
+    'hasNumericSetPrefix' /* 2026-11-30 (v3.707, BL-91): the submit handler checks the sets */, 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'getRepRangeTier', 'targetRirLabel']
     .map(f => extractFunction(src, f)),
 ].join('\n');
 
@@ -186,9 +186,10 @@ test('a duplicate in another case is refused', async (assert)=>{
 
 test('the PR check and History\'s label compare by library spelling too (real source)', (assert)=>{
   const save = extractFunction(src, 'saveExSet').replace(/\/\/.*$/gm, '');
-  assert.match(save, /canonicalExerciseName\(e\.n\) !== canonicalExerciseName\(stampName\)/);
+  // 2026-11-30 (v3.711, BL-38): the owner is the stamp, or a slot's old exercise (entryOwnerName).
+  assert.match(save, /canonicalExerciseName\(owner\) !== canonicalExerciseName\(stampName\)/);
   const hist = extractFunction(src, 'buildExerciseHistoryHtml').replace(/\/\/.*$/gm, '');
-  assert.match(hist, /canonicalExerciseName\(e\.n\) !== canonicalExerciseName\(ex\.name\)/);
+  assert.match(hist, /canonicalExerciseName\(entryOwnerName\(e\)\) !== canonicalExerciseName\(ex\.name\)/);
 });
 
 run();

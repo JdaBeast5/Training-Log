@@ -28,7 +28,7 @@ const { test, run } = makeRunner('test-concise-overviews.js');
 const MUST_KEEP = {
   // v3.317 — main programs, first batch
   'programs.strength': [/four-day/, /Powerbuilding/],
-  'programs.bodybuilding': [/five-day/, /one hard session a week/], // v3.568 (BL-12, H-4): was /twice a week/, a claim the split didn't meet
+  'programs.bodybuilding': [/five-day/, /legs get one big session/, /twice a week/], // v3.568 (BL-12, H-4): was /twice a week/; 2026-11-30 (v3.711, BL-38): Day 6 trains the upper body a second time, so 'twice a week' is true again, and legs get one session
   'programs.oly': [/snatch and clean & jerk/, /coach/],
   'programs.athletic': [/full rest/, /bigger muscles/],
   'programs.combat': [/Tai Chi/, /not sparring instruction/, /fight safely/],

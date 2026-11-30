@@ -115,7 +115,7 @@ test('review fix: a row with no distance box never erases a distance already sav
      var restTargetBySlot = {}; var DAYS_PER_WEEK_PROGRAMS = [], DAYS_PER_WEEK_STYLE_CONTAINERS = [], PROGRAM_DAY_COUNT_VARIANTS = {};
      function isBackdating(){ return false; } function noteRestAchieved(){ return null; }
      function recordActivity(){ return Promise.resolve(); } function renderStreak(){} function markMilestone(){} function recordWorkoutTime(){}`,
-    ...['exKey', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous', 'todayEntryFor', 'isMissedSet', 'saveExSet'].map(f => extractFunction(src, f)),
+    ...['exKey', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'legacyEntriesUnambiguous', 'todayEntryFor', 'isMissedSet', 'saveExSet'].map(f => extractFunction(src, f)),
   ], `
     await saveExSet('d1', 0, 0, '', '8', '', undefined, undefined, '', 'Sprint Intervals');  // no distance box: undefined
     const kept = JSON.parse(__store['ex:running:d1:0'])[0].sets[0].distance;
