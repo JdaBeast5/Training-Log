@@ -6767,7 +6767,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-rest-units.js` with a `BL-99` block (criteria 1–5, plus the sweep).
 - **Files:** `index.html` (`restUnitKind` 30263, `REST_BY_UNIT` 30289, `REST_TIER_TIPS` 33292, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-rest-units.js`. Re-pin check: `test-rest-tier-parsing.js` and `test-session-time-estimate.js` extract these functions; the session estimate for Jump Rope d5 drops by about 10 minutes (8 × 80 s), so any day-total fixture on that day re-pins with a `(BL-99)` note.
 - **Risk:** low. One number changes (the Tabata's rest) and about 400 labels. The rest pill's ring colour reads the label (`startRestTimer` 33609–33611) only for the strength and endurance labels, so no colour changes. Guarded by `test-rest-units.js`, `test-rest-tier-parsing.js` and `test-rest-cover.js`.
-- **Status:** shipped in v3.713 (PR pending), awaiting merge.
+- **Status:** shipped in v3.713 (PR #325), awaiting merge.
   - **Built:** `cardioRestKind(ex)` is the cardio fallback, at both of `restUnitKind`'s `null` returns.
   - **Sweep:** 4,318 rows. 407 cardio rows read "Hypertrophy" before (402 plus the 5 Tabata rows), now 0. Only the 5 Tabata rows change seconds (to 10).
   - **Criterion 5, read narrowly:** the three new labels have tips. The 12 earlier `REST_BY_UNIT` labels have none, and the endurance labels' tip key ('Endurance range · high reps') matches neither label `getRestReasonLabel` returns, so those show no tip. Flagged, not changed: new tip copy is its own item.
