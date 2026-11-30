@@ -87,10 +87,10 @@ Your name, age, sex, height and profile name are not part of any AI request.
 
 ### 7. The email list (the website only, never the app)
 
-*(Added 2026-11-30: the owner said yes to an email list on the landing page. The provider is still his choice; Buttondown is recommended, see BIZ-16. Counsel reads this section with the rest of the page.)*
+*(Added 2026-11-30: the owner said yes to an email list on the landing page, and chose Buttondown the same day ("As you recommend"). Counsel reads this section with the rest of the page in the flat-fee review. The template-service privacy page (checklist O-7a) is merged with this draft's host facts.)*
 
 - **When:** only if you type your email into the sign-up form on [LANDING PAGE ADDRESS] and confirm it from the email we send you (double opt-in). The app itself never asks for your email and never contacts this service.
-- **Who:** [EMAIL PROVIDER NAME AND HOST, OWNER TO CONFIRM; recommended Buttondown, buttondown.com].
+- **Who:** Buttondown (buttondown.com), the newsletter service.
 - **What it holds:** your email address and the date you signed up. Nothing from your training log.
 - **What we don't do:** open and click tracking are turned off, so we don't see whether or when you read an email. We don't sell or share the list.
 - **Leaving:** every email has an unsubscribe link, and you can ask support@platestep.com to delete your address.

@@ -2887,7 +2887,8 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - A second HTML file beside `index.html` is a new file, which CLAUDE.md asks the owner to confirm.
   - The page drifts when a new host is added; criterion 1 catches that.
 - **Status:** ready (after the Phase 3 gate) (owner yes 2026-11-08, D8). The new `privacy.html` file is approved with it; the owner approves the exact wording in the PR review. Roadmap slot 90.
-- **Email list (owner 2026-11-30, "5 yes"):** criterion 4 above. **A run skips this item until the owner records the email provider here** (`needs-owner`: the provider choice). Recommendation: **Buttondown**. Open and click tracking are off by default for new accounts and are author-controlled ([Buttondown, opt-in analytics](https://buttondown.com/blog/opt-in-analytics); [open tracking docs](https://docs.buttondown.com/open-tracking)), and it can take a plain HTML form post with no script. *Unverified:* its double opt-in setting and current free-tier limits; check both in its settings and pricing before signing up. The draft wording is in `launch-copy/privacy.md` → "The email list". Counsel reads it with the rest of the page.
+- **Email list (owner 2026-11-30, "5 yes"; provider "As you recommend", the same day):** criterion 4 above. **The provider is Buttondown** (host `buttondown.com`), so the provider no longer holds this item. Its open and click tracking are off by default and author-controlled ([Buttondown, opt-in analytics](https://buttondown.com/blog/opt-in-analytics); [open tracking docs](https://docs.buttondown.com/open-tracking)), and it takes a plain HTML form. **What the owner still records here:** the newsletter's form endpoint, once he has signed up and checked two things that are *unverified* here, its double opt-in setting (on) and its free-tier limits (checklist O-9b). The draft wording is in `launch-copy/privacy.md` §7.
+- **Counsel, slimmer (owner "As you recommend", 2026-11-30):** the owner generates the privacy page and the general terms of use with a reputable template service (checklist O-7a). The BM merges that output with `launch-copy/privacy.md`'s host facts, which criterion 1 still tests. Then counsel does one flat-fee review of about 1–2 hours, covering this page and the "What's free" copy (BIZ-18), before the owner merges either. The review covers the FTC's amended Health Breach Notification Rule, which names fitness apps (`business.md` §3.8).
 
 ### BIZ-15: Clinical-content review and disclaimer before any public listing
 - **Why:**
@@ -2911,6 +2912,12 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Health-claim and legal wording; the owner (or a clinician) must approve it.
   - One extra tap on clinical programs, once. Guarded by `test-program-recommendation.js`.
 - **Status:** ready (after the Phase 3 gate) (owner yes 2026-11-08, D8 and D9(e): **a paid clinician reviews the clinical copy** before any listing). The build ships the acknowledgement and criterion 4. The clinician's review is the owner's step, outside the loop; any wording changes it asks for become their own item, and BIZ-12's store step waits for it. Roadmap slot 89. *Original question:* "Before going public, add a one-time care-team acknowledgement to clinical programs and have their claims, tips and nutrient notes reviewed, by a clinician?" **Recommendation:** yes, a paid clinician before listing. Keep the programs, because they're a differentiator no competitor has.
+- **Slimmer review (owner "As you recommend", 2026-11-30; `launch-checklist.md` §3).** The review no longer covers the full 566-item `claims-review.md` list. **A physical therapist or doctor reviews only:**
+  - the medically modified programs (every `MEDICAL_STYLES` style: prenatal, postpartum, rehab, hypertension and the rest);
+  - Senior Strength & Balance;
+  - the public "What's free" clause that names them.
+
+  This item's build (the acknowledgement and criterion 4) is unchanged. **If nobody is booked by about 15 December,** the launch still goes ahead on 19 January 2027 with those programs held back by **BIZ-36** (slot 89b) and brought back after the review. The rest of `claims-review.md` (tips, supplements, cycle advice, Care cues) stays as a post-launch review list. "Proven" stays out of the promise until the owner asks a reviewer about it.
 
 ### BIZ-11: Business model
 - **Why:**
@@ -3429,6 +3436,28 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
 - **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 72f1: the next build after the routine bug batch (BL-92), ahead of the foldables and BL-52, and outside the Phase 3 gate** (owner 2026-11-30, "2 yes": the live README and first screen carry the old promise today, so the new line goes live before any public step). Nothing blocks it: it has no dependency, and it stacks on the open routine PRs like any build. *(Earlier slots: 91a, then 89a on 2026-11-30.)*
 
+### BIZ-36: The clinical programs wait for their review ("coming soon"), without moving anyone off theirs
+- **Why:** the owner chose slimmer reviews on 2026-11-30 ("As you recommend"), so the clinician can't hold up the 19 January 2027 launch. If no physical therapist or doctor is booked by about 15 December, the medically modified programs and Senior Strength & Balance launch unreviewed unless they're held back. The fallback holds them back from **new** selection only. **Hiding them outright would interrupt existing users** (the owner's friends in the soft launch, and anyone on `medical` or `senior` today), because `renderProgramSelector` (`index.html:17010`) builds the only list a user can stay on.
+- **Change:**
+  - Add a constant `CLINICAL_REVIEW_PENDING` next to `APP_NAME`.
+  - While it's `true`, `renderProgramSelector` leaves the `medical` and `senior` options out of every optgroup, **unless that key is the active program**. In that case its option stays and stays selected, and `toggleMedicalCard`'s style selector works as today.
+  - Add one line under `#programSelectDesc`: "Medically modified and senior programs are coming soon, after a clinician's review. Platestep is for general fitness, not medical advice." No `disabled` option, no lock and no pay words, so `test-free-list-guard.js` still passes.
+  - `quickStartAllows` (`index.html:10640`) returns `false` for `senior` while the flag is on; `medical` is already excluded.
+  - **No stored data changes.** It reads `activeProgram` and writes nothing. Bringing the programs back is a one-line build that sets the flag to `false` once the owner records the clinician's yes.
+- **Acceptance criteria:**
+  1. With the flag `true` and `activeProgram='strength'`, the real `renderProgramSelector` renders 0 options with value `medical` or `senior`, and the "coming soon" line is present once.
+  2. With the flag `true` and `activeProgram='medical'`, the `medical` option renders once and is selected. The medical card shows, and its style selector lists every `MEDICAL_STYLES` key. The same holds for `senior`.
+  3. With the flag `true`, `quickStartAllows('senior', 3, 'home')` is `false`. With it `false`, the result matches today's.
+  4. With the flag `false`, the selector's options and text are identical to today's (a before/after snapshot), and the line is absent.
+  5. 0 `window.storage.set` or `localStorage.setItem` calls during render (stub-counted).
+- **Test plan:** new `test-clinical-coming-soon.js`, with the real `renderProgramSelector`, `toggleMedicalCard` and `quickStartAllows`, and the fixture pattern of `test-program-recommendation.js`. Sabotage: drop the active-program exception, and criterion 2 must fail; drop the flag check, and criterion 1 must fail.
+- **Files:** `index.html` (the constant, `renderProgramSelector`, `quickStartAllows`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:**
+  - A user who leaves `medical` or `senior` while the flag is on can't pick it again until the review. The line says why, and their logs stay. Accepted: the alternative, reading history to decide visibility, adds a corpus pass to the picker.
+  - `whats-free.md` still names these programs as free forever, which stays true, because they're held back, not paid. BIZ-18 ships unchanged.
+  - Guarded by `test-program-recommendation.js` and `test-free-list-guard.js`.
+- **Status:** ready, **conditional** (owner "As you recommend", 2026-11-30). **Roadmap slot 89b** (Phase 5, after BIZ-15). **A run skips it unless the owner records "fallback on" here.** He does that if no clinician is booked by about 15 December. If the review is booked, or passes, before 19 January, this item is dropped.
+
 ## Marketing (MKT): added by marketing-manager, 2026-11-07
 
 Written against **v3.514**. Evidence and the share-moment design for every item are in `planning/marketing.md` (§0, §1 and §3), from a Playwright walk (Chromium, 402×874, a fresh context plus `/.taste-skill/seed3.html`) and cards rendered with the real `buildShareCardBlob`. Line numbers are `index.html` at v3.514. **Re-grep them before editing.** The same rules and default `Tools:` apply as for every BL item. BIZ-08 (the address on cards) and BIZ-17 (the first-screen promise) are business items; nothing here duplicates them. Ready items are listed first, in suggested build order, then needs-owner items in priority order.
@@ -3707,7 +3736,7 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail; put "Free, no ads" in the hero, and criterion 5 must fail; add a `<input name="utm_source">`, or the provider's embed `<script>`, and criterion 6 must fail.
 - **Files:** `about.html` (new), `README.md` (link), `sw.js` (version), `index.html` (`APP_VERSION` and `WHATS_NEW` only), the test.
 - **Risk:** a new file beside `index.html`, which CLAUDE.md restricts. That's why it needs the owner.
-- **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91. **Email list (owner 2026-11-30, "5 yes"):** criterion 6. It waits for the provider and form endpoint recorded in BIZ-16, which BIZ-16 also waits for. **The form goes live only with all four of BIZ-35, BIZ-16, MKT-14 and BIZ-18** (the roadmap's public-copy gate). BIZ-35 and BIZ-16 are merged before MKT-14 by slot order, so the owner merges MKT-14 and BIZ-18 in the same sitting: the form is never live without the "What's free" paragraph beside it. Nothing links to the form until the first public step.
+- **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91. **Email list (owner 2026-11-30, "5 yes"):** criterion 6. It posts to Buttondown (owner "As you recommend", 2026-11-30), so the provider choice no longer holds it. It waits only for the form endpoint the owner records in BIZ-16 once he has signed up. **The form goes live only with all four of BIZ-35, BIZ-16, MKT-14 and BIZ-18** (the roadmap's public-copy gate). BIZ-35 and BIZ-16 are merged before MKT-14 by slot order, so the owner merges MKT-14 and BIZ-18 in the same sitting: the form is never live without the "What's free" paragraph beside it. Nothing links to the form until the first public step.
 
 ### MKT-15: Any referral attribution
 - **Why:** to learn which share moments bring people in, the share link would need to say where it came from (`?ref=pr`, `?ref=week`). That's attribution, which is tracking in kind even if nothing is stored.

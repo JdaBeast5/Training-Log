@@ -2,7 +2,7 @@
 
 **Owner's ask (2026-11-30):** "Get all of them updated accordingly before anything goes public, we will want to see what's needed to do before launch."
 
-**Updated 2026-11-30 with the owner's answers** ("1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"; recorded in `pitch.md` → Owner's answers). The window is approved, BIZ-35 ships early, "Proven" is softened, the email list is a yes, and the gate skips UX-83. Questions 1–6 in §6 are now answered.
+**Updated 2026-11-30 with the owner's answers** ("1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"; recorded in `pitch.md` → Owner's answers). The window is approved, BIZ-35 ships early, "Proven" is softened, the email list is a yes, and the gate skips UX-83. Questions 1–6 in §6 are now answered. **Later the same day ("As you recommend"):** the reviews are slimmer, so neither the clinician nor counsel can hold the date, and the email provider is Buttondown.
 
 Written by the project-manager on 2026-11-30, against live **v3.703** (`Branch-1` at `1e63f7b`; `sw.js` `VERSION` matches), with PR #311 (hybrid C) read from its branch because it isn't merged yet. Every line comes from the plan of record: `roadmap.md`, `backlog.md` statuses, `pitch.md` (Owner's answers), `business.md`, `monetization-2026-11.md`, `income-plan-2026-12.md`, `trial-paywall-2026-12.md`, `store/*`, `launch-copy/*`, `llc-naming.md`, `slogan.md` and `alignment/consensus.md`. If one of those disagrees with this file, that file wins, and this one gets corrected.
 
@@ -28,7 +28,7 @@ Written by the project-manager on 2026-11-30, against live **v3.703** (`Branch-1
 | **Builds left in the loop before the launch builds are done** | **47** | BIZ-35 early (72f1), 24 in Phase 3 (3 already in open PRs), 13 in the Phase 4 tail that the loop reaches first, and 9 in Phase 5 |
 | **Builds the launch strictly needs** | **30** | BIZ-35, then the 23 Phase 3 items that gate (UX-83 no longer does), plus BIZ-15, BIZ-16, MKT-14, BIZ-18, BIZ-08 and BIZ-28 |
 | Tooling outside the loop | 1 | TOOL-03, from the DE; UX-75, UX-76, UX-77 and UX-84 wait for it |
-| Your real-world tasks | 19 | §2 (O-9b, the email provider, added 2026-11-30) |
+| Your real-world tasks | 20 | §2 (O-9b Buttondown sign-up and O-7a template service, added 2026-11-30) |
 | Reviews and sign-offs | 9 | §3 |
 | **Public web launch (approved)** | **Tue 19 Jan 2027** | Owner yes, 2026-11-30. Platestep Plus in **March 2027**, announced on launch day (§5) |
 
@@ -109,7 +109,8 @@ They sit behind the Phase 3 gate, with the public-copy gate added today.
 | ☐ | Slot | ID | Title | Status | Waits on | Owner |
 |---|---|---|---|---|---|---|
 | ☐ | 89 | BIZ-15 | Clinical acknowledgement; no form-video links on clinical items | ready (gated) | Phase 3 gate. The clinician's review is separate (§3) | builder |
-| ☐ | 90 | BIZ-16 | `privacy.html`, every host named, **plus the email list's provider** (`#email-list`) | ready (gated) | BIZ-35; **your recorded email provider**. **Counsel reads it before you merge**; it names Stripe if BIZ-28 is coming | builder, counsel |
+| ☐ | 89b | **BIZ-36** | **Fallback:** medical and senior programs "coming soon" for new selection only; anyone on one keeps it; no data change | ready, **conditional** | Built only if you record "fallback on" (no clinician booked by about 15 Dec) | owner, then builder |
+| ☐ | 90 | BIZ-16 | `privacy.html`, every host named, **plus the email list (Buttondown)** (`#email-list`) | ready (gated) | BIZ-35; **the Buttondown form endpoint you record**. **Counsel reads it before you merge**; it names Stripe if BIZ-28 is coming | builder, counsel |
 | ☐ | 91 | MKT-14 | `about.html`, the landing page, **with the email sign-up form** (criterion 6) | ready (gated) | BIZ-16 and BIZ-35. Criterion 5: none of the old "free" lines. **Merge it in the same sitting as BIZ-18** | builder |
 | ☐ | 92 | BIZ-18 | "What's free": the README, Settings, and `about.html` (new today) | ready (gated) | BIZ-35 and MKT-14; **counsel's and the clinician's reads before you merge** | builder, counsel, clinician |
 | ☐ | 92a | BIZ-28 | The "Support Platestep" Founding Supporter link (web only) | ready (gated) | BIZ-18, plus your Stripe link and BIZ-32 steps 1–4 and 10 recorded in the item | owner, then builder |
@@ -194,9 +195,10 @@ The costs come from the plan's sources. "Not costed" means the plan has no figur
 | ☐ | O-4 | **Fictitious name "Platestep"** under the LLC: newspaper notice, then the filing | about $50 (unverified) plus the notice | Dec–Jan | Selling as "Platestep" |
 | ☐ | O-5 | **Business bank account** in the LLC's name | usually free | 12 Dec | Stripe payouts |
 | ☐ | O-6 | **Stripe** in the LLC's name, plus the Founding Supporter Payment Link. **Record the URL and the BIZ-32 done-dates in BIZ-28** | 2.9% + 30¢ a sale (Stripe's US list price, unverified); Stripe Tax +0.5%, or a merchant of record at 5% + 50¢, before any non-US sale | 15 Dec | BIZ-28 (92a) |
-| ☐ | O-7 | **Terms of sale, refund policy and the supporter terms** ("refundable until Plus v1 ships"). Counsel reads them | counsel's fee | before BIZ-28 merges | BIZ-28 |
+| ☐ | O-7a | **Generate the privacy page and general terms of use with a reputable template service** (for example Termly, iubenda or TermsFeed; prices unverified). Hand the output to the BM, who merges it with `launch-copy/privacy.md`'s host facts. Then book counsel's **flat-fee review, about 1–2 hours**, of the privacy page and the "What's free" copy | template plan plus a flat fee (not costed) | by about 4 Jan | BIZ-16, BIZ-18 |
+| ☐ | O-7 | **Terms of sale, refund policy and the supporter terms** ("refundable until Plus v1 ships"). Counsel reads them **before Plus charges in March 2027** (owner, 2026-11-30). See §6 for BIZ-28 | counsel's fee | before BIZ-28 merges | BIZ-28 |
 | ☐ | O-8 | **A CPA** on estimated tax; check whether your county needs a local business tax receipt | not costed | Jan | — |
-| ☐ | O-9b | **Choose the email provider** and record it, with its form endpoint, in BIZ-16. **Recommended: Buttondown**: tracking is off by default and author-controlled, and it takes a plain HTML form. Turn on double opt-in, and leave open and click tracking off. BIZ-16 and MKT-14 wait for this | free tier for small lists (unverified; check its pricing) | by about 14 Dec | BIZ-16, MKT-14 |
+| ☐ | O-9b | **Sign up for Buttondown** (chosen 2026-11-30). **Check two things on sign-up:** that double opt-in is on, and the free-tier limits. Leave open and click tracking off, then record the form endpoint in BIZ-16. BIZ-16 and MKT-14 wait for the endpoint | free tier for small lists (unverified; check its pricing) | by about 14 Dec | BIZ-16, MKT-14 |
 | ☐ | O-9 | **The support@platestep.com mailbox,** working and checked. Apple organisation enrolment also needs a company-domain email | not costed (registrar forwarding is often free) | **before BIZ-16 merges** (the privacy page prints it) | BIZ-16, the stores, posts, free-membership requests (BIZ-31) |
 | ☐ | O-10 | **Social handles:** reserve `platestep` (or the closest) on Instagram, Threads, X, TikTok and YouTube, plus a Reddit account for the posts. `marketing.md` §2.1 says they're **not checked** yet | free | **this week** (before any public mention) | Bios, posts, videos |
 | ☐ | O-11 | **Trademark:** re-run the USPTO knockout for PLATESTEP the week before launch (the 2026-11-08 knockout was clear). Decide whether to file intent-to-use in class 9 (and 41/42) **in the LLC's name** before the first launch post. Filing early fixes your priority date | USPTO fee per class; check the current fee schedule (unverified) | decide by about 8 Jan | — |
@@ -220,11 +222,9 @@ Also yours, already on the plan:
 
 | ☐ | Review | Covers | Who | Must finish before |
 |---|---|---|---|---|
-| ◐ | **Clinical copy review** (BIZ-15, D9(e)). **In progress: the owner is arranging it** (2026-11-30) | `launch-copy/claims-review.md`: 546 itemised strings plus the video-link sites, the "Proven programs" wording and the disclaimers (566 items), **re-generated after BL-37, BL-38 and BL-40**, because line numbers and text move. Also the BIZ-15 acknowledgement text | clinician (paid, not costed). **Booking by about 15 Dec keeps the 19 Jan date** | The first public step. Wording changes become their own items |
-| ☐ | **The What's-free clause naming the medical and senior programs** | `whats-free.md` | clinician | **Before you merge BIZ-18** |
-| ◐ | **What's free, as a consumer promise** (counsel: **in progress**, owner arranging) | `whats-free.md` | counsel | Before you merge BIZ-18 |
-| ☐ | **The privacy page** | `launch-copy/privacy.md` (draft from 2026-11-08; the BM refreshes its host table and discrepancies against the release candidate first) | BM, then counsel | Before you merge BIZ-16 |
-| ☐ | **Terms of sale, refunds, supporter terms** | O-7 | counsel | Before BIZ-28 |
+| ◐ | **Clinical review, slimmer** (BIZ-15, D9(e); owner "As you recommend", 2026-11-30). **In progress: the owner is arranging it** | **Only** the medically modified programs (every `MEDICAL_STYLES` style), Senior Strength & Balance, and the "What's free" clause naming them. The rest of the 566-item `claims-review.md` list becomes a post-launch list | a physical therapist or doctor (paid, not costed) | Before you merge BIZ-18. **If nobody is booked by about 15 Dec:** record "fallback on" in BIZ-36 and launch on 19 Jan with those programs as "coming soon" for new users; existing users keep theirs |
+| ◐ | **Counsel, step (a): the flat-fee review** (about 1–2 hours) of the template-generated privacy page (O-7a) and the "What's free" copy, **including the FTC's amended Health Breach Notification Rule**, which names fitness apps (`business.md` §3.8). In progress | `launch-copy/privacy.md`, `whats-free.md` | BM (merges the template with the host facts), then counsel | Before you merge BIZ-16 and BIZ-18 |
+| ☐ | **Counsel, step (b): terms of sale, refunds, supporter terms** | O-7 | counsel | **Before Plus charges in March 2027** (owner, 2026-11-30). See §6 for BIZ-28 |
 | ☐ | **VoiceOver check: sheets open on their own title** | UX-57 (v3.697 merged; its PR asked for it on device) | owner, on the iPhone | Before launch |
 | ☐ | **A full workout on the iPhone (Duo), folded and unfolded,** on the release candidate: warm-ups, supersets, a drop set, finish, share, backup | the whole Today flow after BL-37, BL-38 and the foldables | owner | Before launch |
 | ☐ | **A final scripted usability pass on the release candidate,** like the 2026-11-25 Today test: first run as a stranger, the quick start, the first workout, the own-routine path (UX-74), and the Strong/Hevy import | the RC | PM (Playwright session) | Before the posts; findings become items |
@@ -296,9 +296,9 @@ Why this date (the reasoning he approved):
 **The clinician and counsel are in progress** (owner "working on it", 2026-11-30).
 
 **Fast path:** Tue 12 Jan, if the clinician is booked this week and the soft launch is cut to 3 weeks.
-**Slow path:** if no clinician is booked by about 15 Dec, the window slides to early February and starts to crowd the Plus announcement. Booking the clinician is the single most date-critical task here.
+**Slow path (revised 2026-11-30, "As you recommend"):** if no clinician is booked by about 15 Dec, **the launch still goes on 19 Jan.** You record "fallback on" in BIZ-36: the medically modified and senior programs show as "coming soon" for new users, with the "general fitness, not medical advice" line, and come back after the review. Anyone already on one keeps it. **The launch no longer slides to February.** Counsel is a 1–2 hour flat-fee review, so it can't hold the date either.
 
-**First dollars:** BIZ-28 can merge as soon as the LLC, Stripe and terms are done. The live link then reaches only friends until 19 Jan, which is fine. The December first-dollar target in `monetization-2026-11.md` §4.1 slips to January if the LLC slips.
+**First dollars:** BIZ-28 can merge as soon as the LLC, Stripe and terms are done. Since the terms of sale are now reviewed before March, see §6 for when the supporter link can take money. The live link then reaches only friends until 19 Jan, which is fine. The December first-dollar target in `monetization-2026-11.md` §4.1 slips to January if the LLC slips.
 
 ---
 
@@ -307,20 +307,21 @@ Why this date (the reasoning he approved):
 **Your answers (2026-11-30), as relayed: "1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"** (recorded in `pitch.md` → Owner's answers):
 - ☑ **The launch window:** yes. Tue 19 Jan 2027, with Platestep Plus in March 2027, announced on launch day. The exact Plus day is still to pick (O-14).
 - ☑ **BIZ-35 ahead of the gate:** yes. It's at **72f1**, the next build after the bug batch. Nothing blocks it.
-- ◐ **The clinician and counsel:** "working on it". Slow path: if no clinician is booked by about 15 Dec, the launch slides to early February.
+- ◐ **The clinician and counsel:** "working on it". Since 2026-11-30 ("As you recommend") both reviews are slimmer, and neither can move 19 Jan: the clinician has a BIZ-36 fallback, and counsel is a flat-fee review. See §3.
 - ☑ **"Proven programs":** softer. The promise now opens "Programs built on published research…" until the clinician's review passes. It can return after that, as its own item.
-- ☑ **The email list:** yes. It's in BIZ-16 and MKT-14. **Still yours to choose: the provider** (O-9b; Buttondown recommended).
+- ☑ **The email list:** yes, with **Buttondown** ("As you recommend"). It's in BIZ-16 and MKT-14. Check double opt-in and the free-tier limits when you sign up (O-9b).
 - ☑ **The Phase 3 gate:** it doesn't wait for UX-83.
 
 **Still open:**
-- the email provider (O-9b);
+- **BIZ-28 and the terms of sale.** The supporter link takes money ($19.99) from launch, but the terms of sale are now reviewed before March. **Recommend:** hold BIZ-28 until counsel's step (b), so the first sale also comes in February or March. The alternative is to take supporter payments on the template terms without a review.
+- **"Proven".** The slimmer clinical review no longer covers it, so the softer wording stays unless you ask a reviewer about it.
 - the exact Plus day (O-14);
 - coaching (income plan S1);
 - MM's check of the bio's "free strength tracker" line (§1d).
 
 **Risks:**
 - **The migrations** (BL-88, BL-52, BL-37, BL-38) rewrite stored history. They're guarded by their migration tests and `SCHEMA_VERSION`. Export a backup before each merge.
-- **The clinician's review is the one outside dependency on the date.** Its edits become new items and need new builds.
+- **The clinician's review no longer holds the date** (BIZ-36 is the fallback). Its edits become new items and need new builds. If BIZ-36 is used, a soft-launch user who leaves a medical or senior program can't pick it again until the review.
 - **Usage limits:** a cut-off run loses a day. The pace above assumes 25–30 builds a week.
 - **Half-updated public copy.** The public-copy gate and the new MKT-14 and BIZ-18 criteria cover the repo. The store, the posts and the bio are checked by hand on the day (§1d).
 - **Stale records (flagged, not fixed here):**

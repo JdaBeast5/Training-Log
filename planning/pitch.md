@@ -167,6 +167,13 @@ At one merge a day (your pace, an assumption) that's about ten weeks of ready wo
 ## Decisions only you can make
 
 ### Owner's answers, 2026-11-07
+- **Owner (2026-11-30), slimmer reviews and the email provider: "As you recommend"** (asked by the coordinator):
+  - **The clinician** (a physical therapist or doctor) reviews **only** the medically modified programs, Senior Strength & Balance, and the "What's free" clause that names them. That replaces the 566-item claims list, whose remainder becomes a post-launch list.
+    - **Fallback:** if nobody is booked by about 15 December, the launch stays on 19 January 2027. Those programs are held back from new selection as "coming soon", with "general fitness, not medical advice" framing. Anyone already on one keeps it, with no data change (BIZ-36, slot 89b). They return after the review.
+  - **Counsel, in two steps:**
+    - **(a) before launch:** a privacy page and terms of use generated with a reputable template service, then a flat-fee review of about 1–2 hours of the privacy page and the "What's free" copy, including the FTC Health Breach Notification Rule;
+    - **(b) the terms of sale, before Plus charges in March 2027.**
+  - **The email provider is Buttondown.** The owner checks its double opt-in setting and free-tier limits when he signs up.
 - **Owner (2026-11-30), the launch answers (`launch-checklist.md` §6; relayed by the coordinator: "1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"):**
   - **The launch window, "yes":**
     - the public web launch is **Tue 19 Jan 2027**;
