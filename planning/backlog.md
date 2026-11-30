@@ -1295,7 +1295,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
     - `renderWorkout` keys custom, body-goal and bonus exercises by render index after the built-ins (28778, 28857), so a longer day moved their history. The owner approved BL-72 (2026-11-08) to fix that first.
     - A stored substitute selection applies to whatever now sits at its index (`applyExerciseSubs` 27085), so changed indexes clear theirs.
     - The audit's "Seated Leg Curl" didn't exist in the library.
-- **Status:** shipped in v3.710 (PR #320), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
+- **Status:** done (v3.710, PR #320, merged 2026-11-30).
   - **Built against v3.709:** `SCHEMA_VERSION` 12 (BL-88 took 10, BL-52 11). The move runs from init after BL-52's v11 move (`finishLowVariantsMove`), not inside `runMigrations`, because it reads the v-keys v11 fills. Every key is built with BL-52's `exKeyForLocation`/`variantTargetKey`. Custom, focus and bonus targets are BL-72's name keys, which BL-52 left unscoped (owner).
   - **Backup:** `migration-backup-v12`, an automatic copy instead of an export prompt, as the owner chose for BL-52.
   - **`heldSchemaStamp()`** is the one rule for the stamp across the v9, v11 and v12 moves.
@@ -1389,7 +1389,12 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   - Re-grepped and written out in full.
   - The "quads 2×/wk" criterion was wrong for H-4's own layout and is corrected (criterion 2).
   - Found in the refresh: "Incline DB Curl" wasn't in the library, and unstamped legacy entries on the replaced slots would feed the new exercises' suggestions under the default day count. That's fixed at read time, with no stored change.
-- **Status:** ready (after BL-72, BL-52) (owner yes 2026-11-07, D4: before going public; one migration per version). Stays in the **Phase 3 hard gate**. Waits for BL-72 and BL-52 for the same reasons as BL-37, and builds after BL-37, whose relocation helper it reuses. *Original question:* "Replace Bodybuilding Day 6 with the 'Upper Detail' day (slot changes, needs a migration)?"
+- **Status:** shipped in v3.711 (PR #322), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
+  - **Built against v3.710:** `SCHEMA_VERSION` 13. BL-37's v12 body is now `relocateStampedEntries(scopes, backupKey)` (v12 calls it unchanged; its suite still passes). v13 calls it over the base d4-d6 keys (`DAYS_PER_WEEK_ORIGINAL.bodybuilding.days`), from init after v12 (`finishUpperDetailMove`), with `migration-backup-v13`.
+  - **Read-time legacy rule:** the table is a function, `legacySlotOwners()`, so test sandboxes extract it by name. BL-39 and BL-40 extend it. `getExLog` and `getFallbackPriorEntry` mark unstamped entries on listed keys with a non-enumerable `__legacyOwner`, which JSON never writes. `entryOwnerName(e)` gives the stamp or that owner. `entriesForExercise`, the PR check and History's label read it.
+  - **Checked in Chromium:** a v3.710 profile on base Bodybuilding reloads with Day 6 "Upper Detail", the stamped Romanian Deadlift on d5 slot 1, the unstamped Cable Row log untouched on d6 slot 0, and Incline DB Press showing "First time".
+  - **Flagged (new item needed):** Progress and PR grouping (`groupCorpusByExercise`) names every entry by its key's current exercise, not by the entry's stamp. Entries left on a changed slot are charted under the new exercise. That covers BL-37's PL 3-day d1 slot 1 Pause Squat sets, now charted as Bench Press, and stamped Cable Row sets on d6 slot 0, now charted as Incline DB Press.
+  - **Not run:** the `code-review` high pass the Tools line names.
 
 ### BL-39: Append-only accessory volume: Strength & Size, Powerbuilding, Powerlifting (H-6, M-9)
 - **Why:**

@@ -2003,3 +2003,9 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - **Sandbox rule:** anything that runs `runMigrations` needs `heldSchemaStamp`.
   - Test: `test-low-day-variants.js`.
 - **Next:** BL-38 (Bodybuilding d6 "Upper Detail" plus appends; reuses Seated Leg Curl and the v12 pattern), then BL-39/BL-40.
+- 2026-11-30: #320 merged.
+- v3.711 (BL-38, PR #322):
+  - **Changes:** base Bodybuilding d4-d6. Schema v13 runs `relocateStampedEntries` (BL-37's body, shared). `legacySlotOwners()`, `markLegacyOwners` and `entryOwnerName` add the read-time legacy rule.
+  - **Sandbox rule:** anything that extracts `getExLog`, `entriesForExercise`, `buildExerciseHistoryHtml` or `getFallbackPriorEntry` also needs `entryOwnerName`, `markLegacyOwners` and `legacySlotOwners`.
+  - **Warning:** `groupCorpusByExercise` groups by key, not by stamp (flagged in the backlog). Raise it with the owner as an item before BL-39/40 change more slots.
+- **Next:** BL-39 (append-only accessories; extends `legacySlotOwners` and uses `relocateStampedEntries`), then BL-40.

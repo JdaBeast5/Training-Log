@@ -27,7 +27,7 @@ const CHUNKS = [
     'VOLUME_MODIFIER_PROGRAMS', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES', 'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'LEDGER_MUSCLES', 'EXERCISE_MUSCLES',
     'MUSCLE_ADJ_MIN', 'RIR_BAND_BOTTOM'].map(c => extractConst(src, c)),
   ...['isCustomProgramKey', 'volumeModifiersApply', 'parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount', 'cycleWeekOf', 'applyAccumulation',
-    'getRepRangeTier', 'targetRirLabel', 'isMissedSet', 'topSetOf', 'sessionTopOf', 'entriesForExercise', 'exerciseNameIndex', 'canonicalExerciseName' /* 2026-11-30 (v3.706, BL-90) */, 'dateKeyMinusDays', 'mondayOf',
+    'getRepRangeTier', 'targetRirLabel', 'isMissedSet', 'topSetOf', 'sessionTopOf', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'exerciseNameIndex', 'canonicalExerciseName' /* 2026-11-30 (v3.706, BL-90) */, 'dateKeyMinusDays', 'mondayOf',
     'muscleRirTier', 'muscleRpeCeiling', 'muscleWeekVerdict', 'computeMuscleSetAdjust', 'applyMuscleSetAdjust', 'loadMuscleSetAdjust'].map(f => extractFunction(src, f)),
   // Unstamped (legacy) entries count as this slot's own here; stamped ones must carry the name (BL-51).
   `let _exNameIndex = null; function legacyEntriesUnambiguous(){ return true; }

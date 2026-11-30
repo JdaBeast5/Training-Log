@@ -129,7 +129,7 @@ const SHEET = extractElementById(src, 'setSheetScrim') + extractElementById(src,
 const SHEET_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'setChipOwnerTag', 'commitSet',
   'setSheetWeightStep', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'stepSetSheet', 'setSheetExercise', 'dropSetCue',
   'suggestDropWeight', 'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow', 'buildDropRowsHtml', 'renderSetChips',
-  'saveExDropSet', 'getExLog', 'normalizeExEntry', 'todayEntryFor', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'exKey', 'slugifyExerciseName', 'recommendNextSet', 'parseTopRep', 'parseBottomRep'];
+  'saveExDropSet', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'normalizeExEntry', 'todayEntryFor', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'exKey', 'slugifyExerciseName', 'recommendNextSet', 'parseTopRep', 'parseBottomRep'];
 const DROP_MAX = extractConst(src, 'DROP_SET_MAX');
 
 function mount(unit, logged){

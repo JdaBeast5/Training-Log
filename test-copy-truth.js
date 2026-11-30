@@ -24,7 +24,8 @@ const src = readIndexSource();
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const { test, run } = makeRunner('test-copy-truth.js');
 
-const OVERVIEW = 'Most muscles get one hard session a week plus indirect work; pick Strength & Size if you want each muscle twice.';
+// 2026-11-30 (v3.711, BL-38): BL-38's layout makes the upper body twice a week; the sentence says so (legs once).
+const OVERVIEW = 'Chest, back, shoulders and arms are trained twice a week; legs get one big session.';
 const DELOAD = 'Deload every 4–6 weeks (the app schedules every 5th)';
 const SLEEP = 'Sleep 7–9 hrs:</b> short sleep lowers training performance and recovery.';
 const INSIGHT = 'Rep speed from about 0.5-8 s grows muscle similarly; control the weight and take sets close to failure.';
@@ -36,7 +37,8 @@ test('criterion 1: the real overview, tips and insight carry the new text exactl
   assert.ok(r.tips.includes(DELOAD), 'deload tip');
   assert.ok(r.tips.includes(SLEEP), 'sleep tip');
   assert.ok(r.ins.includes(INSIGHT) && r.ins.startsWith('<b>Hypertrophy insight:</b> Muscle responds to mechanical tension'), 'insight keeps its first sentence');
-  assert.ok(!/twice a week|6-8 weeks|Growth hormone|eccentric/i.test(r.ov + r.tips + r.ins), 'none of the old claims in these containers');
+  // 2026-11-30 (v3.711, BL-38): 'twice a week' is true again for the upper body; only that sentence may say it.
+  assert.ok(!/twice a week|6-8 weeks|Growth hormone|eccentric/i.test(r.ov.replace(OVERVIEW, '') + r.tips + r.ins), 'none of the old claims in these containers');
 });
 
 test('criterion 2: the real renderDayInsight on a bodybuilding day with no matching rule renders the new insight', (assert)=>{

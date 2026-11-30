@@ -110,7 +110,9 @@ test('BL-06 criterion 2: no other exercise\'s cue count changed (snapshot from v
     // v3.642 (BL-58): the 7 Light/Speed variants, 3 cues each.
     'Squat (Speed)', 'Bench Press (Speed)', 'Deadlift (Light/Technique)', 'Snatch (Light)', 'Clean & Jerk (Light)', 'Sprint Intervals (Sub-Max)', 'Handstand Hold (wall) (Light)',
     // 2026-11-30 (v3.710, BL-37): Seated Leg Curl, 3 cues.
-    'Seated Leg Curl'];
+    'Seated Leg Curl',
+    // 2026-11-30 (v3.711, BL-38): Incline DB Curl, 3 cues.
+    'Incline DB Curl'];
   // v3.642 (BL-58): 6 cycling entries no slot or swap table reached were removed.
   const removed = ['Warm-up Spin', 'Easy Ride (Zone 2)', 'Threshold Intervals', 'Hill Repeats', 'Long Ride', 'Technical Descent Drills'];
   const changed = Object.keys(now).filter(k => !added.includes(k) && now[k] !== before(k) + (edited[k] || 0));
