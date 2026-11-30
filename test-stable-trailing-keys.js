@@ -160,17 +160,20 @@ test('the backup comes first: if it can\'t be written, nothing moves', async (as
 test('the move waits for its inputs: runMigrations marks it pending and stamps 8; finishTrailingSlotsMove (after styles and custom programs load) stamps 9 only on success', async (assert)=>{
   // 2026-11-30 (v3.704, BL-88): v10 (custom programs' blocks flag) follows v9; the v9 hold below is unchanged.
   // 2026-11-30 (v3.709, BL-52): v11 (the day-count history keys) follows; it holds the stamp at 10 until its own move completes.
-  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 11;/);
+  // 2026-11-30 (v3.710, BL-37): v12 (the rebuilt low day-count variants) follows; one rule, heldSchemaStamp, holds the stamp below each pending move.
+  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 12;/);
   const rm = extractFunction(src, 'runMigrations');
   assert.match(rm, /if\(version < 9\) trailingSlotsMovePending = true;/);
-  assert.match(rm, /const stamp = trailingSlotsMovePending \? Math\.min\(SCHEMA_VERSION, 8\) : variantKeysMovePending \? Math\.min\(SCHEMA_VERSION, 10\) : SCHEMA_VERSION;/);
+  assert.match(rm, /const stamp = heldSchemaStamp\(\);/);
+  assert.match(extractFunction(src, 'heldSchemaStamp'), /if\(trailingSlotsMovePending\) return Math\.min\(SCHEMA_VERSION, 8\);/);
   const init = src.slice(src.indexOf('(async function init(){'));
   const at = (re) => init.search(re);
   assert.ok(at(/await finishTrailingSlotsMove\(\);/) > at(/await loadAndInstallCustomPrograms\(\);/) && at(/await loadAndInstallCustomPrograms\(\);/) > at(/await loadYogaStyle\(\);/)
     && at(/await finishTrailingSlotsMove\(\);/) > at(/await loadDaysPerWeekPref\(\);/), 'after the styles, the day-count pref and the custom programs');
   const finish = extractFunction(src, 'finishTrailingSlotsMove');
   const runFinish = async (ok) => { const ctx = vm.createContext({__store: {}}); await vm.runInContext(`(async ()=>{
-    var trailingSlotsMovePending = true, variantKeysMovePending = false; const SCHEMA_VERSION = 9; // v3.709 (BL-52): no v11 move pending here
+    var trailingSlotsMovePending = true, variantKeysMovePending = false, lowVariantsMovePending = false; const SCHEMA_VERSION = 9; // v3.709/v3.710: no v11 or v12 move pending here
+    ${extractFunction(src, 'heldSchemaStamp')}
     var window = {storage: {set: async (k, v) => { __store[k] = v; }}};
     async function migrateTrailingSlotsV9(){ return ${ok}; }
     ${finish}

@@ -112,11 +112,12 @@ test('criterion 4: only its own program: the other stored program is byte-identi
 });
 
 // 2026-11-30 (v3.709, BL-52): v11 is BL-52's history-key move; BL-89 still adds none.
-test('criterion 5: no migration of its own: SCHEMA_VERSION is 11 (BL-52) and runMigrations has no step past v11', (assert)=>{
-  assert.match(extractConst(html, 'SCHEMA_VERSION'), /= 11;/);
+// 2026-11-30 (v3.710, BL-37): v12 is BL-37's.
+test('criterion 5: no migration of its own: SCHEMA_VERSION is 12 (BL-37) and runMigrations has no step past v12', (assert)=>{
+  assert.match(extractConst(html, 'SCHEMA_VERSION'), /= 12;/);
   const rm = extractFunction(html, 'runMigrations').replace(/\/\/.*$/gm, '');
   const steps = [...rm.matchAll(/version < (\d+)\)/g)].map(m => Number(m[1]));
-  assert.strictEqual(Math.max(...steps), 11, steps.join(' '));
+  assert.strictEqual(Math.max(...steps), 12, steps.join(' '));
 });
 
 test('the selector and the selector render both refresh the row (one call each)', (assert)=>{

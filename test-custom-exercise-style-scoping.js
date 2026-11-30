@@ -29,7 +29,7 @@ const { test, run } = makeRunner('test-custom-exercise-style-scoping.js');
 const customExStorageKeySrc = extractFunction(src, 'customExStorageKey');
 const getCustomExercisesSrc = extractFunction(src, 'getCustomExercises');
 const saveCustomExercisesSrc = extractFunction(src, 'saveCustomExercises');
-const runMigrationsSrc = extractFunction(src, 'runMigrations');
+const runMigrationsSrc = extractFunction(src, 'runMigrations') + '\n' + extractFunction(src, 'heldSchemaStamp'); // 2026-11-30 (v3.710, BL-37): the final stamp reads heldSchemaStamp
 /* 2026-11-30 (v3.706, BL-90): entriesForExercise / getCustomExercises / saveExSet compare by library spelling */
 const CANON = [extractConst(src, 'exerciseInfo'), "let _exNameIndex = null;", extractFunction(src, 'exerciseNameIndex'), extractFunction(src, 'canonicalExerciseName')];
 

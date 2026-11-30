@@ -156,6 +156,7 @@ async function migrate(store){
     ${extractFunction(src, 'readCustomPrograms')}
     ${extractFunction(src, 'writeCustomPrograms')}
     ${extractFunction(src, 'runMigrations')}
+    ${extractFunction(src, 'heldSchemaStamp')} // 2026-11-30 (v3.710, BL-37)
     await runMigrations(); })()`, ctx);
   return store;
 }

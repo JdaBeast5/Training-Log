@@ -268,7 +268,11 @@ test('BL-07 criterion 3: goal performance, every powerbuilding day (base and day
 // sha256 of applyGoalVolume(day, 'gain', program) for every day of the four
 // lifting programs and their day-count variants (196 days), taken at v3.540,
 // before this change.
-const GAIN_SHA256_V3540 = '630479d0ad044666e93b35c0028076b7bd89a17a760df81f1239c474cb251940';
+// 2026-11-30 (v3.710, BL-37): re-taken after the 2-, 3- and 4-day Bodybuilding and 3-day Powerlifting
+// rebuild. Against Branch-1's output, exactly those variants' 10 training days
+// differ (bodybuilding2 d1 d3, bodybuilding3 d1 d3 d5, bodybuilding4 d4 d5,
+// powerlifting3 d1 d3 d5); the other 186 are as before.
+const GAIN_SHA256_V3540 = '0c33458e63af2fc4f3d162a9a28fac8a720b226848c215541501de59cfc932da';
 test('BL-07 criterion 4: goal gain is unchanged on all four lifting programs (snapshot of every day)', (assert)=>{
   const r = goalRun(`
     const out = {}; for(const p of ['strength', 'bodybuilding', 'powerlifting', 'powerbuilding']){
