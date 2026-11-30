@@ -1389,7 +1389,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   - Re-grepped and written out in full.
   - The "quads 2×/wk" criterion was wrong for H-4's own layout and is corrected (criterion 2).
   - Found in the refresh: "Incline DB Curl" wasn't in the library, and unstamped legacy entries on the replaced slots would feed the new exercises' suggestions under the default day count. That's fixed at read time, with no stored change.
-- **Status:** shipped in v3.711 (PR pending), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
+- **Status:** shipped in v3.711 (PR #322), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
   - **Built against v3.710:** `SCHEMA_VERSION` 13. BL-37's v12 body is now `relocateStampedEntries(scopes, backupKey)` (v12 calls it unchanged; its suite still passes). v13 calls it over the base d4-d6 keys (`DAYS_PER_WEEK_ORIGINAL.bodybuilding.days`), from init after v12 (`finishUpperDetailMove`), with `migration-backup-v13`.
   - **Read-time legacy rule:** the table is a function, `legacySlotOwners()`, so test sandboxes extract it by name. BL-39 and BL-40 extend it. `getExLog` and `getFallbackPriorEntry` mark unstamped entries on listed keys with a non-enumerable `__legacyOwner`, which JSON never writes. `entryOwnerName(e)` gives the stamp or that owner. `entriesForExercise`, the PR check and History's label read it.
   - **Checked in Chromium:** a v3.710 profile on base Bodybuilding reloads with Day 6 "Upper Detail", the stamped Romanian Deadlift on d5 slot 1, the unstamped Cable Row log untouched on d6 slot 0, and Incline DB Press showing "First time".
