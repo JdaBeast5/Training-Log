@@ -1285,7 +1285,13 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
     - `renderWorkout` keys custom, body-goal and bonus exercises by render index after the built-ins (28778, 28857), so a longer day moved their history. The owner approved BL-72 (2026-11-08) to fix that first.
     - A stored substitute selection applies to whatever now sits at its index (`applyExerciseSubs` 27085), so changed indexes clear theirs.
     - The audit's "Seated Leg Curl" didn't exist in the library.
-- **Status:** ready (after BL-72, BL-52) (owner yes 2026-11-07, D4: before going public; one migration per version). Stays in the **Phase 3 hard gate**. It waits for BL-72 (stable keys for the custom, focus and bonus rows) and for BL-52's variant-scoped keys, because `exKey` (27054) has no day-count segment and its migration can't otherwise tell which stored logs belong to these variants (the same gap that sent BL-35 back to the owner). Re-grep every line number before building. *Original question:* "Rewrite the 2-, 3- and 4-day Bodybuilding and 3-day Powerlifting variants (slot changes; past logs on those variants need a migration)?"
+- **Status:** shipped in v3.710 (PR pending), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
+  - **Built against v3.709:** `SCHEMA_VERSION` 12 (BL-88 took 10, BL-52 11). The move runs from init after BL-52's v11 move (`finishLowVariantsMove`), not inside `runMigrations`, because it reads the v-keys v11 fills. Every key is built with BL-52's `exKeyForLocation`/`variantTargetKey`. Custom, focus and bonus targets are BL-72's name keys, which BL-52 left unscoped (owner).
+  - **Backup:** `migration-backup-v12`, an automatic copy instead of an export prompt, as the owner chose for BL-52.
+  - **`heldSchemaStamp()`** is the one rule for the stamp across the v9, v11 and v12 moves.
+  - **Spec note:** `applyExerciseSubs` has checked a stored swap against `EXERCISE_SUBS` since BL-73. The stale-swap deletion is kept anyway, as specified.
+  - **Not run:** the `code-review` high pass the Tools line names (flagged in the PR).
+  - **Checked in Chromium:** a v3.709 profile on Bodybuilding at 3 days with a stamped Squat on the old Legs slot reloads as Full Body A, the Squat on d1 slot 1 beside the Overhead Press entry, the stale swap gone, the backup written and schema 12.
 
 ### BL-38: Bodybuilding d6 becomes "Upper Detail", plus appends (H-4)
 - **Why:**
@@ -1654,7 +1660,7 @@ The exercise-auditor's 18 items (PR #68), folded in by the project-manager on 20
 - **Fold-in (2026-11-08):** placed before BL-37 (slot 73a), so the variant rebuild's own migration can attribute entries by name.
 - **Hold (owner, 2026-11-23):** wait until about 2026-12-01 (three weeks of BL-51 stamps) before building; BL-37 and BL-38 wait with it.
 - **Owner's answers (2026-11-30, builder session; the hold lifted with "Go"):** built-in rows only (custom, focus and bonus rows keep their name keys); Flow keeps yoga's shared keys and the other styles get their own; an automatic in-app copy before the move (`migration-backup-v11`, a new stored key) rather than an export prompt.
-- **Status:** shipped in v3.709 (PR #319), awaiting merge.
+- **Status:** done (v3.709, PR #319, merged 2026-11-30).
   - **Spec refresh (built):** `SCHEMA_VERSION` 11 (BL-88 took 10). Keys are `ex:<program>[:<style>]:v<N>:<dayId>:<idx>` for numeric slots on a day-count variant, `ex:yoga:<style>:…` for yoga outside Flow, and `exercise-sub:<program>:v<N>:…` for a variant slot's swap. New: `dayCountVariantFor`, `exStyleOf`, `exKeyBase`, `variantLayoutsFor`, `variantSlotHolds`, `variantTargetKey`, `migrateVariantKeysV11`, `finishVariantKeysMove` (run from init after the v9 move; the stamp holds at 10 until it succeeds).
   - **Attribution:** a stamped entry stays if its own (authored, or Flow) slot holds its name. Otherwise it moves to the one other layout holding it, or, when several do, to the layout the lifter is on now if that's among them. Otherwise it stays. Stored swaps move by the same rule. A date already at the destination stays on its source. Unstamped entries never move.
   - **Kept as before (flagged):** a plain key is still labelled by today's layout in `parseExKey`, so pre-BL-51 unstamped history keeps its label. Under a day count, a built-in row no longer sees its plain key's unstamped entries (it didn't use them before either: `legacyEntriesUnambiguous`).
