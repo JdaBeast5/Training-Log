@@ -242,6 +242,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 73a. **BL-52:** variant- and style-scoped history keys, with a migration *(audit fold-in; owner yes 2026-11-08; after BL-51 has stamped names for some weeks, and before BL-37 so its migration can attribute entries)*
 74. BL-37: rebuild the low day-count variants *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
 75. BL-38: Bodybuilding d6 "Upper Detail" *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
+   - 75-0. **BL-107:** Progress, records and volume chart each entry under its own exercise, never a slot's newer one *(owner "Go" 2026-11-30 to the builder's draft; ready after BL-38; before BL-39 and BL-40, which change more slots)*
    - *Bring your own routine, the features (owner 2026-11-30). They come after the launch gates' program rewrites, and they build on the bug batch at 72a–72f.*
    - 75a. **BL-96:** your history follows the lift into a new routine (custom rows join the by-name history index) *(ready; after BL-52)*
    - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here *(ready; owner picked (a) on 2026-11-30, amending D6)*

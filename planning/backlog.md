@@ -7111,3 +7111,31 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Acceptance criteria:** `PRODUCT.md` names the same string as `APP_NAME` in `index.html`.
 - **Files:** `PRODUCT.md`.
 - **Status:** done (commit c68acb3: `PRODUCT.md` names "Platestep", matching `APP_NAME`; owner confirmed 2026-11-23). This status line had not been updated.
+
+### BL-107: Progress, records and volume chart each entry under its own exercise
+- **Why (builder, found building BL-38, v3.711):**
+  - `readExCorpus` hands every reader one row per stored key, named by the key's *current* exercise (`parseExKey` → `exDef`). Each reader groups or counts by that name: `groupCorpusByExercise` (Exercise Progress, `reconstructAllPRs`), the muscle ledger and autoregulation, the CSV export, the coach context and the volume trend.
+  - Since BL-51, entries carry their own exercise (`n`); since BL-38, an unstamped entry on a changed slot has a read-time owner (`entryOwnerName`).
+  - **The bug.** After a layout change, entries left on a changed slot are charted and counted as the new exercise:
+    - BL-37's Powerlifting 3-day d1 slot 1: Pause Squat sets chart as Bench Press, and can set a false Bench Press record;
+    - BL-38's Bodybuilding d6 slot 0: stamped Cable Row sets chart as Incline DB Press;
+    - any entry BL-52 or BL-37 couldn't attribute.
+  - History's per-entry label is already right (BL-38). BL-39 and BL-40 will change more slots.
+- **Change:** one place, `readExCorpus`. Every reader then follows with no change of its own (consolidation).
+  1. **Split each key's log by owner.** For each entry, owner = `entryOwnerName(e)` after `markLegacyOwners(log, key)`. Entries whose owner is `undefined`, or canonically the key's exercise, stay in the key's row as today.
+  2. **Other owners get their own rows.** Entries owned by another exercise form one extra row per owner: the same `key` and `parsed`, `exDef: {name: owner}` (no prescription, no `legacyName`) and `foreign: true`. A `null` owner (unknown) stays in the key's row, as today.
+  3. **A foreign row never sets an exercise's prescription or place.** In `groupCorpusByExercise`, it is treated as imported rows are (BL-29): it contributes its entries, and sets `exDef` and `dayLabel` only for an exercise with no other rows.
+  4. **The cache contract is unchanged:** rows are shared and read-only. The split happens once per corpus generation.
+- **Acceptance criteria** (real `readExCorpus`, `groupCorpusByExercise`, `reconstructAllPRs` over a fixture store):
+  1. `ex:powerlifting:v3:d1:1` holding `n:'Pause Squat'` 275 and `n:'Bench Press'` 185: the Bench Press group holds only the 185 entry; a Pause Squat group holds the 275 one. No Bench Press record of 275.
+  2. An unstamped entry on `ex:bodybuilding:d6:0` (old Cable Row, BL-38) is in a Cable Row group, not Incline DB Press.
+  3. An unstamped entry on a key with no legacy owner, and an entry stamped with the key's own exercise, are byte-for-byte in the key's row as before.
+  4. A foreign row never sets the prescription. Bench Press's `exDef.sets` comes from a Bench Press slot even when the newest entry is foreign.
+  5. The muscle ledger (the real BL-20 path over the corpus) counts the Pause Squat sets as Pause Squat (quads), not Bench Press (chest).
+  6. **Sabotage:** drop the split, and criteria 1 and 2 fail.
+- **Test plan:** new `test-corpus-entry-owner.js`. Re-pins: suites whose corpus fixtures stamp `n` differently from their key's exercise (find them by running the suite; expected few).
+- **Files:** `index.html` (`readExCorpus`, `groupCorpusByExercise`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test.
+- **Risk:** low to medium. It's read-time only, with no stored change, so it can be reverted cleanly. Charts change only where an entry's own exercise differs from its slot's. Imported rows (BL-29) are untouched.
+- **`WHATS_NEW`:** 'Progress and records keep each set under the exercise you did'. Bullet: 'After a plan changes, sets you logged under the old exercise no longer show as the new one.'
+- **Status:** ready (owner "Go" 2026-11-30 to this draft). Slot 75-0, after BL-38 and before BL-39 and BL-40.
+
