@@ -5925,7 +5925,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - Guarded by BL-88's suite and `test-volume-modifier-gate.js`.
   - Resetting the clock moves the deload, which is what a switch should do. The note says so.
 - **Owner's confirmation (2026-11-30, builder session):** "Go", in reply to the stored-data question.
-- **Status:** shipped in v3.705 (PR pending, stacked on #306), awaiting merge.
+- **Status:** shipped in v3.705 (PR #309, stacked on #306), awaiting merge.
   - **One change from the spec:** unchecking writes `blocks: false` rather than deleting the field. BL-88's v10 step gives `blocks: true` to a stored program with no field, so a deleted field could come back on if that step re-ran. Criterion 3 is tested as `false`.
   - `toggleCustomBlocksCard` follows the `toggle*Card` naming that `renderProgramSelector`'s other visibility toggles use (test-today-relocations stubs them by that pattern).
   - Screenshots, dark and light, were sent in the session.
