@@ -93,14 +93,6 @@
     --font-display:'Archivo','Geist',-apple-system,BlinkMacSystemFont,sans-serif;
     --font-mono:'Geist Mono',ui-monospace,monospace;
     --bg:#050507;
-    /* [GLASS & GLOW, v3.286] The owner-chosen direction (concept A): deep
-       black, soft red/blue/violet light behind everything, frosted-glass
-       panels. --aura is painted once on a FIXED layer (body::before) — iOS
-       Safari ignores background-attachment:fixed. Cards get their glass look
-       from translucency over that light, NOT from backdrop-filter: blur on
-       scrolling content forces a repaint every frame on a phone (the soft
-       skill's own guardrail), so real blur is kept for fixed chrome only. */
-    --aura:none; /* v3.580 (UX-03): flat ground; the coloured halos are retired */
     --glass-fill:linear-gradient(160deg, rgba(var(--surface-white-rgb),.085), rgba(var(--surface-white-rgb),.025));
     --glass-hair:rgba(var(--surface-white-rgb),.10);
     /* v3.388: list rows inside glass cards — see-through, so the aura reads
@@ -112,7 +104,6 @@
        rest-day row, targets strip, history stats). Floating layers —
        dropdowns, sheets, toasts — stay opaque on purpose. */
     --glass-shine:inset 0 1px 0 rgba(var(--surface-white-rgb),.12);
-    --glass-shadow:0 30px 60px -30px rgba(var(--overlay-black-rgb),.8);
     --radius-card:28px;
     /* v3.288: where floating things start, so they sit above the bottom tab bar */
     --above-bar:calc(var(--nav-rail-h, 84px) + 10px); /* v3.585 (UX-04): the bar's measured height now includes the home-indicator area */
@@ -215,7 +206,6 @@
        repeatedly across glass panels (each keeping its own alpha — this
        factors out only the repeated triplet, same as every token above). */
     --surface-rgb:23,25,29;
-    --surface2-rgb:31,34,38;
     /* The two most-repeated CTA gradients (5x and 4x respectively) as of a
        grep across the file — tokenized as literal 1:1 dedup, same as the
        --plate-*-rgb shadow work above. NOT a full gradient-token system:
@@ -237,16 +227,9 @@
        redundancy review, confirmed with the user directly (same
        asked-not-guessed approach as the retired second blue light-stop
        above) that 60% should win, and rewritten to match. */
-    /* [GLASS & GLOW, v3.287] The primary fill is a blue->purple gradient that
-       echoes the aura — and EVERY stop still passes AA with white text (#3860FF
-       4.9:1, #7A3CE0 5.9:1), so the contrast fix of v3.280 survives the new
-       look. Glow means "press me": --cta-glow is reserved for the primary
-       button and the floating coach button; info boxes stay unlit. Green fills
-       keep dark ink (--bg, ~10:1). Names kept so the call sites stay put. */
     /* v3.580 (UX-03): --cta-gradient-* are retired. Primary buttons are ink
        (--text on --ground); state fills are --spot-blue / --spot-green on
        their --on-* inks. */
-    --cta-glow:0 14px 34px -12px rgba(var(--plate-blue-rgb),0.6);
     /* The glossy top-highlight already used on .macro-bar-fill/.vol-bar-fill
        (a 180deg white-to-transparent sweep over the top ~55% of a filled
        gradient surface) — tokenized here since Phase H extends it to two
@@ -290,7 +273,6 @@
     --rim:0 1px 0 var(--sheen) inset;
     --elev-1:var(--rim), 0 2px 6px -2px rgba(var(--overlay-black-rgb),0.40);
     --elev-2:var(--rim), 0 14px 32px -12px rgba(var(--overlay-black-rgb),0.55);
-    --elev-3:var(--rim), 0 24px 48px -16px rgba(var(--overlay-black-rgb),0.70);
     --rest-pill-h:68px; /* the rest pill: the 56px ring and 6px padding above and below */
     --float-shadow:0 14px 34px -10px rgba(var(--overlay-black-rgb),0.55); /* v3.701 (UX-61): the floating layer (rest pill, undo pill) */
     --sheen:rgba(var(--surface-white-rgb),0.06);
@@ -313,15 +295,6 @@
        around border-radius, so it stays circular on the plate discs and
        pill-shaped on the nav pills without restating any radius. */
     --focus-ring-color:rgba(120,150,255,0.95);
-    /* The box-shadow-based focus glow used by the handful of inputs that
-       compose their own multi-layer box-shadow (an inset depth layer, or in
-       .program-select's case an extra colour glow) — --focus-ring-color
-       above is outline-based and doesn't apply here, since these inputs
-       need the ring as one more layer in an existing shadow list rather
-       than a separate outline. Four call sites shared this exact literal
-       verbatim before being factored out here (mechanical 1:1 dedup, same
-       method as the --plate-*-rgb shadow-glow consolidation). */
-    --focus-ring-glow:0 0 0 3px rgba(var(--plate-blue-rgb),0.15);
     /* The top-highlight hairline on a gradient-filled (CTA green/blue) flat
        surface — checkmarks, save/log/compare buttons, chips. 10 call sites
        shared this exact literal verbatim before being factored out here
@@ -332,19 +305,6 @@
        their own :active state). 5 call sites shared this exact literal
        verbatim before being factored out here. */
     --fab-gloss-inset:0 1px 0 rgba(var(--surface-white-rgb),0.35) inset;
-    /* The single most-repeated backdrop-filter recipe in the file — 4 exact
-       call sites (.nav-pills, .status-scrim, .analysis-index, and the
-       pull-refresh indicator, which its own comment already called out as
-       "the same treatment as every other floating layer"). Factored out
-       here, same mechanical 1:1 dedup as the tokens above. */
-    --glass-blur:blur(18px) saturate(160%);
-    /* The near-black glass background specific to the app's sticky
-       navigation-adjacent bars (.nav-pills, .status-scrim, .analysis-index)
-       — 3 exact call sites, always paired with --glass-blur above. The
-       pull-refresh indicator uses the same blur but a different (lighter,
-       --surface-toned) background, so it stays its own literal rather than
-       being folded into this nav-specific token. */
-    --nav-glass-bg:rgba(10,11,13,0.72);
     --radius-xs:6px;
     --radius-sm:9px;
     --radius-md:12px;
@@ -359,14 +319,11 @@
        positioned outside .wrap (.sticky-day-header) can line up with it; the
        open-posture layout widens it. */
     --wrap-max:640px;
-    /* v3.481: the floating panels (the rest timer; the gym-mode offer until v3.653) and the
+    /* v3.481: the floating panel (the rest timer) and the
        recessed wells of the Up next fields, as tokens so light mode can
        lift them; these are the values those rules held. */
     --rest-timer-fill:linear-gradient(160deg, rgba(45,49,55,0.86), rgba(26,29,33,0.86));
-    --float-panel-fill:linear-gradient(165deg, rgba(38,42,49,0.94), rgba(20,22,26,0.94));
     --well-fill:rgba(var(--overlay-black-rgb),.30);
-    /* v3.482: the Analysis jump rail's glass — see .analysis-index. */
-    --index-glass-bg:rgba(10,11,13,0.30);
   }
   /* v3.580 (UX-03): flat ground. Every screen reads today's names (--bg,
      --surface, --line, --text-muted…); here they take the target values
@@ -393,10 +350,7 @@
     --glass-fill:var(--surface-1);
     --glass-hair:var(--rule);
     --glass-shine:inset 0 0 0 transparent;
-    --glass-shadow:0 0 0 transparent;
     --rest-timer-fill:var(--surface-2);
-    --float-panel-fill:var(--surface-2);
-    --cta-glow:none;
   }
   /* v3.477: light appearance, following the phone (owner: "Follow the phone").
      Only the tokens change; the dark values above stay the design of record.
@@ -412,17 +366,14 @@
     :root body{
       color-scheme:light;
       --bg:var(--ground);
-      --aura:none;
       --surface-white-rgb:17,18,22;
       --glass-fill:var(--surface-1);
       --glass-hair:var(--rule);
       --row-fill:rgba(var(--surface-white-rgb),.04);
       --glass-shine:inset 0 0 0 transparent;
-      --glass-shadow:0 0 0 transparent;
       --surface:var(--surface-1);
       --surface2:var(--surface-2);
       --surface-rgb:255,255,255;
-      --surface2-rgb:233,233,230;
       --line:var(--rule);
       --line-bright:var(--rule-strong);
       --text:#111112;
@@ -476,8 +427,6 @@
       --sheen-strong:rgba(var(--surface-rgb),.9);
       --elev-1:var(--rim), 0 2px 6px -2px rgba(var(--overlay-black-rgb),0.10);
       --elev-2:var(--rim), 0 14px 32px -12px rgba(var(--overlay-black-rgb),0.14);
-      --elev-3:var(--rim), 0 24px 48px -16px rgba(var(--overlay-black-rgb),0.18);
-      --nav-glass-bg:rgba(var(--surface-rgb),0.78);
       --pill-active-bg:#111216;
       --pill-active-ink:#FFFFFF;
       /* v3.479: the accents darken so text in them reads on white and on the
@@ -494,9 +443,7 @@
       /* v3.481: white panels, and wells as a light ink tint rather than a
          black one (which read as grey slabs). */
       --rest-timer-fill:var(--surface-1);
-      --float-panel-fill:var(--surface-1);
       --well-fill:rgba(var(--surface-white-rgb),.05);
-      --index-glass-bg:rgba(var(--surface-rgb),0.40);
     }
   }
   *{box-sizing:border-box; margin:0; padding:0;}
@@ -1349,7 +1296,7 @@
      glass, a hairline, a small drawn icon leading the text. The privacy note
      was green with a green glow and a lock emoji; the safety disclaimers were
      yellow-outlined cards. Colour is for state, not for "please read this". */
-  .privacy-note, .care-disclaimer-card .care-disclaimer, .notice{
+  .privacy-note, .care-disclaimer-card .care-disclaimer{
     position:relative; padding:12px 14px 12px 40px; background:var(--surface-2); border:0; /* v3.692 (UX-50): flat, no glass */
     border-radius:var(--r-control); font-size:13px; line-height:1.5; color:var(--text-muted); margin-bottom:14px;
   }
@@ -7860,7 +7807,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.701';
+const APP_VERSION = '3.703';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9809,6 +9756,12 @@ const WHATS_NEW = {
   ]},
   '3.701': { headline: 'Rest and Undo, side by side', points: [
     'Scrolled down during rest, the timer is a small block in the day\'s rest colour with the time in big type, and the Undo bar now sits above it instead of covering it.',
+  ]},
+  '3.702': { headline: 'The old look, cleared out', points: [
+    'Nothing changes on screen in this update. It removes styling left over from the app\'s earlier glass look that nothing uses any more.',
+  ]},
+  '3.703': { headline: 'Making a program no longer breaks the day list', points: [
+    'Creating your own program with fewer days than the one you were on left the day list broken until you restarted the app. It now opens the new program with its own days.',
   ]},
 };
 
@@ -17006,6 +16959,20 @@ function renderCustomProgramList(){
   ).join('');
 }
 
+// v3.703 (BL-87): one way into a newly made program. The day order and the
+// week's ticks are the new program's, as the selector's onchange loads them;
+// without loadDayOrder the rail kept the old program's day ids and threw.
+async function enterProgram(key){
+  activeProgram = key;
+  dayDefs = programs[activeProgram].days;
+  activeDay = 'd1';
+  await saveActiveProgram();
+  await loadDayOrder();
+  await loadWeekProgress();
+  renderTabs();
+  renderWorkout();
+}
+
 function wireCustomProgramUI(){
   const createBtn = document.getElementById('customProgCreate');
   const nameEl = document.getElementById('customProgName');
@@ -17021,12 +16988,8 @@ function wireCustomProgramUI(){
     nameEl.value = '';
     // Switch straight into it. Creating a program and then having to find it
     // in a dropdown is a step with no purpose.
-    activeProgram = res.key;
-    dayDefs = programs[activeProgram].days;
-    activeDay = 'd1';
-    await saveActiveProgram();
+    await enterProgram(res.key);
     await renderProgramSelector();
-    renderWorkout();
     triggerCelebration('check', 'Program created', res.def.label + ' — add exercises to each day to fill it in.', false);
   });
 
@@ -27865,6 +27828,7 @@ function renderTabs(){
   tabs.innerHTML = '';
   dayOrder.forEach((id, idx)=>{
     const d = dayDefs[id];
+    if(!d) return; // v3.703 (BL-87): a stale order's day that this program doesn't have
     const tab = document.createElement('div');
     tab.className = 'tab' + (id===activeDay ? ' active' : '');
     // The primary day navigation was a bare <div>: clickable, but invisible to

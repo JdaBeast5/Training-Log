@@ -117,10 +117,10 @@ function resolveToken(ruleText, tokenName, tokenValue){
 
 // ── Tokens exist exactly once, defined in :root ─────────────────────────
 // 2026-11-24 (v3.654, UX-17c): --gym-panel-gradient went with its last call site (gym mode's warm-up box).
-test('sabotage-relevant: --focus-ring-glow is declared exactly once, in :root; --gym-panel-gradient is gone', (assert)=>{
-  assert.strictEqual((src.match(/--focus-ring-glow:/g) || []).length, 1);
+// 2026-11-30 (v3.702, UX-15): --focus-ring-glow, unread since UX-54, is retired with the other unused tokens (test-dead-css-sweep.js).
+test('sabotage-relevant: --focus-ring-glow and --gym-panel-gradient are gone', (assert)=>{
+  assert.strictEqual((src.match(/--focus-ring-glow/g) || []).length, 0);
   assert.strictEqual((src.match(/--gym-panel-gradient/g) || []).length, 0);
-  assert.ok(rootBlock.includes('--focus-ring-glow:'), 'must live in :root');
 });
 
 // ── Focus-ring glow: 4 real call sites ──────────────────────────────────
@@ -218,11 +218,10 @@ test('REAL CASCADE: a representative sample of --fab-gloss-inset call sites reso
 });
 
 // ── Glass blur + nav-glass background: 4 and 3 real call sites ─────────
-test('sabotage-relevant: --glass-blur and --nav-glass-bg are each declared exactly once, in :root', (assert)=>{
-  assert.strictEqual((src.match(/--glass-blur:/g) || []).length, 1);
-  assert.strictEqual((src.match(/--nav-glass-bg:/g) || []).length, 1);
-  assert.ok(rootBlock.includes('--glass-blur:'), 'must live in :root');
-  assert.ok(rootBlock.includes('--nav-glass-bg:'), 'must live in :root');
+// 2026-11-30 (v3.702, UX-15): both retired, unread since UX-04 (test-dead-css-sweep.js).
+test('sabotage-relevant: --glass-blur and --nav-glass-bg are no longer declared (UX-15)', (assert)=>{
+  assert.strictEqual((src.match(/--glass-blur:/g) || []).length, 0);
+  assert.strictEqual((src.match(/--nav-glass-bg:/g) || []).length, 0);
 });
 
 // v3.299: +1 site for each token — the set sheet (Option 2's logger) is fixed
@@ -233,8 +232,6 @@ test('sabotage-relevant: --glass-blur and --nav-glass-bg are each declared exact
 test('sabotage-relevant: var(--glass-blur) and var(--nav-glass-bg) have no call sites left (the tab bar went opaque in UX-04)', (assert)=>{
   assert.strictEqual((src.match(/var\(--glass-blur\)/g) || []).length, 0);
   assert.strictEqual((src.match(/var\(--nav-glass-bg\)/g) || []).length, 0);
-  assert.strictEqual(extractCustomProp(rootBlock, 'glass-blur'), 'blur(18px) saturate(160%)', 'still declared (UX-15 retires it)');
-  assert.strictEqual(extractCustomProp(rootBlock, 'nav-glass-bg'), 'rgba(10,11,13,0.72)', 'still declared (UX-15 retires it)');
 });
 
 test('REAL source (v3.585, UX-04): .nav-pills is opaque --surface-1 with no backdrop-filter', (assert)=>{
@@ -252,19 +249,16 @@ test('REAL source (v3.580, UX-03): the pull-refresh indicator is solid (now --gr
 });
 
 // ── --surface-rgb / --surface2-rgb: R/G/B-triplet decomposition ────────
-test('sabotage-relevant: --surface-rgb and --surface2-rgb are each declared exactly once, in :root, and are the real hex-decode of --surface/--surface2', (assert)=>{
+// 2026-11-30 (v3.702, UX-15): --surface2-rgb, with no call sites left, is retired (test-dead-css-sweep.js).
+test('sabotage-relevant: --surface-rgb is declared exactly once, in :root, and is the real hex-decode of --surface; --surface2-rgb is gone', (assert)=>{
   assert.strictEqual((src.match(/--surface-rgb:/g) || []).length, 1);
-  assert.strictEqual((src.match(/--surface2-rgb:/g) || []).length, 1);
+  assert.strictEqual((src.match(/--surface2-rgb/g) || []).length, 0);
 
   const surfaceHex = extractCustomProp(rootBlock, 'surface');
   const [r1,g1,b1] = hexToRgb(surfaceHex);
   assert.strictEqual(extractCustomProp(rootBlock, 'surface-rgb'), `${r1},${g1},${b1}`, `--surface-rgb must equal the hex-decoded ${surfaceHex}`);
   assert.strictEqual(extractCustomProp(rootBlock, 'surface-rgb'), '23,25,29', 'sanity: matches the known #17191D decode');
 
-  const surface2Hex = extractCustomProp(rootBlock, 'surface2');
-  const [r2,g2,b2] = hexToRgb(surface2Hex);
-  assert.strictEqual(extractCustomProp(rootBlock, 'surface2-rgb'), `${r2},${g2},${b2}`, `--surface2-rgb must equal the hex-decoded ${surface2Hex}`);
-  assert.strictEqual(extractCustomProp(rootBlock, 'surface2-rgb'), '31,34,38', 'sanity: matches the known #1F2226 decode');
 });
 
 test('sabotage-relevant: var(--surface-rgb) appears at exactly 6 real call sites, var(--surface2-rgb) at exactly 4', (assert)=>{

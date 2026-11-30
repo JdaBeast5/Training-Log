@@ -69,7 +69,8 @@ test('the Settings sheet\'s grouped cards keep their panel; notices are flat (no
   assert.strictEqual(w('s', 'border'), '1px solid var(--glass-hair)');
   assert.strictEqual(w('n', 'background'), 'var(--surface-2)');
   assert.strictEqual(w('n', 'border-radius'), 'var(--r-control)');
-  const notice = rules.find(r => r.selectorText.startsWith('.privacy-note, .care-disclaimer-card .care-disclaimer, .notice'));
+  // v3.702 (UX-15): .notice left the list; no element ever carried it.
+  const notice = rules.find(r => r.selectorText === '.privacy-note, .care-disclaimer-card .care-disclaimer');
   assert.doesNotMatch(notice.style.cssText, /glass/);
 });
 
