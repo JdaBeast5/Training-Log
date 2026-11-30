@@ -3019,6 +3019,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Status:** ready (after BIZ-16 and MKT-14) (owner yes 2026-11-08, D9(a)). At public launch (Phase 5) and not before; `{name}` is filled from `APP_NAME` (Platestep). Roadmap slot 92.
 - **Hold lifted (owner yes to BIZ-27, 2026-11-23):** ships BIZ-27's paragraph above, with these criteria. BIZ-29's later guard allowlists `#whatsFreeNote`, because the paragraph names Platestep Plus.
 - **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **The text is now `launch-copy/whats-free.md` as rewritten 2026-11-30.** It's free to log and to start; it names the three starter programs and says every medically modified program and the senior program stay free; it puts the rest of the library in Platestep Plus with a two-week trial; and it adds grandfathering. The criteria hold as written: the new paragraph contains "free forever", "no ads" and "safety", and no digit, currency symbol or date. **Also:** `test-metadata-truth.js` today fails any README containing "free forever" (its "BIZ-18 hold" check), so this build relaxes that one check for the "What's free" section only. Ship after BIZ-35, so the promise line and the paragraph agree. The 2026-11-23 text above is kept as the record.
+- **Project-manager 2026-11-30 (`launch-checklist.md`):** MKT-14 (slot 91) ships `about.html` before this item, so this build also puts the paragraph in `about.html`'s `#free` section, and criterion 2 extends to it: the `#whatsFreeNote` text, the README paragraph and `about.html`'s `#free` paragraph are equal after normalising whitespace. Add `about.html` to `Files:`. Sabotage: change one word in `about.html` only, and criterion 2 must fail. **Merge order (owner):** counsel's read of this paragraph and the clinician's read of its clause naming the medically modified and senior programs come before the merge, because the README is public on merge.
 
 ### BIZ-18a: The free-list guard test
 - **Why:** BIZ-18's criterion 4 (no lock, upgrade or "Pro" label in free areas) only protects the free list if it runs on **every** later build. Inside a needs-owner Phase 5 item it would run on none (business-manager, non-blocking; roadmap "Business priorities" asked for it).
@@ -3422,7 +3423,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:**
   - It's public copy, but the owner approved the wording with C.
   - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
-- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 91a** (Phase 5, before BIZ-18 at 92, so the promise and the "What's free" paragraph publish together). Today the old line is still true, because nothing is paid yet. It has to ship before Platestep Plus goes on sale.
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 89a** (Phase 5; moved from 91a by the project-manager on 2026-11-30 so it lands before BIZ-16's `privacy.html` and MKT-14's `about.html` publish, and before BIZ-18 at 92, so the promise and the "What's free" paragraph publish together; see the roadmap's public-copy gate). Today the old line is still true, because nothing is paid yet. It has to ship before Platestep Plus goes on sale.
 
 ## Marketing (MKT): added by marketing-manager, 2026-11-07
 
@@ -3697,10 +3698,11 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
   2. 0 `<script src>`, `<link href>` or `<img src>` pointing at another host, and 0 analytics or tracking script tags.
   3. It links to `index.html` (the app) and `privacy.html` (BIZ-16), one each.
   4. `sw.js`'s precache list doesn't include `about.html`.
-- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail.
+  5. *(Project-manager 2026-11-30, hybrid C; `launch-copy/whats-free.md` rule 4.)* `about.html`'s text contains none of "Free, no ads", "the whole app is free", "every built-in program is free" or "everything on your phone is free" (case-insensitive count 0). If it quotes the promise, it quotes BIZ-35's sentence exactly. BIZ-35 (slot 89a) ships first.
+- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail; put "Free, no ads" in the hero, and criterion 5 must fail.
 - **Files:** `about.html` (new), `README.md` (link), `sw.js` (version), `index.html` (`APP_VERSION` and `WHATS_NEW` only), the test.
 - **Risk:** a new file beside `index.html`, which CLAUDE.md restricts. That's why it needs the owner.
-- **Status:** ready (after BIZ-16) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91.
+- **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91.
 
 ### MKT-15: Any referral attribution
 - **Why:** to learn which share moments bring people in, the share link would need to say where it came from (`?ref=pr`, `?ref=week`). That's attribution, which is tracking in kind even if nothing is stored.
