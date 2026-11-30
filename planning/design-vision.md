@@ -404,20 +404,24 @@ None of these drops a feature, changes stored data, or adds a dependency or a ru
 
 Next after those: F7, F12, F17, F8, F15, F16, then the premium F19 and F20.
 
-### 10.10 Open questions for the owner
+### 10.10 Questions for the owner (answered 2026-11-30)
 
-1. **Rail or bar?** See the contact sheet: the left is today, the right is the rail. With the bar kept, F3, F6 and F10 still fix the defects, but the band under the bar stays.
-2. On History and Coach your screenshots are about 2.6% zoomed. Did you pinch them? If not, that's a bug F1 will catch.
-3. Do you ever stand the Duo half-open on a bench at the gym? That decides Bench mode (F20) and the propped form check.
-4. Does the Duo let you use it unfolded rotated the other way, with the clock on the left? That decides whether the rail must switch sides.
-5. Unfolded, may the "Platestep v3.701 · schema v9" line move to the end of the right page (and Settings → Diagnostics) instead of a fixed strip (F8)?
+All five are answered (owner, 2026-11-30, recorded in `backlog.md` → "Design (UX): foldables" → "Owner's answers, 2026-11-30").
+
+1. ~~**Rail or bar?**~~ **The rail** (F9, UX-82 option A): "Go with your recommendation". F6, the gutter on the crease with the bar kept, isn't built. F10 (UX-79) builds to the rail renders.
+2. ~~Did you pinch History and Coach?~~ **No** ("no I did not"). So the 2.6% zoom is a defect to find, not user zoom. It isn't focus auto-zoom (every input has the 16 px floor). F1 (UX-92) measures `visualViewport.scale` per tab, and the cause becomes its own item once the readout shows it.
+3. ~~Bench?~~ **Not tried yet** ("I have not tested it, so revisit"). F20 (UX-91) and the propped form check wait until he has.
+4. ~~Rotated with the clock on the left?~~ **No**: "if you rotate the phone, the screen does too, clock is always on the right side." The rail stays on the left, with no mirrored variant.
+5. ~~The version line?~~ **Yes**: it ends the right page unfolded and stays in Diagnostics (F8, UX-84).
+
+Also answered the same day: the foldable fixes go ahead of the held migrations (roadmap 72g–72q); the owner wants a render of the two-page finish and recap (F19, UX-90), which the design-engineer makes after F11 (UX-80) ships; and he'll send F1's readout and a crease-guide photo once UX-92 ships.
 
 ### 10.11 What still needs the real device
 
 - The true viewport, DPR, safe-area insets and the front screen's size (F1).
 - Where the crease is: 50vw or not (F1's guide).
 - Progress's bar drift (D6), before and after F14.
-- The 1.026 zoom on History and Coach.
+- The 1.026 zoom on History and Coach. The owner didn't pinch, so it's a defect whose cause is still unknown.
 - Food's sideways drift (D4) after F5.
 - The keyboard's height unfolded (F21).
 - Screen Wake Lock in a home-screen app (F20).

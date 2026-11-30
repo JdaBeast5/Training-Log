@@ -457,6 +457,18 @@ The owner sent eight screenshots of v3.701 on his iPhone Duo, unfolded, and aske
 - **The mission item is on the owner's rail-or-bar answer:** UX-79's header is only designed with the rail, so UX-79, and UX-80 (Log set on screen) behind it, wait for UX-82. On A they build as written. On B, the design-engineer draws the bar layout first.
 - **The polish waits by status, not just slot:** UX-85 to UX-89 are `ready (after BL-38)`, so the loop can't take them before the launch gate.
 
+**Owner's answers (2026-11-30):**
+- **The rail, not the bar** (UX-82 A): "Go with your recommendation".
+- **Foldables ahead of the held migrations** (BL-52, BL-37, BL-38): "yes". Slots 72g–72q stand.
+- **The footer line moves** (UX-84): "yes".
+- **A render of the two-page finish and recap** (UX-90): "yes". The design-engineer makes it after Log set is on screen (UX-80). It's still the best candidate for Play's foldable screenshots, and it's built only after he approves the render.
+- **Bench mode:** "I have not tested it, so revisit". UX-91 and the propped camera check stay off.
+- **No pinch on History and Coach:** the 2.6% zoom is a defect to find (UX-92 measures it).
+- **The clock is always on the right**, so the rail is always on the left.
+- **TOOL-03:** "Partner with the other agents to coordinate that". The design-engineer builds it next.
+
+Full list: `backlog.md` → "Design (UX): foldables" → "Owner's answers, 2026-11-30".
+
 **Guardrails.** Nothing here changes stored data, adds a runtime file or adds a dependency. UX-85 keeps the selection in memory only: folding is a resize, not a reload, so no new `window.storage` key is needed. Every item keeps the 402 harness states pixel-identical. Disclaimers on Coach keep their words verbatim; only their frame changes (UX-81).
 
 **Couldn't verify (this section).**
