@@ -7807,7 +7807,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.702';
+const APP_VERSION = '3.703';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9759,6 +9759,9 @@ const WHATS_NEW = {
   ]},
   '3.702': { headline: 'The old look, cleared out', points: [
     'Nothing changes on screen in this update. It removes styling left over from the app\'s earlier glass look that nothing uses any more.',
+  ]},
+  '3.703': { headline: 'Making a program no longer breaks the day list', points: [
+    'Creating your own program with fewer days than the one you were on left the day list broken until you restarted the app. It now opens the new program with its own days.',
   ]},
 };
 
@@ -16956,6 +16959,20 @@ function renderCustomProgramList(){
   ).join('');
 }
 
+// v3.703 (BL-87): one way into a newly made program. The day order and the
+// week's ticks are the new program's, as the selector's onchange loads them;
+// without loadDayOrder the rail kept the old program's day ids and threw.
+async function enterProgram(key){
+  activeProgram = key;
+  dayDefs = programs[activeProgram].days;
+  activeDay = 'd1';
+  await saveActiveProgram();
+  await loadDayOrder();
+  await loadWeekProgress();
+  renderTabs();
+  renderWorkout();
+}
+
 function wireCustomProgramUI(){
   const createBtn = document.getElementById('customProgCreate');
   const nameEl = document.getElementById('customProgName');
@@ -16971,12 +16988,8 @@ function wireCustomProgramUI(){
     nameEl.value = '';
     // Switch straight into it. Creating a program and then having to find it
     // in a dropdown is a step with no purpose.
-    activeProgram = res.key;
-    dayDefs = programs[activeProgram].days;
-    activeDay = 'd1';
-    await saveActiveProgram();
+    await enterProgram(res.key);
     await renderProgramSelector();
-    renderWorkout();
     triggerCelebration('check', 'Program created', res.def.label + ' — add exercises to each day to fill it in.', false);
   });
 
@@ -27815,6 +27828,7 @@ function renderTabs(){
   tabs.innerHTML = '';
   dayOrder.forEach((id, idx)=>{
     const d = dayDefs[id];
+    if(!d) return; // v3.703 (BL-87): a stale order's day that this program doesn't have
     const tab = document.createElement('div');
     tab.className = 'tab' + (id===activeDay ? ' active' : '');
     // The primary day navigation was a bare <div>: clickable, but invisible to
