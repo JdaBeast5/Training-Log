@@ -89,7 +89,7 @@ test('REAL CSSOM (v3.389): every in-card list tile uses the translucent row fill
   // 2026-11-29 (v3.688, UX-46): .food-item-btn left: the quick picks are ruled rows with no fill (test-food-lower.js).
   assert.strictEqual(declared('.food-item-btn', 'background'), 'none');
   for(const sel of ['.sub-option', '.photo-result-card', '.ex-detail-body', '.custom-program-box',
-                    '.cycle-phase-card', '.care-relief', '.rest-done-row', '.exh-stats > div']){ // 2026-10-27 (v3.429): .targets-strip removed (test-log-2-0.js)
+                    '.cycle-phase-card', '.care-relief', '.rest-done-row']){ // 2026-11-30 (v3.697, UX-57): '.exh-stats > div' left: ruled columns, no tile (test-sheet-focus-and-figures.js) // 2026-10-27 (v3.429): .targets-strip removed (test-log-2-0.js)
     assert.strictEqual(declared(sel, 'background'), 'var(--row-fill)', sel);
   }
   assert.match(declared('.program-panel', 'background'), /, var\(--row-fill\)$/, '.program-panel: its sheen over the translucent fill');
