@@ -273,6 +273,7 @@ function buildTabsStates(){
     ['chat', { view: 'today', chat: true, fullPage: false }], // v3.696 (UX-56): the coach sheet, opened from the header (a viewport shot: a full-page capture misplaces fixed sheets)
     ['exhistory', { view: 'today', exhistory: true, fullPage: false }], // v3.697 (UX-57): a lift's history sheet (its first History button)
     ['search', { view: 'today', search: true, fullPage: false }], // v3.697 (UX-57): the Search sheet
+    ['switch', { view: 'today', switcher: true, fullPage: false }], // v3.698 (UX-58): the profile switcher (a sheet)
   ];
   for(const theme of ['dark', 'light']) for(const [name, extra] of tabs) t(name, theme, 402, extra);
   // The Duo unfolded: Progress (the dashboard grid) and Learn (a split tab).
@@ -295,6 +296,11 @@ async function runTabsStep(page, state){
     await btn.click();
     await settle(page);
     await page.waitForSelector('#masterclassIndex .masterclass-index-btn[aria-expanded="true"]:not(.current)', { timeout: 10000 });
+  }
+  if(state.switcher){
+    await page.evaluate(() => showUserPicker());
+    await page.waitForSelector('#userPickerOverlay.active', { timeout: 10000 });
+    await settle(page);
   }
   if(state.exhistory){
     await page.evaluate(() => { const b = document.querySelector('#exerciseList .ex-history-btn'); if(!b) throw new Error('no History button'); b.click(); });
@@ -804,7 +810,7 @@ const GROUP_TITLES = {
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
-  tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history and Search, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
+  tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search and the profile switcher, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
 async function contactSheet(states, headDir, file, meta, report){

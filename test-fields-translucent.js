@@ -78,7 +78,8 @@ const CONTROLS = ['.water-btn', '#researchSourcesList .program-basis-toggle', '#
 // Sources rows became plain list rows with no fill at all (test-learn-2-0.js);
 // the test below asserts that instead.
 // 2026-11-29 (v3.689, UX-47): the jump rail's chips are UX-10's outlined chip, no fill (test-progress-lower.js).
-const UNFILLED = ['.masterclass-index-btn', '#researchSourcesList .program-basis-toggle', '.analysis-index-chip'];
+// 2026-11-30 (v3.698, UX-58): the profile rows are ruled rows, no fill (test-picker-frame.js).
+const UNFILLED = ['.masterclass-index-btn', '#researchSourcesList .program-basis-toggle', '.analysis-index-chip', '.user-pick-btn'];
 // 2026-11-25 (v3.659, UX-38): the water buttons became the standard secondary
 // control (--surface-2, a 1px --rule): test-water-contrast.js asserts that.
 const SECONDARY = ['.water-btn'];
