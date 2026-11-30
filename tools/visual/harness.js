@@ -274,6 +274,10 @@ function buildTabsStates(){
     ['exhistory', { view: 'today', exhistory: true, fullPage: false }], // v3.697 (UX-57): a lift's history sheet (its first History button)
     ['search', { view: 'today', search: true, fullPage: false }], // v3.697 (UX-57): the Search sheet
     ['switch', { view: 'today', switcher: true, fullPage: false }], // v3.698 (UX-58): the profile switcher (a sheet)
+    // v3.701 (UX-61): the floating layer. Resting scrolled past the cover; Log tapped on the cover; Log tapped then scrolled (both pills).
+    ['rest-scrolled', { view: 'today', rest: true, scrollPast: true, fullPage: false }],
+    ['undo', { view: 'today', logSet: true, fullPage: false }],
+    ['undo-scrolled', { view: 'today', logSet: true, scrollPast: true, stackCheck: true, fullPage: false }],
   ];
   for(const theme of ['dark', 'light']) for(const [name, extra] of tabs) t(name, theme, 402, extra);
   // The Duo unfolded: Progress (the dashboard grid) and Learn (a split tab).
@@ -296,6 +300,25 @@ async function runTabsStep(page, state){
     await btn.click();
     await settle(page);
     await page.waitForSelector('#masterclassIndex .masterclass-index-btn[aria-expanded="true"]:not(.current)', { timeout: 10000 });
+  }
+  if(state.logSet){
+    await page.click('#upNextLog');
+    await page.waitForSelector('#undoToast.active', { timeout: 10000 });
+  }
+  if(state.scrollPast){
+    await page.evaluate(() => { const c = document.getElementById('upNext'); const y = c ? c.getBoundingClientRect().bottom + scrollY + 200 : 1200; window.scrollTo(0, y); });
+    await settle(page);
+  }
+  if(state.stackCheck){
+    // UX-61 criterion 2: with the cover out of view, the rest pill and the undo
+    // pill never overlap, the undo pill above. Printed, not thrown.
+    const g = await page.evaluate(() => {
+      const box = id => { const el = document.getElementById(id); if(!el) return null; const r = el.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), shown: getComputedStyle(el).visibility !== 'hidden' && +getComputedStyle(el).opacity > 0.5 }; };
+      return { rest: box('restTimer'), undo: box('undoToast'), coverInView: document.body.classList.contains('cover-in-view') };
+    });
+    const both = g.rest && g.undo && g.rest.shown && g.undo.shown;
+    const ok = both && !g.coverInView && g.undo.bottom <= g.rest.top;
+    console.log(`stack check ${ok ? 'ok' : 'FAIL'} ${state.id}: ${JSON.stringify(g)}`);
   }
   if(state.leadCheck){
     // UX-60 criterion 1: at 904 x 678 the e1RM chart is <= 460px wide (its axis
@@ -367,7 +390,7 @@ async function runTabsStep(page, state){
       if(pass === 11) throw new Error(`${state.id}: ${state.grow.join(', ')} still scrolls after 12 passes`);
     }
   }
-  await page.evaluate(() => window.scrollTo(0, 0));
+  if(!state.scrollPast) await page.evaluate(() => window.scrollTo(0, 0)); // a scrolled state keeps its scroll (UX-61)
 }
 
 // Criterion 3: the Progress shot (every group seeded open) must be taller than
@@ -829,7 +852,7 @@ const GROUP_TITLES = {
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
-  tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search and the profile switcher, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
+  tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search, the profile switcher, and the rest and undo pills, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
 async function contactSheet(states, headDir, file, meta, report){

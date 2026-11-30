@@ -225,10 +225,12 @@ test('REAL CASCADE: .program-limits background+border (yellow, declared on separ
 });
 
 test('REAL CASCADE: .rt-adjust and .rt-adjust:active (blue) resolve to the exact pre-conversion literals', (assert)=>{
-  assert.strictEqual(countRuleOpenings(src, '.rt-adjust'), 1, '.rt-adjust base rule must be declared exactly once (this count is brace-exact, so it does not also match .rt-adjust:active)');
-  assert.strictEqual(countRuleOpenings(src, '.rt-adjust:active'), 1, '.rt-adjust:active must be declared exactly once');
-  const baseBlock = extractRuleBlock(src, '.rt-adjust');
-  const activeBlock = extractRuleBlock(src, '.rt-adjust:active');
+  // 2026-11-30 (v3.701, UX-61): the rest pill restyles its own .rt-adjust (':root body .rest-timer .rt-adjust{', earlier in the file),
+  // so the base rules are anchored on their own line (two spaces, then the selector), as test-visual-polish-audit-fixes.js does.
+  assert.strictEqual(countRuleOpenings(src, '\n  .rt-adjust'), 1, '.rt-adjust base rule must be declared exactly once (this count is brace-exact, so it does not also match .rt-adjust:active)');
+  assert.strictEqual(countRuleOpenings(src, '\n  .rt-adjust:active'), 1, '.rt-adjust:active must be declared exactly once');
+  const baseBlock = extractRuleBlock(src, '\n  .rt-adjust');
+  const activeBlock = extractRuleBlock(src, '\n  .rt-adjust:active');
   const resolvedBase = resolveVars(baseBlock);
   const resolvedActive = resolveVars(activeBlock);
   assert.match(resolvedBase, /background:rgba\(91,124,255,0\.1\); border:1px solid rgba\(91,124,255,0\.3\);/, 'resolved base background+border must byte-match the original literals');

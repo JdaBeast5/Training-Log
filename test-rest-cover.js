@@ -285,17 +285,19 @@ test('UX-29 criterion 3: CSSOM: .rest-timer and .rest-timer.urgent take no plate
     const name = state.join('+') || 'default';
     const border = winning(pill, ['border', 'border-color', 'border-top-color']).v, shadow = winning(pill, ['box-shadow']).v;
     assert.ok(!/plate-(blue|red|purple|teal)/.test(border + shadow), `${name}: no coloured border or shadow (${border} / ${shadow})`);
-    assert.strictEqual(shadow, 'none', name + ': no shadow');
+    assert.strictEqual(shadow, 'var(--float-shadow)', name + ': the float shadow, not a coloured glow (2026-11-30, v3.701, UX-61)');
     const anim = winning(pill, ['animation']);
     if(state.includes('urgent')) assert.strictEqual(anim.v, 'none', 'no red pulse');
     const ring = winning(pill.querySelector('.rest-timer-ring-progress'), ['stroke']).v, glow = winning(pill.querySelector('.rest-timer-ring-progress'), ['filter']).v;
-    assert.strictEqual(ring, state.includes('urgent') ? 'var(--spot-yellow)' : 'var(--spot, var(--text))', name + ': the ring');
+    // 2026-11-30 (v3.701, UX-61): on the rest field the ring is the pill's ink (--rest-ink), urgent still the yellow.
+    assert.strictEqual(ring, state.includes('urgent') ? 'var(--spot-yellow)' : 'var(--rest-ink)', name + ': the ring');
     assert.strictEqual(glow, 'none', name + ': no glow on the ring');
   }
   pill.className = 'rest-timer active';
-  assert.strictEqual(winning(pill, ['background', 'background-color']).v, 'var(--surface-2)');
-  assert.strictEqual(winning(pill, ['border']).v.replace(/\s+/g, ' '), '1px solid var(--rule-strong)');
-  assert.strictEqual(winning(pill.querySelector('.rest-timer-time'), ['font-family']).v, 'var(--font-sans)', 'the time in Geist');
+  // 2026-11-30 (v3.701, UX-61, owner: A): the pill is the rest field (the day's deep ink), no border; the time in the display face (test-floating-layer.js).
+  assert.strictEqual(winning(pill, ['background', 'background-color']).v, 'var(--spot-deep, var(--surface-2))');
+  assert.strictEqual(winning(pill, ['border']).v.replace(/\s+/g, ' '), '0px');
+  assert.strictEqual(winning(pill.querySelector('.rest-timer-time'), ['font-family']).v, 'var(--font-display)', 'the time in the display face');
   // 2026-11-24 (v3.654, UX-17c): "gym mode keeps its pill" retired with Gym mode's CSS.
 });
 
@@ -311,7 +313,7 @@ test('UX-33: the pill\'s +15s and × are in the ink (no green or red), 44 pt, an
   const doc = window.document, cs = el => window.getComputedStyle(el);
   for(const id of ['restTimerAdd', 'restTimerClose']){
     const b = doc.getElementById(id), c = cs(b);
-    assert.strictEqual(c.color, 'var(--text)', id + ': the ink');
+    assert.strictEqual(c.color, 'var(--rest-ink)', id + ': the pill\'s ink (2026-11-30, v3.701, UX-61: white on the coloured rest fields)');
     assert.ok(parseFloat(c.minWidth) >= 44 && parseFloat(c.minHeight) >= 44, id + ': 44 pt');
     assert.ok(b.getAttribute('aria-label'), id + ': named');
   }
