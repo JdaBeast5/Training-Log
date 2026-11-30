@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.709';
+const APP_VERSION = '3.710';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -7826,7 +7826,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 11; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 12; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -9789,6 +9789,12 @@ const WHATS_NEW = {
     'When you train a program on a different number of days a week, each schedule now keeps its own exercise history, so last time and your records always match the exercise in front of you. Each yoga style keeps its own too.',
     'Sets you logged since early November move to the schedule they were done on, once, with a copy kept first. Anything the app can\'t place for certain stays where it was.',
   ]},
+  '3.710': { headline: 'Stronger 2-, 3- and 4-day Bodybuilding plans, and a new 3-day Powerlifting week', points: [
+    'Bodybuilding 3-day is now three full-body sessions, so every muscle gets two or three workouts a week instead of one.',
+    'Bodybuilding 2- and 4-day add hamstring, back and shoulder work at the end of some days.',
+    'Powerlifting 3-day trains squat, bench and deadlift twice a week each: one heavy day, one lighter volume day.',
+    'Your logged sets move with their exercise wherever the app can tell which exercise they were.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -9889,6 +9895,15 @@ function blobToBase64(blob){
 
 let trailingSlotsMovePending = false; // v3.561 (BL-72): set by runMigrations, cleared by finishTrailingSlotsMove
 let variantKeysMovePending = false; // v3.709 (BL-52): set by runMigrations, cleared by finishVariantKeysMove
+let lowVariantsMovePending = false; // v3.710 (BL-37): set by runMigrations, cleared by finishLowVariantsMove
+// The stamp a launch may write: held below each move still to run, so the
+// next launch retries it (v9: 8, v11: 10, v12: 11).
+function heldSchemaStamp(){
+  if(trailingSlotsMovePending) return Math.min(SCHEMA_VERSION, 8);
+  if(variantKeysMovePending) return Math.min(SCHEMA_VERSION, 10);
+  if(lowVariantsMovePending) return Math.min(SCHEMA_VERSION, 11);
+  return SCHEMA_VERSION;
+}
 async function runMigrations(){
   let version = 0;
   try{
@@ -10208,6 +10223,11 @@ async function runMigrations(){
   // (finishVariantKeysMove), with a backup first; until it succeeds the stamp
   // stays at 10, so the next launch retries it.
   if(version < 11) variantKeysMovePending = true;
+  // v12 (v3.710, BL-37): the 2-, 3- and 4-day Bodybuilding and 3-day
+  // Powerlifting plans were rebuilt; within those variants' own keys, a
+  // name-stamped entry moves to the slot that now holds its exercise. Runs
+  // from init after the v11 move (finishLowVariantsMove), backup first.
+  if(version < 12) lowVariantsMovePending = true;
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -10234,7 +10254,7 @@ async function runMigrations(){
     // leave them stranded there forever, which is the failure worth avoiding.
     if(photoMigrationComplete){
       // v9 (BL-72): stamp 8 until the trailing-slot move has completed.
-      const stamp = trailingSlotsMovePending ? Math.min(SCHEMA_VERSION, 8) : variantKeysMovePending ? Math.min(SCHEMA_VERSION, 10) : SCHEMA_VERSION;
+      const stamp = heldSchemaStamp(); // v3.710 (BL-37): one rule for every pending move
       if(stamp > version){ try{ await window.storage.set('meta:schemaVersion', String(stamp)); }catch(e){} }
     }
   }
@@ -10286,8 +10306,8 @@ async function finishTrailingSlotsMove(){
   try{ ok = await migrateTrailingSlotsV9(); }catch(e){ ok = false; }
   if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
   trailingSlotsMovePending = false;
-  // v3.709 (BL-52): the v11 move still to come holds the stamp at 10.
-  try{ await window.storage.set('meta:schemaVersion', String(variantKeysMovePending ? Math.min(SCHEMA_VERSION, 10) : SCHEMA_VERSION)); }catch(e){}
+  // v3.709 (BL-52): a move still to come holds the stamp (heldSchemaStamp).
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
 }
 
 // v3.709 (BL-52, owner 2026-11-30): the v11 move. Runs after the v9 move has
@@ -10298,7 +10318,109 @@ async function finishVariantKeysMove(){
   try{ ok = await migrateVariantKeysV11(); }catch(e){ ok = false; }
   if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
   variantKeysMovePending = false;
-  try{ await window.storage.set('meta:schemaVersion', String(SCHEMA_VERSION)); }catch(e){}
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
+}
+
+// v3.710 (BL-37): the v12 move, after the v11 move (it reads the variant keys v11 fills).
+async function finishLowVariantsMove(){
+  if(!lowVariantsMovePending || variantKeysMovePending || trailingSlotsMovePending) return;
+  let ok = false;
+  try{ ok = await migrateLowDayVariantsV12(); }catch(e){ ok = false; }
+  if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
+  lowVariantsMovePending = false;
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
+}
+const MIGRATION_BACKUP_V12_KEY = 'migration-backup-v12';
+// The four rebuilt variants, and their layouts before v3.710 (frozen here:
+// PROGRAM_DAY_COUNT_VARIANTS already holds the new ones).
+const LOW_VARIANTS_V12 = [['bodybuilding', 2], ['bodybuilding', 3], ['bodybuilding', 4], ['powerlifting', 3]];
+const LOW_VARIANT_OLD_LAYOUTS_V12 = {
+  'bodybuilding:2': {d1: ['Flat Bench Press', 'Squat', 'Lat Pulldown', 'Lateral Raise'], d3: ['Incline DB Press', 'Leg Press', 'Cable Row', 'DB Curl', 'Triceps Pushdown']},
+  'bodybuilding:3': {d1: ['Flat Bench Press', 'Overhead Press', 'Lateral Raise', 'Triceps Pushdown'], d3: ['Lat Pulldown', 'Cable Row', 'DB Curl', 'Face Pull'], d5: ['Squat', 'Leg Press', 'Leg Curl', 'Calf Raise']},
+  'bodybuilding:4': {d4: ['Incline DB Press', 'Cable Row', 'Lateral Raise', 'Triceps Pushdown'], d5: ['Leg Press', 'Hip Thrust', 'Leg Extension', 'Calf Raise']},
+  'powerlifting:3': {d1: ['Squat', 'Pause Squat', 'Leg Press', 'Weighted Sit-up'], d3: ['Bench Press', 'Close-Grip Bench Press', 'Barbell Row', 'Triceps Pushdown'], d5: ['Deadlift', 'Deficit Deadlift', 'Romanian Deadlift', 'Hanging Leg Raise']},
+};
+// Returns true when the move is complete (or there was nothing to move),
+// false when the backup couldn't be written (nothing moved).
+async function migrateLowDayVariantsV12(){
+  const get = async (k)=>{ try{ const r = await window.storage.get(k); return r && r.value != null ? r.value : null; }catch(e){ return null; } };
+  const list = async (prefix)=>{ try{ const r = await window.storage.list(prefix); return (r && r.keys) || []; }catch(e){ return []; } };
+  const same = (a, b)=> typeof a === 'string' && typeof b === 'string' && canonicalExName(canonicalExerciseName(a)) === canonicalExName(canonicalExerciseName(b));
+  let bodyGoal = '';
+  { const v = await get('user-profile'); try{ bodyGoal = v ? (JSON.parse(v).bodyGoal || '') : ''; }catch(e){} }
+  const writes = new Map(), original = new Map(), sources = new Set();
+  const value = async (k)=>{ if(!original.has(k)) original.set(k, await get(k)); return writes.has(k) ? writes.get(k) : original.get(k); };
+  const parseLog = (v)=>{ try{ const l = v ? JSON.parse(v) : []; return Array.isArray(l) ? l : null; }catch(e){ return null; } };
+
+  for(const [program, n] of LOW_VARIANTS_V12){
+    const days = ((PROGRAM_DAY_COUNT_VARIANTS[program] || {})[n] || {}).days || {};
+    // Every slot the rebuilt variant expects, in d1…d7 order: the built-ins by
+    // index (their v<N> key), then the day's focus, custom and bonus rows at
+    // their BL-72 name keys (one key whatever the day count).
+    const slots = [];
+    for(const dayId of Object.keys(days)){
+      const day = days[dayId];
+      if(!day || day.rest) continue;
+      (day.exercises || []).forEach((ex, i)=> slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n})}));
+      const named = (prefix, name)=>{ const slug = slugifyExerciseName(name || ''); if(slug) slots.push({dayId, name, key: exKeyForLocation({program, dayId, idx: prefix + slug})}); };
+      try{ (getBodyGoalFocusExercises(bodyGoal, program, day) || []).forEach(ex => named('f-', ex.name)); }catch(e){}
+      try{ (await getCustomExercises(program, dayId) || []).forEach(ex => named('c-', ex && ex.name)); }catch(e){}
+      const bonus = ((ACCUMULATION_ACCESSORY_POOL[program] || {})[dayId] || null);
+      if(bonus) named('a-', bonus.name);
+    }
+    const prefix = `ex:${program}:v${n}:`;
+    for(const key of await list(prefix)){
+      const parts = key.slice(prefix.length).split(':');
+      const dayId = parts[0], idx = parts[1];
+      if(!/^\d+$/.test(idx || '')) continue;
+      const plainKey = exKeyForLocation({program, dayId, idx: Number(idx), variant: n});
+      const here = slots.find(sl => sl.key === plainKey);
+      const log = parseLog(await value(key));
+      if(!log) continue;
+      const keep = [];
+      let changed = false;
+      for(const e of log){
+        // 1. no name stamp: can't be attributed; 2. its own slot's exercise: stays.
+        if(!e || typeof e.n !== 'string' || (here && same(e.n, here.name))){ keep.push(e); continue; }
+        // 3. the slot in this variant that now expects it: same day first, then d1…d7.
+        const target = slots.find(sl => sl.dayId === dayId && same(sl.name, e.n)) || slots.find(sl => same(sl.name, e.n));
+        if(!target || target.key === key){ keep.push(e); continue; }
+        const dst = parseLog(await value(target.key)) || [];
+        const clash = dst.find(x => x && x.date === e.date);
+        if(clash && !same(clash.n, e.n)){ keep.push(e); continue; } // never two entries for one date
+        if(!clash){ dst.push(e); dst.sort((a, b)=> (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); writes.set(target.key, JSON.stringify(dst)); }
+        changed = true; // moved (or already there after an interrupted run)
+      }
+      if(changed){ writes.set(key, keep.length ? JSON.stringify(keep) : null); sources.add(key); }
+    }
+    // A stored swap at an index whose exercise changed would offer the old
+    // exercise's alternates on the new one: those choices go.
+    const old = LOW_VARIANT_OLD_LAYOUTS_V12[program + ':' + n] || {};
+    for(const [dayId, names] of Object.entries(old)){
+      const now = ((days[dayId] || {}).exercises || []);
+      names.forEach((oldName, i)=>{ if(!now[i] || now[i].name !== oldName) sources.add(variantTargetKey('exercise-sub', program, {style: null, variant: n}, dayId, i, '')); });
+    }
+  }
+  for(const k of sources){
+    if(k.startsWith('exercise-sub:')){ if(await value(k) != null) writes.set(k, null); else sources.delete(k); }
+  }
+  if(!writes.size) return true;
+
+  // Backup: every key this move changes, as it was (null: it didn't exist). No backup, no move.
+  let backup = {};
+  { const v = await get(MIGRATION_BACKUP_V12_KEY); try{ backup = v ? JSON.parse(v) : {}; }catch(e){ backup = {}; } }
+  for(const k of writes.keys()) if(!(k in backup)) backup[k] = original.has(k) ? original.get(k) : await get(k);
+  try{
+    await window.storage.set(MIGRATION_BACKUP_V12_KEY, JSON.stringify(backup));
+    if(await get(MIGRATION_BACKUP_V12_KEY) == null) return false;
+  }catch(e){ return false; }
+  // Destinations first, then sources, so an interrupted move never loses an entry.
+  const order = [...writes.keys()].sort((a, b)=> sources.has(a) - sources.has(b));
+  for(const k of order){
+    const v = writes.get(k);
+    try{ if(v == null) await window.storage.delete(k); else await window.storage.set(k, v); }catch(e){ return false; }
+  }
+  return true;
 }
 const MIGRATION_BACKUP_V11_KEY = 'migration-backup-v11';
 // Every layout a stored built-in key's slot could have been written under:
@@ -14908,7 +15030,7 @@ const EXERCISE_MOVE = {
   'Barbell Row':'row', 'Cable Row':'row', 'Seated Cable Row':'row',
   'Lat Pulldown':'pulldownPullup', 'Pull-ups (or assisted)':'pulldownPullup', 'Toes-to-Bar':'pulldownPullup', 'Hanging Leg Raise':'pulldownPullup',
   'Squat':'squat', 'Back Squat':'squat', 'Front Squat':'squat', 'Overhead Squat':'squat', 'Leg Press':'squat',
-  'Leg Extension':'squat', 'Leg Curl':'squat', 'Calf Raise':'squat', 'Standing Calf Raise':'squat', 'Jerk Dip Squat':'squat',
+  'Leg Extension':'squat', 'Leg Curl':'squat', 'Seated Leg Curl':'squat' /* v3.710 (BL-37) */, 'Calf Raise':'squat', 'Standing Calf Raise':'squat', 'Jerk Dip Squat':'squat',
   'Deadlift':'hinge', 'Romanian Deadlift':'hinge', 'Hip Thrust':'hinge', 'Snatch Pull':'hinge', 'Clean Pull':'hinge',
   'Power Clean':'hinge', 'Power Snatch':'hinge', 'Snatch':'hinge', 'Snatch Balance':'hinge', 'Clean & Jerk':'hinge', 'Sled Push':'hinge',
   'Bulgarian Split Squat':'lunge', 'Single-Leg Bound':'lunge',
@@ -15024,6 +15146,7 @@ const EXERCISE_SUBS = {
   'Good Morning': ['Romanian Deadlift', 'Nordic Curl'],
   'Hip Thrust': ['Glute Bridge', 'Romanian Deadlift'],
   'Leg Curl': ['Nordic Curl', 'Romanian Deadlift'],
+  'Seated Leg Curl': ['Leg Curl', 'Nordic Curl'], // v3.710 (BL-37)
   'Nordic Curl': ['Leg Curl', 'Romanian Deadlift'],
   'Romanian Deadlift': ['Good Morning', 'Hip Thrust'],
 
@@ -18282,23 +18405,26 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
       short: 'Two full-body hypertrophy sessions a week',
       overview: 'Two full-body sessions, because a split over two days trains each muscle only once a week. Still bodybuilding style: moderate-high reps and isolation accessories.',
       days: {
-        d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~60 min',
+        d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~65 min',
           exercises:[
             {name:'Flat Bench Press', sets:'3×10-12'},
             {name:'Squat', sets:'3×10-12'},
             {name:'Lat Pulldown', sets:'3×10-12'},
             {name:'Lateral Raise', sets:'2×12-15'},
+            {name:'Seated Leg Curl', sets:'3×10-12'}, // v3.710 (BL-37)
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'20-30 min zone 2 cardio (incline walk / bike). Keep it conversational pace — this is recovery, not a second workout.' },
-        d3: { label:'Day 3', sub:'Full Body B', plate:'p-blue', plateNum:'20', duration:'~60 min',
+        d3: { label:'Day 3', sub:'Full Body B', plate:'p-blue', plateNum:'20', duration:'~70 min',
           exercises:[
             {name:'Incline DB Press', sets:'3×10-12'},
             {name:'Leg Press', sets:'3×12-15'},
             {name:'Cable Row', sets:'3×10-12'},
             {name:'DB Curl', sets:'2×12-15', superTag:'Superset with next'},
             {name:'Triceps Pushdown', sets:'2×12-15'},
+            {name:'Romanian Deadlift', sets:'3×8-12'}, // v3.710 (BL-37)
+            {name:'Lateral Raise', sets:'2×12-20'},
           ]
         },
         d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -18311,36 +18437,44 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
       }
     },
+    // v3.710 (BL-37, H-3): Full Body A/B/C, so every muscle is trained two or
+    // three times a week (it was Push/Pull/Legs once through: chest 3 sets).
     3: {
-      short: 'Classic Push/Pull/Legs, once through',
-      overview: 'Classic Push/Pull/Legs: familiar and easy to stick with, though it trains each muscle once a week. For more results per hour, Strength & Size\'s 3-day full-body plan trains everything twice.',
+      short: 'Three full-body sessions, every muscle two or three times a week',
+      overview: 'Three full-body sessions, A, B and C, so every major muscle is trained two or three times a week with 6 to 12 hard sets each. Still bodybuilding style: moderate-high reps and plenty of isolation work.',
       days: {
-        d1: { label:'Day 1', sub:'Push', plate:'p-red', plateNum:'25', duration:'~55 min',
+        d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~60 min',
           exercises:[
-            {name:'Flat Bench Press', sets:'3×10-12'},
-            {name:'Overhead Press', sets:'3×10-12'},
-            {name:'Lateral Raise', sets:'2×12-15'},
-            {name:'Triceps Pushdown', sets:'2×12-15'},
+            {name:'Flat Bench Press', sets:'3×8-12'},
+            {name:'Squat', sets:'3×8-12'},
+            {name:'Lat Pulldown', sets:'4×10-12'},
+            {name:'Seated Leg Curl', sets:'3×10-12'},
+            {name:'Lateral Raise', sets:'3×12-20'},
+            {name:'DB Curl', sets:'3×10-15'},
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'20-30 min zone 2 cardio (incline walk / bike). Keep it conversational pace — this is recovery, not a second workout.' },
-        d3: { label:'Day 3', sub:'Pull', plate:'p-blue', plateNum:'20', duration:'~55 min',
+        d3: { label:'Day 3', sub:'Full Body B', plate:'p-blue', plateNum:'20', duration:'~65 min',
           exercises:[
-            {name:'Lat Pulldown', sets:'3×10-12'},
-            {name:'Cable Row', sets:'3×10-12'},
-            {name:'DB Curl', sets:'2×12-15'},
-            {name:'Face Pull', sets:'2×15'},
+            {name:'Romanian Deadlift', sets:'3×8-12'},
+            {name:'Incline DB Press', sets:'3×8-12'},
+            {name:'Cable Row', sets:'4×10-12'},
+            {name:'Bulgarian Split Squat', sets:'3×8-12/leg'},
+            {name:'Overhead Triceps Extension', sets:'3×10-15'},
+            {name:'DB Curl', sets:'3×10-15'},
           ]
         },
         d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
-        d5: { label:'Day 5', sub:'Legs', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+        d5: { label:'Day 5', sub:'Full Body C', plate:'p-yellow', plateNum:'15', duration:'~60 min',
           exercises:[
-            {name:'Squat', sets:'3×10-12'},
-            {name:'Leg Press', sets:'3×12-15'},
-            {name:'Leg Curl', sets:'2×12-15'},
-            {name:'Calf Raise', sets:'2×15'},
+            {name:'Leg Press', sets:'3×10-15'},
+            {name:'Pull-ups (or assisted)', sets:'4×6-12'},
+            {name:'Cable Fly', sets:'3×12-15'},
+            {name:'Lateral Raise', sets:'3×12-20'},
+            {name:'Triceps Pushdown', sets:'3×12-15'},
+            {name:'Calf Raise', sets:'3×10-15'},
           ]
         },
         d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -18371,20 +18505,23 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d3: { label:'Day 3', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'20-30 min zone 2 cardio (incline walk / bike). Keep it conversational pace — this is recovery, not a second workout.' },
-        d4: { label:'Day 4', sub:'Upper B', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+        d4: { label:'Day 4', sub:'Upper B', plate:'p-yellow', plateNum:'15', duration:'~65 min',
           exercises:[
             {name:'Incline DB Press', sets:'3×10-12'},
             {name:'Cable Row', sets:'3×10-12'},
             {name:'Lateral Raise', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'2×12-15'},
+            {name:'Lat Pulldown', sets:'3×10-12'}, // v3.710 (BL-37)
+            {name:'Face Pull', sets:'2×15-20'},
           ]
         },
-        d5: { label:'Day 5', sub:'Lower B', plate:'p-green', plateNum:'10', duration:'~55 min',
+        d5: { label:'Day 5', sub:'Lower B', plate:'p-green', plateNum:'10', duration:'~60 min',
           exercises:[
             {name:'Leg Press', sets:'3×12-15'},
             {name:'Hip Thrust', sets:'3×10-12'},
             {name:'Leg Extension', sets:'2×15'},
             {name:'Calf Raise', sets:'2×15'},
+            {name:'Seated Leg Curl', sets:'3×10-12'}, // v3.710 (BL-37)
           ]
         },
         d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -18841,34 +18978,36 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
       }
     },
+    // v3.710 (BL-37, H-3): one lift heavy and one for volume each day, so
+    // squat, bench and deadlift each get two sessions a week (was one).
     3: {
-      short: 'Classic 3-day — one lift, one day, no dilution',
-      overview: 'The classic three-day template: squat, bench and deadlift each get their own full day, with no accessory-only days diluting focus.',
+      short: 'Three days: one lift heavy, one for volume, each lift twice a week',
+      overview: 'Three days, each with one lift heavy and a second lift for volume, so squat, bench and deadlift each get two sessions a week. Keep the volume lift at about 70-75% of your heavy weight: fast reps, never a grind.',
       days: {
-        d1: { label:'Day 1', sub:'Squat Focus', plate:'p-red', plateNum:'25', duration:'~55 min',
+        d1: { label:'Day 1', sub:'Squat Heavy + Bench Volume', plate:'p-red', plateNum:'25', duration:'~60 min',
           exercises:[
             {name:'Squat', sets:'5×5'},
-            {name:'Pause Squat', sets:'3×3'},
+            {name:'Bench Press', sets:'3×6'},
             {name:'Leg Press', sets:'3×8-10'},
             {name:'Weighted Sit-up', sets:'3×12'},
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'Hip and shoulder mobility, 20-30 min. Heavy low-rep work is taxing on the CNS — respect this rest day.' },
-        d3: { label:'Day 3', sub:'Bench Focus', plate:'p-blue', plateNum:'20', duration:'~55 min',
+        d3: { label:'Day 3', sub:'Bench Heavy + Deadlift Volume', plate:'p-blue', plateNum:'20', duration:'~60 min',
           exercises:[
             {name:'Bench Press', sets:'5×5'},
-            {name:'Close-Grip Bench Press', sets:'3×5'},
+            {name:'Deadlift', sets:'3×3'},
             {name:'Barbell Row', sets:'4×6-8'},
             {name:'Triceps Pushdown', sets:'3×10-12'},
           ]
         },
         d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
-        d5: { label:'Day 5', sub:'Deadlift Focus', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+        d5: { label:'Day 5', sub:'Deadlift Heavy + Squat Volume', plate:'p-yellow', plateNum:'15', duration:'~65 min',
           exercises:[
             {name:'Deadlift', sets:'5×3'},
-            {name:'Deficit Deadlift', sets:'3×3'},
+            {name:'Squat', sets:'3×5'},
             {name:'Romanian Deadlift', sets:'3×8'},
             {name:'Hanging Leg Raise', sets:'3×10-12'},
           ]
@@ -49144,6 +49283,7 @@ const EXERCISE_REGION_OVERRIDE = {
   // v3.570 (BL-60): the new calf and shin swaps flag a resting ankle like their originals.
   'Single-Leg Calf Raise': ['Ankle/Foot','Shins'], 'Heel Walk': ['Ankle/Foot','Shins'], 'Banded Dorsiflexion': ['Ankle/Foot','Shins'],
   'Leg Curl':            ['Knee','Hip'],
+  'Seated Leg Curl':     ['Knee','Hip'], // v3.710 (BL-37): as Leg Curl, so a resting knee is flagged
   'Nordic Curl':         ['Knee','Hip'],
   // v3.523 (BL-70, owner 2026-11-08 on the exercise auditor's advice): an
   // override REPLACES the category's regions, so each list is everything the
@@ -49231,7 +49371,7 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   "Farmer's Carry": [SUB_VEST_CARRY, SUB_BIRD_DOG], 'Farmers Carry (Heavy)': [SUB_VEST_CARRY, SUB_BIRD_DOG], 'Suitcase Carry': [SUB_VEST_CARRY, SUB_BIRD_DOG],
   'Hanging Leg Raise': SUB_LYING_RAISE, 'Toes-to-Bar': SUB_LYING_RAISE,
   'Sled Push': null, 'Sled Pull': null, 'Wall Balls': null,
-  'Leg Curl': null, 'Nordic Curl': null, 'Tibialis Raise': null,
+  'Leg Curl': null, 'Nordic Curl': null, 'Tibialis Raise': null, 'Seated Leg Curl': null, // v3.710 (BL-37)
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps
@@ -51108,6 +51248,7 @@ const EXERCISE_MUSCLES = {
   "Good Morning": {p:['hamstrings', 'glutes'], s:[]},
   "Hip Thrust": {p:['glutes'], s:['hamstrings']},
   "Leg Curl": {p:['hamstrings'], s:[]},
+  "Seated Leg Curl": {p:['hamstrings'], s:[]}, // v3.710 (BL-37)
   "Calf Raise": {p:['calves'], s:[]},
   "Standing Calf Raise": {p:['calves'], s:[]},
   "Bench Press": {p:['chest'], s:['triceps', 'front delts']},
@@ -53494,6 +53635,7 @@ if(activeUserId){
     await loadAndInstallCustomPrograms();
     await finishTrailingSlotsMove(); // v3.561 (BL-72): needs the styles, day count and custom programs above
     await finishVariantKeysMove(); // v3.709 (BL-52): after the v9 move
+    await finishLowVariantsMove(); // v3.710 (BL-37): after the v11 move
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior

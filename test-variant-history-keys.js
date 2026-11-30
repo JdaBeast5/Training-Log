@@ -33,7 +33,7 @@ const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'DAYS_PER_WEEK_PROGRAM
   'SCHEMA_VERSION', 'MIGRATION_BACKUP_V11_KEY'].map(c => extractConst(src, c));
 const ORIGINAL = extractConst(src, 'DAYS_PER_WEEK_ORIGINAL');
 const FNS = ['canonicalExName', 'exerciseNameIndex', 'canonicalExerciseName', 'slugifyExerciseName', 'getStyleContainerAccessor',
-  'variantLayoutsFor', 'variantSlotHolds', 'variantTargetKey', 'migrateVariantKeysV11', 'finishVariantKeysMove', 'runMigrations',
+  'variantLayoutsFor', 'variantSlotHolds', 'variantTargetKey', 'migrateVariantKeysV11', 'finishVariantKeysMove', 'runMigrations', 'heldSchemaStamp' /* 2026-11-30 (v3.710, BL-37) */,
   'dayCountVariantFor', 'exStyleOf', 'exKeyBase', 'exKey', 'subSelectionKey', 'exKeyForLocation', 'getExerciseLocationIndex', 'parseExKey']
   .map(f => extractFunction(src, f));
 
@@ -46,7 +46,7 @@ async function sandbox(store, body, opts = {}){
       delete: async k => { delete __store[k]; },
       list: async p => ({keys: Object.keys(__store).filter(k => k.startsWith(p))}),
     }};
-    var photoMigrationComplete = true, trailingSlotsMovePending = false, variantKeysMovePending = false;
+    var photoMigrationComplete = true, trailingSlotsMovePending = false, variantKeysMovePending = false, lowVariantsMovePending = false; // 2026-11-30 (v3.710, BL-37): v12 follows
     var daysPerWeekPref = null, activeYogaStyle = 'flow', activeMartialArt = 'boxing', activeCyclingStyle = 'road',
         activeWatersportsStyle = 'surfing', activeMedicalStyle = 'diabetes', exerciseLocationIndex = null;
     let _exNameIndex = null; var exerciseInfo = {};
