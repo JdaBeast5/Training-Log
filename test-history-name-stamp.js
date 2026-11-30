@@ -22,7 +22,7 @@ const { readIndexSource, extractFunction, extractConst, runSandboxAsync, runJsdo
 const src = readIndexSource();
 const { test, run } = makeRunner('test-history-name-stamp.js');
 
-const FNS = ['exerciseNameIndex', 'canonicalExerciseName', 'exKey', 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous',
+const FNS = ['exerciseNameIndex', 'canonicalExerciseName', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52): exKey's helpers */, 'exKey', 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entriesForExercise', 'legacyEntriesUnambiguous',
   'todayEntryFor', 'saveExSet', 'saveExWarmupSet', 'getStyleContainerAccessor',
   'isMissedSet', 'topSetOf', 'sessionTopOf', 'buildPastSessions', 'analyzeProgressionSignal', 'buildProgressBadge', 'computeSuggestedSet',
   'priorSetForSlot', 'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'roundToIncrement', 'snapToLoadable',
@@ -78,7 +78,9 @@ const ROW = `
 test('criterion 1: a legacy Squat log at ex:bodybuilding:d5:0 with day count 6 gives the Incline DB Press row no add-weight badge and no ghost load', async (assert)=>{
   const [r] = await sandbox({'ex:bodybuilding:d5:0': JSON.stringify(SQUAT_LEGACY)}, 'daysPerWeekPref = 6;',
     `${ROW} __capture.push(await suggestFor(${JSON.stringify(INCLINE)}, 'push'));`);
-  assert.strictEqual(r.all, 2, 'the log is there');
+  // 2026-11-30 (v3.709, BL-52): under day count 6 the row reads its own key, ex:bodybuilding:v6:d5:0;
+  // the legacy log stays on the plain key (unstamped: never moved), so the row sees none of it.
+  assert.strictEqual(r.all, 0, 'the plain-key log is not the v6 row\'s');
   assert.strictEqual(r.own, 0, 'none of it is the Incline row\'s');
   assert.strictEqual(r.signal, null);
   assert.strictEqual(r.badge, '', 'no badge');
@@ -98,11 +100,11 @@ test('criterion 3: a set logged on the Incline row (real saveExSet) stamps n, an
   const [r] = await sandbox({'ex:bodybuilding:d5:0': JSON.stringify(SQUAT_LEGACY)}, 'daysPerWeekPref = 6;',
     `${ROW}
      await saveExSet('d5', 0, 0, '50', '8', '', undefined, undefined, undefined, 'Incline DB Press');
-     const stored = JSON.parse(__store['ex:bodybuilding:d5:0']);
+     const stored = JSON.parse(__store['ex:bodybuilding:v6:d5:0']); // 2026-11-30 (v3.709, BL-52): the v6 row's own key
      selectedLogDate = '2026-11-12';
      __capture.push({today: stored.find(e => e.date === '2026-11-09'), row: await suggestFor(${JSON.stringify(INCLINE)}, 'push')});`);
   assert.strictEqual(r.today.n, 'Incline DB Press');
-  assert.strictEqual(r.row.own, 1, 'only the stamped entry is the row\'s');
+  assert.strictEqual(r.row.own, 1, 'only the stamped entry is the row\'s (the legacy log stays on the plain key)');
   assert.ok(r.row.sug && r.row.sug.weight != null && r.row.sug.weight < 100, 'the ghost load now comes from the 50 lb set: ' + JSON.stringify(r.row.sug));
 });
 
@@ -117,7 +119,8 @@ test('criterion 4: an entry stamped n:"Squat" is ignored on the Incline row unde
 });
 
 test('criterion 5: history still reads every entry: getExLog returns the whole log, and buildExerciseHistoryHtml does not filter by name', async (assert)=>{
-  const [r] = await sandbox({'ex:bodybuilding:d5:0': JSON.stringify(SQUAT_LEGACY.concat([{date: '2026-11-07', n: 'Incline DB Press', sets: [{weight: 50, reps: 8, rpe: null}]}]))}, 'daysPerWeekPref = 6;',
+  // 2026-11-30 (v3.709, BL-52): under day count 6 the row reads its own key, ex:bodybuilding:v6:d5:0; the whole of that key's log reads.
+  const [r] = await sandbox({'ex:bodybuilding:v6:d5:0': JSON.stringify(SQUAT_LEGACY.concat([{date: '2026-11-07', n: 'Incline DB Press', sets: [{weight: 50, reps: 8, rpe: null}]}]))}, 'daysPerWeekPref = 6;',
     `__capture.push((await getExLog('d5', 0, undefined)).length);`);
   assert.strictEqual(r, 3);
   const hist = extractFunction(src, 'buildExerciseHistoryHtml').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
@@ -140,11 +143,12 @@ test('criterion 6: a new set\'s stored object is byte-identical to before (only 
 });
 
 test('the PR check inside saveExSet ignores entries stamped as another exercise, but still counts unstamped legacy entries (no false PR)', async (assert)=>{
+  // 2026-11-30 (v3.709, BL-52): under day count 6 the row's own key is ex:bodybuilding:v6:d5:0.
   const stamped = SQUAT_LEGACY.map(e => ({...e, n: 'Squat'}));
-  const [a] = await sandbox({'ex:bodybuilding:d5:0': JSON.stringify(stamped)}, 'daysPerWeekPref = 6;',
+  const [a] = await sandbox({'ex:bodybuilding:v6:d5:0': JSON.stringify(stamped)}, 'daysPerWeekPref = 6;',
     `__capture.push(await saveExSet('d5', 0, 0, '60', '8', '', undefined, undefined, undefined, 'Incline DB Press'));`);
   assert.strictEqual(a.priorMax, null, 'the stamped 225 lb squat sets are not this exercise\'s');
-  const [b] = await sandbox({'ex:bodybuilding:d5:0': JSON.stringify(SQUAT_LEGACY)}, 'daysPerWeekPref = 6;',
+  const [b] = await sandbox({'ex:bodybuilding:v6:d5:0': JSON.stringify(SQUAT_LEGACY)}, 'daysPerWeekPref = 6;',
     `__capture.push(await saveExSet('d5', 0, 0, '230', '8', '', undefined, undefined, undefined, 'Incline DB Press'));`);
   assert.strictEqual(b.priorMax, 225, 'legacy entries still count, as before');
 });
@@ -161,7 +165,7 @@ test('a warm-up logged first (real saveExWarmupSet) creates today\'s entry stamp
   const [r] = await sandbox({}, 'daysPerWeekPref = 6;', `
     await saveExWarmupSet('d5', 0, 0, '45', '10', true, undefined, 'Incline DB Press');
     await saveExSet('d5', 0, 0, '50', '8', '', undefined, undefined, undefined, 'Incline DB Press');
-    const log = JSON.parse(__store['ex:bodybuilding:d5:0']);
+    const log = JSON.parse(__store['ex:bodybuilding:v6:d5:0']); // 2026-11-30 (v3.709, BL-52): the v6 row's own key
     __capture.push({n: log.map(e => e.n), count: log.length});`);
   assert.deepStrictEqual(r, {n: ['Incline DB Press'], count: 1});
 });

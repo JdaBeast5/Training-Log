@@ -129,7 +129,7 @@ const SHEET = extractElementById(src, 'setSheetScrim') + extractElementById(src,
 const SHEET_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'setChipOwnerTag', 'commitSet',
   'setSheetWeightStep', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'stepSetSheet', 'setSheetExercise', 'dropSetCue',
   'suggestDropWeight', 'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow', 'buildDropRowsHtml', 'renderSetChips',
-  'saveExDropSet', 'getExLog', 'normalizeExEntry', 'todayEntryFor', 'exKey', 'slugifyExerciseName', 'recommendNextSet', 'parseTopRep', 'parseBottomRep'];
+  'saveExDropSet', 'getExLog', 'normalizeExEntry', 'todayEntryFor', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'exKey', 'slugifyExerciseName', 'recommendNextSet', 'parseTopRep', 'parseBottomRep'];
 const DROP_MAX = extractConst(src, 'DROP_SET_MAX');
 
 function mount(unit, logged){
@@ -153,7 +153,7 @@ function mount(unit, logged){
     window.__restTimer = 0; function startRestTimer(){ window.__restTimer++; }
     function icon(){ return ''; } function showUndoToast(){} function setExerciseBlockOpen(){}
     function renderAllSetChips(){ document.querySelectorAll('#exerciseList > .exercise-block').forEach(b => renderSetChips(b, null)); }
-  `, [...ENGINE, STATE, DROP_MAX, ...SHEET_FNS.map(n => extractFunction(src, n)), WIRE, `
+  `, [...ENGINE, STATE, DROP_MAX, "var daysPerWeekPref = null, activeYogaStyle = 'flow', DAYS_PER_WEEK_PROGRAMS = [], DAYS_PER_WEEK_STYLE_CONTAINERS = [], PROGRAM_DAY_COUNT_VARIANTS = {};" /* 2026-11-30 (v3.709, BL-52): exKey's day-count inputs, none here */, ...SHEET_FNS.map(n => extractFunction(src, n)), WIRE, `
     // The row's own wiring, as wireSetRow does it. Its parent save is the
     // log's read-modify-write with the same awaits as saveExSet's, so a drop
     // that did not wait for it would be overwritten.

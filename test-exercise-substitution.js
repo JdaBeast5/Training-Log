@@ -4,7 +4,7 @@
 // check over EXERCISE_SUBS itself. Tier 1: this table drives real key
 // generation (independent per-substitute history), so a bad entry doesn't
 // just look wrong, it can misfile logged data.
-const { readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -12,6 +12,7 @@ const staticChunks = [
   extractConst(src, 'EXERCISE_SUBS'),
   extractFunction(src, 'slugifyExerciseName'),
   `var activeMartialArt = 'boxing', activeCyclingStyle = 'road', activeMedicalStyle = 'diabetes';`,
+  ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52): exKey's helpers */
   extractFunction(src, 'exKey'),
   extractFunction(src, 'subSelectionKey'),
   extractFunction(src, 'subVariantOf'),

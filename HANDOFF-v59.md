@@ -1991,3 +1991,10 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72f BL-92 (a custom exercise can be swapped like any other; after BL-90).
 - v3.708 (BL-92, slot 72f, PR #318 on #315): `applyExerciseSubs` no longer skips `isCustom` rows; focus rows still are. That ends the bug batch 72a–72f.
 - **Next:** 73a BL-52 (held by the owner until about 2026-12-01), then BL-37/38, then the 75a–e features (BL-97, BL-98 and UX-74 need owner choices 2–4).
+- 2026-11-30: #306–#318 merged; v3.708 is live. The owner's "Go" released BL-52 a day early. Choices 2–4 were answered "All recommended" (#316).
+- v3.709 (BL-52, slot 73a, PR #319):
+  - **History keys:** day-count variants and yoga styles have their own history keys (see the backlog's spec refresh).
+  - **Sandbox rule:** anything that extracts `exKey`, `subSelectionKey` or `getExerciseLocationIndex` needs `testHelpers.exKeyChunks(src)`, or the three helper functions plus `DAYS_PER_WEEK_PROGRAMS`, `DAYS_PER_WEEK_STYLE_CONTAINERS`, `PROGRAM_DAY_COUNT_VARIANTS`, `daysPerWeekPref` and `activeYogaStyle`.
+  - **Warning for BL-37/38:** their relocation helper must read keys through `exKey`/`exKeyForLocation`, not build `ex:` strings. A v-key's slot index is the variant's authored index. Run their migration after v11 (`variantKeysMovePending`).
+  - Test: `test-variant-history-keys.js`.
+- **Next:** 73b BL-37 (rebuild the low day-count variants), then BL-38.
