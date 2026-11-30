@@ -1285,7 +1285,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
     - `renderWorkout` keys custom, body-goal and bonus exercises by render index after the built-ins (28778, 28857), so a longer day moved their history. The owner approved BL-72 (2026-11-08) to fix that first.
     - A stored substitute selection applies to whatever now sits at its index (`applyExerciseSubs` 27085), so changed indexes clear theirs.
     - The audit's "Seated Leg Curl" didn't exist in the library.
-- **Status:** shipped in v3.710 (PR pending), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
+- **Status:** shipped in v3.710 (PR #320), awaiting merge. Stays in the **Phase 3 hard gate** until merged.
   - **Built against v3.709:** `SCHEMA_VERSION` 12 (BL-88 took 10, BL-52 11). The move runs from init after BL-52's v11 move (`finishLowVariantsMove`), not inside `runMigrations`, because it reads the v-keys v11 fills. Every key is built with BL-52's `exKeyForLocation`/`variantTargetKey`. Custom, focus and bonus targets are BL-72's name keys, which BL-52 left unscoped (owner).
   - **Backup:** `migration-backup-v12`, an automatic copy instead of an export prompt, as the owner chose for BL-52.
   - **`heldSchemaStamp()`** is the one rule for the stamp across the v9, v11 and v12 moves.

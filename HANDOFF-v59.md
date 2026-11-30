@@ -1998,7 +1998,7 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - **Warning for BL-37/38:** their relocation helper must read keys through `exKey`/`exKeyForLocation`, not build `ex:` strings. A v-key's slot index is the variant's authored index. Run their migration after v11 (`variantKeysMovePending`).
   - Test: `test-variant-history-keys.js`.
 - **Next:** 73b BL-37 (rebuild the low day-count variants), then BL-38.
-- v3.710 (BL-37):
+- v3.710 (BL-37, PR #320):
   - **Changes:** the four variants are rebuilt and Seated Leg Curl is new. Schema v12 runs `migrateLowDayVariantsV12` via `finishLowVariantsMove`, after v11. `heldSchemaStamp()` replaces the per-site stamp expressions.
   - **Sandbox rule:** anything that runs `runMigrations` needs `heldSchemaStamp`.
   - Test: `test-low-day-variants.js`.
