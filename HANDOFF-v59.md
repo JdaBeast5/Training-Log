@@ -2013,3 +2013,6 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Missed in order:** 72f1–72f4 (BIZ-35, BL-99, BL-100, UX-93) sit before BL-52. BIZ-35 arrived with #316 before BL-52 was picked; the other three came with #321 during BL-37. Always re-read the roadmap's 72f* block before picking.
 - v3.712 (BIZ-35, PR #324): the promise, reworded in its five places.
 - **Next:** 72f2 BL-99, 72f3 BL-100, 72f4 UX-93; then 75-0 BL-107; then BL-39 and BL-40.
+- v3.713 (BL-99, PR #325): the Tabata rests 10 s; cardio rows get continuous/conditioning labels (`cardioRestKind`). Sandboxes that extract `restUnitKind` need `cardioRestKind` and `parseSetCount`.
+- **Flagged:** `REST_TIER_TIPS` has no tip for the 12 earlier unit labels, and its endurance key matches no label.
+- **Next:** 72f3 BL-100, 72f4 UX-93, 75-0 BL-107, then BL-39 and BL-40.

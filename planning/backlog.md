@@ -3460,7 +3460,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:**
   - It's public copy, but the owner approved the wording with C.
   - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
-- **Status:** shipped in v3.712 (PR #324), awaiting merge.
+- **Status:** done (v3.712, PR #324, merged 2026-11-30).
   - **Built:** the sentence is in all five places, plus both `PROMISE` constants. `test-metadata-truth.js` gains a BIZ-35 case: no "Free, no ads," in any of the three files, and no "proven" in any place the promise lives.
   - **Criterion 2 read narrowly:** `index.html` also says "provenance" and "a proven extra" in unrelated program copy, which is outside the promise.
   - **First screen:** 5 lines at 320 px, 4 at 402 px (was 4 and 3); no horizontal overflow. Screenshots sent.
@@ -6767,7 +6767,10 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-rest-units.js` with a `BL-99` block (criteria 1–5, plus the sweep).
 - **Files:** `index.html` (`restUnitKind` 30263, `REST_BY_UNIT` 30289, `REST_TIER_TIPS` 33292, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-rest-units.js`. Re-pin check: `test-rest-tier-parsing.js` and `test-session-time-estimate.js` extract these functions; the session estimate for Jump Rope d5 drops by about 10 minutes (8 × 80 s), so any day-total fixture on that day re-pins with a `(BL-99)` note.
 - **Risk:** low. One number changes (the Tabata's rest) and about 400 labels. The rest pill's ring colour reads the label (`startRestTimer` 33609–33611) only for the strength and endurance labels, so no colour changes. Guarded by `test-rest-units.js`, `test-rest-tier-parsing.js` and `test-rest-cover.js`.
-- **Status:** ready. **Slot 72f2** (first of the quick fixes: the owner's report names the Tabata, and its fix is one branch).
+- **Status:** shipped in v3.713 (PR #325), awaiting merge.
+  - **Built:** `cardioRestKind(ex)` is the cardio fallback, at both of `restUnitKind`'s `null` returns.
+  - **Sweep:** 4,318 rows. 407 cardio rows read "Hypertrophy" before (402 plus the 5 Tabata rows), now 0. Only the 5 Tabata rows change seconds (to 10).
+  - **Criterion 5, read narrowly:** the three new labels have tips. The 12 earlier `REST_BY_UNIT` labels have none, and the endurance labels' tip key ('Endurance range · high reps') matches neither label `getRestReasonLabel` returns, so those show no tip. Flagged, not changed: new tip copy is its own item.
 
 ### BL-100: The cover fills the breaths and rounds that were written
 - **Why:**

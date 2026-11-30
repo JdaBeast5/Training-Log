@@ -21,7 +21,7 @@ const { test, run } = makeRunner('test-session-time-estimate.js');
 const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
 const CONSTS = ['EXERCISE_MOVE', 'WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT', 'EXERCISE_TRANSITION_MINUTES', 'WARMUP_RAMP_MINUTES', 'SESSION_LENGTH_SET_FLOOR',
   'programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'MEDICAL_STYLES', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'YOGA_STYLES'];
-const FNS = ['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'getDefaultRestSeconds', 'parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount',
+const FNS = ['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind' /* v3.713 (BL-99) */, 'getDefaultRestSeconds', 'parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount',
   'parseEstimatedMinutes', 'groupIntoUnits', 'unitMinutes', 'totalMinutesForUnits', 'isWarmupOrCooldownUnit', 'applySessionLengthLimit'];
 const CHUNKS = [INFO, ...CONSTS.map(c => extractConst(src, c)), ...FNS.map(f => extractFunction(src, f))];
 const sandbox = (code) => runSandbox(CHUNKS, code)[0];

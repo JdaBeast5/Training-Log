@@ -17,7 +17,7 @@ const src = readIndexSource();
 const { test, run } = makeRunner('test-rest-tier-parsing.js');
 const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
 const CHUNKS = [INFO, ...['EXERCISE_MOVE', 'WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT'].map(c => extractConst(src, c)),
-  ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'getDefaultRestSeconds', 'getRestReasonLabel'].map(f => extractFunction(src, f))];
+  ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'parseSetCount' /* v3.713 (BL-99) */, 'getDefaultRestSeconds', 'getRestReasonLabel'].map(f => extractFunction(src, f))];
 const rest = (cases) => runSandbox(CHUNKS, `__capture.push(${JSON.stringify(cases)}.map(ex => ({sec: getDefaultRestSeconds(ex), label: getRestReasonLabel(ex), tier: getRepRangeTier(ex.sets)})));`)[0];
 
 test('acceptance: each case\'s rest, with a label that names the same branch', (assert)=>{

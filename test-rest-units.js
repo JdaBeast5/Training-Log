@@ -17,7 +17,7 @@ const src = readIndexSource();
 const { test, run } = makeRunner('test-rest-units.js');
 const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
 const CHUNKS = [INFO, ...['WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT'].map(c => extractConst(src, c)),
-  ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'getDefaultRestSeconds', 'getRestReasonLabel'].map(f => extractFunction(src, f))];
+  ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'parseSetCount' /* v3.713 (BL-99) */, 'getDefaultRestSeconds', 'getRestReasonLabel'].map(f => extractFunction(src, f))];
 const rest = (cases) => runSandbox(CHUNKS, `__capture.push(${JSON.stringify(cases)}.map(([name, sets]) => ({sec: getDefaultRestSeconds({name, sets}), label: getRestReasonLabel({name, sets}), tier: getRepRangeTier(sets)})));`)[0];
 
 const CASES = [
@@ -48,6 +48,55 @@ test('getRepRangeTier gives no tier to time, distance or counted units, and keep
 test('hypertrophy rest is unchanged (150 s compound, 90 s isolation)', (assert)=>{
   const r = rest([['Barbell Row', '4×6-8'], ['Bicep Curl', '3×10-12']]);
   assert.deepStrictEqual(r.map(x => x.sec), [150, 90]);
+});
+
+// ---- v3.713 (BL-99): Tabata rests 10 s, and cardio never reads "Hypertrophy" ----
+const B99 = [...CHUNKS.slice(0, CHUNKS.length - 5), extractFunction(src, 'parseSetCount'), extractFunction(src, 'cardioRestKind'),
+  ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'getDefaultRestSeconds', 'getRestReasonLabel'].map(f => extractFunction(src, f))];
+const r99 = (cases) => runSandbox(B99, `__capture.push(${JSON.stringify(cases)}.map(ex => ({sec: getDefaultRestSeconds(ex), label: getRestReasonLabel(ex)})));`)[0];
+
+test('BL-99 criterion 1: the Tabata rests 10 s, written as 8 rounds or as 8×20s', (assert)=>{
+  const r = r99([{name: 'Jump Rope — Tabata Intervals', sets: '8 rounds', noWeight: true}, {name: 'Jump Rope — Tabata Intervals', sets: '8×20s', noWeight: true}]);
+  for(const x of r) assert.deepStrictEqual(x, {sec: 10, label: 'Tabata · 10 s between rounds'});
+});
+
+test('BL-99 criterion 2: a jog is continuous cardio, burpees are conditioning; both still 90 s', (assert)=>{
+  const [jog, burpees] = r99([{name: 'Warm-up Jog', sets: '10 min'}, {name: 'Burpees', sets: '4×10'}]);
+  assert.deepStrictEqual(jog, {sec: 90, label: 'Continuous cardio · move on when ready'});
+  assert.deepStrictEqual(burpees, {sec: 90, label: 'Conditioning · partial recovery'});
+});
+
+test('BL-99 criterion 4: lifting rows are unchanged', (assert)=>{
+  const [bench, raise] = r99([{name: 'Bench Press', sets: '4×6-8'}, {name: 'Lateral Raise', sets: '3×12-15'}]);
+  assert.deepStrictEqual(bench, {sec: 150, label: 'Hypertrophy · compound'});
+  assert.strictEqual(raise.sec, 75);
+});
+
+test('BL-99 criterion 3 (the sweep): no cardio row reads "Hypertrophy"; every row keeps its seconds but the Tabata rows', (assert)=>{
+  // "Before": the real restUnitKind with BL-99's two hooks taken out (as v3.712 ran it).
+  const before = extractFunction(src, 'restUnitKind').replace("if(/tabata/i.test(name)) return 'tabata';", '').replace(/cardioRestKind\(ex\)/g, 'null');
+  assert.notStrictEqual(before, extractFunction(src, 'restUnitKind'), 'anchor: the hooks were found');
+  const TABLES = ['programs', 'MEDICAL_STYLES', 'YOGA_STYLES', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'PROGRAM_DAY_COUNT_VARIANTS'].map(c => extractConst(src, c));
+  const run = (fn) => runSandbox([...TABLES, ...B99.slice(0, -5), ...['prescriptionCount', 'getRepRangeTier'].map(f => extractFunction(src, f)), fn,
+    ...['getDefaultRestSeconds', 'getRestReasonLabel'].map(f => extractFunction(src, f)), `var EXERCISE_MOVE = undefined;`], `
+    const rows = []; const walk = (o) => { if(!o || typeof o !== 'object') return; if(Array.isArray(o.exercises)) o.exercises.forEach(e => e && e.name && rows.push(e)); for(const v of Object.values(o)) if(v && typeof v === 'object') walk(v); };
+    for(const t of [programs, MEDICAL_STYLES, YOGA_STYLES, COMBAT_STYLES, CYCLING_STYLES, WATERSPORTS_STYLES, PROGRAM_DAY_COUNT_VARIANTS]) walk(t);
+    __capture.push(rows.map(e => ({name: e.name, sets: e.sets, cat: (exerciseInfo[e.name] || {}).category || null, sec: getDefaultRestSeconds(e), label: getRestReasonLabel(e)})));`)[0];
+  const now = run(extractFunction(src, 'restUnitKind')), then = run(before);
+  assert.strictEqual(now.length, then.length);
+  assert.ok(now.length > 2000, `rows walked (${now.length})`);
+  const hyp = now.filter(r => r.cat === 'cardio' && /^Hypertrophy/.test(r.label));
+  assert.deepStrictEqual(hyp.map(r => r.name + ' ' + r.sets), [], 'cardio rows labelled Hypertrophy');
+  const wasHyp = then.filter(r => r.cat === 'cardio' && /^Hypertrophy/.test(r.label)).length;
+  assert.ok(wasHyp >= 300, `the fix reaches the cardio rows it was written for (${wasHyp} before)`);
+  const moved = now.map((r, i) => r.sec !== then[i].sec ? `${r.name} ${r.sets}: ${then[i].sec} -> ${r.sec}` : null).filter(Boolean);
+  assert.ok(moved.length > 0 && moved.every(m => /Tabata/i.test(m) && /-> 10$/.test(m)), moved.join(' | '));
+});
+
+test('BL-99 criterion 5: each new label has its tip', (assert)=>{
+  const [r] = runSandbox([extractConst(src, 'REST_TIER_TIPS')], `__capture.push(REST_TIER_TIPS);`);
+  for(const l of ['Tabata · 10 s between rounds', 'Continuous cardio · move on when ready', 'Conditioning · partial recovery']) assert.ok(r[l] && r[l].length > 20, l);
+  assert.match(r['Tabata · 10 s between rounds'], /Tabata 1996/);
 });
 
 run();
