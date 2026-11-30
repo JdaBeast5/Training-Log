@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.707';
+const APP_VERSION = '3.708';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9781,6 +9781,9 @@ const WHATS_NEW = {
   ]},
   '3.707': { headline: 'No hidden 3×10', points: [
     'Adding an exercise with the sets box left empty no longer fills in 3×10 for you. The form asks for your sets × reps, like 3×8-12 (3x8-12 works too).',
+  ]},
+  '3.708': { headline: 'Swap your own exercises too', points: [
+    'An exercise you added yourself, if it\'s in the library, can now be swapped for an alternative like any other. Before, the swap was saved but never took effect.',
   ]},
 };
 
@@ -28999,11 +29002,13 @@ function subVariantOf(ex){
 // eligibility, PR badges, plate calculator) ever reads ex.name — so none of
 // that logic needs its own substitution-awareness, it just sees whichever
 // exercise is actually active for that slot. Only ever touches slots whose
-// ORIGINAL exercise is in EXERCISE_SUBS (so custom exercises and body-goal
-// focus additions, which are never in that map, are always left alone).
+// ORIGINAL exercise is in EXERCISE_SUBS. v3.708 (BL-92): a custom row whose
+// name is a library exercise (BL-90 matches the case) swaps like any other;
+// its key stays c-<slug> (slotIdOf reads __originalName). Body-goal focus
+// rows are the app's choice, not the lifter's, so they are never swapped.
 async function applyExerciseSubs(exercises, program, dayId){
   await Promise.all(exercises.map(async (ex, i)=>{
-    if(!ex || ex.isCustom || ex.isBodyGoalFocus) return;
+    if(!ex || ex.isBodyGoalFocus) return;
     if(!EXERCISE_SUBS[ex.name]) return;
     let subName = null;
     try{

@@ -93,10 +93,10 @@ test('applyExerciseSubs leaves a slot alone when no substitute is stored', async
   assert.strictEqual(exercises[0].__isSubbed, undefined);
 });
 
-test('applyExerciseSubs never touches custom exercises or body-goal-focus additions, even with a stored selection', async (assert)=>{
-  // Both are never in EXERCISE_SUBS by construction, but this proves the
-  // isCustom/isBodyGoalFocus guard itself works, not just that the lookup
-  // would have failed anyway.
+// 2026-11-30 (v3.708, BL-92): custom rows are swapped now (the BL-92 block
+// below); this case keeps its fixture: a custom Back Squat keys by c-back-squat,
+// so selections stored at :0/:1 are not its own and it stays as it is.
+test('applyExerciseSubs never touches body-goal-focus additions, and a custom row only reads its own c- key', async (assert)=>{
   const chunks = [
     withMockStorage({ 'exercise-sub:strength:d1:0': 'Front Squat', 'exercise-sub:strength:d1:1': 'Front Squat' }),
     ...staticChunks,
@@ -232,6 +232,57 @@ test('BL-60 criteria 4 and 5: a stored Leg Press on a Calf Raise slot no longer 
   assert.strictEqual(kept, 'Leg Press', 'the stored value stays');
   const [now] = await subsRun({ 'exercise-sub:strength:d1:0': 'Single-Leg Calf Raise' }, [{name:'Calf Raise', sets:'3×12-15'}]);
   assert.deepStrictEqual([now.name, now.__originalName, now.__isSubbed], ['Single-Leg Calf Raise', 'Calf Raise', true]);
+});
+
+// ---- BL-92 custom rows (v3.708) --------------------------------------------
+const SUB_CHUNKS = extra => [withMockStorage(extra), ...staticChunks, extractFunction(src, 'slotIdOf'), extractFunction(src, 'applyExerciseSubs')];
+const [BENCH_SUBS] = runSandbox(staticChunks, `__capture.push(EXERCISE_SUBS['Bench Press'] || [])`);
+const LISTED = BENCH_SUBS[0];
+
+test('BL-92 criterion 1: a custom Bench Press swaps to its stored, listed substitute; its key stays c-bench-press', async (assert)=>{
+  assert.ok(LISTED, 'anchor: Bench Press has listed substitutes');
+  const [r] = await runSandboxAsync(SUB_CHUNKS({ 'exercise-sub:custom:x:d1:c-bench-press': LISTED }), `
+    var exercises = [{name:'Squat'}, {name:'Row'}, {name:'A'}, {name:'B'}, {name:'C'}, {name:'D'}, {name:'Bench Press', sets:'3×8', isCustom:true}];
+    await applyExerciseSubs(exercises, 'custom:x', 'd1');
+    __capture.push({row: exercises[6], slot: slotIdOf(exercises[6], 6)});
+  `);
+  assert.strictEqual(r.row.name, LISTED);
+  assert.strictEqual(r.row.__originalName, 'Bench Press');
+  assert.strictEqual(r.row.__isSubbed, true);
+  assert.strictEqual(r.row.isCustom, true, 'still a custom row');
+  assert.strictEqual(r.row.sets, '3×8');
+  assert.strictEqual(r.slot, 'c-bench-press');
+});
+
+test('BL-92 criterion 2: a stored choice not listed for Bench Press leaves the custom row as it is (BL-73)', async (assert)=>{
+  const [row] = await runSandboxAsync(SUB_CHUNKS({ 'exercise-sub:custom:x:d1:c-bench-press': 'Back Squat' }), `
+    var exercises = [{name:'Bench Press', isCustom:true}];
+    await applyExerciseSubs(exercises, 'custom:x', 'd1');
+    __capture.push(exercises[0]);
+  `);
+  assert.ok(!BENCH_SUBS.includes('Back Squat'), 'anchor: not listed');
+  assert.strictEqual(row.name, 'Bench Press');
+  assert.strictEqual(row.__isSubbed, undefined);
+});
+
+test('BL-92 criterion 3: a custom name with no EXERCISE_SUBS entry is unchanged, and storage is never read for it', async (assert)=>{
+  const [r] = await runSandboxAsync(SUB_CHUNKS({ 'exercise-sub:custom:x:d1:c-zercher-hold-thing': 'Bench Press' }), `
+    var reads = 0; const realGet = window.storage.get; window.storage.get = async k => { reads++; return realGet(k); };
+    var exercises = [{name:'Zercher Hold Thing', isCustom:true}];
+    await applyExerciseSubs(exercises, 'custom:x', 'd1');
+    __capture.push({row: exercises[0], reads});
+  `);
+  assert.strictEqual(r.row.name, 'Zercher Hold Thing');
+  assert.strictEqual(r.reads, 0);
+});
+
+test('BL-92 criterion 4: a body-goal focus row is still never swapped, even with its own listed selection', async (assert)=>{
+  const [row] = await runSandboxAsync(SUB_CHUNKS({ 'exercise-sub:custom:x:d1:f-bench-press': LISTED }), `
+    var exercises = [{name:'Bench Press', isBodyGoalFocus:true}];
+    await applyExerciseSubs(exercises, 'custom:x', 'd1');
+    __capture.push(exercises[0]);
+  `);
+  assert.strictEqual(row.name, 'Bench Press');
 });
 
 run();
