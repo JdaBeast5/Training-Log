@@ -5203,7 +5203,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-heatmap-future-days.js`. Sabotage: restore the empty cell, and criterion 1 must fail.
 - **Files:** `index.html` (44641–44670, 3671; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
-- **Status:** shipped in v3.699 (PR #298), awaiting the owner's merge.
+- **Status:** done (v3.699, PR #298, merged 2026-11-30).
 
 ### UX-60: Progress unfolded: the lead at phone scale
 - **Why:**
@@ -5230,7 +5230,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** the CSSOM half in jsdom (the media block's rules, new `test-progress-lead-open.js`), the geometry half in the harness (criterion 1, a step in `--tabs` that prints the widths). Sabotage: drop the media rule, and the width check must fail.
 - **Files:** `index.html` (the open-posture block ~6096–6170, 1637; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, `tools/visual/harness.js` (the width check).
 - **Risk:** low (904 only).
-- **Status:** ready. Owner's answer (2026-11-24): all as recommended: **A, the lead in two columns**.
+- **Status:** shipped in v3.700 (PR #299), awaiting the owner's merge. The harness prints a lead check on tabs-progress-dark-904.
 
 ### UX-61: The floating layer: the rest pill and the undo pill as one surface, stacked
 - **Why:** two things float above the tab bar during a session, and neither looks like Today. Renders: `unify-10.png` and `unify-11.png`.

@@ -5590,6 +5590,21 @@
     #analysisView > *{ grid-column:1 / -1; }
     #analysisView > .card{ grid-column:auto; }
     #analysisView > #analysisFirstRun{ grid-column:1 / -1; }
+    /* v3.700 (UX-60, owner 2026-11-24: A): the lead on the dashboard's own two
+       columns, so the e1RM chart is a phone column wide (its viewBox labels
+       about 14px, not 21) and the next session and the muscle ledger sit
+       beside it, above the fold. The lift chips span both. 402 is untouched. */
+    #analysisView > .progress-lead{
+      max-width:none; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
+      column-gap:var(--pane-gap); align-items:start;
+    }
+    .progress-lead > .pl-lifts{ grid-column:1 / -1; grid-row:1; }
+    .progress-lead > .pl-label{ grid-column:1; grid-row:2; }
+    .progress-lead > .pl-answer{ grid-column:1; grid-row:3; }
+    .progress-lead > .e1rm-chart{ grid-column:1; grid-row:4 / span 2; }
+    .progress-lead > .pl-next{ grid-column:2; grid-row:2 / span 2; margin-top:0; }
+    .progress-lead > .muscle-ledger{ grid-column:2; grid-row:4; margin-top:0; }
+    .progress-lead:not(:has(> .pl-answer)) > .muscle-ledger{ grid-column:1 / -1; grid-row:auto; }
     /* Belongs to the session, so it spans the session pane rather than the
        whole screen: from the column's left edge to the crease gutter. */
     .sticky-day-header{
@@ -7820,7 +7835,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.699';
+const APP_VERSION = '3.700';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9763,6 +9778,9 @@ const WHATS_NEW = {
   ]},
   '3.699': { headline: 'The whole month in History', points: [
     'History\'s calendar shows the rest of this month as faint dates instead of an empty block under today.',
+  ]},
+  '3.700': { headline: 'Progress on a wide screen', points: [
+    'On an unfolded phone, the top of Progress uses two columns: the chart stays a sensible size on the left, with your next session and sets per muscle beside it.',
   ]},
 };
 
