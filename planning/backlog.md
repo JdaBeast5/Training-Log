@@ -5981,7 +5981,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** extend BL-90's `test-custom-exercise-names.js` with a `BL-91` block, or add `test-custom-exercise-sets.js` if BL-90 hasn't merged.
 - **Files:** `index.html` (the submit handler 42309–42335; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Only the add form changes, and no stored data. Entries already saved as `3×10` stay as they are.
-- **Status:** shipped in v3.707 (PR pending, stacked on #312), awaiting merge. Test in `test-custom-exercise-sets.js` (BL-90 hadn't merged). Also accepts "3 X 10"; "10" alone is refused. Re-pin: test-custom-exercise-names (the sandbox gains `hasNumericSetPrefix`; "3x8" is now stored "3×8").
+- **Status:** shipped in v3.707 (PR #315, stacked on #312), awaiting merge. Test in `test-custom-exercise-sets.js` (BL-90 hadn't merged). Also accepts "3 X 10"; "10" alone is refused. Re-pin: test-custom-exercise-names (the sandbox gains `hasNumericSetPrefix`; "3x8" is now stored "3×8").
 
 ### BL-92: A custom exercise can be swapped like any other
 - **Why (exercise-auditor, verified at v3.701):**
