@@ -1987,3 +1987,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - `#customExNameSuggest` and `#customExNameNote` are in the add form.
   - **Sandbox rule:** a suite extracting `entriesForExercise`, `getCustomExercises` or `saveExSet` needs `exerciseInfo`, `let _exNameIndex = null;`, `exerciseNameIndex` and `canonicalExerciseName`.
 - **Next:** 72e BL-91 (a blank sets field never silently becomes 3×10).
+- v3.707 (BL-91, slot 72e, on #312): the add form refuses blank or unparseable sets ("Add sets × reps, for example 3×8-12", focus to the field) and stores a leading `NxM` with ×. Test: `test-custom-exercise-sets.js`.
+- **Next:** 72f BL-92 (a custom exercise can be swapped like any other; after BL-90).
