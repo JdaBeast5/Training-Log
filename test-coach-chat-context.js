@@ -71,7 +71,8 @@ test('REAL invocation (v3.371): a chat that is only a no-key notice and a questi
 // volumeModifiersApply, VOLUME_MODIFIER_PROGRAMS and isCustomProgramKey.
 const { extractConst } = require('./testHelpers.js');
 const lineOf = (goal, program) => runSandbox([extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
-  ...['isCustomProgramKey', 'volumeModifiersApply', 'goalVolumeAdjustment', 'goalVolumeContextLine'].map(f => extractFunction(src, f))],
+  ...['isCustomProgramKey', 'volumeModifiersApply', 'customRunsAsWritten' /* 2026-11-30 (v3.704, BL-88) */, 'goalVolumeAdjustment', 'goalVolumeContextLine'].map(f => extractFunction(src, f)),
+  "var programs = {'custom:abc': {label: 'Mine', custom: true, blocks: true, days: {}}, 'custom:new': {label: 'New', custom: true, blocks: false, days: {}}};"],
   `__capture.push(goalVolumeContextLine(${JSON.stringify(goal)}, ${JSON.stringify(program)}));`)[0];
 // v3.518's lines, copied as the snapshot.
 const HYP_V3518 = 'Training volume: the app is adding one set per exercise to their sessions because their goal is muscle gain (ACSM 2026 guidance — hypertrophy is driven mainly by weekly volume, ~10+ sets per muscle group). Factor that in rather than suggesting they add more volume on top without reason.';
@@ -87,7 +88,10 @@ test('BL-65 criterion 1: on a gated program (oly, medical, climbing) the line sa
 
 test('BL-65 criterion 2: gain on Strength & Size, and on a custom program, is byte-identical to v3.518', (assert)=>{
   assert.strictEqual(lineOf('gain', 'strength'), HYP_V3518);
+  // 2026-11-30 (v3.704, BL-88): custom:abc stands for a program with blocks on (made before v3.704, migrated; or BL-89's switch); custom:new for one run as written.
   assert.strictEqual(lineOf('gain', 'custom:abc'), HYP_V3518);
+  assert.match(lineOf('gain', 'custom:new'), /this program keeps its written set counts/);
+  assert.match(lineOf('performance', 'custom:new'), /this program keeps its written set counts/);
 });
 
 test('BL-65 criterion 3: performance on Strength & Size names the hypertrophy-range cap and that heavy work keeps its sets', (assert)=>{

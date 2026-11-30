@@ -156,7 +156,8 @@ test('the backup comes first: if it can\'t be written, nothing moves', async (as
 });
 
 test('the move waits for its inputs: runMigrations marks it pending and stamps 8; finishTrailingSlotsMove (after styles and custom programs load) stamps 9 only on success', async (assert)=>{
-  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 9;/);
+  // 2026-11-30 (v3.704, BL-88): v10 (custom programs' blocks flag) follows v9; the v9 hold below is unchanged.
+  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 10;/);
   const rm = extractFunction(src, 'runMigrations');
   assert.match(rm, /if\(version < 9\) trailingSlotsMovePending = true;/);
   assert.match(rm, /const stamp = trailingSlotsMovePending \? Math\.min\(SCHEMA_VERSION, 8\) : SCHEMA_VERSION;/);

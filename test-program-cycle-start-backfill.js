@@ -23,7 +23,7 @@
 // logic — same technique test-superset-warmup-ramp-eligibility.js already
 // established for a self-contained snippet living inside a much larger,
 // heavily-dependent function.
-const { readIndexSource, extractFunction, runJsdom, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, extractFunction, runJsdom, makeRunner, extractConst } = require('./testHelpers.js');
 const vm = require('vm');
 
 const src = readIndexSource();
@@ -89,7 +89,11 @@ async function meso({today, dates, manual = false, noStart = false}){
     const __s = ${JSON.stringify(store)};
     window.storage = { get: async k => { if(k in __s) return {value: __s[k]}; throw new Error('no key'); } };
     function getTodayKey(){ return ${JSON.stringify(dayKey(today))}; }
-  `, ['const DELOAD_CYCLE_WEEKS = 5;', extractFunction(src, 'getMesocycleWeek'), extractFunction(src, 'isDeloadWeek'),
+  `, ['const DELOAD_CYCLE_WEEKS = 5;', extractFunction(src, 'getMesocycleWeek'),
+    // 2026-11-30 (v3.704, BL-88): isDeloadWeek reads customRunsAsWritten(activeProgram); a built-in program here.
+    "var activeProgram = 'strength'; var programs = {};", extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
+    extractFunction(src, 'isCustomProgramKey'), extractFunction(src, 'volumeModifiersApply'), extractFunction(src, 'customRunsAsWritten'),
+    extractFunction(src, 'isDeloadWeek'),
     'window.__w = getMesocycleWeek; window.__d = isDeloadWeek;']);
   return {week: await window.__w(), deload: await window.__d()};
 }

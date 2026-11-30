@@ -1968,3 +1968,9 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - 2026-11-30: #301 merged. #303 (planning) added the "Bring your own routine" batch at 72a–72f, ahead of BL-52.
 - v3.703 (BL-87, slot 72a, PR #304): `enterProgram(key)` (save, loadDayOrder, loadWeekProgress, renderTabs, renderWorkout) is the create handler's way in; UX-74's builder should call it too. `renderTabs` skips a day id with no `dayDefs` entry. Test: `test-custom-program-create.js`, the first suite to drive `wireCustomProgramUI`.
 - **Next:** 72b BL-88 needs the owner's choice 1; 72c BL-89 waits on BL-88; so 72d BL-90 (library names whatever the case) is next ready.
+- v3.704 (BL-88, slot 72b, PR #306, owner choice 1 (a), stacked on #304):
+  - `customRunsAsWritten(program)` is new; `volumeModifiersApply` reads `programs[key].blocks === true` for custom keys.
+  - **SCHEMA_VERSION is 10:** the v10 block writes `blocks:true` on pre-existing custom programs. `makeCustomProgram` writes `blocks:false`.
+  - Sandboxes that extract `volumeModifiersApply` or `isDeloadWeek` now need `customRunsAsWritten` (and `programs`, `activeProgram`).
+  - Test: `test-custom-program-as-written.js`.
+- **Next:** 72c BL-89, the switch: it now has the field to write. Its spec says the owner confirms the stored-data change in the builder session; under (a) the field already exists in storage, so ask once before building.

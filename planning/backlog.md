@@ -6074,7 +6074,11 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
     - running migrations twice changes nothing.
     - This is a **stored-data change**.
   - **(b) Everyone goes off.** No migration and no stored change; the What's New line tells existing users where the switch is (BL-89).
-- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, existing custom programs keep their blocks through a one-time migration flag (`SCHEMA_VERSION` bump). **Stored-data change:** the owner also confirms it in the builder session before it is built. Roadmap slot 72b.
+- **Owner's answer (2026-11-30, in the builder session):** "A". Choice 1 (a), and the stored-data change confirmed: the question named it.
+- **Status:** shipped in v3.704 (PR #306, stacked on #304), awaiting merge.
+  - **Built:** `volumeModifiersApply` is true for a custom key only with `blocks === true`. `customRunsAsWritten(program)` gates `isDeloadWeek` (after the manual override), `mesocyclePhaseTag`, the bib's week and the recap's block variant and week title. A recap with no phase says "Your program, as you wrote it." rather than a bare ".".
+  - **Stored data:** schema v10 writes `blocks:true` on each stored program without the field. `makeCustomProgram` writes `blocks:false`, so a re-run (the stamp can be held back) never touches a newer program.
+  - **Checked in Chromium:** a program made on v3.703 reloads on v3.704 as `blocks:true`, schema 10, "Week 1 of 5 · Accumulation". A program made on v3.704 is `blocks:false`, with no tag and no scheduled deload.
 
 ### BL-89: One switch per program for the blocks and goal volume (default off) — **stored-data change**
 - **Why:** BL-88 turns goal volume, the 5-week block and the ±1 set off for custom programs. The auditor's rule keeps them available as one opt-in per program, so a lifter who wants the app's periodisation on their own split can have it.
