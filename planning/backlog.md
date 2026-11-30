@@ -5153,7 +5153,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js`, the test and `tools/visual/harness.js` (two states).
   - Re-pin with dated notes: `test-dialog-focus-ring.js` and `test-a11y-keyboard-focus.js`. Focus moving from the first control to the dialog is a deliberate behaviour change, with VoiceOver reading the sheet's name first.
 - **Risk:** medium, because focus behaviour changes. Before merge, check on the owner's iPhone with VoiceOver on that each sheet announces its title.
-- **Status:** shipped in v3.697 (PR #296), awaiting the owner's VoiceOver check on device and merge. The harness gained tabs-exhistory and tabs-search.
+- **Status:** done (v3.697, PR #296, merged 2026-11-30).
 
 ### UX-58: "Who's training?": the first screen, and the profile switcher
 - **Why:**
@@ -5180,7 +5180,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-picker-frame.js`. Sabotage: drop the `is-first-run` toggle, and criterion 1 must fail.
 - **Files:** `index.html` (3818–3856, 4944, 6445–6470, `showUserPicker` 11159; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, and `tools/visual/harness.js` (one state).
 - **Risk:** low. It's the first impression, so the PR shows both states in both themes.
-- **Status:** ready. Owner's answer (2026-11-24): all as recommended: **C**, a full screen on first run and a sheet when switching.
+- **Status:** shipped in v3.698 (PR #297), awaiting the owner's merge. The current-profile ink marker was not built (no marker in the markup, which the item keeps unchanged); offered as a follow-up.
 
 ### UX-59: History's month: the empty rows after today
 - **Why (by design or not):** not by design.

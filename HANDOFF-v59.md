@@ -1946,3 +1946,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80m3 UX-56 (the coach chat as a bottom sheet, option A).
 - v3.696 (UX-56, PR #295): the coach panel is a bottom sheet (z 120, 0.6 backdrop, right column when unfolded). The harness has `tabs-chat-<theme>-402`, a viewport shot. **Note:** `--tabs` full-page shots misplace fixed sheets; use `fullPage:false` for any new sheet state.
 - v3.697 (UX-57, PR #296): `syncFocusTrap` focuses the dialog (tabindex -1); Tab goes to its first control. `--focus-ring-color` is the ink. `.exh-stats` shares `.finish-totals`. **Unverified:** VoiceOver on device (the owner checks before merge).
+- v3.698 (UX-58, PR #297): the picker is a sheet when switching and a full screen on first run (`.is-first-run`, set by showUserPicker). The harness has `tabs-switch-<theme>-402`.
+- **Next:** 80m6 UX-59 (History's month: faint numerals for the rest of the month, option A).
