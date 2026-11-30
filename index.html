@@ -6073,6 +6073,10 @@
       <div id="programSourceNote"></div>
 
       <div class="custom-program-box">
+        <div id="customProgBlocksRow" hidden>
+          <label class="save-to-library-label"><input type="checkbox" id="customProgBlocksToggle"><span>Use Platestep's deloads and volume</span></label>
+          <div class="history-hint field-note">Off: your sets and reps stay exactly as you wrote them, every week. On: every 5th week is a lighter deload, and sets build through each block. Switching starts the block again at week 1.</div>
+        </div>
         <label class="care-label" for="customProgName">Your own program</label>
         <div class="history-hint field-note">An empty program with as many days as you want. Add exercises as usual; delete it any time.</div>
         <input type="text" id="customProgName" class="care-input" placeholder="e.g. Off-season block" maxlength="40" autocomplete="off">
@@ -7807,7 +7811,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.704';
+const APP_VERSION = '3.705';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9766,6 +9770,9 @@ const WHATS_NEW = {
   '3.704': { headline: 'Your own programs run as you write them', points: [
     'A program you make from now on runs exactly as written: no added or capped sets and no scheduled deload. Your next set is still suggested.',
     'Programs you made before this update keep the extra sets and deloads they had.',
+  ]},
+  '3.705': { headline: 'Deloads and volume, your choice', points: [
+    'On a program you made, Training Style in Settings has a switch: "Use Platestep\'s deloads and volume". Off, your sets stay as written; on, every 5th week is a deload and sets build through each block.',
   ]},
 };
 
@@ -16997,7 +17004,39 @@ async function enterProgram(key){
   renderWorkout();
 }
 
+// v3.705 (BL-89): one switch per custom program for the block, goal volume
+// and the ±1 set (BL-88's blocks field). Shown only on a custom program.
+function toggleCustomBlocksCard(){
+  const row = document.getElementById('customProgBlocksRow');
+  const box = document.getElementById('customProgBlocksToggle');
+  if(!row || !box) return;
+  const mine = isCustomProgramKey(activeProgram) && !!programs[activeProgram];
+  row.hidden = !mine;
+  box.checked = mine && programs[activeProgram].blocks === true;
+}
+
+// Writes the field on the program's own stored object and on programs[key]
+// (false, not deleted: BL-88's v10 step treats a program without the field as
+// one made before v3.704), restarts the block clock as a program switch does,
+// and repaints.
+async function setCustomProgramBlocks(key, on){
+  if(!isCustomProgramKey(key) || !programs[key]) return false;
+  const map = await readCustomPrograms();
+  if(!map[key]) return false;
+  map[key].blocks = !!on;
+  await writeCustomPrograms(map);
+  programs[key].blocks = !!on;
+  try{ await window.storage.set('program-cycle-start', getTodayKey()); }catch(e){}
+  renderWorkout();
+  return true;
+}
+
 function wireCustomProgramUI(){
+  const blocksBox = document.getElementById('customProgBlocksToggle');
+  if(blocksBox) blocksBox.addEventListener('change', async ()=>{
+    await setCustomProgramBlocks(activeProgram, blocksBox.checked);
+    toggleCustomBlocksCard();
+  });
   const createBtn = document.getElementById('customProgCreate');
   const nameEl = document.getElementById('customProgName');
   const daysEl = document.getElementById('customProgDays');
@@ -17068,6 +17107,7 @@ async function renderProgramSelector(trendStatus){
   descEl.textContent = programs[activeProgram].short;
   overviewEl.textContent = programs[activeProgram].overview;
   togglePosingCard();
+  toggleCustomBlocksCard(); // v3.705 (BL-89)
   toggleMartialArtCard();
   toggleCyclingCard();
   toggleWatersportsCard();
@@ -17110,6 +17150,7 @@ async function renderProgramSelector(trendStatus){
     renderWorkout();
     renderDaysPerWeekWarning();
     togglePosingCard();
+    toggleCustomBlocksCard(); // v3.705 (BL-89)
     toggleMartialArtCard();
     toggleCyclingCard();
     toggleWatersportsCard();

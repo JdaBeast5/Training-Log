@@ -1974,3 +1974,9 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - Sandboxes that extract `volumeModifiersApply` or `isDeloadWeek` now need `customRunsAsWritten` (and `programs`, `activeProgram`).
   - Test: `test-custom-program-as-written.js`.
 - **Next:** 72c BL-89, the switch: it now has the field to write. Its spec says the owner confirms the stored-data change in the builder session; under (a) the field already exists in storage, so ask once before building.
+- v3.705 (BL-89, slot 72c, PR #309 on #306, owner "Go"):
+  - `#customProgBlocksRow`/`#customProgBlocksToggle` sit at the top of the custom-program box. `toggleCustomBlocksCard()` runs from `renderProgramSelector` and its `onchange`.
+  - `setCustomProgramBlocks(key, on)` writes `blocks` (true or false, never deleted), resets `program-cycle-start` and runs `renderWorkout`.
+  - Test: `test-custom-program-blocks-switch.js`.
+  - **Flagged:** the manual deload note's "Every 5th week is already a deload".
+- **Next:** 72d BL-90 (library names whatever the case).
