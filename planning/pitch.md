@@ -159,6 +159,14 @@ At one merge a day (your pace, an assumption) that's about ten weeks of ready wo
 ## Decisions only you can make
 
 ### Owner's answers, 2026-11-07
+- **Owner (2026-11-30), foldables (the iPhone Duo; `design-vision.md` §10, `business.md` §9):**
+  - **The rail** for unfolded navigation (UX-82 A), "Go with your recommendation". It's always on the left, because the clock stays on the right in both orientations.
+  - **The foldable fixes go ahead of the held migrations** (roadmap 72g–72q, after the routine bug batch): "yes".
+  - **The version line** ends the right page unfolded (UX-84): "yes".
+  - **A render of the two-page finish and recap** (UX-90): "yes", from the design-engineer after UX-80 ships.
+  - **Bench mode** (UX-91): "I have not tested it, so revisit".
+  - **No pinch** on History and Coach, so the 2.6% zoom is a defect to find. He'll send the Diagnostics → Screen readout and a crease-guide photo once UX-92 ships.
+  - **TOOL-03:** "Partner with the other agents to coordinate that". The design-engineer builds it next.
 - **Owner (2026-11-23), the money plan (PR #216): "1-6 yes", then "Call it Plus":**
   - **BIZ-27, yes.** The rule is now: everything in the app at public launch is free forever; safety is never paid; no ads, ever; an optional membership holds *new* extras, on the phone or on our servers. BIZ-21's T1 and T3 no longer gate the on-device extras, and web payments run alongside Play (BIZ-22). BIZ-18's hold is lifted, and it ships the new "What's free" paragraph (`launch-copy/whats-free.md`).
   - **BIZ-28, yes:** a web-only "Support Platestep" Founding Supporter link at the web launch (roadmap slot 92a). $19.99 buys a year of Plus at the founding price, refundable until it ships.

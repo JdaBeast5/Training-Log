@@ -45,6 +45,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Later, at 86a–86g,** after the launch gate. UX-85 to UX-89 are `ready (after BL-38)`, so the loop can't take them early.
   - **Renumbered:** the foldables' UX-74 (the Screen readout) is now **UX-92**, because the routine builder at 75d already had UX-74.
   - **Count:** **6 ready** (UX-92 now; UX-75, UX-76 and UX-77 after TOOL-03; UX-78 and UX-81 after UX-75), **1 ready on a chain** (UX-80, after UX-79), **5 later and ready after BL-38** (UX-85 to UX-89), **5 †** (UX-79 through UX-82, UX-82, UX-84, UX-90 and UX-91), and UX-83 waiting on the device.
+  - **After the owner's answers (2026-11-30):** **10 ready on a chain** (UX-92 now; UX-75, UX-76, UX-77 and UX-84 after TOOL-03; UX-78 and UX-81 after UX-75; UX-82 after UX-77; UX-79 after UX-82; UX-80 after UX-79), **5 later** (UX-85 to UX-89, after BL-38), **2 not ready** (UX-90, render first; UX-91, revisit), and UX-83 waiting on the device. No dagger is left in 72g–72q.
 
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
@@ -211,6 +212,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
      - *Why here and not at 61a–61k:* the business call was written against v3.701, before the routine bug batch (72a–72f) reached `Branch-1`. At 61a these items would have jumped ahead of it. The owner approved the bug batch "right after UX-61": a crash and trust bugs in a shipped feature. So the foldables go straight after it and still ahead of BL-52 (73a), as the business call wanted, so they aren't stacked behind the launch-gate migrations. The cost to the bug batch is nothing (BL-90 and BL-91 build first). The cost to the foldables is one or two PRs.
      - *No collisions:* the bug batch edits the custom-program code (`createCustomProgram`, `wireCustomProgramUI`, the add form, the name matcher). These items edit the `[OPEN POSTURE]` and `[HINGE]` CSS, Diagnostics, the header buttons and Coach's composer. The only shared lines are `APP_VERSION`, `WHATS_NEW` and sw.js `VERSION`, which stacking handles. No `claude/auto-*` PR is open (2026-11-30).
      - *Order inside the block:* UX-82 now comes before UX-79 and UX-80. UX-79's narrowed header carries the header buttons with it (`header{position:relative}`), and only the rail is rendered, so UX-79 waits for the owner's rail-or-bar answer. UX-78 and UX-81 move ahead of it because they don't depend on that answer.
+     - *Owner's answers, 2026-11-30:* the rail (A); the foldables stay ahead of the held migrations at 72g–72q ("yes"); the footer moves (UX-84); a render for UX-90; Bench mode revisited later; no mirrored rail. The full list is in `backlog.md` → "Design (UX): foldables" → "Owner's answers, 2026-11-30".
      - *What gates what:* UX-75 to UX-77 wait for **TOOL-03** (the harness at the Duo's shape, outside the loop), which must mark itself `done` in `backlog.md` when it merges. An "after X" item waits until X is merged (`automation.md` §1.8), so a dependent item never stacks in the same batch as its prerequisite.
    - 72g. **UX-92:** Settings → Diagnostics shows the screen (viewport, DPR, insets, zoom, posture) and a crease guide *(ready; first because it turns the inferred geometry into measurements, and needs no harness. Written as UX-74, renumbered because the routine builder at 75d has that id)*
    - 72h. **UX-75:** the bar, date bar, toasts and sheets match the panes (D2) *(ready after TOOL-03)*
@@ -218,11 +220,11 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 72j. **UX-77:** the header's buttons stay out of the status column (D1, the cog under the clock) *(ready after TOOL-03)*
    - 72k. **UX-78:** the milestone banner docks to the right page (D8) *(ready after UX-75, whose column tokens it docks to)*
    - 72l. **UX-81:** Coach's composer at the left page's foot, above the keyboard; the disclaimers keep their words *(ready after UX-75)*
-   - 72m. **UX-82:** unfolded navigation, a rail or the bar *(† owner picks; recommendation: the rail. On A, ready after UX-77; on B, ready after UX-92's crease photo)*
-   - 72n. **UX-79:** one row of chrome per page; the right page starts at the top (D5, D9) *(† through UX-82: on A, ready after UX-82; on B, the design-engineer adds the bar layout first)*
-   - 72o. **UX-80:** Log set on screen unfolded, without scrolling *(ready after UX-79; the mission item: one tap per set on the device he trains with. It's now on the owner's rail-or-bar answer)*
-   - 72p. **UX-83:** Progress scrolls inside itself unfolded (D6, the device-only bar drift) *(waiting on UX-92's readout from the device)*
-   - 72q. **UX-84:** the build stamp ends the right page, not a fixed strip (D7) *(† owner: recommendation yes)*
+   - 72m. **UX-82:** unfolded navigation: the rail on the left *(ready after UX-77; owner 2026-11-30: option A, "Go with your recommendation"; always on the left, because the clock stays on the right in both orientations)*
+   - 72n. **UX-79:** one row of chrome per page; the right page starts at the top (D5, D9) *(ready after UX-82; built to the rail renders)*
+   - 72o. **UX-80:** Log set on screen unfolded, without scrolling *(ready after UX-79; the mission item: one tap per set on the device he trains with)*
+   - 72p. **UX-83:** Progress scrolls inside itself unfolded (D6, the device-only bar drift) *(waiting on UX-92's readout, which the owner sends once UX-92 ships)*
+   - 72q. **UX-84:** the build stamp ends the right page, not a fixed strip (D7) *(ready after TOOL-03; owner yes 2026-11-30)*
 73. **BIZ-26:** the barcode library loads with an integrity hash
 73a. **BL-52:** variant- and style-scoped history keys, with a migration *(audit fold-in; owner yes 2026-11-08; after BL-51 has stamped names for some weeks, and before BL-37 so its migration can attribute entries)*
 74. BL-37: rebuild the low day-count variants *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
@@ -311,8 +313,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - 86c. **UX-87:** no motion when the screen folds or unfolds *(ready after BL-38)*
   - 86d. **UX-88:** History unfolded: a compact month with its sessions under it *(ready after BL-38)*
   - 86e. **UX-89:** Learn unfolded: the right page is never empty *(ready after BL-38)*
-  - 86f. **UX-90:** the finish sheet and weekly recap as a two-page spread *(† owner sees a render first; the best foldable screenshot)*
-  - 86g. **UX-91:** Bench mode, "Prop it up" *(† only if the owner props the Duo up at the gym)*
+  - 86f. **UX-90:** the finish sheet and weekly recap as a two-page spread *(not ready: owner yes 2026-11-30 to a render; the design-engineer renders it after UX-80 ships, and it builds after he approves the render)*
+  - 86g. **UX-91:** Bench mode, "Prop it up" *(† owner 2026-11-30: "I have not tested it, so revisit")*
 87. UX-15: the dead-CSS sweep (always the last UX item; it runs after UX-17c and after UX-61)
 88. **Program extensions** (written by the exercise-auditor 2026-11-09, against v3.528; full specs in `backlog.md` → "Program extensions"). BL-43, BL-46, BL-47 and BL-48 are written and slotted at 24a and 38a–c; BL-49 is unassigned.
    - 88a. **BL-41:** Powerlifting top single at RPE 8 with −10% back-offs (RPE mode only), then an optional meet peak from a stored meet date. Two versions, part 1 first. *(owner (a) 2026-11-09; ready after Phase 3, after BL-34)*
