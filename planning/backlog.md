@@ -6226,7 +6226,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - **One extra state per theme,** `tday-milestone-*-duo`: the milestone as it opens on load, so check 6 has a banner to measure (D8). Elsewhere check 6 prints `n/a`.
   - **Check 2 fails on every tab, not only History:** with no zoom the cog ends at 877 against the 867 limit (`.settings-cog{right:-10px}`, D1). The v3.701 screenshots only showed it under the clock on History and Coach because of their 1.026 zoom.
   - Against v3.701 (`134fb3f`), checks 1, 2, 3 (Food and History) and 5 print `FAIL`, as criterion 2 asks; v3.703's report is identical. Default mode: the same 33 states and PNG bytes as the parent's harness.
-- **Status:** done (PR #TBD, 2026-11-30; tooling only, no version)
+- **Status:** done (PR #314, 2026-11-30; tooling only, no version)
 
 ### UX-92: Settings → Diagnostics shows the screen, and a crease guide (F1)
 - **Why:** every number in `design-vision.md` §10.1 is inferred from screenshots: the viewport (951×669), the right inset (about 84), where the crease is, and why History and Coach render 2.6% larger. Two defects can't be reproduced off the device (D6, Progress's bar drifting while scrolling; the zoom). The owner can photograph a readout, which makes every later item exact. It's harmless on a phone.
