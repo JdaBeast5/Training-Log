@@ -150,11 +150,12 @@ test('UX-03 criterion 2 (UX-04): no rule outside Gym mode\'s own (out of scope) 
   assert.ok(blurred.filter(GYM).length <= 2, 'gym mode: ' + blurred.filter(GYM).join(', '));
 });
 
-test('UX-03 criterion 5: no rule outside Gym mode paints a radial-gradient; --aura is none in both themes', (assert)=>{
+test('UX-03 criterion 5: no rule outside Gym mode paints a radial-gradient; --aura is gone in both themes', (assert)=>{
   const radial = STYLE_RULES.filter(r => !GYM(r.selectorText) && /radial-gradient/.test(r.style.cssText)).map(r => r.selectorText);
   assert.deepStrictEqual(radial, []);
-  assert.strictEqual(darkRoot.style.getPropertyValue('--aura').trim(), 'none');
-  assert.strictEqual(lightRule.style.getPropertyValue('--aura').trim(), 'none');
+  // 2026-11-30 (v3.702, UX-15): --aura (none since UX-03, read by nothing) is retired (test-dead-css-sweep.js).
+  assert.strictEqual(darkRoot.style.getPropertyValue('--aura').trim(), '');
+  assert.strictEqual(lightRule.style.getPropertyValue('--aura').trim(), '');
 });
 
 test('UX-03 criterion 6: the launch paints var(--ground) in both themes; "Create my profile" (a .save-btn) is flat ink', (assert)=>{

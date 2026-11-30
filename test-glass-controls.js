@@ -74,7 +74,8 @@ test('REAL CSSOM (v3.580, UX-03): the primary .save-btn is a flat ink pill — n
   // 2026-11-29 (v3.687, UX-53): Today's ink rectangle, not a pill (test-button-grammar.js).
   assert.strictEqual(b.getPropertyValue('border-radius'), 'var(--r-control)');
   const flat = allRules().find(r => r.selectorText === ':root body' && !r.parentRule);
-  assert.strictEqual(flat.style.getPropertyValue('--cta-glow').trim(), 'none', 'the glow is off outside Gym mode');
+  // 2026-11-30 (v3.702, UX-15): --cta-glow, read by nothing, is retired (test-dead-css-sweep.js).
+  assert.strictEqual(flat.style.getPropertyValue('--cta-glow').trim(), '', 'no glow token left');
   assert.strictEqual(allRules().filter(r => r.selectorText === '.save-btn::after').length, 0);
   assert.strictEqual(root().getPropertyValue('--shine-gloss').trim(), 'none');
 });

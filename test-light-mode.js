@@ -104,11 +104,12 @@ test('REAL CSSOM (v3.481): the rest timer and the Up next wells read their fill 
   assert.strictEqual(decl('.rest-timer', 'background'), 'var(--rest-timer-fill)');
   assert.strictEqual(decl('.up-next-field', 'background'), 'var(--well-fill)');
   assert.match(tok(darkRoot, '--rest-timer-fill'), /rgba\(45,\s*49,\s*55,\s*0\.86\)/, 'dark: the value the rule held');
-  assert.match(tok(darkRoot, '--float-panel-fill'), /rgba\(38,\s*42,\s*49,\s*0\.94\)/);
+  // 2026-11-30 (v3.702, UX-15): --float-panel-fill, unread since the gym offer went (v3.654), is retired (test-dead-css-sweep.js).
+  assert.strictEqual(tok(darkRoot, '--float-panel-fill'), '');
   assert.match(tok(darkRoot, '--well-fill'), /overlay-black-rgb/);
   const light = lightRoots[0];
   // 2026-11-16 (v3.580, UX-03, flat ground): the floating panels are the solid white --surface-1 in light.
-  for(const t of ['--rest-timer-fill', '--float-panel-fill']) assert.strictEqual(res(light, t), '#FFFFFF', `${t} is white in light`);
+  for(const t of ['--rest-timer-fill']) assert.strictEqual(res(light, t), '#FFFFFF', `${t} is white in light`);
   assert.match(tok(light, '--well-fill'), /var\(--surface-white-rgb\)/, 'the well is an ink tint in light');
   const all = []; const walk = list => { for(const r of list){ if(r.type === 1) all.push(r); else if(r.cssRules) walk(r.cssRules); } }; walk(rules);
   const leftovers = all.filter(r => r.selectorText !== ':root' && r.selectorText !== ':root body' && /rgba\((45, ?49, ?55|38, ?42, ?49)/.test(r.cssText)).map(r => r.selectorText);

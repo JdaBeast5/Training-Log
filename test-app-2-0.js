@@ -108,7 +108,8 @@ test('REAL CSSOM + markup (v3.308): notices share one neutral style with a drawn
   const cs = (id, pseudo) => window.getComputedStyle(window.document.getElementById(id), pseudo);
   const noColour = /plate-(green|yellow)|cta-glow/;
   const rule = sel => CSS.replace(/\/\*[\s\S]*?\*\//g, '').match(new RegExp(sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\{[^}]*\\}'))[0];
-  assert.doesNotMatch(rule('.privacy-note, .care-disclaimer-card .care-disclaimer, .notice'), noColour, 'notices are neutral');
+  // v3.702 (UX-15): .notice left the list; no element ever carried it.
+  assert.doesNotMatch(rule('.privacy-note, .care-disclaimer-card .care-disclaimer'), noColour, 'notices are neutral');
   assert.doesNotMatch(rule('.care-disclaimer-card'), /plate-yellow/, 'no yellow outline');
   assert.match(rule('.privacy-note::before'), /mask:url\("data:image\/svg\+xml/, 'drawn lock');
   assert.strictEqual(cs('d').paddingLeft, '40px', 'room for the leading icon');
