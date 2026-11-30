@@ -32,11 +32,11 @@ This is the one order every build run follows. It supersedes the "Requested buil
 
 - **Bring your own routine (2026-11-30, against v3.701; owner: "Go with your recommendations"):** thirteen new items, with specs in `backlog.md` → "Bring your own routine". The design-engineer's renders are named there. No existing slot moved.
   - **The bug batch:** BL-87 to BL-92 go in at **72a–72f**, numbered so they come before BL-52 (73a, held until about 1 December). The build order then takes them right after UX-61 (v3.701).
-    - BL-88 waits for the owner's choice 1 (existing custom programs: keep their blocks through a migration flag, recommended, or all off).
+    - BL-88: owner picked (a) on 2026-11-30. It is a stored-data change, so it waits for the owner's confirmation in the builder session.
     - BL-89 is a **stored-data change** and waits for the owner's confirmation in the builder session.
   - **The features:** BL-96, BL-97, BL-98, UX-74 and BL-93 go in at **75a–75e**, after BL-37 and BL-38.
     - BL-96 comes after BL-52, because it reads keys through `exKeyForLocation`, which BL-52 changes.
-    - BL-97, BL-98 and UX-74 wait for choices 2–4 (imported weights, default sets and placement).
+    - BL-97, BL-98 and UX-74: owner picked all recommended on 2026-11-30.
   - **Parked:** BL-94 and BL-95.
   - **Count:** net **+7 ready** (BL-87, BL-89 after BL-88, BL-90, BL-91, BL-92, BL-96, BL-93 after UX-74), **4 †** (BL-88, BL-97, BL-98, UX-74), and 2 parked.
 
@@ -195,7 +195,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 72. **BL-50:** AI prompts know the clinical style (SAF-9)
    - *Bring your own routine, the bug batch (owner 2026-11-30; specs in `backlog.md` → "Bring your own routine"). These are numbered after slot 72 so the build order takes them before BL-52 (73a), right after UX-61. They fix trust bugs in a shipped feature: a lifter's own routine has to run as written before the launch gates.*
    - 72a. **BL-87:** creating a program never crashes the day picker *(ready)*
-   - 72b. **BL-88:** your own program runs as written: no goal volume, block or scheduled deload unless you switch them on † *(needs-owner, choice 1: (a) existing programs keep their blocks through a migration flag (recommended; stored-data change); (b) all off)*
+   - 72b. **BL-88:** your own program runs as written: no goal volume, block or scheduled deload unless you switch them on *(ready; owner picked (a) on 2026-11-30: stored-data change with a migration, so the owner confirms it in the builder session)*
    - 72c. **BL-89:** one switch per program, "Use Platestep's deloads and volume", default off *(ready after BL-88: **stored-data change**, a `blocks` field on the custom program with no migration; the owner confirms in the builder session)*
    - 72d. **BL-90:** exercise names match the library whatever the case, and the add form suggests library names *(ready)*
    - 72e. **BL-91:** a blank sets field never silently becomes 3×10 *(ready)*
@@ -206,9 +206,9 @@ This is the one order every build run follows. It supersedes the "Requested buil
 75. BL-38: Bodybuilding d6 "Upper Detail" *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
    - *Bring your own routine, the features (owner 2026-11-30). They come after the launch gates' program rewrites, and they build on the bug batch at 72a–72f.*
    - 75a. **BL-96:** your history follows the lift into a new routine (custom rows join the by-name history index) *(ready; after BL-52)*
-   - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here † *(needs-owner, choice 2: (a) amend D6 (recommended); (b) keep D6)*
-   - 75c. **BL-98:** default sets know compound from single-joint † *(needs-owner, choice 3: (a) 3×8–12 and 3×12–15 (recommended); (b) 3×10 for everything)*
-   - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) † *(needs-owner, choices 3 and 4: placement (a) last, under "Or", as rendered (recommended), or (b) first)*
+   - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here *(ready; owner picked (a) on 2026-11-30, amending D6)*
+   - 75c. **BL-98:** default sets know compound from single-joint *(ready; owner picked (a) on 2026-11-30)*
+   - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) *(ready; owner picked (a) for both choices on 2026-11-30)*
    - 75e. **BL-93:** "Make it your program?" after a Strong or Hevy import, from the file's workout titles *(ready, after UX-74)*
 76. BL-28: saved meals *(owner yes 2026-11-08, D5)*
 77. BL-29: import from Strong or Hevy into a separate "Imported" archive *(owner yes 2026-11-08, D6)*
