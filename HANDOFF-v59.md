@@ -1959,7 +1959,7 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
   - BL-27 waits until 21 days after BL-17's merge (#153, 2026-11-16), so not before 2026-12-07.
   - BL-39 and BL-40 need BL-37's relocation helper and BL-38's `LEGACY_SLOT_NAMES`; those wait with BL-52 (held to about 2026-12-01).
   - So 87 UX-15 was next.
-- v3.702 (UX-15, the dead-CSS sweep):
+- v3.702 (UX-15, the dead-CSS sweep, PR #301):
   - The harness has `--css-coverage` (Chromium's CSS coverage, unioned per mode into `<label>/css-coverage.json`). `tools/visual/css-sweep.js <files>` lists the rules no state used.
   - `test-dead-css-sweep.js` is the static half: every selector's classes and ids have a producer, every token is read, every keyframes is used.
   - Removed: `.notice` and 10 unread legacy tokens (listed in the backlog). Kept: the v2 scale tokens (`--fs-*`, `--dur-*`, `--ease-in-out`/`drawer`), named in the test as the one exception.

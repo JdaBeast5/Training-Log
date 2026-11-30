@@ -4227,7 +4227,7 @@ Ready items are listed in build order, then needs-owner items.
 - **Tools:** TOOL-01's harness (its full state matrix is the sweep's state list).
 - **Alignment note (2026-11-07):** runs after UX-17 if the owner approves that. Must ship before any Phase 5 step, so the retired confetti isn't a post-launch removal (business-manager B3).
 - **Today audit note (2026-11-17):** UX-30 deletes the confetti and the 2.0 celebration look, and UX-19 to UX-29 retire Today's glass leftovers as they go, so this sweep finds less on Today. It still runs last.
-- **Status:** shipped in v3.702 (PR pending), awaiting merge.
+- **Status:** shipped in v3.702 (PR #301), awaiting merge.
   - **Sweep (2026-11-30):** the harness's new `--css-coverage` over 106 states (default 33, --today 32 without `tday-firstrun`'s known timeout, --tabs 34, --store 7) left 527 of 1745 style rules unused in every state. Hover, focus and rare states account for those, so a rule goes only if the static check (`test-dead-css-sweep.js`) also finds no producer for it. Only `.notice` fails that check. The confetti and `--cta-gradient-*` were already gone.
   - **Removed:** `.notice` (off the notice rule's list); 10 unread tokens: `--aura`, `--glass-shadow`, `--surface2-rgb`, `--cta-glow`, `--elev-3`, `--focus-ring-glow`, `--glass-blur`, `--nav-glass-bg`, `--float-panel-fill`, `--index-glass-bg`.
   - **Kept on purpose:** UX-01's v2 scale tokens that nothing reads yet (`--fs-caption`/`meta`/`body`/`lead`/`head`/`figure-*`, `--dur-press`/`sheet`/`moment`, `--ease-in-out`/`drawer`). They're the design vocabulary, not the legacy look, and the test lists them by name.
