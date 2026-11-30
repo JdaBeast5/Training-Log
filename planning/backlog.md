@@ -4227,7 +4227,10 @@ Ready items are listed in build order, then needs-owner items.
 - **Tools:** TOOL-01's harness (its full state matrix is the sweep's state list).
 - **Alignment note (2026-11-07):** runs after UX-17 if the owner approves that. Must ship before any Phase 5 step, so the retired confetti isn't a post-launch removal (business-manager B3).
 - **Today audit note (2026-11-17):** UX-30 deletes the confetti and the 2.0 celebration look, and UX-19 to UX-29 retire Today's glass leftovers as they go, so this sweep finds less on Today. It still runs last.
-- **Status:** ready
+- **Status:** shipped in v3.702 (PR pending), awaiting merge.
+  - **Sweep (2026-11-30):** the harness's new `--css-coverage` over 106 states (default 33, --today 32 without `tday-firstrun`'s known timeout, --tabs 34, --store 7) left 527 of 1745 style rules unused in every state. Hover, focus and rare states account for those, so a rule goes only if the static check (`test-dead-css-sweep.js`) also finds no producer for it. Only `.notice` fails that check. The confetti and `--cta-gradient-*` were already gone.
+  - **Removed:** `.notice` (off the notice rule's list); 10 unread tokens: `--aura`, `--glass-shadow`, `--surface2-rgb`, `--cta-glow`, `--elev-3`, `--focus-ring-glow`, `--glass-blur`, `--nav-glass-bg`, `--float-panel-fill`, `--index-glass-bg`.
+  - **Kept on purpose:** UX-01's v2 scale tokens that nothing reads yet (`--fs-caption`/`meta`/`body`/`lead`/`head`/`figure-*`, `--dur-press`/`sheet`/`moment`, `--ease-in-out`/`drawer`). They're the design vocabulary, not the legacy look, and the test lists them by name.
 
 ### UX-16: The coach button moves into the header
 - **Why:** the floating chat button (`#coachFab`, 7461; tuck 48616; drag and stored position 48644–48720) covers content on every view at 402 px (see the incumbent screenshots). In the new world it's a plain 44 pt icon button in the header, beside Settings (as `today.html`'s header draws it).
@@ -5297,7 +5300,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js`, the test, and `tools/visual/harness.js` (three states and the overlap check).
   - Re-pin with dated notes any suite pinning the rest pill's 36 px radius or the undo pill's blue (grep `test-*.js`).
 - **Risk:** low to medium. These are the most-seen surfaces mid-session, and the stacking changes positions, not behaviour. Before merge, check on the owner's iPhone that "Undo" is reachable above the pill.
-- **Status:** shipped in v3.701 (PR #300), awaiting the owner's device check (Undo reachable above the pill) and merge. The harness prints a stack check on tabs-undo-scrolled.
+- **Status:** done (v3.701, PR #300, merged 2026-11-30). The owner's device check (Undo reachable above the pill) is still unconfirmed. The harness prints a stack check on tabs-undo-scrolled.
 
 ## Design (UX): the session flow, warm-ups, supersets and drop sets (design-engineer with the exercise-auditor, 2026-11-24)
 
