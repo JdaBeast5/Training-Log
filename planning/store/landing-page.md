@@ -108,7 +108,12 @@ When the Play listing is live, add a third column: "Or get it on Google Play" wi
 ## 3. What the page must not do
 
 - No analytics, pixels, session replay, embedded videos from third-party hosts or web fonts from a CDN. Any measurement is `needs-owner` (`marketing.md` §5).
-- No email capture at launch: it would need a server and a privacy basis. If the owner wants a waitlist later, that's its own `needs-owner` item.
+- ~~No email capture at launch.~~ **Revised 2026-11-30 (owner: "5 yes"):** one email sign-up form, under the install section. Its rules are in MKT-14 criterion 6:
+  - plain HTML that posts to the provider (no embed script, no pixel);
+  - one email field, double opt-in, tracking off;
+  - the line "We'll email you to confirm. Unsubscribe any time." with a link to `privacy.html#email-list`.
+
+  The provider is the owner's choice; Buttondown is recommended (BIZ-16). The form goes live with BIZ-18, under the public-copy gate.
 - No competitor names on this page. Comparisons, if approved, live on their own page (MKT-12, `launch-posts.md` §6).
 - No health claims, and none of the words "safe", "rehab" or "prevents".
 - No fake urgency, scarcity or social proof.

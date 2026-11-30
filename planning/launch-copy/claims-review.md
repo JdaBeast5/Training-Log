@@ -79,6 +79,8 @@ The clinician might also choose specific vetted videos for the clinical and Care
 
 **Question for the reviewer:** is "proven" defensible for every built-in program, including the clinical ones and the low day-count variants? The program audit scores the 2- to 4-day Bodybuilding and 3-day Powerlifting variants as under-dosed (H-3; BL-37 is needs-owner), and business.md:47 already says "proven" holds only for established programs at a proper dose. **Recommendation:** until BL-37 ships and this review passes, use marketing.md §2's fallback: "Programs built on published research, with the sources shown in the app." It's true today, because every program has a basis string and the Research sources view.
 
+**Owner's answer (2026-11-30, "4 softer"):** the recommendation is adopted. BIZ-35's promise reads "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." "Proven" can return after this review passes, as its own item, with the clinician's yes on record.
+
 ## 11. Existing disclaimers to confirm
 
 These lines already exist. The reviewer should confirm that they're enough, or reword them. BIZ-15's single-screen acknowledgement ("Use this with your care team's clearance.") is new copy, and it belongs in this review too.
