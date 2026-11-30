@@ -36,6 +36,9 @@ const scriptChunks = [
   extractFunction(src, 'getTodayKey'),
   extractConst(src, 'DELOAD_CYCLE_WEEKS'),
   extractFunction(src, 'getMesocycleWeek'),
+  'var activeProgram = \'strength\'; var programs = {};', // 2026-11-30 (v3.704, BL-88): isDeloadWeek reads customRunsAsWritten(activeProgram); a built-in program here.
+  extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
+  extractFunction(src, 'isCustomProgramKey'), extractFunction(src, 'volumeModifiersApply'), extractFunction(src, 'customRunsAsWritten'),
   extractFunction(src, 'isDeloadWeek'),
   extractFunction(src, 'loadManualDeloadPref'),
   extractFunction(src, 'applyManualDeloadPrefToUI'),

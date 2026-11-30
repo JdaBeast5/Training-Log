@@ -14,14 +14,16 @@ const chunks = [
   extractConst(src, 'DELOAD_CYCLE_WEEKS'),
   // v3.543 (BL-66): the tag now reads the program gate.
   extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
-  extractFunction(src, 'isCustomProgramKey'), extractFunction(src, 'volumeModifiersApply'),
+  extractFunction(src, 'isCustomProgramKey'), extractFunction(src, 'volumeModifiersApply'), extractFunction(src, 'customRunsAsWritten') /* 2026-11-30 (v3.704, BL-88) */,
   extractFunction(src, 'mesocyclePhaseTag'),
+  // 2026-11-30 (v3.704, BL-88): custom:abc stands for a program with blocks on (made before v3.704, migrated; or BL-89's switch); custom:new for one run as written.
 ];
+const STUB_PROGRAMS = "var programs = {'custom:abc': {label: 'Mine', custom: true, blocks: true, days: {}}, 'custom:new': {label: 'New', custom: true, blocks: false, days: {}}};";
 
 const { test, run } = makeRunner('test-mesocycle-phase-tag.js');
 
 function tagFor(cyclePos, inDeloadWeek, program = 'strength'){
-  const [result] = runSandbox(chunks, `__capture.push(mesocyclePhaseTag(${cyclePos}, ${inDeloadWeek}, ${JSON.stringify(program)}));`);
+  const [result] = runSandbox([...chunks, STUB_PROGRAMS], `__capture.push(mesocyclePhaseTag(${cyclePos}, ${inDeloadWeek}, ${JSON.stringify(program)}));`);
   return result;
 }
 
@@ -82,6 +84,14 @@ test('BL-66 criterion 1: (3, false, medical) → "Week 3 of 5", neutral class', 
 test('BL-66 criterion 2: strength and a custom program keep "Week 3 of 5 · Accumulation"', (assert)=>{
   assert.strictEqual(tagFor(3, false, 'strength').text, 'Week 3 of 5 · Accumulation');
   assert.strictEqual(tagFor(3, false, 'custom:abc').text, 'Week 3 of 5 · Accumulation');
+});
+
+test('BL-88 (v3.704): a custom program run as written names no week; a manual deload says "Deload" without "of 5"', (assert)=>{
+  assert.strictEqual(tagFor(3, false, 'custom:new').text, '');
+  const d = tagFor(5, true, 'custom:new');
+  assert.match(d.text, /Deload/);
+  assert.doesNotMatch(d.text, /of 5/);
+  assert.strictEqual(d.className, 'mesocycle-phase-tag deload');
 });
 
 test('BL-66 criterion 3: (5, true, medical) keeps "Week 5 of 5 · Deload" and the deload class', (assert)=>{

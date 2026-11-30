@@ -129,7 +129,7 @@ function sheetWindow({program = 'strength', mesoWeek = 4, workoutKeys, exCorpus,
      extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'), extractConst(src, 'RECAP_SEEN_KEY'),
      `var dayDefs = programs.strength.days; var dayOrder = Object.keys(dayDefs);`,
      ...['parseDateKey', 'formatDate', 'formatShortDate', 'dateKeyMinusDays', 'mondayOf', 'escapeHtml', 'toDisplayWeight', 'trimUnitNum', 'fmtWeight', 'dayInk',
-       'cycleWeekOf', 'mesocyclePhaseTag', 'isCustomProgramKey', 'volumeModifiersApply', 'bestLabel', 'isLoggedSet', 'computeWeekStats', 'weekShareTrainingStats',
+       'cycleWeekOf', 'mesocyclePhaseTag', 'isCustomProgramKey', 'volumeModifiersApply', 'customRunsAsWritten' /* 2026-11-30 (v3.704, BL-88) */, 'bestLabel', 'isLoggedSet', 'computeWeekStats', 'weekShareTrainingStats',
        'weekShareCardData', 'blockShareCardData', 'blockRecap', 'blockGainShown', 'isMissedSet', 'estimated1RM' /* v3.645 (MKT-05) */, 'weekStripStates', 'weeklyRecapModel', 'recapMissedLine', 'openRecapSheet', 'closeRecapSheet', 'weeklyRecapSeenThisWeek',
        'recapMayOpen', 'maybeShowWeeklyRecap', 'getWeeklyRecapInsight'].map(n => extractFunction(src, n)),
      'let recapCheckInflight = null, recapNothingFor = null;', extractConst(src, 'VIEW_RENDERERS'), 'window.VIEW_RENDERERS = VIEW_RENDERERS;']);

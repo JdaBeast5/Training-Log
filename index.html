@@ -7807,7 +7807,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.703';
+const APP_VERSION = '3.704';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -7820,7 +7820,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 9; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 10; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -9763,6 +9763,10 @@ const WHATS_NEW = {
   '3.703': { headline: 'Making a program no longer breaks the day list', points: [
     'Creating your own program with fewer days than the one you were on left the day list broken until you restarted the app. It now opens the new program with its own days.',
   ]},
+  '3.704': { headline: 'Your own programs run as you write them', points: [
+    'A program you make from now on runs exactly as written: no added or capped sets and no scheduled deload. Your next set is still suggested.',
+    'Programs you made before this update keep the extra sets and deloads they had.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -10175,6 +10179,24 @@ async function runMigrations(){
   // custom programs are loaded (finishTrailingSlotsMove); until it succeeds,
   // the stamp below stays at the old version so the next launch retries it.
   if(version < 9) trailingSlotsMovePending = true;
+
+  // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
+  // runs as written unless its blocks field is true. Programs made before this
+  // version keep the goal volume, the block and the scheduled deload they had:
+  // each one without the field gets blocks:true, once. createCustomProgram
+  // writes blocks:false from this version on, so a re-run (the stamp can be
+  // held back above) never touches a program made since.
+  if(version < 10){
+    try{
+      const map = await readCustomPrograms();
+      let changed = false;
+      for(const key of Object.keys(map)){
+        const def = map[key];
+        if(def && typeof def === 'object' && !Object.prototype.hasOwnProperty.call(def, 'blocks')){ def.blocks = true; changed = true; }
+      }
+      if(changed) await writeCustomPrograms(map);
+    }catch(e){}
+  }
 
   if(version < SCHEMA_VERSION){
     // Held back if the photo move didn't finish, so the next launch retries it.
@@ -16244,7 +16266,8 @@ function makeCustomProgram(name, dayCount){
       duration: '', exercises: [],
     };
   }
-  return {label, short: 'Your own program · ' + n + ' day' + (n === 1 ? '' : 's'), days, custom: true};
+  // v3.704 (BL-88): runs as written; BL-89's switch turns blocks on.
+  return {label, short: 'Your own program · ' + n + ' day' + (n === 1 ? '' : 's'), days, custom: true, blocks: false};
 }
 
 function validateCustomProgramName(name, existingLabels){
@@ -16429,6 +16452,7 @@ async function isDeloadWeek(){
   // toggle) always wins — a deliberate "I need this week to be lighter"
   // beats the automatic schedule, not the other way round.
   if(manualDeloadEnabled) return true;
+  if(customRunsAsWritten(activeProgram)) return false; // v3.704 (BL-88)
   const week = await getMesocycleWeek();
   return week % DELOAD_CYCLE_WEEKS === 0;
 }
@@ -28300,7 +28324,7 @@ function goalVolumeAdjustment(goal){
 
 // v3.542 (BL-65): the coach's "Training volume" context line, from the same
 // rules applyGoalVolume uses, so the coach never describes volume the person
-// doesn't see. Since BL-01 only the four lifting programs and custom programs
+// doesn't see. Since BL-01 only the four lifting programs and custom programs (with blocks on, BL-88)
 // take goal-based sets; since BL-07 the performance cap spares heavy work and
 // powerlifting/powerbuilding. Returns '' when there is nothing to say.
 function goalVolumeContextLine(goal, program){
@@ -28324,8 +28348,8 @@ function goalVolumeContextLine(goal, program){
 }
 
 function applyGoalVolume(exercises, goal, program){
-  // v3.518 (BL-01): only the four lifting programs, and custom programs,
-  // take goal-based sets. See VOLUME_MODIFIER_PROGRAMS.
+  // v3.518 (BL-01): only the four lifting programs, and custom programs
+  // with blocks on (BL-88), take goal-based sets. See VOLUME_MODIFIER_PROGRAMS.
   if(!volumeModifiersApply(program)) return exercises;
   const adj = goalVolumeAdjustment(goal);
   if(!adj) return exercises;
@@ -28401,14 +28425,22 @@ const COMPOUND_CATEGORIES = new Set(['squat', 'hinge', 'push', 'pull', 'oly', 'l
 // accumulation may add sets to. Every other built-in program (clinical,
 // prenatal, sport and skill plans) keeps the set counts it was written with:
 // those are dosed by tolerance or by skill practice, not by a hypertrophy set
-// target. Custom programs keep the pre-v3.518 behaviour, except that
-// applyGoalVolume never raises a jump-category exercise anywhere. A missing program
-// means no modifiers, so a caller that forgets to pass one gets the authored
-// sets, never extra ones. Deload (applyDeloadVolumeReduction) is not gated.
+// target. A missing program means no modifiers, so a caller that forgets to
+// pass one gets the authored sets, never extra ones.
+// v3.704 (BL-88): a custom program runs as written (no goal volume, block sets,
+// ±1 set or scheduled deload) unless its blocks field is true (BL-89's switch;
+// programs made before v3.704 were migrated to true). The scheduled deload
+// follows customRunsAsWritten in isDeloadWeek; on every other program it runs.
 const VOLUME_MODIFIER_PROGRAMS = new Set(['strength','bodybuilding','powerbuilding','powerlifting']);
 
 function volumeModifiersApply(program){
-  return VOLUME_MODIFIER_PROGRAMS.has(program) || isCustomProgramKey(program);
+  if(VOLUME_MODIFIER_PROGRAMS.has(program)) return true;
+  return isCustomProgramKey(program) && !!programs[program] && programs[program].blocks === true;
+}
+
+// v3.704 (BL-88): a custom program without blocks: no cycle, no scheduled deload.
+function customRunsAsWritten(program){
+  return isCustomProgramKey(program) && !volumeModifiersApply(program);
 }
 
 function cycleWeekOf(week){
@@ -28431,9 +28463,11 @@ function cycleWeekOf(week){
 // week that isn't functionally different would be a UI claim the code
 // doesn't support.
 function mesocyclePhaseTag(cyclePos, inDeloadWeek, program){
+  // v3.704 (BL-88): a program run as written has no block to name a week of.
+  if(customRunsAsWritten(program)) return inDeloadWeek ? {text: 'Deload', className: 'mesocycle-phase-tag deload'} : {text: '', className: 'mesocycle-phase-tag'};
   if(inDeloadWeek) return {text: `Week ${cyclePos} of ${DELOAD_CYCLE_WEEKS} · Deload`, className: 'mesocycle-phase-tag deload'};
   // v3.543 (BL-66): name the phase only where applyAccumulation really adds
-  // block sets (since BL-01, the four lifting programs and custom programs).
+  // block sets (since BL-01, the four lifting programs and custom programs; BL-88: with blocks on).
   // Elsewhere the week still counts toward the deload, which runs everywhere.
   if(!volumeModifiersApply(program)) return {text: `Week ${cyclePos} of ${DELOAD_CYCLE_WEEKS}`, className: 'mesocycle-phase-tag'};
   return {text: `Week ${cyclePos} of ${DELOAD_CYCLE_WEEKS} · Accumulation`, className: 'mesocycle-phase-tag'};
@@ -32121,7 +32155,7 @@ async function finishSheetModel(listEl, dateKey, program){
     }
     // milestone: 0 until checkNumberMilestone stamps it (once, and only when it may).
     // v3.650 (BL-78, owner 2026-11-24 (a)): the bib's week is the block week, as Today's header (WK 4/5).
-    share.bib = {number, milestone: 0, program: (programs[program] || {}).label || '', week: typeof week === 'number' ? cycleWeekOf(week) : null, weeks: DELOAD_CYCLE_WEEKS,
+    share.bib = {number, milestone: 0, program: (programs[program] || {}).label || '', week: typeof week === 'number' && !customRunsAsWritten(program) ? cycleWeekOf(week) : null, weeks: DELOAD_CYCLE_WEEKS, /* v3.704 (BL-88): no WK n/5 without a block */
       dateLabel: fmtDayLabel(dateKey), sets: stat('SETS'), lifts: stat('LIFTS'), minutes: stat('MIN'), lead: leadOut};
   }
   const dayTitle = document.getElementById('dayTitle');
@@ -50576,8 +50610,8 @@ async function weeklyRecapModel(weekStartKey){
   const programLabel = (programs[program] || {}).label || '';
   const lastDay = (strip.filter(d => d.state === 'trained').pop() || {}).id || activeDay;
   // v3.645 (MKT-05): the week a block ends in gets the block variant. Never on a
-  // clinical plan, or with no cycle started. Custom programs run the same cycle.
-  const block = !clinical && cycleStart ? await blockRecap(cycleStart, weekStartKey, end,
+  // clinical plan, or with no cycle started. Custom programs run the same cycle (BL-88: with blocks on).
+  const block = !clinical && cycleStart && !customRunsAsWritten(program) ? await blockRecap(cycleStart, weekStartKey, end,
     Object.keys(dayDefs).filter(id => dayDefs[id] && !dayDefs[id].rest).length) : null;
   if(block){
     return {weekStartKey, end, program: programLabel, strip, missed: strip.filter(d => d.state === 'missed'),
@@ -50587,8 +50621,9 @@ async function weeklyRecapModel(weekStartKey){
   }
   return {weekStartKey, end, program: programLabel, strip, missed: strip.filter(d => d.state === 'missed'),
     sessions: stats.workoutsCount, planned, sets: training.sets, minutes,
-    bests: bests.slice(0, 3), title: first ? 'Your first week, done' : counted ? `Week ${cycleWeekOf(mesoWeek - 1)}, done` : 'Last week, done',
-    next: `${tag}.` + (adds ? ` One more set on your first ${adds === 1 ? 'compound lift' : adds + ' compound lifts'}.` : ''),
+    bests: bests.slice(0, 3), title: first ? 'Your first week, done' : counted && !customRunsAsWritten(program) ? `Week ${cycleWeekOf(mesoWeek - 1)}, done` : 'Last week, done',
+    // v3.704 (BL-88): a program run as written has no phase to name.
+    next: (tag ? `${tag}.` : 'Your program, as you wrote it.') + (adds ? ` One more set on your first ${adds === 1 ? 'compound lift' : adds + ' compound lifts'}.` : ''),
     share: clinical ? null : weekShareCardData(stats.workoutsCount, training, lastDay)};
 }
 function recapMissedLine(missed){

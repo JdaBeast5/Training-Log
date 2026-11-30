@@ -36,6 +36,7 @@ const chunks = [
   extractConst(src, 'WARMUP_ELIGIBLE_CATEGORIES'),
   extractFunction(src, 'isCustomProgramKey'),
   extractFunction(src, 'volumeModifiersApply'),
+  extractFunction(src, 'customRunsAsWritten'), /* 2026-11-30 (v3.704, BL-88) */
   extractFunction(src, 'parseSetCount'),
   extractFunction(src, 'hasNumericSetPrefix'),
   extractFunction(src, 'replaceSetCount'),
@@ -113,8 +114,10 @@ test('criterion 1: every built-in program outside the allowlist, every style and
   assert.strictEqual(r.problemCount, 0, 'sets changed on gated programs:\n      ' + r.problems.join('\n      '));
 });
 
-test('positive control: the same days run as a CUSTOM program (ungated) do gain sets, so criterion 1 can see a rise', (assert)=>{
+// 2026-11-30 (v3.704, BL-88): a custom program takes the modifiers only with blocks on (a program made before v3.704, migrated to blocks:true; or BL-89's switch). test-custom-program-as-written.js covers the default, as written.
+test('positive control: the same days run as a CUSTOM program with blocks on (ungated) do gain sets, so criterion 1 can see a rise', (assert)=>{
   const [r] = runSandbox(chunks, PIPE + `
+    programs['custom:x'] = {label: 'Mine', custom: true, blocks: true, days: {}};
     const sets = (exs, name)=> (exs.find(e=>e.name===name) || {}).sets;
     const acl = MEDICAL_STYLES.rehabAcl.days.d4.exercises;
     const htn = MEDICAL_STYLES.hypertension.days.d2.exercises;
@@ -176,8 +179,10 @@ test('criterion 3: Athletic d4 Depth Jump stays 4×5 under goal gain, and the ju
 
 // Exception, by the item's own spec: jump-category exercises no longer take
 // goal volume on any program, custom included (criterion 3 pins that).
-test('criterion 4: a custom program gets the same output as before v3.518 (non-jump exercises)', (assert)=>{
+// 2026-11-30 (v3.704, BL-88): a custom program takes the modifiers only with blocks on (a program made before v3.704, migrated to blocks:true; or BL-89's switch). test-custom-program-as-written.js covers the default, as written.
+test('criterion 4: a custom program with blocks on gets the same output as before v3.518 (non-jump exercises)', (assert)=>{
   const [r] = runSandbox(chunks, PIPE + `
+    programs['custom:abc'] = {label: 'Mine', custom: true, blocks: true, days: {}};
     const exs = [
       {name:'Squat', sets:'3×5'},
       {name:'Romanian Deadlift', sets:'3×8'},
