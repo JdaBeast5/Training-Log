@@ -17,7 +17,9 @@ Owner: business-manager. Written 2026-11-07 against **v3.514** (`APP_VERSION`, `
    3. All data lives in one browser. The first backup nudge waits 10 sessions, and Safari ignores the persistence request.
    4. The AI features are wired into the most visible places, but they need the user's own Anthropic key, so for almost every stranger they are dead ends.
    5. There's no way to measure activation or retention, and nothing a user shares links back to the app.
-3. **Model (owner-approved 2026-11-07: three layers, "Love it").**
+3. **Revised 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`):** hybrid C supersedes layer 1 below. Free forever: logging, your own routines, history and charts, food, health tracking, backup and export, BYO-key AI, the three starter programs (Strength & Size, Bodyweight, Mobility & Flexibility), all 13 Medically Modified styles and Senior Strength & Balance, and a free membership on request. The other 20 built-in programs are in Platestep Plus after a 14-day trial. Anyone who logs a set before Plus launches keeps every program free.
+
+   **Earlier model, kept as the record: owner-approved 2026-11-07, three layers, "Love it".**
    1. **Free forever on the phone:** everything we build that runs on the device, with no ads and no quotas, including every built-in program.
    2. **Liftnext Pro, later:** a subscription only for new things that run on our servers (hosted AI, cloud sync). Early users get a founding price. The switch-on is triggered by metrics, not a date, and Play billing comes first.
    3. **Revenue that never touches the free app:** a coach plan where the coach pays and the clients stay free (BIZ-23), and paid programs written by real coaches with a revenue share (BIZ-24). The built-in programs stay free.
@@ -42,6 +44,10 @@ Owner: business-manager. Written 2026-11-07 against **v3.514** (`APP_VERSION`, `
 
 Every clause is true at v3.514. The privacy clause is "your **logs** stay on your phone", not "nothing leaves your phone": food search goes to USDA and Open Food Facts, and the AI features go to Anthropic with the user's key (6630).
 
+**The promise, revised again 2026-11-30 (owner: "4 softer"):** "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." *(Owner 2026-11-30, "4 softer": "Proven programs" becomes research-based wording until the clinician's review (BIZ-15) passes. It can come back after that review, as its own item, with the clinician's yes on record.)* It ships with BIZ-35 (roadmap 72f1). The "C" version below is kept as the record.
+
+**The promise, revised 2026-11-30 (owner: "C"):** "Proven programs that tell you what to lift next, one tap per set. **Free to log and to start, with no ads and no account,** and your logs stay on your phone." Every clause stays true once the library is behind Platestep Plus. It ships everywhere at once with BIZ-35 (README, page metadata, manifest, first screen). The promise above is kept as the record.
+
 **Two conditions found in the alignment round (2026-11-07, v3.516):**
 - **The privacy clause needs its exception said where it applies.** The AI features do send logs: Cross-Metric Insights (`generateCrossMetricInsights`, `index.html:42536`) sends body weight, nutrition, sleep, water, RPE, pain check-ins and PRs to Anthropic when the user taps it with their own key. The clause stays true by default only if every AI entry point says what it sends before the first use (an extension of BIZ-06). Otherwise the public line becomes "…and your logs stay on your phone unless you use AI with your own key."
 - **"Proven programs" holds only for established programs at a proper dose.** The program audit found the low day-count variants under-dosed (H-3; BL-37 is needs-owner). Until BL-37 ships, public copy should say "programs built on published research, with the sources shown in the app" (marketing.md §2's own fallback).
@@ -61,6 +67,10 @@ Prices are from `planning/research.md` §1 (dated snapshots, third-party sources
 
 **Positioning statement:** *the free, private training app that coaches you like the paid ones.* Against Strong and Hevy we compete on coaching, against Fitbod on proven programs, against MacroFactor on price, and against WHOOP on knowing the lifting. We do **not** compete on social, wearables or watch logging until the Capacitor track exists.
 
+**Positioning, revised 2026-11-30 (owner: "C"):** *the private training app that coaches you like the paid ones, and is free to log and to start.* "The free tier is the whole app" no longer holds, so it isn't used anywhere. What we still say: logging, progression on your own routines, your data and the starter programs are free, with no quotas.
+- The first differentiator below becomes **"no ads, and no paywall on logging, your data, the starter programs or anything safety-related"**.
+- The Hevy column's "how we win" becomes "a free tier with no quotas, plus a full library for less than Boostcamp".
+
 **Differentiators to protect** (don't trade these away for growth):
 - No ads, and no paywall on anything that costs nothing to run.
 - One-tap set logging, with tap counts enforced in tests (roadmap theme 5).
@@ -70,6 +80,20 @@ Prices are from `planning/research.md` §1 (dated snapshots, third-party sources
 ---
 
 ## 3. Business model: free at launch, Platestep Plus for new extras (revised 2026-11-23)
+
+> **Adopted 2026-11-30 (owner: "C"; `planning/trial-paywall-2026-12.md`, PR #307). This note wins over the 2026-11-23 note below wherever they differ.**
+>
+> - **Free forever:**
+>   - logging, your own routines, history and charts, food, health tracking, backup and export, BYO-key AI;
+>   - the starter programs **Strength & Size, Bodyweight, Mobility & Flexibility**;
+>   - **all 13 Medically Modified styles and Senior Strength & Balance** (safety is never paid);
+>   - a free membership on request (BIZ-31).
+> - **Platestep Plus:** the other 20 built-in programs, after a **14-day trial** that starts at the first logged set of a paid program. No card on the web; the end date is shown at the start, with a reminder 2 days before (BIZ-33, BIZ-34). Plus also keeps the extras below (coaching notes, early access, and later hosted AI and sync).
+> - **Grandfathering:** anyone who logs a set before Platestep Plus launches keeps every built-in program free, for good. Founding members keep $19.99 a year for the extras (BIZ-20).
+> - **Mid-block:** a trial that ends mid-block lets the user finish the current week, and no log is ever locked. Coach-assigned programs stay free to the client (BIZ-23).
+> - **Prices unchanged:** $5.99 a month or $39.99 a year. The trial applies from Plus v1 (BIZ-30).
+> - **The free list is fixed at launch.** No program on the free list ever moves behind Plus, and grandfathered users never lose access.
+> - **The public wording** is `planning/launch-copy/whats-free.md`, as rewritten 2026-11-30.
 
 > **Adopted 2026-11-23 (owner: "1-6 yes"; the paid tier is "Platestep Plus", "Call it Plus").** The owner wants income as the primary goal, with the community mission kept (`planning/monetization-2026-11.md`). This replaces one line of this section, and nothing else. **"Free forever on the phone, Pro only for server costs"** is now **"everything in the app at public launch stays free forever, safety is never paid, and an optional membership, Platestep Plus, holds *new* extras, on the phone or on our servers."** Where §3.3–§3.7 below say otherwise, this note wins. Where they say "Liftnext Pro" or "the subscription", read Platestep Plus.
 >
@@ -391,6 +415,8 @@ Do these in order. Each step depends on the one before.
    - Google Play and the App Store need a privacy policy, a support contact and developer accounts ($25 one-time for Play, $99/yr for Apple, per their public developer pages; check before paying). These need the owner (BIZ-12, BIZ-16).
    - Store presence also brings what a PWA can't have: lock-screen logging, Health Connect and HealthKit sync (roadmap theme 7, research §7).
    - **Plan two to three weeks for Play's tester gate.** Google's help page says a personal developer account created after November 2023 must run a closed test with at least 12 opted-in testers for 14 days before it can request production access ([Google Play Console Help](https://support.google.com/googleplay/android-developer/answer/14151465?hl=en-GB); secondary sources differ on the exact account cutoff date). An organisation account isn't subject to it. The first founding members are the natural testers, recruited honestly (no paid tester services).
+**Revised 2026-11-30 (owner: "C"):** the switching intents below still fit logging and the starter programs ("free workout tracker no ads" is true). Don't claim "free" for the full program library on any search page. MKT-12's comparison page must say which programs are free.
+
 3. **Search:**
    - One plain landing page (GitHub Pages already serves the app).
    - Target the switching intents: "Strong alternative free", "Hevy free alternative", "free workout app no ads". These are proposed queries, not measured volumes.
@@ -429,3 +455,50 @@ The full text is in `planning/roadmap.md` → "Business priorities".
 - **Coach market (§3.8):** Hevy Coach and TrueCoach prices come from Capterra and a competitor's blog, and they conflict. Boostcamp's revenue share is not public. The health-data laws (FTC HBNR, Washington MHMDA) are from law-firm summaries; how they apply to Liftnext is a question for counsel, not this file.
 - **Play's 12-tester rule:** from Google's help page as surfaced in search; the account cutoff date differs between sources.
 - **Playwright walk:** Chromium at 402×874, not iOS Safari. Install, persistence and share-sheet behaviour on an iPhone are unverified.
+
+---
+
+## 9. Foldables: how much they matter, and what goes when (2026-11-30, against v3.701)
+
+The owner sent eight screenshots of v3.701 on his iPhone Duo, unfolded, and asked how to improve the experience on the Duo or any foldable. The design-engineer's plan is `design-vision.md` §10 (F1–F21); this is the business call on it. Items: UX-75 to UX-92 and TOOL-03 in `backlog.md` → "Design (UX): foldables"; slots in `roadmap.md` (72g–72q and 86a–86g; written as 61a–61k).
+
+**Who it matters to, honestly.**
+- **The owner, fully.** He is the one confirmed user, and the Duo is his daily device. Unfolded, v3.701 has defects he sees every session, not polish gaps: the tab bar covers the first letters of lines (D2), the cog sits under the clock (D1), Food's pane drifts sideways and clips letters (D4), the milestone banner crosses the fold (D8), Coach's input sits under the bar, and **Log set is off screen** (y 641–711 of 669, D5). The last one breaks the mission line ("one tap per set", §1) on the device he actually trains with. These are small CSS fixes inside one existing block, with no data change, so they go now.
+- **The market, a little, but it's growing and becoming a store rule.**
+  - Foldables were about **1.6% of global smartphone shipments in 2025** (19.6 million units; [Counterpoint](https://counterpointresearch.com/en/insights/samsung-to-retain-lead-as-global-foldable-market-set-for-21percent-yoy-growth)). IDC forecast the segment to grow about 30% in 2026, "boosted by the first Apple foldable iPhone" ([IDC, Dec 2025](https://www.idc.com/resource-center/press-releases/worldwide-foldable-smartphone-market-to-grow-30-yoy-in-2026-boosted-by-the-first-apple-foldable-iphone-according-to-idc/)). Counterpoint's 2026 forecast, as reported, has Apple at about 25% of foldable shipments in its first year ([9to5Mac, 2026-07-23](https://9to5mac.com/2026/07/23/report-iphone-ultra-set-to-account-for-25-of-foldable-smartphone-shipments-in-2026/)). Pre-launch price reports put Apple's at roughly $2,300–2,500 ([GSMArena on Kuo](https://m.gsmarena.com/iphone_fold_expected_to_launch_in_2026_but_ship_in_2027_says_kuo-news-70780.php)). These are forecasts and reports, not sales figures. So it's a small segment of premium, early-adopter buyers.
+  - **Google Play, our first store (D8), now makes foldables a requirement.** From **April 2027**, new apps and updates must meet Tier 3 of Android's adaptive app quality guidelines on foldables. Tier 3 includes keeping "scroll position, text input…" through folding and unfolding. Listings must also carry **3 foldable screenshots** besides the 2 phone ones. Apps that meet Tiers 2 and 1 (multi-pane layouts; book and tabletop postures) can apply for badging and enhanced merchandising, open since November 2026 ([Android Developers blog, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). The two-pane open layout we already have is Tier 2 territory. Whether the Android build meets any tier is the Capacitor effort's to judge; this is planned around, not assessed. What this file can say is that the web layout it wraps decides most of the answer, and that F17 (folding keeps your place, UX-85) moves from polish to a store requirement.
+- **Positioning and press, modestly.** "First-class on Apple's first foldable" is a real differentiator in screenshots and creator clips, because a two-page Today is something a phone can't show. But a free solo PWA won't get press for supporting a device, and the App Store is last in D8's order. No claim that competitors are or aren't foldable-ready goes into any copy, because it isn't checked (see "Couldn't verify" below). The realistic payoff is the Play foldable screenshots and a badge application, plus one or two spreads worth sharing (F19).
+
+**Against what's already queued.** The queue is nearly empty. The tab audit and "one app" are built (UX-61, v3.701, was the last). What's left ready is BL-52 and then BL-37 and BL-38, the Phase 3 launch gate's migrations, which the owner is holding to about 2026-12-01 (build log, 2026-11-23). Then come UX-15 (the sweep), BL-86 (waiting on the auditor) and the dated BL-27. So the foldable work costs owner review time, not build slots that something more valuable would use.
+
+**The call.**
+- **Now (slots 72g–72l, after the routine bug batch and ahead of BL-52; written as 61a–61h):** UX-92 (the Screen readout and crease guide; it turns the designer's inferred geometry into measurements), then, once TOOL-03 (the harness at the Duo's real shape, outside the loop) is merged, UX-75, UX-76, UX-77, UX-78, UX-79, UX-80 and UX-81. Those are the defects, the "Log set on screen unfolded" fix and Coach's input. They go before the migrations because each is small CSS confined to the open posture, with phones pixel-identical. Stacked behind a migration PR the owner is reviewing slowly, they would wait on it for no reason. The cost to the launch gate is about a day at the owner's recent merge rate (20 PRs merged on 2026-11-29 by `git log` dates, PRs #281–#300). The device checks happen **after** merge and don't hold the stack.
+- **Waiting (72m–72q; written as 61i–61k):** UX-82 (rail or bar: the owner's pick, his question 1), UX-83 (Progress's bar drift: needs UX-92's readout from the device first) and UX-84 (the footer line: his question 5).
+- **Later (86a–86g, after the launch gate; UX-15's sweep already shipped in v3.702):** UX-85 (folding keeps your place; first among these because Play requires it from April 2027), UX-86 (Food on two pages), UX-87 (no motion on the switch), UX-88 (History's compact month), UX-89 (Learn's right page never empty). Then two owner-gated ones: UX-90 (the finish and recap as a two-page spread, rendered for him first; the one place open beats folded, and our best screenshot) and UX-91 (Bench mode, only if he props the Duo up at the gym).
+- **Nowhere:** the propped live camera form check (P3: a new capture path with permission friction, parked until propping is shown to be real), drag between pages (P4: a + tap is faster and more accessible), and anything driven by hinge angle, automatic tabletop detection or split keyboards (iOS exposes none of it, §10.6). No money is spent on foldable marketing.
+
+**Build-automator's review (2026-11-30, against v3.703).** The plan stands, with four changes to fit the queue as it is now. Details are in `backlog.md` and the roadmap note at 72g.
+- **Renumbered:** the Screen readout is **UX-92** (written as UX-74). The routine builder had taken UX-74 on `Branch-1` first.
+- **Re-slotted:** the "now" items moved from 61a–61k to 72g–72q. The routine bug batch (72a–72f, owner-approved "right after UX-61") reached `Branch-1` after this section was written, and 61a would have put the foldables ahead of it. They are still ahead of BL-52.
+- **The mission item is on the owner's rail-or-bar answer:** UX-79's header is only designed with the rail, so UX-79, and UX-80 (Log set on screen) behind it, wait for UX-82. On A they build as written. On B, the design-engineer draws the bar layout first.
+- **The polish waits by status, not just slot:** UX-85 to UX-89 are `ready (after BL-38)`, so the loop can't take them before the launch gate.
+
+**Owner's answers (2026-11-30):**
+- **The rail, not the bar** (UX-82 A): "Go with your recommendation".
+- **Foldables ahead of the held migrations** (BL-52, BL-37, BL-38): "yes". Slots 72g–72q stand.
+- **The footer line moves** (UX-84): "yes".
+- **A render of the two-page finish and recap** (UX-90): "yes". The design-engineer makes it after Log set is on screen (UX-80). It's still the best candidate for Play's foldable screenshots, and it's built only after he approves the render.
+- **Bench mode:** "I have not tested it, so revisit". UX-91 and the propped camera check stay off.
+- **No pinch on History and Coach:** the 2.6% zoom is a defect to find (UX-92 measures it).
+- **The clock is always on the right**, so the rail is always on the left.
+- **TOOL-03:** "Partner with the other agents to coordinate that". The design-engineer builds it next.
+
+Full list: `backlog.md` → "Design (UX): foldables" → "Owner's answers, 2026-11-30".
+
+**Guardrails.** Nothing here changes stored data, adds a runtime file or adds a dependency. UX-85 keeps the selection in memory only: folding is a resize, not a reload, so no new `window.storage` key is needed. Every item keeps the 402 harness states pixel-identical. Disclaimers on Coach keep their words verbatim; only their frame changes (UX-81).
+
+**Couldn't verify (this section).**
+- Apple hasn't been checked here for the Duo's launch date, sales or screen size. The screen size (951×669 pt, right inset about 84) is the designer's inference from the screenshots, and UX-92 measures it.
+- Whether Strong, Hevy, Fitbod or MacroFactor support foldable layouts wasn't checked.
+- The IDC figures came from search summaries; the press release wasn't opened. The Counterpoint 2026 share is second-hand (9to5Mac).
+- The Play post was read in full (Android Developers blog, 2026-11-18). Which badge criteria apply to a WebView-based app wasn't checked.

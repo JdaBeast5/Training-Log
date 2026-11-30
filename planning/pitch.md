@@ -6,6 +6,10 @@
 
 ## The promise
 
+> **Revised again 2026-11-30 (owner: "4 softer"):** the promise is **"Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone."** *(Owner 2026-11-30, "4 softer": "Proven programs" becomes research-based wording until the clinician's review (BIZ-15) passes. It can come back after that review, as its own item, with the clinician's yes on record.)* It ships with BIZ-35, before the Phase 3 gate.
+
+> **Revised 2026-11-30 (owner: "C"):** the promise becomes **"Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone."** It ships with BIZ-35. The line below is kept as the record.
+
 **Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.**
 <sub>business.md §1. Every clause is true at v3.516, with one caveat: the AI features send data to Anthropic with your own key. BIZ-06 discloses this at each entry point before BIZ-17 prints the promise (alignment round).</sub>
 
@@ -16,6 +20,8 @@ What it should feel like: **a coach handing you a loaded bar**. The next set fil
 ## Why we win: four unfair advantages
 
 ### 1. The whole paid stack, free
+> **Superseded in part 2026-11-30 (owner: "C"):** logging, progression on your own routines, the three starter programs and every safety-led program stay free. The rest of the built-in program library is in Platestep Plus after a 14-day trial (`trial-paywall-2026-12.md`). The rows below stay true for what's free; "no paywall" no longer holds for the full library.
+
 Every app we compared charges for something we give away. We're the only one with neither ads nor a paywall (research.md §5, last row).
 
 | They charge | For | We |
@@ -112,6 +118,8 @@ Five signature moments, rendered at iPhone size in dark and light (`tools/design
 
 ## The business
 
+> **Revised again 2026-11-30 (your "C"):** hybrid C. Logging, your data, three starter programs and every safety-led program are free forever. The rest of the library is in Platestep Plus after a 14-day trial, and anyone who trains before Plus launches keeps everything free. See Owner's answers.
+
 > **Revised 2026-11-23 (your "1-6 yes", "Call it Plus"):**
 > - **Free forever:** everything in the app at public launch, plus anything safety-related, with no ads, ever.
 > - **Platestep Plus:** an optional membership for *new* extras, on the phone or on our servers.
@@ -159,6 +167,42 @@ At one merge a day (your pace, an assumption) that's about ten weeks of ready wo
 ## Decisions only you can make
 
 ### Owner's answers, 2026-11-07
+- **Owner (2026-11-30), slimmer reviews and the email provider: "As you recommend"** (asked by the coordinator):
+  - **The clinician** (a physical therapist or doctor) reviews **only** the medically modified programs, Senior Strength & Balance, and the "What's free" clause that names them. That replaces the 566-item claims list, whose remainder becomes a post-launch list.
+    - **Fallback:** if nobody is booked by about 15 December, the launch stays on 19 January 2027. Those programs are held back from new selection as "coming soon", with "general fitness, not medical advice" framing. Anyone already on one keeps it, with no data change (BIZ-36, slot 89b). They return after the review.
+  - **Counsel, in two steps:**
+    - **(a) before launch:** a privacy page and terms of use generated with a reputable template service, then a flat-fee review of about 1–2 hours of the privacy page and the "What's free" copy, including the FTC Health Breach Notification Rule;
+    - **(b) the terms of sale, before Plus charges in March 2027.**
+  - **The email provider is Buttondown.** The owner checks its double opt-in setting and free-tier limits when he signs up.
+- **Owner (2026-11-30), the launch answers (`launch-checklist.md` §6; relayed by the coordinator: "1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"):**
+  - **The launch window, "yes":**
+    - the public web launch is **Tue 19 Jan 2027**;
+    - **Platestep Plus goes on sale in March 2027**, announced on launch day;
+    - the exact Plus day is still open, and it needs at least 30 days' notice (BIZ-33).
+  - **BIZ-35 ships early, "yes":** it moves ahead of the Phase 3 gate, to roadmap slot 72f1, the next build after the routine bug batch. Nothing blocks it.
+  - **The clinician and counsel, "working on it":** both are in progress with the owner. If no clinician is booked by about 15 December, the launch slides to early February.
+  - **"Proven programs", "softer":** the promise uses research-based wording until the clinician's review passes (`claims-review.md` §10): "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." "Proven" can come back after the review, as its own item.
+  - **The email list, "yes":** a sign-up form on the landing page only. It's written into BIZ-16 (the privacy page) and MKT-14 (the form). The provider is still the owner's choice (**needs-owner**); Buttondown is recommended for tracking off by default and a plain HTML form. It goes live only with BIZ-35, BIZ-16, MKT-14 and BIZ-18 all merged.
+  - **The Phase 3 gate, "no wait":** the gate doesn't wait for UX-83. It's all of Phase 3 except UX-83.
+- **Owner (2026-11-30), the hybrid membership (PR #307, `planning/trial-paywall-2026-12.md`): "C".** The question was: "Adopt the hybrid (C) before launch, with those programs free forever and everyone who trains before the membership launches keeping the full library free?" His answer: **"C"**. This replaces the 2026-11-23 rule "everything in the app at public launch stays free forever" (BIZ-27), and it's decided before the public launch so it is never a clawback. What it means:
+  - **Free forever:**
+    - logging, your own routines, history and charts, food, health tracking, backup and export, and AI with your own key;
+    - three starter programs: **Strength & Size, Bodyweight, and Mobility & Flexibility**;
+    - **all 13 Medically Modified styles and Senior Strength & Balance** (safety is never paid);
+    - a free membership for anyone who asks (BIZ-31).
+  - **Behind Platestep Plus:** the other 20 built-in programs, after a **14-day trial** that starts at the first logged set of a paid program. No card on the web; the end date is shown at the start, with a reminder 2 days before.
+  - **Grandfathering:** anyone who logs a set before Plus launches keeps every built-in program free, for good. Founding members also keep $19.99 a year for the extras (BIZ-20).
+  - **Mid-block:** a trial that ends mid-block lets the user finish the current week, and every log stays. A program a coach assigns stays free to the client.
+  - **Prices unchanged:** $5.99 a month or $39.99 a year (BIZ-30).
+  - **Where it's recorded:** BIZ-27, BIZ-18, BIZ-18a, BIZ-20, BIZ-24, BIZ-28, BIZ-29, BIZ-30, BIZ-31 and BIZ-01 carry dated notes. The new items are **BIZ-33** (the trial notices and trial-end screen), **BIZ-34** (the program gate and trial clock) and **BIZ-35** (the promise reworded in the README, the page metadata, the manifest and the first screen). Also updated: `business.md` §0–§3 and §6, `monetization-2026-11.md` §3, `income-plan-2026-12.md` §3.2, `marketing.md` §2, `store/` and `launch-copy/`.
+- **Owner (2026-11-30), foldables (the iPhone Duo; `design-vision.md` §10, `business.md` §9):**
+  - **The rail** for unfolded navigation (UX-82 A), "Go with your recommendation". It's always on the left, because the clock stays on the right in both orientations.
+  - **The foldable fixes go ahead of the held migrations** (roadmap 72g–72q, after the routine bug batch): "yes".
+  - **The version line** ends the right page unfolded (UX-84): "yes".
+  - **A render of the two-page finish and recap** (UX-90): "yes", from the design-engineer after UX-80 ships.
+  - **Bench mode** (UX-91): "I have not tested it, so revisit".
+  - **No pinch** on History and Coach, so the 2.6% zoom is a defect to find. He'll send the Diagnostics → Screen readout and a crease-guide photo once UX-92 ships.
+  - **TOOL-03:** "Partner with the other agents to coordinate that". The design-engineer builds it next.
 - **Owner (2026-11-23), the money plan (PR #216): "1-6 yes", then "Call it Plus":**
   - **BIZ-27, yes.** The rule is now: everything in the app at public launch is free forever; safety is never paid; no ads, ever; an optional membership holds *new* extras, on the phone or on our servers. BIZ-21's T1 and T3 no longer gate the on-device extras, and web payments run alongside Play (BIZ-22). BIZ-18's hold is lifted, and it ships the new "What's free" paragraph (`launch-copy/whats-free.md`).
   - **BIZ-28, yes:** a web-only "Support Platestep" Founding Supporter link at the web launch (roadmap slot 92a). $19.99 buys a year of Plus at the founding price, refundable until it ships.

@@ -18,7 +18,7 @@ web
 Owner's mission: "the best tracking app and the best workout plans according to the most up to date studies and proven workouts." Success is a person who opens it at the bar, sees the next set, logs it in one tap, and trusts the next session's prescription. North-star metric: weekly active trainers, people logging at least 2 sessions in a calendar week.
 
 ## Positioning
-The free, private training app that coaches you like the paid ones: about 25 authored, cited programs with free double progression, RPE loads, deloads, warm-ups and plate math; one-tap set logging; no ads, no account, logs stay on the phone.
+The private training app that coaches you like the paid ones, free to log and to start: about 25 authored, cited programs with double progression, RPE loads, deloads, warm-ups and plate math; one-tap set logging; no ads, no account, logs stay on the phone. Logging, your own routines, three starter programs (Strength & Size, Bodyweight, Mobility & Flexibility) and every safety-led program are free forever; the rest of the library is in Platestep Plus after a 14-day trial *(revised 2026-11-30, owner "C"; `planning/launch-copy/whats-free.md`)*.
 
 ## Operating Context
 - Used mid-workout in a gym: between sets, sweaty hands, phone on a bench or in a pocket, 1–3 minute rests, mixed lighting from fluorescent to dim basement. Glances of a few seconds.
