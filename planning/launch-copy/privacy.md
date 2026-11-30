@@ -85,6 +85,16 @@ Your name, age, sex, height and profile name are not part of any AI request.
 - **What:** ordinary file requests. No logged data.
 - Fonts are served from the same site, not from a font service (`sw.js:202`). The offline cache stores only the app's own files and passes every request to other services straight through, without saving it (`sw.js:309`–`314`).
 
+### 7. The email list (the website only, never the app)
+
+*(Added 2026-11-30: the owner said yes to an email list on the landing page. The provider is still his choice; Buttondown is recommended, see BIZ-16. Counsel reads this section with the rest of the page.)*
+
+- **When:** only if you type your email into the sign-up form on [LANDING PAGE ADDRESS] and confirm it from the email we send you (double opt-in). The app itself never asks for your email and never contacts this service.
+- **Who:** [EMAIL PROVIDER NAME AND HOST, OWNER TO CONFIRM; recommended Buttondown, buttondown.com].
+- **What it holds:** your email address and the date you signed up. Nothing from your training log.
+- **What we don't do:** open and click tracking are turned off, so we don't see whether or when you read an email. We don't sell or share the list.
+- **Leaving:** every email has an unsubscribe link, and you can ask support@platestep.com to delete your address.
+
 ### Links you choose to open
 
 Some buttons open another website in your browser. The app sends nothing to that site itself; your browser just opens the address.

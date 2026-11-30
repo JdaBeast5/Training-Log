@@ -44,6 +44,8 @@ Owner: business-manager. Written 2026-11-07 against **v3.514** (`APP_VERSION`, `
 
 Every clause is true at v3.514. The privacy clause is "your **logs** stay on your phone", not "nothing leaves your phone": food search goes to USDA and Open Food Facts, and the AI features go to Anthropic with the user's key (6630).
 
+**The promise, revised again 2026-11-30 (owner: "4 softer"):** "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." *(Owner 2026-11-30, "4 softer": "Proven programs" becomes research-based wording until the clinician's review (BIZ-15) passes. It can come back after that review, as its own item, with the clinician's yes on record.)* It ships with BIZ-35 (roadmap 72f1). The "C" version below is kept as the record.
+
 **The promise, revised 2026-11-30 (owner: "C"):** "Proven programs that tell you what to lift next, one tap per set. **Free to log and to start, with no ads and no account,** and your logs stay on your phone." Every clause stays true once the library is behind Platestep Plus. It ships everywhere at once with BIZ-35 (README, page metadata, manifest, first screen). The promise above is kept as the record.
 
 **Two conditions found in the alignment round (2026-11-07, v3.516):**

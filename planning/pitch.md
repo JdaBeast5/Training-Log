@@ -6,6 +6,8 @@
 
 ## The promise
 
+> **Revised again 2026-11-30 (owner: "4 softer"):** the promise is **"Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone."** *(Owner 2026-11-30, "4 softer": "Proven programs" becomes research-based wording until the clinician's review (BIZ-15) passes. It can come back after that review, as its own item, with the clinician's yes on record.)* It ships with BIZ-35, before the Phase 3 gate.
+
 > **Revised 2026-11-30 (owner: "C"):** the promise becomes **"Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone."** It ships with BIZ-35. The line below is kept as the record.
 
 **Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone.**
@@ -165,6 +167,16 @@ At one merge a day (your pace, an assumption) that's about ten weeks of ready wo
 ## Decisions only you can make
 
 ### Owner's answers, 2026-11-07
+- **Owner (2026-11-30), the launch answers (`launch-checklist.md` §6; relayed by the coordinator: "1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"):**
+  - **The launch window, "yes":**
+    - the public web launch is **Tue 19 Jan 2027**;
+    - **Platestep Plus goes on sale in March 2027**, announced on launch day;
+    - the exact Plus day is still open, and it needs at least 30 days' notice (BIZ-33).
+  - **BIZ-35 ships early, "yes":** it moves ahead of the Phase 3 gate, to roadmap slot 72f1, the next build after the routine bug batch. Nothing blocks it.
+  - **The clinician and counsel, "working on it":** both are in progress with the owner. If no clinician is booked by about 15 December, the launch slides to early February.
+  - **"Proven programs", "softer":** the promise uses research-based wording until the clinician's review passes (`claims-review.md` §10): "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." "Proven" can come back after the review, as its own item.
+  - **The email list, "yes":** a sign-up form on the landing page only. It's written into BIZ-16 (the privacy page) and MKT-14 (the form). The provider is still the owner's choice (**needs-owner**); Buttondown is recommended for tracking off by default and a plain HTML form. It goes live only with BIZ-35, BIZ-16, MKT-14 and BIZ-18 all merged.
+  - **The Phase 3 gate, "no wait":** the gate doesn't wait for UX-83. It's all of Phase 3 except UX-83.
 - **Owner (2026-11-30), the hybrid membership (PR #307, `planning/trial-paywall-2026-12.md`): "C".** The question was: "Adopt the hybrid (C) before launch, with those programs free forever and everyone who trains before the membership launches keeping the full library free?" His answer: **"C"**. This replaces the 2026-11-23 rule "everything in the app at public launch stays free forever" (BIZ-27), and it's decided before the public launch so it is never a clawback. What it means:
   - **Free forever:**
     - logging, your own routines, history and charts, food, health tracking, backup and export, and AI with your own key;

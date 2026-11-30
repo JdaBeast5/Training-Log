@@ -2879,6 +2879,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   1. Every `https://` host literal in `index.html` (comments excluded) is classified in the test as either **"the app contacts"** or **"links you open"** (for example youtube.com, google.com and doi.org). Every "the app contacts" host is named in `privacy.html`, with what is sent to it. The hosts reached through constants (`USDA_API_BASE` ~35042, `DSLD_API_BASE` ~35792) and by `<script src>` (the barcode library from `cdn.jsdelivr.net` and `unpkg.com`, ~35227) are included. The Anthropic row names the health categories that Cross-Metric Insights sends (BIZ-06). *(Alignment round, business-manager B2: a `fetch(`-only parse finds just `api.anthropic.com` at v3.516.)*
   2. `privacy.html` contains no analytics or tracking script tag (count 0).
   3. Settings has one link whose `href` is `privacy.html`.
+  4. *(Owner 2026-11-30, "5 yes": the email list.)* `privacy.html` has a section, `#email-list`, that names the email provider recorded in this item and its host. It says what the list holds (the email address only), that sign-up is double opt-in, that every email has an unsubscribe link, that the provider's open and click tracking are off, and that the list lives on the website, never in the app. The test reads the provider host from MKT-14's form `action` once that exists; until then, from the constant recorded here. It asserts the host appears in `#email-list`.
 - **Test plan:** new `test-privacy-policy-hosts.js`: collect every `https://` host literal from `index.html` (comments excluded), require each to be in the test's classification table (an unclassified host fails), then load `privacy.html` in jsdom and assert each "the app contacts" host appears in its text. Sabotage: add a fake `'https://example.org/api'` constant to the extracted source, and the test must fail.
 - **Files:** `privacy.html` (new), `index.html` (Settings link), `README.md`, `sw.js` (version; precache the page), the test.
 - **Risk:**
@@ -2886,6 +2887,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - A second HTML file beside `index.html` is a new file, which CLAUDE.md asks the owner to confirm.
   - The page drifts when a new host is added; criterion 1 catches that.
 - **Status:** ready (after the Phase 3 gate) (owner yes 2026-11-08, D8). The new `privacy.html` file is approved with it; the owner approves the exact wording in the PR review. Roadmap slot 90.
+- **Email list (owner 2026-11-30, "5 yes"):** criterion 4 above. **A run skips this item until the owner records the email provider here** (`needs-owner`: the provider choice). Recommendation: **Buttondown**. Open and click tracking are off by default for new accounts and are author-controlled ([Buttondown, opt-in analytics](https://buttondown.com/blog/opt-in-analytics); [open tracking docs](https://docs.buttondown.com/open-tracking)), and it can take a plain HTML form post with no script. *Unverified:* its double opt-in setting and current free-tier limits; check both in its settings and pricing before signing up. The draft wording is in `launch-copy/privacy.md` → "The email list". Counsel reads it with the rest of the page.
 
 ### BIZ-15: Clinical-content review and disclaimer before any public listing
 - **Why:**
@@ -3359,6 +3361,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Money and a public promise. The copy is owner-approved through C, but the exact sentences go in the PR's description for him to see.
   - **Not a stored-data change:** it reads the log and the date and stores nothing new.
 - **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 99b, after BIZ-29 and BIZ-34, and no sooner than 2027-02-01.** A run also skips it until the owner records `PLUS_LAUNCH_DATE` here: the day Platestep Plus goes on sale, announced at least 30 days earlier in What's New and on the landing page (business.md §3.4).
+- **Owner 2026-11-30 (launch answers, `launch-checklist.md` §5):** **the Plus month is March 2027**, announced on the public launch day (Tue 19 Jan 2027) in What's New and on the landing page. **The exact day isn't set yet.** It must be at least 30 days after the announcement and no sooner than 2027-02-01; any day in March meets both. `PLUS_LAUNCH_DATE` stays unrecorded until he picks it.
 
 ### BIZ-34: The program gate and the trial clock, read from the log (hybrid C, T2)
 - **Why:**
@@ -3413,17 +3416,18 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - The owner chose hybrid C on 2026-11-30 ("C"). Once the library is in Platestep Plus, "Free, no ads, no account" overstates what's free.
   - The promise lives in five places that BIZ-07 deliberately keeps identical, and two tests pin it: `test-metadata-truth.js` (`PROMISE`: the meta description, `og:description`, `manifest.json` and the README) and `test-first-launch.js` (`#userPickerPromise`).
   - So it can't change in the README alone: that would split the promise and fail both suites. *(That's why the 2026-11-30 planning PR didn't edit the README itself.)*
-- **Change:** the one sentence, in all five places plus both tests' `PROMISE` constants, becomes: "Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." Nothing else in the README changes.
+- **Change:** the one sentence, in all five places plus both tests' `PROMISE` constants, becomes: "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." Nothing else in the README changes.
+  - *(Owner 2026-11-30, "4 softer": "Proven programs" becomes the research-based wording from `launch-copy/claims-review.md` §10 until the clinician's review (BIZ-15) passes. It can return after that review, as its own item with the clinician's yes on record. The sentence with "Proven" ("Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.") is kept here as the record.)*
 - **Acceptance criteria:**
   1. The parsed `index.html` meta description, `og:description`, `#userPickerPromise`, `manifest.json`'s `description` and a line of `README.md` each equal the new sentence exactly.
-  2. The old sentence's "Free, no ads," appears 0 times across those files.
+  2. The old sentence's "Free, no ads," appears 0 times across those files, and so does "Proven" (case-insensitive; owner 2026-11-30, "4 softer").
   3. `test-metadata-truth.js` and `test-first-launch.js` pass with their `PROMISE` constants updated, and both keep their existing sabotages.
-- **Test plan:** update the two existing suites. Sabotage: change one word in `manifest.json` only, and `test-metadata-truth.js` must fail.
+- **Test plan:** update the two existing suites. Sabotage: change one word in `manifest.json` only, and `test-metadata-truth.js` must fail. The sentence is longer than the old one: check the first screen in the harness at 320 and 402 px (`firstrun-*`), and note the line count in the PR.
 - **Files:** `index.html` (head meta, `#userPickerPromise`), `manifest.json`, `README.md`, `sw.js`, `test-metadata-truth.js`, `test-first-launch.js`.
 - **Risk:**
   - It's public copy, but the owner approved the wording with C.
   - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
-- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 89a** (Phase 5; moved from 91a by the project-manager on 2026-11-30 so it lands before BIZ-16's `privacy.html` and MKT-14's `about.html` publish, and before BIZ-18 at 92, so the promise and the "What's free" paragraph publish together; see the roadmap's public-copy gate). Today the old line is still true, because nothing is paid yet. It has to ship before Platestep Plus goes on sale.
+- **Status:** ready (owner "C", 2026-11-30). **Roadmap slot 72f1: the next build after the routine bug batch (BL-92), ahead of the foldables and BL-52, and outside the Phase 3 gate** (owner 2026-11-30, "2 yes": the live README and first screen carry the old promise today, so the new line goes live before any public step). Nothing blocks it: it has no dependency, and it stacks on the open routine PRs like any build. *(Earlier slots: 91a, then 89a on 2026-11-30.)*
 
 ## Marketing (MKT): added by marketing-manager, 2026-11-07
 
@@ -3699,10 +3703,11 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
   3. It links to `index.html` (the app) and `privacy.html` (BIZ-16), one each.
   4. `sw.js`'s precache list doesn't include `about.html`.
   5. *(Project-manager 2026-11-30, hybrid C; `launch-copy/whats-free.md` rule 4.)* `about.html`'s text contains none of "Free, no ads", "the whole app is free", "every built-in program is free" or "everything on your phone is free" (case-insensitive count 0). If it quotes the promise, it quotes BIZ-35's sentence exactly. BIZ-35 (slot 89a) ships first.
-- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail; put "Free, no ads" in the hero, and criterion 5 must fail.
+  6. *(Owner 2026-11-30, "5 yes": the email list.)* `about.html` has exactly one `<form id="emailSignup">`, with `method="post"` and an `https://` `action` on the provider host recorded in BIZ-16. It holds exactly one visible input, `type="email"`, `required`, with a `<label>`. It has no other input apart from any hidden field the provider requires to name the list; no name, source, UTM or referrer fields. It's plain HTML: 0 `<script>` tags and 0 provider `<img>`, `<iframe>` or `<link>`, so criterion 2 still holds and nothing loads from the provider until someone submits. Under the button, one line says what happens ("We'll email you to confirm. Unsubscribe any time.") and links to `privacy.html#email-list`. The form is never in `index.html` (count 0).
+- **Test plan:** new `test-landing-page.js`. Sabotage: add a Google Fonts `<link>`, and criterion 2 must fail; put "Free, no ads" in the hero, and criterion 5 must fail; add a `<input name="utm_source">`, or the provider's embed `<script>`, and criterion 6 must fail.
 - **Files:** `about.html` (new), `README.md` (link), `sw.js` (version), `index.html` (`APP_VERSION` and `WHATS_NEW` only), the test.
 - **Risk:** a new file beside `index.html`, which CLAUDE.md restricts. That's why it needs the owner.
-- **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91.
+- **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91. **Email list (owner 2026-11-30, "5 yes"):** criterion 6. It waits for the provider and form endpoint recorded in BIZ-16, which BIZ-16 also waits for. **The form goes live only with all four of BIZ-35, BIZ-16, MKT-14 and BIZ-18** (the roadmap's public-copy gate). BIZ-35 and BIZ-16 are merged before MKT-14 by slot order, so the owner merges MKT-14 and BIZ-18 in the same sitting: the form is never live without the "What's free" paragraph beside it. Nothing links to the form until the first public step.
 
 ### MKT-15: Any referral attribution
 - **Why:** to learn which share moments bring people in, the share link would need to say where it came from (`?ref=pr`, `?ref=week`). That's attribution, which is tracking in kind even if nothing is stored.

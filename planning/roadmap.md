@@ -188,8 +188,9 @@ This is the one order every build run follows. It supersedes the "Requested buil
 
 ### Phase 3: The first week, data trust, and the launch gates (11 builds, plus 5 if approved)
 **Hard gate:** before any Phase 5 public step:
-- all of Phase 3 is merged, **including BL-37 and BL-38** (or an alternative the owner records for the 2–4-day bodybuilding variants);
-- *(Open question for the owner, 2026-11-30, `launch-checklist.md` §6: since 2026-11-30 Phase 3 also holds the routine bug batch (72a–72f), the foldables (72g–72q) and the routine features (75a–75e). Read literally, "all of Phase 3" waits on UX-83, which waits on the owner's device readout. Recommended: the gate is all of Phase 3 except UX-83.)*
+- all of Phase 3 is merged **except UX-83**, **including BL-37 and BL-38** (or an alternative the owner records for the 2–4-day bodybuilding variants);
+- **UX-83 is the one exception** (owner 2026-11-30, launch answers: the gate doesn't wait for it). Since 2026-11-30 Phase 3 also holds the routine bug batch (72a–72f), the foldables (72g–72q) and the routine features (75a–75e). **The gate is all of Phase 3 except UX-83,** which waits on the owner's device readout and builds whenever that arrives.
+- **BIZ-35 (72f1) sits in Phase 3's numbering but isn't a gate item either way:** it ships early on purpose (owner "2 yes").
 - **UX-17 has shipped or been dropped.** *(2026-11-24: on track. The owner confirmed on device that the new Today does Gym mode's job ("the new set up does very well"), and UX-17a–c now sit at 80s–80u. He waived the 14-day wait the same day, so nothing gates it now.)*
 
 63. BIZ-02: one name, asked once
@@ -209,6 +210,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 72d. **BL-90:** exercise names match the library whatever the case, and the add form suggests library names *(ready)*
    - 72e. **BL-91:** a blank sets field never silently becomes 3×10 *(ready)*
    - 72f. **BL-92:** a custom exercise can be swapped like any other *(ready; after BL-90)*
+   - 72f1. **BIZ-35: the promise reworded everywhere at once** ("Free to log and to start", with the research-based wording in place of "Proven programs"; README, page metadata, manifest, first screen, and both tests that pin it) *(owner 2026-11-30, "2 yes": ships before the Phase 3 gate, as the next build after the bug batch. The live README and first screen state the old promise today, so it changes before any public step. Nothing blocks it. It sits after BL-92 rather than before BL-91, so the approved bug batch stays one unbroken stack; that costs two builds. Was 91a, then 89a.)*
    - *Foldables, now (business-manager 2026-11-30, from `design-vision.md` §10; specs in `backlog.md` → "Design (UX): foldables"; reasons in `business.md` §9; re-slotted and re-ordered by the build-automator the same day, against v3.703). These are defects on the owner's daily device: the tab bar over text, the cog under the clock, clipped letters, the banner across the fold, and Log set off screen unfolded. Each is small CSS confined to the open posture, with phones pixel-identical. Device checks come after merge and don't hold the stack.*
      - *Why here and not at 61a–61k:* the business call was written against v3.701, before the routine bug batch (72a–72f) reached `Branch-1`. At 61a these items would have jumped ahead of it. The owner approved the bug batch "right after UX-61": a crash and trust bugs in a shipped feature. So the foldables go straight after it and still ahead of BL-52 (73a), as the business call wanted, so they aren't stacked behind the launch-gate migrations. The cost to the bug batch is nothing (BL-90 and BL-91 build first). The cost to the foldables is one or two PRs.
      - *No collisions:* the bug batch edits the custom-program code (`createCustomProgram`, `wireCustomProgramUI`, the add form, the name matcher). These items edit the `[OPEN POSTURE]` and `[HINGE]` CSS, Diagnostics, the header buttons and Coach's composer. The only shared lines are `APP_VERSION`, `WHATS_NEW` and sw.js `VERSION`, which stacking handles. No `claude/auto-*` PR is open (2026-11-30).
@@ -341,16 +343,24 @@ This is the one order every build run follows. It supersedes the "Requested buil
     - **Platestep Plus:** the other 20 built-in programs, after a 14-day trial.
     - **Grandfathering:** anyone who trains before Plus launches keeps every program.
     - **The free list is fixed at launch.**
-    - **New items:** BIZ-33, BIZ-34 and BIZ-35 (slots 99b, 99a and 89a; BIZ-35 moved from 91a to 89a on 2026-11-30, see the public-copy gate below).
+  - **Answered 2026-11-30 (owner's launch answers, on `launch-checklist.md` §6):**
+    - **The public web launch is Tue 19 Jan 2027.**
+    - **Platestep Plus goes on sale in March 2027,** announced on launch day. The exact day is still open, and it needs at least 30 days' notice (BIZ-33).
+    - **BIZ-35 ships early,** at 72f1.
+    - **"Proven programs" becomes research-based wording** until the clinician's review passes.
+    - **The email list is a yes,** on the landing page only. The provider is the owner's choice; Buttondown is recommended (BIZ-16).
+    - **The Phase 3 gate is all of Phase 3 except UX-83.**
+    - **The clinician and counsel:** the owner is arranging both (in progress). If no clinician is booked by about 15 December, the launch slides to early February.
+    - **New items:** BIZ-33, BIZ-34 and BIZ-35 (slots 99b, 99a and 72f1; BIZ-35 moved from 91a to 89a, then to 72f1 on the owner's "2 yes", 2026-11-30).
 - **The public-copy gate (project-manager, 2026-11-30, from the owner's "Get all of them updated accordingly before anything goes public"; checklist in `planning/launch-checklist.md`).** Every merge to `Branch-1` is public the moment Pages deploys it, so the order of the launch builds is itself a public sequence. Two rules:
-  1. **BIZ-35 is the first public-copy build (slot 89a),** ahead of BIZ-16 (`privacy.html`) and MKT-14 (`about.html`). Both of those publish new pages on merge, and at 91a the landing page could have gone live beside the old "Free, no ads" line, or with a promise that disagreed with the app. Now every page built after 89a starts from the hybrid wording.
-  2. **No public step until all of these are merged:** BIZ-35, BIZ-16, MKT-14 and BIZ-18. A public step is any of: a launch post or creator note (MKT-13), a store submission or public test track, turning on `platestep.app` or `platestep.com` forwarding, BIZ-08's address on cards, the BIZ-28 payment link, a social bio or profile, or an email-list form. **Before merging BIZ-16 and BIZ-18 the owner has counsel's read** of the privacy page and the "What's free" paragraph, and **before BIZ-18 the clinician's read** of the clause naming the medically modified and senior programs (moved up from "before 99b": BIZ-18 publishes that clause in the README on merge). The off-app copy (`store/*`, `launch-posts.md`, the social bio in `slogan.md` §10.2, `PRODUCT.md`) is re-checked against `launch-copy/whats-free.md` on the day of the first public step.
+  1. **BIZ-35 ships first, at 72f1, before the Phase 3 gate** (owner "2 yes", 2026-11-30; it was 91a, then 89a). It lands ahead of BIZ-16 (`privacy.html`) and MKT-14 (`about.html`), which publish new pages on merge. At 91a the landing page could have gone live beside the old "Free, no ads" line, or with a promise that disagreed with the app. Now every page built after it starts from the hybrid wording.
+  2. **No public step until all of these are merged:** BIZ-35, BIZ-16, MKT-14 and BIZ-18. A public step is any of: a launch post or creator note (MKT-13), a store submission or public test track, turning on `platestep.app` or `platestep.com` forwarding, BIZ-08's address on cards, the BIZ-28 payment link, a social bio or profile, or the email-list form (MKT-14 carries it; the owner said yes on 2026-11-30, and merges MKT-14 and BIZ-18 in the same sitting). **Before merging BIZ-16 and BIZ-18 the owner has counsel's read** of the privacy page and the "What's free" paragraph, and **before BIZ-18 the clinician's read** of the clause naming the medically modified and senior programs (moved up from "before 99b": BIZ-18 publishes that clause in the README on merge). The off-app copy (`store/*`, `launch-posts.md`, the social bio in `slogan.md` §10.2, `PRODUCT.md`) is re-checked against `launch-copy/whats-free.md` on the day of the first public step.
 
 - **Builds:**
 
 89. BIZ-15: the clinical acknowledgement and no form-video links on clinical items. A paid clinician reviews all clinical, tip and nutrient copy (D9(e)), outside the loop and before any listing.
-89a. **BIZ-35: the promise reworded everywhere at once** ("Free to log and to start"; README, page metadata, manifest, first screen, and both tests that pin it) *(owner "C", 2026-11-30; moved from 91a on 2026-11-30 so it lands before the first new public page, see the public-copy gate)*
-90. BIZ-16: `privacy.html`, listing every host *(after BIZ-35)*
+- *(BIZ-35 moved to 72f1 on 2026-11-30, owner "2 yes".)*
+90. BIZ-16: `privacy.html`, listing every host, and the email list's provider *(after BIZ-35; a run skips it until the owner records the email provider, 2026-11-30)*
 91. MKT-14: `about.html` *(after BIZ-16 and BIZ-35)*
 92. BIZ-18: "What's free" (the paragraph in `launch-copy/whats-free.md`, rewritten 2026-11-30 for hybrid C; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
 92a. BIZ-28: the web-only "Support Platestep" Founding Supporter link *(owner yes 2026-11-23; after BIZ-18. A run also skips it until the owner records the Stripe link and that BIZ-32 steps 1–4 and 10 are done.)*
@@ -606,7 +616,7 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
   - every Medically Modified style and Senior Strength & Balance.
   
   Any later item that labels, gates or limits one of these is out of scope, and BIZ-34's test and the free-list guard fail it.
-- **BIZ-35 is slot 89a** (was 91a; moved by the project-manager on 2026-11-30 so it lands before `privacy.html` and `about.html` go public), before BIZ-18 at 92. The README promise changes there, together with the page metadata, the manifest and the first screen, because two suites pin the five copies as one string. Today's line stays true until Plus goes on sale.
+- **BIZ-35 is slot 72f1** (was 91a, then 89a; owner "2 yes", 2026-11-30: before the Phase 3 gate, as the next build after the routine bug batch), well before BIZ-18 at 92. The README promise changes there, together with the page metadata, the manifest and the first screen, because two suites pin the five copies as one string. Today's line stays true until Plus goes on sale.
 - **BIZ-34 is 99a and BIZ-33 is 99b,** right after BIZ-29. Both wait for 2027-02-01. BIZ-34 ships inert, and BIZ-33 switches the gate on with the owner's recorded launch date. **No paywall goes live without the trial notices.**
 - **Nothing in Phases 0–4 moves,** and no program a user has today is taken from them. Anyone who logs a set before Plus launches keeps every program (BIZ-20's 2026-11-30 note).
 - **Owner actions before 99b:** record `PLUS_LAUNCH_DATE` and announce it at least 30 days ahead; get the clinician's read (BIZ-15) of the "What's free" clause naming the medically modified and senior programs; and have counsel read the rewritten paragraph with the privacy page. *(2026-11-30, project-manager: both reads now come before the owner merges BIZ-18 at slot 92, not before 99b, because BIZ-18 publishes the clause in the README on merge. See the public-copy gate in Phase 5.)*

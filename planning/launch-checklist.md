@@ -2,6 +2,8 @@
 
 **Owner's ask (2026-11-30):** "Get all of them updated accordingly before anything goes public, we will want to see what's needed to do before launch."
 
+**Updated 2026-11-30 with the owner's answers** ("1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"; recorded in `pitch.md` → Owner's answers). The window is approved, BIZ-35 ships early, "Proven" is softened, the email list is a yes, and the gate skips UX-83. Questions 1–6 in §6 are now answered.
+
 Written by the project-manager on 2026-11-30, against live **v3.703** (`Branch-1` at `1e63f7b`; `sw.js` `VERSION` matches), with PR #311 (hybrid C) read from its branch because it isn't merged yet. Every line comes from the plan of record: `roadmap.md`, `backlog.md` statuses, `pitch.md` (Owner's answers), `business.md`, `monetization-2026-11.md`, `income-plan-2026-12.md`, `trial-paywall-2026-12.md`, `store/*`, `launch-copy/*`, `llc-naming.md`, `slogan.md` and `alignment/consensus.md`. If one of those disagrees with this file, that file wins, and this one gets corrected.
 
 **What "launch" means here.** It's the first **public step**, defined in the roadmap's new public-copy gate (Phase 5): a launch post, a store submission, domain forwarding, the address on cards, the payment link, a social bio or an email form. The order is fixed (D8): web first, then Google Play, then the App Store. Merging to `Branch-1` makes code public on Pages, but strangers only arrive through a public step.
@@ -23,12 +25,12 @@ Written by the project-manager on 2026-11-30, against live **v3.703** (`Branch-1
 
 | | Count | Notes |
 |---|---|---|
-| **Builds left in the loop before the launch builds are done** | **47** | 24 in Phase 3 (3 already in open PRs), 13 in the Phase 4 tail that the loop reaches first, and 10 in Phase 5 |
-| **Builds the launch strictly needs** | **31** | 24 in Phase 3, plus BIZ-15, BIZ-35, BIZ-16, MKT-14, BIZ-18, BIZ-08 and BIZ-28 |
+| **Builds left in the loop before the launch builds are done** | **47** | BIZ-35 early (72f1), 24 in Phase 3 (3 already in open PRs), 13 in the Phase 4 tail that the loop reaches first, and 9 in Phase 5 |
+| **Builds the launch strictly needs** | **30** | BIZ-35, then the 23 Phase 3 items that gate (UX-83 no longer does), plus BIZ-15, BIZ-16, MKT-14, BIZ-18, BIZ-08 and BIZ-28 |
 | Tooling outside the loop | 1 | TOOL-03, from the DE; UX-75, UX-76, UX-77 and UX-84 wait for it |
-| Your real-world tasks | 18 | §2 |
+| Your real-world tasks | 19 | §2 (O-9b, the email provider, added 2026-11-30) |
 | Reviews and sign-offs | 9 | §3 |
-| **Proposed public web launch** | **Tue 19 Jan 2027** | The window is 12–28 January 2027 (§5) |
+| **Public web launch (approved)** | **Tue 19 Jan 2027** | Owner yes, 2026-11-30. Platestep Plus in **March 2027**, announced on launch day (§5) |
 
 ---
 
@@ -38,7 +40,7 @@ The status column uses `backlog.md` as of today. "In PR" means the PR is built a
 
 ### 1a. Phase 3: the hard gate
 
-The hard gate (roadmap, Phase 3) is all of Phase 3 merged, **including BL-37 and BL-38**, and UX-17 shipped or dropped. UX-17 is done (v3.652–v3.654). Phase 5 can't start until it holds.
+The hard gate (roadmap, Phase 3) is all of Phase 3 merged **except UX-83** (owner 2026-11-30), **including BL-37 and BL-38**, and UX-17 shipped or dropped. UX-17 is done (v3.652–v3.654). Phase 5 can't start until it holds.
 
 **The routine bug batch (72a–72f).** Recommendation: **pre-launch, and part of the gate.** It covers a crash and trust bugs in a feature that has already shipped, and "your own routines" is now a headline of the free tier.
 
@@ -50,8 +52,9 @@ The hard gate (roadmap, Phase 3) is all of Phase 3 merged, **including BL-37 and
 | ☐ | 72d | BL-90 | Exercise names match the library whatever the case | **in PR #312** (v3.706) | Your merge | owner |
 | ☐ | 72e | BL-91 | A blank sets field never becomes 3×10 | ready | — | builder |
 | ☐ | 72f | BL-92 | A custom exercise can be swapped | ready | BL-90 | builder |
+| ☐ | **72f1** | **BIZ-35** | **The promise reworded in all 5 places, plus both tests**, with research-based wording in place of "Proven" | ready, **outside the gate** (owner "2 yes") | Nothing. It's the next build after BL-92 | builder |
 
-**The foldables, now (72g–72q).** The Duo is your daily device. Recommendation: pre-launch, but **UX-83 shouldn't hold the gate** (§6, question 1).
+**The foldables, now (72g–72q).** The Duo is your daily device. Pre-launch, but **UX-83 doesn't hold the gate** (owner 2026-11-30: the gate is all of Phase 3 except UX-83).
 
 | ☐ | Slot | ID | Title | Status | Waits on | Owner |
 |---|---|---|---|---|---|---|
@@ -65,7 +68,7 @@ The hard gate (roadmap, Phase 3) is all of Phase 3 merged, **including BL-37 and
 | ☐ | 72m | UX-82 | The rail on the left | ready | UX-77 | builder |
 | ☐ | 72n | UX-79 | One row of chrome per page | ready | UX-82 | builder |
 | ☐ | 72o | UX-80 | Log set on screen unfolded | ready | UX-79 | builder |
-| ☐ | 72p | UX-83 | Progress scrolls inside itself | **waiting on the device** | Your UX-92 readout | owner, then builder |
+| ☐ | 72p | UX-83 | Progress scrolls inside itself | **waiting on the device; not a gate item** | Your UX-92 readout | owner, then builder |
 | ☐ | 72q | UX-84 | The build stamp ends the right page | ready | TOOL-03 | builder |
 
 **The launch-gate program rewrites.** Each one is a migration that touches every user's history: **export a backup before you merge it.**
@@ -106,9 +109,8 @@ They sit behind the Phase 3 gate, with the public-copy gate added today.
 | ☐ | Slot | ID | Title | Status | Waits on | Owner |
 |---|---|---|---|---|---|---|
 | ☐ | 89 | BIZ-15 | Clinical acknowledgement; no form-video links on clinical items | ready (gated) | Phase 3 gate. The clinician's review is separate (§3) | builder |
-| ☐ | **89a** | **BIZ-35** | **The promise reworded in all 5 places, plus both tests** | ready (gated) | Phase 3 gate. **Moved from 91a today** (see "Roadmap changes" below) | builder |
-| ☐ | 90 | BIZ-16 | `privacy.html`, every host named | ready (gated) | BIZ-35. **Counsel reads it before you merge**; it names Stripe if BIZ-28 is coming | builder, counsel |
-| ☐ | 91 | MKT-14 | `about.html`, the landing page | ready (gated) | BIZ-16 and BIZ-35. New criterion 5: none of the old "free" lines | builder |
+| ☐ | 90 | BIZ-16 | `privacy.html`, every host named, **plus the email list's provider** (`#email-list`) | ready (gated) | BIZ-35; **your recorded email provider**. **Counsel reads it before you merge**; it names Stripe if BIZ-28 is coming | builder, counsel |
+| ☐ | 91 | MKT-14 | `about.html`, the landing page, **with the email sign-up form** (criterion 6) | ready (gated) | BIZ-16 and BIZ-35. Criterion 5: none of the old "free" lines. **Merge it in the same sitting as BIZ-18** | builder |
 | ☐ | 92 | BIZ-18 | "What's free": the README, Settings, and `about.html` (new today) | ready (gated) | BIZ-35 and MKT-14; **counsel's and the clinician's reads before you merge** | builder, counsel, clinician |
 | ☐ | 92a | BIZ-28 | The "Support Platestep" Founding Supporter link (web only) | ready (gated) | BIZ-18, plus your Stripe link and BIZ-32 steps 1–4 and 10 recorded in the item | owner, then builder |
 | ☐ | 93 | BIZ-08 | The address on cards (`PUBLIC_APP_URL`) | ready (gated) | Your recorded, working HTTPS 301 forwarding | owner, then builder |
@@ -133,7 +135,7 @@ Nothing public may still say "the whole app is free" at launch.
 
 | ☐ | Surface | Says today | Changed by | Owner |
 |---|---|---|---|---|
-| ☐ | `README.md` line 3 | "…Free, no ads, no account…" | BIZ-35 (89a) | builder |
+| ☐ | `README.md` line 3 | "Proven programs … Free, no ads, no account…" | BIZ-35 (72f1): "Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." | builder |
 | ☐ | `index.html` meta description | the same | BIZ-35 | builder |
 | ☐ | `index.html` `og:description` (the share preview) | the same | BIZ-35 | builder |
 | ☐ | `manifest.json` `description` | the same | BIZ-35 | builder |
@@ -169,14 +171,14 @@ Nothing public may still say "the whole app is free" at launch.
 
 ### Roadmap changes made in this PR (the gate check)
 
-1. **BIZ-35 moved from 91a to 89a.** At 91a it came *after* BIZ-16 (`privacy.html`, slot 90) and MKT-14 (`about.html`, slot 91), and both publish a page the moment they're merged. So the landing page could have gone live beside the old "Free, no ads" line, or with a promise the app didn't share. Now the promise changes first, everywhere at once.
+1. **BIZ-35 moved from 91a to 89a** (and then, on the owner's "2 yes", to **72f1**, before the Phase 3 gate). At 91a it came *after* BIZ-16 (`privacy.html`, slot 90) and MKT-14 (`about.html`, slot 91), and both publish a page the moment they're merged. So the landing page could have gone live beside the old "Free, no ads" line, or with a promise the app didn't share. Now the promise changes first, everywhere at once.
 2. **A public-copy gate was added to Phase 5.** No public step happens until BIZ-35, BIZ-16, MKT-14 and BIZ-18 are all merged. The gate also lists what counts as a public step.
 3. **The clinician's and counsel's reads now come before you merge BIZ-18,** not "before 99b". BIZ-18 publishes the paragraph, including the clause naming the medically modified and senior programs, in the README on merge.
 4. **The backlog follows.**
-   - BIZ-35's status now says slot 89a.
+   - BIZ-35's status now says slot 72f1 (it was 89a before the owner's answers).
    - BIZ-18 also writes `about.html`'s `#free` and pins it equal to the README.
    - MKT-14 gains criterion 5: no old "free" lines.
-5. **A note at the Phase 3 gate** records open question 1 (UX-83).
+5. **The Phase 3 gate** now reads "all of Phase 3 except UX-83" (owner, 2026-11-30).
 
 ---
 
@@ -194,12 +196,13 @@ The costs come from the plan's sources. "Not costed" means the plan has no figur
 | ☐ | O-6 | **Stripe** in the LLC's name, plus the Founding Supporter Payment Link. **Record the URL and the BIZ-32 done-dates in BIZ-28** | 2.9% + 30¢ a sale (Stripe's US list price, unverified); Stripe Tax +0.5%, or a merchant of record at 5% + 50¢, before any non-US sale | 15 Dec | BIZ-28 (92a) |
 | ☐ | O-7 | **Terms of sale, refund policy and the supporter terms** ("refundable until Plus v1 ships"). Counsel reads them | counsel's fee | before BIZ-28 merges | BIZ-28 |
 | ☐ | O-8 | **A CPA** on estimated tax; check whether your county needs a local business tax receipt | not costed | Jan | — |
+| ☐ | O-9b | **Choose the email provider** and record it, with its form endpoint, in BIZ-16. **Recommended: Buttondown**: tracking is off by default and author-controlled, and it takes a plain HTML form. Turn on double opt-in, and leave open and click tracking off. BIZ-16 and MKT-14 wait for this | free tier for small lists (unverified; check its pricing) | by about 14 Dec | BIZ-16, MKT-14 |
 | ☐ | O-9 | **The support@platestep.com mailbox,** working and checked. Apple organisation enrolment also needs a company-domain email | not costed (registrar forwarding is often free) | **before BIZ-16 merges** (the privacy page prints it) | BIZ-16, the stores, posts, free-membership requests (BIZ-31) |
 | ☐ | O-10 | **Social handles:** reserve `platestep` (or the closest) on Instagram, Threads, X, TikTok and YouTube, plus a Reddit account for the posts. `marketing.md` §2.1 says they're **not checked** yet | free | **this week** (before any public mention) | Bios, posts, videos |
 | ☐ | O-11 | **Trademark:** re-run the USPTO knockout for PLATESTEP the week before launch (the 2026-11-08 knockout was clear). Decide whether to file intent-to-use in class 9 (and 41/42) **in the LLC's name** before the first launch post. Filing early fixes your priority date | USPTO fee per class; check the current fee schedule (unverified) | decide by about 8 Jan | — |
 | ☐ | O-12 | **Move the domain registrations** to a registrar account the LLC owns (`llc-naming.md` §5 step 10) | transfer fees vary | Jan | — |
 | ☐ | O-13 | **Forward platestep.app and platestep.com** with an HTTPS 301 to the app's current address. **Never as a Pages custom domain** (that would strand every log). Do it **after BIZ-18 merges**, then record it in BIZ-08 | free at most registrars | after slot 92 | BIZ-08 (93), the posts |
-| ☐ | O-14 | **Decide the Plus month** and record `PLUS_LAUNCH_DATE` (not before 2027-02-01). Announce it **at least 30 days ahead**: simplest is at launch, in What's New and on the landing page ("from March, new users get a 14-day trial; anyone who trained before keeps every program") | — | before launch day | BIZ-33, `{PLUS_MONTH}` in posts |
+| ☐ | O-14 | **The Plus month is March 2027** (owner, 2026-11-30); **the exact day is still to pick.** Record `PLUS_LAUNCH_DATE` in BIZ-33 (not before 2027-02-01). Announce it **at least 30 days ahead**: simplest is at launch, in What's New and on the landing page ("from March, new users get a 14-day trial; anyone who trained before keeps every program") | — | before launch day | BIZ-33, `{PLUS_MONTH}` in posts |
 | ☐ | O-15 | **D-U-N-S number** for the LLC. Only needed for organisation store accounts | free; takes days | before an org store account | Org Play or Apple |
 | ☐ | O-16 | **Google Play Console**, personal for now (D9(f)), moving to the LLC later. It needs 12 opted-in testers for 14 days (founding members). **Not needed for the web launch**; it comes when the Capacitor track is ready | $25 one-time | after the web launch | Play |
 | ☐ | O-17 | **Apple Developer Program.** **Not needed:** there's no iOS build (iPhone users run the PWA); the plan puts it in 2028 | $99 a year | — | — |
@@ -217,9 +220,9 @@ Also yours, already on the plan:
 
 | ☐ | Review | Covers | Who | Must finish before |
 |---|---|---|---|---|
-| ☐ | **Clinical copy review** (BIZ-15, D9(e)) | `launch-copy/claims-review.md`: 546 itemised strings plus the video-link sites, the "Proven programs" wording and the disclaimers (566 items), **re-generated after BL-37, BL-38 and BL-40**, because line numbers and text move. Also the BIZ-15 acknowledgement text | clinician (paid, not costed; book now) | The first public step. Wording changes become their own items |
+| ◐ | **Clinical copy review** (BIZ-15, D9(e)). **In progress: the owner is arranging it** (2026-11-30) | `launch-copy/claims-review.md`: 546 itemised strings plus the video-link sites, the "Proven programs" wording and the disclaimers (566 items), **re-generated after BL-37, BL-38 and BL-40**, because line numbers and text move. Also the BIZ-15 acknowledgement text | clinician (paid, not costed). **Booking by about 15 Dec keeps the 19 Jan date** | The first public step. Wording changes become their own items |
 | ☐ | **The What's-free clause naming the medical and senior programs** | `whats-free.md` | clinician | **Before you merge BIZ-18** |
-| ☐ | **What's free, as a consumer promise** | `whats-free.md` | counsel | Before you merge BIZ-18 |
+| ◐ | **What's free, as a consumer promise** (counsel: **in progress**, owner arranging) | `whats-free.md` | counsel | Before you merge BIZ-18 |
 | ☐ | **The privacy page** | `launch-copy/privacy.md` (draft from 2026-11-08; the BM refreshes its host table and discrepancies against the release candidate first) | BM, then counsel | Before you merge BIZ-16 |
 | ☐ | **Terms of sale, refunds, supporter terms** | O-7 | counsel | Before BIZ-28 |
 | ☐ | **VoiceOver check: sheets open on their own title** | UX-57 (v3.697 merged; its PR asked for it on device) | owner, on the iPhone | Before launch |
@@ -237,7 +240,7 @@ Also yours, already on the plan:
 | ☐ | Google Play listing | `store/google-play.md` | Drafted, revised for C. After web, through the Capacitor track | MM, owner |
 | ☐ | Landing page `about.html` | `store/landing-page.md` → MKT-14 | Copy drafted, revised for C | MM, builder |
 | ☐ | Launch posts: r/weightroom, r/Fitness, Product Hunt | `store/launch-posts.md` | Drafted, revised for C. Fill the placeholders on the day; disclose every time | MM, owner |
-| ☐ | **Email list** on the landing page | income plan S3 | **Unanswered.** If yes: name the email service in the privacy page *before* BIZ-16 merges, and amend MKT-14 (its "no third-party requests" rule) | owner, BM |
+| ☐ | **Email list** on the landing page | income plan S3 | **Owner yes, 2026-11-30.** It's specced in BIZ-16 (criterion 4) and MKT-14 (criterion 6). The draft is in `launch-copy/privacy.md` §7. The provider is your choice (O-9b; Buttondown recommended). **The form is live only when BIZ-35, BIZ-16, MKT-14 and BIZ-18 are all merged** | owner, BM |
 | ☐ | The slogan "Plate by plate, step by step." and the bio | `slogan.md` §10 | Decided. The bio's "free strength tracker" line needs MM's check (§1d) | MM |
 | ☐ | First videos: a 15-second screen recording of logging a set; "Load the bar. Log the set."; one long-form video a week (income plan §4) | `marketing.md` §4.5, `slogan.md` | Not started. **Shoot them on the release candidate** (no Gym mode, the new Today) | owner |
 | ☐ | Soft launch: 10–20 friends who lift, for 4 weeks (founding members, and the Play testers later) | `marketing.md` §4.3 step 1 | Not started. Private, so it can start once the gate holds | owner |
@@ -257,7 +260,7 @@ Also yours, already on the plan:
 **Known dates:**
 - **1 Dec 2026:** Year in Lifting season opens (dogfood; no address).
 - **About 1 Dec:** BL-52 may build (BL-51 has been stamping names since v3.535).
-- **6 Dec:** the builder's weekly usage reset. *The brief says Saturday, but 6 Dec 2026 is a Sunday (Saturday is 5 Dec). Please confirm which.*
+- **Sun 6 Dec 2026, 05:00 ET:** the builder's weekly usage reset.
 - **7 Dec or later:** BL-27, 21 days after BL-17's merge on 16 Nov.
 - **12 Dec:** O7's target for the LLC; **15 Dec:** Stripe (`monetization-2026-11.md` §4.1).
 - **1 Feb 2027 at the earliest:** Platestep Plus (BIZ-29, then BIZ-34 and BIZ-33), realistically about March 2027. The date is announced at least 30 days ahead.
@@ -282,13 +285,15 @@ Also yours, already on the plan:
 - the LLC, bank, Stripe and mailbox;
 - the 4-week soft launch.
 
-**The proposed public web launch: Tuesday 19 January 2027** (window 12–28 January).
+**The public web launch: Tuesday 19 January 2027. Approved by the owner on 2026-11-30.** Platestep Plus follows in **March 2027**, announced on launch day; the exact day needs at least 30 days' notice and isn't set yet.
 
-Why this window:
+Why this date (the reasoning he approved):
 1. **The builds aren't the bottleneck.** They finish around 20 Dec. The clinician's review and counsel's reads are, and they can't start until the clinical text is frozen (about 14 Dec). Two weeks or more over Christmas puts them at about 4–8 Jan.
 2. **The soft launch:** 4 weeks with friends from about 14 Dec ends about 11 Jan (`marketing.md` §4.3).
 3. **Posting over 21 Dec – 3 Jan** reaches thin communities. That's judgement, not measured. Product Hunt wants a Tuesday to Thursday, and Monday 18 Jan is a US holiday (MLK Day), so the 19th is the first clean Tuesday after both the reviews and the soft launch.
 4. **Plus and grandfathering:** announcing a March Plus launch on launch day meets the 30-day rule. It also gives everyone who joins in January to February the whole library for good, which is the founding story.
+
+**The clinician and counsel are in progress** (owner "working on it", 2026-11-30).
 
 **Fast path:** Tue 12 Jan, if the clinician is booked this week and the soft launch is cut to 3 weeks.
 **Slow path:** if no clinician is booked by about 15 Dec, the window slides to early February and starts to crowd the Plus announcement. Booking the clinician is the single most date-critical task here.
@@ -299,13 +304,19 @@ Why this window:
 
 ## 6. Risks and open questions for you
 
-**Questions, with recommendations:**
-1. **Does the Phase 3 gate wait for UX-83?** Since 30 Nov, Phase 3 also holds the bug batch, the foldables and the routine features. UX-83 waits on your Diagnostics readout. **Recommend:** the gate is all of Phase 3 except UX-83.
-2. **Pull BIZ-35 ahead of the Phase 3 gate?** It's copy only, you've already approved the wording, and the public README states the old promise today. `trial-paywall-2026-12.md` §0 says it "has to change first". **Recommend yes.** Ship it right after the bug batch, so the live line is already true before any public step. (This PR only moves it to 89a, the first Phase 5 slot. Pulling it ahead of the gate is your call.)
-3. **Book the clinician and counsel now?** They set the launch date (§5). Both are paid and not costed in the plan.
-4. **"Proven programs" in the promise.** `claims-review.md` §10 recommends a research-based fallback until BL-37 ships and the clinician passes it, but BIZ-35's sentence keeps "Proven". **Recommend:** ask the clinician and counsel together; BL-37 ships first anyway.
-5. **The email list (S3) and coaching (S1),** both unanswered. An email list needs a privacy-page line before BIZ-16 merges, and an MKT-14 amendment. **Recommend:** answer S3 before about 14 Dec.
-6. **Approve the 19 Jan window and the Plus month** (March 2027 recommended) to announce at launch.
+**Your answers (2026-11-30), as relayed: "1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"** (recorded in `pitch.md` → Owner's answers):
+- ☑ **The launch window:** yes. Tue 19 Jan 2027, with Platestep Plus in March 2027, announced on launch day. The exact Plus day is still to pick (O-14).
+- ☑ **BIZ-35 ahead of the gate:** yes. It's at **72f1**, the next build after the bug batch. Nothing blocks it.
+- ◐ **The clinician and counsel:** "working on it". Slow path: if no clinician is booked by about 15 Dec, the launch slides to early February.
+- ☑ **"Proven programs":** softer. The promise now opens "Programs built on published research…" until the clinician's review passes. It can return after that, as its own item.
+- ☑ **The email list:** yes. It's in BIZ-16 and MKT-14. **Still yours to choose: the provider** (O-9b; Buttondown recommended).
+- ☑ **The Phase 3 gate:** it doesn't wait for UX-83.
+
+**Still open:**
+- the email provider (O-9b);
+- the exact Plus day (O-14);
+- coaching (income plan S1);
+- MM's check of the bio's "free strength tracker" line (§1d).
 
 **Risks:**
 - **The migrations** (BL-88, BL-52, BL-37, BL-38) rewrite stored history. They're guarded by their migration tests and `SCHEMA_VERSION`. Export a backup before each merge.
@@ -315,4 +326,4 @@ Why this window:
 - **Stale records (flagged, not fixed here):**
   - 13 backlog items still say "shipped … awaiting merge" though they're merged: BL-82, BL-83, UX-66 to UX-73, UX-67, UX-69 and BL-87. UX-09b says "ready" but shipped in v3.599. BIZ-11 still reads `needs-owner`, though BIZ-27 and C superseded it.
   - None of these affects the loop, because none reads `ready` for unbuilt work. The builder's next record step, or a planning PR, should tidy them.
-- **This PR stacks on #311**, which isn't merged yet. It merges `Branch-1` (#310) into #311's branch, resolving one conflict in `pitch.md` by keeping both blocks. Merge #311 first.
+- **The longer promise:** the research-based sentence is longer than the old one. BIZ-35's PR checks the first screen at 320 and 402 px.
