@@ -5116,7 +5116,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-coach-sheet.js`. Sabotage: restore `border-radius:22px` and the corner margin, and criterion 1 must fail (for A).
 - **Files:** `index.html` (2836–2900, 4946–4948, the 904 block ~6219; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, and `tools/visual/harness.js` (one state). Re-pin `test-coach-header-button.js` if it pins the panel geometry.
 - **Risk:** low.
-- **Status:** shipped in v3.696 (PR #295), awaiting the owner's merge. The harness gained tabs-chat-<theme>-402 (a viewport shot).
+- **Status:** done (v3.696, PR #295, merged 2026-11-29).
 
 ### UX-57: Exercise history and Search sheets: ruled figures, no mono, and focus that lands on the sheet
 - **Why:**
@@ -5153,7 +5153,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js`, the test and `tools/visual/harness.js` (two states).
   - Re-pin with dated notes: `test-dialog-focus-ring.js` and `test-a11y-keyboard-focus.js`. Focus moving from the first control to the dialog is a deliberate behaviour change, with VoiceOver reading the sheet's name first.
 - **Risk:** medium, because focus behaviour changes. Before merge, check on the owner's iPhone with VoiceOver on that each sheet announces its title.
-- **Status:** ready (one option). Flagged for the device check above.
+- **Status:** shipped in v3.697 (PR #296), awaiting the owner's VoiceOver check on device and merge. The harness gained tabs-exhistory and tabs-search.
 
 ### UX-58: "Who's training?": the first screen, and the profile switcher
 - **Why:**
