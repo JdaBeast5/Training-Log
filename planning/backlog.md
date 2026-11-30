@@ -1,5 +1,20 @@
 # Backlog
 
+**Bring your own routine (2026-11-30, against v3.701, `origin/Branch-1` 0b84ab0).** The owner approved the team's recommendation ("Go with your recommendations"). Thirteen new items sit in a new section before "Tooling and docs":
+- **The bug batch, BL-87 to BL-92, at roadmap 72a–72f:** they run right after UX-61 and before BL-52 (73a).
+  - BL-87, BL-90, BL-91 and BL-92 are `ready`.
+  - BL-88 is `needs-owner` (choice 1: what happens to existing custom programs).
+  - BL-89 is `ready` after BL-88. It's a **stored-data change**, so it waits for the owner's confirmation in the builder session.
+- **The features, after BL-37 and BL-38, at roadmap 75a–75f:**
+  - BL-96 (your history follows the lift into a new routine) is `ready`.
+  - BL-97 (imported weights seed Day 1) is `needs-owner`, choice 2.
+  - BL-98 (default sets by joint) is `needs-owner`, choice 3.
+  - UX-74 (the routine builder, ≤ 40 taps for 4 × 6) is `needs-owner`, choices 3 and 4.
+  - BL-93 (an imported routine becomes a program) is `ready` after UX-74.
+- **Parked:** BL-94 (paste a routine as text) and BL-95 (copy a built-in program).
+
+Baseline green: `check.sh` passed.
+
 **Session flow (2026-11-24, against v3.652, `origin/Branch-1` 465afb5, design-engineer with the exercise-auditor).** The owner asked whether drop sets, supersets and the warm-up ramp belong on Today's cover. There are three new `needs-owner` items, UX-62 (the warm-up line), UX-63 (the superset's next station) and UX-64 (the drop offer), each rendered in `tools/design/flow/renders/flow-*.png`. BL-79 and UX-17a stand as shipped. Slots: 80v–80x.
 
 **One app, every screen like Today (2026-11-24, against v3.646, `origin/Branch-1` 67e4c0f, design-engineer).** After TOOL-02's before-sheets, the owner asked for every screen to match Today and for renders of each gap. There are ten new items, UX-52 to UX-61, in a new section after the tab audit. Each one's before and after is rendered from the real app in `tools/design/unify/renders/unify-1.png` to `unify-11.png`. All ten are `ready`. UX-52, UX-53 and UX-57 had one option. For the other seven the owner answered "All as recommended" (2026-11-24): UX-54 A, UX-55 B, UX-56 A, UX-58 C, UX-59 A, UX-60 A and UX-61 A. The same day he said Gym mode can go (UX-17, refreshed and moved to 80s–80u). Slots: 80h1–80h2 and 80m1–80m8.
@@ -5719,6 +5734,419 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Files:** `index.html` (10466–10536, 37080, 37199, 37478; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** medium: the first screen changes and (A) the profile gains a field.
 - **Status:** ready, after the exercise-auditor confirms the program for each goal. Owner's answer (2026-11-25): "Your recommendations please": **A**, add an experience question.
+
+---
+
+## Bring your own routine (project manager, 2026-11-30, against v3.701)
+
+**Where this comes from.** Three agents looked at what happens when a lifter arrives with a routine of their own:
+- **The design-engineer** drove the real app.
+- **The exercise-auditor** reviewed the code.
+- **The market-researcher** compared Strong and Hevy.
+
+The owner approved the team's recommendation on 2026-11-30 ("Go with your recommendations"). Every line number below was re-grepped against `origin/Branch-1` 0b84ab0 (**v3.701**). Each item names its functions so they can be found again after drift. The baseline was green: `check.sh` passed (311 suites).
+
+**What a lifter meets today (design-engineer, real app, v3.701):**
+- First run has no "I already have a routine" option (`quickStartSteps`, index.html:10680).
+- Creating a program takes 8 taps: Settings › Training Style › "Your own program" (markup 6128–6137, `wireCustomProgramUI` 17010).
+- Each exercise is a free-text name plus a "3x10" box, with no library picker (6033–6036). "Add custom exercise" sits below the full-screen cover.
+- Days can't be renamed. Every day reads "Day N · Your session" (`makeCustomProgram`, 16283–16295).
+- **Right after you create a program, the day picker crashes** until the app is relaunched (BL-87).
+- A 4-day × 6-exercise routine takes about **110 taps, 48 typed fields and a relaunch**.
+- The Strong/Hevy CSV import (BL-29, v3.637) brings in history only. It doesn't build a routine.
+
+**The auditor's rule, which these items implement.** By default, a lifter's own routine runs as written, with the engine on top:
+- **On by default:**
+  - double progression within their rep range;
+  - PRs and e1RM;
+  - the equipment load step;
+  - the RPE rules, including the RPE-9+ deload signal, which stays advice only.
+- **Opt-in, one switch per program, default off:**
+  - goal volume;
+  - the 5-week accumulation and deload block;
+  - the muscle-based ±1 set (BL-31).
+- **From a confirmed library match only:** warm-ups, the RIR label and the drop set.
+
+**The market-researcher's guidance.** Importing a routine is table stakes against Strong and Hevy. Both build routines from a searchable library, and their free tiers cap routines at 3 and 4 (`research.md`, the competitor table). Switchers care most about their history.
+- **Don't build** a blank, freeform "just log" mode.
+- **Every custom day** keeps a suggested next set.
+- **The smallest win** is turning an imported routine into a program.
+
+**Renders** (design-engineer, 2026-11-30): rendered from the real app (v3.701) with a prototype patch in memory, dark and light at 402×874.
+- **`builder-1-first-run.png`:** frame 1 is the goal question with "I have my own routine" last, under "Or". Frame 2 is a day screen: name chips, picked rows with their sets, and search results. Frame 3 is the search for "bench". Frame 4 is the routine summary before Start.
+- **`builder-2-today-settings-import.png`:** frame 5 is Today on Day 1 with the switch off. Frame 6 is Settings › Training Style, with the routine's own switch, "Your own routines" and "Build a new routine". Frame 7 is "Make it your program?" after a Strong import.
+- **Where they are:** both files are in the coordinator's session scratchpad and **not yet in the repo**. The design-engineer commits them to `tools/design/byo/renders/`, and UX-74, BL-89 and BL-93 build to them.
+
+**The owner's four choices** (each is in its item as `needs-owner`, with the recommendation shown; the coordinator brings the answers):
+1. **Existing custom programs when the opt-in switch arrives** (BL-88; stored data):
+   - **(a), recommended:** existing programs keep volume and deloads on, through a one-time migration flag, while new routines start off;
+   - **(b):** everyone goes off.
+2. **Imported weights** (BL-97):
+   - **(a), recommended:** imported Strong/Hevy history seeds Day 1's suggestions until the first set is logged in Platestep. This amends D6.
+   - **(b):** keep D6, so imports never touch suggestions.
+3. **Default sets** (BL-98 and UX-74):
+   - **(a), recommended:** compound lifts 3×8–12, single-joint 3×12–15;
+   - **(b):** 3×10 for everything.
+4. **Placement** (UX-74):
+   - **(a), recommended:** "I have my own routine" sits last on the goal screen, under "Or". That's what's rendered.
+   - **(b):** it sits first.
+
+**Corrected finding, history by name** (design-engineer's point 1, re-checked in code). A new routine already picks up some history by name. `renderWorkout` asks `getFallbackPriorEntry` (index.html:29051) for any row with no history at its own slot (31237–31243). That lookup is by canonical name (BL-54), and it seeds the placeholders, "Same as Last Time", the warm-up basis and the first set's weight (31284–31362; no step-up from another program's entry, 31366). So a new custom "Bench Press" starts from Strength & Size's Bench Press log. *(Read in code; not driven in jsdom.)* What it misses:
+- lower-case names (BL-90);
+- lifts logged only in another custom program, because `getExerciseLocationIndex` (28996) indexes only authored days, and a custom program's days are empty (BL-96);
+- imported history (D6; BL-97).
+
+BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes after BL-52.
+
+**Flagged, not fixed:** the library has near-duplicate entries, "Bench Press" and "Flat Bench Press" (`content-exercises.js`). Both show in search (render frame 3). BL-54's `EXERCISE_CANONICAL` already pools their history. Merging the entries is a separate audit item, not part of these.
+
+**Order:**
+- **The bug batch** (BL-87 to BL-92): BL-88 waits for choice 1; the rest are `ready`. It runs right after UX-61 (v3.701) and **before BL-52** (roadmap 72a–72f, ahead of 73a). These are trust bugs in a shipped feature, and BL-52 is held only until about 1 December.
+- **BL-89 is a stored-data change.** The builder builds it only after the owner confirms it in the builder session.
+- **The features** (BL-96, BL-97, BL-98, UX-74, then BL-93) sit **after BL-37 and BL-38** (roadmap 75a–75e). Three of them wait for the owner's choices.
+- **Two more items are `parked`:** BL-94 and BL-95.
+- **Tap counts:** no item may raise a count in `test-tap-counts.js`. UX-74 adds the routine-building case (≤ 40 taps for 4 × 6).
+
+### BL-87: Creating a program never crashes the day picker
+- **Why (design-engineer, reproduced in the real app at v3.701):**
+  - **The crash.** Start on a 7-day program, open Settings › Training Style and create "Your own program" with 4 days. The day rail then throws on its next render, and it keeps throwing until the app is relaunched.
+  - **The cause.** `wireCustomProgramUI`'s create handler (index.html:17018–17031) sets `activeProgram`, `dayDefs` and `activeDay` and calls `saveActiveProgram`. It never calls `loadDayOrder` (27642), so `dayOrder` still holds the old program's 7 ids. The next `renderTabs` (27841) reads `const d = dayDefs[id]` for `d5`… and throws on `d.label` (27879).
+  - **How the selector does it.** Its own `onchange` (17105–17122) does it right: `saveActiveProgram` → `loadDayOrder` → `loadWeekProgress` → `renderTabs` → `renderWorkout`.
+- **Change:**
+  1. **One helper.** A small `enterProgram(key)` runs, for the newly created program, the same steps the selector's `onchange` runs:
+     - set `activeProgram`, `dayDefs` and `activeDay = 'd1'`;
+     - `await saveActiveProgram()`, `await loadDayOrder()` and `await loadWeekProgress()`;
+     - `renderTabs()`, then `renderWorkout()`.
+
+     The create handler calls it. UX-74's builder will call it too (consolidation: one way into a new program). The selector's `onchange` is left as it is, because it also toggles a dozen cards; that's flagged, not changed.
+  2. **`renderTabs` skips an id that has no `dayDefs` entry.** A stale order then can't throw. Nothing else in `renderTabs` changes.
+- **Acceptance criteria** (real `wireCustomProgramUI`, `createCustomProgram`, `loadDayOrder` and `renderTabs`, over stubbed `window.storage`, with the real Settings markup):
+  1. **The owner's case.** Start with `activeProgram = 'strength'`, 7 days, and `dayOrder` holding its 7 ids. Set `#customProgName` to "My split" and `#customProgDays` to 4, then click `#customProgCreate`:
+     - `dayOrder` deep-equals `['d1','d2','d3','d4']`;
+     - `renderTabs()` doesn't throw;
+     - `#tabs` holds exactly 4 `.tab`;
+     - the active tab's `dataset.dayId` is `'d1'`.
+  2. **Fresh week state.** After the create, `weekProgress` has no keys from the old program.
+  3. **The guard.** With `dayOrder = ['d1','d9']` and `dayDefs` holding only `d1`, `renderTabs()` renders 1 tab and doesn't throw.
+  4. **Sabotage:** remove the `loadDayOrder` call from `enterProgram`, and criterion 1 fails (it throws, or renders 7 tabs). Remove the guard, and criterion 3 throws.
+- **Test plan:** a new `test-custom-program-create.js`. It's the first suite to drive `wireCustomProgramUI`: no existing suite does (grep).
+- **Files:** `index.html` (`wireCustomProgramUI` 17010–17033, the new `enterProgram` beside it, `renderTabs` 27841–27879; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test.
+- **Risk:** low. The new path runs only on create, and the selector path is unchanged.
+  - **Guards:** the suites that drive `renderTabs` (`test-a11y-keyboard-focus.js`, `test-day-sheet.js`, `test-today-relocations.js`, `test-superset-field-chaining.js`, `test-sheet-focus-and-figures.js`, `test-share-card-privacy.js`) must stay green unchanged.
+  - **Tap counts:** creating a program takes no extra tap.
+  - Not a stored-data change.
+- **Status:** ready (owner 2026-11-30: "Go with your recommendations"). Roadmap slot 72a.
+
+### BL-88: Your own program runs as written: no goal volume, block or scheduled deload unless you switch them on
+- **Why (exercise-auditor, verified at v3.701):**
+  - **The scheduled deload is ungated.** `applyDeloadVolumeReduction` (index.html:28739, called at 31153) cuts a custom routine's sets to 55% whenever `isDeloadWeek()` (16474) says so. That is every 5th counted week of the global counter (`getMesocycleWeek` 16448, from `program-cycle-start`). The BL-01 comment (28436–28444) says outright: "Deload … is not gated".
+    - The create path resets the clock (`saveActiveProgram` 16426), so at v3.701 a routine's first scheduled deload lands in week 5, not week 1. The auditor's "week 1" case needs a path that leaves the clock as it is. Either way, the routine's sets drop with no say from the lifter.
+  - **Every volume modifier treats custom programs like the lifting programs.** `volumeModifiersApply` (28446) returns true for every custom key, so:
+    - `applyGoalVolume` (28362–28399) adds +1 set for muscle gain and caps compounds at 3 sets for performance;
+    - `applyAccumulation` (28478) adds block sets in weeks 2–4;
+    - `applyMuscleSetAdjust` (28587) and `loadMuscleSetAdjust` (28620) apply BL-31's ±1 set.
+
+    All of that overrides the lifter's own scheme.
+  - **The rule.** The auditor's rule, approved by the owner on 2026-11-30, is that a routine runs as written by default. Goal volume, the block and the ±1 set become one per-program opt-in, default off (BL-89 adds the switch).
+  - **Benchmark.** Hevy's routines show last time, plus rep-range double progression only with Hevy Trainer (`research.md`, the progression table). Neither Hevy nor Strong rewrites a user's sets. We keep the engine's progression on top, and stop rewriting the scheme.
+- **Change:**
+  1. **One predicate.** `volumeModifiersApply(program)` stays true for `VOLUME_MODIFIER_PROGRAMS`. For a custom key it is true only when `programs[program].blocks === true`.
+     - Nothing writes that field until BL-89, so every custom program runs as written.
+     - Reading a field nobody writes yet is not a stored-data change.
+     - Because all four modifiers already read this predicate, they all follow it with no new call sites: `applyGoalVolume`, `applyAccumulation`, `applyMuscleSetAdjust`/`loadMuscleSetAdjust`, and the coach's `goalVolumeContextLine` (28342), which then says "this program keeps its written set counts".
+  2. **The scheduled deload follows the same predicate.** In `isDeloadWeek` (16474), after the manual override (which still wins, so a deload the lifter asks for still works), add: `if(isCustomProgramKey(activeProgram) && !volumeModifiersApply(activeProgram)) return false;`.
+     - Because the RPE target, warm-ups, progress badges, the finish sheet and the bib all read `isDeloadWeek`, they follow it with no changes of their own.
+  3. **Labels say what is true.** On a custom program without blocks:
+     - `mesocyclePhaseTag` (28469) returns empty text outside a deload, and "Deload" in a manual deload. That is what Today's tag and the weekly recap (50608) read.
+     - The bib (32160) carries no `WK n/5`.
+     - The weekly recap never takes the "Block complete" variant (50616).
+  4. **Unchanged:**
+     - double progression and the suggested next set (`analyzeProgressionSignal`, `computeSuggestedSet`, `recommendNextSet`);
+     - PRs, e1RM and the equipment load step (`loadStepFor`);
+     - the RPE rules, including the RPE-9+ deload signal, which stays advice only and never cuts sets;
+     - the manual deload toggle.
+  5. **`WHATS_NEW`:** "Your own programs now run exactly as you wrote them: no added or capped sets and no scheduled deload. Your next set is still suggested."
+- **Acceptance criteria** (real functions, with `programs` holding a custom key with no `blocks` field and the same key with `blocks: true`):
+  1. **Goal volume.** `applyGoalVolume([{name:'Bench Press', sets:'3×8-12'}, {name:'Squat', sets:'5×8'}], 'gain', 'custom:x')` returns the sets unchanged, and so does the same call with `'performance'`.
+  2. **Accumulation.** `applyAccumulation(exs, 3, 'custom:x')` returns `exs` unchanged.
+  3. **Muscle ±1.** `applyMuscleSetAdjust(exs, {chest: 1}, 'custom:x', {})` returns `exs` unchanged.
+  4. **The scheduled deload.** Stub `program-cycle-start` 28 days back and `activity-dates` with 2 sessions in each of the 4 completed blocks, so the global counter says week 5. With `manualDeloadEnabled = false`, real `isDeloadWeek()` is `false` for `activeProgram = 'custom:x'` and `true` for `'strength'`.
+  5. **Manual deload still wins.** With `manualDeloadEnabled = true`, `isDeloadWeek()` is `true` on `custom:x`.
+  6. **The opt-in field.** With `programs['custom:x'].blocks = true`, criteria 1–4 give exactly what `'strength'` gives on the same input. That's the pre-change behaviour, and it moves `test-volume-modifier-gate.js` criterion 4 onto the flag.
+  7. **The phase tag.** `mesocyclePhaseTag(3, false, 'custom:x').text === ''`, and `mesocyclePhaseTag(5, true, 'custom:x').text` contains "Deload" and no "of 5".
+  8. **The engine stays on.** On a custom row with two sessions at the top of its range, real `analyzeProgressionSignal` still returns its increase, the same as before the change.
+  9. **Sabotage:** restore `|| isCustomProgramKey(program)` in `volumeModifiersApply`, and criteria 1–3 fail. Drop the `isDeloadWeek` line, and criterion 4 fails.
+- **Test plan:** a new `test-custom-program-as-written.js`.
+  - **Re-pin, with a dated note (the item's own behaviour change):**
+    - `test-volume-modifier-gate.js` criterion 4 ("a custom program gets the same output as before v3.518") now passes only with `blocks: true`;
+    - `test-mesocycle-phase-tag.js`'s custom fixture;
+    - `test-coach-chat-context.js`'s two custom cases.
+  - **Sandboxes that extract `isDeloadWeek`** gain `isCustomProgramKey`, `volumeModifiersApply`, `VOLUME_MODIFIER_PROGRAMS` and `programs`: `test-manual-deload-override.js` and `test-program-cycle-start-backfill.js`.
+- **Files:** `index.html` (`volumeModifiersApply` 28446, the BL-01 comment 28436–28444, `isDeloadWeek` 16474, `mesocyclePhaseTag` 28469, the bib's week 32160, the recap's block branch 50616; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test, and the five suites named above.
+- **Risk:** medium. Under (b), anyone already on a custom program loses the added sets and the scheduled deload; under (a), they keep them. Either way, BL-89 gives them the switch, and the What's New line says what changed.
+  - Built-in programs are unchanged: `test-volume-modifier-gate.js` criteria 1–3, `test-deload-duration-cardio.js` and `test-weekly-recap.js` guard them.
+  - **Stored data:** under (b), nothing new is written, and an absent field means off. Under (a), the migration writes `blocks: true`.
+- **Owner's choice 1, existing custom programs** (recommendation: **(a)**):
+  - **(a) Existing programs keep their volume and deloads.** In the same version, a one-time step in `runMigrations` writes `blocks: true` on every custom program already in `custom-programs`, with a `SCHEMA_VERSION` bump. New routines start off. This one **does need a migration**: without it, "a program that existed before this version" can't be told apart from one created afterwards. Extra criteria:
+    - after the migration, every pre-existing custom program has `blocks: true`, and one created afterwards has none;
+    - running migrations twice changes nothing.
+    - This is a **stored-data change**.
+  - **(b) Everyone goes off.** No migration and no stored change; the What's New line tells existing users where the switch is (BL-89).
+- **Status:** needs-owner: choice 1, (a) or (b). Recommendation (a), so nobody's current block disappears. Under (a) it's a stored-data change with a migration, and the owner also confirms it in the builder session. Otherwise ready (owner 2026-11-30). Roadmap slot 72b.
+
+### BL-89: One switch per program for the blocks and goal volume (default off) — **stored-data change**
+- **Why:** BL-88 turns goal volume, the 5-week block and the ±1 set off for custom programs. The auditor's rule keeps them available as one opt-in per program, so a lifter who wants the app's periodisation on their own split can have it.
+- **Change:**
+  1. In Settings › Training Style, when the active program is a custom one, add one toggle row (render frame 6): **"Use Platestep's deloads and volume"**, with the note "Off: your sets and reps stay exactly as you wrote them, every week. On: every 5th week is a lighter deload, and sets build through each block." It's off by default, except for programs BL-88's option (a) stamped.
+  2. Turning it on or off writes `blocks: true` (or deletes the field) on that program's object in `custom-programs` (`readCustomPrograms`/`writeCustomPrograms`, 16310–16323) and on `programs[key]`. It then resets the block clock, `program-cycle-start` = today, as `saveActiveProgram` already does on a program switch, so week 1 is week 1. Then `renderWorkout()`.
+  3. **This item adds no `SCHEMA_VERSION` bump and no migration** (BL-88's option (a) carries the only one). An absent field means off, so no stored program has to be rewritten here. Older app versions ignore the unknown field, and `installCustomPrograms` copies the object as it is. Backups carry it inside `custom-programs` like any other field.
+  4. Built-in programs show no toggle.
+- **Acceptance criteria** (real handler over stubbed `window.storage`, with the Settings markup):
+  1. With custom program `custom:x` active, the toggle exists and is unchecked. With `'strength'` active, it isn't in the DOM, or it's hidden.
+  2. **Checking it:**
+     - the stored `custom-programs` JSON has `['custom:x'].blocks === true`;
+     - `programs['custom:x'].blocks === true`;
+     - `program-cycle-start` equals today;
+     - `volumeModifiersApply('custom:x')` is `true`.
+  3. **Unchecking it:** the stored object has no `blocks` key, and `volumeModifiersApply('custom:x')` is `false`.
+  4. **Only its own program.** Two custom programs: checking the toggle on one leaves the other's stored object byte-identical.
+  5. **No migration.** `SCHEMA_VERSION` is unchanged, and `runMigrations` has no new step (a source count of 0 new steps).
+  6. **Sabotage:** write the flag to `window.storage` under a separate key instead, and criterion 2 fails, because `programs[key]` isn't updated.
+- **Test plan:** a new `test-custom-program-blocks-switch.js`.
+- **Files:** `index.html` (the custom-program box 6128–6137, `wireCustomProgramUI` 17010, `renderProgramSelector` 17047 for the toggle's visibility; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test.
+- **Risk:** low. It writes one field on one stored object, and only on a tap.
+  - Guarded by BL-88's suite and `test-volume-modifier-gate.js`.
+  - Resetting the clock moves the deload, which is what a switch should do. The note says so.
+- **Status:** ready, after BL-88 (owner 2026-11-30: "Go with your recommendations"). **Stored-data change:** it writes a new field, `blocks`, on a custom program in `custom-programs`, with no SCHEMA bump or migration. So the builder builds it only after the owner confirms in the builder session (automation.md §4a). Roadmap slot 72c.
+
+### BL-90: Exercise names match the library whatever the case, and the add form suggests library names
+- **Why (exercise-auditor, verified at v3.701):**
+  - **Lookups need the library's exact spelling.** `exerciseInfo[ex.name]` is used for the accumulation category (index.html:28487), the RIR label (29951), the row's category for warm-ups and drops (31293), and `loadStepFor`. A custom exercise typed "bench press" misses `exerciseInfo['Bench Press']`, so it loses its warm-up ramp, RIR label, drop set and load step.
+  - **The add form gives no help.** It's a plain text box (6035; submit handler 42309) with no suggestions. That's although the app already has a library autocomplete, `wireExerciseSuggest` (49250, used by Care and the coach at 49338–49339), and a save-time normaliser, `canonicalExerciseName` (49223). The normaliser rewrites only an exact case-insensitive match ("bench press" → "Bench Press").
+- **Change** (consolidation: reuse both, add no new matcher):
+  1. **The add form gets the existing autocomplete.** Add a `#customExNameSuggest` listbox under `#customExName` (same markup as `#careExerciseSuggest`, 7079–7080), and call `wireExerciseSuggest('customExName', 'customExNameSuggest')`.
+     - **One matcher.** The matching inside `wireExerciseSuggest` (49258–49261, a substring `includes`) moves into one `matchExerciseNames(query, limit)` that every caller uses: Care, the coach, this form and UX-74's builder. It's case-insensitive and matches at the start of any word, so "lat" finds Lat Pulldown and Lateral Raise but never "Plate". It knows two-way aliases ("dumbbell" ↔ "DB", "barbell" ↔ "BB").
+     - **Flag for the build:** this is a small change to Care's and the coach's suggestions too: word starts instead of substrings. No suite pins those suggestions (grep), so the new test covers them.
+  2. **New entries save with the library's spelling.** The submit handler saves `canonicalExerciseName(name)`. Its duplicate check compares canonical names.
+  3. **Entries already stored are read, never rewritten.** `getCustomExercises` (36293) returns each entry's name through `canonicalExerciseName`. The stored JSON is left as typed.
+  4. **History stays joined.** Since BL-51, entries are stamped with the name as typed (`n: 'bench press'`), and `entriesForExercise` (29106) and the PR check (30792) compare stamps with `===`. Both compare `canonicalExerciseName` on each side. A library name canonicalises to itself, so built-in rows are unchanged.
+     - The history key doesn't move either: `slotIdOf` (28901) slugs the lower-cased name, so `c-bench-press` either way.
+  5. **Delete still finds the row.** The custom row's delete (31838–31845) filters on canonical names.
+  6. **A name with no library match stays as typed** and runs with no warm-up, RIR label or drop (the auditor's "confirmed library match" rule). Under the field, the form says "Not in the library: no warm-up or load step".
+- **Acceptance criteria** (real `canonicalExerciseName`, `getCustomExercises`, `entriesForExercise`, the submit handler, the delete handler and `wireExerciseSuggest`, over stubbed `window.storage`):
+  1. **Suggestions.** Typing "benc" in `#customExName` shows `#customExNameSuggest` with "Bench Press" among at most `EXERCISE_SUGGEST_LIMIT` options. Picking it fills the field. `matchExerciseNames('lat')` includes "Lat Pulldown" and "Lateral Raise", and no name without a word starting "lat". `matchExerciseNames('dumbbell')` includes a "DB …" name.
+  2. **Save.** Submitting "bench press" stores `{name:'Bench Press', …}`.
+  3. **A stored lower-case entry.** With `custom-ex:custom:x:d1` holding `[{name:'bench press', sets:'3×8'}]`, `getCustomExercises('custom:x','d1')[0].name === 'Bench Press'`, and the stored value is byte-identical afterwards.
+  4. **Its history.** A log holding 3 entries stamped `n:'bench press'`: `entriesForExercise(log, 'Bench Press').length === 3`.
+  5. **Its lookups.** That row now resolves `exerciseInfo` (category `push`), so the real `targetRirLabel` (29940) returns a target, not `null`.
+  6. **Delete.** Deleting that row leaves `[]` stored.
+  7. **No match.** "Zercher Hold Thing" saves exactly as typed, and the note shows.
+  8. **Sabotage:** drop the canonical compare in `entriesForExercise`, and criterion 4 returns 0. Drop the read-time normalise, and criterion 5 returns `null`.
+- **Test plan:** a new `test-custom-exercise-names.js`. Sandboxes that extract `entriesForExercise` gain `canonicalExerciseName`, `exerciseNameIndex` and `_exNameIndex`: `test-history-name-stamp.js`, `test-zero-rep-miss.js`, `test-cardio-distance-gate.js`, `test-muscle-set-autoreg.js` and `test-neck-isometric-swap.js`. The same goes for `getCustomExercises` in `test-custom-exercise-style-scoping.js` and `test-superset-field-chaining.js`.
+- **Files:** `index.html` (markup 6033–6036, the submit handler 42309–42335, `getCustomExercises` 36293, `entriesForExercise` 29106, the PR check 30792, the delete 31838, the `wireExerciseSuggest` calls 49338; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test, and the seven suites named above.
+- **Risk:** medium. `entriesForExercise` serves every row.
+  - **Guards:** `test-history-name-stamp.js` (BL-51's own cases, including "another exercise's entries never count") must pass unchanged, apart from the sandbox. Two different library names never canonicalise together, because `canonicalExerciseName` is an exact case-insensitive lookup; this is not BL-54's alias map.
+  - **Not a stored-data change:** the same shapes. New entries store the library's spelling; old ones are read through the normaliser.
+- **Status:** ready (owner 2026-11-30). Roadmap slot 72d.
+
+### BL-91: A blank sets field never silently becomes 3×10
+- **Why (exercise-auditor, verified at v3.701):** the add form's submit handler (index.html:42327) saves `sets: sets || '3×10'`. A lifter who leaves the box empty gets a prescription they never chose, and it's shown as theirs. It also contradicts the routine builder, where defaults are shown, never hidden (UX-74, BL-98).
+- **Change:**
+  1. A blank sets field doesn't save. The status line (`#customExStatus`) says "Add sets × reps, for example 3×8-12", and focus moves to `#customExSets`.
+  2. A value that is neither a numeric-prefixed prescription (`hasNumericSetPrefix`) nor a timed one (`/^\d+(?:-\d+)?\s*min\b/`) gets the same message. Examples: "lots", "x10".
+  3. Lower-case `x` is accepted, as the placeholder says ("3x10"). It's stored with `×` so the rest of the app parses it as it parses the authored programs.
+- **Acceptance criteria** (the real submit handler over stubbed `window.storage`):
+  1. Name "Bench Press" with a blank sets field: nothing is stored (the key is absent or unchanged), and the status reads "Add sets × reps, for example 3×8-12".
+  2. "lots": nothing is stored, with the same message.
+  3. "3x8-12" stores `sets: '3×8-12'`, and "4×5" stores `'4×5'`.
+  4. "20 min" is stored as typed.
+  5. **Sabotage:** restore `|| '3×10'`, and criterion 1 stores `3×10`.
+- **Test plan:** extend BL-90's `test-custom-exercise-names.js` with a `BL-91` block, or add `test-custom-exercise-sets.js` if BL-90 hasn't merged.
+- **Files:** `index.html` (the submit handler 42309–42335; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Only the add form changes, and no stored data. Entries already saved as `3×10` stay as they are.
+- **Status:** ready (owner 2026-11-30). Roadmap slot 72e.
+
+### BL-92: A custom exercise can be swapped like any other
+- **Why (exercise-auditor, verified at v3.701):**
+  - **The swap shows but never applies.** `applyExerciseSubs` (index.html:28958) returns early for `ex.isCustom` (28959; its comment at 28954–28957 assumed custom names are never in `EXERCISE_SUBS`). But the row builder offers the swap glyph whenever `EXERCISE_SUBS[name]` exists (31600–31603), and the picker stores the choice (29243–29245).
+  - So a custom "Bench Press" (after BL-90) shows a swap that saves and then does nothing. That's a control that lies.
+- **Change:**
+  1. **Drop the `isCustom` early return** in `applyExerciseSubs`. A custom row is then swapped exactly like a built-in one.
+     - It applies only a stored selection listed for its own exercise (BL-73's check, unchanged).
+     - The slot keeps its own key: `slotIdOf` reads `__originalName`, so it stays `c-<slug>`.
+     - The swapped exercise's history goes under the existing variant-suffixed key.
+  2. **Unchanged:** body-goal focus rows keep their early return, since they're chosen by the app, not the lifter. The comment is corrected.
+  3. **The risk BL-04 and BL-71 cover.** A swap must respect a resting region, as built-in rows already do. That covers `suggestSubstitute` and its region note.
+- **Acceptance criteria** (real `applyExerciseSubs`, `slotIdOf` and `subSelectionKey`, over stubbed `window.storage`):
+  1. **The swap applies.** A custom row `{name:'Bench Press', isCustom:true}` at index 6, with `exercise-sub:custom:x:d1:c-bench-press` = a listed substitute of Bench Press (read from `EXERCISE_SUBS`): after the call the row's name is that substitute, `__originalName === 'Bench Press'`, `__isSubbed` is true, and `slotIdOf(row, 6) === 'c-bench-press'`.
+  2. **An unlisted choice doesn't.** A stored selection that isn't listed for Bench Press leaves the row unchanged (BL-73).
+  3. **A non-library name.** A custom row with no `EXERCISE_SUBS` entry is unchanged, and no storage read happens for it.
+  4. **Focus rows.** An `isBodyGoalFocus` row is still never swapped.
+  5. **Sabotage:** restore the `isCustom` return, and criterion 1 fails.
+- **Test plan:** extend `test-exercise-substitution.js` with a "BL-92 custom rows" block. `test-stable-trailing-keys.js` and `test-neck-isometric-swap.js` must pass unchanged.
+- **Files:** `index.html` (`applyExerciseSubs` 28950–28975; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-exercise-substitution.js`.
+- **Risk:** low to medium. It reads the existing `exercise-sub:` key family for custom slots.
+  - An unswapped custom slot reads the same history key as before.
+  - A selection the swap sheet already stored for a custom row, which never applied, starts applying. That's the fix, and it's what the lifter picked.
+  - **Not a stored-data change:** no new key family or shape. The builder should still read automation.md §4a's "which stored key a slot reads" line as not triggered: the slot's own key is unchanged.
+- **Status:** ready (owner 2026-11-30; after BL-90, which makes custom names match `EXERCISE_SUBS`). Roadmap slot 72f.
+
+### UX-74: "I have my own routine" in first run, and a quick routine builder
+- **Why:**
+  - **Too slow.** Building a 4-day × 6-exercise routine takes about 110 taps, 48 typed fields and a relaunch today (design-engineer, v3.701). First run offers no way in at all (`quickStartSteps` 10680 asks goal, days and where).
+  - **Table stakes.** Bringing a routine is table stakes against Strong and Hevy, both of which build routines from a searchable library (market-researcher; `research.md`, the competitor table).
+  - **Benchmark:** Hevy's routine builder, a searchable library with sets pre-filled.
+  - **How we go one better:**
+    - No routine cap: Hevy's free tier allows 4 routines, Strong's 3; ours is `CUSTOM_PROGRAM_MAX` = 12.
+    - Every day keeps a suggested next set from double progression within the lifter's own rep range. Hevy does that only with Trainer.
+- **Renders:** frames 1–4 of `builder-1-first-run.png` and frame 6 of `builder-2-today-settings-import.png` (see the section intro).
+- **Change** (it extends `createCustomProgram`; no parallel program system, no new stored key):
+  1. **Entry points:**
+     - **First run:** the goal question gets an "I have my own routine" row, subtitled "Build it in a minute, or bring it from Strong or Hevy". It opens the builder in the same overlay (frame 1). Where it sits is choice 4.
+     - **Settings:** the empty "Your own program" form (6128–6137: a name, a day count and "+ Create program") is **replaced** (frame 6). In its place are "Your own routines", one row per custom program ("My routine · 4 days · in use ›", which opens it in the builder to edit), and "Build a new routine ›". The old form contradicts the builder, so it goes in this item. The Delete action moves into the builder's edit view.
+  2. **One screen per day** (frame 2), starting at Day 1:
+     - **The day's name:** one-tap name chips (Push, Pull, Legs, Upper, Lower, Full body) plus a free-text name. The name is written to the day's existing `sub` field (today "Your session"), so the rail and headers read "Push".
+     - **A library search** through BL-90's `matchExerciseNames` (frame 3): case-insensitive, word-start matching, aliases, up to 8 results, each with its category and default sets. The field autofocuses on each day. **One tap on a result's (+) adds it** at its default sets (choice 3, BL-98), clears the query and keeps focus in the search.
+     - **"Not in the list? Add '<query>' as your own"** ends the results (BL-90's no-match rule; no warm-up or load step).
+     - **The day's list:** each row shows the name, its sets (tapping them edits under BL-91's rule) and a remove (×). Order is the order added; a move-up (↑) reorders.
+     - **Buttons:** "Back", "Finish" (to the summary) and "Next day".
+  3. **The summary** (frame 4): "My routine", the name editable, with "4 days · 24 exercises · 72 sets a week". Each day has an "Edit" link. The note reads "Your sets and reps stay as you wrote them. Platestep suggests each weight from what you lift, and you can change any of it later in Settings." The buttons are "Add a day" (up to `CUSTOM_PROGRAM_MAX_DAYS`) and "Start".
+  4. **Start:**
+     - `createCustomProgram(name, dayCount, days)` gains an optional third argument, `[{sub, exercises:[{name, sets}]}]`. `makeCustomProgram` takes the subs, and each day's exercises are saved with `saveCustomExercises(key, 'd'+i, list)`: the same `custom-ex:` key the add form writes.
+     - Then `enterProgram(key)` (BL-87) runs, and the overlay closes.
+     - From first run, it also does what `finishQuickStart` (10730) does for the days pref. The goal is left at its default, as Skip leaves it.
+  5. **Closing early** writes nothing. The draft lives in memory only.
+  6. **Look:** the design-engineer's renders (frames 1–4 and 6) set the layout. These criteria win on behaviour. A contact sheet goes in the PR (`tools/visual/harness.js`, new states `builder-day-402` and `builder-day-904`).
+- **Tap-count target:** first run to a saved 4 × 6 routine in **≤ 40 taps**, with no relaunch (the design-engineer's count for this design; 36 with the per-day autofocus). Today it takes 113 taps, 48 typed fields and a relaunch.
+  - **The count:** 1 (I have my own routine) + 4 × (1 name chip + 6 picks + 1 Next day or Finish) + 1 (Start) = 34 with the autofocus. A search focus tap per day would add 4. The criterion is the design-engineer's 40, so the test isn't tied to iOS honouring the autofocus.
+  - **Typing:** only the 24 short searches.
+- **Acceptance criteria** (real `renderQuickStartStep`, the builder's functions, `createCustomProgram`, `makeCustomProgram`, `saveCustomExercises`, `enterProgram` and `renderTabs`, over stubbed `window.storage`):
+  1. **The entry.** On first run, `#quickStart` step 1 contains "I have my own routine" in the position choice 4 picked: under "Or", after the last goal, under (a). Clicking it shows the Day 1 screen.
+  2. **The 4 × 6 build.** On each day, tap a name chip, type a 2–4 letter query, tap the first result's (+) 6 times, then Next day, and on day 4 Finish, then Start:
+     - `custom-programs` holds one new key with 4 days;
+     - each `custom-ex:<key>:d<i>` holds 6 entries, each named with an `exerciseInfo` key and given its default sets (BL-98, or `3×10` under 3(b));
+     - `activeProgram` is the new key, and `#tabs` holds 4 `.tab`.
+  3. **The tap count.** The test counts its clicks on the path in criterion 2: **≤ 40**. It is recorded as a new `PARENT_TAPS.buildRoutine4x6` case in `test-tap-counts.js`.
+  4. **Renaming.** The "Push" chip on day 1 stores `days.d1.sub === 'Push'`, and the d1 tab's `aria-label` contains "Push".
+  5. **Your own exercise.** "Add 'Zercher Hold Thing' as your own" adds it as typed.
+  6. **Closing early.** Closing on day 2 writes no `custom-programs` change and no `custom-ex:` key.
+  7. **Settings.** The old `#customProgCreate` form is gone (count 0). "Build a new routine" opens the Day 1 screen, and an existing routine's row opens its summary with its days filled in.
+  8. **The summary line.** With 4 days of 6 exercises at 3 sets, the summary reads "4 days · 24 exercises · 72 sets a week".
+  9. **Sabotage:** make a result tap open a sets field instead of adding, and criterion 3 exceeds 40. Skip `enterProgram`, and criterion 2's tab count fails.
+- **Test plan:** a new `test-routine-builder.js`, plus the `test-tap-counts.js` case. Re-pin `test-quick-start.js` only if step 1's option count changes (with a dated note). BL-87's `test-custom-program-create.js` moves from `#customProgCreate` to "Build a new routine".
+- **Files:** `index.html` (quick-start markup around 5780–5790, `quickStartSteps` 10680, `renderQuickStartStep` 10699, `finishQuickStart` 10730, the custom-program box 6128–6137, `wireCustomProgramUI` 17010, `makeCustomProgram` 16283, `createCustomProgram` 16347, the `wireExerciseSuggest` matcher 49250; the builder's CSS beside `.custom-program-box`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test, `test-tap-counts.js`, `tools/visual/harness.js` (two states), and the contact-sheet image.
+- **Risk:** medium. It's a new screen in first run.
+  - **Guards:** `test-quick-start.js` (the three questions and their routing are unchanged) and `test-tap-counts.js` (no existing count rises).
+  - **Known limit:** the harness's `tday-firstrun` state times out on `Branch-1` (build-log 2026-11-26, UX-70), so the first-run render may need that fixed first. Flag it if so.
+  - **Not a stored-data change:** it writes only `custom-programs` (the existing `sub` field) and `custom-ex:` lists, as today's form does.
+- **Status:** needs-owner: choice 3 (default sets; recommendation (a), through BL-98) and choice 4 (placement; recommendation (a), last under "Or", as rendered). After the answers, it's ready after BL-37 and BL-38, BL-87 to BL-92, BL-96 and BL-98 (if 3(a)). It builds to the renders in `tools/design/byo/renders/` once they're committed. Not a stored-data change. Roadmap slot 75d.
+
+### BL-93: Turn my imported routine into a program
+- **Why:**
+  - **The smallest win.** The market-researcher's smallest switcher win is a routine built from the history a lifter brings. BL-29's import (index.html:45640–45900) writes that history to the `imported:` archive. That archive feeds only PRs and e1RM, and the lifter still rebuilds their split by hand.
+  - **Benchmark:** neither Strong nor Hevy builds a routine from another app's export *(unverified; checked only against the reviews cited in `research.md`)*.
+- **Render:** frame 7 of `builder-2-today-settings-import.png`, "Make it your program?".
+- **Why the import screen, and not the archive.** The archive keeps no workout name and no exercise order: entries are `{date, sets, n, src}`, one key per exercise. The CSV has both. Strong has a "Workout Name" column and Hevy a `title` column, and rows run in session order. So the routine is read from the file while the import screen holds it in memory, and nothing new is stored.
+- **Change:**
+  1. **The parser keeps the title.** `parseWorkoutExport` (45705) also reads Strong's "Workout Name" and Hevy's `title` (beside the column maps at 45728 and 45734) into each parsed row. It's in memory only, and the archive's shape is unchanged.
+  2. **A pure function, `routineFromExport(parsed, plan)`:**
+     - **Grouping:** sessions are grouped by title.
+     - **Each title becomes a candidate day,** with its session count and last date ("Push A · 38 times · last Tue 27 Oct").
+     - **Its exercises** are those in at least half of its last 4 sessions, in the order they appear in the file. Names are mapped by the import's own matcher (`matchImportName`, as the archive uses), so they're library names.
+     - **Sets:** for each exercise, the median non-miss set count (BL-77's `isMissedSet`) over those sessions, then `×lo-hi` from the lowest and highest reps, or `×n` when they're equal.
+     - **Pre-ticked:** a title is ticked when it has at least 3 sessions in the 8 weeks before the file's newest date. Others are listed unticked ("Arms · 2 times · last 14 Mar").
+     - **Left out:** sets with no reps (timed or distance work) are left out of the day and listed under "Not added".
+  3. **The screen.** After a successful import, a "Make it your program?" sheet (frame 7) shows when at least one title would be ticked. Its buttons are "Not now" and "Make it my program". The ticked days, at most `CUSTOM_PROGRAM_MAX_DAYS`, save through UX-74's path: `createCustomProgram(name, n, days)`, then `enterProgram`. The program is named "My Strong routine" or "My Hevy routine", and each day's `sub` is the workout title. It can be edited afterwards from Settings › "Your own routines" (UX-74).
+  4. **D6 holds:** nothing is written to an `ex:` key. Whether imported weights seed Day 1 is BL-97 (owner's choice 2).
+- **Acceptance criteria** (real `parseWorkoutExport`, `planWorkoutImport`, `routineFromExport` and the sheet's handler, over stubbed `window.storage`):
+  1. **A Strong fixture:**
+     - The file has titles "Push A" ×6, "Pull A" ×6 and "Arms" ×2 (the Arms sessions are 10 weeks before the newest date).
+     - **Result:** 3 candidates, with Push A and Pull A ticked and Arms unticked.
+     - **Push A's exercises** are in file order. Bench Press reads `3×6-8` from sets of 6, 7 and 8 reps over 3 sets.
+  2. **Hevy:** the same file in Hevy's columns gives the same days.
+  3. **A miss:** a 0-rep set doesn't raise the set count or lower `lo`.
+  4. **Timed work:** a timed-only exercise is left out and named under "Not added".
+  5. **Saving.** "Make it my program" stores one custom program with 2 days whose `sub`s are "Push A" and "Pull A". The `ex:` keys are byte-identical before and after, and the `imported:` keys equal what the import alone writes.
+  6. **No sheet without a routine.** A file with no title column, or with no title that would be ticked, shows no sheet.
+  7. **Sabotage:** drop the 8-week tick rule, and criterion 1's Arms is ticked. Write to an `ex:` key, and criterion 5 fails.
+- **Test plan:** a new `test-routine-from-import.js`. `test-strong-hevy-import.js` must pass unchanged; the parsed rows gain a field, but the plan and the archive don't change.
+- **Files:** `index.html` (`parseWorkoutExport` 45705–45740, a new `routineFromExport` beside `planWorkoutImport`, the import result flow and the new sheet, UX-74's save path; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test, and the contact-sheet image.
+- **Risk:** low to medium. It only adds to the parsed rows in memory, and writes what UX-74 writes.
+  - Strong's and Hevy's exact CSV formats are still unverified against a real export (BL-29). The fixture follows BL-29's documented columns. The title column names come from the same third-party importer documentation.
+  - Not a stored-data change.
+- **Status:** ready (owner 2026-11-30; after UX-74). Roadmap slot 75e.
+
+### BL-96: Your history follows the lift into a new routine
+- **Why:** this is the design-engineer's point 1, corrected in code; see the section intro.
+  - **What already works.** `getFallbackPriorEntry` (index.html:29051) seeds a row that has no history at its own slot, looking the lift up by canonical name.
+  - **What it misses.** Its index, `getExerciseLocationIndex` (28996), lists only authored program days. Custom programs' days are `exercises: []`, and their rows live in `custom-ex:` lists. So a lift logged only in one custom routine gives nothing to the next routine, and nothing to a built-in program.
+  - **Why it matters.** Switchers care most about their history (market-researcher), and every custom day should start from a real weight.
+- **Change:**
+  1. **The index also lists every custom program's `custom-ex:` rows**, under their canonical name. Each location is a custom one, and `exKeyForLocation` builds its key as `renderWorkout` builds a custom row's key (BL-72's `c-<slug>` slot, through `exKey`).
+     - The index is cached (`exerciseLocationIndex`), so it's cleared whenever `saveCustomExercises` (36300), `createCustomProgram` or `deleteCustomProgram` runs.
+     - Reading the custom-ex lists makes it async. `getFallbackPriorEntry`, its only caller, is already async.
+  2. **Nothing else changes.** Fallback entries already seed the weight without a step-up (31366), and BL-51's stamp filter already applies (29064).
+- **Acceptance criteria** (real `getExerciseLocationIndex`, `exKeyForLocation` and `getFallbackPriorEntry`, over stubbed `window.storage`):
+  1. **From one routine to the next.** Custom program A's d1 has "Romanian Deadlift" with 2 stamped entries, the latest at 100 kg. In custom program B, a "Romanian Deadlift" row with no own history gets a fallback whose top set is 100 kg, with `sourceProgram` A.
+  2. **From a routine to a built-in program.** The same lift on Strength & Size's slot (no own history) gets A's entry.
+  3. **The cache.** After `saveCustomExercises` adds a lift to A, the next lookup finds it.
+  4. **Other lifts' entries.** An entry stamped with another name at A's key is never returned (BL-51).
+  5. **Sabotage:** skip the custom rows in the index, and criterion 1 returns `null`.
+- **Test plan:** a new `test-history-by-name.js`. Suites that extract `getExerciseLocationIndex` or `getFallbackPriorEntry` gain the custom-ex reader in their sandbox (re-grep at build time).
+- **Files:** `index.html` (`getExerciseLocationIndex` 28996, `exKeyForLocation` 29025, `getFallbackPriorEntry` 29051, `saveCustomExercises` 36300, `createCustomProgram` 16347, `deleteCustomProgram` 16364; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test.
+- **Risk:** medium. More lifts get a cross-program fallback, so more first sets show a weight.
+  - **Guards:** `test-history-name-stamp.js` and the BL-54 canonical-name suites.
+  - **Interaction with BL-52:** BL-52 rewrites history keys (variant- and style-scoped, with a migration) and must update `exKeyForLocation`. This item builds after BL-52 so it is written against the final key scheme, and BL-52's spec doesn't have to account for it.
+  - Not a stored-data change: it reads existing keys only.
+- **Status:** ready (owner 2026-11-30; after BL-52, BL-90 and BL-37/BL-38's slots). Roadmap slot 75a.
+
+### BL-97: Imported weights seed Day 1 (owner's choice 2)
+- **Why:** frame 5 shows Day 1 of a new routine suggesting 160 lb × 8, "+5 lb on last time". For a lifter who switched from Strong, "last time" is in the imported archive. Under D6 (owner, 2026-11-08), imported sets feed PRs and e1RM only, so their first session asks for a weight (UX-70) even with years of history.
+- **Owner's choice 2** (recommendation: **(a)**):
+  - **(a) Imported history seeds Day 1, which amends D6.** In `getFallbackPriorEntry`, when no Platestep entry exists for the lift anywhere (own slot and BL-96's index both empty), the newest imported entry for that canonical name (`imported:<slug>`, `n` matched) is the fallback, with `sourceProgram: 'imported'` and the label "Imported (Strong)".
+    - Like any cross-program fallback, it seeds the weight with no step-up.
+    - Once a set of that lift is logged in Platestep, the Platestep entry wins, so the import stops counting for suggestions.
+    - Nothing is written. Progression trends, the deload clock, streaks and the calendar still never read the archive.
+  - **(b) Keep D6.** Imports never touch suggestions, and this item is dropped.
+- **Acceptance criteria (a)** (real `getFallbackPriorEntry`, over stubbed `window.storage`):
+  1. With only `imported:bench-press` (newest top set 80 kg × 8) and no `ex:` entry, a "Bench Press" row's fallback has top set 80 kg and `sourceProgram === 'imported'`.
+  2. With any Platestep entry for Bench Press, the fallback is that entry.
+  3. `analyzeProgressionSignal`'s input (`buildPastSessions` of the own slot) contains no imported entry.
+  4. **Sabotage:** drop the "no Platestep entry" condition, and criterion 2 returns the imported entry.
+- **Test plan:** extend BL-96's `test-history-by-name.js`. `test-strong-hevy-import.js` criterion 2 (no `ex:` key changes) must pass unchanged.
+- **Files:** `index.html` (`getFallbackPriorEntry` 29051, `programLabelFor` 29078 for the label; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test; `planning/pitch.md`'s D6 entry gets the amendment noted in the record commit.
+- **Risk:** medium. It amends an owner decision (D6). That's read-only, with no stored-data change.
+- **Status:** needs-owner: choice 2, (a) or (b). Recommendation (a): a switcher's first session should start from their real weights. After BL-96. Roadmap slot 75b.
+
+### BL-98: Default sets know compound from single-joint (owner's choice 3)
+- **Why (design-engineer's point 6, verified):** the builder (UX-74) gives each picked lift default sets. The only grouping the library has is the movement-pattern `category`, and `COMPOUND_CATEGORIES` (index.html:28434) counts `hinge` and `push` as compound. So Leg Curl (`hinge`, content-exercises.js:253) and Cable Fly (`push`, 222) would get a compound default, while Lateral Raise is `shoulder` (252).
+- **Owner's choice 3** (recommendation: **(a)**):
+  - **(a) Compound 3×8–12, single-joint 3×12–15.**
+    - A small library field: a `SINGLE_JOINT_EXERCISES` set beside `exerciseInfo`, listing the single-joint lifts by name (curls, extensions, raises, flys, leg curl and leg extension, calf raises, and the like). The exercise-auditor reviews the list in the PR.
+    - `defaultSetsFor(name)` returns `'3×12-15'` for those, `'3×8-12'` for any other library lift, and `'3×8-12'` for a name with no library match.
+    - It's a code constant, not user data, so there's no stored-data change. Single-joint, moderate-to-high-rep work is a common, evidence-consistent default for accessories *(general guidance; no specific study cited here)*.
+  - **(b) 3×10 for everything.** `defaultSetsFor` returns `'3×10'`, and the set isn't added.
+- **Acceptance criteria (a):**
+  1. `defaultSetsFor('Leg Curl') === '3×12-15'`, `defaultSetsFor('Cable Fly') === '3×12-15'`, `defaultSetsFor('Lateral Raise') === '3×12-15'`.
+  2. `defaultSetsFor('Bench Press') === '3×8-12'`, `defaultSetsFor('Back Squat') === '3×8-12'`.
+  3. Every name in `SINGLE_JOINT_EXERCISES` is an `exerciseInfo` key (no typos).
+  4. **Sabotage:** derive it from `COMPOUND_CATEGORIES` instead, and criterion 1 fails on Leg Curl.
+- **Test plan:** a new `test-default-sets.js`.
+- **Files:** `index.html` (beside `COMPOUND_CATEGORIES` 28434; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Nothing reads it until UX-74.
+- **Status:** needs-owner: choice 3, (a) or (b). Recommendation (a). Under (b), this item is a one-line constant folded into UX-74 and dropped here. Roadmap slot 75c.
+
+### BL-94: Paste a routine as text
+- **Why:** a lot of routines live in notes and messages ("Push: Bench 4x6-8, OHP 3x8…"). Pasting one would skip the picker entirely.
+- **Scope when unparked:**
+  - one parser that MKT-10 (a program shared as a link) also uses;
+  - MKT-10's custom-program validator;
+  - UX-74's builder as the review step.
+- **Status:** parked: it should share one parser and validator with MKT-10, which waits on BIZ-08's forwarded domain, so building it now would mean two parsers.
+
+### BL-95: Copy a built-in program to edit
+- **Why:** some lifters want "Strength & Size, but with my own accessories".
+- **Status:** parked: a copy would freeze a program that BL-37, BL-38 and the audit items are still rewriting, and would drop its engine gates (BL-01's allowlist, the clinical caps). So it waits until Phase 3's program rewrites have merged, and until the owner asks.
 
 ---
 
