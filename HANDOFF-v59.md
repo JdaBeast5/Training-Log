@@ -1945,3 +1945,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.695 (UX-55, PR #294): the More sheet is ruled rows with display-face names; the harness has `tabs-more-<theme>-402`.
 - **Next:** 80m3 UX-56 (the coach chat as a bottom sheet, option A).
 - v3.696 (UX-56, PR #295): the coach panel is a bottom sheet (z 120, 0.6 backdrop, right column when unfolded). The harness has `tabs-chat-<theme>-402`, a viewport shot. **Note:** `--tabs` full-page shots misplace fixed sheets; use `fullPage:false` for any new sheet state.
+- v3.697 (UX-57, PR #296): `syncFocusTrap` focuses the dialog (tabindex -1); Tab goes to its first control. `--focus-ring-color` is the ink. `.exh-stats` shares `.finish-totals`. **Unverified:** VoiceOver on device (the owner checks before merge).
