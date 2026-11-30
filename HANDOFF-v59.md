@@ -1989,3 +1989,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72e BL-91 (a blank sets field never silently becomes 3×10).
 - v3.707 (BL-91, slot 72e, PR #315 on #312): the add form refuses blank or unparseable sets ("Add sets × reps, for example 3×8-12", focus to the field) and stores a leading `NxM` with ×. Test: `test-custom-exercise-sets.js`.
 - **Next:** 72f BL-92 (a custom exercise can be swapped like any other; after BL-90).
+- v3.708 (BL-92, slot 72f, PR #318 on #315): `applyExerciseSubs` no longer skips `isCustom` rows; focus rows still are. That ends the bug batch 72a–72f.
+- **Next:** 73a BL-52 (held by the owner until about 2026-12-01), then BL-37/38, then the 75a–e features (BL-97, BL-98 and UX-74 need owner choices 2–4).
