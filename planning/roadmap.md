@@ -30,6 +30,22 @@ This is the one order every build run follows. It supersedes the "Requested buil
 - **Program extensions written (2026-11-09):** the slot-88 placeholder is now 88a–88d (BL-41, BL-42, BL-44 and BL-45; specs in `backlog.md`). Net **+1 ready** (BL-44) and **3 more †** (BL-41, BL-42, BL-45), each with one owner question. No other slot moved.
 - **Owner answers on PR #99 (2026-11-09, "pull the PR fix forward, 41a, 42a, 45a"):** BL-41, BL-42 and BL-45 are ready after Phase 3, so the † marks on 88a, 88b and 88d are cleared. BL-42's 0-rep fix is a new item, **BL-77**, at slot 9c. Net **+4 ready**, and no slot moved.
 
+- **Bring your own routine (2026-11-30, against v3.701; owner: "Go with your recommendations"):** thirteen new items, with specs in `backlog.md` → "Bring your own routine". The design-engineer's renders are named there. No existing slot moved.
+  - **The bug batch:** BL-87 to BL-92 go in at **72a–72f**, numbered so they come before BL-52 (73a, held until about 1 December). The build order then takes them right after UX-61 (v3.701).
+    - BL-88 waits for the owner's choice 1 (existing custom programs: keep their blocks through a migration flag, recommended, or all off).
+    - BL-89 is a **stored-data change** and waits for the owner's confirmation in the builder session.
+  - **The features:** BL-96, BL-97, BL-98, UX-74 and BL-93 go in at **75a–75e**, after BL-37 and BL-38.
+    - BL-96 comes after BL-52, because it reads keys through `exKeyForLocation`, which BL-52 changes.
+    - BL-97, BL-98 and UX-74 wait for choices 2–4 (imported weights, default sets and placement).
+  - **Parked:** BL-94 and BL-95.
+  - **Count:** net **+7 ready** (BL-87, BL-89 after BL-88, BL-90, BL-91, BL-92, BL-96, BL-93 after UX-74), **4 †** (BL-88, BL-97, BL-98, UX-74), and 2 parked.
+
+- **Foldables (2026-11-30; business-manager against v3.701, build-automator review against v3.703):** 18 items and TOOL-03, with specs in `backlog.md` → "Design (UX): foldables".
+  - **Now, at 72g–72q,** after the routine bug batch and before BL-52. They were written for 61a–61k, which would have put them ahead of the bug batch the owner had already approved. The reasons are in the note at 72g.
+  - **Later, at 86a–86g,** after the launch gate. UX-85 to UX-89 are `ready (after BL-38)`, so the loop can't take them early.
+  - **Renumbered:** the foldables' UX-74 (the Screen readout) is now **UX-92**, because the routine builder at 75d already had UX-74.
+  - **Count:** **6 ready** (UX-92 now; UX-75, UX-76 and UX-77 after TOOL-03; UX-78 and UX-81 after UX-75), **1 ready on a chain** (UX-80, after UX-79), **5 later and ready after BL-38** (UX-85 to UX-89), **5 †** (UX-79 through UX-82, UX-82, UX-84, UX-90 and UX-91), and UX-83 waiting on the device.
+
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
   - branch protection and deny rules;
@@ -166,18 +182,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 59. UX-10: Progress leads with the answer
 60. UX-14: the unfolded two-pane Today
 61. UX-11: the weekly recap sheet with the week strip
-- *Foldables, now (business-manager 2026-11-30, from `design-vision.md` §10; specs in `backlog.md` → "Design (UX): foldables"; reasons in `business.md` §9). These are defects on the owner's daily device: the tab bar over text, the cog under the clock, clipped letters, the banner across the fold, and Log set off screen unfolded. Each is small CSS confined to the open posture, with phones pixel-identical. They sit here, ahead of BL-52 (73a), so they aren't stacked behind the launch-gate migrations the owner is reviewing. That costs the gate about a day at his merge rate. Device checks come after merge and don't hold the stack. UX-75 to UX-81 also wait for **TOOL-03** (the harness at the Duo's shape, outside the loop).*
-  - 61a. **UX-74:** Settings → Diagnostics shows the screen (viewport, DPR, insets, zoom, posture) and a crease guide *(ready; first because it turns the inferred geometry into measurements, and needs no harness)*
-  - 61b. **UX-75:** the bar, date bar, toasts and sheets match the panes (D2) *(ready after TOOL-03)*
-  - 61c. **UX-76:** unfolded panes never scroll sideways (D4, Food's clipped letters) *(ready after TOOL-03)*
-  - 61d. **UX-77:** the header's buttons stay out of the status column (D1, the cog under the clock) *(ready after TOOL-03)*
-  - 61e. **UX-78:** the milestone banner docks to the right page (D8) *(ready after TOOL-03)*
-  - 61f. **UX-79:** one row of chrome per page; the right page starts at the top (D5, D9) *(ready after UX-75)*
-  - 61g. **UX-80:** Log set on screen unfolded, without scrolling *(ready after UX-79; the mission item: one tap per set on the device he trains with)*
-  - 61h. **UX-81:** Coach's composer at the left page's foot, above the keyboard; the disclaimers keep their words *(ready after UX-75)*
-  - 61i. **UX-82:** unfolded navigation, a rail or the bar *(† owner picks; recommendation: the rail. It sits right after UX-80 so it builds as soon as he answers)*
-  - 61j. **UX-83:** Progress scrolls inside itself unfolded (D6, the device-only bar drift) *(waiting on UX-74's readout from the device)*
-  - 61k. **UX-84:** the build stamp ends the right page, not a fixed strip (D7) *(† owner: recommendation yes)*
+- *(Foldables, now: written for 61a–61k on 2026-11-30, moved to **72g–72q** the same day by the build-automator, after the routine bug batch. See there.)*
 62. ~~UX-16~~ *(moved to 41a, owner 2026-11-16)*
 
 ### Phase 3: The first week, data trust, and the launch gates (11 builds, plus 5 if approved)
@@ -195,10 +200,39 @@ This is the one order every build run follows. It supersedes the "Requested buil
 70. BIZ-09: the first-month summary in Diagnostics
 71. BIZ-19: "Training since" (reuses MKT-17's corpus pass)
 72. **BL-50:** AI prompts know the clinical style (SAF-9)
+   - *Bring your own routine, the bug batch (owner 2026-11-30; specs in `backlog.md` → "Bring your own routine"). These are numbered after slot 72 so the build order takes them before BL-52 (73a), right after UX-61. They fix trust bugs in a shipped feature: a lifter's own routine has to run as written before the launch gates.*
+   - 72a. **BL-87:** creating a program never crashes the day picker *(ready)*
+   - 72b. **BL-88:** your own program runs as written: no goal volume, block or scheduled deload unless you switch them on † *(needs-owner, choice 1: (a) existing programs keep their blocks through a migration flag (recommended; stored-data change); (b) all off)*
+   - 72c. **BL-89:** one switch per program, "Use Platestep's deloads and volume", default off *(ready after BL-88: **stored-data change**, a `blocks` field on the custom program with no migration; the owner confirms in the builder session)*
+   - 72d. **BL-90:** exercise names match the library whatever the case, and the add form suggests library names *(ready)*
+   - 72e. **BL-91:** a blank sets field never silently becomes 3×10 *(ready)*
+   - 72f. **BL-92:** a custom exercise can be swapped like any other *(ready; after BL-90)*
+   - *Foldables, now (business-manager 2026-11-30, from `design-vision.md` §10; specs in `backlog.md` → "Design (UX): foldables"; reasons in `business.md` §9; re-slotted and re-ordered by the build-automator the same day, against v3.703). These are defects on the owner's daily device: the tab bar over text, the cog under the clock, clipped letters, the banner across the fold, and Log set off screen unfolded. Each is small CSS confined to the open posture, with phones pixel-identical. Device checks come after merge and don't hold the stack.*
+     - *Why here and not at 61a–61k:* the business call was written against v3.701, before the routine bug batch (72a–72f) reached `Branch-1`. At 61a these items would have jumped ahead of it. The owner approved the bug batch "right after UX-61": a crash and trust bugs in a shipped feature. So the foldables go straight after it and still ahead of BL-52 (73a), as the business call wanted, so they aren't stacked behind the launch-gate migrations. The cost to the bug batch is nothing (BL-90 and BL-91 build first). The cost to the foldables is one or two PRs.
+     - *No collisions:* the bug batch edits the custom-program code (`createCustomProgram`, `wireCustomProgramUI`, the add form, the name matcher). These items edit the `[OPEN POSTURE]` and `[HINGE]` CSS, Diagnostics, the header buttons and Coach's composer. The only shared lines are `APP_VERSION`, `WHATS_NEW` and sw.js `VERSION`, which stacking handles. No `claude/auto-*` PR is open (2026-11-30).
+     - *Order inside the block:* UX-82 now comes before UX-79 and UX-80. UX-79's narrowed header carries the header buttons with it (`header{position:relative}`), and only the rail is rendered, so UX-79 waits for the owner's rail-or-bar answer. UX-78 and UX-81 move ahead of it because they don't depend on that answer.
+     - *What gates what:* UX-75 to UX-77 wait for **TOOL-03** (the harness at the Duo's shape, outside the loop), which must mark itself `done` in `backlog.md` when it merges. An "after X" item waits until X is merged (`automation.md` §1.8), so a dependent item never stacks in the same batch as its prerequisite.
+   - 72g. **UX-92:** Settings → Diagnostics shows the screen (viewport, DPR, insets, zoom, posture) and a crease guide *(ready; first because it turns the inferred geometry into measurements, and needs no harness. Written as UX-74, renumbered because the routine builder at 75d has that id)*
+   - 72h. **UX-75:** the bar, date bar, toasts and sheets match the panes (D2) *(ready after TOOL-03)*
+   - 72i. **UX-76:** unfolded panes never scroll sideways (D4, Food's clipped letters) *(ready after TOOL-03)*
+   - 72j. **UX-77:** the header's buttons stay out of the status column (D1, the cog under the clock) *(ready after TOOL-03)*
+   - 72k. **UX-78:** the milestone banner docks to the right page (D8) *(ready after UX-75, whose column tokens it docks to)*
+   - 72l. **UX-81:** Coach's composer at the left page's foot, above the keyboard; the disclaimers keep their words *(ready after UX-75)*
+   - 72m. **UX-82:** unfolded navigation, a rail or the bar *(† owner picks; recommendation: the rail. On A, ready after UX-77; on B, ready after UX-92's crease photo)*
+   - 72n. **UX-79:** one row of chrome per page; the right page starts at the top (D5, D9) *(† through UX-82: on A, ready after UX-82; on B, the design-engineer adds the bar layout first)*
+   - 72o. **UX-80:** Log set on screen unfolded, without scrolling *(ready after UX-79; the mission item: one tap per set on the device he trains with. It's now on the owner's rail-or-bar answer)*
+   - 72p. **UX-83:** Progress scrolls inside itself unfolded (D6, the device-only bar drift) *(waiting on UX-92's readout from the device)*
+   - 72q. **UX-84:** the build stamp ends the right page, not a fixed strip (D7) *(† owner: recommendation yes)*
 73. **BIZ-26:** the barcode library loads with an integrity hash
 73a. **BL-52:** variant- and style-scoped history keys, with a migration *(audit fold-in; owner yes 2026-11-08; after BL-51 has stamped names for some weeks, and before BL-37 so its migration can attribute entries)*
 74. BL-37: rebuild the low day-count variants *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
 75. BL-38: Bodybuilding d6 "Upper Detail" *(owner yes 2026-11-07, D4; migration; after BL-72 and BL-52)*
+   - *Bring your own routine, the features (owner 2026-11-30). They come after the launch gates' program rewrites, and they build on the bug batch at 72a–72f.*
+   - 75a. **BL-96:** your history follows the lift into a new routine (custom rows join the by-name history index) *(ready; after BL-52)*
+   - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here † *(needs-owner, choice 2: (a) amend D6 (recommended); (b) keep D6)*
+   - 75c. **BL-98:** default sets know compound from single-joint † *(needs-owner, choice 3: (a) 3×8–12 and 3×12–15 (recommended); (b) 3×10 for everything)*
+   - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) † *(needs-owner, choices 3 and 4: placement (a) last, under "Or", as rendered (recommended), or (b) first)*
+   - 75e. **BL-93:** "Make it your program?" after a Strong or Hevy import, from the file's workout titles *(ready, after UX-74)*
 76. BL-28: saved meals *(owner yes 2026-11-08, D5)*
 77. BL-29: import from Strong or Hevy into a separate "Imported" archive *(owner yes 2026-11-08, D6)*
 
@@ -271,12 +305,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
 84. BL-39: append-only accessory volume *(owner yes 2026-11-07, D4; 2026-11-08 option (b): a relocation step that needs BL-51's stamps; after BL-72)*
 85. BL-40: hypertension isometrics and medical notes *(owner yes 2026-11-07, D4; 2026-11-08: wall squat 3×/wk on d2, d5 and d6, plus a relocation step; after BL-72)*
 86. *(UX-17 moved to 80s–80u on 2026-11-24: the owner confirmed tap parity on device and waived the 14-day wait.)*
-- *Foldables, later (business-manager 2026-11-30; `business.md` §9). Polish on a small but growing segment, so it comes after the launch gate (73a–75), and before UX-15's sweep so the sweep sees the final CSS.*
-  - 86a. **UX-85:** folding keeps your place (the day, the open item, typed text, an open sheet) *(ready; first of these because Google Play requires state kept through fold and unfold from April 2027, and Play is the first store)*
-  - 86b. **UX-86:** Food unfolded: the day on the left page, adding on the right *(ready)*
-  - 86c. **UX-87:** no motion when the screen folds or unfolds *(ready)*
-  - 86d. **UX-88:** History unfolded: a compact month with its sessions under it *(ready)*
-  - 86e. **UX-89:** Learn unfolded: the right page is never empty *(ready)*
+- *Foldables, later (business-manager 2026-11-30; `business.md` §9). Polish on a small but growing segment, so it comes after the launch gate (73a–75). UX-15's sweep shipped in v3.702, so no sweep follows: each item removes any rule it replaces. **Their statuses say `ready (after BL-38)`** (build-automator, 2026-11-30). The loop skips held items and takes the next `ready` one, so without that the slot number alone wouldn't keep them behind the gate.*
+  - 86a. **UX-85:** folding keeps your place (the day, the open item, typed text, an open sheet) *(ready after BL-38; first of these because Google Play requires state kept through fold and unfold from April 2027, and Play is the first store)*
+  - 86b. **UX-86:** Food unfolded: the day on the left page, adding on the right *(ready after BL-38 and UX-81)*
+  - 86c. **UX-87:** no motion when the screen folds or unfolds *(ready after BL-38)*
+  - 86d. **UX-88:** History unfolded: a compact month with its sessions under it *(ready after BL-38)*
+  - 86e. **UX-89:** Learn unfolded: the right page is never empty *(ready after BL-38)*
   - 86f. **UX-90:** the finish sheet and weekly recap as a two-page spread *(† owner sees a render first; the best foldable screenshot)*
   - 86g. **UX-91:** Bench mode, "Prop it up" *(† only if the owner props the Duo up at the gym)*
 87. UX-15: the dead-CSS sweep (always the last UX item; it runs after UX-17c and after UX-61)
@@ -342,6 +376,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - the 20-set ceiling on the ledger band.
 - **Deferred or recommended "no":**
   - BL-30 (the ledger stays in Progress; parked, owner no 2026-11-08, D3);
+  - BL-94, pasting a routine as text (parked 2026-11-30: it shares one parser with MKT-10, which waits on BIZ-08);
+  - BL-95, copying a built-in program to edit (parked 2026-11-30: a copy freezes programs Phase 3 is still rewriting, and drops their gates);
   - MKT-15 (no attribution);
   - BIZ-14 (no hosted AI yet);
   - a sync server;
@@ -397,8 +433,11 @@ Scores run 1–5. Impact is impact on the owner's daily use; confidence is in th
 | 6 | **Program quality** (dose, frequency, selection, copy truth) | 4 | 4 | 2 | 32 | BL-14, BL-26, BL-37 to BL-40, BL-43, BL-46 to BL-48, BL-56, BL-57, BL-59, BL-60, BL-64 |
 | 7 | **Recovery that understands lifting** | 3 | 3 | 3 | 27 | BL-21, BL-23, BL-32, BL-33 |
 | 8 | **Portability and reliability** (including history truth) | 2 | 5 | 3 | 30 | BL-22, BL-29, BL-52 to BL-55, BL-63 |
+| 9 | **Bring your own routine** (added 2026-11-30) | 4 | 4 | 3 | 48 | BL-87 to BL-93, BL-96 to BL-98, UX-74 (BL-94, BL-95 parked) |
 
 Theme 7 sits above theme 8 despite the lower score. Readiness is seen every training day; import and export are one-off.
+
+Theme 9 scores level with themes 4 and 5. Its bug batch (BL-87 to BL-92) still runs early, at slots 72a–72f, because those are trust bugs in a feature that has already shipped. Its features wait until after BL-37 and BL-38.
 
 ### 1. Program safety gates
 - **Problem:**
@@ -482,6 +521,21 @@ Theme 7 sits above theme 8 despite the lower score. Readiness is seen every trai
   - Import with a review step for unmatched exercise names.
   - PRs rebuilt through the existing `reconstructAllPRs` (41641).
 
+### 9. Bring your own routine
+- **Problem (v3.701):**
+  - There's no first-run path for a lifter who arrives with a routine.
+  - A 4 × 6 routine takes about 110 taps, 48 typed fields and a relaunch (the day picker crashes after a create).
+  - The engine rewrites the routine's sets: goal volume, the block, ±1 set per muscle and a scheduled 55% deload.
+  - Lower-case names miss the library, so those rows lose their warm-ups, RIR label and load step.
+  - Imported history never becomes a routine, and a lift logged only in another custom routine doesn't follow it.
+- **Benchmark:** Hevy's routine builder, a searchable library with sets pre-filled. Both Hevy and Strong cap free routines, at 4 and 3 (`research.md`, the competitor table). Hevy's own double progression needs Trainer (`research.md`, the progression table).
+- **How we go one better:**
+  - Up to 12 routines free.
+  - The routine runs as written, and every day still gets a suggested next set from double progression within the lifter's own rep range, plus PRs, e1RM and the load step.
+  - The app's periodisation is one opt-in switch per program.
+  - An imported routine becomes a program in one review.
+- **Not built:** a blank, freeform "just log" mode (market-researcher: every custom day keeps a suggested next set).
+
 ---
 
 ## Release shape
@@ -530,8 +584,8 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
 - **BIZ-21's six triggers still gate hosted AI and sync** (BIZ-13, BIZ-14, Plus v2). T1 and T3 no longer gate Plus v1.
 
 **Foldables (business-manager, 2026-11-30, against v3.701; reasoning in `business.md` §9).** Re-rank requests for the project-manager:
-- **The foldable defects go ahead of BL-52** (slots 61a–61h). The owner is the one confirmed user, the Duo is his daily device, and unfolded v3.701 hides text, puts the cog under the clock and puts Log set off screen. The fixes are small, open-posture-only CSS with no data change, so they shouldn't wait in a stack behind migration PRs he reviews slowly. If he'd rather the migrations go first, move 61b–61h to just after 75; UX-74 can stay.
+- **The foldable defects go ahead of BL-52** (slots 61a–61h as written; now **72g–72q**, after the routine bug batch, by the build-automator's review the same day: see the note at 72g). The owner is the one confirmed user, the Duo is his daily device, and unfolded v3.701 hides text, puts the cog under the clock and puts Log set off screen. The fixes are small, open-posture-only CSS with no data change, so they shouldn't wait in a stack behind migration PRs he reviews slowly. If he'd rather the migrations go first, move 72h–72q to just after 75; UX-92 (written as UX-74) can stay.
 - **TOOL-03 is the one dependency outside the loop.** Please get it built (by the design-engineer, as TOOL-02 was) before the 2026-12-01 runs. Until it merges, the loop skips UX-75 to UX-81 and goes on to BL-52 as before, so nothing stalls.
 - **Foldable polish waits for the launch gate** (86a–86g), with UX-85 first because Google Play requires state kept through fold and unfold from April 2027, and foldable screenshots on every listing ([Android Developers, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). Tell the Capacitor track's owner about that date; this plan doesn't assess their build.
-- **UX-15 stays last.** Every new UX item sits before slot 87.
+- **UX-15 stays last.** Every new UX item sits before slot 87. *(Build-automator, 2026-11-30: UX-15 shipped in v3.702, PR #301, so nothing sweeps after these items. Each removes what it replaces.)*
 - **Nowhere:** the propped camera form check, drag between pages, and hinge or tabletop detection (iOS exposes none of it).
