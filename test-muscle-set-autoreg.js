@@ -27,10 +27,10 @@ const CHUNKS = [
     'VOLUME_MODIFIER_PROGRAMS', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES', 'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'LEDGER_MUSCLES', 'EXERCISE_MUSCLES',
     'MUSCLE_ADJ_MIN', 'RIR_BAND_BOTTOM'].map(c => extractConst(src, c)),
   ...['isCustomProgramKey', 'volumeModifiersApply', 'parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount', 'cycleWeekOf', 'applyAccumulation',
-    'getRepRangeTier', 'targetRirLabel', 'isMissedSet', 'topSetOf', 'sessionTopOf', 'entriesForExercise', 'dateKeyMinusDays', 'mondayOf',
+    'getRepRangeTier', 'targetRirLabel', 'isMissedSet', 'topSetOf', 'sessionTopOf', 'entriesForExercise', 'exerciseNameIndex', 'canonicalExerciseName' /* 2026-11-30 (v3.706, BL-90) */, 'dateKeyMinusDays', 'mondayOf',
     'muscleRirTier', 'muscleRpeCeiling', 'muscleWeekVerdict', 'computeMuscleSetAdjust', 'applyMuscleSetAdjust', 'loadMuscleSetAdjust'].map(f => extractFunction(src, f)),
   // Unstamped (legacy) entries count as this slot's own here; stamped ones must carry the name (BL-51).
-  `function legacyEntriesUnambiguous(){ return true; }
+  `let _exNameIndex = null; function legacyEntriesUnambiguous(){ return true; }
    var D1 = programs.strength.days.d1.exercises;
    function corpusOf(logs){ return Object.entries(logs).map(([name, log]) => ({exDef: (D1.find(e => e.name === name) || {name, sets: '3×8-12'}), log})); }`,
 ];
