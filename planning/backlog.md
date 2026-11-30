@@ -6006,7 +6006,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - An unswapped custom slot reads the same history key as before.
   - A selection the swap sheet already stored for a custom row, which never applied, starts applying. That's the fix, and it's what the lifter picked.
   - **Not a stored-data change:** no new key family or shape. The builder should still read automation.md §4a's "which stored key a slot reads" line as not triggered: the slot's own key is unchanged.
-- **Status:** shipped in v3.708 (PR pending, stacked on #315), awaiting merge. Checked in Chromium: a stored "bench press" custom row with a stored swap shows "Incline DB Press, swapped from Bench Press" (the same profile on #315's code shows Bench Press). The old "never touches custom exercises" case in test-exercise-substitution is re-pinned (its fixture's keys were never the custom row's own).
+- **Status:** shipped in v3.708 (PR #318, stacked on #315), awaiting merge. Checked in Chromium: a stored "bench press" custom row with a stored swap shows "Incline DB Press, swapped from Bench Press" (the same profile on #315's code shows Bench Press). The old "never touches custom exercises" case in test-exercise-substitution is re-pinned (its fixture's keys were never the custom row's own).
 
 ### UX-74: "I have my own routine" in first run, and a quick routine builder
 - **Why:**
