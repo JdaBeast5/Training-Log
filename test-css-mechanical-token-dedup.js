@@ -287,7 +287,9 @@ test('REAL source (v3.580, UX-03): the formerly translucent panels are solid sur
   // 2026-11-30 (v3.698, UX-58): the picker box is a 520px sheet now (test-picker-frame.js); still solid --surface-1.
   const box = src.split('\n').find(line => line.includes('max-width:520px') && line.includes('background:var(--surface-1)') && line.includes('border-bottom:none'));
   assert.ok(box && box.includes('background:var(--surface-1);'), box);
-  for(const sel of ['.sticky-day-header', '.undo-toast', '.food-add-pop']) assert.match(extractRuleBlock(src, sel), /background:var\(--surface-2\);/, sel);
+  for(const sel of ['.sticky-day-header', '.food-add-pop']) assert.match(extractRuleBlock(src, sel), /background:var\(--surface-2\);/, sel);
+  // 2026-11-30 (v3.701, UX-61): the undo pill is the floating surface, --surface-1 (test-floating-layer.js); still solid.
+  assert.match(extractRuleBlock(src, '.undo-toast'), /background:var\(--surface-1\);/, '.undo-toast');
   // 2026-11-22 (v3.611, UX-30): the celebration is a moment in the day's ink,
   // still a solid surface, falling back to --surface-2 (test-moments.js).
   assert.match(extractRuleBlock(src, '.celebrate-banner'), /background:var\(--spot, var\(--surface-2\)\);/, '.celebrate-banner');
