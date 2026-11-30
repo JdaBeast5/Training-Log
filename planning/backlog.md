@@ -3460,7 +3460,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:**
   - It's public copy, but the owner approved the wording with C.
   - iOS fixes a home-screen app's name and icon at install, but not its manifest description, so no re-add is needed (CLAUDE.md: home-screen installs).
-- **Status:** shipped in v3.712 (PR pending), awaiting merge.
+- **Status:** shipped in v3.712 (PR #324), awaiting merge.
   - **Built:** the sentence is in all five places, plus both `PROMISE` constants. `test-metadata-truth.js` gains a BIZ-35 case: no "Free, no ads," in any of the three files, and no "proven" in any place the promise lives.
   - **Criterion 2 read narrowly:** `index.html` also says "provenance" and "a proven extra" in unrelated program copy, which is outside the promise.
   - **First screen:** 5 lines at 320 px, 4 at 402 px (was 4 and 3); no horizontal overflow. Screenshots sent.
