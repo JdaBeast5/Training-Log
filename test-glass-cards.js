@@ -56,7 +56,9 @@ test('REAL CSSOM: base .card is a ruled section, no longer a glass panel', (asse
 
 test('REAL :root: the glass tokens exist and are built from the shared rgb tokens (no literals)', (assert)=>{
   const root = only(':root');
-  for(const t of ['--aura', '--glass-fill', '--glass-hair', '--glass-shine', '--glass-shadow', '--radius-card']){
+  // 2026-11-30 (v3.702, UX-15): --aura (none since UX-03, read by nothing) is retired (test-dead-css-sweep.js). So is --glass-shadow.
+  for(const t of ['--aura', '--glass-shadow']) assert.strictEqual(root.getPropertyValue(t), '', `${t}: retired`);
+  for(const t of ['--glass-fill', '--glass-hair', '--glass-shine', '--radius-card']){
     const v = root.getPropertyValue(t);
     assert.ok(v, `${t} must be defined`);
     assert.doesNotMatch(v, /rgba\(\d/, `${t} must not hold a literal rgba()`);
@@ -67,7 +69,8 @@ test('REAL :root: the glass tokens exist and are built from the shared rgb token
 // none; the page is the flat ground.
 test('REAL CSSOM (v3.580, UX-03): no aura layer: no body::before rule, --aura is none, still no background-attachment', (assert)=>{
   assert.strictEqual(allStyleRules().filter(r => r.selectorText === 'body::before').length, 0);
-  assert.strictEqual(only(':root').getPropertyValue('--aura').trim(), 'none');
+  // 2026-11-30 (v3.702, UX-15): --aura (none since UX-03, read by nothing) is retired (test-dead-css-sweep.js).
+  assert.strictEqual(only(':root').getPropertyValue('--aura').trim(), '');
   assert.doesNotMatch(only('body').cssText, /background-attachment/, 'no background-attachment:fixed (iOS ignores it)');
 });
 

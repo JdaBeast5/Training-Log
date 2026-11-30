@@ -22,6 +22,9 @@
 //                   Learn, an open masterclass, Settings), dark and light at 402,
 //                   plus Progress and Learn at 904, full page at DPR 1. Output in
 //                   <out>/tabs/. --base, --rev and --only work.
+//   --css-coverage  also record Chromium's CSS coverage in every state (UX-15):
+//                   <label>/css-coverage.json, the used ranges of each stylesheet
+//                   unioned over the run's states. tools/visual/css-sweep.js reads it.
 //
 // Output (all under --out, which is gitignored):
 //   <label>/<state>.png      one PNG per state (label = "worktree" or a short sha)
@@ -57,6 +60,7 @@ const TIMEZONE = 'America/New_York';
 const LOCALE = 'en-US';
 const DPR = 2;
 
+let CSS_COVERAGE = false; // --css-coverage (UX-15)
 const SIZES = { 402: { width: 402, height: 874 }, 904: { width: 904, height: 678 } };
 const VIEWS = [
   // [state name, VIEW_RENDERERS key]
@@ -422,6 +426,7 @@ function parseArgs(argv){
     else if(k === '--store') a.store = true;
     else if(k === '--today') a.today = true;
     else if(k === '--tabs') a.tabs = true;
+    else if(k === '--css-coverage') CSS_COVERAGE = true;
     else if(k === '-h' || k === '--help'){ console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 30).join('\n')); process.exit(0); }
     else throw new Error(`unknown option ${k}`);
   }
@@ -639,6 +644,7 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       context.on('page', p => p.on('websocket', ws => run.blocked.push({ state: state.id, url: ws.url() })));
       await context.addInitScript(initScript, { seed: seedFor(state, fixtures[state.fixture || 'default'], appVersion) });
       const page = await context.newPage();
+      if(CSS_COVERAGE) await page.coverage.startCSSCoverage({ resetOnNavigation: false });
       await page.clock.setFixedTime(FROZEN_NOW);
       page.on('pageerror', e => run.pageErrors.push({ state: state.id, message: String(e.message || e) }));
 
@@ -778,11 +784,26 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
         (run.groupChecks = run.groupChecks || []).push({ state: state.id, ...c });
       }
       process.stdout.write(`  ${label} ${state.id.padEnd(22)} ${String(Date.now() - t0).padStart(5)} ms\n`);
+      if(CSS_COVERAGE){
+        // Keyed by the sheet's own text, so the inline <style> unions across states.
+        for(const e of await page.coverage.stopCSSCoverage()){
+          if(!e.text) continue;
+          const c = (run.cssCoverage = run.cssCoverage || {})[e.text] = (run.cssCoverage || {})[e.text] || { url: e.url, ranges: new Set(), states: 0 };
+          c.states++;
+          for(const r of e.ranges) c.ranges.add(`${r.start}:${r.end}`);
+        }
+      }
       await context.close();
     }
   }finally{
     await browser.close();
     server.close();
+  }
+  if(run.cssCoverage){
+    const sheets = Object.entries(run.cssCoverage).map(([text, c]) => ({ url: c.url.replace(origin, ''), states: c.states, text,
+      ranges: [...c.ranges].map(r => r.split(':').map(Number)).sort((a, b) => a[0] - b[0] || a[1] - b[1]) }));
+    fs.writeFileSync(path.join(outDir, 'css-coverage.json'), JSON.stringify({ label, appVersion, states: run.states.map(s => s.id), sheets }) + '\n');
+    delete run.cssCoverage;
   }
   fs.writeFileSync(path.join(outDir, 'run.json'), JSON.stringify(run, null, 1) + '\n');
   return { outDir, run };

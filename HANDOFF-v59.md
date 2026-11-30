@@ -1954,3 +1954,14 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80m8 UX-61 (the rest pill and the undo pill as one floating surface; it comes after UX-17b).
 - v3.701 (UX-61, PR #300): the rest pill is the rest field with `--rest-ink`; the undo pill is the floating surface; `:has()` rules stack them; `--float-shadow` and `--rest-pill-h` are new tokens. The harness has `tabs-rest-scrolled`, `tabs-undo` and `tabs-undo-scrolled` (with a stack check). **Flagged:** the cover's own rest field on white/off days in light mode is pale with white text.
 - **Next:** the unify group (80m*) is done; the roadmap continues at 81 (BL-34 and the BL items below it). Check their statuses: several may already be shipped.
+- 2026-11-30: #300 merged. Roadmap 81–85 checked:
+  - BL-34 (v3.640) and BL-32 (v3.641) are shipped.
+  - BL-27 waits until 21 days after BL-17's merge (#153, 2026-11-16), so not before 2026-12-07.
+  - BL-39 and BL-40 need BL-37's relocation helper and BL-38's `LEGACY_SLOT_NAMES`; those wait with BL-52 (held to about 2026-12-01).
+  - So 87 UX-15 was next.
+- v3.702 (UX-15, the dead-CSS sweep, PR #301):
+  - The harness has `--css-coverage` (Chromium's CSS coverage, unioned per mode into `<label>/css-coverage.json`). `tools/visual/css-sweep.js <files>` lists the rules no state used.
+  - `test-dead-css-sweep.js` is the static half: every selector's classes and ids have a producer, every token is read, every keyframes is used.
+  - Removed: `.notice` and 10 unread legacy tokens (listed in the backlog). Kept: the v2 scale tokens (`--fs-*`, `--dur-*`, `--ease-in-out`/`drawer`), named in the test as the one exception.
+  - **Warning:** a new class built from a prefix the scanner doesn't know (e.g. `'x' + name`, with no dash before the `+`) reads as unproduced; name it in a string or widen the prefix scan.
+- **Next:** BL-52 when the owner releases it (about 2026-12-01), then BL-37/38, BL-39/40; BL-27 from 2026-12-07.

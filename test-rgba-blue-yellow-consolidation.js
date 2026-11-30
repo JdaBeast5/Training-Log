@@ -148,9 +148,9 @@ test('REAL CASCADE: the background light (--aura, on body::before) is built from
   assert.match(body, /background:var\(--bg\);/);
   // 2026-11-16 (v3.580, UX-03, flat ground): the aura is retired: --aura is none
   // in both themes, so there are no stops, literal or tokened.
-  const auras = [...src.matchAll(/--aura:([^;]*);/g)].map(m => m[1].trim());
-  assert.ok(auras.length >= 2, 'anchor: dark and light declarations');
-  assert.ok(auras.every(a => a === 'none'), JSON.stringify(auras));
+  // 2026-11-30 (v3.702, UX-15): --aura (none since UX-03, read by nothing) is retired (test-dead-css-sweep.js).
+  assert.strictEqual([...src.matchAll(/--aura:([^;]*);/g)].length, 0, 'no --aura declaration left');
+  assert.doesNotMatch(src, /var\(--aura\)/);
 });
 
 test('REAL CASCADE: .streak-badge background+border (yellow) resolve to the yellow token (flat since v3.278)', (assert)=>{
