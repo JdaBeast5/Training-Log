@@ -1950,3 +1950,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80m6 UX-59 (History's month: faint numerals for the rest of the month, option A).
 - v3.699 (UX-59, PR #298): History's month draws future days as `.calendar-cell.future` (aria-hidden), sharing the picker's future-day rule.
 - **Next:** 80m7 UX-60 (Progress unfolded: the lead in two columns, option A).
+- v3.700 (UX-60, PR #299): unfolded, the Progress lead is a two-column grid (in the open-posture block). The harness prints `lead check ok|FAIL` on `tabs-progress-dark-904`.
+- **Next:** 80m8 UX-61 (the rest pill and the undo pill as one floating surface; it comes after UX-17b).
