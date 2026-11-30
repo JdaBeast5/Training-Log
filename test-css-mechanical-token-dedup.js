@@ -284,7 +284,8 @@ test('sabotage-relevant: the neutral rgba(23,25,29,…)/rgba(31,34,38,…) liter
 // 2026-11-16 (v3.580, UX-03, flat ground): the translucent sites this sample checked are solid now.
 test('REAL source (v3.580, UX-03): the formerly translucent panels are solid surfaces (pull-refresh, the 360px picker box, sticky day header, celebrate banner, undo toast, food-add pop)', (assert)=>{
   assert.match(extractRuleBlock(src, '.pull-refresh-indicator'), /background:var\(--ground\);/); // 2026-11-29 (v3.693, owner): the ground, still solid
-  const box = src.split('\n').find(line => line.includes('max-width:360px') && line.includes('background:'));
+  // 2026-11-30 (v3.698, UX-58): the picker box is a 520px sheet now (test-picker-frame.js); still solid --surface-1.
+  const box = src.split('\n').find(line => line.includes('max-width:520px') && line.includes('background:var(--surface-1)') && line.includes('border-bottom:none'));
   assert.ok(box && box.includes('background:var(--surface-1);'), box);
   for(const sel of ['.sticky-day-header', '.undo-toast', '.food-add-pop']) assert.match(extractRuleBlock(src, sel), /background:var\(--surface-2\);/, sel);
   // 2026-11-22 (v3.611, UX-30): the celebration is a moment in the day's ink,
