@@ -333,12 +333,19 @@ This is the one order every build run follows. It supersedes the "Requested buil
     - BIZ-30: Plus prices;
     - BIZ-31: a free membership for anyone who needs it;
     - BIZ-32: the LLC, tax and accounts before the first sale (owner action O7 in `pitch.md`).
+  - **Answered 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`, PR #307):** hybrid C.
+    - **Free forever:** logging, your own routines, your data, BYO-key AI, Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance.
+    - **Platestep Plus:** the other 20 built-in programs, after a 14-day trial.
+    - **Grandfathering:** anyone who trains before Plus launches keeps every program.
+    - **The free list is fixed at launch.**
+    - **New items:** BIZ-33, BIZ-34 and BIZ-35 (slots 91a, 99a and 99b).
 - **Builds:**
 
 89. BIZ-15: the clinical acknowledgement and no form-video links on clinical items. A paid clinician reviews all clinical, tip and nutrient copy (D9(e)), outside the loop and before any listing.
 90. BIZ-16: `privacy.html`, listing every host
 91. MKT-14: `about.html` *(after BIZ-16)*
-92. BIZ-18: "What's free" (BIZ-27's paragraph, as held in `launch-copy/whats-free.md`; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
+91a. **BIZ-35: the promise reworded everywhere at once** ("Free to log and to start"; README, page metadata, manifest, first screen, and both tests that pin it) *(owner "C", 2026-11-30; before BIZ-18, so the line and the paragraph publish together)*
+92. BIZ-18: "What's free" (the paragraph in `launch-copy/whats-free.md`, rewritten 2026-11-30 for hybrid C; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
 92a. BIZ-28: the web-only "Support Platestep" Founding Supporter link *(owner yes 2026-11-23; after BIZ-18. A run also skips it until the owner records the Stripe link and that BIZ-32 steps 1–4 and 10 are done.)*
 93. BIZ-08: the address on cards (a forwarded domain, never `github.io`) *(also waits for the owner to confirm the domain forwards)*
 94. MKT-10: program links *(after BIZ-08)*
@@ -346,6 +353,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
 96. MKT-08: side-by-side progress photos *(parked until Phase 4 is done, then ready)*
 97. MKT-12: one dated, sourced comparison page, `compare.html` *(owner yes 2026-11-08, D6; after BL-29 and MKT-14)*
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)*
+99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
+99b. **BIZ-33: the trial notices and the trial-end screen** (free program, Plus and free membership, at the same size) *(owner "C", 2026-11-30; after 99a. A run also skips it until the owner records `PLUS_LAUNCH_DATE`, announced at least 30 days earlier.)*
 
 - ~~BIZ-25: move the app's origin~~ (parked: owner chose forward only, 2026-11-08);
 - the BIZ-13 follow-up: own-cloud backup through the share sheet (no item written yet; it gets slot 98 when it is).
@@ -573,7 +582,7 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
 - **Nothing in the build sequence moves for money.** There's no billing or server code until BIZ-21's six triggers hold (business.md §3.5). This replaces summit R3's "90 days of retention data" rule; please note it in R3.
 - **Add BIZ-19 (ready, small) to Phase 2 or 3,** after MKT-17 if possible so they share one corpus pass. It's the on-device "Training since" date that makes founding-member eligibility provable without accounts.
 - **Phase 5 gains BIZ-18 once approved:** the "What's free" note ships with BIZ-16 and MKT-14, so the promise is public before any paid plan exists.
-- **Guard the free list in every later item:** no quotas, locks or "Pro" labels on logging, programs, progression, history, charts, food, backups or BYO-key AI. BIZ-18 criterion 4 tests for it.
+- **Guard the free list in every later item:** no quotas, locks or "Pro" labels on logging, programs, progression, history, charts, food, backups or BYO-key AI. BIZ-18 criterion 4 tests for it. *(Revised 2026-11-30, owner "C": "programs" now means the free-forever programs: Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance. Only the 20 library programs may carry BIZ-34's Plus label.)*
 - **The Capacitor dependency:** store billing (BIZ-22, path A) needs the native build to support it. That effort is owned elsewhere; this is recorded only so nothing here waits on it by mistake.
 
 **Money model answered (business-manager, 2026-11-23; owner "1-6 yes", "Call it Plus"; plan in `planning/monetization-2026-11.md`).** Applied to the sequence above:
@@ -582,6 +591,18 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
 - **BIZ-29 is slot 99** (Platestep Plus v1): after the launch builds, and no sooner than 2027-02-01. Its coaching-note content needs the exercise-auditor's review time in January and February.
 - **Nothing in Phases 0–4 moves.** No shipped feature becomes paid.
 - **BIZ-21's six triggers still gate hosted AI and sync** (BIZ-13, BIZ-14, Plus v2). T1 and T3 no longer gate Plus v1.
+
+**Hybrid membership adopted (business-manager, 2026-11-30; owner "C"; reasoning in `planning/trial-paywall-2026-12.md`).** Re-rank requests for the project-manager:
+- **The free list is fixed at launch** and never shrinks:
+  - logging, your own routines, history and charts, food, health, backup and export, BYO-key AI;
+  - Strength & Size, Bodyweight and Mobility & Flexibility;
+  - every Medically Modified style and Senior Strength & Balance.
+  
+  Any later item that labels, gates or limits one of these is out of scope, and BIZ-34's test and the free-list guard fail it.
+- **BIZ-35 is slot 91a,** before BIZ-18 at 92. The README promise changes there, together with the page metadata, the manifest and the first screen, because two suites pin the five copies as one string. Today's line stays true until Plus goes on sale.
+- **BIZ-34 is 99a and BIZ-33 is 99b,** right after BIZ-29. Both wait for 2027-02-01. BIZ-34 ships inert, and BIZ-33 switches the gate on with the owner's recorded launch date. **No paywall goes live without the trial notices.**
+- **Nothing in Phases 0–4 moves,** and no program a user has today is taken from them. Anyone who logs a set before Plus launches keeps every program (BIZ-20's 2026-11-30 note).
+- **Owner actions before 99b:** record `PLUS_LAUNCH_DATE` and announce it at least 30 days ahead; get the clinician's read (BIZ-15) of the "What's free" clause naming the medically modified and senior programs; and have counsel read the rewritten paragraph with the privacy page.
 
 **Foldables (business-manager, 2026-11-30, against v3.701; reasoning in `business.md` §9).** Re-rank requests for the project-manager:
 - **The foldable defects go ahead of BL-52** (slots 61a–61h as written; now **72g–72q**, after the routine bug batch, by the build-automator's review the same day: see the note at 72g). The owner is the one confirmed user, the Duo is his daily device, and unfolded v3.701 hides text, puts the cog under the clock and puts Log set off screen. The fixes are small, open-posture-only CSS with no data change, so they shouldn't wait in a stack behind migration PRs he reviews slowly. If he'd rather the migrations go first, move 72h–72q to just after 75; UX-92 (written as UX-74) can stay.

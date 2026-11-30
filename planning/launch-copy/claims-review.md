@@ -4,6 +4,8 @@
 >
 > **Scope.** Platestep v3.517, `Branch-1` at `0868e23`. Every row is a user-facing string with its `file:line`, so the reviewer can read it in context and the build-automator can change exactly that line.
 
+> **Added 2026-11-30 (business manager; owner: "C").** One new public line, outside the inventory below, also needs this review. `whats-free.md`'s paragraph now says "…and so do every medically modified program and the senior program" (they stay free). It names the clinical programs in public copy, which store copy otherwise avoids until this review is done. Mark it keep, reword, or remove (and then the paragraph says "every safety-led program").
+
 ## How to use this list
 
 1. **Mark each row** keep, reword (with the new wording), remove, or needs a source. Rows in the same program can be reviewed together.

@@ -463,6 +463,19 @@ Added 2026-11-30 at the owner's request ("use proper market data from other apps
 - **The strong Y3 figure is mostly hosted AI** (about 2,900 members × about $0.75 × 12 ≈ $26k).
 - **Not priced:** counsel, the clinician review (BIZ-15), and Apple's $99 a year if an iOS build exists.
 
+**Adopted 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md` §2).** Under hybrid C, the Plus row and the rows scaled by active users change (MAU at 80% of plan A). The other rows are as above.
+
+| C (adopted) | Cons Y1 | Cons Y2 | Cons Y3 | Base Y1 | Base Y2 | Base Y3 | Strong Y1 | Strong Y2 | Strong Y3 |
+|---|---|---|---|---|---|---|---|---|---|
+| Platestep Plus with the library, plus the supporter pass | 270 | 1,230 | 3,480 | 2,600 | 15,060 | 44,550 | 15,550 | 85,020 | 230,820 |
+| **Total revenue** | **3,010** | **11,430** | **19,720** | **9,820** | **42,400** | **105,400** | **28,110** | **149,330** | **390,870** |
+
+**Crossings under C:**
+- **Conservative:** never.
+- **Base:** $50k around Q3–Q4 2028, and $100k around Q2 2029.
+- **Strong:** $50k around Q4 2027, and $100k around Q2 2028.
+- **Running costs** rise with hosted AI for the larger membership (`trial-paywall-2026-12.md` §2.2). The tables below are kept as the record for plan A.
+
 ### 3.3 When each scenario crosses $50k and $100k
 
 Revenue **run rate**, annualised from that quarter's revenue (assumption-driven; Q4 means the quarter ending in December).

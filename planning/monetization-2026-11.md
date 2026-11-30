@@ -4,6 +4,8 @@ Owner: business-manager. Written 2026-11-23 against **v3.632** (`APP_VERSION`, `
 
 > "I'm building this app for the fitness community to use, especially those who may need some guidance for tracking and training/learning. I am also trying to use it for supplemental income, how can we achieve that? Monthly/annual membership? Ads? … see how we could do something smart like that. Also find out, if the app is free, how I can still get paid by downloads or anything like that too, just trying to see what would be best, but it is supposed to bring in income primarily while helping the community."
 
+**Superseded in part 2026-11-30 (owner: "C", PR #307).** The free floor is now hybrid C, not "everything at launch". Logging, your data, BYO-key AI, the starter programs (Strength & Size, Bodyweight, Mobility & Flexibility), all 13 Medically Modified styles and Senior Strength & Balance stay free forever. The other 20 built-in programs are in Platestep Plus after a 14-day trial. See `planning/trial-paywall-2026-12.md` and `business.md` §3. Prices, no ads, founding, free-for-need and the payment paths below are unchanged.
+
 **Status: adopted (owner, 2026-11-23: "1-6 yes"; the paid tier is "Platestep Plus", "Call it Plus").** Nothing here changes the app by itself. `business.md` §3 now follows this plan. In `backlog.md`, BIZ-28 and BIZ-29 are `ready` behind their roadmap gates (slots 92a and 99), and BIZ-27, BIZ-30, BIZ-31 and BIZ-32 are `answered`. The answers are in §6 and in `pitch.md`'s "Owner's answers". The analysis below is kept as written; where it says "the membership", the product is **Platestep Plus**.
 
 **How to read the numbers:**
@@ -210,6 +212,8 @@ Annual, net of fees, before running costs and tax. All rows use the assumptions 
 ---
 
 ## 3. Recommendation: membership with a frozen free floor
+
+> **Superseded in part 2026-11-30 (owner: "C"):** §3.1's rule and §3.2's free list are replaced by hybrid C (`business.md` §3, the 2026-11-30 note). The "Already planned items: recommend they stay free" list still stands. "Every built-in program at launch" in §3.2 now reads "the starter and safety-led programs, plus every program for anyone who trained before Plus launched". §3.3's "Free trial: none on v1" becomes "a 14-day trial of the library from v1, no card on the web". §3.6's paragraph is replaced by `launch-copy/whats-free.md` as rewritten 2026-11-30. The text below is kept as the record.
 
 ### 3.1 The rule, revised (proposal; the owner decides in BIZ-27)
 

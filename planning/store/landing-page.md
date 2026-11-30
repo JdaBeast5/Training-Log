@@ -68,6 +68,7 @@ Searches the page is written to answer (proposed in `marketing.md` §4.4, not me
 - **Heading:** What's free
 - **Body:** the "What's free" paragraph from `planning/launch-copy/whats-free.md` (being drafted by the business manager, BIZ-18), **pasted verbatim**. The same words appear in the README, the in-app note and both store descriptions, so none can drift. BIZ-18's test compares the app and the README; extend it to this page when MKT-14 is built.
 - **Do not** add a price comparison, a countdown, a "founding member" urgency line, or any "limited time" wording here.
+- **Revised 2026-11-30 (owner "C"):** the paragraph now names the free starter and safety-led programs, and says the rest of the library is in Platestep Plus with a two-week trial. Don't add a list of paid programs or a "what you're missing" table here. Structured data keeps `offers.price "0"`, because installing and logging are free; don't mark up the membership price.
 
 ### 2.6 Install
 

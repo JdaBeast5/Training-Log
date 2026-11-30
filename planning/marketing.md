@@ -79,6 +79,8 @@ Other names from the first round, kept for the record: Overload Log (too generic
 
 Business.md §1 wrote the promise. Every clause is true at v3.514, so marketing keeps it and adds shorter cuts for each surface:
 
+> **Revised 2026-11-30 (owner: "C"; business manager).** The full promise is now "Proven programs that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone." (BIZ-35 ships it to the README, the page metadata, the manifest and the first screen together). The first-screen short cut becomes "Your training plan and logbook. Free to log and to start, no ads, and your logs stay on your phone." Never write "the whole app is free", "every program is free" or "no in-app purchases" anywhere once Platestep Plus can be bought. The lines below are kept as the record.
+
 - **Full (README, landing page, store long description, first paragraph):** "Proven programs that tell you what to lift next, one tap per set. Free, no ads, no account, and your logs stay on your phone."
 - **Tagline (store subtitle, 30 characters):** **"Tells you what to lift next"** (27), as chosen in `planning/store/` (2026-11-08). It replaces this file's earlier drafts ("Lift what's next. Log in a tap.", "Know what to lift next"). The store files are the source of truth for every store field.
 - **First screen (wording for BIZ-17):** the full promise above is right. If it wraps past three lines at 402 px, use the shorter cut "Your training plan and logbook. Free, no ads, and your logs stay on your phone." It keeps BIZ-17's test phrase.
