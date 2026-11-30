@@ -5896,7 +5896,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
     - This is a **stored-data change**.
   - **(b) Everyone goes off.** No migration and no stored change; the What's New line tells existing users where the switch is (BL-89).
 - **Owner's answer (2026-11-30, in the builder session):** "A". Choice 1 (a), and the stored-data change confirmed: the question named it.
-- **Status:** shipped in v3.704 (PR pending, stacked on #304), awaiting merge.
+- **Status:** shipped in v3.704 (PR #306, stacked on #304), awaiting merge.
   - **Built:** `volumeModifiersApply` is true for a custom key only with `blocks === true`. `customRunsAsWritten(program)` gates `isDeloadWeek` (after the manual override), `mesocyclePhaseTag`, the bib's week and the recap's block variant and week title. A recap with no phase says "Your program, as you wrote it." rather than a bare ".".
   - **Stored data:** schema v10 writes `blocks:true` on each stored program without the field. `makeCustomProgram` writes `blocks:false`, so a re-run (the stamp can be held back) never touches a newer program.
   - **Checked in Chromium:** a program made on v3.703 reloads on v3.704 as `blocks:true`, schema 10, "Week 1 of 5 · Accumulation". A program made on v3.704 is `blocks:false`, with no tag and no scheduled deload.
