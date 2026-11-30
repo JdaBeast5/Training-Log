@@ -25,8 +25,8 @@ Written by the project-manager on 2026-11-30, against live **v3.703** (`Branch-1
 
 | | Count | Notes |
 |---|---|---|
-| **Builds left in the loop before the launch builds are done** | **47** | BIZ-35 early (72f1), 24 in Phase 3 (3 already in open PRs), 13 in the Phase 4 tail that the loop reaches first, and 9 in Phase 5 |
-| **Builds the launch strictly needs** | **30** | BIZ-35, then the 23 Phase 3 items that gate (UX-83 no longer does), plus BIZ-15, BIZ-16, MKT-14, BIZ-18, BIZ-08 and BIZ-28 |
+| **Builds left in the loop before the launch builds are done** | **47**, **+9** from workouts in rounds (2026-11-30) | BIZ-35 early (72f1), 24 in Phase 3 (3 already in open PRs), 13 in the Phase 4 tail that the loop reaches first, and 9 in Phase 5 |
+| **Builds the launch strictly needs** | **30**, **+9** from workouts in rounds (2026-11-30) | BIZ-35, then the 23 Phase 3 items that gate (UX-83 no longer does), plus BIZ-15, BIZ-16, MKT-14, BIZ-18, BIZ-08 and BIZ-28 |
 | Tooling outside the loop | 1 | TOOL-03, from the DE; UX-75, UX-76, UX-77 and UX-84 wait for it |
 | Your real-world tasks | 20 | §2 (O-9b Buttondown sign-up and O-7a template service, added 2026-11-30) |
 | Reviews and sign-offs | 9 | §3 |
@@ -88,6 +88,24 @@ The hard gate (roadmap, Phase 3) is all of Phase 3 merged **except UX-83** (owne
 | ☐ | 75c | BL-98 | Default sets know compound from single-joint | ready | — | builder |
 | ☐ | 75d | UX-74 | "I have my own routine", with a quick builder | ready | BL-37, BL-38 | builder |
 | ☐ | 75e | BL-93 | "Make it your program?" after an import | ready | UX-74 | builder |
+
+**Workouts in rounds (72f2–72f4 and 75f–75m; added 2026-11-30 against v3.709, owner "Go with your recommendations").** Recommendation: **pre-launch, and part of the gate.** You reported that Today runs yoga flows wrong. The yoga, circuit and Tabata days are in the programs that ship at launch, and they run as single exercises with 90 s rests today. All nine sit inside Phase 3's numbering. None is a stored-data change. Specs: `backlog.md` → "Workouts in rounds"; renders: `tools/design/rounds/renders/`.
+
+| ☐ | Slot | ID | Title | Status | Waits on | Owner |
+|---|---|---|---|---|---|---|
+| ☐ | 72f2 | BL-99 | The Tabata rests 10 s; cardio never reads "Hypertrophy" | ready | — (right after BIZ-35) | builder |
+| ☐ | 72f3 | BL-100 | The cover fills the breaths and rounds that were written | ready | — | builder |
+| ☐ | 72f4 | UX-93 | "4×2min" in minutes, "30 s each side", a cover chip that fits | ready | — | builder |
+| ☐ | 75f | BL-101 | Groups in rounds, rest after the round; supersets unchanged | ready | — (after 75e in slot order) | builder |
+| ☐ | 75g | UX-94 | The flow and circuit cover (option A) and the list block | ready | BL-101 | builder |
+| ☐ | 75h | UX-95 | The interval countdown (option C), generated sound, wake lock | ready | BL-101, UX-94. **Check the tones on your iPhone after merge** (ring/silent switch on and off) | builder, owner |
+| ☐ | 75i | BL-102 | Progression by kind; rehab, prenatal and Senior capped at 0 added rounds | ready | BL-101 | builder |
+| ☐ | 75j | BL-103 | Yoga and mobility run as flows | ready | BL-101, UX-94, BL-102 | builder |
+| ☐ | 75k | BL-104 | Circuits in rounds (Boxing S&C, Hyrox, Pilates, **Obesity, Diabetes**) | ready | BL-101, UX-94, BL-102. **Merge before the clinician's review** | builder |
+| ☐ | 75l | BL-105 | The Tabata as 8×20s, run as an interval | ready | BL-99, UX-95 | builder |
+| ☐ | 75m | BL-106 | Rehab, **prenatal, postpartum and Senior** sequences in rounds | ready | BL-101, UX-94, BL-102. **Merge before the clinician's review** | builder |
+
+Not a gate: UX-96, guided timing for yoga (parked, "a later opt-in").
 
 ### 1b. Phase 4 items the loop reaches before Phase 5
 
@@ -222,7 +240,7 @@ Also yours, already on the plan:
 
 | ☐ | Review | Covers | Who | Must finish before |
 |---|---|---|---|---|
-| ◐ | **Clinical review, slimmer** (BIZ-15, D9(e); owner "As you recommend", 2026-11-30). **In progress: the owner is arranging it** | **Only** the medically modified programs (every `MEDICAL_STYLES` style), Senior Strength & Balance, and the "What's free" clause naming them. The rest of the 566-item `claims-review.md` list becomes a post-launch list | a physical therapist or doctor (paid, not costed) | Before you merge BIZ-18. **If nobody is booked by about 15 Dec:** record "fallback on" in BIZ-36 and launch on 19 Jan with those programs as "coming soon" for new users; existing users keep theirs |
+| ◐ | **Clinical review, slimmer** (BIZ-15, D9(e); owner "As you recommend", 2026-11-30). **In progress: the owner is arranging it** | **Only** the medically modified programs (every `MEDICAL_STYLES` style), Senior Strength & Balance, and the "What's free" clause naming them. The rest of the 566-item `claims-review.md` list becomes a post-launch list. **BL-104 and BL-106** (workouts in rounds) change how Obesity d5, Diabetes d5, prenatal d5, postpartum d1 and Senior d2 and d6 run, so they merge before the clinician reads (as BL-40) | a physical therapist or doctor (paid, not costed) | Before you merge BIZ-18. **If nobody is booked by about 15 Dec:** record "fallback on" in BIZ-36 and launch on 19 Jan with those programs as "coming soon" for new users; existing users keep theirs |
 | ◐ | **Counsel, step (a): the flat-fee review** (about 1–2 hours) of the template-generated privacy page (O-7a) and the "What's free" copy, **including the FTC's amended Health Breach Notification Rule**, which names fitness apps (`business.md` §3.8). In progress | `launch-copy/privacy.md`, `whats-free.md` | BM (merges the template with the host facts), then counsel | Before you merge BIZ-16 and BIZ-18 |
 | ☐ | **Counsel, step (b): terms of sale, refunds, supporter terms** | O-7 | counsel | **Before Plus charges in March 2027** (owner, 2026-11-30). See §6 for BIZ-28 |
 | ☐ | **VoiceOver check: sheets open on their own title** | UX-57 (v3.697 merged; its PR asked for it on device) | owner, on the iPhone | Before launch |
