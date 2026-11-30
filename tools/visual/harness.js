@@ -22,6 +22,12 @@
 //                   Learn, an open masterclass, Settings), dark and light at 402,
 //                   plus Progress and Learn at 904, full page at DPR 1. Output in
 //                   <out>/tabs/. --base, --rev and --only work.
+//   --duo           iPhone Duo open-screen mode (TOOL-03): 951x669 at DPR 1 with
+//                   the safe-area insets emulated (DUO.insets), each of the six
+//                   tabs and Today's states, dark and light, the status column
+//                   and the crease drawn on the contact sheet, and a geometry
+//                   report (ok / FAIL per check) per state. Output in <out>/duo/.
+//                   --base, --rev and --only work.
 //   --css-coverage  also record Chromium's CSS coverage in every state (UX-15):
 //                   <label>/css-coverage.json, the used ranges of each stylesheet
 //                   unioned over the run's states. tools/visual/css-sweep.js reads it.
@@ -61,7 +67,28 @@ const LOCALE = 'en-US';
 const DPR = 2;
 
 let CSS_COVERAGE = false; // --css-coverage (UX-15)
+// 904x678 is the generic 4:3 passport foldable (and Play's 4:3 foldable class),
+// kept so every *-904 state stays comparable. The iPhone Duo's open screen is
+// DUO (TOOL-03), shot only by --duo.
 const SIZES = { 402: { width: 402, height: 874 }, 904: { width: 904, height: 678 } };
+
+// ---- The iPhone Duo's open screen (--duo, TOOL-03) ---------------------------
+// planning/design-vision.md §10.1: inferred from the owner's v3.701 screenshots
+// (2853x2007 px at @3x), not yet measured. The right inset is the status column
+// (clock, location, battery ring) drawn inside the viewport; the bottom is the
+// home indicator. UX-92's Settings > Diagnostics > Screen readout measures all
+// of these: replace them here, in this one place, when it does.
+// DPR 2, not 1: at 951 the panes are 412.5 px wide, so the bar, the left pane
+// and their contents sit on half pixels, and at DPR 1 those layers rasterised
+// differently run to run (a few anti-aliased pixels at the pane edge and the
+// tab icons). At DPR 2 every half pixel is a whole device pixel and two runs
+// give the same bytes (TOOL-01's rule). Geometry is in CSS px either way.
+const DUO = {
+  width: 951, height: 669, dpr: 2,
+  insets: { top: 0, right: 84, bottom: 34, left: 0 },
+  creaseBand: 12, // check 4: no text within 50vw +/- this many px
+};
+SIZES.duo = { width: DUO.width, height: DUO.height };
 const VIEWS = [
   // [state name, VIEW_RENDERERS key]
   ['today', 'today'],
@@ -397,6 +424,170 @@ async function runTabsStep(page, state){
   if(!state.scrollPast) await page.evaluate(() => window.scrollTo(0, 0)); // a scrolled state keeps its scroll (UX-61)
 }
 
+// ---- Duo mode (--duo) ------------------------------------------------------------
+// TOOL-03 (planning/backlog.md; design-vision.md §10.7, F2). The 904 states are
+// a generic 4:3 foldable with no insets, so no contact sheet showed what the
+// owner sees on the Duo: three defects (D1 the cog under the clock, D2 the bar
+// over the right pane, D3 the gutter off the crease) appear only once the right
+// inset is emulated. This mode shoots the open screen at DUO's size with the
+// insets set through CDP (Emulation.setSafeAreaInsetsOverride), viewport shots
+// (what is on screen, no scrolling), and measures each state after its shot.
+// It never changes another mode's states or bytes.
+const DUO_TABS = [
+  ['today', 'today'], ['food', 'log'], ['progress', 'analysis'],
+  ['history', 'history'], ['coach', 'coach'], ['learn', 'learn'],
+];
+function buildDuoStates(){
+  const states = [];
+  const t = (id, theme, extra) => states.push({
+    id, group: 'duo', theme, size: 'duo', insets: DUO.insets, motion: 'no-preference', dpr: DUO.dpr,
+    ...extra, storage: extra.storage || SEEN_MILESTONE,
+  });
+  // Dark then light of each state, so the contact sheet's rows pair them.
+  const both = (id, extra) => { for(const theme of ['dark', 'light']) t(id(theme), theme, extra); };
+  for(const [name, view] of DUO_TABS) both(th => `duo-${name}-${th}`, { view });
+  // Today's states, set up as --today sets them up: ready (the fixture's Bench
+  // set 3), resting (2:30 of 4:00), the warm-up line (Bench not started) and the
+  // drop offer (Lateral Raise's sets logged on the cover).
+  both(th => `tday-${th}-duo`, { view: 'today' });
+  both(th => `tday-rest-${th}-duo`, { view: 'today', rest: true });
+  both(th => `tday-warmup-${th}-duo`, { view: 'today', storage: { ...SEEN_MILESTONE, 'ex:strength:d1:0': BENCH_NOT_STARTED } });
+  both(th => `tday-dropoffer-${th}-duo`, { view: 'today', dropOffer: 'Lateral Raise' });
+  // The 8-week streak milestone as it opens on load: the one state where
+  // check 6 (#celebrateBanner inside the right column, D8) has a banner to measure.
+  both(th => `tday-milestone-${th}-duo`, { view: 'today', storage: {} });
+  return states;
+}
+
+// A --duo state is shot as the screen opens: the page and every pane at the top
+// (check 5 is "with no pane scroll"; a set logged on the cover can leave the
+// left pane scrolled by a timing-dependent amount, so the shot differed run to run).
+async function runDuoStep(page){
+  await settle(page);
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    for(const el of document.querySelectorAll('.wrap > .posture-split, .posture-split > .split-primary')) el.scrollTop = 0;
+  });
+}
+
+// The geometry report, measured in the page after the shot (it reads, never
+// writes, so it can't change the PNG). Each check is ok, FAIL or n/a (nothing
+// to measure in this state). Numbers are CSS px, rounded to 0.1.
+async function duoGeometry(page){
+  return page.evaluate(({ ins, band }) => {
+    const r1 = x => Math.round(x * 10) / 10;
+    const W = innerWidth, H = innerHeight, crease = W / 2;
+    const shown = el => {
+      if(!el) return false;
+      const cs = getComputedStyle(el);
+      if(cs.display === 'none' || cs.visibility === 'hidden') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    // The open layout's two panes, from the visible grid's own tracks: a split
+    // tab (.posture-split) or Progress's dashboard (#analysisView).
+    const grid = [...document.querySelectorAll('.wrap > .posture-split, #analysisView')]
+      .find(el => shown(el) && getComputedStyle(el).display === 'grid');
+    let panes = null;
+    if(grid){
+      const cs = getComputedStyle(grid), r = grid.getBoundingClientRect();
+      const tracks = cs.gridTemplateColumns.split(' ').map(parseFloat);
+      const left = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+      const gap = parseFloat(cs.columnGap) || 0;
+      if(tracks.length >= 2) panes = { grid: grid.id, l: [left, left + tracks[0]], r: [left + tracks[0] + gap, left + tracks[0] + gap + tracks[1]] };
+    }
+    const fmtPanes = panes && `left ${r1(panes.l[0])}-${r1(panes.l[1])}, right ${r1(panes.r[0])}-${r1(panes.r[1])}`;
+    // Where an element is actually visible: its box cut by every ancestor that
+    // clips (a pane scrolls, so it clips) and by the viewport.
+    const clipped = (el, rect) => {
+      let { left, top, right, bottom } = rect;
+      for(let a = el.parentElement; a && a !== document.documentElement; a = a.parentElement){
+        const cs = getComputedStyle(a);
+        if(cs.overflowX !== 'visible' || cs.overflowY !== 'visible'){
+          const b = a.getBoundingClientRect();
+          if(cs.overflowX !== 'visible'){ left = Math.max(left, b.left); right = Math.min(right, b.right); }
+          if(cs.overflowY !== 'visible'){ top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); }
+        }
+      }
+      left = Math.max(left, 0); top = Math.max(top, 0); right = Math.min(right, W); bottom = Math.min(bottom, H);
+      return right - left > 0.5 && bottom - top > 0.5 ? { left, top, right, bottom } : null;
+    };
+    const opaque = el => { let o = 1; for(let a = el; a; a = a.parentElement) o *= +getComputedStyle(a).opacity; return o > 0.05; };
+    const checks = [];
+    const add = (n, name, result, detail) => checks.push({ n, name, result, detail });
+
+    // 1. The tab bar ends inside the left pane (D2).
+    const bar = document.querySelector('.nav-pills');
+    if(!shown(bar) || !panes) add(1, 'tab bar inside the left pane', 'n/a', !panes ? 'no two-pane grid' : 'no tab bar');
+    else{
+      const b = bar.getBoundingClientRect();
+      add(1, 'tab bar inside the left pane', b.right <= panes.l[1] + 0.5 ? 'ok' : 'FAIL',
+        `bar ${r1(b.left)}-${r1(b.right)}, top ${r1(b.top)}; left pane ends ${r1(panes.l[1])}`);
+    }
+    // 2. No header button inside the right inset (D1).
+    const limit = W - ins.right;
+    const btns = [...document.querySelectorAll('.wrap > header button')].filter(shown);
+    const over = btns.filter(b => b.getBoundingClientRect().right > limit + 0.5);
+    add(2, 'header buttons clear of the right inset', !btns.length ? 'n/a' : over.length ? 'FAIL' : 'ok',
+      `limit ${r1(limit)}; ` + btns.map(b => `#${b.id} ${r1(b.getBoundingClientRect().right)}`).join(', '));
+    // 3. No left pane that scrolls sideways (D4).
+    const prim = [...document.querySelectorAll('.posture-split > .split-primary')].filter(shown);
+    const wide = prim.filter(p => p.scrollWidth > p.clientWidth);
+    add(3, 'left pane does not scroll sideways', !prim.length ? 'n/a' : wide.length ? 'FAIL' : 'ok',
+      prim.map(p => `${p.parentElement.id} scrollWidth ${p.scrollWidth} / clientWidth ${p.clientWidth}`).join(', ') || 'no .split-primary');
+    // 4. No visible text within 50vw +/- band (D3): each element's own text
+    // nodes, measured as glyph boxes, cut by their clipping ancestors.
+    const lo = crease - band, hi = crease + band, hits = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for(let n = walker.nextNode(); n; n = walker.nextNode()){
+      if(!n.nodeValue.trim()) continue;
+      const el = n.parentElement;
+      if(!el || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/.test(el.tagName)) continue;
+      const cs = getComputedStyle(el);
+      if(cs.visibility === 'hidden') continue;
+      range.selectNodeContents(n);
+      for(const rc of range.getClientRects()){
+        if(rc.width < 2 || rc.height < 2 || rc.right <= lo || rc.left >= hi) continue;
+        const v = clipped(el, rc);
+        if(!v || v.right <= lo || v.left >= hi || !opaque(el)) continue;
+        hits.push(`"${n.nodeValue.trim().slice(0, 24)}" ${r1(v.left)}-${r1(v.right)} @y${r1(v.top)}`);
+        break;
+      }
+    }
+    add(4, `no text across the crease (${r1(lo)}-${r1(hi)})`, hits.length ? 'FAIL' : 'ok',
+      hits.length ? `${hits.length} text box(es): ${hits.slice(0, 4).join('; ')}${hits.length > 4 ? '; ...' : ''}` : 'none');
+    // 5. Today: Log set on screen, no pane scrolled (D5).
+    const todayShown = shown(document.getElementById('todayView'));
+    const log = document.getElementById('upNextLog');
+    if(!todayShown) add(5, 'Log set on screen', 'n/a', 'not Today');
+    else if(!shown(log)) add(5, 'Log set on screen', 'n/a', '#upNextLog not shown');
+    else{
+      const b = log.getBoundingClientRect(), floor = H - ins.bottom, v = clipped(log, b);
+      const ok = b.bottom <= floor + 0.5 && v && v.bottom >= b.bottom - 0.5;
+      add(5, 'Log set on screen', ok ? 'ok' : 'FAIL',
+        `#upNextLog ${r1(b.top)}-${r1(b.bottom)}; screen floor ${r1(floor)}; visible to ${v ? r1(v.bottom) : 'none (clipped)'}`);
+    }
+    // 6. The celebration banner, when active, inside the right column (D8).
+    const cb = document.querySelector('#celebrateBanner.active');
+    if(!cb) add(6, 'celebration banner inside the right column', 'n/a', 'not active');
+    else{
+      const b = cb.getBoundingClientRect();
+      const col = panes ? panes.r : [crease, limit];
+      add(6, 'celebration banner inside the right column', b.left >= col[0] - 0.5 && b.right <= col[1] + 0.5 ? 'ok' : 'FAIL',
+        `banner ${r1(b.left)}-${r1(b.right)}; right column ${r1(col[0])}-${r1(col[1])}`);
+    }
+    const vv = window.visualViewport;
+    return { viewport: `${W}x${H}`, insets: `${ins.top} / ${ins.right} / ${ins.bottom} / ${ins.left}`,
+      crease: r1(crease), panes: fmtPanes || 'none', scale: vv ? vv.scale : 1, checks };
+  }, { ins: DUO.insets, band: DUO.creaseBand });
+}
+
+function geometryText(label, id, g){
+  return [`geometry ${label} ${id}: ${g.viewport}, insets ${g.insets} (t/r/b/l), crease ${g.crease}, panes ${g.panes}`]
+    .concat(g.checks.map(c => `  ${c.result.padEnd(4)} ${c.n}. ${c.name}: ${c.detail}`)).join('\n');
+}
+
 // Criterion 3: the Progress shot (every group seeded open) must be taller than
 // the same tab with the groups at their defaults (Body & Health and Training
 // collapsed). Measured after the shot, in the same page, so it can't change it.
@@ -415,7 +606,7 @@ async function checkGroupsOpen(page, state, file){
 
 // ---- CLI -------------------------------------------------------------------
 function parseArgs(argv){
-  const a = { rev: null, base: null, out: path.join(HERE, 'out'), only: null, store: false, today: false, tabs: false };
+  const a = { rev: null, base: null, out: path.join(HERE, 'out'), only: null, store: false, today: false, tabs: false, duo: false };
   for(let i = 0; i < argv.length; i++){
     const k = argv[i];
     const v = () => { const x = argv[++i]; if(x === undefined) throw new Error(`${k} needs a value`); return x; };
@@ -426,8 +617,9 @@ function parseArgs(argv){
     else if(k === '--store') a.store = true;
     else if(k === '--today') a.today = true;
     else if(k === '--tabs') a.tabs = true;
+    else if(k === '--duo') a.duo = true;
     else if(k === '--css-coverage') CSS_COVERAGE = true;
-    else if(k === '-h' || k === '--help'){ console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 30).join('\n')); process.exit(0); }
+    else if(k === '-h' || k === '--help'){ console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 36).join('\n')); process.exit(0); }
     else throw new Error(`unknown option ${k}`);
   }
   return a;
@@ -644,6 +836,14 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       context.on('page', p => p.on('websocket', ws => run.blocked.push({ state: state.id, url: ws.url() })));
       await context.addInitScript(initScript, { seed: seedFor(state, fixtures[state.fixture || 'default'], appVersion) });
       const page = await context.newPage();
+      // --duo (TOOL-03): the open screen's safe-area insets, before the page loads.
+      if(state.insets){
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: state.insets });
+        // The panes' overlay scrollbars flash and fade on their own clock, which
+        // made a shot differ run to run; iOS shows none at rest either.
+        await cdp.send('Emulation.setScrollbarsHidden', { hidden: true });
+      }
       if(CSS_COVERAGE) await page.coverage.startCSSCoverage({ resetOnNavigation: false });
       await page.clock.setFixedTime(FROZEN_NOW);
       page.on('pageerror', e => run.pageErrors.push({ state: state.id, message: String(e.message || e) }));
@@ -774,11 +974,13 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       }
       if(state.group === 'today') await runTodayStep(page, state);
       if(state.group === 'tabs') await runTabsStep(page, state);
+      if(state.group === 'duo') await runDuoStep(page);
       if(state.step) await runStoreStep(page, state);
       await settle(page);
       const file = path.join(outDir, `${state.id}.png`);
       await page.screenshot({ path: file, animations: 'disabled', caret: 'hide', scale: 'device', fullPage: !!state.fullPage });
       run.states.push({ id: state.id, ms: Date.now() - t0, bytes: fs.statSync(file).size });
+      if(state.group === 'duo') (run.geometry = run.geometry || []).push({ state: state.id, ...(await duoGeometry(page)) });
       if(state.groupsOpen){
         const c = await checkGroupsOpen(page, state, file);
         (run.groupChecks = run.groupChecks || []).push({ state: state.id, ...c });
@@ -873,6 +1075,7 @@ const GROUP_TITLES = {
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
+  duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-6.`,
   tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search, the profile switcher, and the rest and undo pills, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
@@ -881,6 +1084,18 @@ async function contactSheet(states, headDir, file, meta, report){
   const fig = s => {
     const r = report && report[s.id];
     const changed = r && r.result === 'changed';
+    if(s.group === 'duo'){
+      // TOOL-03: the status column (the right inset) hatched and the crease (50vw)
+      // drawn over the shot, on the sheet only; the checks' results under it.
+      const g = meta.geometry && meta.geometry[s.id];
+      const ins = s.insets || DUO.insets;
+      const res = g ? g.checks.map(c => `<span class="${c.result === 'FAIL' ? 'f' : c.result === 'ok' ? 'k' : 'na'}">${c.n} ${esc(c.result)}</span>`).join(' ') : '';
+      return `<figure class="dw${changed ? ' changed' : ''}"><div class="frame"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}">`
+        + `<i class="inset-r" style="left:${(DUO.width - ins.right) / DUO.width * 100}%"></i>`
+        + (ins.bottom ? `<i class="inset-b" style="top:${(DUO.height - ins.bottom) / DUO.height * 100}%;right:${ins.right / DUO.width * 100}%"></i>` : '')
+        + `<i class="crease"></i><b class="crease-l">crease (50vw)</b></div>`
+        + `<figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}<span class="checks">${res}</span></figcaption></figure>`;
+    }
     if(s.group === 'today' || s.group === 'tabs') return `<figure class="${s.size === 904 ? 'tw' : 'tp'}${changed ? ' changed' : ''}"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}"><figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}</figcaption></figure>`;
     return `<figure class="${s.size === 904 ? 'w' : 'p'}${changed ? ' changed' : ''}"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}"><figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}</figcaption></figure>`;
   };
@@ -901,13 +1116,21 @@ async function contactSheet(states, headDir, file, meta, report){
     .p{width:84px} .w{width:178px}
     .tp img,.tp{width:112px} .tw img,.tw{width:236px} .gtoday,.gtabs{align-items:flex-start}
     figcaption{color:#9a9aa4;font-size:9px;overflow-wrap:anywhere}
-    .changed img{border:3px solid #ff2d55} .changed figcaption{color:#ff6b86}
+    .changed img{border:3px solid #ff2d55} .changed figcaption{color:#ff6b86}${states.some(s => s.group === 'duo') ? `
+    .dw,.dw img{width:466px} .gduo{align-items:flex-start}
+    .dw .frame{position:relative;line-height:0} .dw .frame i,.dw .frame b{position:absolute;display:block}
+    .dw .inset-r{top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,rgba(255,196,0,.55) 0 1.5px,rgba(255,196,0,.08) 1.5px 6px);border-left:1px solid #ffc400}
+    .dw .inset-b{left:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(255,196,0,.3) 0 1px,transparent 1px 6px)}
+    .dw .crease{top:0;bottom:0;left:50%;width:1px;margin-left:-0.5px;background:#00e5ff}
+    .dw .crease-l{top:3px;left:50%;margin-left:4px;font:600 9px/1 "DejaVu Sans",sans-serif;color:#00131a;background:#00e5ff;padding:2px 3px;border-radius:2px}
+    .dw figcaption{font-size:10px;display:flex;justify-content:space-between;gap:6px}
+    .checks span{margin-left:4px} .checks .f{color:#ff6b86;font-weight:600} .checks .k{color:#7ddc9a} .checks .na{color:#6c6c76}` : ''}
   </style></head><body>
   <h1>Platestep visual harness: ${esc(meta.label)} (v${esc(meta.appVersion)})</h1>
   <div class="meta">${esc(meta.line)}</div>
   ${section('402')}${section('904')}
   <div class="pair">${section('extra')}${section('reduce')}</div>
-  ${section('today')}${section('tabs')}
+  ${section('today')}${section('tabs')}${section('duo')}
   </body></html>`;
   await withPage(async page => {
     await page.setContent(html, { waitUntil: 'load' });
@@ -1067,10 +1290,11 @@ async function main(){
       'store-deload': readFixture('fixture-store-deload.json'),
     });
   }
-  if(args.today && args.tabs) throw new Error('--today and --tabs are separate modes; run one at a time');
-  let states = args.today ? buildTodayStates() : args.tabs ? buildTabsStates() : buildStates();
+  if([args.today, args.tabs, args.duo].filter(Boolean).length > 1) throw new Error('--today, --tabs and --duo are separate modes; run one at a time');
+  let states = args.today ? buildTodayStates() : args.tabs ? buildTabsStates() : args.duo ? buildDuoStates() : buildStates();
   if(args.today) args.out = path.join(args.out, 'today');
   if(args.tabs) args.out = path.join(args.out, 'tabs');
+  if(args.duo) args.out = path.join(args.out, 'duo');
   if(args.only){
     const unknown = args.only.filter(id => !states.some(s => s.id === id));
     if(unknown.length) throw new Error(`unknown state id(s): ${unknown.join(', ')}`);
@@ -1095,10 +1319,20 @@ async function main(){
 
     const blocked = H.run.blocked.length + (B ? B.run.blocked.length : 0);
     const errors = H.run.pageErrors.concat(B ? B.run.pageErrors : []);
-    const line = `${states.length} states · frozen ${H.run.frozenNow} (${TIMEZONE}) · Chromium · DPR ${args.today || args.tabs ? 1 : DPR}`
+    const line = `${states.length} states · frozen ${H.run.frozenNow} (${TIMEZONE}) · Chromium · DPR ${args.duo ? DUO.dpr : args.today || args.tabs ? 1 : DPR}`
       + ` · outbound requests blocked: ${blocked}` + (base ? ` · diff vs ${base.label.replace(/^base-/, '')}` : '');
     const sheet = path.join(args.out, 'contact-sheet.png');
-    const bytes = await contactSheet(states, H.outDir, sheet, { label: head.label, appVersion: H.run.appVersion, line }, report);
+    // --duo: the geometry report, one block per state, written beside the PNGs
+    // (geometry.txt: no timings, so two runs give the same bytes) and printed below.
+    const geometry = {};
+    for(const R of [H, B].filter(Boolean)){
+      if(!R.run.geometry) continue;
+      const text = R.run.geometry.map(g => geometryText(R.run.label, g.state, g)).join('\n') + '\n';
+      fs.writeFileSync(path.join(R.outDir, 'geometry.txt'), text);
+      R.geometryText = text;
+    }
+    if(H.run.geometry) for(const g of H.run.geometry) geometry[g.state] = g;
+    const bytes = await contactSheet(states, H.outDir, sheet, { label: head.label, appVersion: H.run.appVersion, line, geometry }, report);
 
     console.log('');
     console.log(`states:        ${states.length} -> ${path.relative(process.cwd(), H.outDir)}/`);
@@ -1113,6 +1347,17 @@ async function main(){
       for(const [id, r] of Object.entries(report)) console.log(`  ${r.result === 'same' ? 'same   ' : r.result.padEnd(7)} ${id}${r.pixels ? `  ${r.pixels} px (${r.share}%)` : ''}`);
     }
     if(blocked > 0) process.exitCode = 2;
+    if(args.duo){
+      // TOOL-03: the report is printed, never thrown: a FAIL is a defect being
+      // measured (UX-75 to UX-77 fix them), so a --base run still shoots both sides.
+      // Page errors fail the run (exit 3), as in --tabs.
+      for(const R of [H, B].filter(Boolean)) if(R.geometryText){ console.log(''); process.stdout.write(R.geometryText); }
+      for(const R of [H, B].filter(Boolean)) if(R.run.geometry){
+        const n = r => R.run.geometry.reduce((a, g) => a + g.checks.filter(c => c.result === r).length, 0);
+        console.log(`geometry ${R.run.label}: ${n('ok')} ok, ${n('FAIL')} FAIL, ${n('n/a')} n/a over ${R.run.geometry.length} states -> ${path.relative(process.cwd(), path.join(R.outDir, 'geometry.txt'))}`);
+      }
+      if(errors.length && !process.exitCode) process.exitCode = 3;
+    }
     if(args.tabs){
       // TOOL-02's gates: no page errors, and every Progress shot taller than the
       // tab with its groups at their defaults (criterion 3).
