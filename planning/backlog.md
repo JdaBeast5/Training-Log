@@ -1,5 +1,12 @@
 # Backlog
 
+**Foldables (2026-11-30, against v3.701, business-manager from the design-engineer's `design-vision.md` §10).** The owner sent eight screenshots of v3.701 unfolded on his iPhone Duo: the tab bar covering text, the cog under the clock, Food's clipped first letters, the milestone banner across the fold, and Log set off screen. There are 18 new items, UX-74 to UX-91, plus TOOL-03 (the harness at the Duo's shape, outside the loop), in a new section before "Tooling and docs outside the build loop". The business call is `business.md` §9, and the slots are roadmap 61a–61k and 86a–86g.
+- **`ready` now:** UX-74 (no gate), then UX-75 to UX-78 after TOOL-03, UX-79 after UX-75, UX-80 after UX-79, and UX-81 after UX-75.
+- **Waiting:** UX-82 (rail or bar) and UX-84 (the footer) are `needs-owner`; UX-83 waits on UX-74's readout from the device.
+- **Later, `ready`:** UX-85 to UX-89.
+- **Later, `needs-owner`:** UX-90 and UX-91.
+- **Noted:** UX-14 and UX-21 name a test that no longer exists (a dated note on each). TOOL-03 is outside the loop and needs a builder (the design-engineer, as with TOOL-02).
+
 **Session flow (2026-11-24, against v3.652, `origin/Branch-1` 465afb5, design-engineer with the exercise-auditor).** The owner asked whether drop sets, supersets and the warm-up ramp belong on Today's cover. There are three new `needs-owner` items, UX-62 (the warm-up line), UX-63 (the superset's next station) and UX-64 (the drop offer), each rendered in `tools/design/flow/renders/flow-*.png`. BL-79 and UX-17a stand as shipped. Slots: 80v–80x.
 
 **One app, every screen like Today (2026-11-24, against v3.646, `origin/Branch-1` 67e4c0f, design-engineer).** After TOOL-02's before-sheets, the owner asked for every screen to match Today and for renders of each gap. There are ten new items, UX-52 to UX-61, in a new section after the tab audit. Each one's before and after is rendered from the real app in `tools/design/unify/renders/unify-1.png` to `unify-11.png`. All ten are `ready`. UX-52, UX-53 and UX-57 had one option. For the other seven the owner answered "All as recommended" (2026-11-24): UX-54 A, UX-55 B, UX-56 A, UX-58 C, UX-59 A, UX-60 A and UX-61 A. The same day he said Gym mode can go (UX-17, refreshed and moved to 80s–80u). Slots: 80h1–80h2 and 80m1–80m8.
@@ -4212,6 +4219,7 @@ Ready items are listed in build order, then needs-owner items.
 - **Tools:** TOOL-01's harness at 904×678 (WebKit when installed); `Skill: dataviz`.
 - **Spec refresh 3 (2026-11-09, against v3.528):** found that v3.499's open-screen pane already does the two-pane Today with the lift's history and e1RM trend, keyed to `OPEN_POSTURE_QUERY`. The item is narrowed to what's missing (the plate stack and the shared chart in that pane) and drops the new 720 px container query, which would have been a parallel layout system (CLAUDE.md, "Consolidate duplication"). The summit's "drive it from a `matchMedia` listener" is exactly what exists. The owner may want to know the Duo work is smaller than planned; no question needed.
 - **Today audit note (2026-11-17):** at v3.599 the cover is in the right pane on the Duo (UX-06a made `#upNext` a direct child of `.posture-split`). UX-21 moves it to the head of the left pane first, so this item's "the left column is the cover and session list" holds when it builds.
+- **Stale reference (2026-11-30, business-manager, from `design-vision.md` §10.2):** criterion 4 names `test-foldable-tabletop.js`, which no longer exists in the repo (it went with Gym mode). Read it as `test-foldable-hinge.js` plus every `test-duo-*.js`. The open posture's current work is UX-74 to UX-91.
 - **Status:** done (v3.622, PR #201). Pane leads with "Next set · N" and the loaded bar (plateStackInner, shared with the cover); refreshed on every renderUpNext exit and on cover steps. Flagged: a rest-day switch leaves the old pane visible (pre-existing).
 
 ### UX-15: Retire the legacy look's leftovers
@@ -4485,6 +4493,7 @@ The owner, on live v3.599: Today "looks hodgepodge right now, stuck between old 
 - **Files:** `index.html` (6210–6290, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-today-cover.js`. Read: `test-duo-open-posture-layout.js`, `test-duo-open-posture-log-split.js`, `test-open-screen-2-0.js`, `test-pull-to-refresh.js`, `test-free-list-guard.js`, `test-today-session-first.js`.
 - **Risk:** low. The sticky left pane scrolls itself (v3.509), so a 600 px cover makes the list start lower in the pane; that is the intended order.
 - **Tools:** TOOL-01 at 904×678 (`tday-left-*`, `tday-right-*`).
+- **Stale reference (2026-11-30, business-manager, from `design-vision.md` §10.2):** criterion 4 names `test-foldable-tabletop.js`, which no longer exists in the repo (it went with Gym mode). Read it as `test-foldable-hinge.js` plus every `test-duo-*.js`. The open posture's current work is UX-74 to UX-91.
 - **Status:** done (v3.602, PR #181). Deviation: the cover moves into the pane only when unfolded (syncTodayChrome's marker move); a markup move would put the phone cover below Today's Priorities.
 
 ### UX-22: One figure face on Today, and a numeral that fits
@@ -5719,6 +5728,291 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Files:** `index.html` (10466–10536, 37080, 37199, 37478; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** medium: the first screen changes and (A) the profile gains a field.
 - **Status:** ready, after the exercise-auditor confirms the program for each goal. Owner's answer (2026-11-25): "Your recommendations please": **A**, add an experience question.
+
+---
+
+## Design (UX): foldables, the owner's iPhone Duo and any book foldable (2026-11-30, against v3.701)
+
+Written by the business-manager from the design-engineer's plan, `design-vision.md` §10 (proposals F1–F21; the defects D1–D10 are in §10.2), and the owner's eight unfolded screenshots of v3.701. The before and after: `tools/design/foldable/renders/contact-sheet.png`. The business call is in `business.md` §9; the slots are in `roadmap.md` (61a–61k now and waiting, 86a–86g later).
+
+**Rules for every item in this section** (on top of the backlog's own rules):
+- **Open posture only.** All CSS goes inside the existing `[OPEN POSTURE]` media block (`index.html` 5504–5686 at v3.701) or `[HINGE]` (5687–5707). Every 402 harness state stays pixel-identical apart from the build stamp; an item says so where that isn't literally true.
+- **The suites that pin the open layout's maths** are `test-open-screen-2-0.js`, `test-duo-open-posture-layout.js`, `test-duo-open-posture-log-split.js`, `test-duo-posture-continuity.js`, `test-duo-orientation-unlock.js` and `test-foldable-hinge.js` (`[HINGE]`). Re-pin them only where the item's own change moves a pinned number, with a dated note, never silently.
+- **Evidence:** the harness at the Duo's shape (`duo`, from TOOL-03), dark and light, with its geometry report in the PR. Where an item is `ready (after TOOL-03)`, it waits until TOOL-03 is merged into `Branch-1`.
+- **Device checks come after merge and don't hold the stack.** The owner is the only Duo user, and every change here is confined to the open posture. Each PR names the one thing to look at on the Duo; a miss becomes a follow-up item.
+- **The geometry is inferred until UX-74 measures it:** viewport 951×669 pt, right inset about 84 (the status column), bottom 34, crease assumed at 50vw (§10.1). Nothing below hard-codes 84 or 951. Every rule reads `env(safe-area-inset-*)` and `100vw`.
+- **No stored data.** No item adds a `window.storage` or `localStorage` key or touches `SCHEMA_VERSION`. A build that finds it needs one stops and marks the item `needs-owner` (`automation.md` §4a).
+
+**Stale references found (flagged, not edited in the items' specs):** UX-14 criterion 4 and UX-21 criterion 4 name `test-foldable-tabletop.js`, which no longer exists in the repo (it went with Gym mode). Both items are done; a dated note is added to each. The `[OPEN POSTURE]` comment (`index.html` 5505) says "about 890x626pt on the iPhone Duo"; UX-74 corrects it, because it's the item that measures it.
+
+**Kept out (business.md §9):** P3, the propped live camera form check; P4, drag between pages; hinge-angle, auto-tabletop and split-keyboard layouts. F6 (the gutter on the crease) is option B of UX-82, and F21 (keyboard-aware pages) is inside UX-81 and UX-86.
+
+### TOOL-03: The harness at the Duo's real shape, with the insets, the crease and a geometry report (F2)
+- **Why:** the harness's `SIZES` (`tools/visual/harness.js` 60) has 402×874 and 904×678 only, with no safe-area insets, so no contact sheet has ever shown what the owner sees. Three of the defects (D2 the bar over the right pane, D3 the gutter off the crease, D1 the cog under the clock) only appear once the right inset is emulated (`design-vision.md` §10.1–10.2). The designer's `tools/design/foldable/render.js` already emulates it for one screenshot, with CDP `Emulation.setSafeAreaInsetsOverride`.
+- **Change:**
+  - A `duo` size: 951×669 at DPR 1, with the safe-area insets right 84 and bottom 34 emulated through `Emulation.setSafeAreaInsetsOverride`, read from one constant so UX-74's measurement replaces them in one edit.
+  - `--duo` mode, opt-in like `--today` and `--tabs`: each of the six tabs (Today, Food, Progress, History, Coach, Learn) at `duo`, dark and light, plus `tday-duo` states for ready, resting, warm-up and drop offer.
+  - Overlays drawn on the contact sheet, not the page: the status column (the right inset) hatched, and a hairline at 50vw labelled "crease (50vw)".
+  - A geometry report printed per state, each line `ok` or `FAIL`:
+    1. the tab bar's right edge ≤ the left pane's right edge;
+    2. no header button's right edge > `innerWidth − inset-right`;
+    3. no `.posture-split > .split-primary` with `scrollWidth > clientWidth`;
+    4. no text box (an element with direct text) crossing 50vw ± 12;
+    5. on Today, `#upNextLog`'s bottom ≤ `innerHeight − inset-bottom` with no pane scroll;
+    6. `#celebrateBanner`, when active, inside the right column.
+  - `904` stays as the generic 4:3 passport foldable (and Play's 4:3 foldable class), so `*-904` states stay comparable.
+- **Acceptance criteria:**
+  1. `node tools/visual/harness.js --duo` writes the named PNGs with 0 page errors and 0 blocked requests, and prints the report.
+  2. Against v3.701 the report prints `FAIL` for checks 1, 2 (History), 3 (Food) and 5. That proves the checks can fail (the sabotage step in reverse).
+  3. Two runs give byte-identical PNGs and reports (TOOL-01's determinism rule).
+  4. A default run's state list and bytes are unchanged (`--base`).
+- **Test plan:** run it as above; criterion 2 is the sabotage check.
+- **Files:** `tools/visual/harness.js`, `tools/visual/README.md`. Tooling only: no version bump, no `index.html` or `sw.js`.
+- **Risk:** none to the app.
+- **Who builds it:** outside the loop (as TOOL-02 was), by the design-engineer, as its own PR. The loop's UX-75 to UX-81 wait for it.
+- **Status:** ready (outside the loop)
+
+### UX-74: Settings → Diagnostics shows the screen, and a crease guide (F1)
+- **Why:** every number in `design-vision.md` §10.1 is inferred from screenshots: the viewport (951×669), the right inset (about 84), where the crease is, and why History and Coach render 2.6% larger. Two defects can't be reproduced off the device (D6, Progress's bar drifting while scrolling; the zoom). The owner can photograph a readout, which makes every later item exact. It's harmless on a phone.
+- **Change:**
+  - A `checkScreen()` beside `checkFirstMonth()`, and a "Screen" row in `runDiagnostics` (51928) through `diagRow` (51921). It reports:
+    - `innerWidth×innerHeight`, `devicePixelRatio`, `screen.width×screen.height` and orientation (`screen.orientation.type`, if present);
+    - `visualViewport.scale`, `offsetLeft` and `offsetTop` (or "n/a");
+    - the four safe-area insets, read with `getComputedStyle` from a probe element padded with `env(safe-area-inset-top|right|bottom|left)`, then removed;
+    - whether `OPEN_POSTURE_QUERY` (30962) matches, and whether `(horizontal-viewport-segments: 2)` matches.
+  - A "Show crease guide" button under the row. For 10 seconds it draws a fixed, `pointer-events:none` overlay: a hairline at 50vw and the two pane edges (the left pane's right edge and the right pane's left edge, measured from the live `.posture-split` children). It then removes itself. Nothing is stored.
+  - The `[OPEN POSTURE]` comment's "about 890x626pt on the iPhone Duo" (5505) becomes "about 951x669pt (inferred, v3.701 screenshots; Settings → Diagnostics → Screen measures it)".
+  - `WHATS_NEW`: "Settings → Diagnostics now shows your screen's size and safe areas, with a guide that marks the fold."
+- **Acceptance criteria:**
+  1. The real `checkScreen()` in jsdom, with `innerWidth` 951, `innerHeight` 669, `devicePixelRatio` 3, `visualViewport` `{scale:1.026, offsetLeft:0, offsetTop:4}`, `matchMedia` stubbed to match `OPEN_POSTURE_QUERY`, and the probe's computed padding stubbed to `0px 84px 34px 0px`, returns a detail containing `951×669`, `@3x`, `scale 1.026`, `insets 0 / 84 / 34 / 0` and `open posture: yes`.
+  2. With no `visualViewport` and no `screen.orientation`, it returns without throwing and says "n/a" for them.
+  3. The probe element is gone from the document after the call (the count of probe elements is 0).
+  4. The real `runDiagnostics` (stubbing the other checks at their boundary, as `test-diagnostics-first-month.js` does) renders exactly one row labelled "Screen".
+  5. Clicking the guide button appends one overlay with three lines. After 10 s of fake timers it's removed, and a second click while it shows doesn't add a second overlay.
+  6. No `window.storage` or `localStorage` write happens during criteria 1–5 (both stubbed and counted).
+- **Test plan:** new `test-diagnostics-screen.js`, with the real extracted `checkScreen`, `diagRow` and the guide handler. Sabotage: drop the inset probe (return zeros), and criterion 1 must fail.
+- **Files:** `index.html` (`diagRow` 51921, `runDiagnostics` 51928, the Diagnostics markup near `#diagResults`, the comment at 5505; `APP_VERSION` 7863; `WHATS_NEW` 7887), `sw.js` (195), `test-diagnostics-screen.js` (new). Guards: `test-diagnostics-first-month.js` (it drives `runDiagnostics`; add the new check to its stubs if it enumerates them).
+- **Risk:** low. It's read-only and drawn on demand. The probe must not be left behind (criterion 3).
+- **Device (after merge):** the owner sends a screenshot of the row unfolded on Progress and on History, folded, and in any other orientation he uses, plus a photo of the crease guide unfolded. That settles the inset, the crease, the zoom (owner question 2) and D6.
+- **Status:** ready
+
+### UX-75: The bar, date bar, toasts and sheets match the panes (F3, D2)
+- **Why:** on the owner's Today, Progress and History screenshots, the first letters of lines in the right pane are hidden ("ıis week", "ov 24", "/hat needs attention"). That isn't clipping: the tab bar covers them. `--open-col-w` (5537) is `(min(100vw, --wrap-max) − 36 − 24) / 2`, which assumes 18 px gutters on both sides. With an 84 pt right inset, the panes are 412.5 wide but the bar, the date bar and the floating layer are 445.5, so the bar ends 9 pt inside the right pane (§10.1's table, measured to within 0.5 pt). Sheets dock to `--open-col2-left` and are offset by the same error.
+- **Change:**
+  - In the open-posture `:root` rule (5533–5541), add `--open-gutter-l` and `--open-gutter-r` with the same expressions `.wrap` uses (622–623: `max(18px, env(safe-area-inset-*) − side margin)`). They must be restated, not referenced, because `--gutter-l`/`--gutter-r` are declared on `.wrap` and the banner, rest timer and undo toast (7343–7454) sit outside it.
+  - `--open-col-left` = side margin + `--open-gutter-l`; `--open-col-w` = `(min(100vw, --wrap-max) − --open-gutter-l − --open-gutter-r − --pane-gap) / 2`; `--open-col2-*` follow as now.
+  - At 904 with no insets, every value is unchanged (18 + 18 = 36).
+  - **Found, not fixed here (no drive-by):** `[HINGE]` (5706) sets `--open-col-left:var(--gutter-l, 18px)` on `:root`, where `--gutter-l` is never defined, so it always takes 18px. It's harmless on Android today (side insets are 0 there in book posture), so it's noted for UX-82.
+- **Acceptance criteria:**
+  1. CSSOM in jsdom: inside the open-posture `:root` rule, `--open-col-w`'s value references `--open-gutter-r` and `--open-gutter-l` and no longer contains `36px`; `--open-gutter-r` contains `env(safe-area-inset-right`.
+  2. The computed arithmetic, evaluated by the test from the rule's own text with `100vw = 951`, `env(right) = 84`, `env(left) = 0` and `--pane-gap 24`: `--open-col-w` = 412.5 and `--open-col2-left` = 454.5. With `100vw = 904` and no insets: 419 and 461 (v3.701's values).
+  3. The rules that read the tokens are unchanged in number: `.nav-pills` (5645), `.log-date-bar` (5646), the toast (5648–5649) and the sheets (5658–5685) still read `--open-col-*` (a count of `var(--open-col` uses equals v3.701's).
+  4. Harness `--duo` (TOOL-03): checks 1 and 6 print `ok` on all six tabs; all `*-904` and every 402 state are pixel-identical.
+- **Test plan:** new `test-open-col-gutters.js` (the CSSOM rule plus a small `calc` evaluator over the extracted values, the method `test-duo-open-posture-layout.js` uses). Sabotage: restore the `− 36px` expression, and criterion 2's 412.5 must fail.
+- **Files:** `index.html` (5533–5541; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-duo-open-posture-layout.js`, `test-open-screen-2-0.js`, `test-foldable-hinge.js`, `test-floating-layer.js` (UX-61).
+- **Risk:** low. The arithmetic doesn't change where insets are 0.
+- **Device (after merge):** the first letters of the right pane's lines on Today, Progress and History are intact.
+- **Status:** ready (after TOOL-03)
+
+### UX-76: Unfolded panes never scroll sideways (F5, D4)
+- **Why:** on the Food screenshot, every line of the left pane has lost its first letter ("Ɔf 2313 cal", "Ξaten", "\dd a food"). The pane rule (5584–5589) sets `overflow-y:auto`, which makes `overflow-x` compute to `auto` too. The first card's collapse chevron (`#nutritionChevron` 6445; History's `#historyLogChevron` 7002) overhangs by 2 pt (scrollWidth 426 against clientWidth 424), so a diagonal swipe drifts the pane sideways.
+- **Change:** `overflow-x:clip` on `:root body .posture-split > .split-primary` (5584). UX-23's 12 px reach for the session pane (5593, `margin-left:-12px; padding-left:12px`) stays, so the "now" rule beside the cover's row is still drawn (it sits inside the padding, not outside the box).
+- **Acceptance criteria:**
+  1. CSSOM: the pane rule has `overflow-x: clip` and still `overflow-y: auto`.
+  2. CSSOM: the `.today-session-pane` rule at 5593 is unchanged.
+  3. Harness `--duo`: check 3 prints `ok` on all six tabs, and `tday-duo` shows the "now" rule (the UX-23 element's bounding box is within the pane's).
+- **Test plan:** extend `test-duo-open-posture-layout.js` with criteria 1–2. Sabotage: drop `overflow-x`, and criterion 1 must fail.
+- **Files:** `index.html` (5584–5593; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. `clip` doesn't create a scroll container, so `position:sticky` inside the pane still works. Safari supports `overflow:clip` from 16.
+- **Device (after merge):** Food's first letters are intact after a diagonal swipe.
+- **Status:** ready (after TOOL-03)
+
+### UX-77: Unfolded, the header's buttons stay out of the status column (F4, D1)
+- **Why:** on the History and Coach screenshots, the Settings cog sits under the clock. `.settings-cog{right:-10px}` (2169) puts the header's last button 10 pt past the gutter, so it ends at about 877 pt while the status column starts at about 880. Any zoom (History and Coach render ×1.026, §10.1) pushes it under the clock. Search (2159, `right:34px`) and the coach button (2944) are placed from the same edge.
+- **Change:** inside the open-posture block only, `.settings-cog` is `right:0`, and search and the coach button keep their 44 px spacing from it (each moves left by 10 px). The phone keeps `right:-10px`, where the cog's icon sits on the gutter by design (UX-52).
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, `.settings-cog` resolves `right` to `0px`, and the gaps between the three buttons' `right` values are 44 px each.
+  2. CSSOM: outside it, `.settings-cog` is still `right:-10px` (402 unchanged).
+  3. Harness `--duo`: check 2 prints `ok` on all six tabs, also with the page at `visualViewport` scale 1.026 (a CDP `Emulation.setPageScaleFactor` run, if the harness supports it; otherwise the PR says it didn't run).
+- **Test plan:** new `test-header-open-inset.js`. Sabotage: drop the open rule, and criterion 1 must fail.
+- **Files:** `index.html` (2159, 2168, 2944, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-header-refresh.js`, `test-tab-header.js` (UX-52; it pins `right:-10px`).
+- **Risk:** low. If the owner picks the rail (UX-82 A), the buttons move into the rail and this rule goes with them, which is fine: it costs one small version, and the rail may be weeks away.
+- **Device (after merge):** the cog clears the clock on every tab.
+- **Status:** ready (after TOOL-03)
+
+### UX-78: The milestone banner docks to the right page, like the sheets (F7, D8)
+- **Why:** on the owner's Today screenshot, "8 weeks in a row" spans both pages across the crease, over the cover. `.celebrate-banner` (2008) is `position:fixed` from `left:16` to `right:16` across the whole screen. Sheets have docked to the right pane since v3.505 (5658–5685); the banner never joined them.
+- **Change:** inside the open-posture block, `.celebrate-banner` takes `left:var(--open-col2-left); right:auto; width:var(--open-col2-w)`, the way `.set-sheet` (5680) does. Its bottom offset is unchanged. `triggerCelebration` (32033) is untouched.
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, `.celebrate-banner` has `left: var(--open-col2-left)`, `right: auto` and `width: var(--open-col2-w)`.
+  2. CSSOM: the phone rule (2009) is unchanged.
+  3. Harness `--duo`, the streak-milestone state: check 6 prints `ok`.
+- **Test plan:** extend `test-duo-open-posture-layout.js`. Sabotage: remove the rule, and criterion 1 must fail.
+- **Files:** `index.html` (2008, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guard: the celebration suites (grep `celebrate-banner` in `test-*.js`).
+- **Risk:** low.
+- **Status:** ready (after TOOL-03)
+
+### UX-79: Unfolded, one row of chrome per page; the right page starts at the top (F10, D5, D9)
+- **Why:** unfolded, Today's header takes 237 pt (eyebrow, title, profile line, streak, then the date bar) across both pages, but only fills the left. The left pane's visible window is 321 pt, less than half a phone's, and the right page opens on a 237 pt empty band (the Today screenshot; §10.2 D5, D9). Height is the scarce dimension at 669 pt; this item gives it back.
+- **Change:** inside the open-posture block, and with the marker-class pattern `syncTodayChrome` (43730) and `arrangeLearnForPosture` (16702) already use (a class set on posture change, no new layout layer):
+  - the header (`<header>` 5799) is confined to the left page's width (`--open-col-w`, from UX-75), and its rows collapse to one: the eyebrow and the title on one line, the streak beside them; `#headerSub` (the profile line, for example "6'2" · 245 lb · recomp") is hidden unfolded, since it's in Settings;
+  - on Today, the date stepper sits on the title row, on the right of the left page, in place of its own full row;
+  - the right page (the split tab's column 2) starts at the top of the screen, with the tab's existing card titles as its running head. Nothing is added to the markup for it: the column's grid rows start at the top because the header no longer spans it;
+  - search, the coach button and Settings stay where UX-77 put them (or in the rail, if UX-82 A lands first).
+- **Acceptance criteria:**
+  1. jsdom, with `matchMedia` stubbed to match `OPEN_POSTURE_QUERY`, after the real posture handler runs: the marker class is on the element the CSS keys on, and with `matchMedia` not matching after a `change` event it's removed (both directions, one call each).
+  2. CSSOM: inside the open-posture block, `#headerSub` is `display:none` under the marker, and the header's width is `var(--open-col-w)`.
+  3. CSSOM: outside the block nothing in the header's rules changed (402 identical).
+  4. Harness `--duo`: on Today the right page's first card's top ≤ 40 pt, and the left pane's visible height (from its top to the bar's top) ≥ 440 pt.
+  5. `test-today-chrome.js` and `test-header-refresh.js` pass, re-pinned only for open-posture assertions, with a dated note.
+- **Test plan:** new `test-open-header.js`. Sabotage: skip the class removal on the `change` back to folded, and criterion 1 must fail.
+- **Files:** `index.html` (`<header>` 5799–5820, its CSS near 2140–2176, the date bar's open rule 5646, `syncTodayChrome` 43730, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-open-screen-2-0.js` (the left pane's height sum), `test-duo-open-posture-log-split.js`, `test-duo-posture-continuity.js`.
+- **Risk:** medium. The header is global, so every tab's open layout moves up. Each tab's `duo` state must be looked at in the PR's contact sheet. Phones are untouched.
+- **Status:** ready (after UX-75)
+
+### UX-80: Unfolded, Log set is on screen without scrolling (F11, D5)
+- **Why:** on the owner's Today unfolded, "5 reps" fills the cover while **Log set is off screen** (y 641–711 of a 669 pt screen, §10.2 D5). The mission line is one tap per set; on the device he trains with, it's a scroll and a tap. UX-67 (v3.675) pinned Log in a band at the cover's foot, but the cover is sized for a phone screen (`min-height` to the tab bar), not for the pane.
+- **Change:** inside the open-posture block, the cover's height is the left pane's visible height (after UX-79), so UX-67's band (`.cover-log`, 1134, `margin-top:auto`) sits at the page's foot, not the screen's. If the band still doesn't fit in the warm-up or drop-offer state, the numeral may step down to UX-73's narrow size inside the open block only; the PR says whether it did. No markup or handler changes.
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, `.cover` (Today's `#upNext`) has a `max-height` or `height` derived from the pane's container height (`cqh`, as the pane rule at 5584 uses), and `.cover-log` keeps `margin-top:auto`.
+  2. CSSOM: outside the block, `test-cover-band.js`'s pins hold unchanged (402 identical).
+  3. Harness `--duo`: `#upNextLog`'s bottom ≤ `innerHeight − inset-bottom − 12` with the pane at scroll 0, in the ready, resting (`#coverRestSkip`), warm-up and drop-offer states (check 5).
+  4. `test-tap-counts.js` unchanged.
+- **Test plan:** extend `test-cover-band.js` with an open-posture case (criterion 1), with a dated note that only the open block is added. Sabotage: drop the open rule, and criterion 3's harness check prints `FAIL`, plus criterion 1 fails.
+- **Files:** `index.html` (cover CSS 1080–1170, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-cover-band.js`. Guards: `test-today-cover.js`, `test-rest-cover.js`, `test-cover-warmup.js`, `test-cover-drop-offer.js`, `test-cover-small-fixes.js` (UX-73).
+- **Risk:** medium: the cover is the app's centre. It fits with the bar kept; with the rail (UX-82 A) it gains 111 pt more.
+- **Device (after merge):** Log set and the chips are on screen on Today unfolded, ready and resting.
+- **Status:** ready (after UX-79)
+
+### UX-81: Unfolded Coach: the composer at the left page's foot, and the disclaimers without their cards (F13, F21)
+- **Why:** on the Coach screenshot, the input is under the tab bar. The conversation card (`.split-primary`, ~7189) grows with the thread, so the composer (`.coach-chat-input-row` 4024, `#coachChatInput`) ends below the fold. On the right, the key disclaimer and the clip-privacy note are two framed cards that push the form check below the fold (7156–7176).
+- **Change:** inside the open-posture block only:
+  - the Coach pane is a column: the thread (`#coachChatLog`) scrolls, and the composer row and Clear sit at its foot, the Messages pattern;
+  - **F21:** when `visualViewport.height` drops below `innerHeight` (the keyboard), the pane's height follows `visualViewport.height`, so the composer and the newest message stay above the keyboard. A `resize` listener on `visualViewport` sets one CSS variable, only while Coach is the active view;
+  - the disclaimer card (`.care-disclaimer-card`) and the clip note (`.privacy-note`) lose their card frame and padding. **Their words are unchanged**, and both stay visible before the form, at first view.
+- **Acceptance criteria:**
+  1. jsdom: with `visualViewport` stubbed (`height` 669 then 360, dispatching `resize`) while `coachView` is active, the real listener sets the variable to 360px; with another view active it doesn't.
+  2. The send flow is unchanged: a real click on `#coachChatSend` with `callClaudeChat` stubbed at the network boundary appends the user's message exactly once (as `test-coach-tab-order.js` does).
+  3. The disclaimer's and the clip note's `textContent` equals v3.701's, byte for byte (a pinned string in the test).
+  4. Harness `--duo`, Coach: `#coachChatInput`'s bottom ≤ `innerHeight − inset-bottom − 12` at first view, and the form's first input's top is within the screen.
+  5. CSSOM: outside the block, nothing changed (402 identical).
+- **Test plan:** new `test-coach-open-composer.js`. Sabotage: drop the `visualViewport` listener, and criterion 1 must fail.
+- **Files:** `index.html` (`#coachView` 7155–7210, `.coach-chat-input-row` 4024, `.care-disclaimer` and `.privacy-note` CSS, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-coach-tab-order.js` (it drives `coachChatSend`), `test-coach-2-0.js`, `test-app-2-0.js` and `test-sections.js` (they read `care-disclaimer`).
+- **Risk:** low to medium. The listener must be removed or idle off Coach. The disclaimer words are pinned (BIZ-06).
+- **Status:** ready (after UX-75)
+
+### UX-82: Unfolded navigation: a rail on the left, or keep the half-width bar (F9, or F6)
+- **Why:** height is the scarce dimension unfolded (669 pt), and the device already takes an 84 pt column on the right. The half-width bottom bar costs the left page 111 pt, and two equal columns put the gutter 33 pt left of the crease, so the right page's first 21 pt sit on it (D3). `design-vision.md` §10.3 compares five options; the contact sheet shows today and the rail side by side (`tools/design/foldable/renders/contact-sheet.png`).
+- **Options (the owner picks):**
+  - **A, the rail (recommended):** a 72 pt rail on the left edge, `clamp(64px, env(safe-area-inset-right) − 12px, 96px)` wide. From the top: the mark, search and coach (moved from the header), space, the five tabs bottom-weighted (44×54 each), and Settings last. It balances the status column, so the pages are symmetric about the crease, 379.5 pt each (wider than a 375 pt iPhone; the cover fits 320 since UX-73). It returns the 111 pt to the left page and fixes D3 by construction. The order, labels, `aria-label`s and `VIEW_RENDERERS` routing are unchanged, with no DOM move: it's CSS on the same `.nav-pills` and header buttons. More opens beside the rail. v3.498 rejected a 116 pt sidebar on the assumption of no right inset, which no longer holds.
+  - **B, keep the bar, and put the gutter on the crease (F6):** the pane gap is centred on 50vw rather than the column's middle. It needs UX-74's crease photo first, to confirm the crease really is at 50vw.
+- **Acceptance criteria (A):**
+  1. jsdom: the five tabs' order, labels, `aria-label`s and click routing through `showView` are identical to v3.701 (the tab bar suites unchanged); every rail target's CSSOM size ≥ 44 pt.
+  2. CSSOM: outside the open-posture block nothing changed (402 identical).
+  3. Harness `--duo`: the rail at `[0, 0, rail-w, 669]`; the two pages symmetric about 50vw ± 1; checks 1–6 `ok`.
+- **Acceptance criteria (B):** harness `--duo` check 4 `ok` on every tab; the gap's centre at 50vw ± 1.
+- **Test plan:** new `test-open-rail.js` (A) or an extension of `test-duo-open-posture-layout.js` (B). Sabotage (A): reorder two tabs in the rail CSS with `order`, and criterion 1 must fail.
+- **Files:** `index.html` (`.nav-pills` 5840 and its CSS, the header buttons, the open-posture block 5645–5686, `[HINGE]` 5706–5707 including the `--gutter-l` fallback noted in UX-75; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-tab-bar.js`, `test-nav-pill-visual-weight.js`, `test-floating-layer.js`, `test-open-screen-2-0.js`.
+- **Risk:** medium (A): navigation on the open screen changes, which is the owner's call. If the Duo can be used rotated 180° with the status column on the left (owner question 4), the rail takes the side opposite the column, which adds one rule.
+- **Status:** needs-owner. **Question:** "Unfolded: a rail on the left (A) or keep the half-width bar (B)? See the contact sheet." **Recommendation: A**, built right after UX-80 (and after UX-74's readout, if B).
+
+### UX-83: Unfolded Progress scrolls inside itself, like every other tab (F14, D6, D10)
+- **Why:** on the device only, Progress's tab bar rides up the screen while scrolling, then off it (D6); Chromium doesn't reproduce it. Progress is the one tab that scrolls the **page** unfolded, because Analysis is a dashboard, not a `.posture-split` (the comment at 5564–5565: "Analysis … keeps scrolling the page"). The likely causes are WebKit's fixed positioning under a zoomed visual viewport, or the page-scroll and pane-scroll models alternating between tabs. Neither is confirmed.
+- **Change (once diagnosed):** unfolded, `#analysisView` (6821) is the scroller (`height:100dvh` column, `overflow-y:auto`, as the split tabs use). `isAppScroll` (44576), which knows only `.posture-split` and its `.split-primary`, learns `#analysisView`, and so do the posture anchor (`wirePostureContinuity`, 44592) and the jump rail's scroll-to.
+- **Acceptance criteria:**
+  1. jsdom: the real `isAppScroll` returns true for `#analysisView` unfolded, and false folded.
+  2. The posture anchor restores the reading line inside `#analysisView` across a posture change (extend `test-duo-posture-continuity.js`).
+  3. The jump rail's chip scrolls `#analysisView`, not the window, unfolded; `test-analysis-collapse.js` passes.
+  4. Harness `--duo`: `scrollY` stays 0 after a wheel scroll on Progress, and the bar's top is unchanged.
+- **Test plan:** extend `test-duo-posture-continuity.js` and `test-analysis-collapse.js`; each new behaviour gets its own sabotage (drop the `#analysisView` branch from `isAppScroll`, and criterion 1 must fail).
+- **Files:** `index.html` (6821, the open-posture block ~5574–5600, `isAppScroll` 44576, `wirePostureContinuity` 44592, the jump rail's scroll target; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests. Guards: `test-progress-lead-open.js` (UX-60).
+- **Risk:** medium: three scroll consumers move together.
+- **Status:** waiting on the device (not ready). It becomes `ready` when the owner's UX-74 screenshots unfolded on Progress (and owner question 2's answer on the zoom) confirm the page-scroll cause. If they point elsewhere, the item is rewritten first.
+
+### UX-84: Unfolded, the build stamp ends the right page instead of a fixed strip (F8, D7)
+- **Why:** every pane is cut off at the bottom by "Platestep v3.701 · schema v9" (D7). Unfolded, the footer is fixed under the right pane at 20 pt plus the inset (5596–5598), and the left pane's height formula assumes it (5587–5588). The stamp is for support, not for reading mid-session.
+- **Change:** unfolded, `#appFooter` (7340) leaves the fixed strip and renders as the last row of the right pane, in the same text that `renderAppFooter` (53113) writes. The pane's `max-height` sum drops the footer's 20 pt. The stamp also stays where it already is in Settings → Diagnostics.
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, the `.app-footer` rule has no fixed `height`, and the pane's `max-height` no longer subtracts it.
+  2. The real `renderAppFooter` output is unchanged (`test-app-slogan.js` passes).
+  3. Harness `--duo`: no fixed element overlaps any pane's content box.
+- **Test plan:** re-pin `test-open-screen-2-0.js` (the footer height pin, 424) with a dated note; extend `test-app-slogan.js` for criterion 1. Sabotage: restore the fixed height, and criterion 1 must fail.
+- **Files:** `index.html` (5584–5600, 7340; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** low.
+- **Status:** needs-owner. **Question:** "Unfolded, may the version line move to the end of the right page (it stays in Diagnostics) instead of a fixed strip?" **Recommendation: yes.**
+
+### UX-85: Folding keeps your place: the day, the open item, typed text and an open sheet (F17)
+- **Why:** `wirePostureContinuity` (44592) keeps the reading line, and `renderExerciseDetail` and `syncTodayChrome` re-render on the posture change. But a selection isn't carried: History's open day, Learn's open item, Food's half-typed search with its focus, and an open sheet. **Google Play requires this from April 2027:** Tier 3 of its adaptive app quality guidelines says apps "must preserve state (scroll position, text input, media playback) during … folding/unfolding" ([Android Developers, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). Play is the first store (D8).
+- **Change:** on the `OPEN_POSTURE_QUERY` change, one handler records the active element (if it's a text field: its id, value and selection), the open sheet's id, History's selected day and Learn's open item, all **in memory** (folding is a resize, not a reload, so no stored key). After the re-layout it restores each: the focus and caret, the sheet re-docked rather than closed, and the selection scrolled to. It reuses the existing handlers' order; there's no new listener per tab.
+- **Acceptance criteria:**
+  1. jsdom: with `#foodSearchInput` focused, its value "chick" and the caret at 5, a posture `change` (stub `matchMedia`, dispatch) leaves the same element focused with the same value and caret.
+  2. With History's day "2026-11-24" selected, after `change` the same day is selected.
+  3. With the set sheet open, after `change` it's still open (`active`), and its inputs keep their values.
+  4. No `window.storage` or `localStorage` write occurs (counted).
+  5. `test-duo-posture-continuity.js` passes unchanged (the anchor still works).
+- **Test plan:** extend `test-duo-posture-continuity.js`; harness resize `duo` → 402 → `duo` with the selection asserted as PR evidence. Sabotage: skip the focus restore, and criterion 1 must fail.
+- **Files:** `index.html` (`wirePostureContinuity` 44592, the posture listeners at 16730, 35000 and 35375; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** medium: several listeners share the change event; order matters. iOS may blur the field on a resize; the device check says whether the keyboard reopens.
+- **Status:** ready
+
+### UX-86: Unfolded Food: the day on the left page, adding on the right (F12, F21)
+- **Why:** on the Food screenshot, "Add a food" and its chips sit at the left pane's foot under the bar, while the right page holds the grocery list. Adding is the task, so it gets a page. Mock-up: `tools/design/foldable/renders/food-dark.png`.
+- **Change:** on the posture change, the "Add a food" group (the label, `#foodSearchInput` 6487, `#foodRecents`, the results and the USDA slot) moves into a right-page container, and back when folded, with `arrangeLearnForPosture`'s pattern (16702): listeners move with the nodes, and the phone order never changes. The keyboard rule from UX-81 (F21) keeps the field and its results above the keyboard.
+- **Acceptance criteria:**
+  1. jsdom, `matchMedia` matching: the search field's closest container is the right-page container, and it's in grid column 2.
+  2. Not matching (after `change`): the document order of the Food view's children equals v3.701's (a pinned list of ids).
+  3. A search typed before the move still returns results after it (the real input handler, with the food search stubbed at the network boundary).
+  4. Harness `--duo`, Food: the search field's top ≤ 200.
+- **Test plan:** new `test-food-open-pages.js`. Sabotage: skip the move back, and criterion 2 must fail.
+- **Files:** `index.html` (`#logView` 6439–6500, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-duo-open-posture-log-split.js`, `test-food-recents.js`, `test-tap-counts.js`.
+- **Risk:** medium: moved nodes must keep their listeners (they do, as Learn's do).
+- **Status:** ready
+
+### UX-87: No motion when the screen folds or unfolds (F18)
+- **Why:** Safari reports a fold only as a resize, after the fact, so `expand-wrap` and the sheets animate from their old geometry. The right feel is instant and in place (`design-vision.md` §10.5).
+- **Change:** on the `OPEN_POSTURE_QUERY` change, a class on `<html>` sets `transition:none` on everything for one animation frame, then is removed. Reduce Motion is unaffected.
+- **Acceptance criteria:**
+  1. jsdom with a stubbed `requestAnimationFrame`: after the change the class is present; after one frame it's gone.
+  2. CSSOM: the class's rule sets `transition: none` and is not inside a `prefers-reduced-motion` block.
+- **Test plan:** new `test-posture-no-motion.js`. Sabotage: never remove the class, and criterion 1 must fail.
+- **Files:** `index.html` (the posture listener, the CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low.
+- **Status:** ready
+
+### UX-88: Unfolded History: a compact month with its sessions under it (F15)
+- **Why:** on the History screenshot, the month alone fills the left page: the cells scale to the pane's width, at 128 pt per row.
+- **Change:** inside the open-posture block, `#historyHeatmapGrid` (7018) cells are capped at 44–56 pt tall, so the month and at least three of its sessions fit on the left page.
+- **Acceptance criteria:**
+  1. CSSOM: the open rule caps the cell height between 44 and 56 px.
+  2. Harness `--duo`, History: the cell height is 44–56, and ≥ 3 session rows are on the left page at scroll 0.
+  3. Outside the block nothing changed (`test-heatmap-future-days.js` passes).
+- **Test plan:** extend `test-heatmap-future-days.js` or new `test-history-open-month.js`. Sabotage: drop the cap, and criterion 1 must fail.
+- **Files:** `index.html` (7009–7020, the calendar CSS, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low.
+- **Status:** ready
+
+### UX-89: Unfolded Learn: the right page is never empty (F16)
+- **Why:** on the Learn screenshot, the right page's lower half is empty. `arrangeLearnForPosture` (16702) puts search, Recently trained and the index on the left; an opened exercise or technique still opens as a sheet.
+- **Change:** unfolded, opening an exercise or a technique renders it into the right page instead of a sheet; folded, it's the sheet as now. By default (nothing opened) the right page shows the first lift of today's session.
+- **Acceptance criteria:**
+  1. jsdom, `matchMedia` matching: the real open call for an exercise renders it in the right page, and no sheet gains `active`.
+  2. Not matching: the same call opens the sheet (v3.701's behaviour).
+  3. Unfolded with nothing opened, the right page holds today's first lift's name.
+- **Test plan:** new `test-learn-open-page.js`. Sabotage: always open the sheet, and criterion 1 must fail.
+- **Files:** `index.html` (`arrangeLearnForPosture` 16702, the open functions near 16642–16760; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-learn-tab-card-order.js`, `test-sheet-focus-and-figures.js` (UX-57).
+- **Risk:** medium: two open paths for one action. Focus must land on the opened item (UX-57's rule).
+- **Status:** ready
+
+### UX-90: The finish sheet and the weekly recap as a two-page spread (F19)
+- **Why:** the one place where open is better than folded, not just bigger. Left page: the result (the week strip, three numbers, the best set huge). Right page: "Next time" and why, and the share card as it will look. It's layout only: UX-09a and UX-11 own the content. It's also the strongest foldable screenshot for Play's foldable listing slots (business.md §9).
+- **Change:** to be written after the owner sees a render (design-engineer, `tools/design/foldable/`).
+- **Acceptance criteria:** jsdom on the open layout's rules, and the harness at `duo`; written with the render.
+- **Status:** needs-owner. **Question:** "Want a render of the finish sheet and weekly recap as a two-page spread?" **Recommendation: yes, after UX-80 ships.**
+
+### UX-91: Bench mode, "Prop it up", on the open Today (F20)
+- **Why:** for the Duo stood half-open on a bench like a book. iOS gives no posture or hinge API, so it can only be offered, not detected (`design-vision.md` §10.6). The left page becomes the next set at full height with the rest countdown; the right becomes the cues and the form video; Screen Wake Lock if it works in a home-screen app (unverified).
+- **Change:** written only if the owner says he props it up.
+- **Status:** needs-owner. **Question:** "Do you ever stand the Duo half-open on a bench at the gym?" **Recommendation:** build it only on a yes, after UX-80; on a no, drop it (and P3, the propped camera check, with it).
 
 ---
 

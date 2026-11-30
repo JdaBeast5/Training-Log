@@ -166,6 +166,18 @@ This is the one order every build run follows. It supersedes the "Requested buil
 59. UX-10: Progress leads with the answer
 60. UX-14: the unfolded two-pane Today
 61. UX-11: the weekly recap sheet with the week strip
+- *Foldables, now (business-manager 2026-11-30, from `design-vision.md` §10; specs in `backlog.md` → "Design (UX): foldables"; reasons in `business.md` §9). These are defects on the owner's daily device: the tab bar over text, the cog under the clock, clipped letters, the banner across the fold, and Log set off screen unfolded. Each is small CSS confined to the open posture, with phones pixel-identical. They sit here, ahead of BL-52 (73a), so they aren't stacked behind the launch-gate migrations the owner is reviewing. That costs the gate about a day at his merge rate. Device checks come after merge and don't hold the stack. UX-75 to UX-81 also wait for **TOOL-03** (the harness at the Duo's shape, outside the loop).*
+  - 61a. **UX-74:** Settings → Diagnostics shows the screen (viewport, DPR, insets, zoom, posture) and a crease guide *(ready; first because it turns the inferred geometry into measurements, and needs no harness)*
+  - 61b. **UX-75:** the bar, date bar, toasts and sheets match the panes (D2) *(ready after TOOL-03)*
+  - 61c. **UX-76:** unfolded panes never scroll sideways (D4, Food's clipped letters) *(ready after TOOL-03)*
+  - 61d. **UX-77:** the header's buttons stay out of the status column (D1, the cog under the clock) *(ready after TOOL-03)*
+  - 61e. **UX-78:** the milestone banner docks to the right page (D8) *(ready after TOOL-03)*
+  - 61f. **UX-79:** one row of chrome per page; the right page starts at the top (D5, D9) *(ready after UX-75)*
+  - 61g. **UX-80:** Log set on screen unfolded, without scrolling *(ready after UX-79; the mission item: one tap per set on the device he trains with)*
+  - 61h. **UX-81:** Coach's composer at the left page's foot, above the keyboard; the disclaimers keep their words *(ready after UX-75)*
+  - 61i. **UX-82:** unfolded navigation, a rail or the bar *(† owner picks; recommendation: the rail. It sits right after UX-80 so it builds as soon as he answers)*
+  - 61j. **UX-83:** Progress scrolls inside itself unfolded (D6, the device-only bar drift) *(waiting on UX-74's readout from the device)*
+  - 61k. **UX-84:** the build stamp ends the right page, not a fixed strip (D7) *(† owner: recommendation yes)*
 62. ~~UX-16~~ *(moved to 41a, owner 2026-11-16)*
 
 ### Phase 3: The first week, data trust, and the launch gates (11 builds, plus 5 if approved)
@@ -259,6 +271,14 @@ This is the one order every build run follows. It supersedes the "Requested buil
 84. BL-39: append-only accessory volume *(owner yes 2026-11-07, D4; 2026-11-08 option (b): a relocation step that needs BL-51's stamps; after BL-72)*
 85. BL-40: hypertension isometrics and medical notes *(owner yes 2026-11-07, D4; 2026-11-08: wall squat 3×/wk on d2, d5 and d6, plus a relocation step; after BL-72)*
 86. *(UX-17 moved to 80s–80u on 2026-11-24: the owner confirmed tap parity on device and waived the 14-day wait.)*
+- *Foldables, later (business-manager 2026-11-30; `business.md` §9). Polish on a small but growing segment, so it comes after the launch gate (73a–75), and before UX-15's sweep so the sweep sees the final CSS.*
+  - 86a. **UX-85:** folding keeps your place (the day, the open item, typed text, an open sheet) *(ready; first of these because Google Play requires state kept through fold and unfold from April 2027, and Play is the first store)*
+  - 86b. **UX-86:** Food unfolded: the day on the left page, adding on the right *(ready)*
+  - 86c. **UX-87:** no motion when the screen folds or unfolds *(ready)*
+  - 86d. **UX-88:** History unfolded: a compact month with its sessions under it *(ready)*
+  - 86e. **UX-89:** Learn unfolded: the right page is never empty *(ready)*
+  - 86f. **UX-90:** the finish sheet and weekly recap as a two-page spread *(† owner sees a render first; the best foldable screenshot)*
+  - 86g. **UX-91:** Bench mode, "Prop it up" *(† only if the owner props the Duo up at the gym)*
 87. UX-15: the dead-CSS sweep (always the last UX item; it runs after UX-17c and after UX-61)
 88. **Program extensions** (written by the exercise-auditor 2026-11-09, against v3.528; full specs in `backlog.md` → "Program extensions"). BL-43, BL-46, BL-47 and BL-48 are written and slotted at 24a and 38a–c; BL-49 is unassigned.
    - 88a. **BL-41:** Powerlifting top single at RPE 8 with −10% back-offs (RPE mode only), then an optional meet peak from a stored meet date. Two versions, part 1 first. *(owner (a) 2026-11-09; ready after Phase 3, after BL-34)*
@@ -508,3 +528,10 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
 - **BIZ-29 is slot 99** (Platestep Plus v1): after the launch builds, and no sooner than 2027-02-01. Its coaching-note content needs the exercise-auditor's review time in January and February.
 - **Nothing in Phases 0–4 moves.** No shipped feature becomes paid.
 - **BIZ-21's six triggers still gate hosted AI and sync** (BIZ-13, BIZ-14, Plus v2). T1 and T3 no longer gate Plus v1.
+
+**Foldables (business-manager, 2026-11-30, against v3.701; reasoning in `business.md` §9).** Re-rank requests for the project-manager:
+- **The foldable defects go ahead of BL-52** (slots 61a–61h). The owner is the one confirmed user, the Duo is his daily device, and unfolded v3.701 hides text, puts the cog under the clock and puts Log set off screen. The fixes are small, open-posture-only CSS with no data change, so they shouldn't wait in a stack behind migration PRs he reviews slowly. If he'd rather the migrations go first, move 61b–61h to just after 75; UX-74 can stay.
+- **TOOL-03 is the one dependency outside the loop.** Please get it built (by the design-engineer, as TOOL-02 was) before the 2026-12-01 runs. Until it merges, the loop skips UX-75 to UX-81 and goes on to BL-52 as before, so nothing stalls.
+- **Foldable polish waits for the launch gate** (86a–86g), with UX-85 first because Google Play requires state kept through fold and unfold from April 2027, and foldable screenshots on every listing ([Android Developers, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). Tell the Capacitor track's owner about that date; this plan doesn't assess their build.
+- **UX-15 stays last.** Every new UX item sits before slot 87.
+- **Nowhere:** the propped camera form check, drag between pages, and hinge or tabletop detection (iOS exposes none of it).
