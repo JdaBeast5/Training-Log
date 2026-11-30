@@ -5230,7 +5230,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** the CSSOM half in jsdom (the media block's rules, new `test-progress-lead-open.js`), the geometry half in the harness (criterion 1, a step in `--tabs` that prints the widths). Sabotage: drop the media rule, and the width check must fail.
 - **Files:** `index.html` (the open-posture block ~6096–6170, 1637; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, `tools/visual/harness.js` (the width check).
 - **Risk:** low (904 only).
-- **Status:** shipped in v3.700 (PR #299), awaiting the owner's merge. The harness prints a lead check on tabs-progress-dark-904.
+- **Status:** done (v3.700, PR #299, merged 2026-11-30).
 
 ### UX-61: The floating layer: the rest pill and the undo pill as one surface, stacked
 - **Why:** two things float above the tab bar during a session, and neither looks like Today. Renders: `unify-10.png` and `unify-11.png`.
@@ -5297,7 +5297,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
   - `sw.js`, the test, and `tools/visual/harness.js` (three states and the overlap check).
   - Re-pin with dated notes any suite pinning the rest pill's 36 px radius or the undo pill's blue (grep `test-*.js`).
 - **Risk:** low to medium. These are the most-seen surfaces mid-session, and the stacking changes positions, not behaviour. Before merge, check on the owner's iPhone that "Undo" is reachable above the pill.
-- **Status:** ready. Owner's answer (2026-11-24): all as recommended: **A, the rest field** (the day's deep rest colour). The stacking fix is a bug fix with either option. After UX-17b.
+- **Status:** shipped in v3.701 (PR #300), awaiting the owner's device check (Undo reachable above the pill) and merge. The harness prints a stack check on tabs-undo-scrolled.
 
 ## Design (UX): the session flow, warm-ups, supersets and drop sets (design-engineer with the exercise-auditor, 2026-11-24)
 

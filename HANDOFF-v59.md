@@ -1952,3 +1952,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 80m7 UX-60 (Progress unfolded: the lead in two columns, option A).
 - v3.700 (UX-60, PR #299): unfolded, the Progress lead is a two-column grid (in the open-posture block). The harness prints `lead check ok|FAIL` on `tabs-progress-dark-904`.
 - **Next:** 80m8 UX-61 (the rest pill and the undo pill as one floating surface; it comes after UX-17b).
+- v3.701 (UX-61, PR #300): the rest pill is the rest field with `--rest-ink`; the undo pill is the floating surface; `:has()` rules stack them; `--float-shadow` and `--rest-pill-h` are new tokens. The harness has `tabs-rest-scrolled`, `tabs-undo` and `tabs-undo-scrolled` (with a stack check). **Flagged:** the cover's own rest field on white/off days in light mode is pale with white text.
+- **Next:** the unify group (80m*) is done; the roadmap continues at 81 (BL-34 and the BL items below it). Check their statuses: several may already be shipped.
