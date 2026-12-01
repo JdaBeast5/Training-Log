@@ -149,4 +149,46 @@ test('v3.679: Plank 4×45s: the unlogged chips read "45 s"; a reps lift\'s still
   assert.ok([...fly.window.document.querySelectorAll('#exerciseList .set-chip .set-chip-val')].every(v => v.textContent === '×12-15'));
 });
 
+// 2026-11-30 (v3.714, BL-100): the cover fills the breaths and rounds that were
+// written. A count before a trailing multiplier is the dose ("5 breaths ×3" is
+// three holds of 5 breaths, not 3), a row of "N rounds" is one round, and a
+// breath count with no multiplier is one hold. The tile reads Breaths / Rounds.
+// Sabotage: restore the split on × and the breaths cases fail; drop the rounds
+// branch from coverTimedValue and the rounds case fails.
+const span = t => { const d = new (require('jsdom').JSDOM)('').window.document.createElement('span'); d.textContent = t; return d; };
+const PURE = (() => { const vm = require('vm'); const c = {};
+  vm.runInNewContext(['getSetFieldUnit', 'parseSetCount', 'coverTimedValue'].map(n => extractFunction(src, n)).join('\n') + '\nthis.f = {getSetFieldUnit, parseSetCount, coverTimedValue};', c); return c.f; })();
+
+test('BL-100 criterion 1: the real coverTimedValue reads the dose, not the set count', (assert)=>{
+  const cases = {'5 breaths ×3': '5', '6 breaths/side ×2': '6', '5 breaths/side': '5', '5 rounds': '1', '8 rounds': '1',
+    '3×10 breaths': '10', '3×45-60s': '45', '20 min': '20'};
+  for(const [t, want] of Object.entries(cases)) assert.strictEqual(PURE.coverTimedValue(span(t)), want, t);
+});
+
+test('BL-100 criterion 2: the real parseSetCount: a breath count with no multiplier is one hold', (assert)=>{
+  const cases = {'5 breaths/side': 1, '6 breaths/side': 1, '5 rounds': 5, '5 breaths ×3': 3, '4×1min': 4};
+  for(const [t, want] of Object.entries(cases)) assert.strictEqual(PURE.parseSetCount(t), want, t);
+});
+
+const tile = ui => ui.window.document.querySelector('#upNext .up-next-field[data-field="reps"]');
+test('BL-100 criterion 3: Downward Dog "5 breaths ×3": the tile holds 5 under "Breaths", and Log writes 5', (assert)=>{
+  const ui = mount(block('Downward Dog', '5 breaths ×3', [0, 1, 2].map(i => row(0, i, 'Downward Dog', {rp: 'breaths', noWeight: true})).join('')));
+  assert.strictEqual(ui.$('upNextLift').textContent, 'Downward Dog', 'anchor');
+  assert.strictEqual(tile(ui).querySelector('small').textContent, 'Breaths');
+  assert.strictEqual(ui.$('upNextReps').value, '5');
+  ui.$('upNextLog').click();
+  assert.strictEqual(ui.window.__commits.length, 1);
+  assert.strictEqual(ui.window.__commits[0].reps, '5');
+  assert.strictEqual(rowOf(ui, 0).querySelector('.ex-reps').value, '5');
+});
+
+test('BL-100 criterion 3: Sun Salutation "5 rounds": the tile holds 1 under "Rounds", and five Logs leave five rows of 1', (assert)=>{
+  const ui = mount(block('Sun Salutation Flow', '5 rounds', [0, 1, 2, 3, 4].map(i => row(0, i, 'Sun Salutation Flow', {rp: 'rounds', noWeight: true})).join('')));
+  assert.strictEqual(tile(ui).querySelector('small').textContent, 'Rounds');
+  assert.strictEqual(ui.$('upNextReps').value, '1');
+  for(let i = 0; i < 5; i++) ui.$('upNextLog').click();
+  assert.strictEqual(ui.window.__commits.length, 5, 'five taps, five rounds');
+  assert.deepStrictEqual([0, 1, 2, 3, 4].map(i => rowOf(ui, i).querySelector('.ex-reps').value), ['1', '1', '1', '1', '1']);
+});
+
 run();

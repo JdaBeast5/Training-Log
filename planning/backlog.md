@@ -6793,7 +6793,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - The session-time estimate for days with "5 breaths/side" loses two sets of that pose (3 → 1), which is the truth.
   - Entries already logged with the wrong numbers (3 breaths, 5 rounds per row) stay as they were. No history is rewritten.
   - Guarded by `test-cover-timed-rows.js`, `test-rep-parse-qualifiers.js` and `test-session-time-estimate.js`.
-- **Status:** ready. **Slot 72f3** (the second misread the owner hit in a flow, and the one that puts wrong numbers in History).
+- **Status:** done (v3.714, PR #326). **Slot 72f3** (the second misread the owner hit in a flow, and the one that puts wrong numbers in History).
 
 ### UX-93: Hold and interval labels read as time: "4×2min" in minutes, "30 s each side", and a cover chip that fits
 - **Why (design-engineer, re-measured at v3.709):**

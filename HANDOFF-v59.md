@@ -2016,3 +2016,6 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.713 (BL-99, PR #325): the Tabata rests 10 s; cardio rows get continuous/conditioning labels (`cardioRestKind`). Sandboxes that extract `restUnitKind` need `cardioRestKind` and `parseSetCount`.
 - **Flagged:** `REST_TIER_TIPS` has no tip for the 12 earlier unit labels, and its endurance key matches no label.
 - **Next:** 72f3 BL-100, 72f4 UX-93, 75-0 BL-107, then BL-39 and BL-40.
+- v3.714 (BL-100, PR #326): `coverTimedValue` reads a leading count before a trailing × as the dose, and fills 1 on an "N rounds" row; `parseSetCount` reads a bare breath count as 1 hold; the tile says Breaths/Rounds. Sabotage-checked. Not tried on an iPhone.
+- **Flagged:** prescriptions like "5-8 reps" with no multiplier (10 rows) still fall back to 3 sets.
+- **Next:** 72f4 UX-93, 75-0 BL-107, then BL-39 and BL-40.

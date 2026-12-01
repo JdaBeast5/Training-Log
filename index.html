@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.713';
+const APP_VERSION = '3.714';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9805,6 +9805,9 @@ const WHATS_NEW = {
   ]},
   '3.713': { headline: 'Tabata rests the way it\'s written', points: [
     'The Tabata intervals on Jump Rope Day 5 now rest 10 seconds between rounds, as the protocol is written, instead of 90. Walks, runs, rides and burpees no longer say "Hypertrophy" on the rest timer.',
+  ]},  '3.714': { headline: 'Breaths and rounds log as written', points: [
+    'A yoga pose written "5 breaths ×3" now fills in 5 breaths, not 3, and the box says Breaths instead of Reps.',
+    'A flow written "5 rounds" logs one round per tap, so five taps make 5 rounds, not 25. A pose of "5 breaths/side" is one hold, not three.',
   ]},
 };
 
@@ -28462,6 +28465,9 @@ function parseSetCount(setsStr){
   // "N rounds" with no ×-multiplier either direction (e.g. "8 rounds").
   const roundsOnly = setsStr.match(/^(\d+)\s*rounds?\b/i);
   if(roundsOnly) return Number(roundsOnly[1]);
+  // v3.714 (BL-100): a breath count with no multiplier ("5 breaths/side") is
+  // one hold, as "20 min" is one block, not the fallback 3.
+  if(/^\s*\d+(?:-\d+)?\s*breaths?\b/i.test(setsStr)) return 1;
   return 3;
 }
 
@@ -34705,7 +34711,7 @@ function fillSetLogger(panel, n, chip, target){
     const range = target ? (target.textContent.split('×')[1] || '').trim() : '';
     input.placeholder = field === 'reps' && range ? range : field === 'rpe' ? carried : ''; // v3.292: no '–' filler — the label already names the tile
   }
-  panel.querySelector('.up-next-field[data-field="reps"] small').textContent = unit === 'sec' ? 'Sec' : unit === 'min' ? 'Min' : 'Reps';
+  panel.querySelector('.up-next-field[data-field="reps"] small').textContent = unit === 'sec' ? 'Sec' : unit === 'min' ? 'Min' : unit === 'breaths' ? 'Breaths' : unit === 'rounds' ? 'Rounds' : 'Reps'; // v3.714 (BL-100)
   const w = n.row.querySelector('.ex-weight');
   if(w) panel.querySelector('.up-next-field[data-field="weight"] small').textContent = /^\d/.test(w.placeholder) ? weightUnit : w.placeholder;
 }
@@ -34717,6 +34723,12 @@ function coverSetUnit(target){
 }
 function coverTimedValue(target){
   const t = target ? target.textContent : '';
+  // v3.714 (BL-100): a count written before a trailing multiplier is the dose,
+  // not the set count ("5 breaths ×3" → '5', not '3'), and a row of "N rounds"
+  // (each row is one round) logs 1, so five Logs make 5 rounds, not 25.
+  const lead = t.match(/^\s*(\d+)(?:-\d+)?\s*(?:breaths?|reps?|min)\b[^×]*×\s*\d+\s*$/i);
+  if(lead) return lead[1];
+  if(/^\s*\d+\s*rounds?\b/i.test(t) && !t.includes('×')) return '1';
   const m = (t.split('×')[1] || t).match(/(\d+(?:\.\d+)?)/);
   return m ? m[1] : '';
 }
