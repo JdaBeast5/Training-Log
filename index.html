@@ -5655,6 +5655,10 @@
       padding-bottom:18px;
       transform:translateY(calc(100% + 24px));
     }
+    /* v3.721 (UX-78): the milestone banner docks to the right page, as the
+       sheets do, rather than spanning both pages across the crease. Its
+       bottom offset and its motion are the phone's. */
+    .celebrate-banner{ left:var(--open-col2-left); right:auto; width:var(--open-col2-w); }
   }
   /* [HINGE] (v3.496, passport foldables)------------------------------------
      Where the browser reports the fold itself (two side-by-side segments,
@@ -7838,7 +7842,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.720';
+const APP_VERSION = '3.721';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9852,6 +9856,9 @@ const WHATS_NEW = {
   ]},
   '3.720': { headline: 'Unfolded, Settings stays clear of the clock', points: [
     'On a foldable opened flat, the Settings, Search and Coach buttons sit a little further in, so Settings no longer slips under the clock.',
+  ]},
+  '3.721': { headline: 'Unfolded, milestones sit on the right page', points: [
+    'On a foldable opened flat, a milestone like "8 weeks in a row" now appears on the right page, like the sheets, instead of across both pages over your workout.',
   ]},
 };
 

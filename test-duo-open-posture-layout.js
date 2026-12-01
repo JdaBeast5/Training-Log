@@ -234,5 +234,29 @@ test('UX-76 criterion 2: UX-23\'s session-pane reach is unchanged (-12px margin,
   assert.deepStrictEqual([...Array(st.length).keys()].map(i => st[i] + ':' + st.getPropertyValue(st[i])), ['margin-left:-12px', 'padding-left:12px']);
 });
 
+// 2026-12-01 (v3.721, UX-78): the milestone banner docks to the right page, as
+// the sheets do (it spanned both pages, over the cover). Sabotage: remove the
+// open rule and criterion 1 fails.
+test('UX-78 criterion 1: unfolded, .celebrate-banner takes the right column (left, right:auto, width), as .set-sheet does', (assert)=>{
+  const rules = openCssom()('.celebrate-banner');
+  assert.strictEqual(rules.length, 1);
+  const st = rules[0].style;
+  assert.strictEqual(st.getPropertyValue('left'), 'var(--open-col2-left)');
+  assert.strictEqual(st.getPropertyValue('right'), 'auto');
+  assert.strictEqual(st.getPropertyValue('width'), 'var(--open-col2-w)');
+  assert.strictEqual(st.getPropertyValue('bottom'), '', 'its bottom offset stays the phone\'s');
+  const sheet = openCssom()('.set-sheet')[0].style;
+  assert.strictEqual(sheet.getPropertyValue('left'), st.getPropertyValue('left'), 'the same column as the set sheet');
+});
+test('UX-78 criterion 2: the phone rule is unchanged (16px from both edges, or the insets)', (assert)=>{
+  const { JSDOM } = require('jsdom');
+  const css = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const top = [...new JSDOM(`<!DOCTYPE html><style>${css}</style>`).window.document.styleSheets[0].cssRules].filter(r => r.selectorText === '.celebrate-banner');
+  assert.strictEqual(top.length, 1);
+  assert.strictEqual(top[0].style.getPropertyValue('left'), 'max(16px, env(safe-area-inset-left, 0px))');
+  assert.strictEqual(top[0].style.getPropertyValue('right'), 'max(16px, env(safe-area-inset-right, 0px))');
+  assert.strictEqual(top[0].style.getPropertyValue('bottom'), 'calc(var(--above-bar) + 12px)');
+});
+
 run();
 

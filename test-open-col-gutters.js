@@ -68,8 +68,9 @@ test('criterion 2: at the Duo (951, right inset 84) the panes are 412.5 and the 
   assert.strictEqual(cssPx(wide['--open-gutter-r'], wide), 18, 'a 100px side margin already clears an 84 inset');
 });
 
-test('criterion 3: the chrome still reads the column tokens: var(--open-col uses are 17, as at v3.701', (assert)=>{
-  assert.strictEqual((src.match(/var\(--open-col/g) || []).length, 17);
+// 2026-12-01 (v3.721, UX-78): +2, the milestone banner docks to the right column (left, width).
+test('criterion 3: the chrome still reads the column tokens: var(--open-col uses are 19 (v3.701\'s 17, plus UX-78\'s banner)', (assert)=>{
+  assert.strictEqual((src.match(/var\(--open-col/g) || []).length, 19);
 });
 
 run();
