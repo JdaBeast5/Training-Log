@@ -71,6 +71,8 @@ const FIXED_ALLOWED = {
   'compact day header (only once scrolled past the title)': ['.sticky-day-header'],
   'backdating jump-back (only while backdating)': ['.today-fab'],
   'page-level, not a control': ['body.scroll-locked', 'body.gym-mode::after', 'body.gym-finishing::after'],
+  // 2026-12-01 (v3.717, UX-92): Diagnostics' crease guide, drawn for 10 s on request, pointer-events:none.
+  'diagnostic overlay (10 s, untappable)': ['.crease-guide'],
 };
 test('criterion 2: nothing is position:fixed over the content apart from the named kinds; the coach button is not among them', (assert)=>{
   const fixed = styleRules().filter(r => r.style.getPropertyValue('position') === 'fixed').map(r => r.selectorText);

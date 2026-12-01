@@ -39,6 +39,8 @@ function page(stored = {}, today = '2026-11-23'){
      async function checkManifest(){ return {ok:true, detail:'ok'}; } async function checkServiceWorker(){ return {ok:true, detail:'ok'}; }
      async function checkStorageHealth(){ return {ok:true, detail:'ok'}; } async function checkBackupAge(){ return {ok:true, detail:'ok'}; }
      function checkBootPerformance(){ return {ok:true, detail:'ok'}; } function icon(){ return ''; }
+     // 2026-12-01 (v3.717, UX-92): runDiagnostics adds a Screen row (test-diagnostics-screen.js).
+     function checkScreen(){ return {ok:true, detail:'ok'}; } function showCreaseGuide(){}
      const APP_VERSION = '3.632', SCHEMA_VERSION = 9, WHATS_NEW = {};
      function getTodayKey(){ return ${JSON.stringify(today)}; }`,
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),

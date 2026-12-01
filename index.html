@@ -4189,6 +4189,11 @@
   .diag-row:last-of-type{border-bottom:none;}
   .diag-icon{flex:0 0 auto; width:15px; height:15px; color:var(--text-muted);}
   .diag-detail{display:block; color:var(--text-muted); font-size:11.5px; margin-top:2px;}
+  /* v3.717 (UX-92): the crease guide, drawn for 10 s from Diagnostics. A
+     hairline at 50vw (solid) and the two pane edges (dashed); never tappable. */
+  .crease-guide{position:fixed; inset:0; pointer-events:none; z-index:10000;}
+  .crease-guide > i{position:absolute; top:0; bottom:0; width:0; border-left:1px dashed var(--plate-red);}
+  .crease-guide > i.crease-mid{border-left-style:solid;}
   .diag-bad b{color:var(--plate-red);}
   .diag-bad .diag-icon{color:var(--plate-red);}
   .diag-warn b{color:var(--plate-yellow);}
@@ -5449,8 +5454,9 @@
     .launch.is-open .door,.launch.is-open .side{animation:none;}
   }
   /* [OPEN POSTURE] (v3.490, from the Duo branch's 3.272) ------------------
-     An unfolded foldable is wider than tall: about 890x626pt on the iPhone
-     Duo, and similar on passport foldables (4:3 to 14:10). Safari gives a page
+     An unfolded foldable is wider than tall: about 951x669pt on the iPhone
+     Duo (inferred, v3.701 screenshots; Settings → Diagnostics → Screen
+     measures it), and similar on passport foldables (4:3 to 14:10). Safari gives a page
      no fold or hinge API, so all it sees is a resize. Stretching the phone
      column to that width ran every card across the crease. So at this size
      the page widens and a .posture-split tab splits in two: its
@@ -7813,7 +7819,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.716';
+const APP_VERSION = '3.717';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9815,6 +9821,9 @@ const WHATS_NEW = {
   ]},
   '3.716': { headline: 'Progress and records keep each set under the exercise you did', points: [
     'After a plan changes, sets you logged under the old exercise no longer show as the new one.',
+  ]},
+  '3.717': { headline: 'Diagnostics shows your screen', points: [
+    'Settings → Diagnostics now shows your screen\'s size and safe areas, with a guide that marks the fold.',
   ]},
 };
 
@@ -52342,6 +52351,55 @@ function describeFirstMonth(days, lastBackupKey, todayKey){
   return {ok:true, detail:`First set: ${first} · sessions in first 7 days: ${within(7)} · first 30 days: ${within(30)} · last backup: ${lastBackupKey || 'never'}`};
 }
 
+// v3.717 (UX-92): the screen as the page sees it, for a photographed readout:
+// viewport and pixel ratio, the device screen and orientation, the visual
+// viewport's zoom and offset, the four safe-area insets (read from a probe
+// padded with env(), removed again) and whether the open-posture layout and a
+// two-segment viewport match. Read-only; nothing is stored.
+function checkScreen(){
+  const num = v => String(Math.round(Number(v) * 1000) / 1000);
+  const parts = [`${window.innerWidth}×${window.innerHeight}`, `@${num(window.devicePixelRatio || 1)}x`];
+  const sc = window.screen;
+  parts.push(sc && sc.width ? `screen ${sc.width}×${sc.height}` : 'screen n/a');
+  parts.push(`orientation ${sc && sc.orientation && sc.orientation.type ? sc.orientation.type : 'n/a'}`);
+  const vv = window.visualViewport;
+  parts.push(vv ? `scale ${num(vv.scale)} · offset ${num(vv.offsetLeft)}, ${num(vv.offsetTop)}` : 'scale n/a · offset n/a');
+  let insets = 'n/a';
+  const probe = document.createElement('div');
+  probe.className = 'diag-inset-probe';
+  probe.style.cssText = 'position:fixed; top:0; left:0; visibility:hidden; pointer-events:none; padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);';
+  try{
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    insets = ['Top', 'Right', 'Bottom', 'Left'].map(side => String(Math.round(parseFloat(cs['padding' + side]) || 0))).join(' / ');
+  }catch(e){}
+  finally{ probe.remove(); }
+  parts.push('insets ' + insets);
+  const matches = q => { try{ return !!(window.matchMedia && window.matchMedia(q).matches); }catch(e){ return false; } };
+  parts.push(`open posture: ${matches(OPEN_POSTURE_QUERY) ? 'yes' : 'no'}`);
+  parts.push(`two segments: ${matches('(horizontal-viewport-segments: 2)') ? 'yes' : 'no'}`);
+  return {ok:true, detail: parts.join(' · ')};
+}
+// v3.717 (UX-92): for 10 seconds, a hairline at 50vw and the two pane edges
+// (the left pane's right edge, the right pane's left edge, from the live
+// .posture-split; 50vw when there is no split). One at a time; nothing stored.
+function showCreaseGuide(){
+  if(document.getElementById('creaseGuide')) return;
+  const half = window.innerWidth / 2;
+  const split = document.querySelector('.wrap > .posture-split:not([style*="none"])') || document.querySelector('.posture-split');
+  const primary = split && split.querySelector(':scope > .split-primary');
+  const other = split && [...split.children].find(c => !c.classList.contains('split-primary'));
+  const leftEdge = primary ? primary.getBoundingClientRect().right : half;
+  const rightEdge = other ? other.getBoundingClientRect().left : half;
+  const guide = document.createElement('div');
+  guide.id = 'creaseGuide';
+  guide.className = 'crease-guide';
+  guide.setAttribute('aria-hidden', 'true');
+  guide.innerHTML = `<i class="crease-mid" style="left:${half}px"></i><i style="left:${leftEdge}px"></i><i style="left:${rightEdge}px"></i>`;
+  document.body.appendChild(guide);
+  setTimeout(() => guide.remove(), 10000);
+}
+
 async function checkFirstMonth(){
   let days = [], last = null;
   try{
@@ -52582,8 +52640,11 @@ async function runDiagnostics(){
     + diagRow('Backup', backup)
     + diagRow('First month', firstMonth)
     + diagRow('Cold start', checkBootPerformance())
+    + diagRow('Screen', checkScreen()) // v3.717 (UX-92)
     + `<div class="history-hint field-note">App v${APP_VERSION} · schema v${SCHEMA_VERSION}. "Force refresh" reloads the app from the server; your data is untouched.</div>`
-    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button></div>`;
+    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button></div>`;
+  const guideBtn = document.getElementById('diagCreaseGuide'); // v3.717 (UX-92)
+  if(guideBtn) guideBtn.addEventListener('click', showCreaseGuide);
 
   const whatsNewBtn = document.getElementById('diagWhatsNew');
   // On-demand: always the most recent entries, regardless of whether the

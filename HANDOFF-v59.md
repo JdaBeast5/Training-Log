@@ -2025,3 +2025,6 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75-0 BL-107, then BL-39 and BL-40.
 - v3.716 (BL-107, PR #329): `readExCorpus` splits each key's log by `entryOwnerName`; other owners get `{foreign: true, exDef: {name, sets: ''}}` rows; `groupCorpusByExercise` treats foreign like imported. Sandboxes that extract `readExCorpus` add `corpusOwnerChunks(src)` (testHelpers).
 - **Next:** BL-39 and BL-40 (extend `legacySlotOwners`; their old owners now reach Progress and PRs automatically).
+- v3.717 (UX-92, PR #330): `checkScreen()` (Screen row in `runDiagnostics`) and `showCreaseGuide()` (10 s, `.crease-guide`). Suites that build `runDiagnostics` need a `checkScreen` stub.
+- **Order slip:** 72g UX-92 was ready after 72f4 but BL-107 (75-0) was built first. The foldables block (72g–72q) comes before BL-96 and BL-39: UX-75, UX-76, UX-77 and UX-84 are ready (TOOL-03 is done, PR #314); UX-83 waits on the owner's UX-92 readout.
+- **Next:** 72h UX-75.

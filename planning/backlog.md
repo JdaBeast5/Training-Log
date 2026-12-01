@@ -6462,7 +6462,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - **The guide button** is rendered and wired inside `runDiagnostics`, beside `#diagForceRefresh` and `#diagWhatsNew`, because `#diagResults` is rewritten on every run. There's no static markup to add.
 - **Risk:** low. It's read-only and drawn on demand. The probe must not be left behind (criterion 3).
 - **Device (after merge):** the owner sends a screenshot of the row unfolded on Progress and on History, folded, and in any other orientation he uses, plus a photo of the crease guide. That settles the inset, the crease, the zoom and D6. **Owner 2026-11-30: "yes", he'll send them once this ships.** He did not pinch History or Coach, so a `scale` other than 1 on those tabs is the unexplained-zoom defect (owner's answer 2). It's recorded, not fixed, here, and it becomes its own item once the readout shows it.
-- **Status:** ready
+- **Status:** done (v3.717, PR #330)
 
 ### UX-75: The bar, date bar, toasts and sheets match the panes (F3, D2)
 - **Why:** on the owner's Today, Progress and History screenshots, the first letters of lines in the right pane are hidden ("ıis week", "ov 24", "/hat needs attention"). That isn't clipping: the tab bar covers them. `--open-col-w` (5537) is `(min(100vw, --wrap-max) − 36 − 24) / 2`, which assumes 18 px gutters on both sides. With an 84 pt right inset, the panes are 412.5 wide but the bar, the date bar and the floating layer are 445.5, so the bar ends 9 pt inside the right pane (§10.1's table, measured to within 0.5 pt). Sheets dock to `--open-col2-left` and are offset by the same error.
