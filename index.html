@@ -5547,6 +5547,11 @@
          top is --above-bar above it. So 100cqh - (above-bar - 20 - inset) - 12. */
       max-height:calc(100cqh - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px);
       overflow-y:auto; overscroll-behavior-y:contain;
+      /* v3.719 (UX-76): no sideways drift. A 2pt chevron overhang made the
+         x axis scrollable too (overflow-y:auto computes overflow-x to auto), so
+         a diagonal swipe hid the pane's first letters. hidden, not clip: with
+         y a scroller, clip computes to hidden anyway. */
+      overflow-x:hidden;
     }
     /* v3.604 (UX-23): the session pane scrolls, so it clips its overflow; it
        reaches 12px into the gutter (padding puts its content back) so the
@@ -7825,7 +7830,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.718';
+const APP_VERSION = '3.719';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9833,6 +9838,9 @@ const WHATS_NEW = {
   ]},
   '3.718': { headline: 'Unfolded, the tab bar stays in its pane', points: [
     'On a foldable opened flat, the tab bar, date bar, toasts and sheets now line up with the two panes, so they no longer hide the first letters of the right page.',
+  ]},
+  '3.719': { headline: 'Unfolded, the left page stays put', points: [
+    'On a foldable opened flat, a diagonal swipe no longer slides the left page sideways and hides the first letter of every line.',
   ]},
 };
 
