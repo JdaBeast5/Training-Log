@@ -6559,7 +6559,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Files:** `index.html` (cover CSS: `.cover` 911 to `.cover-log` 1134 and the rules near it, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-cover-band.js`. Guards: `test-today-cover.js`, `test-rest-cover.js`, `test-cover-warmup.js`, `test-cover-drop-offer.js`, `test-cover-small-fixes.js` (UX-73).
 - **Risk:** medium: the cover is the app's centre. With the rail (UX-82 A, the owner's pick, built before this) the left page also gains the bar's 111 pt.
 - **Device (after merge):** Log set and the chips are on screen on Today unfolded, ready and resting.
-- **Status:** ready (after UX-79)
+- **Status:** done (v3.727, PR #341); was ready (after UX-79)
 
 ### UX-81: Unfolded Coach: the composer at the left page's foot, and the disclaimers without their cards (F13, F21)
 - **Why:** on the Coach screenshot, the input is under the tab bar. The conversation card (`.split-primary`, ~7189) grows with the thread, so the composer (`.coach-chat-input-row` 4024, `#coachChatInput`) ends below the fold. On the right, the key disclaimer and the clip-privacy note are two framed cards that push the form check below the fold (7156–7176).
