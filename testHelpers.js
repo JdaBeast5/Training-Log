@@ -450,7 +450,20 @@ function exKeyChunks(src, {declare = true, consts = true} = {}){
   ];
 }
 
+// 2026-12-01 (v3.716, BL-107): readExCorpus splits each key's log by entry
+// owner, so a sandbox that extracts it adds these real chunks (the owner
+// helpers and the library-spelling compare). `info` false skips exerciseInfo
+// for a sandbox that already loads it.
+function corpusOwnerChunks(src, {info = true} = {}){
+  return [
+    'var _exNameIndex = null;',
+    ...(info ? [extractConst(src, 'exerciseInfo')] : []),
+    ...['entryOwnerName', 'markLegacyOwners', 'legacySlotOwners', 'exerciseNameIndex', 'canonicalExerciseName'].map(n => extractFunction(src, n)),
+  ];
+}
+
 module.exports = {
+  corpusOwnerChunks,
   exKeyChunks,
   readIndexSource,
   extractFunction,

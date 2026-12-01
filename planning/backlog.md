@@ -7144,5 +7144,5 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Files:** `index.html` (`readExCorpus`, `groupCorpusByExercise`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the new test.
 - **Risk:** low to medium. It's read-time only, with no stored change, so it can be reverted cleanly. Charts change only where an entry's own exercise differs from its slot's. Imported rows (BL-29) are untouched.
 - **`WHATS_NEW`:** 'Progress and records keep each set under the exercise you did'. Bullet: 'After a plan changes, sets you logged under the old exercise no longer show as the new one.'
-- **Status:** ready (owner "Go" 2026-11-30 to this draft). Slot 75-0, after BL-38 and before BL-39 and BL-40.
+- **Status:** done (v3.716, PR #329). Slot 75-0, after BL-38 and before BL-39 and BL-40.
 

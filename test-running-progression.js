@@ -14,7 +14,7 @@
 //
 // Sabotage: drop the 30-day window and criterion 1's day-31 case fails.
 const vm = require('vm');
-const { readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-running-progression.js');
@@ -25,7 +25,7 @@ const CODE = [
   ...['programs', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'MEDICAL_STYLES', 'DELOAD_CYCLE_WEEKS', 'RUNNING_PROGRESSION_NAMES', 'REPEATS_LADDER'].map(c => extractConst(src, c)),
   'var exCorpusGen = 0; let exCorpusCache = null; let exCorpusCacheGen = -1; let exCorpusInflight = null;',
   ...['dateKeyMinusDays', 'parseExKey', 'normalizeExEntry', 'readExCorpus', 'distanceOf', 'cycleWeekOf', 'parseSetCount', 'trimUnitNum',
-    'longestRunFrom', 'longestRunLast30Days', 'runningProgressionBadge'].map(f => extractFunction(src, f)),
+    'longestRunFrom', 'longestRunLast30Days', 'runningProgressionBadge'].map(f => extractFunction(src, f)), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
 ].join('\n');
 
 async function sandbox(store, body, unit = 'km'){

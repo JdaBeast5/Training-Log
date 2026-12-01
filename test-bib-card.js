@@ -13,7 +13,7 @@
 //
 // Sabotage: count from activity-dates and criterion 1 fails; draw "Finished
 // 58:12" and criterion 3 fails.
-const { readIndexSource, extractFunction, extractConst, runSandbox, runJsdom, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, runSandbox, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-bib-card.js');
@@ -36,7 +36,7 @@ test('criterion 1: three years of sets on 4 dates a week: the number is the coun
     const store = {'ex:strength:d1:0': JSON.stringify(bench), 'ex:strength:d1:1': JSON.stringify(row), 'activity-dates': JSON.stringify(days.filter(d => d >= cutoff))};
     window.storage = { list: async p => ({keys: Object.keys(store).filter(k => k.startsWith(p))}), get: async k => k in store ? {value: store[k]} : null };`,
     [...['parseExKey', 'normalizeExEntry', 'entryHasLoggedSet' /* v3.633 (BIZ-19): shared logged-set test */, 'trainingDayNumber'].map(f => extractFunction(src, f)),
-     extractConst(src, 'ordinalSuffix'), 'let exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null;', extractFunction(src, 'readExCorpus'),
+     extractConst(src, 'ordinalSuffix'), 'let exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null;', extractFunction(src, 'readExCorpus'), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
      "window.__run = async (dk) => trainingDayNumber(await readExCorpus(), dk);"]);
   const n = await window.__run('2099-01-01');
   assert.ok(window.__dates > 600 && window.__dates < 640, 'anchor: the fixture has about 624 dates (' + window.__dates + ')');

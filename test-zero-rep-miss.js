@@ -11,7 +11,7 @@
 //
 // Sabotage: drop the 0-rep skip in topSetOf and criteria 1, 2, 3 and 6 fail;
 // drop the r !== 0 check in saveExSet's isPR and criterion 4 fails.
-const { readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-zero-rep-miss.js');
@@ -38,7 +38,7 @@ function prRun(newer){
      var programs = { strength: { label: 'Strength & Size', days: { d1: { label: 'Day 1', exercises: [ {name: 'Back Squat'} ] } } } };
      var exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null, exCorpusGen = 0;`,
     extractConst(src, 'EXERCISE_CANONICAL'), // v3.549 (BL-54)
-    ...['normalizeExEntry', 'parseExKey', 'isMissedSet', 'topSetOf', 'estimated1RM', 'canonicalExName', 'groupCorpusByExercise', 'readExCorpus', 'readExCorpusWithImported' /* v3.637 (BL-29) */, 'reconstructAllPRs'].map(f => extractFunction(src, f)),
+    ...['normalizeExEntry', 'parseExKey', 'isMissedSet', 'topSetOf', 'estimated1RM', 'canonicalExName', 'groupCorpusByExercise', 'readExCorpus', 'readExCorpusWithImported' /* v3.637 (BL-29) */, 'reconstructAllPRs'].map(f => extractFunction(src, f)), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
     'async function readImportedCorpus(){ return []; }',
   ], `__capture.push(await reconstructAllPRs());`);
 }

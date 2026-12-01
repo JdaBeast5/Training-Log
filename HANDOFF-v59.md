@@ -2023,3 +2023,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.715 (UX-93, PR #328, on #327): `getSetFieldUnit` reads "2min" as minutes; `holdTargetText(target)` gives the hold chip ("20-30 s") and the cover's words ("3 × 20-30 s each side"). Suites that load `renderSetChips` or `renderUpNext` need `holdTargetText`.
 - **Flagged:** at 320 px the hold chip's text sits 2-3 px into its padding.
 - **Next:** 75-0 BL-107, then BL-39 and BL-40.
+- v3.716 (BL-107, PR #329): `readExCorpus` splits each key's log by `entryOwnerName`; other owners get `{foreign: true, exDef: {name, sets: ''}}` rows; `groupCorpusByExercise` treats foreign like imported. Sandboxes that extract `readExCorpus` add `corpusOwnerChunks(src)` (testHelpers).
+- **Next:** BL-39 and BL-40 (extend `legacySlotOwners`; their old owners now reach Progress and PRs automatically).

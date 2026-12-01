@@ -18,7 +18,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const { readIndexSource, extractFunction, extractConst, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const { test, run } = makeRunner('test-finish-sheet.js');
 const src = readIndexSource();
@@ -87,7 +87,7 @@ function mount({reduce = false, mode = 'progression', program = 'strength', stor
     window.__shared = [];
     async function shareCelebrationCard(data, btn){ window.__shared.push({data, btn}); }
     window.__commits = 0; function commitSet(){ window.__commits++; } function renderUpNext(){} function readSetLogger(){ return {}; } function setCoverAdjust(){}`,
-    [...CONST_NAMES.map(n => extractConst(src, n)), ...FN_NAMES.map(n => extractFunction(src, n)),
+    [...CONST_NAMES.map(n => extractConst(src, n)), ...FN_NAMES.map(n => extractFunction(src, n)), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
      `document.getElementById('exerciseList')._finishInputs = ${JSON.stringify(inputs.map(([ex, log, category]) => ({ex, log, category})))};
       window.__model = () => finishSheetModel(document.getElementById('exerciseList'), '${TODAY}', activeProgram);`,
      block("document.getElementById('finishClose').addEventListener('click', closeFinishSheet);"),

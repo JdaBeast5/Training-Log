@@ -17,7 +17,7 @@
 //
 // Sabotage: count only the last 730 days (activity-dates' prune) in
 // trainingDayNumber, and criterion 1 fails on the three-year fixture.
-const { readIndexSource, extractFunction, extractConst, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-training-day-number.js');
@@ -46,7 +46,7 @@ function mount(){
     [...['parseExKey', 'normalizeExEntry', 'entryHasLoggedSet' /* v3.633 (BIZ-19): shared logged-set test */, 'trainingDayNumber', 'dateKeyMinusDays', 'numberMilestoneOn', 'noRestWarningActive', 'checkNumberMilestone',
       'fetchWorkoutDates', 'readWorkoutCorpus', 'computeDaysSinceRest'].map(f => extractFunction(src, f)),
      extractConst(src, 'ordinalSuffix'), extractConst(src, 'NUMBER_MILESTONES'), extractConst(src, 'READINESS_DAYS_NO_REST'),
-     'let exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null;', extractFunction(src, 'readExCorpus'),
+     'let exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null;', extractFunction(src, 'readExCorpus'), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
      'let workoutCorpusCache = null, workoutCorpusCacheGen = -1, workoutCorpusInflight = null;',
      `// What renderWorkout's completing click hands checkNumberMilestone: finishSheetModel's number, milestone, share and dateKey.
       window.__finish = async (dateKey = getTodayKey(), clinical = false) => {

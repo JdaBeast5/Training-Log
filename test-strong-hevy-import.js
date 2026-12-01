@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const { readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-strong-hevy-import.js');
@@ -62,7 +62,7 @@ function page(stored = {}){
     ...['parseExKey', 'normalizeExEntry', 'readExCorpus', 'parseCsvText', 'importDateKey', 'parseWorkoutExport',
         'buildImportNameIndex', 'refreshImportNameIndex', 'importEquipmentFits', 'matchImportName',
         'planWorkoutImport', 'applyWorkoutImport', 'importedKeys', 'removeImportedHistory', 'readImportedCorpus', 'readExCorpusWithImported',
-        'estimated1RM', 'isMissedSet', 'topSetOf', 'groupCorpusByExercise', 'reconstructAllPRs'].map(f => extractFunction(src, f)),
+        'estimated1RM', 'isMissedSet', 'topSetOf', 'groupCorpusByExercise', 'reconstructAllPRs'].map(f => extractFunction(src, f)), ...corpusOwnerChunks(src, {info: false}) /* v3.716 (BL-107) */,
     extractConst(src, 'importSkipText'),
     `window.storage = buildNamespacedStorage('1');
      window.api = {parseWorkoutExport, matchImportName, refreshImportNameIndex, readExCorpus, groupCorpusByExercise, importSkipText, planWorkoutImport, applyWorkoutImport, removeImportedHistory, readImportedCorpus, reconstructAllPRs, programs};`].join('\n\n');

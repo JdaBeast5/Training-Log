@@ -11,7 +11,7 @@
 // HANDOFF-v3 §2), so reconstructAllPRs, readExCorpus, parseExKey, and
 // groupCorpusByExercise are all the REAL extracted source, only storage is
 // faked.
-const { readIndexSource, extractFunction, extractConst, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -34,7 +34,7 @@ function buildChunks(){
     extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), // v3.549 (BL-54)
     extractFunction(src, 'groupCorpusByExercise'),
     `var exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null, exCorpusGen = 0;`,
-    extractFunction(src, 'readExCorpus'),
+    extractFunction(src, 'readExCorpus'), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
     extractFunction(src, 'readExCorpusWithImported'), 'async function readImportedCorpus(){ return []; }', // v3.637 (BL-29): no imported archive here
     extractFunction(src, 'reconstructAllPRs'),
   ];
