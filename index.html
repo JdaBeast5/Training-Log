@@ -5707,6 +5707,39 @@
        Care's disclaimer and the photo note keep theirs (the rule at .privacy-note). */
     #coachView .care-disclaimer-card .care-disclaimer, #coachView .privacy-note{ background:none; padding:0 0 0 24px; border-radius:0; }
     #coachView .care-disclaimer-card .care-disclaimer::before, #coachView .privacy-note::before{ left:0; top:2px; }
+    /* ONE ROW OF CHROME PER PAGE (v3.726, UX-79; design-vision §10.4, the
+       rail renders). While a split tab shows, the header is the left page's
+       running head, not a band across both: the eyebrow with the streak
+       beside it, then the title with the date stepper on its right. It sits
+       over the left page (absolute in .wrap), so the right page's grid starts
+       at the top of the screen; the left pane starts under it. The profile
+       line is in Settings, so it's hidden here. body.open-posture is set by
+       syncOpenPostureClass on the posture's change, as arrangeLearnForPosture
+       is; Progress (a dashboard, no split) keeps the header in flow. */
+    :root{ --open-head-h:96px; }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap{ position:relative; }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header{
+      position:absolute; z-index:2; top:calc(22px + env(safe-area-inset-top, 0px)); left:var(--gutter-l);
+      width:var(--open-col-w); height:var(--open-head-h); padding:0; box-sizing:border-box;
+      display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:auto 1fr; column-gap:12px; align-items:center;
+    }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header .eyebrow-row{ grid-column:1; grid-row:1; min-width:0; }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header #streakBadge{ grid-column:2; grid-row:1; margin-top:0; }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header #viewTitle{ grid-column:1; grid-row:2; margin-top:0; align-self:center; }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header #headerSub{ display:none; }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > .log-date-bar{
+      position:absolute; z-index:3; top:calc(22px + env(safe-area-inset-top, 0px) + 46px);
+      right:calc(100% - var(--gutter-l) - var(--open-col-w)); width:auto; max-width:none; margin:0;
+      padding:0; gap:4px; background:none; border:0;
+    }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > .log-date-bar .log-date-label-wrap{ flex:none; padding:4px 6px; }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > .posture-split > .split-primary{
+      margin-top:var(--open-head-h); top:var(--open-head-h);
+      max-height:calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px);
+    }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #coachView > .split-primary{
+      height:min(calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px), calc(var(--coach-vvh, 100vh) - 24px - var(--open-head-h)));
+    }
   }
   /* [HINGE] (v3.496, passport foldables)------------------------------------
      Where the browser reports the fold itself (two side-by-side segments,
@@ -7892,7 +7925,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.725';
+const APP_VERSION = '3.726';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9923,6 +9956,9 @@ const WHATS_NEW = {
   ]},
   '3.725': { headline: 'Unfolded, Progress\'s lifts stay on one page', points: [
     'On a foldable opened flat, the row of lifts at the top of Progress ends at the left page instead of running across the fold. Swipe it to see the rest.',
+  ]},
+  '3.726': { headline: 'Unfolded, both pages start at the top', points: [
+    'On a foldable opened flat, the heading sits over the left page only, with your streak beside your name and the date beside the title, so the right page starts at the top of the screen and the left page gets more room.',
   ]},
 };
 
@@ -17176,14 +17212,20 @@ function arrangeLearnForPosture(){
     pane.remove();
   }
 }
+// v3.726 (UX-79): the marker the open screen's one-row chrome keys on
+// (body.open-posture), set from the same query on every posture change.
+function syncOpenPostureClass(){
+  document.body.classList.toggle('open-posture', !!(window.matchMedia && window.matchMedia(OPEN_POSTURE_QUERY).matches));
+}
 // Deferred to after the script has run: OPEN_POSTURE_QUERY is declared
 // further down, and reading it here at load would throw.
 setTimeout(()=>{
+  syncOpenPostureClass();
   arrangeLearnForPosture();
   if(window.matchMedia){
     const learnMq = window.matchMedia(OPEN_POSTURE_QUERY);
-    if(learnMq.addEventListener) learnMq.addEventListener('change', arrangeLearnForPosture);
-    else if(learnMq.addListener) learnMq.addListener(arrangeLearnForPosture);
+    if(learnMq.addEventListener){ learnMq.addEventListener('change', syncOpenPostureClass); learnMq.addEventListener('change', arrangeLearnForPosture); }
+    else if(learnMq.addListener){ learnMq.addListener(syncOpenPostureClass); learnMq.addListener(arrangeLearnForPosture); }
   }
 }, 0);
 
