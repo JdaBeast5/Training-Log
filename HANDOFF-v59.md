@@ -2019,3 +2019,7 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.714 (BL-100, PR #326): `coverTimedValue` reads a leading count before a trailing × as the dose, and fills 1 on an "N rounds" row; `parseSetCount` reads a bare breath count as 1 hold; the tile says Breaths/Rounds. Sabotage-checked. Not tried on an iPhone.
 - **Flagged:** prescriptions like "5-8 reps" with no multiplier (10 rows) still fall back to 3 sets.
 - **Next:** 72f4 UX-93, 75-0 BL-107, then BL-39 and BL-40.
+- 2026-12-01: `test-heatmap-future-days.js` went red when the month rolled (the month view reads `new Date()`; the test only faked `getTodayKey`). #327 freezes the clock in the test; no app change.
+- v3.715 (UX-93, PR #328, on #327): `getSetFieldUnit` reads "2min" as minutes; `holdTargetText(target)` gives the hold chip ("20-30 s") and the cover's words ("3 × 20-30 s each side"). Suites that load `renderSetChips` or `renderUpNext` need `holdTargetText`.
+- **Flagged:** at 320 px the hold chip's text sits 2-3 px into its padding.
+- **Next:** 75-0 BL-107, then BL-39 and BL-40.
