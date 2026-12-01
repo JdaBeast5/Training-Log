@@ -5557,6 +5557,14 @@
        reaches 12px into the gutter (padding puts its content back) so the
        "now" rule beside the cover's exercise row isn't cut off. */
     :root body .posture-split > .split-primary.today-session-pane{margin-left:-12px; padding-left:12px;}
+    /* v3.720 (UX-77): unfolded, the header's last button ends on the gutter
+       (the cog's right:-10px put it 10pt past it, under the status column on
+       the Duo). Each button moves left 10px, still 44px apart; the eyebrow
+       clears them by the same 4px as on the phone. UX-82's rail replaces this. */
+    .wrap > header .settings-cog{ right:0; }
+    .wrap > header .header-search{ right:44px; }
+    .wrap > header .coach-fab{ right:88px; }
+    .wrap > header .eyebrow-row{ padding-right:136px; }
     :root body:has(.wrap > .posture-split:not([style*="none"])) .app-footer{
       height:calc(20px + env(safe-area-inset-bottom, 0px)); padding:3px 0 0; text-align:right;
     }
@@ -7830,7 +7838,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.719';
+const APP_VERSION = '3.720';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9841,6 +9849,9 @@ const WHATS_NEW = {
   ]},
   '3.719': { headline: 'Unfolded, the left page stays put', points: [
     'On a foldable opened flat, a diagonal swipe no longer slides the left page sideways and hides the first letter of every line.',
+  ]},
+  '3.720': { headline: 'Unfolded, Settings stays clear of the clock', points: [
+    'On a foldable opened flat, the Settings, Search and Coach buttons sit a little further in, so Settings no longer slips under the clock.',
   ]},
 };
 
