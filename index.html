@@ -5489,7 +5489,14 @@
          live on .wrap, so the chrome outside it can't read them), restated with
          the side margin inline. An 84pt right inset no longer leaves the bar,
          date bar and sheets 9pt into the right pane; with no insets, 18 + 18. */
-      --open-gutter-l:max(18px, env(safe-area-inset-left, 0px) - max(0px, (100vw - var(--wrap-max)) / 2));
+      /* v3.723 (UX-82, owner 2026-11-30: A): the navigation is a rail on the
+         left edge, as wide as the status column on the right less 12 (72 on
+         the Duo's 84), so the two pages sit symmetric about the crease. The
+         left gutter clears it by 12. Nothing sits at the screen's foot now,
+         so --above-bar is the home indicator plus 12. */
+      --rail-w:clamp(64px, env(safe-area-inset-right, 0px) - 12px, 96px);
+      --above-bar:calc(env(safe-area-inset-bottom, 0px) + 12px);
+      --open-gutter-l:max(18px, env(safe-area-inset-left, 0px) - max(0px, (100vw - var(--wrap-max)) / 2), var(--rail-w) + 12px - max(0px, (100vw - var(--wrap-max)) / 2));
       --open-gutter-r:max(18px, env(safe-area-inset-right, 0px) - max(0px, (100vw - var(--wrap-max)) / 2));
       /* v3.498: the left column's edge and width, for the chrome below. */
       --open-col-left:calc(max(0px, (100vw - var(--wrap-max)) / 2) + var(--open-gutter-l));
@@ -5557,14 +5564,32 @@
        reaches 12px into the gutter (padding puts its content back) so the
        "now" rule beside the cover's exercise row isn't cut off. */
     :root body .posture-split > .split-primary.today-session-pane{margin-left:-12px; padding-left:12px;}
-    /* v3.720 (UX-77): unfolded, the header's last button ends on the gutter
-       (the cog's right:-10px put it 10pt past it, under the status column on
-       the Duo). Each button moves left 10px, still 44px apart; the eyebrow
-       clears them by the same 4px as on the phone. UX-82's rail replaces this. */
-    .wrap > header .settings-cog{ right:0; }
-    .wrap > header .header-search{ right:44px; }
-    .wrap > header .coach-fab{ right:88px; }
-    .wrap > header .eyebrow-row{ padding-right:136px; }
+    /* v3.723 (UX-82): the page's gutters are the open ones, so the left page
+       starts after the rail. (Replaces UX-77's right-anchored header rule:
+       the header's buttons are in the rail now.) */
+    :root body .wrap{ --gutter-l:var(--open-gutter-l); --gutter-r:var(--open-gutter-r); }
+    /* THE RAIL (v3.723, UX-82; design-vision §10.3). From the top: the mark,
+       search and coach; space; the five tabs, bottom-weighted; Settings last.
+       CSS on the same elements, no DOM move: the order, labels, aria-labels
+       and showView routing are the bar's. Every target is at least 44pt. */
+    .wrap > header .brand-mark, .wrap > header .header-search, .wrap > header .coach-fab, .wrap > header .settings-cog{
+      position:fixed; right:auto; left:calc((var(--rail-w) - 44px) / 2); width:44px; height:44px; z-index:31;
+    }
+    /* The mark keeps its 20pt tile; its ::before is the 44pt target, centred where the others' boxes are. */
+    .wrap > header .brand-mark{ top:calc(env(safe-area-inset-top, 0px) + 30px); left:calc((var(--rail-w) - 20px) / 2); width:20px; height:20px; }
+    .wrap > header .header-search{ top:calc(env(safe-area-inset-top, 0px) + 68px); }
+    .wrap > header .coach-fab{ top:calc(env(safe-area-inset-top, 0px) + 114px); }
+    .wrap > header .settings-cog{ top:auto; bottom:calc(env(safe-area-inset-bottom, 0px) + 12px); }
+    .wrap > header .eyebrow-row{ padding-right:0; }
+    .nav-pills{
+      top:0; bottom:0; left:0; right:auto; width:var(--rail-w);
+      border-top:0; border-right:1px solid var(--rule);
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:0 0 calc(env(safe-area-inset-bottom, 0px) + 12px + 44px + 8px) 0;
+    }
+    .nav-pills-scroll{ display:flex; flex-direction:column; gap:0; padding:0; overflow:visible; scroll-snap-type:none; }
+    .nav-pills-scroll > .nav-pill{ width:var(--rail-w); min-height:54px; justify-content:center; padding:0; }
+    .nav-rail-chevron{ display:none; }
     :root body:has(.wrap > .posture-split:not([style*="none"])) .app-footer{
       height:calc(20px + env(safe-area-inset-bottom, 0px)); padding:3px 0 0; text-align:right;
     }
@@ -5605,8 +5630,10 @@
     /* Belongs to the session, so it spans the session pane rather than the
        whole screen: from the column's left edge to the crease gutter. */
     .sticky-day-header{
-      left:max(0px, (100vw - var(--wrap-max)) / 2);
-      right:calc(50vw + var(--pane-gap) / 2);
+      /* v3.723 (UX-82): from the rail to the left pane's own edge (50vw only
+         matched it while the gutters were equal). */
+      left:max(var(--rail-w), (100vw - var(--wrap-max)) / 2);
+      right:calc(100vw - var(--open-col-left) - var(--open-col-w));
     }
     /* OPEN CHROME (v3.498): the bars that float over the page stay in the
        left pane instead of stretching across the fold. A sidebar was the
@@ -5614,7 +5641,6 @@
        wide, narrower than a phone; so the familiar bottom bar keeps its
        shape, a pane wide. The date bar, rest timer and undo toast follow it. --open-col-left/--open-col-w are the left
        column's edge and width (the [HINGE] block restates them on the fold). */
-    .nav-pills{ left:var(--open-col-left); right:auto; width:var(--open-col-w); }
     .log-date-bar{ max-width:var(--open-col-w); }
     :root body .rest-timer, .undo-toast{
       left:calc(var(--open-col-left) + var(--open-col-w) / 2);
@@ -5694,9 +5720,11 @@
     .posture-split{
       grid-template-columns:calc(var(--hinge-l) - 12px - var(--gutter-l)) minmax(0, 1fr);
     }
-    .sticky-day-header{ left:0; right:calc(100vw - var(--hinge-l) + 12px); }
-    :root{ --open-col-left:var(--gutter-l, 18px); --open-col-w:calc(var(--hinge-l) - 12px - 18px);
-      --open-col2-left:calc(var(--hinge-r) + 12px); --open-col2-w:calc(100vw - var(--hinge-r) - 12px - var(--gutter-r, 18px)); }
+    .sticky-day-header{ left:var(--rail-w); right:calc(100vw - var(--hinge-l) + 12px); }
+    /* v3.723 (UX-82): the open gutters, defined on :root (--gutter-l/-r live
+       on .wrap, so these always fell back to 18px), and the rail's edge. */
+    :root{ --open-col-left:var(--open-gutter-l); --open-col-w:calc(var(--hinge-l) - 12px - var(--open-gutter-l));
+      --open-col2-left:calc(var(--hinge-r) + 12px); --open-col2-w:calc(100vw - var(--hinge-r) - 12px - var(--open-gutter-r)); }
     #analysisView{ grid-template-columns:calc(var(--hinge-l) - 12px - var(--gutter-l)) minmax(0, 1fr); } /* v3.502 */
   }
 
@@ -7858,7 +7886,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.722';
+const APP_VERSION = '3.723';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9879,6 +9907,10 @@ const WHATS_NEW = {
   '3.722': { headline: 'Unfolded, Coach\'s message box stays in reach', points: [
     'On a foldable opened flat, the box to message your coach sits at the foot of the left page, above the keyboard while you type, however long the conversation.',
     'The API-key and clip notes on Coach are plain text now, so the form check starts higher. Their words haven\'t changed.',
+  ]},
+  '3.723': { headline: 'Unfolded, the tabs move to a rail on the left', points: [
+    'On a foldable opened flat, the tabs, Search, Coach and Settings sit in a slim rail down the left edge, so both pages get the full height and sit evenly either side of the fold.',
+    'The tabs are the same, in the same order. On a phone nothing changes.',
   ]},
 };
 

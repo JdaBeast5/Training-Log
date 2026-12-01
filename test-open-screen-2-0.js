@@ -47,6 +47,7 @@ const px = cssPx;
 function openVars(vw){
   const v = { vw, '--wrap-max': decl(':root', '--wrap-max'), '--pane-gap': decl(':root', '--pane-gap') };
   // 2026-12-01 (v3.718, UX-75): --open-col-* read the open gutters.
+  v['--rail-w'] = decl(':root', '--rail-w'); // 2026-12-01 (v3.723, UX-82): the left gutter clears the rail
   v['--open-gutter-l'] = decl(':root', '--open-gutter-l');
   v['--open-gutter-r'] = decl(':root', '--open-gutter-r');
   v['--open-col-left'] = decl(':root', '--open-col-left');
@@ -54,28 +55,37 @@ function openVars(vw){
   return v;
 }
 
-test('REAL formulas (v3.498): the tab bar spans exactly the left pane, ending before the fold gutter', (assert)=>{
+// 2026-12-01 (v3.723, UX-82, owner's pick A): the tab bar is a rail on the
+// left edge (it spanned the left pane at the screen's foot until now). With no
+// insets the rail is its 64 minimum and the left pane starts 12 past it.
+test('REAL formulas (v3.723): the tabs are a full-height rail on the left edge; the left pane starts 12px past it', (assert)=>{
   for(const vw of [890, 904, 861]){
     const v = openVars(vw);
-    const left = px(decl('.nav-pills', 'left'), v), width = px(decl('.nav-pills', 'width'), v);
-    assert.equal(left, 18, `starts at the page gutter (${vw})`);
-    assert.equal(left + width, vw / 2 - 12, `ends 12px before the middle (${vw})`);
+    assert.equal(decl('.nav-pills', 'left'), '0');
+    assert.equal(decl('.nav-pills', 'top'), '0');
+    assert.equal(decl('.nav-pills', 'bottom'), '0');
     assert.equal(decl('.nav-pills', 'right'), 'auto');
+    assert.equal(px(decl('.nav-pills', 'width'), v), 64, `the rail's minimum width (${vw})`);
+    assert.equal(px('var(--open-col-left)', v), 64 + 12, `the left pane clears it (${vw})`);
   }
 });
 
 // 2026-11-24 (v3.654, UX-17c): the gym offer left the list with Gym mode's CSS.
 test('REAL formulas (v3.498): the date bar, rest timer and undo toast centre on the left pane', (assert)=>{
   const v = openVars(904);
-  assert.equal(px(decl('.log-date-bar', 'max-width'), v), 904 / 2 - 12 - 18);
+  // 2026-12-01 (v3.723, UX-82): the left pane runs 76..469 with the rail (it was 18..440).
+  const w = (904 - 76 - 18 - 24) / 2;
+  assert.equal(px(decl('.log-date-bar', 'max-width'), v), w);
   const sel = ':root body .rest-timer, .undo-toast';
-  assert.equal(px(decl(sel, 'left'), v), 18 + (904 / 2 - 30) / 2, 'centre of the left pane');
+  assert.equal(px(decl(sel, 'left'), v), 76 + w / 2, 'centre of the left pane');
 });
 
 test('REAL formulas (v3.498): with a reported fold, the pane is measured from the fold', (assert)=>{
   const left = decl(':root', '--open-col-left', HINGE), w = decl(':root', '--open-col-w', HINGE);
-  const v = { vw:904, foldL:500, '--hinge-l':'env(viewport-segment-right 0 0, 50vw)', '--gutter-l':'18px' };
-  assert.equal(px(left, v), 18);
+  // 2026-12-01 (v3.723, UX-82): measured from the open gutters (on :root, past the rail), not .wrap's.
+  const v = { vw:904, foldL:500, '--hinge-l':'env(viewport-segment-right 0 0, 50vw)', '--wrap-max':'100vw',
+    '--rail-w':decl(':root', '--rail-w'), '--open-gutter-l':decl(':root', '--open-gutter-l') };
+  assert.equal(px(left, v), 76);
   assert.equal(px(left, v) + px(w, v), 488, 'ends 12px before an off-centre fold at 500');
 });
 
@@ -314,13 +324,16 @@ test('REAL formulas (v3.505): the right column mirrors the left one about the mi
     const l1 = px('var(--open-col-left)', v), w1 = px('var(--open-col-w)', v);
     const l2 = px('var(--open-col2-left)', v), w2 = px('var(--open-col2-w)', v);
     assert.equal(w2, w1, `same width (${vw})`);
-    assert.equal(l2 + w2, vw - l1, `the same margin on the right (${vw})`);
+    // 2026-12-01 (v3.723, UX-82): the right edge is the page's right gutter (the left one also clears the rail).
+    const margin = Math.max(0, (vw - 1080) / 2);
+    assert.equal(l2 + w2, vw - margin - px('var(--open-gutter-r)', v), `to the right gutter (${vw})`);
     assert.equal(l2 - (l1 + w1), 24, `the pane gap between them (${vw})`);
   }
 });
 
 test('REAL formulas (v3.505): with a reported fold, the right column starts 12px past its far edge', (assert)=>{
-  const v = { vw:904, foldL:500, foldR:530, '--hinge-l':'env(viewport-segment-right 0 0, 50vw)', '--hinge-r':'env(viewport-segment-left 1 0, 50vw)' };
+  const v = { vw:904, foldL:500, foldR:530, '--hinge-l':'env(viewport-segment-right 0 0, 50vw)', '--hinge-r':'env(viewport-segment-left 1 0, 50vw)',
+    '--wrap-max':'100vw', '--open-gutter-r':decl(':root', '--open-gutter-r') }; // 2026-12-01 (v3.723, UX-82): the open gutter, not .wrap's
   const l = px(decl(':root', '--open-col2-left', HINGE), v), w = px(decl(':root', '--open-col2-w', HINGE), v);
   assert.equal(l, 542);
   assert.equal(l + w, 904 - 18, 'to the page gutter');

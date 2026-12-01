@@ -89,7 +89,7 @@ test('REAL formulas (v3.496): an off-centre fold with a physical gap is respecte
 test('REAL formulas (v3.496): the sticky day header spans the session pane up to the fold', (assert)=>{
   const h = rule(HINGE, '.sticky-day-header');
   const v = { vw:904, foldL:500, foldR:530 };
-  assert.equal(decl(h, 'left'), '0');
+  assert.equal(decl(h, 'left'), 'var(--rail-w)'); // 2026-12-01 (v3.723, UX-82): after the rail (was 0)
   assert.equal(904 - px(decl(h, 'right').replace('var(--hinge-l)', 'env(viewport-segment-right 0 0, 50vw)'), v), 488);
 });
 

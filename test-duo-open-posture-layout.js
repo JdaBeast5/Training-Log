@@ -170,13 +170,18 @@ test('two EQUAL columns (so the gutter sits on the crease) and the session pane 
 test('sticky day header spans the session pane, ending at the crease gutter (Duo) and at column 1\'s edge (wider)', (assert)=>{
   const root = wideRule(':root');
   const h = wideRule('.sticky-day-header');
+  // 2026-12-01 (v3.723, UX-82): it starts after the rail and ends at the left
+  // pane's own edge (cssPx: the rail's clamp and the open gutters, no insets).
+  const { cssPx } = require('./testHelpers.js');
   for(const vw of [890, 1180]){
-    const vars = { vw, '--wrap-max': decl(root, '--wrap-max'), '--pane-gap': decl(root, '--pane-gap') };
-    const left = px(decl(h, 'left'), vars), right = px(decl(h, 'right'), vars);
-    const wrapMax = px('var(--wrap-max)', vars), gap = px('var(--pane-gap)', vars);
+    const vars = { vw };
+    for(const n of ['--wrap-max', '--pane-gap', '--rail-w', '--open-gutter-l', '--open-gutter-r', '--open-col-left', '--open-col-w']) vars[n] = decl(root, n);
+    const left = cssPx(decl(h, 'left'), vars), right = cssPx(decl(h, 'right'), vars);
+    const wrapMax = cssPx('var(--wrap-max)', vars), gap = cssPx('var(--pane-gap)', vars);
     const wrapLeft = Math.max(0, (vw - wrapMax) / 2), wrapW = Math.min(vw, wrapMax);
-    const col1Right = wrapLeft + 18 + (wrapW - 36 - gap) / 2;
-    assert.equal(left, wrapLeft, `left edge at ${vw}`);
+    const gutterL = Math.max(18, 64 + 12 - wrapLeft);
+    const col1Right = wrapLeft + gutterL + (wrapW - gutterL - 18 - gap) / 2;
+    assert.equal(left, Math.max(64, wrapLeft), `left edge at ${vw}: after the rail`);
     assert.equal(vw - right, col1Right, `right edge at ${vw}`);
   }
 });

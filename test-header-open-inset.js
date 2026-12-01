@@ -32,14 +32,18 @@ const topRules = sel => [...sheet.cssRules].filter(r => r.selectorText === sel);
 const last = (rules, prop) => rules.map(r => r.style.getPropertyValue(prop)).filter(Boolean).pop();
 const BUTTONS = ['.settings-cog', '.header-search', '.coach-fab'];
 
-test('criterion 1: unfolded, the cog is right:0 and the three buttons are 44px apart', (assert)=>{
-  const rights = BUTTONS.map(sel => last(openRules(sel), 'right'));
-  assert.deepStrictEqual(rights, ['0px', '44px', '88px']);
-  const n = rights.map(parseFloat);
-  assert.strictEqual(n[1] - n[0], 44);
-  assert.strictEqual(n[2] - n[1], 44);
-  // The eyebrow clears the row by 4px, as on the phone (78 + 44 + 4 = 126 there; 88 + 44 + 4 here).
-  assert.strictEqual(last(openRules('.eyebrow-row'), 'padding-right'), '136px');
+// 2026-12-01 (v3.723, UX-82): the rail replaced this item's right-anchored rule
+// (as UX-77's spec said it would): unfolded, the header's buttons are in the
+// rail on the left, so none is anchored near the status column at all.
+const OPEN_SEL = ['.brand-mark', '.header-search', '.coach-fab', '.settings-cog'].map(s => '.wrap > header ' + s).join(', ');
+test('criterion 1 (v3.723): unfolded, the header buttons sit in the rail (fixed, right:auto), clear of the status column', (assert)=>{
+  const rules = [...open[0].cssRules].filter(r => r.selectorText === OPEN_SEL);
+  assert.strictEqual(rules.length, 1);
+  assert.strictEqual(rules[0].style.getPropertyValue('position'), 'fixed');
+  assert.strictEqual(rules[0].style.getPropertyValue('right'), 'auto');
+  assert.match(rules[0].style.getPropertyValue('left'), /var\(--rail-w\)/);
+  assert.strictEqual(last(openRules('.eyebrow-row'), 'padding-right'), '0px', 'the eyebrow runs to the gutter');
+  for(const sel of BUTTONS) assert.strictEqual(openRules(sel).filter(r => /^-?\d/.test(r.style.getPropertyValue('right'))).length, 0, sel + ' has no right offset unfolded');
 });
 
 test('criterion 2: on the phone (outside the open block) the cog is still right:-10px, search 34px, coach 78px', (assert)=>{

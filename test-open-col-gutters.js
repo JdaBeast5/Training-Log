@@ -38,7 +38,7 @@ const ROOT = openRoot();
 const get = n => ROOT.getPropertyValue(n).trim();
 function vars(vw, insets){
   const v = {vw, insets};
-  for(const n of ['--wrap-max', '--pane-gap', '--open-gutter-l', '--open-gutter-r', '--open-col-left', '--open-col-w', '--open-col2-left', '--open-col2-w']) v[n] = get(n);
+  for(const n of ['--wrap-max', '--pane-gap', '--rail-w' /* v3.723 (UX-82) */, '--open-gutter-l', '--open-gutter-r', '--open-col-left', '--open-col-w', '--open-col2-left', '--open-col2-w']) v[n] = get(n);
   return v;
 }
 
@@ -52,24 +52,34 @@ test('criterion 1: in the CSSOM, --open-col-w reads both open gutters and no lon
   assert.match(get('--open-col-left'), /var\(--open-gutter-l\)/);
 });
 
-test('criterion 2: at the Duo (951, right inset 84) the panes are 412.5 and the right column starts at 454.5; at 904 with none, 422 and 464 (v3.701)', (assert)=>{
+// 2026-12-01 (v3.723, UX-82): the rail (72 on the Duo) takes the left edge and
+// the left gutter clears it by 12, so the Duo's pages are 379.5 each,
+// symmetric about the crease (84 | 379.5 | 24 | 379.5 | 84). With no insets the
+// rail is its 64 minimum: gutter 76, panes 393, the right column at 493.
+// (v3.718 pinned 412.5 / 454.5 and 422 / 464, before the rail.)
+test('criterion 2: at the Duo (951, right inset 84) the panes are 379.5 and the right column starts at 487.5; at 904 with none, 393 and 493', (assert)=>{
   const duo = vars(951, {right: 84, left: 0});
   assert.strictEqual(cssPx(duo['--pane-gap'], duo), 24, 'anchor: the pane gap');
-  assert.strictEqual(cssPx(duo['--open-col-left'], duo), 18);
-  assert.strictEqual(cssPx(duo['--open-col-w'], duo), 412.5);
-  assert.strictEqual(cssPx(duo['--open-col2-left'], duo), 454.5);
-  assert.strictEqual(cssPx(duo['--open-col2-w'], duo), 412.5);
+  assert.strictEqual(cssPx(duo['--rail-w'], duo), 72);
+  assert.strictEqual(cssPx(duo['--open-col-left'], duo), 84);
+  assert.strictEqual(cssPx(duo['--open-col-w'], duo), 379.5);
+  assert.strictEqual(cssPx(duo['--open-col2-left'], duo), 487.5);
+  assert.strictEqual(cssPx(duo['--open-col2-w'], duo), 379.5);
   assert.strictEqual(cssPx(duo['--open-col2-left'], duo) + cssPx(duo['--open-col2-w'], duo), 951 - 84, 'the right column ends at the inset');
+  assert.strictEqual(cssPx(duo['--open-col-left'], duo) + cssPx(duo['--open-col-w'], duo) + 12, 951 / 2, 'symmetric about the crease');
   const flat = vars(904, {});
-  assert.strictEqual(cssPx(flat['--open-col-w'], flat), 422);
-  assert.strictEqual(cssPx(flat['--open-col2-left'], flat), 464);
+  assert.strictEqual(cssPx(flat['--rail-w'], flat), 64);
+  assert.strictEqual(cssPx(flat['--open-col-w'], flat), 393);
+  assert.strictEqual(cssPx(flat['--open-col2-left'], flat), 493);
   // Wider than --wrap-max: the side margin takes the inset first.
   const wide = vars(1280, {right: 84});
   assert.strictEqual(cssPx(wide['--open-gutter-r'], wide), 18, 'a 100px side margin already clears an 84 inset');
 });
 
 // 2026-12-01 (v3.721, UX-78): +2, the milestone banner docks to the right column (left, width).
-test('criterion 3: the chrome still reads the column tokens: var(--open-col uses are 19 (v3.701\'s 17, plus UX-78\'s banner)', (assert)=>{
+// 2026-12-01 (v3.723, UX-82): -2, the tab bar is the rail now (no left/width from the column);
+// +2, the sticky day header ends at the left pane's own edge (--open-col-left + --open-col-w).
+test('criterion 3: the chrome still reads the column tokens: var(--open-col uses are 19 (v3.701\'s 17, + UX-78\'s banner, - the bar that became the rail, + the sticky header)', (assert)=>{
   assert.strictEqual((src.match(/var\(--open-col/g) || []).length, 19);
 });
 

@@ -474,9 +474,10 @@ function cssPx(expr, v){
   e = e.replace(/env\(viewport-segment-right 0 0, 50vw\)/g, String(v.foldL))
        .replace(/env\(viewport-segment-left 1 0, 50vw\)/g, String(v.foldR))
        .replace(/(\d+(?:\.\d+)?)vw/g, (_, n)=> String(v.vw * n / 100))
-       .replace(/(\d+(?:\.\d+)?)px/g, '$1').replace(/\bcalc\(/g, '(').replace(/\bmax\(/g, 'Math.max(').replace(/\bmin\(/g, 'Math.min(');
-  if(/[a-z]/i.test(e.replace(/Math\.(max|min)/g, ''))) throw new Error('could not resolve ' + expr + ' -> ' + e);
-  return Function('return (' + e + ')')();
+       .replace(/(\d+(?:\.\d+)?)px/g, '$1').replace(/\bcalc\(/g, '(').replace(/\bclamp\(/g, '__clamp(').replace(/\bmax\(/g, 'Math.max(').replace(/\bmin\(/g, 'Math.min(');
+  // 2026-12-01 (v3.723, UX-82): clamp(min, val, max), for the rail's width.
+  if(/[a-z]/i.test(e.replace(/Math\.(max|min)|__clamp/g, ''))) throw new Error('could not resolve ' + expr + ' -> ' + e);
+  return Function('const __clamp = (lo, v, hi) => Math.min(Math.max(lo, v), hi); return (' + e + ')')();
 }
 
 module.exports = {
