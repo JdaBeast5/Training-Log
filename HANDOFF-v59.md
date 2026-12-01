@@ -2046,3 +2046,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72m2 UX-98 (Progress's lift chips on the left page), then 72n UX-79.
 - v3.725 (UX-98, PR #339, on #338): open `.progress-lead > .pl-lifts` is column 1. With UX-97 the Duo harness's checks 1-4 and 6 all pass; check 5 is UX-80's.
 - **Next:** 72n UX-79 (one row of chrome per page), then 72o UX-80, 72q UX-84.
+- v3.726 (UX-79, PR #340): `body.open-posture` (syncOpenPostureClass, in arrangeLearnForPosture's deferred block). Open-posture rules under `body.open-posture:has(.wrap > .posture-split:not([style*="none"]))` put the header over the left page (`--open-head-h` 96px) and the date stepper on the title row.
+- **Next:** 72o UX-80 (Log set on screen unfolded; check 5 now fails in 2 states), then 72q UX-84.
