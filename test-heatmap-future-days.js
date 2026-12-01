@@ -19,6 +19,11 @@ const src = readIndexSource();
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 function grid(month){
   const { window } = runJsdom('<div id="historyHeatmapMonthLabel"></div><div id="historyHeatmapGrid"></div><button id="historyHeatmapNextMonth"></button>', `
+    // 2026-12-01: the clock is frozen too, not only getTodayKey. The month view
+    // reads new Date() for the next-month button, so on a real date past
+    // November criterion 1's "can't go past this month" failed.
+    (function(){ const RealDate = Date, FROZEN = new RealDate(2026, 10, 2, 12).getTime();
+      window.Date = class extends RealDate { constructor(...a){ if(a.length) super(...a); else super(FROZEN); } static now(){ return FROZEN; } }; })();
     function getTodayKey(){ return '2026-11-02'; } window.__jumps = []; function jumpToHistoryDay(k){ window.__jumps.push(k); }
     var historyHeatmapViewYear = 2026, historyHeatmapViewMonth = ${month};
     var _historyHeatmapDayStatus = new Map([['2026-10-05','trained'],['2026-10-06','rest'],['2026-10-07','off'],['2026-11-01','trained'],['2026-11-02','rest']]);
