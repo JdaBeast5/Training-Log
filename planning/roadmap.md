@@ -234,6 +234,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 72k. **UX-78:** the milestone banner docks to the right page (D8) *(ready after UX-75, whose column tokens it docks to)*
    - 72l. **UX-81:** Coach's composer at the left page's foot, above the keyboard; the disclaimers keep their words *(ready after UX-75)*
    - 72m. **UX-82:** unfolded navigation: the rail on the left *(ready after UX-77; owner 2026-11-30: option A, "Go with your recommendation"; always on the left, because the clock stays on the right in both orientations)*
+   - 72m1. **UX-97:** the open chevrons don't overhang the left page, so Food and History pass the sideways-scroll check (UX-76's follow-up) *(ready; owner 2026-12-01: "Go with your recommendations")*
+   - 72m2. **UX-98:** Progress's lift chips stay on the left page, clear of the crease (UX-82's follow-up) *(ready; owner 2026-12-01, the same answer)*
    - 72n. **UX-79:** one row of chrome per page; the right page starts at the top (D5, D9) *(ready after UX-82; built to the rail renders)*
    - 72o. **UX-80:** Log set on screen unfolded, without scrolling *(ready after UX-79; the mission item: one tap per set on the device he trains with)*
    - 72p. **UX-83:** Progress scrolls inside itself unfolded (D6, the device-only bar drift) *(waiting on UX-92's readout, which the owner sends once UX-92 ships)*
