@@ -35,9 +35,11 @@ test('in the open-posture block: the lead is a two-column grid, as #analysisView
   assert.strictEqual(lead[0].r.style.getPropertyValue('max-width'), 'none', 'not the 402 cap');
 });
 
-test('the placement: chips span; label, figure and chart left; next and ledger right', (assert)=>{
+// 2026-12-01 (v3.725, UX-98, owner 2026-12-01: "Go with your recommendations"):
+// the chips end at the left page (they spanned both and crossed the crease).
+test('the placement: chips, label, figure and chart left; next and ledger right', (assert)=>{
   const col = sel => (inMedia('.progress-lead > ' + sel)[0] || {r: {style: {getPropertyValue: () => ''}}}).r.style.getPropertyValue('grid-column');
-  assert.strictEqual(col('.pl-lifts'), '1 / -1');
+  assert.strictEqual(col('.pl-lifts'), '1');
   for(const s of ['.pl-label', '.pl-answer', '.e1rm-chart']) assert.strictEqual(col(s), '1', s);
   for(const s of ['.pl-next', '.muscle-ledger']) assert.strictEqual(col(s), '2', s);
   assert.ok(media.some(x => /:not\(:has\(> \.pl-answer\)\) > \.muscle-ledger/.test(x.r.selectorText)), 'a lead with only the ledger spans both');

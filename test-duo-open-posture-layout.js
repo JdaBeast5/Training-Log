@@ -278,5 +278,19 @@ test('UX-97 criterion 1: .nutrition-header .ex-chevron is a 1em square box', (as
   assert.strictEqual(last('margin-left'), '10px', 'its spacing is unchanged');
 });
 
+// 2026-12-01 (v3.725, UX-98): Progress's lift chips end at the left page, so
+// none sits on the crease; outside the open block the row is unchanged.
+// Sabotage: restore 1 / -1 and criterion 1 fails.
+test('UX-98 criterion 1: unfolded, .progress-lead > .pl-lifts is grid-column 1; the phone row is unchanged', (assert)=>{
+  const rules = openCssom()('.progress-lead > .pl-lifts');
+  assert.strictEqual(rules.length, 1);
+  assert.strictEqual(rules[0].style.getPropertyValue('grid-column'), '1');
+  const { JSDOM } = require('jsdom');
+  const css = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const base = [...new JSDOM(`<!DOCTYPE html><style>${css}</style>`).window.document.styleSheets[0].cssRules].filter(r => r.selectorText === '.pl-lifts');
+  assert.strictEqual(base.length, 1);
+  assert.strictEqual(base[0].style.getPropertyValue('overflow-x'), 'auto', 'still a swipeable row');
+});
+
 run();
 

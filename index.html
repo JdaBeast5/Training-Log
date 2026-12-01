@@ -5624,7 +5624,9 @@
       max-width:none; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);
       column-gap:var(--pane-gap); align-items:start;
     }
-    .progress-lead > .pl-lifts{ grid-column:1 / -1; grid-row:1; }
+    /* v3.725 (UX-98, owner 2026-12-01): the lift chips end at the left page
+       (they spanned both and ran across the crease); still a swipeable row. */
+    .progress-lead > .pl-lifts{ grid-column:1; grid-row:1; }
     .progress-lead > .pl-label{ grid-column:1; grid-row:2; }
     .progress-lead > .pl-answer{ grid-column:1; grid-row:3; }
     .progress-lead > .e1rm-chart{ grid-column:1; grid-row:4 / span 2; }
@@ -7890,7 +7892,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.724';
+const APP_VERSION = '3.725';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9918,6 +9920,9 @@ const WHATS_NEW = {
   ]},
   '3.724': { headline: 'Unfolded, Food and History sit still', points: [
     'On a foldable opened flat, the arrow beside an open section no longer pokes past the left page, so Food and History can\'t be nudged sideways at all.',
+  ]},
+  '3.725': { headline: 'Unfolded, Progress\'s lifts stay on one page', points: [
+    'On a foldable opened flat, the row of lifts at the top of Progress ends at the left page instead of running across the fold. Swipe it to see the rest.',
   ]},
 };
 
