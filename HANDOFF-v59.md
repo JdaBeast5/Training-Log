@@ -2041,3 +2041,6 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.723 (UX-82, PR #336): the open-posture rail. `--rail-w`, `--above-bar` (inset + 12) and `--open-gutter-l` (clears the rail) on the open `:root`; `:root body .wrap` takes the open gutters; header buttons `position:fixed` in the rail; `[HINGE]` reads `--open-gutter-*`. `cssPx` handles `clamp()`.
 - **Flagged:** Progress's `.pl-lifts` chip row spans both pages and crosses the crease (harness check 4 on Progress); the chevrons' 2 pt overhang (check 3) awaits the owner.
 - **Next:** 72n UX-79 (one row of chrome per page), then 72o UX-80 (Log set on screen unfolded), 72q UX-84.
+- Owner 2026-12-01 "Go with your recommendations": UX-97 and UX-98 added (PR #337, planning), slots 72m1-72m2.
+- v3.724 (UX-97, PR #338, on #337): `.nutrition-header .ex-chevron` is a 1em square.
+- **Next:** 72m2 UX-98 (Progress's lift chips on the left page), then 72n UX-79.

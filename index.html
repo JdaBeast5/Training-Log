@@ -2609,6 +2609,10 @@
   /* The label group must not shove the chevron off the edge on narrow screens. */
   .nutrition-header > span:first-child{ min-width:0; display:flex; align-items:center; }
   .nutrition-header .ex-chevron{ margin-left:10px; }
+  /* v3.724 (UX-97): a square box, so the open card's 90° turn doesn't widen
+     it (a 13px glyph on a taller line overhung the open screen's left page by
+     1.5pt, enough to make it scroll sideways). The glyph is unchanged. */
+  .nutrition-header .ex-chevron{ display:inline-flex; width:1em; height:1em; align-items:center; justify-content:center; }
 
   /* Training Style, expanded. Same hairline device as the provenance panel's
      eyebrow, so the card and the panel inside it read as one idea rather than
@@ -7886,7 +7890,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.723';
+const APP_VERSION = '3.724';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9911,6 +9915,9 @@ const WHATS_NEW = {
   '3.723': { headline: 'Unfolded, the tabs move to a rail on the left', points: [
     'On a foldable opened flat, the tabs, Search, Coach and Settings sit in a slim rail down the left edge, so both pages get the full height and sit evenly either side of the fold.',
     'The tabs are the same, in the same order. On a phone nothing changes.',
+  ]},
+  '3.724': { headline: 'Unfolded, Food and History sit still', points: [
+    'On a foldable opened flat, the arrow beside an open section no longer pokes past the left page, so Food and History can\'t be nudged sideways at all.',
   ]},
 };
 

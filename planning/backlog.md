@@ -6635,7 +6635,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-duo-open-posture-layout.js`. Sabotage: drop the width and height, and criterion 1 fails.
 - **Files:** `index.html` (2611, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Every card header that collapses uses this chevron, so it's checked at 402 as well as unfolded.
-- **Status:** ready (owner 2026-12-01: "Go with your recommendations"). Slot 72m1, right after UX-82.
+- **Status:** done (v3.724, PR #338) (owner 2026-12-01: "Go with your recommendations"). Slot 72m1, right after UX-82.
 
 ### UX-98: Unfolded, Progress's lift chips stay on the left page (follow-up to UX-82)
 - **Why (builder, measured at v3.723):**

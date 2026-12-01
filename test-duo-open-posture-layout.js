@@ -263,5 +263,20 @@ test('UX-78 criterion 2: the phone rule is unchanged (16px from both edges, or t
   assert.strictEqual(top[0].style.getPropertyValue('bottom'), 'calc(var(--above-bar) + 12px)');
 });
 
+// 2026-12-01 (v3.724, UX-97): the open chevron is a square box, so its 90°
+// turn doesn't widen it past the left page (it overhung by 1.5pt on Food and
+// History, so the pane could scroll sideways). Sabotage: drop the width and
+// height and criterion 1 fails.
+test('UX-97 criterion 1: .nutrition-header .ex-chevron is a 1em square box', (assert)=>{
+  const { JSDOM } = require('jsdom');
+  const css = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const rules = [...new JSDOM(`<!DOCTYPE html><style>${css}</style>`).window.document.styleSheets[0].cssRules].filter(r => r.selectorText === '.nutrition-header .ex-chevron');
+  const last = p => rules.map(r => r.style.getPropertyValue(p)).filter(Boolean).pop();
+  assert.ok(rules.length >= 1, 'anchor');
+  assert.strictEqual(last('width'), '1em');
+  assert.strictEqual(last('height'), '1em');
+  assert.strictEqual(last('margin-left'), '10px', 'its spacing is unchanged');
+});
+
 run();
 
