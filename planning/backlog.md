@@ -6522,7 +6522,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-duo-open-posture-layout.js`. Sabotage: remove the rule, and criterion 1 must fail.
 - **Files:** `index.html` (2008, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: the suites that read `celebrate-banner` (`test-moments.js`, `test-coach-header-button.js`, `test-tap-counts.js`, `test-css-mechanical-token-dedup.js`; re-grep). A rule count that moves because of this one added rule is a §4a re-pin.
 - **Risk:** low.
-- **Status:** ready (after UX-75) *(build-automator, 2026-11-30: was "after TOOL-03". It docks to `--open-col2-left`/`--open-col2-w`, which are off by the inset error until UX-75 lands, so check 6 can't honestly pass before then. UX-75 waits for TOOL-03, so this still does too.)*
+- **Status:** done (v3.721, PR #334); was ready (after UX-75) *(build-automator, 2026-11-30: was "after TOOL-03". It docks to `--open-col2-left`/`--open-col2-w`, which are off by the inset error until UX-75 lands, so check 6 can't honestly pass before then. UX-75 waits for TOOL-03, so this still does too.)*
 
 ### UX-79: Unfolded, one row of chrome per page; the right page starts at the top (F10, D5, D9)
 - **Why:** unfolded, Today's header takes 237 pt (eyebrow, title, profile line, streak, then the date bar) across both pages, but only fills the left. The left pane's visible window is 321 pt, less than half a phone's, and the right page opens on a 237 pt empty band (the Today screenshot; §10.2 D5, D9). Height is the scarce dimension at 669 pt; this item gives it back.

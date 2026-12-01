@@ -2034,3 +2034,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72j UX-77, then 72k UX-78, 72l UX-81.
 - v3.720 (UX-77, PR #333): open-posture `.wrap > header .settings-cog/.header-search/.coach-fab/.eyebrow-row`. UX-82 removes these when the rail lands.
 - **Next:** 72k UX-78 (milestone banner docks to the right page), 72l UX-81, then 72m UX-82 (rail).
+- v3.721 (UX-78, PR #334): open-posture `.celebrate-banner` docks to `--open-col2-*`.
+- **Next:** 72l UX-81 (Coach's composer), then 72m UX-82 (rail; removes UX-77's open header rule).
