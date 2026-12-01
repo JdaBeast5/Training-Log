@@ -6510,7 +6510,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Files:** `index.html` (2159, 2168, 2944, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-header-refresh.js`, `test-tab-header.js` (UX-52; it pins `right:-10px`).
 - **Risk:** low. The owner picked the rail (UX-82 A, 2026-11-30), so UX-82 moves these buttons into it and **removes this item's open-posture rule in the same version** (no sweep follows). It still ships first: it's one small version, it fixes D1 now, and UX-82 waits for it.
 - **Device (after merge):** the cog clears the clock on every tab.
-- **Status:** ready (after TOOL-03)
+- **Status:** done (v3.720, PR #333)
 
 ### UX-78: The milestone banner docks to the right page, like the sheets (F7, D8)
 - **Why:** on the owner's Today screenshot, "8 weeks in a row" spans both pages across the crease, over the cover. `.celebrate-banner` (2008) is `position:fixed` from `left:16` to `right:16` across the whole screen. Sheets have docked to the right pane since v3.505 (5658–5685); the banner never joined them.
