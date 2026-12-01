@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.714';
+const APP_VERSION = '3.715';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9808,6 +9808,10 @@ const WHATS_NEW = {
   ]},  '3.714': { headline: 'Breaths and rounds log as written', points: [
     'A yoga pose written "5 breaths ×3" now fills in 5 breaths, not 3, and the box says Breaths instead of Reps.',
     'A flow written "5 rounds" logs one round per tap, so five taps make 5 rounds, not 25. A pose of "5 breaths/side" is one hold, not three.',
+  ]},
+  '3.715': { headline: 'Timed sets read as time', points: [
+    'Sets written in minutes, like jump rope "6×1min", now say minutes on the cover and log "1 min", not reps.',
+    'A pose held on each side shows its time on the set chips ("20-30 s"), and the cover says "each side" in words. One log covers both sides.',
   ]},
 };
 
@@ -28444,7 +28448,8 @@ function getSetFieldUnit(setsStr){
   // Matches the same "45s" / "20-30s" hold-duration format already
   // established in parseEstimatedMinutes above, not just the full word "sec".
   if(/\d\s*s(?:ec)?\b/i.test(setsStr) && !/\breps?\b/i.test(setsStr)) return 'sec';
-  if(/\b(min|hour|hr)\b/i.test(setsStr) && !/\breps?\b/i.test(setsStr)) return 'min';
+  // v3.715 (UX-93): "4×2min" counts minutes too (no word boundary before "min").
+  if(/\d\s*(?:min|mins|minutes?|hours?|hrs?)\b|\b(?:min|hour|hr)\b/i.test(setsStr) && !/\breps?\b/i.test(setsStr)) return 'min';
   return 'reps';
 }
 
@@ -34353,8 +34358,12 @@ function renderUpNext(){
   const presc = target ? target.textContent.trim() : '';
   // v3.671 (UX-72): "4×AMRAP" in words.
   const amrap = /^(\d+)\s*×\s*AMRAP$/i.exec(presc);
+  const coverHold = /×/.test(presc) ? holdTargetText(presc.split('×')[1]) : null;
   document.getElementById('upNextTarget').textContent = target
-    ? (amrap ? `${amrap[1]} sets · as many reps as you can` : setUnit === 'reps' ? `${presc} reps` : presc.replace(/\s*×\s*/, ' × ').replace(/(\d)\s*s(?:ec)?\b/i, '$1 s'))
+    ? (amrap ? `${amrap[1]} sets · as many reps as you can` : setUnit === 'reps' ? `${presc} reps`
+      // v3.715 (UX-93): a hold ends in words ("3 × 20-30 s each side"); minutes read "1 min".
+      : coverHold ? `${presc.split('×')[0].trim()} × ${coverHold.words}`
+      : presc.replace(/\s*×\s*/, ' × ').replace(/(\d)\s*s(?:ec)?\b/i, '$1 s').replace(/(\d)\s*min\b/i, '$1 min'))
       + (rir ? ' · ' + rir.getAttribute('aria-label') : '') : '';
   setCoverThen(supersetThenLine(list, n.row)); // v3.657 (UX-63)
   const chip = list.querySelector(`.set-chip[data-ex-idx="${exIdx}"][data-set-idx="${n.row.dataset.setIdx}"]`);
@@ -34923,6 +34932,17 @@ function setChipLabel(v, row){
   return `${v.reps} ${unit}`;
 }
 
+// v3.715 (UX-93): a hold's target as a chip shows it ("20-30 s") and as words
+// ("20-30 s each side"); null when the target isn't a hold. One log per pose
+// covers both sides, so the chip needs only the time.
+function holdTargetText(target){
+  const m = /^(\d+(?:\s*-\s*\d+)?)\s*s(?:ec)?((?:\s*\/\s*[a-z]+)*)$/i.exec((target || '').trim());
+  if(!m) return null;
+  const chip = m[1].replace(/\s+/g, '') + ' s';
+  const each = m[2].split('/').map(w => w.trim().toLowerCase()).filter(Boolean).map(w => 'each ' + w);
+  return {chip, words: [chip, each.join(', ')].filter(Boolean).join(' ')};
+}
+
 // Initials of an exercise name, telling superset partners apart ("DC").
 function setChipOwnerTag(row){
   const name = ((row.querySelector('.set-row-owner') || {}).textContent || '').trim();
@@ -34969,6 +34989,7 @@ function renderSetChips(blockEl, glowRow){
     const owner = ((row.querySelector('.set-row-owner') || {}).textContent || '').trim();
     // Nothing to suggest yet (no history): the chip shows the prescription.
     const target = rangeFor[ex] || '';
+    const hold = holdTargetText(target); // v3.715 (UX-93)
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'set-chip is-' + state + (row === glowRow && loggable ? ' is-next' : '');
@@ -34977,8 +34998,9 @@ function renderSetChips(blockEl, glowRow){
     if(loggable) chip.dataset.loggable = '1';
     chip.innerHTML = (isPair ? `<span class="set-chip-tag">${escapeHtml(setChipOwnerTag(row))}</span>` : '')
       + (state === 'done' ? `<span class="set-chip-check" aria-hidden="true">${icon('check')}</span>` : '') // v3.604 (UX-23): shown outside gym mode
-      // v3.679: a timed target reads as its time ("45 s", "30-45 s"), not "×45s".
-      + `<span class="set-chip-val">${escapeHtml(label || (target ? (/\d\s*s(?:ec)?$/i.test(target) ? target.replace(/\s*s(?:ec)?$/i, ' s') : '×' + target) : 'Set ' + setNum))}</span>`
+      // v3.679: a timed target reads as its time ("45 s", "30-45 s"), not "×45s";
+      // v3.715 (UX-93): "20-30s/side" too, as "20-30 s" (holdTargetText).
+      + `<span class="set-chip-val">${escapeHtml(label || (target ? (hold ? hold.chip : '×' + target) : 'Set ' + setNum))}</span>`
       + (v.trend ? `<span class="set-chip-trend is-${v.trend}" aria-hidden="true">${icon(v.trend === 'up' ? 'arrowUp' : v.trend === 'same' ? 'equals' : 'arrowDown')}</span>` : '')
       + (v.done && row.dataset.pr === '1' ? '<span class="set-chip-pr" aria-hidden="true">PR</span>' : ''); // v3.665 (BL-82)
     // v3.651 (BL-79): a logged set's drops (from its drop rows, the source of truth).
@@ -34988,7 +35010,7 @@ function renderSetChips(blockEl, glowRow){
     }).filter(Boolean);
     if(drops.length) chip.insertAdjacentHTML('beforeend', '<span class="set-chip-drop" aria-hidden="true"></span>');
     // RPE is not on the chip (four sets fit one line without it); it is spoken, and shown in the sheet.
-    chip.setAttribute('aria-label', `${owner}, set ${setNum}: ${label || (target ? 'target ' + target + ' reps' : 'not logged')}${v.done && v.rpe ? ' at RPE ' + v.rpe : ''}`
+    chip.setAttribute('aria-label', `${owner}, set ${setNum}: ${label || (hold ? hold.words : target ? 'target ' + target + ' reps' : 'not logged')}${v.done && v.rpe ? ' at RPE ' + v.rpe : ''}`
       + (v.done ? ', logged' : loggable ? ', tap to log' : ', tap to enter')
       + (v.why ? `. ${v.why}` : v.trend === 'up' ? ', suggested increase' : v.trend === 'down' ? ', suggested lighter weight' : v.suggested ? ', suggested weight' : '')
       + (drops.length ? `, ${drops.length} drop${drops.length > 1 ? 's' : ''}: ${drops.join(', ')}` : '')

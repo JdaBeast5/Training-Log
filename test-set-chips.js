@@ -26,10 +26,10 @@ const { readIndexSource, extractConst, extractFunction, runJsdom, makeRunner } =
 
 const { test, run } = makeRunner('test-set-chips.js');
 const src = readIndexSource();
-const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel',
+const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */,
   'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'commitSet', 'logSetChip',
   // 2026-10-26 (v3.376): renderAllSetChips also renders each exercise's logger.
-  'renderExerciseLogger', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */,
+  'renderExerciseLogger', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */,
   // 2026-10-26 (v3.392): and gym mode's warm-up chips (a no-op with no ramp).
   'renderWarmupChips',
   // v3.303: the set-to-set recommendation and what it needs.
@@ -172,6 +172,45 @@ test('REAL CSSOM: chips are at least 44px tall (Apple HIG touch target) and the 
   const cs = window.getComputedStyle(window.document.querySelector('.set-chip'));
   assert.strictEqual(cs.minHeight, '44px');
   assert.ok(!/plate-blue-rgb|cta-glow/.test(html.match(/\.set-chip\.is-next\{[^}]*\}/)[0]), 'no glow on the chip');
+});
+
+// 2026-12-01 (v3.715, UX-93): a hold's chip shows its time only ("20-30 s"),
+// never "×" or "/side"; "each side" is said in words (aria-label here, the
+// cover's target line in test-cover-timed-rows). One helper, holdTargetText.
+// Sabotage: drop the helper from renderSetChips and criterion 3 fails.
+const holdRows = (name, n) => Array.from({length: n}, (_, i) => row(0, i, name, {rp: 'sec'})).join('');
+test('UX-93 criterion 3: Tree Pose 3×20-30s/side: every pending chip reads exactly "20-30 s"; no "×" or "/side"; the words say each side', (assert)=>{
+  const ui = mount(block(0, 'Tree Pose', '3×20-30s/side', holdRows('Tree Pose', 3)));
+  const vals = ui.chips().map(c => c.querySelector('.set-chip-val').textContent);
+  assert.strictEqual(vals.length, 3, 'anchor: three chips');
+  assert.deepStrictEqual(vals, ['20-30 s', '20-30 s', '20-30 s']);
+  assert.ok(!ui.chips().some(c => /×|\/side/.test(c.textContent)), ui.chips().map(c => c.textContent).join(' | '));
+  assert.match(ui.chips()[0].getAttribute('aria-label'), /^Tree Pose, set 1: 20-30 s each side, /);
+});
+
+test('UX-93 criterion 4: "2×45s/partner" chips read "45 s"; "3×45s" still reads "45 s" (v3.679)', (assert)=>{
+  const p = mount(block(0, 'Partner Plank', '2×45s/partner', holdRows('Partner Plank', 2)));
+  assert.deepStrictEqual(p.chips().map(c => c.querySelector('.set-chip-val').textContent), ['45 s', '45 s']);
+  assert.match(p.chips()[0].getAttribute('aria-label'), /45 s each partner/);
+  const plain = mount(block(0, 'Plank', '3×45s', holdRows('Plank', 3)));
+  assert.deepStrictEqual(plain.chips().map(c => c.querySelector('.set-chip-val').textContent), ['45 s', '45 s', '45 s']);
+});
+
+test('UX-93 criterion 5: over every prescription in the program tables, a hold chip is at most 9 characters', (assert)=>{
+  const { window } = runJsdom('', '', [extractFunction(src, 'holdTargetText'), 'window.__h = holdTargetText;']);
+  const all = [src, fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8')].join('\n');
+  const rx = [...all.matchAll(/sets:\s*'([^']*)'/g)].map(m => m[1]).filter(t => t.includes('×'));
+  let holds = 0, longest = '';
+  for(const t of rx){
+    const h = window.__h(t.split('×')[1]);
+    if(!h) continue;
+    holds++;
+    if(h.chip.length > longest.length) longest = h.chip;
+    assert.ok(h.chip.length <= 9, t + ' → ' + h.chip);
+    assert.ok(!/×|\//.test(h.chip), t);
+  }
+  assert.ok(holds > 500, 'anchor: the sweep saw the holds (' + holds + ')');
+  assert.strictEqual(longest, '30-45 s');
 });
 
 run();

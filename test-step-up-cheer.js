@@ -88,10 +88,10 @@ const LIST = `<div class="exercise-block" data-step-up="7.5">${HEAD(0, 'Bench Pr
     <div class="expand-wrap"><div><div class="sets-block">${ROW(0, 0)}${ROW(0, 1)}</div></div></div></div>
   <div class="exercise-block">${HEAD(1, 'DB Curl')}<div class="set-chips" role="group"></div>
     <div class="expand-wrap"><div><div class="sets-block">${ROW(1, 0)}</div></div></div></div>`;
-const COVER_FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel',
+const COVER_FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */,
   'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'commitSet', 'renderExerciseLogger', 'renderWarmupChips',
   'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep',
-  'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip' /* v3.656 (UX-62) */, 'setCoverThen', 'supersetThenLine' /* v3.657 (UX-63) */, 'syncStickyDayTitle', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'firstSetHint']
+  'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip' /* v3.656 (UX-62) */, 'setCoverThen', 'supersetThenLine' /* v3.657 (UX-63) */, 'syncStickyDayTitle', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'firstSetHint']
   .map(n => extractFunction(src, n)).concat([extractConst(src, 'ICONS'), extractFunction(src, 'icon'), extractConst(src, 'STEP_UP_CHEER')]);
 function cover(){
   const { window } = new JSDOM(`<!doctype html><html><head><style>${CSS}</style></head><body class="day-red has-cover">${BODY}</body></html>`, { pretendToBeVisual: true, runScripts: 'outside-only' });

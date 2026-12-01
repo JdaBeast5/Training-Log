@@ -126,7 +126,7 @@ const between = (a, b) => { const i = src.indexOf(a); const j = src.indexOf(b, i
 const ROW_SAVE = between('    const save = (evt)=>{\n      const p = saveNow(evt);', '      return p;\n    };');
 const ROW_DROPS = between("    const dropBtn = setRow.querySelector('.set-drop-btn');", '        if(firstField) firstField.focus();\n      });\n    }');
 const SHEET = extractElementById(src, 'setSheetScrim') + extractElementById(src, 'setSheet');
-const SHEET_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'setChipOwnerTag', 'commitSet',
+const SHEET_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag', 'commitSet',
   'setSheetWeightStep', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'stepSetSheet', 'setSheetExercise', 'dropSetCue',
   'suggestDropWeight', 'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow', 'buildDropRowsHtml', 'renderSetChips',
   'saveExDropSet', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'normalizeExEntry', 'todayEntryFor', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'exKey', 'slugifyExerciseName', 'recommendNextSet', 'parseTopRep', 'parseBottomRep'];

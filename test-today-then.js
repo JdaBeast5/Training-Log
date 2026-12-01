@@ -45,7 +45,7 @@ const LIST = `<div class="exercise-block">${HEAD(0, 'Bench Press')}<div class="s
     <div class="superset-member" data-ex-idx="1">${HEAD(1, 'DB Curl')}</div><div class="superset-member" data-ex-idx="2">${HEAD(2, 'Pushdown')}</div>
     <div class="set-chips" role="group"></div><div class="expand-wrap"><div><div class="sets-block">${ROW(1, 0)}${ROW(2, 0)}${ROW(1, 1)}${ROW(2, 1)}</div></div></div></div>`;
 
-const CHIP_FNS = ['escapeHtml', 'numericPlaceholder', 'setChipValues', 'setChipLabel', 'setChipOwnerTag', 'renderSetChips', 'trimUnitNum', 'parseTopRep', 'parseBottomRep',
+const CHIP_FNS = ['escapeHtml', 'numericPlaceholder', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag', 'renderSetChips', 'trimUnitNum', 'parseTopRep', 'parseBottomRep',
   'recommendNextSet', 'setSheetWeightStep', 'loadStepFor' /* v3.651 (BL-79) */].map(n => extractFunction(src, n));
 CHIP_FNS.push(extractConst(src, 'ICONS'), extractFunction(src, 'icon'));
 
@@ -236,10 +236,10 @@ test('criterion 4 (CSS part): session length is text with a chevron, a 44pt targ
 });
 
 test('criterion 6: the cover\'s exercise row carries the "now" marker, set by the real renderUpNext; exactly one row; a superset marks its member', (assert)=>{
-  const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel',
+  const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */,
     'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'commitSet', 'renderExerciseLogger', 'renderWarmupChips',
     'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep', 'loadStepFor' /* v3.651 (BL-79) */,
-    'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip' /* v3.656 (UX-62) */, 'setCoverThen', 'supersetThenLine' /* v3.657 (UX-63) */, 'syncStickyDayTitle', /* 2026-11-17 (v3.605, UX-24): renderUpNext writes the sticky header's set line */ 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'firstSetHint'].map(n => extractFunction(src, n));
+    'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip' /* v3.656 (UX-62) */, 'setCoverThen', 'supersetThenLine' /* v3.657 (UX-63) */, 'syncStickyDayTitle', /* 2026-11-17 (v3.605, UX-24): renderUpNext writes the sticky header's set line */ 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'firstSetHint'].map(n => extractFunction(src, n));
   FNS.push(extractConst(src, 'ICONS'), extractFunction(src, 'icon'));
   const { window } = runJsdom(extractElementById(src, 'upNext') + `<div id="dayHeroEyebrow">Day 1</div><div id="dayTitle">Upper · Strength</div>
       <div id="mesocyclePhaseTag"></div><div id="exerciseList">${LIST}</div>`, `
@@ -371,10 +371,10 @@ test('UX-24 criterion 2: every one of those controls is at least 44 px tall and 
 });
 
 test('UX-24 criterion 3: the sticky header prints "Set 3 of 6 · Bench Press" from the cover (the real renderUpNext), the day name with no next set; a flat rule, no blur', (assert)=>{
-  const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel',
+  const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */,
     'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'commitSet', 'renderExerciseLogger', 'renderWarmupChips',
     'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep', 'loadStepFor' /* v3.651 (BL-79) */, 'syncStickyDayTitle',
-    'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip' /* v3.656 (UX-62) */, 'setCoverThen', 'supersetThenLine' /* v3.657 (UX-63) */, 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable' /* v3.670 (UX-71) */, 'readSetLogger', 'firstSetHint'].map(n => extractFunction(src, n));
+    'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip' /* v3.656 (UX-62) */, 'setCoverThen', 'supersetThenLine' /* v3.657 (UX-63) */, 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71) */, 'readSetLogger', 'firstSetHint'].map(n => extractFunction(src, n));
   FNS.push(extractConst(src, 'ICONS'), extractFunction(src, 'icon'));
   const six = [0, 1, 2, 3, 4, 5].map(k => k < 2 ? ROW(0, k, '185', '5') : ROW(0, k)).join('');
   const list = `<div class="exercise-block">${HEAD(0, 'Bench Press').replace('4×4-6', '6×4-6')}<div class="set-chips" role="group"></div><div class="expand-wrap"><div><div class="sets-block">${six}</div></div></div></div>`;
