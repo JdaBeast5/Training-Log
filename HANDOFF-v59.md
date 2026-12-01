@@ -2030,3 +2030,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72h UX-75.
 - v3.718 (UX-75, PR #331): `--open-gutter-l/-r` on the open-posture `:root`; `--open-col-left/-w` read them. `cssPx` (testHelpers) is the shared CSS length evaluator.
 - **Next:** 72i UX-76, 72j UX-77, then 72k UX-78 (after UX-75) and 72l UX-81.
+- v3.719 (UX-76, PR #332): `overflow-x:hidden` on the open pane. Harness `--duo` check 3 still FAILs on Food and History because it measures the 2 pt chevron overhang, not scrollability; owner asked whether to add the overhang fix as a follow-up.
+- **Next:** 72j UX-77, then 72k UX-78, 72l UX-81.
