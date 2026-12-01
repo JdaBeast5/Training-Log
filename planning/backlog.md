@@ -6496,7 +6496,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Files:** `index.html` (5584–5593; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. The pane is already a scroll container (`overflow-y:auto`), so `position:sticky` inside it works as before, and `hidden` works in every Safari.
 - **Device (after merge):** Food's first letters are intact after a diagonal swipe.
-- **Status:** ready (after TOOL-03)
+- **Status:** done (v3.719, PR #332); criterion 3 (harness check 3) not met as written: the check compares scrollWidth with clientWidth, which `hidden` leaves alone. Drift measured directly: 2 → 0. Recommendation for the owner: a follow-up that removes the chevrons' 2 pt overhang.
 
 ### UX-77: Unfolded, the header's buttons stay out of the status column (F4, D1)
 - **Why:** on the History and Coach screenshots, the Settings cog sits under the clock. `.settings-cog{right:-10px}` (2169) puts the header's last button 10 pt past the gutter, so it ends at about 877 pt while the status column starts at about 880. Any zoom (History and Coach render ×1.026, §10.1) pushes it under the clock. Search (2159, `right:34px`) and the coach button (2944) are placed from the same edge.

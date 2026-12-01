@@ -206,4 +206,33 @@ test('every tab is either a split view or held to the phone column when open —
   }
 });
 
+// 2026-12-01 (v3.719, UX-76): unfolded panes never scroll sideways. The pane
+// rule's overflow-y:auto made overflow-x auto too, and a 2pt chevron overhang
+// let a diagonal swipe drift the left pane (Food lost its first letters).
+// Read through jsdom's CSSOM from index.html's own <style>.
+// Sabotage: drop overflow-x and criterion 1 fails.
+function openCssom(){
+  const { JSDOM } = require('jsdom');
+  const css = [...src.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const sheet = new JSDOM(`<!DOCTYPE html><style>${css}</style>`).window.document.styleSheets[0];
+  const norm = t => t.replace(/\s+/g, '');
+  const media = [...sheet.cssRules].filter(r => r.media && norm(r.media.mediaText) === norm(GATE));
+  if(media.length !== 1) throw new Error('expected one open-posture @media in the CSSOM, found ' + media.length);
+  return sel => [...media[0].cssRules].filter(r => r.selectorText === sel);
+}
+test('UX-76 criterion 1: the pane rule has overflow-x: hidden and still overflow-y: auto', (assert)=>{
+  const rules = openCssom()(':root body .posture-split > .split-primary');
+  assert.strictEqual(rules.length, 1, 'anchor: one pane rule');
+  assert.strictEqual(rules[0].style.getPropertyValue('overflow-x'), 'hidden');
+  assert.strictEqual(rules[0].style.getPropertyValue('overflow-y'), 'auto');
+  assert.strictEqual(rules[0].style.getPropertyValue('position'), 'sticky', 'still the sticky pane');
+});
+test('UX-76 criterion 2: UX-23\'s session-pane reach is unchanged (-12px margin, 12px padding, nothing else)', (assert)=>{
+  const rules = openCssom()(':root body .posture-split > .split-primary.today-session-pane');
+  assert.strictEqual(rules.length, 1);
+  const st = rules[0].style;
+  assert.deepStrictEqual([...Array(st.length).keys()].map(i => st[i] + ':' + st.getPropertyValue(st[i])), ['margin-left:-12px', 'padding-left:12px']);
+});
+
 run();
+
