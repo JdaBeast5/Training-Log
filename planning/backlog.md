@@ -6620,6 +6620,36 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Risk:** low.
 - **Status:** ready (after TOOL-03) (owner yes 2026-11-30: "yes", the version line ends the right page unfolded and stays in Diagnostics). It waits for TOOL-03 because criterion 3 is a `--duo` harness check.
 
+
+### UX-97: Unfolded, the open chevrons don't overhang the left page (follow-up to UX-76)
+- **Why (builder, measured at v3.723 in Chromium at 951×669 with the Duo's insets):**
+  - The harness's `--duo` check 3 ("left pane does not scroll sideways") still fails on Food and History: `scrollWidth 382 / clientWidth 380`.
+  - UX-76 (v3.719) stopped the drift with `overflow-x:hidden`, but the overhang that makes the pane wider than itself is still there.
+  - **The cause:** `#nutritionChevron` and `#historyLogChevron` end at 465.5 against the pane's 464. Each `.ex-chevron` span (1703) is taller than it is wide: a 13px glyph on the line's height. The open card rotates it 90° (`.nutrition-header.open .ex-chevron`, 2680), and the rotated box is about 3pt wider, 1.5pt past the pane's edge.
+  - The quick-add buttons that also reach past it sit inside their own horizontal scroller, so they don't count.
+- **Change:** `.nutrition-header .ex-chevron` becomes a square box: `display:inline-flex; width:1em; height:1em; align-items:center; justify-content:center`. Rotating a square doesn't change its box, and the glyph's size and colour are unchanged.
+- **Acceptance criteria:**
+  1. CSSOM: `.nutrition-header .ex-chevron` has `width: 1em` and `height: 1em`.
+  2. Harness `--duo`: check 3 prints `ok` on all six tabs (Food and History included).
+  3. Harness default: the 402 states differ from v3.723 only where a chevron is drawn, by at most the chevron's own box. The PR reports the pixel counts, and the contact sheet shows them.
+- **Test plan:** extend `test-duo-open-posture-layout.js`. Sabotage: drop the width and height, and criterion 1 fails.
+- **Files:** `index.html` (2611, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Every card header that collapses uses this chevron, so it's checked at 402 as well as unfolded.
+- **Status:** ready (owner 2026-12-01: "Go with your recommendations"). Slot 72m1, right after UX-82.
+
+### UX-98: Unfolded, Progress's lift chips stay on the left page (follow-up to UX-82)
+- **Why (builder, measured at v3.723):**
+  - On the Duo, the harness's `--duo` check 4 ("no text across the crease") passes on 20 of 22 screens after the rail. The two that fail are Progress, dark and light: the "Bulgarian Split Squat" chip runs 371–534 across the crease band 463.5–487.5.
+  - `.progress-lead > .pl-lifts` spans both of the dashboard's columns (`grid-column:1 / -1`, 5623, UX-60). It's a horizontal scroller (1676), so its chips run straight across the fold.
+- **Change:** inside the open-posture block, `.progress-lead > .pl-lifts` takes `grid-column:1`. It stays the same horizontal scroller, so every lift is still a swipe away; it just ends at the left page's edge. The rest of UX-60's two-column lead is unchanged.
+- **Acceptance criteria:**
+  1. CSSOM: inside the open-posture block, `.progress-lead > .pl-lifts` is `grid-column: 1`; outside it, `.pl-lifts` is unchanged.
+  2. Harness `--duo`: check 4 prints `ok` on all six tabs (Progress included).
+  3. Harness default: the 402 states are pixel-identical to v3.723.
+- **Test plan:** extend `test-duo-open-posture-layout.js`. Sabotage: restore `1 / -1`, and criterion 1 fails.
+- **Files:** `index.html` (the open-posture block, 5623; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guard: `test-progress-lead.js` (UX-60).
+- **Risk:** low. It narrows one row of chips on the open screen only. UX-60's owner pick ("the lift chips span both") is amended by the owner's 2026-12-01 answer.
+- **Status:** ready (owner 2026-12-01: "Go with your recommendations"). Slot 72m2, after UX-97.
 ### UX-85: Folding keeps your place: the day, the open item, typed text and an open sheet (F17)
 - **Why:** `wirePostureContinuity` (44592) keeps the reading line, and `renderExerciseDetail` and `syncTodayChrome` re-render on the posture change. But a selection isn't carried: History's open day, Learn's open item, Food's half-typed search with its focus, and an open sheet. **Google Play requires this from April 2027:** Tier 3 of its adaptive app quality guidelines says apps "must preserve state (scroll position, text input, media playback) during … folding/unfolding" ([Android Developers, 2026-11-18](https://developer.android.com/blog/posts/google-play-adaptive-quality-standards)). Play is the first store (D8).
 - **Change:** on the `OPEN_POSTURE_QUERY` change, one handler records the active element (if it's a text field: its id, value and selection), the open sheet's id, History's selected day and Learn's open item, all **in memory** (folding is a resize, not a reload, so no stored key). After the re-layout it restores each: the focus and caret, the sheet re-docked rather than closed, and the selection scrolled to. It reuses the existing handlers' order; there's no new listener per tab.
