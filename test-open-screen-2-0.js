@@ -250,7 +250,8 @@ test('REAL source (v3.501): Learn is a split view; the first arrangement waits f
   const doc = runJsdom(extractElementById(src, 'learnView'), '', []).window.document;
   assert.ok(doc.getElementById('learnView').classList.contains('posture-split'));
   assert.ok(src.indexOf('function arrangeLearnForPosture') < src.indexOf("const OPEN_POSTURE_QUERY = '"), 'anchor: it is defined before the query');
-  assert.match(src, /setTimeout\(\(\)=>\{\n  arrangeLearnForPosture\(\);/, 'so its first call is deferred');
+  // 2026-12-01 (v3.726, UX-79): the posture marker (syncOpenPostureClass) is set first, in the same deferred call.
+  assert.match(src, /setTimeout\(\(\)=>\{\n  syncOpenPostureClass\(\);\n  arrangeLearnForPosture\(\);/, 'so its first call is deferred');
   assert.ok(!/#learnView\{/.test(OPEN), 'no longer held to the phone column');
 });
 
