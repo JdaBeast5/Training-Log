@@ -2032,3 +2032,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72i UX-76, 72j UX-77, then 72k UX-78 (after UX-75) and 72l UX-81.
 - v3.719 (UX-76, PR #332): `overflow-x:hidden` on the open pane. Harness `--duo` check 3 still FAILs on Food and History because it measures the 2 pt chevron overhang, not scrollability; owner asked whether to add the overhang fix as a follow-up.
 - **Next:** 72j UX-77, then 72k UX-78, 72l UX-81.
+- v3.720 (UX-77, PR #333): open-posture `.wrap > header .settings-cog/.header-search/.coach-fab/.eyebrow-row`. UX-82 removes these when the rail lands.
+- **Next:** 72k UX-78 (milestone banner docks to the right page), 72l UX-81, then 72m UX-82 (rail).
