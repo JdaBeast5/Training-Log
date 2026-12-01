@@ -2044,3 +2044,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - Owner 2026-12-01 "Go with your recommendations": UX-97 and UX-98 added (PR #337, planning), slots 72m1-72m2.
 - v3.724 (UX-97, PR #338, on #337): `.nutrition-header .ex-chevron` is a 1em square.
 - **Next:** 72m2 UX-98 (Progress's lift chips on the left page), then 72n UX-79.
+- v3.725 (UX-98, PR #339, on #338): open `.progress-lead > .pl-lifts` is column 1. With UX-97 the Duo harness's checks 1-4 and 6 all pass; check 5 is UX-80's.
+- **Next:** 72n UX-79 (one row of chrome per page), then 72o UX-80, 72q UX-84.
