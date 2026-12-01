@@ -7813,7 +7813,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.715';
+const APP_VERSION = '3.716';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9812,6 +9812,9 @@ const WHATS_NEW = {
   '3.715': { headline: 'Timed sets read as time', points: [
     'Sets written in minutes, like jump rope "6×1min", now say minutes on the cover and log "1 min", not reps.',
     'A pose held on each side shows its time on the set chips ("20-30 s"), and the cover says "each side" in words. One log covers both sides.',
+  ]},
+  '3.716': { headline: 'Progress and records keep each set under the exercise you did', points: [
+    'After a plan changes, sets you logged under the old exercise no longer show as the new one.',
   ]},
 };
 
@@ -46186,7 +46189,22 @@ async function readExCorpus(){
         const item = await window.storage.get(key);
         if(item && item.value) log = JSON.parse(item.value).map(normalizeExEntry);
       }catch(e){}
-      out.push({key, parsed, exDef: parsed.exDef, log});
+      // v3.716 (BL-107): a slot's log can hold another exercise's entries (a
+      // stamp, BL-51; or a changed slot's old exercise, BL-38). Those go in a
+      // row of their own, named by that exercise (foreign: no prescription,
+      // no place), so every reader counts them where they were done.
+      markLegacyOwners(log, key);
+      const own = parsed.exDef && parsed.exDef.name, ownCanon = own ? canonicalExerciseName(own) : '';
+      const mine = [], others = new Map();
+      for(const e of log){
+        const owner = entryOwnerName(e);
+        const ownerCanon = owner == null ? '' : canonicalExerciseName(owner);
+        if(!ownerCanon || !ownCanon || ownerCanon === ownCanon){ mine.push(e); continue; }
+        if(!others.has(ownerCanon)) others.set(ownerCanon, []);
+        others.get(ownerCanon).push(e);
+      }
+      if(!others.size || mine.length) out.push({key, parsed, exDef: parsed.exDef, log: others.size ? mine : log});
+      for(const [name, entries] of others) out.push({key, parsed, exDef: {name, sets: ''}, log: entries, foreign: true});
     }
     return out;
   })();
@@ -46971,7 +46989,8 @@ function groupCorpusByExercise(corpus){
     // most recently — that is the one the person is currently following.
     // v3.637 (BL-29): imported history (Strong/Hevy) never sets the prescription
     // or the place while the exercise has sessions logged here.
-    const imported = !!(entry.parsed && entry.parsed.program === 'imported');
+    // v3.716 (BL-107): so is a foreign row (another exercise's entries on a slot).
+    const imported = !!(entry.foreign || (entry.parsed && entry.parsed.program === 'imported'));
     if(imported){
       if(!appNewest.has(name) && newestHere > g.newest){ g.exDef = entry.exDef; g.dayLabel = label; }
     } else if(!appNewest.has(name) || newestHere > appNewest.get(name)){

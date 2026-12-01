@@ -24,14 +24,14 @@
 // module-level corpus caches these functions close over are hand-declared
 // at their real initial values (readWorkoutCorpus/readExCorpus's own
 // comments document this same cache-by-generation contract).
-const { readIndexSource, extractFunction, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const fnSrcs = [
   extractFunction(src, 'parseExKey'),
   extractFunction(src, 'normalizeExEntry'),
   extractFunction(src, 'readWorkoutCorpus'),
-  extractFunction(src, 'readExCorpus'),
+  extractFunction(src, 'readExCorpus'), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
   extractFunction(src, 'fetchDayStatuses'),
 ];
 

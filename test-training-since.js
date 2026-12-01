@@ -13,7 +13,7 @@
 // Sabotage: read activity-dates instead of the log, and criterion 2 fails.
 const { JSDOM } = require('jsdom');
 const vm = require('vm');
-const { makeRunner, readIndexSource, extractFunction, extractConst } = require('./testHelpers.js');
+const { corpusOwnerChunks, makeRunner, readIndexSource, extractFunction, extractConst } = require('./testHelpers.js');
 
 const { test, run } = makeRunner('test-training-since.js');
 const src = readIndexSource();
@@ -55,7 +55,7 @@ function page(stored = {}){
      ${Object.entries(stored).map(([k, v]) => `localStorage.setItem('trainingLog_usr1:' + ${JSON.stringify(k)}, ${JSON.stringify(typeof v === 'string' ? v : JSON.stringify(v))});`).join('\n')}`,
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'), extractConst(src, 'programs'),
     'let exCorpusCache = null; let exCorpusCacheGen = -1; let exCorpusInflight = null;',
-    ...['escapeHtml', 'parseExKey', 'normalizeExEntry', 'readExCorpus', 'entryHasLoggedSet', 'isRealDateKey', 'earliestTrainingDate', 'renderTrainingSince'].map(f => extractFunction(src, f)),
+    ...['escapeHtml', 'parseExKey', 'normalizeExEntry', 'readExCorpus', 'entryHasLoggedSet', 'isRealDateKey', 'earliestTrainingDate', 'renderTrainingSince'].map(f => extractFunction(src, f)), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
     `window.storage = buildNamespacedStorage('1');
      window.renderTrainingSince = renderTrainingSince;`,
     IMPORT].join('\n\n');

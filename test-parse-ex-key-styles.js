@@ -16,7 +16,7 @@
 // Sabotage: drop medical from parseExKey's style table, and criteria 1 and 2
 // and the round trip fail; drop exKeyForLocation's watersports branch, and
 // criterion 3 and the round trip fail.
-const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-parse-ex-key-styles.js');
@@ -37,7 +37,7 @@ test('criterion 1: a medical key parses to its exercise and a styled day label (
 
 test('criterion 2: readExCorpus with one medical key returns 1 entry', async (assert)=>{
   const [r] = await runSandboxAsync([
-    ...DATA, extractFunction(src, 'parseExKey'), extractFunction(src, 'normalizeExEntry'), extractFunction(src, 'readExCorpus'),
+    ...DATA, extractFunction(src, 'parseExKey'), extractFunction(src, 'normalizeExEntry'), extractFunction(src, 'readExCorpus'), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
     `var exCorpusGen = 0; var exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null;
      var window = { storage: {
        list: async () => ({keys: ['ex:medical:hypertension:d2:2']}),

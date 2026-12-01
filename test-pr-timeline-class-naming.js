@@ -17,7 +17,7 @@
 // (PR Timeline) to remove the collision outright, leaving the print
 // report's .pr-ex-name (covered separately by test-analysis-export.js)
 // untouched.
-const { readIndexSource, extractConst, extractFunction, runJsdom, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractConst, extractFunction, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-pr-timeline-class-naming.js');
@@ -68,7 +68,7 @@ test('REAL invocation: renderPrTimeline, given one real logged PR, renders a row
     extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), // v3.549 (BL-54)
     extractFunction(src, 'groupCorpusByExercise'),
     `var exCorpusCache = null, exCorpusCacheGen = -1, exCorpusInflight = null, exCorpusGen = 0;`,
-    extractFunction(src, 'readExCorpus'),
+    extractFunction(src, 'readExCorpus'), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
     extractFunction(src, 'readExCorpusWithImported'), 'async function readImportedCorpus(){ return []; }', // v3.637 (BL-29): no imported archive here
     extractFunction(src, 'reconstructAllPRs'),
     extractFunction(src, 'renderCollapsibleList'),
