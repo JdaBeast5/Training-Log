@@ -2036,3 +2036,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72k UX-78 (milestone banner docks to the right page), 72l UX-81, then 72m UX-82 (rail).
 - v3.721 (UX-78, PR #334): open-posture `.celebrate-banner` docks to `--open-col2-*`.
 - **Next:** 72l UX-81 (Coach's composer), then 72m UX-82 (rail; removes UX-77's open header rule).
+- v3.722 (UX-81, PR #335): `syncCoachViewportHeight` (visualViewport resize, Coach only) sets `--coach-vvh`; the open Coach pane is a flex column. `#coachView`-scoped unboxing of the disclaimer and clip note.
+- **Next:** 72m UX-82 (the rail, option A; removes UX-77's open header rule and fixes [HINGE]'s undefined --gutter-l/-r on :root).

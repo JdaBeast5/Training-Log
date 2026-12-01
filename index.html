@@ -5659,6 +5659,22 @@
        sheets do, rather than spanning both pages across the crease. Its
        bottom offset and its motion are the phone's. */
     .celebrate-banner{ left:var(--open-col2-left); right:auto; width:var(--open-col2-w); }
+    /* v3.722 (UX-81): unfolded Coach. The conversation pane is a column of the
+       pane's full height (the Messages pattern): the thread scrolls, and the
+       composer and Clear sit at its foot. While the keyboard is up, the pane
+       follows the visual viewport (--coach-vvh, set by syncCoachViewportHeight
+       on Coach only), so the composer and the newest message stay above it. */
+    #coachView > .split-primary{
+      display:flex; flex-direction:column; overflow-y:hidden;
+      height:min(calc(100cqh - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px), calc(var(--coach-vvh, 100vh) - 24px));
+    }
+    #coachView > .split-primary > .coach-chat-log{ flex:1 1 auto; min-height:0; max-height:none; }
+    #coachView > .split-primary > .coach-chat-input-row, #coachView > .split-primary > #coachChatClear{ flex:none; }
+    /* The key disclaimer and the clip note lose their boxes here, so the form
+       check starts above the fold. Their words and icons stay. #coachView only:
+       Care's disclaimer and the photo note keep theirs (the rule at .privacy-note). */
+    #coachView .care-disclaimer-card .care-disclaimer, #coachView .privacy-note{ background:none; padding:0 0 0 24px; border-radius:0; }
+    #coachView .care-disclaimer-card .care-disclaimer::before, #coachView .privacy-note::before{ left:0; top:2px; }
   }
   /* [HINGE] (v3.496, passport foldables)------------------------------------
      Where the browser reports the fold itself (two side-by-side segments,
@@ -7842,7 +7858,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.721';
+const APP_VERSION = '3.722';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9859,6 +9875,10 @@ const WHATS_NEW = {
   ]},
   '3.721': { headline: 'Unfolded, milestones sit on the right page', points: [
     'On a foldable opened flat, a milestone like "8 weeks in a row" now appears on the right page, like the sheets, instead of across both pages over your workout.',
+  ]},
+  '3.722': { headline: 'Unfolded, Coach\'s message box stays in reach', points: [
+    'On a foldable opened flat, the box to message your coach sits at the foot of the left page, above the keyboard while you type, however long the conversation.',
+    'The API-key and clip notes on Coach are plain text now, so the form check starts higher. Their words haven\'t changed.',
   ]},
 };
 
@@ -49251,6 +49271,16 @@ async function renderCoach(){
 }
 
 document.getElementById('coachChatSend').addEventListener('click', ()=> sendCoachChatMessage('coachChatInput'));
+// v3.722 (UX-81): unfolded, the Coach pane's height follows the visual
+// viewport while the keyboard is up, so the composer stays above it. One CSS
+// variable, set only while Coach is the active view; cleared otherwise.
+function syncCoachViewportHeight(){
+  const vv = window.visualViewport, root = document.documentElement;
+  const coach = document.getElementById('coachView');
+  if(!vv || !coach || coach.style.display === 'none'){ root.style.removeProperty('--coach-vvh'); return; }
+  root.style.setProperty('--coach-vvh', Math.round(vv.height) + 'px');
+}
+if(window.visualViewport) window.visualViewport.addEventListener('resize', syncCoachViewportHeight);
 document.getElementById('coachChatInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){ e.preventDefault(); sendCoachChatMessage('coachChatInput'); }
 });

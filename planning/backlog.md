@@ -6577,7 +6577,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** new `test-coach-open-composer.js`. Sabotage: drop the `visualViewport` listener, and criterion 1 must fail.
 - **Files:** `index.html` (`#coachView` 7155–7210, `.coach-chat-input-row` 4024, the open-posture block (the `#coachView`-scoped overrides of the 1352 rule go there; 1352 itself is untouched); `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-coach-tab-order.js` (it drives `coachChatSend`), `test-coach-2-0.js`, `test-app-2-0.js` and `test-sections.js` (they read `care-disclaimer`).
 - **Risk:** low to medium. The listener must be removed or idle off Coach. The disclaimer words are pinned (BIZ-06).
-- **Status:** ready (after UX-75)
+- **Status:** done (v3.722, PR #335); was ready (after UX-75)
 
 ### UX-82: Unfolded navigation: a rail on the left, or keep the half-width bar (F9, or F6)
 - **Why:** height is the scarce dimension unfolded (669 pt), and the device already takes an 84 pt column on the right. The half-width bottom bar costs the left page 111 pt, and two equal columns put the gutter 33 pt left of the crease, so the right page's first 21 pt sit on it (D3). `design-vision.md` §10.3 compares five options; the contact sheet shows today and the rail side by side (`tools/design/foldable/renders/contact-sheet.png`).
