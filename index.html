@@ -5485,9 +5485,15 @@
   @media (min-width:760px) and (min-height:560px), (horizontal-viewport-segments: 2) and (min-height:560px){
     :root{
       --wrap-max:1080px; --pane-gap:24px;
+      /* v3.717 (UX-75): the page's side gutters, as .wrap's --gutter-l/-r (which
+         live on .wrap, so the chrome outside it can't read them), restated with
+         the side margin inline. An 84pt right inset no longer leaves the bar,
+         date bar and sheets 9pt into the right pane; with no insets, 18 + 18. */
+      --open-gutter-l:max(18px, env(safe-area-inset-left, 0px) - max(0px, (100vw - var(--wrap-max)) / 2));
+      --open-gutter-r:max(18px, env(safe-area-inset-right, 0px) - max(0px, (100vw - var(--wrap-max)) / 2));
       /* v3.498: the left column's edge and width, for the chrome below. */
-      --open-col-left:calc(max(0px, (100vw - var(--wrap-max)) / 2) + 18px);
-      --open-col-w:calc((min(100vw, var(--wrap-max)) - 36px - var(--pane-gap)) / 2);
+      --open-col-left:calc(max(0px, (100vw - var(--wrap-max)) / 2) + var(--open-gutter-l));
+      --open-col-w:calc((min(100vw, var(--wrap-max)) - var(--open-gutter-l) - var(--open-gutter-r) - var(--pane-gap)) / 2);
       /* v3.505: the right column's, for sheets. */
       --open-col2-left:calc(var(--open-col-left) + var(--open-col-w) + var(--pane-gap));
       --open-col2-w:var(--open-col-w);
@@ -7819,7 +7825,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.717';
+const APP_VERSION = '3.718';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9824,6 +9830,9 @@ const WHATS_NEW = {
   ]},
   '3.717': { headline: 'Diagnostics shows your screen', points: [
     'Settings → Diagnostics now shows your screen\'s size and safe areas, with a guide that marks the fold.',
+  ]},
+  '3.718': { headline: 'Unfolded, the tab bar stays in its pane', points: [
+    'On a foldable opened flat, the tab bar, date bar, toasts and sheets now line up with the two panes, so they no longer hide the first letters of the right page.',
   ]},
 };
 

@@ -2028,3 +2028,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.717 (UX-92, PR #330): `checkScreen()` (Screen row in `runDiagnostics`) and `showCreaseGuide()` (10 s, `.crease-guide`). Suites that build `runDiagnostics` need a `checkScreen` stub.
 - **Order slip:** 72g UX-92 was ready after 72f4 but BL-107 (75-0) was built first. The foldables block (72g–72q) comes before BL-96 and BL-39: UX-75, UX-76, UX-77 and UX-84 are ready (TOOL-03 is done, PR #314); UX-83 waits on the owner's UX-92 readout.
 - **Next:** 72h UX-75.
+- v3.718 (UX-75, PR #331): `--open-gutter-l/-r` on the open-posture `:root`; `--open-col-left/-w` read them. `cssPx` (testHelpers) is the shared CSS length evaluator.
+- **Next:** 72i UX-76, 72j UX-77, then 72k UX-78 (after UX-75) and 72l UX-81.

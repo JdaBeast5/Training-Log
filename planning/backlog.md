@@ -6481,7 +6481,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - **Why `test-open-screen-2-0.js` is on this line (build-automator, 2026-11-30):** its `px()` resolves `var()` and the hinge's `env(viewport-segment-*)`, but throws on an unknown token with no fallback, and on any other `env()`. Once `--open-col-w` reads `--open-gutter-*`, its tab bar, date bar and toast tests throw. `openVars()` needs `--open-gutter-l`/`-r`, and `px()` needs `env(safe-area-inset-*, 0px)` → 0. Every pinned number stays the same at 0 insets, which is the proof that phones and Android are unchanged. The new test can share that evaluator rather than add a second one.
 - **Risk:** low. The arithmetic doesn't change where insets are 0.
 - **Device (after merge):** the first letters of the right pane's lines on Today, Progress and History are intact.
-- **Status:** ready (after TOOL-03)
+- **Status:** done (v3.718, PR #331)
 
 ### UX-76: Unfolded panes never scroll sideways (F5, D4)
 - **Why:** on the Food screenshot, every line of the left pane has lost its first letter ("Ɔf 2313 cal", "Ξaten", "\dd a food"). The pane rule (5584–5589) sets `overflow-y:auto`, which makes `overflow-x` compute to `auto` too. The first card's collapse chevron (`#nutritionChevron` 6445; History's `#historyLogChevron` 7002) overhangs by 2 pt (scrollWidth 426 against clientWidth 424), so a diagonal swipe drifts the pane sideways.

@@ -462,7 +462,25 @@ function corpusOwnerChunks(src, {info = true} = {}){
   ];
 }
 
+// 2026-12-01 (v3.718, UX-75): a CSS length expression evaluated to px, from
+// test-open-screen-2-0.js: var() from `v` (or its fallback), the safe-area
+// insets from v.insets (0 unless given), the hinge's segment envs from
+// v.foldL/foldR, vw from v.vw; calc/max/min as arithmetic.
+function cssPx(expr, v){
+  let e = expr;
+  for(let i = 0; i < 8 && /var\(/.test(e); i++) e = e.replace(/var\((--[\w-]+)(?:,\s*([^)]+))?\)/g, (_, n, fb)=>{ if(n in v) return '(' + v[n] + ')'; if(fb) return fb; throw new Error('unresolved ' + n); });
+  // 2026-12-01 (v3.718, UX-75): the safe-area insets the open gutters read (0 unless given).
+  e = e.replace(/env\(safe-area-inset-(left|right|top|bottom),\s*0px\)/g, (_, side)=> String((v.insets || {})[side] || 0))
+  e = e.replace(/env\(viewport-segment-right 0 0, 50vw\)/g, String(v.foldL))
+       .replace(/env\(viewport-segment-left 1 0, 50vw\)/g, String(v.foldR))
+       .replace(/(\d+(?:\.\d+)?)vw/g, (_, n)=> String(v.vw * n / 100))
+       .replace(/(\d+(?:\.\d+)?)px/g, '$1').replace(/\bcalc\(/g, '(').replace(/\bmax\(/g, 'Math.max(').replace(/\bmin\(/g, 'Math.min(');
+  if(/[a-z]/i.test(e.replace(/Math\.(max|min)/g, ''))) throw new Error('could not resolve ' + expr + ' -> ' + e);
+  return Function('return (' + e + ')')();
+}
+
 module.exports = {
+  cssPx,
   corpusOwnerChunks,
   exKeyChunks,
   readIndexSource,

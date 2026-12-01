@@ -13,7 +13,7 @@
 // jsdom evaluates no media queries; the real rules are read from index.html
 // and their formulas evaluated. Real-browser result (Chromium, 904x678): bar
 // 18..440, date bar 18..440, rest timer centred at 229; slab/cover unchanged.
-const { readIndexSource, extractFunction, extractConst, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
+const { cssPx, readIndexSource, extractFunction, extractConst, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-open-screen-2-0.js');
@@ -42,18 +42,13 @@ function decl(sel, prop, body = OPEN){
   }
   throw new Error('no ' + prop + ' on ' + sel);
 }
-function px(expr, v){
-  let e = expr;
-  for(let i = 0; i < 8 && /var\(/.test(e); i++) e = e.replace(/var\((--[\w-]+)(?:,\s*([^)]+))?\)/g, (_, n, fb)=>{ if(n in v) return '(' + v[n] + ')'; if(fb) return fb; throw new Error('unresolved ' + n); });
-  e = e.replace(/env\(viewport-segment-right 0 0, 50vw\)/g, String(v.foldL))
-       .replace(/env\(viewport-segment-left 1 0, 50vw\)/g, String(v.foldR))
-       .replace(/(\d+(?:\.\d+)?)vw/g, (_, n)=> String(v.vw * n / 100))
-       .replace(/(\d+(?:\.\d+)?)px/g, '$1').replace(/\bcalc\(/g, '(').replace(/\bmax\(/g, 'Math.max(').replace(/\bmin\(/g, 'Math.min(');
-  if(/[a-z]/i.test(e.replace(/Math\.(max|min)/g, ''))) throw new Error('could not resolve ' + expr + ' -> ' + e);
-  return Function('return (' + e + ')')();
-}
+// 2026-12-01 (v3.718, UX-75): the evaluator moved to testHelpers (cssPx), shared with test-open-col-gutters.js.
+const px = cssPx;
 function openVars(vw){
   const v = { vw, '--wrap-max': decl(':root', '--wrap-max'), '--pane-gap': decl(':root', '--pane-gap') };
+  // 2026-12-01 (v3.718, UX-75): --open-col-* read the open gutters.
+  v['--open-gutter-l'] = decl(':root', '--open-gutter-l');
+  v['--open-gutter-r'] = decl(':root', '--open-gutter-r');
   v['--open-col-left'] = decl(':root', '--open-col-left');
   v['--open-col-w'] = decl(':root', '--open-col-w');
   return v;
