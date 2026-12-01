@@ -322,6 +322,7 @@ test('REAL invocation: the Settings "What\'s New" button opens the most recent e
     window.checkBackupAge = async ()=> ({ok:true});
     window.checkFirstMonth = async ()=> ({ok:true}); // v3.632 (BIZ-09): the first-month row (test-diagnostics-first-month.js)
     window.checkBootPerformance = ()=> ({ok:true});
+    window.checkScreen = ()=> ({ok:true}); window.showCreaseGuide = ()=> {}; // 2026-12-01 (v3.717, UX-92): the Screen row (test-diagnostics-screen.js)
     window.diagRow = ()=> '';
   `;
   const { document, window: win } = runJsdom(bodyHtml, globals, [
