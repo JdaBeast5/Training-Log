@@ -67,4 +67,27 @@ test('v3.681: in the drop-offer state the drop line takes the band (order and ma
   assert.strictEqual(get(top, '.cover.is-drop-offer .cover-log', 'display'), 'none', 'Log set is hidden meanwhile (UX-69)');
 });
 
+// 2026-12-01 (v3.727, UX-80): only the open-posture block is added; every
+// phone pin above is unchanged. Unfolded, the cover is at least the left
+// pane's visible height (from the pane's container, cqh, as the pane rule
+// is), so the band sits at the page's foot; while resting, the steppers come
+// after the band so Log stays on screen. Chromium, the Duo (951×669, insets
+// 0/84/34/0): Log 529-585 ready, 435-491 resting (was 630-686, off screen),
+// 531-587 warm-up; harness --duo check 5 ok in every state that shows Log.
+// Sabotage: drop the open rule and this test fails (and check 5 prints FAIL resting).
+test('UX-80: unfolded, the cover fills the left pane (cqh) and the band keeps margin-top:auto; resting, the steppers follow the band', (assert)=>{
+  const open = media.filter(x => /min-width:\s*760px/.test(x.media));
+  const P = 'body.open-posture:has(.wrap > .posture-split:not([style*="none"]))';
+  const cover = open.filter(x => x.sel.replace(/\s+/g, '') === (P + ' #upNext.cover:not([hidden])').replace(/\s+/g, ''));
+  assert.strictEqual(cover.length, 1, 'one open cover rule');
+  assert.match(cover[0].style.getPropertyValue('min-height'), /100cqh/);
+  assert.match(cover[0].style.getPropertyValue('min-height'), /--open-head-h/);
+  assert.strictEqual(get(top, '.cover-log', 'margin-top'), 'auto', 'the band still floats to the foot');
+  const steppers = open.filter(x => x.sel.replace(/\s+/g, '') === (P + ' #upNext.is-resting .cover-steppers').replace(/\s+/g, ''));
+  assert.strictEqual(steppers.length, 1);
+  assert.ok(Number(steppers[0].style.getPropertyValue('order')) > Number(get(top, '.cover.is-resting .cover-rest-actions', 'order')), 'after +30 s / Skip rest, which follow the band');
+  assert.ok(!top.some(x => /open-posture/.test(x.sel)), 'nothing outside the open block');
+});
+
 run();
+
