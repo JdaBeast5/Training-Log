@@ -35,7 +35,7 @@ const ENGINE_FNS = ['cycleWeekOf', 'targetRpeForWeek', 'rpeTargetFor', 'rpeTarge
   'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'computeSuggestedSet', 'roundToIncrement', 'snapToLoadable',
   'getEquipment', 'isBarbellExercise', 'isDumbbellExercise', 'toDisplayWeight', 'toCanonicalLb', 'trimUnitNum',
   'smallestLoadStep', 'capClinicalRpeLoad', 'loadStepFor', 'platesPerSide', 'targetRirLabel', 'getRepRangeTier'];
-const UI_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'setChipOwnerTag', 'commitSet',
+const UI_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag', 'commitSet',
   'setSheetWeightStep', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'setSheetExercise', 'dropSetCue', 'suggestDropWeight',
   'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow', 'buildDropRowsHtml', 'recommendNextSet',
   'findNextSetRow', 'readSetLogger', 'logUpNext', 'setCoverAdjust', 'isBackdating',
@@ -202,10 +202,10 @@ test('a set typed in the row, reps before weight: its rest starts when the weigh
 });
 
 // Criterion 1 (B5): the cover keeps what was typed through a redraw of the same set.
-const COVER_FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'setChipOwnerTag',
+const COVER_FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag',
   'renderSetChips', 'renderAllSetChips', 'commitSet', 'renderExerciseLogger', 'renderWarmupChips', 'trimUnitNum', 'parseTopRep', 'parseBottomRep',
   'recommendNextSet', 'setSheetWeightStep', 'loadStepFor', 'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine',
-  'syncStickyDayTitle', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue',
+  'syncStickyDayTitle', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */,
   'isBodyweightLoadable', 'readSetLogger', 'logUpNext', 'setCoverAdjust'].map(n => extractFunction(src, n));
 const firstTime = () => `<div class="exercise-block" data-first-time="1"><div class="exercise"><input type="checkbox" data-idx="0"><div class="ex-name">Squat</div><div class="ex-sets"><span>3×5</span></div></div>
   <div class="set-chips"></div><div class="sets-block">${[0, 1, 2].map(i => `<div class="set-row" data-set-idx="${i}" data-ex-idx="0"><span class="set-row-owner">Squat</span><input class="ex-input ex-weight" placeholder="lb" value=""><input class="ex-input ex-reps" placeholder="reps" value=""><input class="ex-input ex-rpe" placeholder="RPE" value=""></div>`).join('')}</div></div>`;

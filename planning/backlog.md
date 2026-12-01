@@ -6818,7 +6818,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - `dropSetEligible` (30231) reads `getSetFieldUnit`, so the 61 timed rows stop being offered a drop set. That's correct: you can't drop-set a minute of skipping.
   - `restUnitKind` doesn't use this function, so no rest changes.
   - Guarded by `test-cover-timed-rows.js`, `test-set-chips.js`, `test-cover-drop-offer.js` and `test-drop-set-suggestion.js`.
-- **Status:** ready. **Slot 72f4** (the last quick fix; it's visual, so it comes with the 320 px screenshot).
+- **Status:** done (v3.715, PR #328). **Slot 72f4** (the last quick fix; it's visual, so it comes with the 320 px screenshot).
 
 ### BL-101: Groups: N exercises in rounds, with rest only after the round (supersets unchanged)
 - **Why:** the owner's report: a flow is pose 1 to 5, rest, repeat. Today only `superTag` pairs exist (`groupIntoUnits` 28428, `renderWorkout` 31513–31514, `assembleSupersetPair` 31941), and rest fires after every set except a superset's lead-in (36184). Hevy builds circuits as a superset of any length and asks you to put the rest timer on the last exercise ([Hevy help](https://help.hevyapp.com/hc/en-us/articles/36954623739415)). That's the right shape, but you have to set it up yourself. Here the program says it.

@@ -21,11 +21,11 @@ const { readIndexSource, extractFunction, extractElementById, runJsdom, makeRunn
 
 const { test, run } = makeRunner('test-cover-timed-rows.js');
 const src = readIndexSource();
-const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'setChipOwnerTag',
+const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag',
   'renderSetChips', 'renderAllSetChips', 'commitSet', 'renderExerciseLogger', 'renderWarmupChips',
   'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep', 'loadStepFor',
   'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle',
-  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'logUpNext', 'setCoverAdjust',
+  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'logUpNext', 'setCoverAdjust',
   'renderCoverSteppers', 'stepCoverField', 'setCoverRepsLeft'].map(n => extractFunction(src, n));
 function statement(startText){
   const i = src.indexOf(startText);
@@ -157,7 +157,7 @@ test('v3.679: Plank 4×45s: the unlogged chips read "45 s"; a reps lift\'s still
 // branch from coverTimedValue and the rounds case fails.
 const span = t => { const d = new (require('jsdom').JSDOM)('').window.document.createElement('span'); d.textContent = t; return d; };
 const PURE = (() => { const vm = require('vm'); const c = {};
-  vm.runInNewContext(['getSetFieldUnit', 'parseSetCount', 'coverTimedValue'].map(n => extractFunction(src, n)).join('\n') + '\nthis.f = {getSetFieldUnit, parseSetCount, coverTimedValue};', c); return c.f; })();
+  vm.runInNewContext(['getSetFieldUnit', 'parseSetCount', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */].map(n => extractFunction(src, n)).join('\n') + '\nthis.f = {getSetFieldUnit, parseSetCount, coverTimedValue};', c); return c.f; })();
 
 test('BL-100 criterion 1: the real coverTimedValue reads the dose, not the set count', (assert)=>{
   const cases = {'5 breaths ×3': '5', '6 breaths/side ×2': '6', '5 breaths/side': '5', '5 rounds': '1', '8 rounds': '1',
@@ -191,4 +191,29 @@ test('BL-100 criterion 3: Sun Salutation "5 rounds": the tile holds 1 under "Rou
   assert.deepStrictEqual([0, 1, 2, 3, 4].map(i => rowOf(ui, i).querySelector('.ex-reps').value), ['1', '1', '1', '1', '1']);
 });
 
+// 2026-12-01 (v3.715, UX-93): minutes written "4×2min" read as minutes, and a
+// hold's cover line says "each side" in words while its chips show the time.
+// Sabotage: restore the \b minutes test and criteria 1 and 2 fail.
+test('UX-93 criterion 1: the real getSetFieldUnit reads "2min" as minutes; reps stay reps', (assert)=>{
+  const cases = {'4×2min': 'min', '4×1min/side': 'min', '3×5min': 'min', '8×2min rounds': 'rounds', '4×2 min': 'min', '4×8': 'reps', '3×8 reps (1 min rest)': 'reps'};
+  for(const [t, want] of Object.entries(cases)) assert.strictEqual(PURE.getSetFieldUnit(t), want, t);
+});
+
+test('UX-93 criterion 2: Jump Rope Speed Singles 6×1min: "6 × 1 min", the tile reads Min, Log reads "Log 1 min"', (assert)=>{
+  const ui = mount(block('Jump Rope — Speed Singles', '6×1min', [0, 1, 2, 3, 4, 5].map(i => row(0, i, 'Jump Rope — Speed Singles', {rp: 'min', noWeight: true})).join('')));
+  assert.strictEqual(ui.$('upNextTarget').textContent, '6 × 1 min');
+  assert.strictEqual(tile(ui).querySelector('small').textContent, 'Min');
+  assert.strictEqual(ui.$('upNextLog').textContent, 'Log 1 min');
+});
+
+test('UX-93 criterion 3: Tree Pose 3×20-30s/side: the cover reads "3 × 20-30 s each side" and its chips copy "20-30 s"', (assert)=>{
+  const ui = mount(block('Tree Pose', '3×20-30s/side', [0, 1, 2].map(i => row(0, i, 'Tree Pose', {rp: 'sec', noWeight: true})).join('')));
+  assert.strictEqual(ui.$('upNextTarget').textContent, '3 × 20-30 s each side');
+  const chips = [...ui.$('upNextChips').querySelectorAll('.cover-chip')];
+  assert.strictEqual(chips.length, 3, 'anchor: three cover chips');
+  assert.ok(chips.every(c => c.textContent === '20-30 s'), chips.map(c => c.textContent).join(' | '));
+  assert.match(chips[0].getAttribute('aria-label'), /20-30 s each side/);
+});
+
 run();
+

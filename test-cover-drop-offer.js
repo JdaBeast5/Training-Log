@@ -48,7 +48,7 @@ const ENGINE_FNS = ['cycleWeekOf', 'targetRpeForWeek', 'rpeTargetFor', 'rpeTarge
   'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'computeSuggestedSet', 'roundToIncrement', 'snapToLoadable',
   'getEquipment', 'isBarbellExercise', 'isDumbbellExercise', 'toDisplayWeight', 'toCanonicalLb', 'trimUnitNum',
   'smallestLoadStep', 'capClinicalRpeLoad', 'loadStepFor', 'platesPerSide', 'targetRirLabel', 'getRepRangeTier'];
-const UI_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'setChipOwnerTag', 'commitSet',
+const UI_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag', 'commitSet',
   'setSheetWeightStep', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'setSheetExercise', 'dropSetCue', 'suggestDropWeight',
   'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow', 'buildDropRowsHtml', 'recommendNextSet',
   'findNextSetRow', 'readSetLogger', 'logUpNext', 'setCoverAdjust', 'isBackdating',
@@ -71,7 +71,7 @@ const CLOSE = (()=>{ const a = "document.getElementById('restTimerClose').addEve
 // v3.676 (UX-69): realCover loads the real cover renderer over the stubs (declared later, so it wins).
 const COVER_FNS = ['renderUpNext', 'renderAllSetChips', 'renderSetChips', 'renderExerciseLogger', 'renderWarmupChips', 'renderCoverWarmup', 'pendingWarmupChip',
   'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger',
-  'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable', 'readSetLogger', 'escapeHtml'];
+  'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable', 'readSetLogger', 'escapeHtml'];
 function setRow(exIdx, i, name, w, r, drop){
   return `<div class="set-row" data-set-idx="${i}" data-ex-idx="${exIdx}"><span class="set-row-owner">${name}</span>
     <input class="ex-input ex-weight" placeholder="lb" value="${w}"><input class="ex-input ex-reps" placeholder="reps" value="${r}"><input class="ex-input ex-rpe" value="">
