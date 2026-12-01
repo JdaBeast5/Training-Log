@@ -73,12 +73,15 @@ const FIXED_ALLOWED = {
   'page-level, not a control': ['body.scroll-locked', 'body.gym-mode::after', 'body.gym-finishing::after'],
   // 2026-12-01 (v3.717, UX-92): Diagnostics' crease guide, drawn for 10 s on request, pointer-events:none.
   'diagnostic overlay (10 s, untappable)': ['.crease-guide'],
+  // 2026-12-01 (v3.723, UX-82): unfolded only, the header's buttons are the rail's top and foot (the tab bar is the rail).
+  'the open-screen rail (header buttons, unfolded only)': ['.wrap > header .brand-mark, .wrap > header .header-search, .wrap > header .coach-fab, .wrap > header .settings-cog'],
 };
 test('criterion 2: nothing is position:fixed over the content apart from the named kinds; the coach button is not among them', (assert)=>{
   const fixed = styleRules().filter(r => r.style.getPropertyValue('position') === 'fixed').map(r => r.selectorText);
   const allowed = new Set(Object.values(FIXED_ALLOWED).flat());
   assert.deepStrictEqual(fixed.filter(sel => !allowed.has(sel)), []);
-  assert.ok(!fixed.some(sel => /coach-fab(?!-modal)/.test(sel)), 'the coach button does not float');
+  // 2026-12-01 (v3.723, UX-82): it doesn't float over content; unfolded it sits in the rail (the one listed kind above).
+  assert.ok(!fixed.filter(sel => !allowed.has(sel) || !/^\.wrap > header /.test(sel)).some(sel => /coach-fab(?!-modal)/.test(sel)), 'the coach button does not float');
   assert.ok(fixed.includes('.nav-pills'), 'anchor: the sweep sees the tab bar');
 });
 
