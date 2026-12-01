@@ -5737,6 +5737,16 @@
       margin-top:var(--open-head-h); top:var(--open-head-h);
       max-height:calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px);
     }
+    /* v3.727 (UX-80): Log set on screen unfolded. The cover is at least the
+       left pane's visible height (less its 18px foot margin), not a phone
+       screen's, so UX-67's band (margin-top:auto) sits at the page's foot.
+       While resting there is more than a page of it, so the next set's
+       steppers come after the band (and +30 s / Skip rest) rather than before
+       it: Log stays on screen and the steppers are a short scroll below. */
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #upNext.cover:not([hidden]){
+      min-height:calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px - 18px);
+    }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #upNext.is-resting .cover-steppers{ order:4; }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #coachView > .split-primary{
       height:min(calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px), calc(var(--coach-vvh, 100vh) - 24px - var(--open-head-h)));
     }
@@ -7925,7 +7935,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.726';
+const APP_VERSION = '3.727';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9959,6 +9969,9 @@ const WHATS_NEW = {
   ]},
   '3.726': { headline: 'Unfolded, both pages start at the top', points: [
     'On a foldable opened flat, the heading sits over the left page only, with your streak beside your name and the date beside the title, so the right page starts at the top of the screen and the left page gets more room.',
+  ]},
+  '3.727': { headline: 'Unfolded, Log set is always on screen', points: [
+    'On a foldable opened flat, Log set stays on screen while you rest too, with +30 s and Skip rest beside it. The weight and reps steppers for the next set are just below.',
   ]},
 };
 
