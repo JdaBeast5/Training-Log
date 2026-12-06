@@ -28,7 +28,7 @@ const { readIndexSource, extractFunction, extractConst, extractElementById, runJ
 const { test, run } = makeRunner('test-no-invented-rpe.js');
 const src = readIndexSource();
 const FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'commitSet', 'findNextSetRow', 'readSetLogger', 'logUpNext',
-  'setCoverAdjust', 'isBackdating', 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'showUndoToast', 'closeFinishSheet', 'showFinishSheet',
+  'setCoverAdjust', 'isBackdating', 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'syncUndoToastClearance' /* 2026-12-06 (v3.731, UX-99) */, 'showUndoToast', 'closeFinishSheet', 'showFinishSheet',
   'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */,
   'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'renderCoverSteppers', 'setCoverRepsLeft', 'triggerCelebration',
   'setChipValues', 'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'renderExerciseLogger', 'renderWarmupChips',

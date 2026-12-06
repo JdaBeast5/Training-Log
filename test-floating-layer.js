@@ -92,8 +92,9 @@ test('criterion 4: Undo, +15s and x are at least 44 x 44', (assert)=>{
 });
 
 test('criterion 5: the real showUndoToast hides after 5000 ms and runs its undo once; #undoToast keeps role="status" and aria-live', async (assert)=>{
-  const { window } = runJsdom(extractElementById(src, 'undoToast'), 'var undoToastTimeout = null; window.__undos = 0;',
-    [extractFunction(src, 'showUndoToast')]);
+  // 2026-12-06 (v3.731, UX-99): showUndoToast measures the cover's controls (syncUndoToastClearance) now and a frame later.
+  const { window } = runJsdom(extractElementById(src, 'undoToast'), 'var undoToastTimeout = null; window.__undos = 0; window.requestAnimationFrame = () => 0;',
+    [extractFunction(src, 'syncUndoToastClearance'), extractFunction(src, 'showUndoToast')]);
   const d = window.document, toast = d.getElementById('undoToast');
   assert.strictEqual(toast.getAttribute('role'), 'status');
   assert.strictEqual(toast.getAttribute('aria-live'), 'polite');
@@ -108,6 +109,60 @@ test('criterion 5: the real showUndoToast hides after 5000 ms and runs its undo 
   window.showUndoToast('Cleared set', () => {});
   clock[clock.length - 1].fn();
   assert.ok(!toast.classList.contains('active'), 'hidden when the 5 s runs out');
+});
+
+// v3.731 (UX-99): while the cover is in view, the undo pill takes the lowest
+// slot above its place that no visible cover control crosses (--undo-clear).
+// Real syncUndoToastClearance and showUndoToast over the real #undoToast, with
+// getBoundingClientRect stubbed (jsdom has no layout): a 874-tall screen, the
+// tab bar at 800, the pill 46 tall, so it starts with its foot at 788.
+function clearPage(rows){
+  const cover = '<section id="upNext">' + rows.map(([id, , , hidden]) => hidden ? `<div hidden><button id="${id}"></button></div>` : `<div><button id="${id}"></button></div>`).join('') + '</section><div class="nav-pills" id="bar"></div>';
+  const { window } = runJsdom(cover + extractElementById(src, 'undoToast'), 'var undoToastTimeout = null; window.requestAnimationFrame = () => 0;',
+    [extractFunction(src, 'syncUndoToastClearance'), extractFunction(src, 'showUndoToast')]);
+  Object.defineProperty(window, 'innerHeight', {value: 874, configurable: true});
+  const d = window.document, rect = (top, bottom) => () => ({top, bottom, left: 18, right: 384, width: 366, height: bottom - top});
+  for(const [id, top, bottom] of rows) d.getElementById(id).getBoundingClientRect = rect(top, bottom);
+  d.getElementById('bar').getBoundingClientRect = rect(800, 874);
+  return { window, d, clear: () => d.body.style.getPropertyValue('--undo-clear') };
+}
+test('UX-99 criterion 1: in view, the real sync puts the pill 8 above the controls in its way (--undo-clear = 874 - 692 = 182px); a hidden row is skipped', (assert)=>{
+  // Log 700-756 and Skip rest 768-824 meet the pill's 742-788, so it moves to
+  // 8 above Log (foot 692); the chips 600-640 don't meet 646-692. The hidden row
+  // at 650-690 would have pushed it higher.
+  const p = clearPage([['log', 700, 756], ['skip', 768, 824], ['chip', 600, 640], ['ghost', 650, 690, true]]);
+  p.d.body.classList.add('cover-in-view');
+  p.window.syncUndoToastClearance();
+  assert.strictEqual(p.clear(), '182px');
+  // Out of view: the property is removed (the pill keeps its place).
+  p.d.body.classList.remove('cover-in-view');
+  p.window.syncUndoToastClearance();
+  assert.strictEqual(p.clear(), '');
+});
+test('UX-99 criterion 1: nothing in the way leaves it unset; a stack of rows moves it above them all; off-screen rows don\'t count', (assert)=>{
+  const free = clearPage([['log', 600, 656]]);
+  free.d.body.classList.add('cover-in-view'); free.window.syncUndoToastClearance();
+  assert.strictEqual(free.clear(), '', 'the pill at its place meets nothing');
+  const stack = clearPage([['skip', 760, 790], ['log', 700, 756], ['chip', 640, 690], ['below', 900, 950]]);
+  stack.d.body.classList.add('cover-in-view'); stack.window.syncUndoToastClearance();
+  assert.strictEqual(stack.clear(), String(874 - (640 - 8)) + 'px', 'above the chips too: 874 - 632');
+});
+test('UX-99: the real showUndoToast measures before it shows the pill', (assert)=>{
+  const p = clearPage([['log', 700, 756]]);
+  p.d.body.classList.add('cover-in-view');
+  p.window.setTimeout = () => 1; p.window.clearTimeout = () => {};
+  p.window.showUndoToast('Logged Bench Press 185×6', () => {});
+  assert.ok(p.d.getElementById('undoToast').classList.contains('active'));
+  assert.strictEqual(p.clear(), String(874 - 692) + 'px');
+});
+test('UX-99 criterion 2: the in-view rule exists once and reads --undo-clear (falling back to bar + 12); UX-61\'s two out-of-view rules are unchanged', (assert)=>{
+  const inView = forSel('body.cover-in-view .undo-toast');
+  assert.strictEqual(inView.length, 1);
+  assert.strictEqual(inView[0].style.getPropertyValue('bottom'), 'var(--undo-clear, calc(var(--above-bar) + 12px))');
+  assert.strictEqual(last('body:not(.cover-in-view):has(#restTimer.active) .undo-toast', 'bottom'), 'calc(var(--above-bar) + 12px + var(--rest-pill-h) + 8px)');
+  assert.strictEqual(last('body:not(.cover-in-view):has(#restTimer.active.expanded) .undo-toast', 'bottom'), 'calc(var(--above-bar) + 12px + var(--rest-pill-h) + var(--rest-timer-expand-h, 220px) + 8px)');
+  assert.strictEqual(last('.undo-toast', 'bottom'), 'calc(var(--above-bar) + 12px)', 'its place, everywhere else');
+  assert.strictEqual((src.match(/syncUndoToastClearance\(\); \/\/ v3\.731/g) || []).length, 2, 'called from showUndoToast and (while the pill is up) the cover-in-view observer');
 });
 
 run();
