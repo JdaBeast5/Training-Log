@@ -6618,7 +6618,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** re-pin `test-open-screen-2-0.js` (the footer height pin, 424) with a dated note; extend `test-app-slogan.js` for criterion 1. Sabotage: restore the fixed height, and criterion 1 must fail.
 - **Files:** `index.html` (5584–5600, 7340; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** low.
-- **Status:** ready (after TOOL-03) (owner yes 2026-11-30: "yes", the version line ends the right page unfolded and stays in Diagnostics). It waits for TOOL-03 because criterion 3 is a `--duo` harness check.
+- **Status:** done (v3.728, PR #342); was ready (after TOOL-03) (owner yes 2026-11-30: "yes", the version line ends the right page unfolded and stays in Diagnostics). It waits for TOOL-03 because criterion 3 is a `--duo` harness check.
 
 
 ### UX-97: Unfolded, the open chevrons don't overhang the left page (follow-up to UX-76)

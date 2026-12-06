@@ -2050,3 +2050,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72o UX-80 (Log set on screen unfolded; check 5 now fails in 2 states), then 72q UX-84.
 - v3.727 (UX-80, PR #341): open cover `min-height` from `100cqh`; resting `.cover-steppers` order 4 (after the band). The Duo harness now passes checks 1-6 everywhere they apply.
 - **Next:** 72q UX-84 (the build stamp ends the right page). 72p UX-83 waits on the owner's UX-92 readout. Then 75a BL-96.
+- v3.728 (UX-84, PR #342): `syncAppFooter()` (beside renderAppFooter; called at the end of switchView and on the open-posture query's change) moves `#appFooter` to the end of the showing split tab unfolded, home (marker comment) folded or on Progress. The five `100cqh` pane sums now end `- var(--above-bar) - 12px` (no footer term). Switch sandboxes extract it beside syncTodayChrome.
+- **Next:** 72p UX-83 waits on the owner's UX-92 readout; otherwise 75a BL-96.
