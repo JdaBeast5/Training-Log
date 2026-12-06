@@ -5529,8 +5529,8 @@
          its height (cqh), ending 12px above the tab bar that floats over it.
        - The tab reaches out over the page gutters and pads back in, so card
          shadows are not clipped at its scroll edges.
-       - The footer (the version line) sits under the right pane, clear of
-         the tab bar; its fixed height is what the left pane's sum assumes.
+       - The footer (the version line) ends the right pane (v3.728, UX-84:
+         it was a fixed strip under it, which the left pane's sum assumed).
        - Analysis (one two-column dashboard, not two panes) keeps
          scrolling the page. */
     :root body:has(.wrap > .posture-split:not([style*="none"])){ padding-bottom:0; }
@@ -5553,10 +5553,11 @@
     }
     :root body .posture-split > .split-primary{
       position:sticky; top:0; z-index:1;
-      /* Ends 12px above the tab bar. 100cqh is the tab's height; the tab
-         ends the footer's 20px + inset above the screen's foot, and the bar's
-         top is --above-bar above it. So 100cqh - (above-bar - 20 - inset) - 12. */
-      max-height:calc(100cqh - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px);
+      /* Ends 12px above the floating layer. 100cqh is the tab's height; the
+         tab ends at the screen's foot (v3.728, UX-84: the footer is inside it
+         now, not a 20px + inset strip under it), and the floating layer's
+         foot is --above-bar above that. So 100cqh - above-bar - 12. */
+      max-height:calc(100cqh - var(--above-bar) - 12px);
       overflow-y:auto; overscroll-behavior-y:contain;
       /* v3.719 (UX-76): no sideways drift. A 2pt chevron overhang made the
          x axis scrollable too (overflow-y:auto computes overflow-x to auto), so
@@ -5594,10 +5595,12 @@
     .nav-pills-scroll{ display:flex; flex-direction:column; gap:0; padding:0; overflow:visible; scroll-snap-type:none; }
     .nav-pills-scroll > .nav-pill{ width:var(--rail-w); min-height:54px; justify-content:center; padding:0; }
     .nav-rail-chevron{ display:none; }
+    /* v3.728 (UX-84): the footer is the right page's last row (syncAppFooter
+       moves it there), not a fixed strip under it: no height of its own. */
     :root body:has(.wrap > .posture-split:not([style*="none"])) .app-footer{
-      height:calc(20px + env(safe-area-inset-bottom, 0px)); padding:3px 0 0; text-align:right;
+      padding:12px 0 0; text-align:right;
     }
-    /* v3.646 (MKT-21): the unfolded footer is one 20 px line, so only the stamp shows. */
+    /* v3.646 (MKT-21): the unfolded footer is one line, so only the stamp shows. */
     :root body:has(.wrap > .posture-split:not([style*="none"])) .app-footer .app-footer-slogan{display:none;}
     /* v3.499: the exercise you are on heads the right column. */
     .exercise-detail-card, .history-day-card{ order:-1; }
@@ -5698,7 +5701,7 @@
        on Coach only), so the composer and the newest message stay above it. */
     #coachView > .split-primary{
       display:flex; flex-direction:column; overflow-y:hidden;
-      height:min(calc(100cqh - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px), calc(var(--coach-vvh, 100vh) - 24px));
+      height:min(calc(100cqh - var(--above-bar) - 12px), calc(var(--coach-vvh, 100vh) - 24px));
     }
     #coachView > .split-primary > .coach-chat-log{ flex:1 1 auto; min-height:0; max-height:none; }
     #coachView > .split-primary > .coach-chat-input-row, #coachView > .split-primary > #coachChatClear{ flex:none; }
@@ -5735,7 +5738,7 @@
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > .log-date-bar .log-date-label-wrap{ flex:none; padding:4px 6px; }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > .posture-split > .split-primary{
       margin-top:var(--open-head-h); top:var(--open-head-h);
-      max-height:calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px);
+      max-height:calc(100cqh - var(--open-head-h) - var(--above-bar) - 12px);
     }
     /* v3.727 (UX-80): Log set on screen unfolded. The cover is at least the
        left pane's visible height (less its 18px foot margin), not a phone
@@ -5744,11 +5747,11 @@
        steppers come after the band (and +30 s / Skip rest) rather than before
        it: Log stays on screen and the steppers are a short scroll below. */
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #upNext.cover:not([hidden]){
-      min-height:calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px - 18px);
+      min-height:calc(100cqh - var(--open-head-h) - var(--above-bar) - 12px - 18px);
     }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #upNext.is-resting .cover-steppers{ order:4; }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #coachView > .split-primary{
-      height:min(calc(100cqh - var(--open-head-h) - var(--above-bar) + env(safe-area-inset-bottom, 0px) + 8px), calc(var(--coach-vvh, 100vh) - 24px - var(--open-head-h)));
+      height:min(calc(100cqh - var(--open-head-h) - var(--above-bar) - 12px), calc(var(--coach-vvh, 100vh) - 24px - var(--open-head-h)));
     }
   }
   /* [HINGE] (v3.496, passport foldables)------------------------------------
@@ -7935,7 +7938,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.727';
+const APP_VERSION = '3.728';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9972,6 +9975,9 @@ const WHATS_NEW = {
   ]},
   '3.727': { headline: 'Unfolded, Log set is always on screen', points: [
     'On a foldable opened flat, Log set stays on screen while you rest too, with +30 s and Skip rest beside it. The weight and reps steppers for the next set are just below.',
+  ]},
+  '3.728': { headline: 'Unfolded, the version line ends the right page', points: [
+    'On a foldable opened flat, the version line no longer sits in a strip under the right page. It is the last line of the right page, so both pages run to the foot of the screen. It is still in Settings, under Diagnostics.',
   ]},
 };
 
@@ -44529,6 +44535,7 @@ function switchView(active, opts){
     // v3.585 (UX-04): the selected tab is announced as the current page.
     if(key===active) pillEl.setAttribute('aria-current', 'page'); else pillEl.removeAttribute('aria-current');
   });
+  syncAppFooter(); // v3.728 (UX-84)
 
   // Care/Coach/Learn live inside the "More" sheet now (tab-layout audit,
   // v3.160), not the main rail — without this, landing on one of them would
@@ -53967,6 +53974,25 @@ function renderAppFooter(){
   build.textContent = `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`;
   el.append(slogan, build);
 }
+// v3.728 (UX-84): unfolded, the build stamp ends the right page instead of a
+// fixed strip under it. While the open posture shows a split tab, #appFooter
+// moves to the end of that tab (its right column, before the coach button's
+// room); folded, or on Progress, it goes back to the foot of the page (a
+// marker comment holds its place). It is moved, never rewritten.
+function syncAppFooter(){
+  const footer = document.getElementById('appFooter');
+  if(!footer) return;
+  if(!footer._home){ footer._home = document.createComment('home:appFooter'); footer.before(footer._home); }
+  const view = typeof isOpenPosture === 'function' && isOpenPosture()
+    ? [...document.querySelectorAll('.wrap > .posture-split')].find(v => v.style.display !== 'none' && !v.classList.contains('view-exit'))
+    : null;
+  if(view){ if(view.lastElementChild !== footer) view.appendChild(footer); }
+  else if(footer.previousSibling !== footer._home) footer._home.after(footer);
+}
+(function watchAppFooterPosture(){
+  const mq = window.matchMedia && window.matchMedia(OPEN_POSTURE_QUERY);
+  if(mq && mq.addEventListener) mq.addEventListener('change', syncAppFooter); // folding or unfolding
+})();
 
 // [INIT] ---------------------------------------------------------------
 // App startup sequence. Add new startup calls here, not scattered elsewhere.

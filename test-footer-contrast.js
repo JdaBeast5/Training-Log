@@ -44,7 +44,8 @@ test('criterion 1: the build stamp\'s colour is >= 4.5:1 on the ground in dark a
   const duo = RULES.find(({r}) => /posture-split/.test(r.selectorText) && /\.app-footer$/.test(r.selectorText));
   assert.ok(duo, 'anchor: the unfolded footer rule');
   assert.strictEqual(duo.r.style.getPropertyValue('color'), '', 'no colour override there');
-  assert.match(duo.r.style.getPropertyValue('height'), /^calc\(20px/);
+  // 2026-12-06 (v3.728, UX-84): no height of its own now (it was calc(20px + inset)); the right page's last row.
+  assert.strictEqual(duo.r.style.getPropertyValue('text-align'), 'right');
 });
 
 test('criterion 2: the footer\'s text is unchanged: two lines, the slogan then the stamp in its fixed format', (assert)=>{

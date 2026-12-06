@@ -81,7 +81,7 @@ test('criterion 3: the real showView still names the tab (Food, History, Progres
     function closeNavMoreOverlay(){} function hideGymOffer(){} function renderLogDateBar(){}
     Element.prototype.scrollIntoView = function(){};`,
     [extractConst(src, 'MOVED_TO_MORE'), extractFunction(src, 'clearViewEnter'), extractFunction(src, 'scrollAppToTop'), extractFunction(src, 'switchView'),
-     extractConst(src, 'TODAY_CHROME_MOVES'), extractFunction(src, 'syncTodayChrome'), extractFunction(src, 'showView'),
+     extractConst(src, 'TODAY_CHROME_MOVES'), extractFunction(src, 'syncTodayChrome') + '\n' + extractFunction(src, 'syncAppFooter') /* 2026-12-06 (v3.728, UX-84) */, extractFunction(src, 'showView'),
      'window.__seen = [];' + ['log', 'history', 'analysis'].map(k => `try{ showView('${k}'); }catch(e){ window.__err = e.message; } window.__seen.push(document.getElementById('viewTitle').textContent);`).join('\n')]);
   assert.ok(!window.__err, window.__err);
   assert.deepStrictEqual(Array.from(window.__seen), ['Food', 'History', 'Progress']);
