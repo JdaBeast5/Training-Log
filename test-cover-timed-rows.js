@@ -195,7 +195,8 @@ test('BL-100 criterion 3: Sun Salutation "5 rounds": the tile holds 1 under "Rou
 // hold's cover line says "each side" in words while its chips show the time.
 // Sabotage: restore the \b minutes test and criteria 1 and 2 fail.
 test('UX-93 criterion 1: the real getSetFieldUnit reads "2min" as minutes; reps stay reps', (assert)=>{
-  const cases = {'4×2min': 'min', '4×1min/side': 'min', '3×5min': 'min', '8×2min rounds': 'rounds', '4×2 min': 'min', '4×8': 'reps', '3×8 reps (1 min rest)': 'reps'};
+  // 2026-12-06 (v3.735, BL-109): '8×2min rounds' is minutes now (eight 2-minute rounds); v3.715 pinned 'rounds'.
+  const cases = {'4×2min': 'min', '4×1min/side': 'min', '3×5min': 'min', '8×2min rounds': 'min', '4×2 min': 'min', '4×8': 'reps', '3×8 reps (1 min rest)': 'reps'};
   for(const [t, want] of Object.entries(cases)) assert.strictEqual(PURE.getSetFieldUnit(t), want, t);
 });
 
@@ -213,6 +214,45 @@ test('UX-93 criterion 3: Tree Pose 3×20-30s/side: the cover reads "3 × 20-30 s
   assert.strictEqual(chips.length, 3, 'anchor: three cover chips');
   assert.ok(chips.every(c => c.textContent === '20-30 s'), chips.map(c => c.textContent).join(' | '));
   assert.match(chips[0].getAttribute('aria-label'), /20-30 s each side/);
+});
+
+// v3.735 (BL-109): "N×T min rounds" is N rounds of T minutes. getSetFieldUnit
+// tested "rounds" before minutes, so each of Basic Bounce's 8 rows logged
+// "2 rounds". A time written before "rounds" is time now; "8 rounds" with no
+// time stays rounds (BL-100). Sabotage: put the rounds test back first, and
+// criteria 1 and 3 fail.
+test('BL-109 criterion 1: the real getSetFieldUnit: "8×2min rounds" and "4×1.5min rounds" are min; "8 rounds" stays rounds; "5 breaths ×3" breaths', (assert)=>{
+  const cases = {'8×2min rounds': 'min', '4×1.5min rounds': 'min', '8 rounds': 'rounds', '5 breaths ×3': 'breaths', '3×30s rounds': 'sec', '5 rounds': 'rounds'};
+  for(const [s, want] of Object.entries(cases)) assert.strictEqual(PURE.getSetFieldUnit(s), want, s);
+});
+
+test('BL-109 criterion 2: Jump Rope Basic Bounce 8×2min rounds: the tile reads Min with 2, Log reads "Log 2 min", and 8 Logs store 8 sets of 2', (assert)=>{
+  const name = 'Jump Rope — Basic Bounce';
+  const ui = mount(block(name, '8×2min rounds', [0, 1, 2, 3, 4, 5, 6, 7].map(i => row(0, i, name, {rp: 'min', noWeight: true})).join('')));
+  assert.strictEqual(tile(ui).querySelector('small').textContent, 'Min');
+  assert.strictEqual(ui.$('upNextReps').value, '2');
+  assert.strictEqual(ui.$('upNextLog').textContent, 'Log 2 min');
+  for(let i = 0; i < 8; i++) ui.$('upNextLog').click();
+  assert.strictEqual(ui.window.__commits.length, 8, 'eight taps, eight rounds');
+  assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6, 7].map(i => rowOf(ui, i).querySelector('.ex-reps').value), Array(8).fill('2'));
+});
+
+test('BL-109 criterion 3 (sweep): every "N×T min rounds" prescription in programs, the *_STYLES tables and the day-count variants reads min (249 found)', (assert)=>{
+  const { runSandbox, extractConst } = require('./testHelpers.js');
+  const tables = ['programs', 'MEDICAL_STYLES', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'YOGA_STYLES', 'PROGRAM_DAY_COUNT_VARIANTS'];
+  const [sets] = runSandbox([...tables.map(n => extractConst(src, n)), extractFunction(src, 'getSetFieldUnit')], `
+    const out = [], seen = new Set();
+    const walk = o => { if(!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+      if(typeof o.sets === 'string' && typeof o.name === 'string') out.push([o.sets, getSetFieldUnit(o.sets)]);
+      for(const v of Object.values(o)) walk(v); };
+    for(const t of [${tables.join(', ')}]) walk(t);
+    __capture.push(out);`);
+  const form = /^\s*\d+\s*×\s*\d+(?:\.\d+)?\s*min\s+rounds?\b/i;
+  const hits = sets.filter(([s]) => form.test(s));
+  assert.ok(sets.length > 1000, 'anchor: the tables were walked (' + sets.length + ' prescriptions)');
+  assert.strictEqual(hits.length, 249, 'the count at v3.729 (a new one must be counted here)');
+  const wrong = hits.filter(([, u]) => u !== 'min');
+  assert.deepStrictEqual(wrong, [], 'all read minutes');
 });
 
 run();
