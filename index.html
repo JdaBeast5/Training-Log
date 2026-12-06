@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.735';
+const APP_VERSION = '3.736';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10013,6 +10013,9 @@ const WHATS_NEW = {
   ]},
   '3.735': { headline: 'Rounds of minutes log as minutes', points: [
     'A drill written like "8×2min rounds" (boxing, kickboxing, Muay Thai, BJJ, jump rope) now logs each row as one round of 2 minutes, with "Log 2 min", instead of "2 rounds" on every row.',
+  ]},
+  '3.736': { headline: 'Bodyweight sets log in one tap', points: [
+    'A bodyweight exercise with one written rep count, like Burpees 4×10, now starts with 10 filled in, so the first set logs in one tap instead of three. Ranges like 8-12 still ask you.',
   ]},
 };
 
@@ -35055,6 +35058,13 @@ function fillSetLogger(panel, n, chip, target){
     // only), so Log set stores an RPE only when the lifter gave one.
     input.value = field === 'rpe' ? '' : chipV && chipV[field] != null && chipV[field] !== '' ? chipV[field] : carried;
     if(field === 'reps' && input.value === '' && unit !== 'reps') input.value = coverTimedValue(target);
+    // v3.736 (BL-110): a row with nothing to load (no weight field, or a
+    // bodyweight row) and one written rep count ("4×10", "3×15/side") logs
+    // that count in one tap. A range, AMRAP or a weighted row keeps its prompt.
+    if(field === 'reps' && input.value === '' && unit === 'reps' && (!n.row.querySelector('.ex-weight') || n.row.dataset.bw === '1')){
+      const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*$/i.exec(target ? (target.textContent.split('×')[1] || '') : '');
+      if(one) input.value = one[1];
+    }
     // Empty tiles still guide: reps shows the prescribed range ("6-8"), the rest a dash.
     const range = target ? (target.textContent.split('×')[1] || '').trim() : '';
     input.placeholder = field === 'reps' && range ? range : field === 'rpe' ? carried : ''; // v3.292: no '–' filler — the label already names the tile
