@@ -223,7 +223,7 @@ function pillPage({io = true} = {}){
     document.body.className = 'day-red';
     window.__io = null;
     ${io ? `window.IntersectionObserver = class { constructor(cb, opts){ this.cb = cb; this.opts = opts; window.__io = this; } observe(t){ this.t = t; } disconnect(){} };` : 'delete window.IntersectionObserver;'}`,
-    [iife('(function watchCoverInView(){')]);
+    [extractFunction(src, 'syncUndoToastClearance') /* 2026-12-06 (v3.731, UX-99): the observer re-measures the undo pill's slot */, iife('(function watchCoverInView(){')]);
   const doc = window.document, pill = doc.getElementById('restTimer');
   pill.classList.add('active');
   const fire = (isIntersecting, ratio) => window.__io.cb([{target: doc.getElementById('upNext'), isIntersecting, intersectionRatio: ratio}]);

@@ -26,7 +26,7 @@ const { readIndexSource, extractFunction, extractElementById, runJsdom, makeRunn
 const { test, run } = makeRunner('test-cover-never-skips.js');
 const src = readIndexSource();
 const FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'commitSet', 'findNextSetRow', 'readSetLogger', 'logUpNext',
-  'setCoverAdjust', 'isBackdating', 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'showUndoToast', 'closeFinishSheet',
+  'setCoverAdjust', 'isBackdating', 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'syncUndoToastClearance' /* 2026-12-06 (v3.731, UX-99) */, 'showUndoToast', 'closeFinishSheet',
   'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */,
   'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution',
   'isCoverDropRow', 'renderCoverDrop', 'endCoverDrop', 'noteSetForCoverDrop', 'holdRestForDrop', 'coverDropKey'].map(n => extractFunction(src, n));

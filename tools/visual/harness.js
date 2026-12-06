@@ -28,6 +28,13 @@
 //                   and the crease drawn on the contact sheet, and a geometry
 //                   report (ok / FAIL per check) per state. Output in <out>/duo/.
 //                   --base, --rev and --only work.
+//   --toast         toast-clearance mode (UX-99): Today's cover with the undo pill
+//                   up, at 320x693, 375x812 and 402x874 (dark, DPR 1): resting
+//                   after a set, after warm-up Done and Skip, a superset's
+//                   second lift, the drop offer, and r0's Skip-rest tap. Prints
+//                   "toast check ok / FAIL" per state: elementFromPoint at the
+//                   centre of every visible cover control returns it. Output in
+//                   <out>/toast/. --base, --rev and --only work.
 //   --css-coverage  also record Chromium's CSS coverage in every state (UX-15):
 //                   <label>/css-coverage.json, the used ranges of each stylesheet
 //                   unioned over the run's states. tools/visual/css-sweep.js reads it.
@@ -424,6 +431,77 @@ async function runTabsStep(page, state){
   if(!state.scrollPast) await page.evaluate(() => window.scrollTo(0, 0)); // a scrolled state keeps its scroll (UX-61)
 }
 
+// ---- Toast mode (--toast) -----------------------------------------------------
+// UX-99: while the cover is in view, the undo pill never covers its controls.
+// Each state sets the cover up (as --today does), makes the tap that raises the
+// pill, and checks every visible control in #upNext and the tab bar with
+// elementFromPoint while the pill is up. Printed, never thrown, so a --base run
+// still shoots both sides.
+const TOAST_SIZES = { 320: { width: 320, height: 693 }, 375: { width: 375, height: 812 }, 402: { width: 402, height: 874 } };
+function buildToastStates(){
+  const states = [];
+  const t = (id, w, extra) => states.push({
+    id: `toast-${id}-${w}`, group: 'toast', view: 'today', theme: 'dark', viewport: TOAST_SIZES[w], size: 402,
+    motion: 'no-preference', dpr: 1, storage: SEEN_MILESTONE, ...extra,
+  });
+  for(const w of [320, 375, 402]){
+    t('rest', w, { toastTap: '#upNextLog' });
+    t('warmup-done', w, { toastTap: '#coverWarmupDone', storage: { ...SEEN_MILESTONE, 'ex:strength:d1:0': BENCH_NOT_STARTED } });
+    t('warmup-skip', w, { toastTap: '#coverWarmupSkip', storage: { ...SEEN_MILESTONE, 'ex:strength:d1:0': BENCH_NOT_STARTED } });
+    t('superset', w, { toastTap: '#upNextLog', supersetNext: 'DB Curl' });
+    t('drop', w, { dropOffer: 'Lateral Raise' });
+    t('skiptap', w, { toastTap: '#upNextLog', skipTap: true });
+  }
+  return states;
+}
+async function runToastStep(page, state){
+  await settle(page);
+  const done = () => page.evaluate(() => document.querySelectorAll('#upNextChips .cover-chip.is-done').length);
+  const before = await done();
+  if(state.toastTap){
+    const el = await page.$(state.toastTap + ':visible');
+    if(!el) return { state: state.id, result: 'FAIL', why: `no ${state.toastTap} on screen` };
+    await el.click();
+  }
+  // r0.js: Skip rest at 60% across, within a second of Log.
+  if(state.skipTap){
+    await page.waitForSelector('#coverRestSkip:visible', { timeout: 3000 });
+    // At 320 the band sits under the tab bar until scrolled: scroll it into view, as a thumb would.
+    await page.evaluate(() => {
+      const r = document.getElementById('coverRestSkip').getBoundingClientRect(), bar = document.querySelector('.nav-pills').getBoundingClientRect();
+      if(r.top + r.height / 2 > bar.top) window.scrollBy(0, r.bottom - bar.top + 16);
+    });
+    await page.waitForTimeout(300);
+    const b = await (await page.$('#coverRestSkip')).boundingBox();
+    const logged = await done();
+    await page.mouse.click(b.x + b.width * 0.6, b.y + b.height / 2);
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => ({ resting: !!document.querySelector('#restTimer.active'), toast: !!document.querySelector('#undoToast.active') }));
+    const after = await done();
+    const ok = logged === before + 1 && after === logged && !r.resting;
+    return { state: state.id, result: ok ? 'ok' : 'FAIL', why: `done chips ${before} -> ${logged} after Log -> ${after} after Skip rest; resting ${r.resting}` };
+  }
+  const up = await page.waitForSelector('#undoToast.active', { timeout: 3000 }).then(() => true, () => false);
+  if(!up) return { state: state.id, result: 'n/a', why: 'no undo pill up' };
+  await page.waitForTimeout(500); // the rest's re-layout and the pill's 0.25 s slide
+  const g = await page.evaluate(() => {
+    const shown = el => { if(el.closest('[hidden]')) return false; const cs = getComputedStyle(el); if(cs.visibility === 'hidden' || cs.display === 'none') return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; };
+    const name = el => '#' + (el.id || (el.closest('[id]') || {}).id || '?') + (el.id ? '' : ' ' + (el.getAttribute('aria-label') || el.textContent.trim()).slice(0, 14));
+    const ctrls = [...document.querySelectorAll('#upNext button, .nav-pills .nav-pill')].filter(shown);
+    const missed = [], other = [], pill = document.getElementById('undoToast');
+    for(const el of ctrls){
+      const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if(hit && el.contains(hit)) continue;
+      // Only the pill's cover is this check's: a control the tab bar already
+      // hides (at 320 the band sits under it until scrolled) is noted, not failed.
+      (hit && pill.contains(hit) ? missed : other).push(name(el) + ' under ' + (hit ? (hit.id || hit.className || hit.tagName) : 'nothing'));
+    }
+    const t = pill.getBoundingClientRect();
+    return { inView: document.body.classList.contains('cover-in-view'), toast: [Math.round(t.top), Math.round(t.bottom)], checked: ctrls.length, missed, other };
+  });
+  return { state: state.id, result: g.missed.length ? 'FAIL' : 'ok', why: `${g.checked} controls, pill ${g.toast[0]}-${g.toast[1]}, cover in view ${g.inView}${g.missed.length ? '; under the pill: ' + g.missed.join(', ') : ''}${g.other.length ? '; under other chrome (not the pill): ' + g.other.join(', ') : ''}` };
+}
+
 // ---- Duo mode (--duo) ------------------------------------------------------------
 // TOOL-03 (planning/backlog.md; design-vision.md §10.7, F2). The 904 states are
 // a generic 4:3 foldable with no insets, so no contact sheet showed what the
@@ -606,7 +684,7 @@ async function checkGroupsOpen(page, state, file){
 
 // ---- CLI -------------------------------------------------------------------
 function parseArgs(argv){
-  const a = { rev: null, base: null, out: path.join(HERE, 'out'), only: null, store: false, today: false, tabs: false, duo: false };
+  const a = { rev: null, base: null, out: path.join(HERE, 'out'), only: null, store: false, today: false, tabs: false, duo: false, toast: false };
   for(let i = 0; i < argv.length; i++){
     const k = argv[i];
     const v = () => { const x = argv[++i]; if(x === undefined) throw new Error(`${k} needs a value`); return x; };
@@ -618,6 +696,7 @@ function parseArgs(argv){
     else if(k === '--today') a.today = true;
     else if(k === '--tabs') a.tabs = true;
     else if(k === '--duo') a.duo = true;
+    else if(k === '--toast') a.toast = true;
     else if(k === '--css-coverage') CSS_COVERAGE = true;
     else if(k === '-h' || k === '--help'){ console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 36).join('\n')); process.exit(0); }
     else throw new Error(`unknown option ${k}`);
@@ -975,6 +1054,7 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       if(state.group === 'today') await runTodayStep(page, state);
       if(state.group === 'tabs') await runTabsStep(page, state);
       if(state.group === 'duo') await runDuoStep(page);
+      if(state.group === 'toast') (run.toastChecks = run.toastChecks || []).push(await runToastStep(page, state));
       if(state.step) await runStoreStep(page, state);
       await settle(page);
       const file = path.join(outDir, `${state.id}.png`);
@@ -1290,11 +1370,12 @@ async function main(){
       'store-deload': readFixture('fixture-store-deload.json'),
     });
   }
-  if([args.today, args.tabs, args.duo].filter(Boolean).length > 1) throw new Error('--today, --tabs and --duo are separate modes; run one at a time');
-  let states = args.today ? buildTodayStates() : args.tabs ? buildTabsStates() : args.duo ? buildDuoStates() : buildStates();
+  if([args.today, args.tabs, args.duo, args.toast].filter(Boolean).length > 1) throw new Error('--today, --tabs, --duo and --toast are separate modes; run one at a time');
+  let states = args.today ? buildTodayStates() : args.tabs ? buildTabsStates() : args.duo ? buildDuoStates() : args.toast ? buildToastStates() : buildStates();
   if(args.today) args.out = path.join(args.out, 'today');
   if(args.tabs) args.out = path.join(args.out, 'tabs');
   if(args.duo) args.out = path.join(args.out, 'duo');
+  if(args.toast) args.out = path.join(args.out, 'toast');
   if(args.only){
     const unknown = args.only.filter(id => !states.some(s => s.id === id));
     if(unknown.length) throw new Error(`unknown state id(s): ${unknown.join(', ')}`);
@@ -1319,7 +1400,7 @@ async function main(){
 
     const blocked = H.run.blocked.length + (B ? B.run.blocked.length : 0);
     const errors = H.run.pageErrors.concat(B ? B.run.pageErrors : []);
-    const line = `${states.length} states · frozen ${H.run.frozenNow} (${TIMEZONE}) · Chromium · DPR ${args.duo ? DUO.dpr : args.today || args.tabs ? 1 : DPR}`
+    const line = `${states.length} states · frozen ${H.run.frozenNow} (${TIMEZONE}) · Chromium · DPR ${args.duo ? DUO.dpr : args.today || args.tabs || args.toast ? 1 : DPR}`
       + ` · outbound requests blocked: ${blocked}` + (base ? ` · diff vs ${base.label.replace(/^base-/, '')}` : '');
     const sheet = path.join(args.out, 'contact-sheet.png');
     // --duo: the geometry report, one block per state, written beside the PNGs
@@ -1355,6 +1436,14 @@ async function main(){
       for(const R of [H, B].filter(Boolean)) if(R.run.geometry){
         const n = r => R.run.geometry.reduce((a, g) => a + g.checks.filter(c => c.result === r).length, 0);
         console.log(`geometry ${R.run.label}: ${n('ok')} ok, ${n('FAIL')} FAIL, ${n('n/a')} n/a over ${R.run.geometry.length} states -> ${path.relative(process.cwd(), path.join(R.outDir, 'geometry.txt'))}`);
+      }
+      if(errors.length && !process.exitCode) process.exitCode = 3;
+    }
+    if(args.toast){
+      // UX-99: printed per state; a FAIL sets exit 5, page errors exit 3.
+      for(const R of [H, B].filter(Boolean)) for(const c of R.run.toastChecks || []){
+        console.log(`toast check ${c.result.padEnd(4)} ${R.run.label} ${c.state}: ${c.why}`);
+        if(c.result === 'FAIL' && R === H && !process.exitCode) process.exitCode = 5;
       }
       if(errors.length && !process.exitCode) process.exitCode = 3;
     }

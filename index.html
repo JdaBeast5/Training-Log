@@ -2320,6 +2320,10 @@
      the rest pill shows (resting, the cover out of view), never on it. */
   body:not(.cover-in-view):has(#restTimer.active) .undo-toast{bottom:calc(var(--above-bar) + 12px + var(--rest-pill-h) + 8px);}
   body:not(.cover-in-view):has(#restTimer.active.expanded) .undo-toast{bottom:calc(var(--above-bar) + 12px + var(--rest-pill-h) + var(--rest-timer-expand-h, 220px) + 8px);}
+  /* v3.731 (UX-99): while the cover is in view, the undo pill sits above the
+     cover's highest control row on screen (syncUndoToastClearance sets
+     --undo-clear), never on +30 s, Skip rest, Log or the drop's buttons. */
+  body.cover-in-view .undo-toast{bottom:var(--undo-clear, calc(var(--above-bar) + 12px));}
 
   /* Deliberately its own small fixed-position notice, not a reuse of
      .undo-toast — no text, no button, nothing to lay out, so it doesn't
@@ -7938,7 +7942,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.730';
+const APP_VERSION = '3.731';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9984,6 +9988,9 @@ const WHATS_NEW = {
   ]},
   '3.730': { headline: 'History you imported starts your first session', points: [
     'If you brought your history over from Strong or Hevy, a lift you have not logged here yet now starts from your last imported session, marked "Imported (Strong)" or "Imported (Hevy)". Once you log it here, your sets here take over.',
+  ]},
+  '3.731': { headline: 'Undo no longer sits on Skip rest', points: [
+    'After you log a set, the Undo pill now moves above the cover\'s buttons instead of sitting on +30 s, Skip rest or Log set. Tapping Skip rest right after a set no longer undoes it.',
   ]},
 };
 
@@ -32654,6 +32661,40 @@ async function renderWorkout(){
 // time; triggering a new one cancels whatever undo window was still open
 // for the previous one, since only the most recent action is undoable.
 let undoToastTimeout = null;
+// v3.731 (UX-99): while the cover is in view, the undo pill takes the lowest
+// slot above its usual place that no visible cover control crosses: it starts
+// 12 above the tab bar (or the screen's foot) and, while a control's box
+// meets its own, moves up to 8 above that control. The result is
+// --undo-clear on <body> (the distance from the screen's foot); with no
+// control in the way, or no free slot, the property is removed and the pill
+// keeps its place. Controls hidden or off screen don't count.
+function syncUndoToastClearance(){
+  const toast = document.getElementById('undoToast');
+  let clear = null;
+  if(toast && document.body.classList.contains('cover-in-view')){
+    const H = window.innerHeight, h = toast.offsetHeight || 46;
+    const bar = document.querySelector('.nav-pills'), barTop = bar ? bar.getBoundingClientRect().top : H;
+    const start = (barTop > H / 2 && barTop < H ? barTop : H) - 12;
+    const tr = toast.getBoundingClientRect(), across = tr.width > 0 ? [tr.left, tr.right] : [-Infinity, Infinity];
+    const boxes = [...document.querySelectorAll('#upNext button')].filter(el => !el.closest('[hidden]')).map(el => el.getBoundingClientRect())
+      .filter(r => r.height > 0 && r.bottom > 0 && r.top < H && r.right > across[0] && r.left < across[1]);
+    let bottom = start;
+    for(let i = 0; i < boxes.length; i++){
+      const hit = boxes.filter(r => r.top < bottom && r.bottom > bottom - h);
+      if(!hit.length) break;
+      bottom = Math.min(...hit.map(r => r.top)) - 8;
+    }
+    if(bottom !== start && bottom - h >= 0) clear = Math.round(H - bottom);
+  }
+  if(clear == null) document.body.style.removeProperty('--undo-clear');
+  else document.body.style.setProperty('--undo-clear', clear + 'px');
+}
+// Scrolling moves the cover under the pill: measure again while it's up
+// (capture, so a pane's own scroll counts too, unfolded).
+document.addEventListener('scroll', ()=>{
+  const toast = document.getElementById('undoToast');
+  if(toast && toast.classList.contains('active')) syncUndoToastClearance();
+}, {passive: true, capture: true});
 function showUndoToast(message, undoFn){
   const toast = document.getElementById('undoToast');
   const textEl = document.getElementById('undoToastText');
@@ -32661,7 +32702,11 @@ function showUndoToast(message, undoFn){
 
   if(undoToastTimeout) clearTimeout(undoToastTimeout);
   textEl.textContent = message;
+  syncUndoToastClearance(); // v3.731 (UX-99)
   toast.classList.add('active');
+  // The Log that called this also starts the rest, which re-lays the cover out
+  // after this returns: measure again once it has.
+  setTimeout(syncUndoToastClearance, 0);
 
   const hide = ()=> toast.classList.remove('active');
   const onClick = async ()=>{
@@ -35768,6 +35813,7 @@ document.getElementById('coverRest').addEventListener('click', (e)=>{
   new IntersectionObserver((entries)=>{
     const e = entries[entries.length - 1];
     document.body.classList.toggle('cover-in-view', !!(e && e.isIntersecting && e.intersectionRatio >= 0.25));
+    if(document.querySelector('#undoToast.active')) syncUndoToastClearance(); // v3.731 (UX-99): while the pill is up
   }, {threshold: [0, 0.25]}).observe(card);
 })();
 (function watchRestForCover(){

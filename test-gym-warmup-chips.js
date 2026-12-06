@@ -33,7 +33,7 @@ const { readIndexSource, extractFunction, extractElementById, runJsdom, makeRunn
 const { test, run } = makeRunner('test-gym-warmup-chips.js');
 const src = readIndexSource();
 const FNS = ['escapeHtml', 'trimUnitNum', 'toDisplayWeight', 'warmupRepsValue', 'buildWarmupRampRowsHtml', 'renderWarmupChips',
-  'showUndoToast' /* v3.652 (UX-17a): the real toast */].map(n => extractFunction(src, n));
+  'syncUndoToastClearance' /* 2026-12-06 (v3.731, UX-99) */, 'showUndoToast' /* v3.652 (UX-17a): the real toast */].map(n => extractFunction(src, n));
 const TOAST = extractElementById(src, 'undoToast');
 const RAMP = [{idx:0, label:'Bar', short:'Bar', weight:45, reps:8}, {idx:1, label:'40%', short:'40%', weight:75, reps:5},
   {idx:2, label:'60%', short:'60%', weight:110, reps:3}, {idx:3, label:'80%', short:'80%', weight:150, reps:2}];

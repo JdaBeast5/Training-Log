@@ -23,7 +23,7 @@ const src = readIndexSource();
 const stmt = start => { const i = src.indexOf(start); if(i < 0) throw new Error('not found: ' + start); return src.slice(i, src.indexOf('\n});', i) + 4); };
 const FNS = ['findNextSetRow', 'numericPlaceholder', 'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine' /* v3.657 (UX-63) */, 'syncStickyDayTitle', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger',
   'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'escapeHtml', 'renderWarmupChips', 'buildWarmupRampRowsHtml', 'warmupRepsValue', 'trimUnitNum',
-  'toDisplayWeight', 'toCanonicalLb', 'showUndoToast', 'coverBasisKey', 'coverWarmupBlock', 'chooseRampBasis'].map(n => extractFunction(src, n));
+  'toDisplayWeight', 'toCanonicalLb', 'syncUndoToastClearance' /* 2026-12-06 (v3.731, UX-99) */, 'showUndoToast', 'coverBasisKey', 'coverWarmupBlock', 'chooseRampBasis'].map(n => extractFunction(src, n));
 const WIRING = [
   stmt("document.getElementById('coverWarmupDone').addEventListener('click'"),
   stmt("document.getElementById('coverWarmupSkip').addEventListener('click'"),

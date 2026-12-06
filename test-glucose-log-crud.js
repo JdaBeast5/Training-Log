@@ -34,7 +34,7 @@ const buildSwipeItemSrc = extractFunction(src, 'buildSwipeItem');
 const wireSwipeDeleteListSrc = extractFunction(src, 'wireSwipeDeleteList');
 const renderCollapsibleListSrc = extractFunction(src, 'renderCollapsibleList');
 const makeSwipeableSrc = extractFunction(src, 'makeSwipeable');
-const showUndoToastSrc = extractFunction(src, 'showUndoToast');
+const showUndoToastSrc = extractFunction(src, 'syncUndoToastClearance') + '\n' + extractFunction(src, 'showUndoToast'); /* 2026-12-06 (v3.731, UX-99) */
 const saveGlucoseWiringSrc = extractStatement(src, "document.getElementById('saveGlucose').addEventListener('click'");
 
 const bodyHtml = `
