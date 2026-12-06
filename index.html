@@ -7947,7 +7947,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.732';
+const APP_VERSION = '3.733';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9999,6 +9999,9 @@ const WHATS_NEW = {
   ]},
   '3.732': { headline: 'Unfolded, Settings, Search and Coach work again', points: [
     'On a foldable opened flat, the Settings, Search and Coach buttons and the logo at the top of the side rail can be tapped again (since v3.726 the rail sat over them).',
+  ]},
+  '3.733': { headline: 'Reps left rates the set you just did', points: [
+    'Reps left on the rest screen now rates the set you just did, so a weight increase shows straight away.',
   ]},
 };
 
@@ -34658,12 +34661,13 @@ function renderUpNext(){
     const input = card.querySelector(`.up-next-field[data-field="${f}"] input`);
     if(typed[f] !== '' && !input.closest('.up-next-field').hidden) input.value = typed[f];
   }
+  else card._filled = readSetLogger(card); // v3.733 (BL-108): the fields as the app filled them
   // v3.671 (UX-72): a bodyweight lift's weight is what's added ("BW", "BW +25").
   card._bw = !!n.row.querySelector('.ex-weight') && isBodyweightLoadable(n.name.trim());
   if(card._bw) card.querySelector('.up-next-field[data-field="weight"] small').textContent = 'Added weight';
   card._range = target ? (target.textContent.split('×')[1] || '').trim() : '';
   card._exName = n.name.trim(); // v3.596 (UX-07): the plate stack is for barbell lifts only
-  card._row = n.row; card._rirWords = rir ? rir.getAttribute('aria-label') : ''; // v3.597 (UX-08): the rest steppers
+  card._row = n.row; card._prev = n.prev; /* v3.733 (BL-108) */ card._rirWords = rir ? rir.getAttribute('aria-label') : ''; // v3.597 (UX-08): the rest steppers
   renderCoverWarmup(card, block); // v3.656 (UX-62): before the numeral, whose plate stack follows the step
   renderCoverNumeral(card);
   // v3.676 (UX-69, owner B 2026-11-25): while a drop is offered (its line shows),
@@ -34883,7 +34887,9 @@ function renderCoverSteppers(card){
   document.getElementById('coverStepReps').textContent = rv ? (timed ? `${rv} ${timeTile === 'Sec' ? 's' : 'min'}` : rv) : '–';
   steppers.querySelector('.cover-rir').hidden = timed;
   document.getElementById('coverRirWords').hidden = timed;
-  const rpe = parseFloat(document.getElementById('upNextRpe').value);
+  // v3.733 (BL-108): the pressed button is the set just logged's rating.
+  const rated = coverRatedRow(card);
+  const rpe = parseFloat(rated ? rated.querySelector('.ex-rpe').value : document.getElementById('upNextRpe').value);
   const rir = isNaN(rpe) ? null : Math.max(0, Math.min(3, Math.round(10 - rpe)));
   steppers.querySelectorAll('.cover-rir [data-rir]').forEach(b => b.setAttribute('aria-checked', String(rir != null && Number(b.dataset.rir) === rir)));
   document.getElementById('coverRirWords').textContent = card._rirWords ? 'Target: ' + card._rirWords : '';
@@ -34909,11 +34915,39 @@ function stepCoverField(field, dir){
   input.dispatchEvent(new Event('input', {bubbles: true}));
   renderCoverSteppers(card);
 }
+// v3.733 (BL-108): "Reps left" on the rest screen rates the set just logged,
+// not the next one. The set just logged is the last row a commit filled
+// (lastLoggedSetRow, set by commitSet; in a superset that's the other lift's
+// set), else the row before the cover's own (n.prev). It's written through the
+// row's real .ex-rpe input and change event, so it saves as an RPE typed in the
+// set sheet does, and the chips re-run the set-to-set call: a rise shows on this
+// rest. The next set's own RPE (#upNextRpe) stays empty (BL-83: nothing invented).
+let lastLoggedSetRow = null;
+function coverRatedRow(card){
+  const ok = r => !!(r && r.isConnected && r.querySelector('.ex-rpe') && (r.querySelector('.ex-reps') || {}).value);
+  return ok(lastLoggedSetRow) ? lastLoggedSetRow : ok(card && card._prev) ? card._prev : null;
+}
 function setCoverRepsLeft(rir){
-  const input = document.getElementById('upNextRpe');
-  input.value = String(10 - rir);
-  input.dispatchEvent(new Event('input', {bubbles: true}));
-  renderCoverSteppers(document.getElementById('upNext'));
+  const card = document.getElementById('upNext');
+  const row = coverRatedRow(card);
+  if(!row){
+    // Nothing logged to rate yet: as before, it's the next set's effort.
+    const input = document.getElementById('upNextRpe');
+    input.value = String(10 - rir);
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    renderCoverSteppers(card);
+    return;
+  }
+  // The next set's fields as the app filled them take the new call; anything
+  // the lifter changed on the steppers stays (renderUpNext's rowKey guard).
+  const untouched = !!card._filled && JSON.stringify(readSetLogger(card)) === JSON.stringify(card._filled);
+  const rpe = row.querySelector('.ex-rpe');
+  rpe.value = String(10 - rir);
+  rpe.dispatchEvent(new Event('change', {bubbles: true}));
+  renderAllSetChips();
+  if(untouched) delete card.dataset.rowKey;
+  renderUpNext();
+  renderCoverSteppers(card);
 }
 
 // v3.596 (UX-07): the loaded bar under the Log button, for barbell lifts:
@@ -35384,6 +35418,7 @@ function commitSet(row, values, force){
   const wasTicked = !!(box && box.checked);
   if(box && !wasTicked) box._autoTicked = false; // an old mark from an earlier tick is stale now
   writeSetToRow(row, values, force);
+  if((values.reps || '') !== '') lastLoggedSetRow = row; // v3.733 (BL-108): what "Reps left" rates
   renderAllSetChips();
   const owner = ((row.querySelector('.set-row-owner') || {}).textContent || '').trim();
   // v3.672 (BL-84, B6): a set that had reps is updated (or cleared), not logged.
@@ -35391,6 +35426,7 @@ function commitSet(row, values, force){
   const what = verb === 'Cleared' ? `set ${Number(row.dataset.setIdx) + 1}` : setChipLabel(values, row);
   showUndoToast(`${verb} ${owner} ${what}`, ()=>{
     writeSetToRow(row, before, true);
+    if(lastLoggedSetRow === row && (before.reps || '') === '') lastLoggedSetRow = null; // v3.733 (BL-108)
     const now = liftBox();
     if(now && !wasTicked && now.checked && now._autoTicked){
       now._autoTicked = false;
