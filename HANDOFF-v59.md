@@ -2060,3 +2060,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a2 UX-100 (unfolded, the rail's header buttons are under the rail again: my v3.726 UX-79 regression).
 - v3.732 (UX-100, PR #349): the unfolded header is `z-index:auto` (no stacking context) so the rail buttons (fixed, 31) sit over `.nav-pills` (30). Harness --duo has checks 7 (rail buttons hit) and 8 (touch taps on duo-today). **Device check:** the cog opens Settings unfolded.
 - **Next:** 75a3 BL-108 ("Reps left" on the rest screen rates the set just logged).
+- v3.733 (BL-108, PR #350): `lastLoggedSetRow` (set in commitSet) and `coverRatedRow(card)`; setCoverRepsLeft rates that row via its .ex-rpe change, re-runs chips, refills the cover if `card._filled` matches. Sandboxes with renderCoverSteppers need coverRatedRow and `let lastLoggedSetRow = null`. **Harness:** `--today`'s tday-firstrun-* time out (first run now has a 3-step quick start after Create); fix the harness's wait.
+- **Next:** 75a4 UX-101 (a new program opens on adding exercises).
