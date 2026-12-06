@@ -7254,7 +7254,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-cover-first-time.js`. Sabotage: drop the fill, and criteria 1–2 fail.
 - **Files:** `index.html` (`fillSetLogger` 34894; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-cover-bodyweight.js`, `test-tap-counts.js`, `test-exercise-logger.js` (the open exercise's logger shares `fillSetLogger`, and gets the same fill).
-- **Status:** ready. Roadmap slot 75a6 (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.736, PR #353, stacked on #352); was ready. Roadmap slot 75a6 (owner "All recommended", 2026-12-06).
 
 ### UX-102: While a warm-up is next, the big number says it's the working set (F8)
 - **Why (tester, v3.728):** while a warm-up step is pending, the cover's numeral shows the working set (182.5×5) and the warm-up line shows 45×8, so the two numbers read as a contradiction.
