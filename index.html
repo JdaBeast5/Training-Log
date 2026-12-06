@@ -1032,6 +1032,9 @@
      one action, a 56 pt toggle row in the cover's ink. The card under the
      cover drops its session controls (nothing to lift). */
   .cover-rest-day[hidden]{display:none;}
+  /* v3.734 (UX-101): an empty day of your own program has one action, Add exercises, as the rest day's row. */
+  .cover .cover-add-ex{display:flex; align-items:center; justify-content:center; width:100%; min-height:56px; margin:18px 0 0; padding:0 16px; background:none; border:1.5px solid currentColor; border-radius:var(--r-control); color:inherit; font:inherit; font-size:16px; font-weight:600; cursor:pointer;}
+  .cover .cover-add-ex[hidden]{display:none;}
   .cover .rest-note{margin:10px 0 0; color:inherit; font-size:17px; line-height:1.45;}
   .cover .rest-done-row{min-height:56px; margin:18px 0 0; padding:0 16px; gap:12px; background:none; border:1.5px solid currentColor; border-radius:var(--r-control); color:inherit; font-size:16px; font-weight:600;}
   .cover .rest-done-row input[type=checkbox]{background:none; border-color:currentColor;}
@@ -6009,6 +6012,8 @@
     <p class="cover-cheer" id="upNextCheer" hidden></p>
     <!-- v3.606 (UX-25): a rest day's note and its one action, written by renderWorkout's rest branch. -->
     <div class="cover-rest-day" id="coverRestDay" hidden></div>
+    <!-- v3.734 (UX-101): an empty day of your own program: its one action. -->
+    <button type="button" class="cover-add-ex" id="coverAddExercises" hidden>Add exercises</button>
     <p class="cover-hint" id="upNextHint" hidden></p>
     <!-- v3.669 (UX-70): over the numeral while it shows the target, not a set Log would write. -->
     <span class="cover-target-label" id="upNextTargetLabel" hidden>Target</span>
@@ -7947,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.733';
+const APP_VERSION = '3.734';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10002,6 +10007,9 @@ const WHATS_NEW = {
   ]},
   '3.733': { headline: 'Reps left rates the set you just did', points: [
     'Reps left on the rest screen now rates the set you just did, so a weight increase shows straight away.',
+  ]},
+  '3.734': { headline: 'A new program starts with adding exercises', points: [
+    'When you create your own program, it opens on Day 1 with the add-exercise form ready, and an empty day says "Day 1 is empty" with an Add exercises button, instead of "Rest day".',
   ]},
 };
 
@@ -17611,6 +17619,13 @@ function wireCustomProgramUI(){
     await enterProgram(res.key);
     await renderProgramSelector();
     triggerCelebration('check', 'Program created', res.def.label + ' — add exercises to each day to fill it in.', false);
+    // v3.734 (UX-101): straight to adding Day 1's exercises, on Today.
+    const settingsClose = document.getElementById('settingsClose');
+    if(settingsClose && document.querySelector('#settingsOverlay.active')) settingsClose.click();
+    showView('today');
+    // After the focus trap has handed focus back to the cog (its observer runs
+    // on the close), as openDaySheet does.
+    setTimeout(openCustomExerciseForm, 0);
   });
 
   // Delegated: the rows are re-rendered whenever the selector is, so a handler
@@ -34581,10 +34596,18 @@ function renderUpNext(){
     card.classList.remove('is-done', 'can-finish'); // v3.664 (BL-81): no Finish on a rest day
     document.getElementById('upNextLog').textContent = 'Log set';
     document.getElementById('upNextLabel').textContent = '';
-    document.getElementById('upNextLift').textContent = 'Rest day';
+    // v3.734 (UX-101): a day of your own program with nothing on it (and not
+    // marked rest) is empty, not a rest day: it says so and offers one action.
+    const ownDay = typeof isCustomProgramKey === 'function' && typeof activeProgram !== 'undefined' && isCustomProgramKey(activeProgram)
+      && typeof dayDefs !== 'undefined' && dayDefs ? dayDefs[activeDay] : null;
+    const emptyOwnDay = !!(ownDay && !ownDay.rest);
+    const addBtn = document.getElementById('coverAddExercises');
+    if(addBtn) addBtn.hidden = !emptyOwnDay;
+    document.getElementById('upNextLift').textContent = emptyOwnDay ? `${ownDay.label || 'This day'} is empty` : 'Rest day';
     // v3.606 (UX-25): the day's own note (renderWorkout's rest branch) replaces the generic line.
     const restSlot = document.getElementById('coverRestDay');
-    document.getElementById('upNextTarget').textContent = restSlot && !restSlot.hidden && restSlot.textContent.trim() ? '' : 'Training today instead? Tap the day above to pick one.';
+    document.getElementById('upNextTarget').textContent = emptyOwnDay ? 'Add the exercises you do on this day.'
+      : restSlot && !restSlot.hidden && restSlot.textContent.trim() ? '' : 'Training today instead? Tap the day above to pick one.';
     document.getElementById('upNextChips').innerHTML = '';
     document.getElementById('upNextHint').hidden = document.getElementById('upNextCaution').hidden = document.getElementById('upNextWhy').hidden = true;
     document.getElementById('upNextProgress').textContent = '';
@@ -34595,6 +34618,7 @@ function renderUpNext(){
     return;
   }
   document.getElementById('upNextProgress').textContent = `${n.done} of ${n.total} sets done`;
+  { const addBtn = document.getElementById('coverAddExercises'); if(addBtn) addBtn.hidden = true; } // v3.734 (UX-101)
   card.classList.toggle('is-done', !n.row);
   const hint = document.getElementById('upNextHint');
   const caution = document.getElementById('upNextCaution');
@@ -43112,6 +43136,17 @@ document.getElementById('moreNutrientsToggle').addEventListener('click', ()=>{
 document.getElementById('addCustomExerciseBtn').addEventListener('click', ()=>{
   document.getElementById('customExerciseForm').classList.toggle('open');
 });
+// v3.734 (UX-101): the add form, opened where it is and ready to type: the
+// empty day's Add exercises and a just-created program use it.
+function openCustomExerciseForm(){
+  const form = document.getElementById('customExerciseForm');
+  const name = document.getElementById('customExName');
+  if(!form) return;
+  form.classList.add('open');
+  form.scrollIntoView({block: 'center', behavior: 'smooth'});
+  if(name) name.focus({preventScroll: true});
+}
+document.getElementById('coverAddExercises').addEventListener('click', openCustomExerciseForm);
 
 // #archiveWeekWrap is a persistent element (see its HTML comment above),
 // not rebuilt via innerHTML on every renderWorkout() call the way

@@ -2062,3 +2062,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a3 BL-108 ("Reps left" on the rest screen rates the set just logged).
 - v3.733 (BL-108, PR #350): `lastLoggedSetRow` (set in commitSet) and `coverRatedRow(card)`; setCoverRepsLeft rates that row via its .ex-rpe change, re-runs chips, refills the cover if `card._filled` matches. Sandboxes with renderCoverSteppers need coverRatedRow and `let lastLoggedSetRow = null`. **Harness:** `--today`'s tday-firstrun-* time out (first run now has a 3-step quick start after Create); fix the harness's wait.
 - **Next:** 75a4 UX-101 (a new program opens on adding exercises).
+- v3.734 (UX-101, PR #351): `#coverAddExercises` and `openCustomExerciseForm()`; renderUpNext's empty branch reads "<Day> is empty" for a custom program's non-rest empty day; Create closes Settings, shows Today and opens the form (setTimeout 0, past the focus trap).
+- **Next:** 75a5 BL-109 ("8×2min rounds" logs eight 2-minute rounds).
