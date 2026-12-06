@@ -2058,3 +2058,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75c BL-98 (default sets know compound from single-joint).
 - v3.731 (UX-99, PR #348): `syncUndoToastClearance()` (beside showUndoToast) sets `--undo-clear` on body: the lowest slot above the pill's place no visible `#upNext button` crosses; read by `body.cover-in-view .undo-toast`. Harness `--toast` mode (TOAST_SIZES 320/375/402) prints `toast check ok/FAIL`. Sandboxes loading showUndoToast must load syncUndoToastClearance too.
 - **Next:** 75a2 UX-100 (unfolded, the rail's header buttons are under the rail again: my v3.726 UX-79 regression).
+- v3.732 (UX-100, PR #349): the unfolded header is `z-index:auto` (no stacking context) so the rail buttons (fixed, 31) sit over `.nav-pills` (30). Harness --duo has checks 7 (rail buttons hit) and 8 (touch taps on duo-today). **Device check:** the cog opens Settings unfolded.
+- **Next:** 75a3 BL-108 ("Reps left" on the rest screen rates the set just logged).

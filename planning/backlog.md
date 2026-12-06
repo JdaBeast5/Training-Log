@@ -7189,7 +7189,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-open-header.js` (criterion 1). Add a harness `--duo` check, "rail buttons hit", that runs criteria 2–3 (tooling, same PR). Sabotage: put `z-index:2` back, and both fail.
 - **Files:** `index.html` (5724–5728; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-open-header.js`, `tools/visual/harness.js`.
 - **Risk:** low; one value in one rule, unfolded only. Guards: `test-open-rail.js`, `test-open-header.js`, `test-open-col-gutters.js`, `test-header-open-inset.js`, `test-coach-header-button.js`.
-- **Status:** ready. Roadmap slot 75a2 (owner "All recommended", 2026-12-06). **Check on the Duo after merge:** the cog opens Settings unfolded.
+- **Status:** done (v3.732, PR #349); was ready. Roadmap slot 75a2 (owner "All recommended", 2026-12-06). Built with criterion 1's other branch (the header makes no stacking context, z-index:auto): the recommended z-index:31 buried the date stepper under the title. **Check on the Duo after merge:** the cog opens Settings unfolded.
 
 ### BL-108: "Reps left" on the rest screen rates the set just logged (N3, high)
 - **Why (tester, v3.728, `r4.js`):**
