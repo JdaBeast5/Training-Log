@@ -7938,7 +7938,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.729';
+const APP_VERSION = '3.730';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9981,6 +9981,9 @@ const WHATS_NEW = {
   ]},
   '3.729': { headline: 'Your history follows a lift into a new routine', points: [
     'A lift you logged in one of your own routines now starts from that weight in your next routine, and in the built-in programs too. Before, only the built-in programs shared history.',
+  ]},
+  '3.730': { headline: 'History you imported starts your first session', points: [
+    'If you brought your history over from Strong or Hevy, a lift you have not logged here yet now starts from your last imported session, marked "Imported (Strong)" or "Imported (Hevy)". Once you log it here, your sets here take over.',
   ]},
 };
 
@@ -29722,13 +29725,33 @@ async function getFallbackPriorEntry(exerciseName, excludeKey){
       });
     }catch(err){}
   }
-  return best ? {...best, sourceProgram: bestProgram} : null;
+  if(best) return {...best, sourceProgram: bestProgram};
+  // v3.730 (BL-97, owner (a) 2026-11-30, amending D6): with no Platestep
+  // entry for the lift anywhere (its own slot is the caller's check), the
+  // newest imported Strong/Hevy entry seeds Day 1. It is read here only; once
+  // a set is logged here, the Platestep entry wins. The archive's key is the
+  // imported name's slug, so every name of the lift (BL-54) is tried.
+  const names = new Set([exerciseName, canonical, ...Object.keys(EXERCISE_CANONICAL).filter(n => EXERCISE_CANONICAL[n] === canonical)]);
+  for(const key of new Set([...names].map(n => IMPORTED_PREFIX + importSlug(n)))){
+    try{
+      const res = await window.storage.get(key);
+      const log = res && res.value ? JSON.parse(res.value) : [];
+      (Array.isArray(log) ? log : []).forEach(e=>{
+        if(!e || !e.date || !Array.isArray(e.sets) || e.date === selectedLogDate || canonicalExName(e.n) !== canonical) return;
+        if(!best || e.date > best.date) best = e;
+      });
+    }catch(err){}
+  }
+  return best ? {...normalizeExEntry(best), n: best.n, src: best.src, sourceProgram: 'imported'} : null;
 }
 
 // Human-readable label for a program key, for the small "(Strength & Size)"
 // style note next to a cross-program fallback value — falls back to the raw
 // key itself if a label genuinely isn't defined, rather than showing nothing.
-function programLabelFor(progKey){
+// v3.730 (BL-97): an imported fallback reads "Imported (Strong)", as the
+// archive's own history rows do (readImportedCorpus).
+function programLabelFor(progKey, src){
+  if(progKey === 'imported') return `Imported (${src || 'other app'})`;
   return (programs[progKey] && programs[progKey].label) || progKey;
 }
 
@@ -31992,6 +32015,7 @@ async function renderWorkout(){
       const prior = ownPrior || fallbackPriorEntries[i] || null;
       noPrior = !prior; // v3.579 (BIZ-05): no own-slot entry and no cross-program fallback
       const priorSourceProgram = priorIsCrossProgram ? fallbackPriorEntries[i].sourceProgram : null;
+      const priorSourceLabel = priorIsCrossProgram ? programLabelFor(priorSourceProgram, fallbackPriorEntries[i].src) : null; // v3.730 (BL-97)
       const priorTop = prior ? sessionTopOf(prior) : null; // v3.537 (BL-77)
       const todayEntry = log.find(e=>e.date===selectedLogDate);
       const topRep = parseTopRep(ex.sets);
@@ -32014,7 +32038,7 @@ async function renderWorkout(){
       const signal = analyzeProgressionSignal(pastSessions, ex, exCategory, activeProgram);
       // v3.560 (BL-11): weightless rows progress by reps or seconds.
       const repSug = suggestRepProgression(ownLogs[i], ex, activeProgram);
-      const sourceNote = priorIsCrossProgram ? ` <span style="opacity:0.7; font-weight:400;">— ${escapeHtml(programLabelFor(priorSourceProgram))}</span>` : '';
+      const sourceNote = priorIsCrossProgram ? ` <span style="opacity:0.7; font-weight:400;">— ${escapeHtml(priorSourceLabel)}</span>` : '';
 
       // Progression badges, the warm-up ramp, and the volume/1RM summary are
       // all inherently weight-based (topSetOf only ever considers sets with
@@ -32142,7 +32166,7 @@ async function renderWorkout(){
             : rampBasis.from === 'target'
               ? "(built from today's target working weight)"
               : isFallback
-                ? `(based on your last logged ${escapeHtml(ex.name)}, ${escapeHtml(programLabelFor(priorSourceProgram))})`
+                ? `(based on your last logged ${escapeHtml(ex.name)}, ${escapeHtml(priorSourceLabel)})`
                 : '(based on your last session)';
           const rampTitle = `Suggested warm-up ramp <span style="font-weight:400; text-transform:none; letter-spacing:0; opacity:0.75;">${basisNote}</span>`;
           const rampNote = (warmupSetsEnabled && visibleSteps.length)
@@ -32190,7 +32214,7 @@ async function renderWorkout(){
       // trigger for any exercise with alternatives.
       const historyBtnHtml = `<button type="button" class="ex-history-btn" data-idx="${i}" aria-label="See all history for ${escapeHtml(ex.name)}">${icon('trend')} History</button>`
         + `<button type="button" class="ex-edit-btn" data-idx="${i}" aria-label="Edit the prescription for ${escapeHtml(ex.name)}">${icon('edit')} Edit</button>`;
-      sameAsLastHtml = (prior ? `<button type="button" class="same-as-last-btn" data-idx="${i}">Same as Last Time${priorIsCrossProgram ? ` (${escapeHtml(programLabelFor(priorSourceProgram))})` : ''}</button>` : '') + historyBtnHtml;
+      sameAsLastHtml = (prior ? `<button type="button" class="same-as-last-btn" data-idx="${i}">Same as Last Time${priorIsCrossProgram ? ` (${escapeHtml(priorSourceLabel)})` : ''}</button>` : '') + historyBtnHtml;
       // Kept as an ARRAY, not joined into one string here: a superset pair
       // needs to interleave THIS exercise's rows with its partner's (top set
       // 1, bottom set 1, top set 2, ...) after both are built — see the

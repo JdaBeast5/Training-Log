@@ -6418,7 +6418,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** extend BL-96's `test-history-by-name.js`. `test-strong-hevy-import.js` criterion 2 (no `ex:` key changes) must pass unchanged.
 - **Files:** `index.html` (`getFallbackPriorEntry` 29051, `programLabelFor` 29078 for the label; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test; `planning/pitch.md`'s D6 entry gets the amendment noted in the record commit.
 - **Risk:** medium. It amends an owner decision (D6). That's read-only, with no stored-data change.
-- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, imported weights seed Day 1 until the first set is logged here (amends D6). After BL-96. Roadmap slot 75b.
+- **Status:** done (v3.730, PR #346); was ready. Owner's answer (2026-11-30): "All recommended": **(a)**, imported weights seed Day 1 until the first set is logged here (amends D6). After BL-96. Roadmap slot 75b.
 
 ### BL-98: Default sets know compound from single-joint (owner's choice 3)
 - **Why (design-engineer's point 6, verified):** the builder (UX-74) gives each picked lift default sets. The only grouping the library has is the movement-pattern `category`, and `COMPOUND_CATEGORIES` (index.html:28434) counts `hinge` and `push` as compound. So Leg Curl (`hinge`, content-exercises.js:253) and Cable Fly (`push`, 222) would get a compound default, while Lateral Raise is `shoulder` (252).

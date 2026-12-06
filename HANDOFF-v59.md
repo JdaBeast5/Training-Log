@@ -2054,3 +2054,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 72p UX-83 waits on the owner's UX-92 readout; otherwise 75a BL-96.
 - v3.729 (BL-96, PR #344): `getExerciseLocationIndex()` now returns a promise (cached; built by `buildExerciseLocationIndex`, which adds your own programs' custom-ex: rows as `c-<slug>` locations). Cleared by saveCustomExercises, createCustomProgram, deleteCustomProgram. Sandboxes that extract it add `locationIndexChunks(src)` and must `await` it.
 - **Next:** 75b BL-97 (imported weights seed Day 1; builds on getFallbackPriorEntry).
+- v3.730 (BL-97, PR #346): getFallbackPriorEntry's last resort is the imported archive (IMPORTED_PREFIX + importSlug of each alias; name-matched), `sourceProgram: 'imported'`, `src` kept; `programLabelFor(progKey, src)`. Sandboxes extracting the fallback add `importFallbackChunks(src)`.
+- **Next:** 75c BL-98 (default sets know compound from single-joint).

@@ -467,6 +467,11 @@ function corpusOwnerChunks(src, {info = true} = {}){
 // rows, so a sandbox that extracts it adds these real chunks. The library-
 // spelling helpers (canonicalExerciseName and exerciseInfo) are only read
 // when a custom program is installed; such a sandbox adds corpusOwnerChunks.
+// 2026-12-06 (v3.730, BL-97): getFallbackPriorEntry ends at the imported
+// archive (imported:<slug>), so a sandbox that extracts it adds these.
+function importFallbackChunks(src){
+  return ['IMPORTED_PREFIX', 'importSlug'].map(n => extractConst(src, n));
+}
 function locationIndexChunks(src, {prefix = true} = {}){
   return [
     ...(prefix ? [extractConst(src, 'CUSTOM_PROGRAM_PREFIX')] : []),
@@ -493,6 +498,7 @@ function cssPx(expr, v){
 }
 
 module.exports = {
+  importFallbackChunks,
   locationIndexChunks,
   cssPx,
   corpusOwnerChunks,
