@@ -2064,3 +2064,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a4 UX-101 (a new program opens on adding exercises).
 - v3.734 (UX-101, PR #351): `#coverAddExercises` and `openCustomExerciseForm()`; renderUpNext's empty branch reads "<Day> is empty" for a custom program's non-rest empty day; Create closes Settings, shows Today and opens the form (setTimeout 0, past the focus trap).
 - **Next:** 75a5 BL-109 ("8×2min rounds" logs eight 2-minute rounds).
+- v3.735 (BL-109, PR #352): getSetFieldUnit reads a time before "rounds" as min/sec (249 prescriptions). test-cover-timed-rows' sweep asserts the count (249): a new "N×T min rounds" moves it.
+- **Next:** 75a6 BL-110 (a bodyweight row with no history logs its written reps in one tap).

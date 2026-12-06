@@ -7240,7 +7240,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-cover-timed-rows.js`. Sabotage: put the rounds test back first, and criteria 1 and 3 fail.
 - **Files:** `index.html` (`getSetFieldUnit` 28622; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-rest-units.js` and `test-session-time-estimate.js` (they read the unit for rest and time); re-pin only a count that moves because of this item, with a dated note.
 - **Risk:** the rest tier and the session-time estimate read the same unit, so a combat day's estimate may change. That's intended (it now counts minutes), and the PR states the before and after for one Boxing day.
-- **Status:** ready. Roadmap slot 75a5 (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.735, PR #352); was ready. Roadmap slot 75a5 (owner "All recommended", 2026-12-06). The session-time estimate doesn't read getSetFieldUnit (Boxing Day 1: 54.4 min before and after); history durations and the CSV export now count these rounds as minutes.
 
 ### BL-110: A bodyweight row with no history logs its written reps in one tap (N6)
 - **Why (tester, v3.728):** "Burpees 4×10" and "Mountain Climbers 3×20" with no history show **"Enter reps"** (`renderUpNext`, index.html:34632), so the first set takes three taps (Log, type, Log). The prescription names one number. UX-71 (v3.670) fills a timed row from its prescription; a fixed rep count on a row with nothing to load gets nothing.

@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.734';
+const APP_VERSION = '3.735';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10010,6 +10010,9 @@ const WHATS_NEW = {
   ]},
   '3.734': { headline: 'A new program starts with adding exercises', points: [
     'When you create your own program, it opens on Day 1 with the add-exercise form ready, and an empty day says "Day 1 is empty" with an Add exercises button, instead of "Rest day".',
+  ]},
+  '3.735': { headline: 'Rounds of minutes log as minutes', points: [
+    'A drill written like "8×2min rounds" (boxing, kickboxing, Muay Thai, BJJ, jump rope) now logs each row as one round of 2 minutes, with "Log 2 min", instead of "2 rounds" on every row.',
   ]},
 };
 
@@ -28657,6 +28660,11 @@ function parseBottomRep(setsStr){
 // unit wins.
 function getSetFieldUnit(setsStr){
   if(/\bbreaths?\b/i.test(setsStr)) return 'breaths';
+  // v3.735 (BL-109): a time written before "rounds" is the round's length:
+  // "8×2min rounds" is eight 2-minute rounds (each row one round of 2 min),
+  // not rows of "2 rounds". "8 rounds" with no time stays rounds (BL-100).
+  const timedRounds = /\d\s*(min|mins|minutes?|s|secs?)\b.*\brounds?\b/i.exec(setsStr);
+  if(timedRounds && !/\breps?\b/i.test(setsStr)) return /^m/i.test(timedRounds[1]) ? 'min' : 'sec';
   if(/\brounds?\b/i.test(setsStr) && !/\breps?\b/i.test(setsStr)) return 'rounds';
   // Matches the same "45s" / "20-30s" hold-duration format already
   // established in parseEstimatedMinutes above, not just the full word "sec".
