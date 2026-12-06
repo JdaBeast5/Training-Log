@@ -7938,7 +7938,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.728';
+const APP_VERSION = '3.729';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9978,6 +9978,9 @@ const WHATS_NEW = {
   ]},
   '3.728': { headline: 'Unfolded, the version line ends the right page', points: [
     'On a foldable opened flat, the version line no longer sits in a strip under the right page. It is the last line of the right page, so both pages run to the foot of the screen. It is still in Settings, under Diagnostics.',
+  ]},
+  '3.729': { headline: 'Your history follows a lift into a new routine', points: [
+    'A lift you logged in one of your own routines now starts from that weight in your next routine, and in the built-in programs too. Before, only the built-in programs shared history.',
   ]},
 };
 
@@ -16866,6 +16869,7 @@ async function createCustomProgram(name, dayCount){
   map[key] = def;
   await writeCustomPrograms(map);
   installCustomPrograms(map);
+  exerciseLocationIndex = null; // v3.729 (BL-96)
   return {ok:true, key, def};
 }
 
@@ -16883,6 +16887,7 @@ async function deleteCustomProgram(key){
     const res = await window.storage.list('custom-ex:' + key + ':');
     if(res && res.keys) for(const k of res.keys) await window.storage.delete(k);
   }catch(e){}
+  exerciseLocationIndex = null; // v3.729 (BL-96)
 
   // Deleting the program you are standing in would otherwise leave
   // activeProgram pointing at a key that no longer exists, and the next
@@ -29613,9 +29618,15 @@ function workoutKey(date, program, dayId){
 // ramp from — which is exactly the moment a preplanned ramp matters most.
 // This index + lookup exist only to source a fallback basis for the ramp
 // itself; they're never used for badges, PR detection, or history views.
+// v3.729 (BL-96): async, since a custom program's rows are read from its
+// custom-ex: lists. The cache holds the build's promise; saveCustomExercises,
+// createCustomProgram and deleteCustomProgram clear it.
 let exerciseLocationIndex = null;
 function getExerciseLocationIndex(){
-  if(exerciseLocationIndex) return exerciseLocationIndex;
+  if(!exerciseLocationIndex) exerciseLocationIndex = buildExerciseLocationIndex();
+  return exerciseLocationIndex;
+}
+async function buildExerciseLocationIndex(){
   const index = {};
   const addDays = (progKey, days, style, variant) => {
     Object.entries(days || {}).forEach(([dayId, day]) => {
@@ -29647,7 +29658,20 @@ function getExerciseLocationIndex(){
       addVariants(prog, (PROGRAM_DAY_COUNT_VARIANTS[prog] || {})[styleKey], styleKey);
     });
   }
-  exerciseLocationIndex = index;
+  // v3.729 (BL-96): your own programs' days are exercises:[]; their rows live
+  // in custom-ex: lists and key as renderWorkout keys a custom row (c-<slug>,
+  // slotIdOf), so a lift logged in one routine seeds the next one and any
+  // built-in program.
+  for(const progKey of Object.keys(programs).filter(isCustomProgramKey)){
+    for(const dayId of Object.keys(programs[progKey].days || {})){
+      (await getCustomExercises(progKey, dayId)).forEach((ex, i) => {
+        if(!ex || !ex.name) return;
+        const name = canonicalExName(ex.name);
+        if(!index[name]) index[name] = [];
+        index[name].push({program: progKey, dayId, idx: slotIdOf({...ex, isCustom: true}, i), style: null, variant: null});
+      });
+    }
+  }
   return index;
 }
 
@@ -29681,7 +29705,7 @@ async function getFallbackPriorEntry(exerciseName, excludeKey){
   // v3.549 (BL-54): the index is keyed by canonical name, so a Squat slot
   // finds the Olympic program's Back Squat log and the other way round.
   const canonical = canonicalExName(exerciseName);
-  const locations = getExerciseLocationIndex()[canonical] || [];
+  const locations = (await getExerciseLocationIndex())[canonical] || [];
   let best = null, bestProgram = null;
   for(const loc of locations){
     const key = exKeyForLocation(loc);
@@ -37013,6 +37037,7 @@ async function getCustomExercises(program, dayId){
 }
 async function saveCustomExercises(program, dayId, list){
   try{ await window.storage.set(customExStorageKey(program, dayId), JSON.stringify(list)); }catch(e){}
+  exerciseLocationIndex = null; // v3.729 (BL-96): the by-name index lists custom rows
 }
 
 function getBodyGoalFocusExercises(bodyGoal, program, day){

@@ -13,7 +13,7 @@
 // STYLE_KEY_FOR_PROGRAM) get their own direct coverage since no other
 // container (combat/cycling/yoga) has this in the suite yet — this is the
 // first one to get it, not a gap unique to watersports.
-const { exKeyChunks, readIndexSource, extractConst, extractFunction, extractElementById, runSandbox, runSandboxAsync, runJsdom, makeRunner } = require('./testHelpers.js');
+const { locationIndexChunks, exKeyChunks, readIndexSource, extractConst, extractFunction, extractElementById, runSandbox, runSandboxAsync, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -353,7 +353,7 @@ test('STYLE_KEY_FOR_PROGRAM.watersports resolves to the real activeWatersportsSt
   assert.strictEqual(result, 'surfing');
 });
 
-test('getExerciseLocationIndex includes watersports styles (excluded from the leaf-program loop, added via its own WATERSPORTS_STYLES loop, matching combat/cycling)', (assert)=>{
+test('getExerciseLocationIndex includes watersports styles (excluded from the leaf-program loop, added via its own WATERSPORTS_STYLES loop, matching combat/cycling)', async (assert)=>{
   const chunks = [
     extractConst(src, 'programs'),
     extractConst(src, 'MEDICAL_STYLES'),
@@ -362,9 +362,9 @@ test('getExerciseLocationIndex includes watersports styles (excluded from the le
     `var exerciseLocationIndex = null;`,
     extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), // v3.549 (BL-54)
     "var DAYS_PER_WEEK_PROGRAMS = [], PROGRAM_DAY_COUNT_VARIANTS = {};", /* 2026-11-30 (v3.709, BL-52) */ // day-count variants: outside this test
-    extractFunction(src, 'getExerciseLocationIndex'),
+    extractFunction(src, 'getExerciseLocationIndex'), ...locationIndexChunks(src), /* 2026-12-06 (v3.729, BL-96): the index is async and reads custom rows */
   ];
-  const [locs] = runSandbox(chunks, `__capture.push(getExerciseLocationIndex()['Straight-Arm Lat Pulldown']);`);
+  const [locs] = await runSandboxAsync(chunks, `__capture.push((await getExerciseLocationIndex())['Straight-Arm Lat Pulldown']);`);
   assert.ok(Array.isArray(locs) && locs.length >= 1, 'Straight-Arm Lat Pulldown must be indexed via the watersports styles loop');
   assert.strictEqual(locs[0].program, 'watersports');
   assert.strictEqual(locs[0].style, 'surfing');

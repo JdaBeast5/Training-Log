@@ -462,6 +462,18 @@ function corpusOwnerChunks(src, {info = true} = {}){
   ];
 }
 
+// 2026-12-06 (v3.729, BL-96): getExerciseLocationIndex builds through
+// buildExerciseLocationIndex, which also reads your own programs' custom-ex:
+// rows, so a sandbox that extracts it adds these real chunks. The library-
+// spelling helpers (canonicalExerciseName and exerciseInfo) are only read
+// when a custom program is installed; such a sandbox adds corpusOwnerChunks.
+function locationIndexChunks(src, {prefix = true} = {}){
+  return [
+    ...(prefix ? [extractConst(src, 'CUSTOM_PROGRAM_PREFIX')] : []),
+    ...['buildExerciseLocationIndex', 'isCustomProgramKey', 'customExStorageKey', 'getCustomExercises', 'slotIdOf', 'slugifyExerciseName'].map(n => extractFunction(src, n)),
+  ];
+}
+
 // 2026-12-01 (v3.718, UX-75): a CSS length expression evaluated to px, from
 // test-open-screen-2-0.js: var() from `v` (or its fallback), the safe-area
 // insets from v.insets (0 unless given), the hinge's segment envs from
@@ -481,6 +493,7 @@ function cssPx(expr, v){
 }
 
 module.exports = {
+  locationIndexChunks,
   cssPx,
   corpusOwnerChunks,
   exKeyChunks,
