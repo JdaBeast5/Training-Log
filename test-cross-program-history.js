@@ -10,7 +10,7 @@
 // 'Squat' genuinely appears in 5 different programs in the live data,
 // including the exact "Strength & Size -> Powerbuilding" pair a past
 // session's bug report was about (per HANDOFF history).
-const { readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { locationIndexChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -26,7 +26,7 @@ function buildChunks(){
     `var exerciseLocationIndex = null;`,
     extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), // v3.549 (BL-54)
     extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), /* 2026-11-30 (v3.709, BL-52) */ // the index covers each day-count variant
-    extractFunction(src, 'getExerciseLocationIndex'),
+    extractFunction(src, 'getExerciseLocationIndex'), ...locationIndexChunks(src), /* 2026-12-06 (v3.729, BL-96): the index is async and reads custom rows */
     extractFunction(src, 'exKeyForLocation'),
     extractFunction(src, 'programLabelFor'),
   ];
@@ -52,7 +52,7 @@ const { test, run } = makeRunner('test-cross-program-history.js');
 
 test('getExerciseLocationIndex finds Squat in every real program that has it, including the documented Strength & Size <-> Powerbuilding pair', async (assert)=>{
   const chunks = [storageSetup({}), ...buildChunks()];
-  const [locs] = await runSandboxAsync(chunks, `__capture.push(getExerciseLocationIndex()['Squat']);`);
+  const [locs] = await runSandboxAsync(chunks, `__capture.push((await getExerciseLocationIndex())['Squat']);`);
   assert.ok(Array.isArray(locs) && locs.length >= 5, `expected Squat to appear in 5+ real locations, got ${JSON.stringify(locs)}`);
   const asPairs = locs.map(l=> `${l.program}:${l.dayId}:${l.idx}`);
   assert.ok(asPairs.includes('strength:d2:0'), 'expected strength:d2:0 in the location index');
@@ -164,7 +164,8 @@ test('BL-54 criterion 2: the warm-up fallback for Strength & Size Day 2 Squat fi
   const [fromSquat, fromBackSquat, index] = await runSandboxAsync(chunks, `
     __capture.push(await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'));
     __capture.push(await getFallbackPriorEntry('Back Squat', 'ex:oly:d4:2'));
-    __capture.push({backSquat: getExerciseLocationIndex()['Back Squat'] || null, squat: getExerciseLocationIndex()['Squat'].map(l => l.program + ':' + l.dayId + ':' + l.idx)});
+    const ix = await getExerciseLocationIndex(); /* 2026-12-06 (v3.729, BL-96): the index is async and reads custom rows */
+    __capture.push({backSquat: ix['Back Squat'] || null, squat: ix['Squat'].map(l => l.program + ':' + l.dayId + ':' + l.idx)});
   `);
   assert.ok(fromSquat, 'a fallback entry from the Olympic program');
   assert.strictEqual(fromSquat.sourceProgram, 'oly');

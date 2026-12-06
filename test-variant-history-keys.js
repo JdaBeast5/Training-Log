@@ -23,7 +23,7 @@
 // and criterion 2 fails; drop the own-layout check in targetFor and the
 // "authored entries stay" case fails.
 const vm = require('vm');
-const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, makeRunner } = require('./testHelpers.js');
+const { locationIndexChunks, exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-variant-history-keys.js');
@@ -35,7 +35,7 @@ const ORIGINAL = extractConst(src, 'DAYS_PER_WEEK_ORIGINAL');
 const FNS = ['canonicalExName', 'exerciseNameIndex', 'canonicalExerciseName', 'slugifyExerciseName', 'getStyleContainerAccessor',
   'variantLayoutsFor', 'variantSlotHolds', 'variantTargetKey', 'migrateVariantKeysV11', 'finishVariantKeysMove', 'runMigrations', 'heldSchemaStamp' /* 2026-11-30 (v3.710, BL-37) */,
   'dayCountVariantFor', 'exStyleOf', 'exKeyBase', 'exKey', 'subSelectionKey', 'exKeyForLocation', 'getExerciseLocationIndex', 'parseExKey']
-  .map(f => extractFunction(src, f));
+  .map(f => extractFunction(src, f)).concat(locationIndexChunks(src)); /* 2026-12-06 (v3.729, BL-96): the index is async and reads custom rows */
 
 async function sandbox(store, body, opts = {}){
   const ctx = vm.createContext({ __store: store, __out: null, console });
@@ -129,7 +129,7 @@ test('writes: a built-in row on a variant keys with v<N>; a custom row keeps its
 
 test('the cross-program fallback indexes each variant under the key exKey writes', async (assert)=>{
   const r = await sandbox({}, `
-    const loc = getExerciseLocationIndex()['Romanian Deadlift'].find(l => l.program === 'strength' && l.variant === 1 && l.dayId === 'd1' && l.idx === 3);
+    const loc = (await getExerciseLocationIndex())['Romanian Deadlift'].find(l => l.program === 'strength' && l.variant === 1 && l.dayId === 'd1' && l.idx === 3);
     daysPerWeekPref = 1;
     __out = [loc && exKeyForLocation(loc), exKey('strength', 'd1', 3)];`);
   assert.ok(r[0], 'indexed');

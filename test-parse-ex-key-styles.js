@@ -16,7 +16,7 @@
 // Sabotage: drop medical from parseExKey's style table, and criteria 1 and 2
 // and the round trip fail; drop exKeyForLocation's watersports branch, and
 // criterion 3 and the round trip fail.
-const { corpusOwnerChunks, exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { locationIndexChunks, corpusOwnerChunks, exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-parse-ex-key-styles.js');
@@ -78,13 +78,13 @@ test('criterion 4: combat, cycling, watersports, plain, :sub: and unresolvable k
   BEFORE.forEach(([key, want], i) => assert.deepStrictEqual(got[i], want, key));
 });
 
-test('round trip: for every style of every styled program, the key exKey writes parses back, and the location index points at that same key', (assert)=>{
-  const [r] = runSandbox([...DATA, ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52) */ extractFunction(src, 'parseExKey'), extractFunction(src, 'slugifyExerciseName'), extractFunction(src, 'exKey'),
-    extractFunction(src, 'exKeyForLocation'), extractConst(src, 'YOGA_STYLES'), 'var exerciseLocationIndex = null;', extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), /* v3.549 (BL-54) */ extractFunction(src, 'getExerciseLocationIndex'),
+test('round trip: for every style of every styled program, the key exKey writes parses back, and the location index points at that same key', async (assert)=>{
+  const [r] = await runSandboxAsync([...DATA, ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52) */ extractFunction(src, 'parseExKey'), extractFunction(src, 'slugifyExerciseName'), extractFunction(src, 'exKey'),
+    extractFunction(src, 'exKeyForLocation'), extractConst(src, 'YOGA_STYLES'), 'var exerciseLocationIndex = null;', extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), /* v3.549 (BL-54) */ extractFunction(src, 'getExerciseLocationIndex'), ...locationIndexChunks(src), /* 2026-12-06 (v3.729, BL-96): the index is async and reads custom rows */
     `var activeMartialArt, activeCyclingStyle, activeWatersportsStyle, activeMedicalStyle;`], `
     const bad = []; let checked = 0;
     const T = {combat: COMBAT_STYLES, cycling: CYCLING_STYLES, watersports: WATERSPORTS_STYLES, medical: MEDICAL_STYLES};
-    const loc = getExerciseLocationIndex();
+    const loc = await getExerciseLocationIndex();
     for(const [prog, table] of Object.entries(T)) for(const [style, def] of Object.entries(table)){
       activeMartialArt = activeCyclingStyle = activeWatersportsStyle = activeMedicalStyle = style;
       for(const [dayId, day] of Object.entries(def.days || {})) (day.exercises || []).forEach((ex, idx) => {

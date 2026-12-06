@@ -18,7 +18,7 @@
 // :sub:neck-bridges key).
 // Sabotage 2: drop legacyExDef in parseExKey → criterion 4 fails.
 const vm = require('vm');
-const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runJsdom, makeRunner } = require('./testHelpers.js');
+const { locationIndexChunks, exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-neck-isometric-swap.js');
@@ -142,8 +142,8 @@ test('review fix: the warm-up fallback index lists the neck slots under Neck Bri
   const r = await sandbox({}, `
     ${extractConst(src, 'YOGA_STYLES')} ${extractConst(src, 'EXERCISE_CANONICAL')} ${extractFunction(src, 'canonicalExName')}
     let exerciseLocationIndex = null;
-    ${extractFunction(src, 'getExerciseLocationIndex')}
-    const ix = getExerciseLocationIndex();
+    ${extractFunction(src, 'getExerciseLocationIndex')} ${locationIndexChunks(src).join('\n')} /* 2026-12-06 (v3.729, BL-96): the index is async and reads custom rows */
+    const ix = await getExerciseLocationIndex();
     __out = {iso: (ix[${JSON.stringify(NEW)}] || []).length, nb: (ix['Neck Bridges'] || []).map(l => l.program + ':' + l.dayId + ':' + l.idx)};`);
   assert.strictEqual(r.iso, 0);
   assert.deepStrictEqual(r.nb, ['grappling:d6:1']);
