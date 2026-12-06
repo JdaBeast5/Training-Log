@@ -6324,7 +6324,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - **Guards:** `test-history-name-stamp.js` and the BL-54 canonical-name suites.
   - **Interaction with BL-52:** BL-52 rewrites history keys (variant- and style-scoped, with a migration) and must update `exKeyForLocation`. This item builds after BL-52 so it is written against the final key scheme, and BL-52's spec doesn't have to account for it.
   - Not a stored-data change: it reads existing keys only.
-- **Status:** ready (owner 2026-11-30; after BL-52, BL-90 and BL-37/BL-38's slots). Roadmap slot 75a.
+- **Status:** done (v3.729, PR #344); was ready (owner 2026-11-30; after BL-52, BL-90 and BL-37/BL-38's slots). Roadmap slot 75a.
 
 ### BL-97: Imported weights seed Day 1 (owner's choice 2)
 - **Why:** frame 5 shows Day 1 of a new routine suggesting 160 lb × 8, "+5 lb on last time". For a lifter who switched from Strong, "last time" is in the imported archive. Under D6 (owner, 2026-11-08), imported sets feed PRs and e1RM only, so their first session asks for a weight (UX-70) even with years of history.
