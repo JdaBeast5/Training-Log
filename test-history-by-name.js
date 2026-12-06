@@ -14,8 +14,16 @@
 // real `programs` and MEDICAL_STYLES tables and an in-memory window.storage.
 //
 // Sabotage: skip the custom rows in the index, and criterion 1 returns null.
+//
+// v3.730 (BL-97, owner (a) 2026-11-30, amending D6): imported weights seed
+// Day 1. When no Platestep entry exists for the lift anywhere, the newest
+// imported entry (imported:<slug>, its name matched) is the fallback, with
+// sourceProgram 'imported' and the label "Imported (Strong)". Real:
+// getFallbackPriorEntry, programLabelFor and buildPastSessions.
+// Sabotage: drop the "no Platestep entry" condition, and BL-97 criterion 2
+// returns the imported entry.
 const vm = require('vm');
-const { exKeyChunks, locationIndexChunks, corpusOwnerChunks, readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
+const { importFallbackChunks, exKeyChunks, locationIndexChunks, corpusOwnerChunks, readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
 
 const { test, run } = makeRunner('test-history-by-name.js');
 const src = readIndexSource();
@@ -26,11 +34,11 @@ const CODE = [
   extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'),
   extractConst(src, 'EXERCISE_CANONICAL'),
   ...['CUSTOM_PROGRAM_MAX', 'CUSTOM_PROGRAM_MAX_DAYS', 'CUSTOM_PROGRAM_KEY', 'CUSTOM_PLATES'].map(n => extractConst(src, n)),
-  ...locationIndexChunks(src),
+  ...locationIndexChunks(src), ...importFallbackChunks(src), /* 2026-12-06 (v3.730, BL-97) */
   ...exKeyChunks(src, {consts: false}), extractFunction(src, 'exKey'),
   ...corpusOwnerChunks(src),
   ...['canonicalExName', 'normalizeExEntry', 'getExerciseLocationIndex', 'exKeyForLocation', 'getFallbackPriorEntry',
-    'saveCustomExercises', 'readCustomPrograms', 'writeCustomPrograms', 'installCustomPrograms', 'newCustomProgramKey',
+    'programLabelFor', 'buildPastSessions', 'sessionTopOf', 'saveCustomExercises', 'readCustomPrograms', 'writeCustomPrograms', 'installCustomPrograms', 'newCustomProgramKey',
     'makeCustomProgram', 'validateCustomProgramName', 'createCustomProgram', 'deleteCustomProgram'].map(f => extractFunction(src, f)),
 ].join('\n');
 
@@ -139,6 +147,54 @@ test('a lift in no routine and no program is still null; a built-in-only lift is
     __out = {none: await getFallbackPriorEntry('Zercher Carry Made Up', 'x'), squat: (await getExerciseLocationIndex())['Squat'].every(l => !l.program.startsWith('custom:'))};`);
   assert.strictEqual(r.none, null);
   assert.strictEqual(r.squat, true);
+});
+
+// BL-97: imported Strong/Hevy weights seed Day 1.
+const BENCH_IMPORT = JSON.stringify([
+  {date: '2026-10-01', sets: [{weight: 165, reps: 8}], n: 'Bench Press', src: 'Strong'},
+  {date: '2026-10-08', sets: [{weight: 170, reps: 8}, {weight: 176.37, reps: 8}], n: 'Bench Press', src: 'Strong'},
+]);
+test('BL-97 criterion 1: with only imported:bench-press (newest top set 80 kg) and no ex: entry, a Bench Press row\'s fallback is it, sourceProgram imported, labelled "Imported (Strong)"', async (assert)=>{
+  const r = await sandbox({'imported:bench-press': BENCH_IMPORT}, `
+    const fb = await getFallbackPriorEntry('Bench Press', 'ex:strength:d1:0');
+    __out = {fb, label: fb && programLabelFor(fb.sourceProgram, fb.src), hevy: programLabelFor('imported', 'Hevy'), plain: programLabelFor('strength')};`);
+  assert.ok(r.fb, 'a fallback');
+  assert.strictEqual(r.fb.date, '2026-10-08');
+  assert.strictEqual(top(r.fb), 176.37, '80 kg, stored in lb');
+  assert.strictEqual(r.fb.sourceProgram, 'imported');
+  assert.strictEqual(r.label, 'Imported (Strong)');
+  assert.strictEqual(r.hevy, 'Imported (Hevy)');
+  assert.strictEqual(r.plain, 'Strength & Size', 'a program\'s label is unchanged');
+});
+
+test('BL-97 criterion 1: an alias\'s archive counts (BL-54): a Squat row finds imported Back Squat; another lift\'s entry at the key never does', async (assert)=>{
+  const r = await sandbox({
+    'imported:back-squat': JSON.stringify([{date: '2026-10-05', sets: [{weight: 225, reps: 5}], n: 'Back Squat', src: 'Hevy'}]),
+    'imported:bench-press': JSON.stringify([{date: '2026-10-09', sets: [{weight: 99, reps: 5}], n: 'Bench Pressx', src: 'Hevy'}]),
+  }, `__out = {squat: await getFallbackPriorEntry('Squat', 'ex:strength:d2:0'), bench: await getFallbackPriorEntry('Bench Press', 'ex:strength:d1:0')};`);
+  assert.strictEqual(top(r.squat), 225);
+  assert.strictEqual(r.squat.src, 'Hevy');
+  assert.strictEqual(r.bench, null, 'an entry under another name at the key is not the lift');
+});
+
+test('BL-97 criterion 2: with any Platestep entry for Bench Press (even older), the fallback is that entry, not the import', async (assert)=>{
+  const r = await sandbox(store({'imported:bench-press': BENCH_IMPORT,
+    'ex:custom:routinea:d1:c-bench-press': JSON.stringify([{date: '2026-09-01', sets: [{weight: 135, reps: 10}], n: 'Bench Press'}])}),
+  `__out = await getFallbackPriorEntry('Bench Press', 'ex:strength:d1:0');`);
+  assert.strictEqual(r.date, '2026-09-01');
+  assert.strictEqual(top(r), 135);
+  assert.strictEqual(r.sourceProgram, A);
+});
+
+test('BL-97 criterion 3: the progression signal\'s input (buildPastSessions of the own slot, as renderWorkout passes ownLogs[i]) holds no imported entry', async (assert)=>{
+  const r = await sandbox({'imported:bench-press': BENCH_IMPORT}, `
+    const own = await window.storage.get('ex:strength:d1:0');
+    const fb = await getFallbackPriorEntry('Bench Press', 'ex:strength:d1:0');
+    __out = {own, fb: !!fb, past: buildPastSessions(own ? JSON.parse(own.value) : [])};`);
+  assert.strictEqual(r.fb, true, 'anchor: the import is the fallback');
+  assert.strictEqual(r.own, null, 'nothing was written to the slot');
+  assert.deepStrictEqual(r.past, []);
+  assert.strictEqual((src.match(/const pastSessions = buildPastSessions\(ownLogs\[i\]\);/g) || []).length, 1, 'renderWorkout\'s signal reads the own slot only');
 });
 
 run();

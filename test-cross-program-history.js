@@ -10,7 +10,7 @@
 // 'Squat' genuinely appears in 5 different programs in the live data,
 // including the exact "Strength & Size -> Powerbuilding" pair a past
 // session's bug report was about (per HANDOFF history).
-const { locationIndexChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { importFallbackChunks, locationIndexChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -29,6 +29,7 @@ function buildChunks(){
     extractFunction(src, 'getExerciseLocationIndex'), ...locationIndexChunks(src), /* 2026-12-06 (v3.729, BL-96): the index is async and reads custom rows */
     extractFunction(src, 'exKeyForLocation'),
     extractFunction(src, 'programLabelFor'),
+    ...importFallbackChunks(src), /* 2026-12-06 (v3.730, BL-97): the fallback ends at the imported archive */
   ];
 }
 
