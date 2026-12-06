@@ -2068,3 +2068,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a6 BL-110 (a bodyweight row with no history logs its written reps in one tap).
 - v3.736 (BL-110, PR #353, on #352): fillSetLogger fills a no-load row's single written rep count ("4×10", "3×15/side").
 - **Next:** 75a7 UX-102 ("Working set" over the numeral while a warm-up is next).
+- v3.737 (UX-102, PR #354): renderCoverNumeral labels the numeral "Working set" while card._warm is set.
+- **Next:** 75a8 BL-111 (home programs swap to home exercises; HOME_SWAP_POOLS). Section A (75a1-75a7) is done.

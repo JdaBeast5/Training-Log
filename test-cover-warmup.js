@@ -173,4 +173,32 @@ test('C+ caption (review fix): the real plate stack names the step and keeps the
   assert.deepStrictEqual(caps, ['Warm-up 1 of 4 · 45 lb bar', '45 lb bar']);
 });
 
+// v3.737 (UX-102, matching UX-62's C+): while a warm-up step is next, the
+// label over the numeral says "Working set", so the big number (the working
+// set, which Log writes) doesn't read as a contradiction of the warm-up line.
+// After the last step or a Skip, UX-70's rule again ("Target" only while
+// nothing is filled). Sabotage: drop the _warm branch, and the first fails.
+test('UX-102 criterion 1: Bench not started, ramp on: #upNextTargetLabel shows "Working set" over the working weight; the line is step 1', (assert)=>{
+  const ui = mount();
+  assert.strictEqual(ui.$('upNextTargetLabel').hidden, false);
+  assert.strictEqual(ui.$('upNextTargetLabel').textContent, 'Working set');
+  assert.strictEqual(ui.$('upNextNumeral').querySelector('.cover-w').textContent, '185');
+  assert.match(ui.$('upNextNumeral').getAttribute('aria-label'), /^Working set: 185/);
+  assert.strictEqual(ui.$('coverWarmupOf').textContent, 'Warm-up 1 of 4');
+  assert.strictEqual(ui.$('upNextLog').textContent, 'Log set', 'Log stays the working set');
+});
+test('UX-102 criterion 2: after the last step, or a Skip, the label goes back to UX-70\'s rule (hidden with the set filled; "Target" when nothing is)', async (assert)=>{
+  const ui = mount();
+  for(let k = 0; k < 4; k++){ ui.$('coverWarmupDone').click(); await ui.tick(); }
+  assert.strictEqual(ui.$('coverWarmup').hidden, true, 'anchor: every step done');
+  assert.strictEqual(ui.$('upNextTargetLabel').hidden, true, 'the set is filled: no label');
+  const skipped = mount();
+  skipped.$('coverWarmupSkip').click();
+  assert.strictEqual(skipped.$('upNextTargetLabel').hidden, true);
+  // Nothing filled: UX-70's "Target" again, not "Working set".
+  skipped.$('upNextReps').value = ''; skipped.$('upNextWeight').value = '';
+  skipped.window.renderCoverNumeral(skipped.$('upNext'));
+  assert.strictEqual(skipped.$('upNextTargetLabel').textContent, 'Target');
+});
+
 run();
