@@ -87,4 +87,33 @@ test('criterion 3: outside the open block no rule mentions the marker, and the h
   assert.strictEqual(top.filter(r => r.selectorText === 'header')[0].style.getPropertyValue('padding'), '8px 0px 18px');
 });
 
+// v3.732 (UX-100): unfolded, the rail's buttons can be tapped again. UX-79 gave
+// the header z-index:2, which made it a stacking context: the rail buttons
+// inside it (position:fixed, z-index 31) were painted at the header's level 2,
+// under the rail (.nav-pills, 30), so a tap on the cog landed on the rail. The
+// header now makes no stacking context (z-index:auto): the buttons stack in the
+// page's own context, over the rail. (z-index:31 on the header, the spec's
+// first option, would have buried the date stepper, z-index:3, under the title.)
+// Read from the real stylesheet. Sabotage: z-index:2 back, and this fails.
+const STACKING = ['z-index', 'opacity', 'transform', 'filter', 'isolation', 'will-change', 'contain', 'mix-blend-mode', 'backdrop-filter', '-webkit-backdrop-filter', 'perspective', 'clip-path', 'mask'];
+test('UX-100 criterion 1: unfolded, the header makes no stacking context (z-index auto, nothing else that makes one), so the rail buttons (fixed, z-index above the rail\'s) are over the rail', (assert)=>{
+  const head = openRule('.wrap > header');
+  assert.strictEqual(head.length, 1, 'anchor: UX-79\'s header rule');
+  const z = head[0].style.getPropertyValue('z-index');
+  const nav = Number([...open.cssRules].filter(r => r.selectorText === '.nav-pills').map(r => r.style.getPropertyValue('z-index')).filter(Boolean).pop()
+    || [...sheet.cssRules].filter(r => r.selectorText === '.nav-pills').map(r => r.style.getPropertyValue('z-index')).filter(Boolean).pop());
+  assert.ok(nav > 0, 'anchor: the rail\'s z-index, read from the sheet (' + nav + ')');
+  assert.ok(z === 'auto' || Number(z) > nav, `the header's z-index (${z}) is auto or above the rail's (${nav})`);
+  // With auto, nothing else on the header (open or base rules) may make it a stacking context.
+  const headerRules = [...head, ...[...sheet.cssRules].filter(r => r.selectorText === 'header')];
+  for(const r of headerRules) for(const p of STACKING.filter(p => p !== 'z-index')){
+    const v = r.style.getPropertyValue(p);
+    assert.ok(!v || v === 'none' || v === 'auto' || (p === 'opacity' && v === '1') || (p === 'isolation' && v === 'auto'), `${r.selectorText} sets ${p}: ${v}`);
+  }
+  const btns = [...open.cssRules].filter(r => /\.wrap > header \.settings-cog/.test(r.selectorText || '') && r.style.getPropertyValue('position') === 'fixed')[0].style;
+  assert.ok(Number(btns.getPropertyValue('z-index')) > nav, 'the rail buttons sit above the rail');
+  const dateBar = openRule('.wrap > .log-date-bar')[0].style;
+  assert.ok(Number(dateBar.getPropertyValue('z-index')) > 0, 'the date stepper stays over the header\'s title row');
+});
+
 run();

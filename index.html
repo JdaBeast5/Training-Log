@@ -5725,8 +5725,13 @@
        is; Progress (a dashboard, no split) keeps the header in flow. */
     :root{ --open-head-h:96px; }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap{ position:relative; }
+    /* v3.732 (UX-100): z-index auto, not 2: a header with a z-index is a
+       stacking context, which put the rail buttons inside it (fixed, 31)
+       under the rail (30), so a tap on the cog landed on the rail. Absolute
+       with auto, it still paints over the panes, and the date stepper (3)
+       over its title row. */
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header{
-      position:absolute; z-index:2; top:calc(22px + env(safe-area-inset-top, 0px)); left:var(--gutter-l);
+      position:absolute; z-index:auto; top:calc(22px + env(safe-area-inset-top, 0px)); left:var(--gutter-l);
       width:var(--open-col-w); height:var(--open-head-h); padding:0; box-sizing:border-box;
       display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:auto 1fr; column-gap:12px; align-items:center;
     }
@@ -7942,7 +7947,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.731';
+const APP_VERSION = '3.732';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -9991,6 +9996,9 @@ const WHATS_NEW = {
   ]},
   '3.731': { headline: 'Undo no longer sits on Skip rest', points: [
     'After you log a set, the Undo pill now moves above the cover\'s buttons instead of sitting on +30 s, Skip rest or Log set. Tapping Skip rest right after a set no longer undoes it.',
+  ]},
+  '3.732': { headline: 'Unfolded, Settings, Search and Coach work again', points: [
+    'On a foldable opened flat, the Settings, Search and Coach buttons and the logo at the top of the side rail can be tapped again (since v3.726 the rail sat over them).',
   ]},
 };
 
