@@ -5945,7 +5945,83 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** extend `test-quick-start.js` and `test-program-recommendation.js`. Sabotage: drop the experience filter, and the New case must return powerbuilding.
 - **Files:** `index.html` (10466–10536, 37080, 37199, 37478; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** medium: the first screen changes and (A) the profile gains a field.
-- **Status:** ready, after the exercise-auditor confirms the program for each goal. Owner's answer (2026-11-25): "Your recommendations please": **A**, add an experience question.
+- **Status:** ready (exercise-auditor confirmed 2026-12-06). Owner's answer (2026-11-25): "Your recommendations please": **A**, add an experience question. The auditor's sign-off below replaces the Strength & Size placeholder and amends the acceptance criteria.
+- **Exercise-auditor sign-off (2026-12-06, against origin/Branch-1 ca98f9b; `check.sh` green).** Today's routing was computed by running the real `quickStartProgram` over every goal × days × place (age 30, no body goal, no trend).
+  - **Experience tiers.** The four answers make two routing tiers:
+    - **Beginner:** "New" and "Under a year".
+    - **Experienced:** "1–3 years" and "3+ years".
+    - **Wording:** for every place, ask "How long have you been strength training?". "Lifting" reads wrong to someone who answers "At home, bodyweight".
+  - **The rule.** A beginner gets the free program for their place, whatever the goal:
+    - **Strength & Size** at the gym, **Bodyweight** at home.
+    - Never a `HIGH_INTENSITY_PROGRAMS` key and never Bodybuilding.
+    - **Why not by goal:** for a novice, the goal changes calories and the goal-volume modifier, not the program. Novices gain strength and size on 2–3 full-body or upper/lower sessions a week, 1–3 sets per exercise, with simple linear or double progression [ACSM09, ACSM26]. Low-load work taken near failure builds muscle about as well as heavy work [SCH17], and push-ups match a low-load bench press for growth [KIK17]. So Bodyweight is a sound gain and lean-bulk start at home.
+    - **Fat loss:** resistance training in a deficit protects lean mass [ACSM26]. So a beginner's fat-loss start is a strength program plus the rest days' zone-2 notes. It is not Jump Rope (8×2 min rounds of high-impact work) or Athletic (plyometrics).
+  - **"New" plus 5 or 6 days gets the 4-day variant,** and `daysPerWeekPref` is saved as 4.
+    - **Why:** the novice dose is 2–3 days a week [ACSM09; NSCA16]. The 5- and 6-day variants only add accessory, conditioning and core days on top of the 4-day plan, which a first-month lifter doesn't need.
+    - **What the user sees:** the finish line says "Starting with 4 training days. Use the other days for an easy walk. You can add days in Settings after a few weeks."
+    - **Other tiers:** "Under a year" keeps the day count they chose.
+    - **Why this needs no migration:** it applies only to a brand-new profile with nothing logged, so no history moves.
+  - **Experienced lifters route exactly as today** until Platestep Plus launches. After launch, BIZ-34 criterion 9 applies: the default is the free program for their place, and today's pick shows as a second option labelled "Plus · 14 days free".
+
+  | Goal | Gym, beginner (2 / 3 / 4 / 5 / 6 days) | Home, beginner (2–6 days) | Gym, experienced: today's pick, pre-launch | Home, experienced: today's pick, pre-launch |
+  |---|---|---|---|---|
+  | Fat Loss | Strength & Size 2 / 3 / 4 / 5 / 6 (New on 5–6: 4) | Bodyweight at the day count (New on 5–6: 4) | Strength & Size | Jump Rope |
+  | Muscle Gain | same | same | Powerbuilding (2–3), Bodybuilding (4–6) | Calisthenics |
+  | Lean Bulk | same | same | Strength & Size | Athletic / Plyo |
+  | Recomp | same | same | Strength & Size | Athletic / Plyo |
+  | Maintenance | same | same | Strength & Size | Athletic / Plyo |
+  | Performance | same | same | Powerlifting | Athletic / Plyo |
+
+  - **Variant check, Strength & Size (gym): passes for beginners at 2–6 days.**
+    - **2 and 3 days:** full body. Every pattern is trained 2–3× a week, at 3×5-8 on the compounds and 2–3 sets on the accessories (rebuilt in BL-37).
+    - **4 days:** the authored upper/lower, 4×4-6 on the main lifts. It sits within GZCLP-style novice templates [PRAC].
+    - **5 and 6 days:** the same plan plus accessory and conditioning days, with no third heavy session. Fine for "Under a year".
+  - **Variant check, Bodyweight (home): it can be used for every day count, but it has content gaps** (sketch below; a needs-owner content item, not part of BL-86).
+    - **2 days:** full body. Passes.
+    - **3 days:** Push / Pull / Legs once through, so every muscle is trained 1× a week. That's the frequency gap the file's own comment above `PROGRAM_DAY_COUNT_VARIANTS` argues against [FREQ19, PEL]. The 4-day (PPL plus conditioning), the 5-day default and the 6-day have the same 1× pattern.
+    - **Regressions:** none for a first-timer. "Push-up 4×AMRAP" has no incline or knee step until BL-44 ships, and "Pull-ups (or assisted)" assumes a bar.
+    - **Nordic Curl 3×5-8** is a hard eccentric for an untrained lifter. The validated introduction is 2×5, once a week [PET11].
+    - **Why BL-86 still routes to it:** Bodyweight is the only free strength program for home, and no gap is a safety stop. BL-86 can ship before the content item.
+  - **The recommendation card: the rule set is confirmed, with four corrections.**
+    1. **The 14 quiet days:** the card stays empty until 14 days after the first logged set (`earliestTrainingDate`). This applies to any profile that holds `experience`, which only the quick start (or, later, the profile form) writes. With nothing logged, it stays empty. No date field is added. Profiles without `experience` behave as today.
+    2. **Same filters as the quick start:**
+       - the candidate must pass `quickStartAllows` for the saved `daysPerWeekPref`;
+       - it must keep the place class of the active program (a `VOLUME_MODIFIER_PROGRAMS` key means gym, `QUICK_START_HOME_PROGRAMS` means home), because the quick start doesn't store "where";
+       - while `experience` is New or Under a year, it is never a `HIGH_INTENSITY_PROGRAMS` key or Bodybuilding;
+       - if the top candidate fails these, the card shows the best-scoring allowed candidate, or nothing if that's the active program.
+    3. **Never another goal or body goal:**
+       - "Recommended for your goal" may only name `userProfile.goal`.
+       - The `whyMap` sentences that quote `p.bodyGoal` (bodybuilding, powerbuilding) are dropped unless the saved profile holds a non-empty `bodyGoal`.
+       - **The cause of "Lean & Toned":** `populateProfileForm` → `updateBodyGoalOptions` (index.html:38451) writes `options[0]` into `userProfile.bodyGoal` in memory whenever it's empty. So "bodyGoal unset" must be tested *after* the real `populateProfileForm` has run, not on a hand-built profile.
+    4. **After Plus launches,** the card follows BIZ-34: a closed library program is only ever shown with its "Plus" label, never as a silent default.
+  - **Acceptance criteria: corrections and additions** (these extend the list above; they don't replace it):
+    - **Every combination:** for each goal × days 2–6 × place, `quickStartProgram` with `experience` New or Under a year returns `strength` (gym) or `bodyweight` (home). Never a `HIGH_INTENSITY_PROGRAMS` key, never `bodybuilding`. Assert the full matrix of 60 combinations per tier, not one case.
+    - **The 5–6 day cap:** New with 5 or 6 days saves `daysPerWeekPref === 4`, and the finish line is shown. Under a year with 6 days saves 6.
+    - **Experienced routing:** 1–3 years and 3+ years return exactly what today's function returns. Use the real function's output, as in BIZ-01 criterion 2.
+    - **The quiet window:** fixed to the first logged set (above). A quick-start profile with a first set 13 days ago renders an empty card, and at 14 days it may render.
+    - **The card filters:** a New, 3-day, gym profile on `strength` never sees Bodybuilding or Powerbuilding on the card, even at day 30.
+    - **Look sentence:** the "bodyGoal unset" check runs after the real `populateProfileForm`.
+    - **Editing experience:** `experience` can be changed in the profile form, so a lifter can move up later. Saving it never changes `activeProgram`; only the card may then suggest.
+    - **Sabotage:** add a second one: drop the card's experience filter, and the day-30 card case must show Powerbuilding.
+  - **Follow-ups (flagged, not in BL-86; one increment each):**
+    - **Beginner volume stacking.** For gain and lean bulk, `applyGoalVolume` adds +1 set per exercise, and `applyAccumulation` adds +1 on compounds in weeks 2–4. A New lifter's Squat 4×4-6 therefore reaches 6×4-6 in weeks 3–4. Novices need 1–3 sets [ACSM09], and returns diminish with volume [PEL]. Proposal: while `experience` is New, skip the goal-volume add for the first 5-week block. Render-time only, no stored data.
+    - **Bodyweight content (needs-owner).** History is keyed by slot (`exKey`), so replacing slots in the existing variants needs a `SCHEMA_VERSION` / `runMigrations()` step, as BL-37 had. Sketch:
+      - **3 days:** Full Body A/B/C on `d1`/`d3`/`d5`. Each day has a squat or lunge, a push, a pull, a hinge and core, at 3 sets, RIR 1–3, 60–90 s rest [SING24]:
+        - A: Push-up (incline until 10 clean reps) 3×6-15; Split Squat 3×8-12/leg; Inverted Row (sturdy table) 3×6-12; Glute Bridge 3×12-20; Plank 3×20-45s.
+        - B: Bodyweight Squat 3×15-25; Pike Push-up 3×6-12; Pull-ups (or assisted), or slow negatives, 3×3-8; Single-Leg Glute Bridge 3×8-12/leg; Side Plank 2×20-30s/side.
+        - C: Reverse Lunge 3×8-12/leg; Push-up 3×6-15; Inverted Row 3×6-12; Single-Leg RDL 3×8-12/leg; Hollow Body Hold 2×20-30s.
+        - That's about 9 direct sets a week each for push, pull, quads and the posterior chain, every pattern 3× a week.
+      - **4 days:** upper/lower ×2, built from the same movements.
+      - **Nordic Curl on the default Legs day:** 2×3-5 for the first 4 weeks, then the written 3×5-8 [PET11].
+      - **The program's `short` line:** say it needs a pull-up bar and a sturdy table.
+      - Push-up and pull-up regressions come through BL-44.
+  - **Sources:**
+    - [ACSM09]: Ratamess et al. 2009, ACSM position stand, progression models in resistance training, MSSE 41(3):687-708. Novice: 2–3 d/wk, 1–3 sets, 8–12 reps.
+    - [NSCA16]: Haff & Triplett (eds.) 2016, *Essentials of Strength Training and Conditioning*, 4th ed., beginner 2–3 sessions/wk.
+    - [SCH17]: Schoenfeld, Grgic, Ogborn & Krieger 2017, JSCR 31(12):3508-3523, low vs high load: similar hypertrophy.
+    - [KIK17]: Kikuchi & Nakazato 2017, J Exerc Sci Fit 15(1):37-42, push-up vs low-load bench press: similar hypertrophy.
+    - [PET11]: Petersen et al. 2011, AJSM 39(11):2296-2303, Nordic programme starting at 2×5, once a week.
+    - [ACSM26], [PEL], [FREQ19], [SING24] and [PRAC] as keyed in `planning/program-audit.md`.
 
 ---
 
