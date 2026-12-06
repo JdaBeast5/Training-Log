@@ -2056,3 +2056,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75b BL-97 (imported weights seed Day 1; builds on getFallbackPriorEntry).
 - v3.730 (BL-97, PR #346): getFallbackPriorEntry's last resort is the imported archive (IMPORTED_PREFIX + importSlug of each alias; name-matched), `sourceProgram: 'imported'`, `src` kept; `programLabelFor(progKey, src)`. Sandboxes extracting the fallback add `importFallbackChunks(src)`.
 - **Next:** 75c BL-98 (default sets know compound from single-joint).
+- v3.731 (UX-99, PR #348): `syncUndoToastClearance()` (beside showUndoToast) sets `--undo-clear` on body: the lowest slot above the pill's place no visible `#upNext button` crosses; read by `body.cover-in-view .undo-toast`. Harness `--toast` mode (TOAST_SIZES 320/375/402) prints `toast check ok/FAIL`. Sandboxes loading showUndoToast must load syncUndoToastClearance too.
+- **Next:** 75a2 UX-100 (unfolded, the rail's header buttons are under the rail again: my v3.726 UX-79 regression).

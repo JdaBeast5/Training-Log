@@ -7173,7 +7173,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-floating-layer.js` (criteria 1–2). Add a harness check, "toast clear of the cover", that runs the criterion 3 states (tooling, same PR). Sabotage: drop the in-view rule, and criterion 2 and the harness check fail.
 - **Files:** `index.html` (2304–2322, 32633, 35746; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-floating-layer.js`, `tools/visual/harness.js`.
 - **Risk:** the toast moves while the cover is in view. Guards: `test-floating-layer.js` (UX-61's stack), `test-rest-cover.js`, `test-cover-band.js`, `test-tap-counts.js`. Visual: contact sheet at 320, 375 and 402.
-- **Status:** ready. Roadmap slot 75a1 (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.731, PR #348); was ready. Roadmap slot 75a1 (owner "All recommended", 2026-12-06). Built with the spec's rule and a wider mechanism (the lowest free slot above every visible cover button), because the chips and the drop row broke the four-row version.
 
 ### UX-100: Unfolded, Settings, Search and Coach can be tapped again (N2, critical on the owner's device)
 - **Why (tester, v3.728, `r3.js`, bisected with `bis.js`):**
