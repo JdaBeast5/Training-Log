@@ -7228,7 +7228,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-custom-program-create.js`. Sabotage: drop the custom branch, and criterion 1 fails.
 - **Files:** `index.html` (`renderUpNext` 34500–34515, the create handler 17583–17593, the cover markup near 6000; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-today-cover.js`, `test-custom-program-as-written.js`, `test-custom-exercise-names.js`. Visual: 402 contact sheet.
-- **Status:** ready. Roadmap slot 75a4 (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.734, PR #351); was ready. Roadmap slot 75a4 (owner "All recommended", 2026-12-06). The cover criteria are tested in test-today-cover.js (its renderUpNext sandbox), criterion 3 in test-custom-program-create.js.
 
 ### BL-109: "8×2min rounds" logs eight 2-minute rounds (N5)
 - **Why (tester, v3.728):** "Jump Rope — Basic Bounce 8×2min rounds" (index.html:11765) logs **"2 rounds"** on each of its 8 rows. UX-93 (v3.715) fixed "4×2min", but `getSetFieldUnit` (28622) tests `rounds` before minutes, so the "N×T min rounds" form reads as rounds, and `coverTimedValue` (34929) then takes the 2. That's **249 prescriptions** (239 `N×Tmin rounds` and 10 `N×T.5min rounds`; counted by regex over `index.html` at v3.729), across Boxing, Kickboxing, Muay Thai, BJJ, Jump Rope and others.
