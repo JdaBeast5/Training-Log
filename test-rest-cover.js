@@ -40,7 +40,7 @@ function iife(startText){
   if(i === -1) throw new Error('not found: ' + startText);
   return src.slice(i, src.indexOf('\n})();', i) + 6);
 }
-const COVER_FNS = ['syncCoverRest', 'renderCoverSteppers', 'stepCoverField', 'setCoverRepsLeft'];
+const COVER_FNS = ['syncCoverRest', 'renderCoverSteppers', 'stepCoverField', 'setCoverRepsLeft', 'coverRatedRow' /* 2026-12-06 (v3.733, BL-108) */];
 const FNS = [...COVER_FNS, 'startRestTimer', 'adjustRestTimer', 'restRemainingSeconds', 'formatTimer', 'setSheetWeightStep', 'loadStepFor' /* v3.651 (BL-79) */, 'getEquipment',
   'isBarbellExercise', 'isDumbbellExercise', 'logUpNext', 'setCoverAdjust' /* v3.674 (UX-73): logUpNext closes the fields */, 'readSetLogger', 'findNextSetRow'].map(f => extractFunction(src, f));
 
@@ -48,8 +48,11 @@ function row(name, w){
   return `<div class="exercise-block"><div class="set-row" data-ex-idx="0" data-set-idx="1"><span class="set-row-owner">${name}</span>
     <input class="ex-input ex-weight" placeholder="lb" value=""><input class="ex-input ex-reps" placeholder="reps" value=""><input class="ex-input ex-rpe" placeholder="RPE" value=""></div></div>`;
 }
-function mount({name = 'Bench Press', weight = '160', reps = '5', reduce = false} = {}){
-  const { window } = runJsdom(extractElementById(src, 'upNext').replace(' hidden>', '>') + extractElementById(src, 'restTimer') + `<div id="exerciseList">${row(name)}</div>`, `
+// 2026-12-06 (v3.733, BL-108): `logged` puts set 1, logged at 160×5, before the
+// cover's set 2: "Reps left" rates it.
+function mount({name = 'Bench Press', weight = '160', reps = '5', reduce = false, logged = false} = {}){
+  const list = logged ? row(name).replace('data-set-idx="1"', 'data-set-idx="0"').replace('class="ex-input ex-weight" placeholder="lb" value=""', 'class="ex-input ex-weight" placeholder="lb" value="160"').replace('class="ex-input ex-reps" placeholder="reps" value=""', 'class="ex-input ex-reps" placeholder="reps" value="5"').replace('<div class="set-row"', '<div class="set-row" id="loggedRow"') + row(name) : row(name);
+  const { window } = runJsdom(extractElementById(src, 'upNext').replace(' hidden>', '>') + extractElementById(src, 'restTimer') + `<div id="exerciseList">${list}</div>`, `
     let restTimerSeconds = 90, restTimerTotal = 90, restTimerInterval = null, restTimerEndsAt = null;
     let coverDropOffer = null; // v3.658 (UX-64): startRestTimer ends a drop offer (none here)
     var weightUnit = 'lb', equipmentProfile = null, loadSuggestionMode = 'progression';
@@ -62,7 +65,8 @@ function mount({name = 'Bench Press', weight = '160', reps = '5', reduce = false
     window.setInterval = () => 1; window.clearInterval = () => {};
     window.__commits = [];
     function commitSet(row, values){ window.__commits.push({row, values: {...values}}); }
-    function renderUpNext(){}`,
+    function renderUpNext(){}
+    function renderAllSetChips(){} let lastLoggedSetRow = null; // v3.733 (BL-108)`,
     [extractConst(src, 'BARBELL_STANDARDS'), extractConst(src, 'DUMBBELL_DEFAULTS'), extractConst(src, 'BARBELL_EXERCISES'), ...FNS,
      block("document.getElementById('coverRest').addEventListener('click',"),
      iife('(function watchRestForCover(){'),
@@ -71,7 +75,8 @@ function mount({name = 'Bench Press', weight = '160', reps = '5', reduce = false
   const doc = window.document;
   const $ = id => doc.getElementById(id);
   const card = $('upNext');
-  card._row = doc.querySelector('.set-row');
+  card._row = [...doc.querySelectorAll('.set-row')].pop();
+  card._prev = logged ? $('loggedRow') : null;
   card._rirWords = 'Stop 2–3 reps short';
   $('upNextWeight').value = weight; $('upNextReps').value = reps; $('upNextRpe').value = '';
   const tick = () => new Promise(r => setTimeout(r, 0));
@@ -116,24 +121,30 @@ test('criterion 2: weight + on Bench at 160 adds the real setSheetWeightStep (16
   assert.strictEqual(bench.$('upNextReps').value, '0', 'never below 0');
 });
 
-test('criterion 3: "Reps left: 2" logs RPE 8 (10 − RIR), shown with RPE mode off; 3+ is RPE 7, 0 is RPE 10', async (assert)=>{
-  const ui = mount();
+// 2026-12-06 (v3.733, BL-108, owner "All recommended"): the rating is the set
+// just logged's, not the next set's. v3.597 pinned "Reps left: 2" filling the
+// next set's RPE (#upNextRpe) with 8, so Log set wrote it with set 2.
+test('criterion 3 (v3.733): "Reps left: 2" rates the set just logged RPE 8 (10 − RIR), shown with RPE mode off; the next set\'s RPE stays empty; 3+ is RPE 7, 0 is RPE 10', async (assert)=>{
+  const ui = mount({logged: true});
   ui.window.startRestTimer(120); await ui.tick();
   assert.strictEqual(ui.window.loadSuggestionMode, 'progression', 'anchor: RPE mode off');
   const rir = ui.$('coverSteppers').querySelector('.cover-rir');
   assert.ok(!rir.hidden && !ui.$('coverSteppers').hidden, 'the control is shown');
   rir.querySelector('[data-rir="2"]').click();
-  assert.strictEqual(ui.$('upNextRpe').value, '8');
+  const loggedRpe = () => ui.$('loggedRow').querySelector('.ex-rpe').value;
+  assert.strictEqual(loggedRpe(), '8', 'set 1 is rated');
+  assert.strictEqual(ui.$('upNextRpe').value, '', 'set 2\'s own RPE stays empty');
   assert.strictEqual(rir.querySelector('[data-rir="2"]').getAttribute('aria-checked'), 'true');
   assert.strictEqual(ui.$('coverRirWords').textContent, 'Target: Stop 2–3 reps short', 'captioned with BL-10\'s words');
   ui.window.logUpNext();
   assert.strictEqual(ui.window.__commits.length, 1);
-  assert.strictEqual(ui.window.__commits[0].values.rpe, '8', 'Log writes RPE 8');
+  assert.strictEqual(ui.window.__commits[0].values.rpe, '', 'Log writes set 2 with no RPE');
   assert.strictEqual(ui.window.__commits[0].values.weight, '160');
   rir.querySelector('[data-rir="3"]').click();
-  assert.strictEqual(ui.$('upNextRpe').value, '7');
+  assert.strictEqual(loggedRpe(), '7');
   rir.querySelector('[data-rir="0"]').click();
-  assert.strictEqual(ui.$('upNextRpe').value, '10');
+  assert.strictEqual(loggedRpe(), '10');
+  assert.strictEqual(ui.$('upNextRpe').value, '');
 });
 
 test('criterion 4: under Reduce Motion the drain has no transition or animation; otherwise it moves with transform only', async (assert)=>{

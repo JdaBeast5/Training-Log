@@ -30,12 +30,12 @@ const src = readIndexSource();
 const FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'commitSet', 'findNextSetRow', 'readSetLogger', 'logUpNext',
   'setCoverAdjust', 'isBackdating', 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'syncUndoToastClearance' /* 2026-12-06 (v3.731, UX-99) */, 'showUndoToast', 'closeFinishSheet', 'showFinishSheet',
   'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */,
-  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'renderCoverSteppers', 'setCoverRepsLeft', 'triggerCelebration',
+  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'renderCoverSteppers', 'setCoverRepsLeft', 'coverRatedRow' /* 2026-12-06 (v3.733, BL-108) */, 'triggerCelebration',
   'setChipValues', 'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'renderExerciseLogger', 'renderWarmupChips',
   'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep', 'loadStepFor',
   'isCoverDropRow', 'renderCoverDrop', 'endCoverDrop', 'noteSetForCoverDrop', 'holdRestForDrop', 'coverDropKey',
   'saveExSet', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'todayEntryFor', 'isMissedSet', 'sessionShareStats', 'finishSheetModel'].map(n => extractFunction(src, n));
-const DECLS = [/^const prCelebrated = new Set\(\);$/m, /^let coverDropOffer = null;$/m].map(re => { const m = src.match(re); if(!m) throw new Error('declaration not found: ' + re); return m[0]; });
+const DECLS = [/^const prCelebrated = new Set\(\);$/m, /^let coverDropOffer = null;$/m, /^let lastLoggedSetRow = null;$/m /* 2026-12-06 (v3.733, BL-108) */].map(re => { const m = src.match(re); if(!m) throw new Error('declaration not found: ' + re); return m[0]; });
 
 const DATE = '2026-11-25';
 const NAME = 'Lateral Raise';
@@ -137,7 +137,11 @@ test('criterion 3: entered RPE 9 or 10 at the top: the next set stays at the sam
   }
 });
 
-test('criterion 4: the ghost. After an RPE 6 set, the next set\'s RPE tile is empty (last session\'s 8 as ghost text) and no Reps-left pill is selected', async (assert)=>{
+// 2026-12-06 (v3.733, BL-108, owner "All recommended"): the Reps-left pills now
+// show the set just logged's rating, so after an RPE 6 set "3+" (4 left, the
+// top pill) is pressed. Nothing is invented: the next set's RPE tile stays
+// empty, as before. (v3.666 pinned no pill pressed: they read #upNextRpe.)
+test('criterion 4: the ghost. After an RPE 6 set, the next set\'s RPE tile is empty (last session\'s 8 as ghost text) and the pills show set 1\'s rating (3+), not a new one', async (assert)=>{
   const ui = mount(3);
   assert.strictEqual(ui.$('upNextRpe').value, '', 'set 1: empty before anything is entered');
   assert.strictEqual(ui.$('upNextRpe').placeholder, '8', 'set 1: last session\'s RPE as ghost text');
@@ -147,7 +151,7 @@ test('criterion 4: the ghost. After an RPE 6 set, the next set\'s RPE tile is em
   ui.window.renderCoverSteppers(ui.$('upNext'));
   const pills = [...ui.window.document.querySelectorAll('#coverSteppers .cover-rir [data-rir]')];
   assert.strictEqual(pills.length, 4, 'anchor: the real pills');
-  pills.forEach(p => assert.strictEqual(p.getAttribute('aria-checked'), 'false', 'pill ' + p.dataset.rir));
+  pills.forEach(p => assert.strictEqual(p.getAttribute('aria-checked'), String(p.dataset.rir === '3'), 'pill ' + p.dataset.rir));
 });
 
 test('criterion 5: sets with no RPE are still sets: the finish sheet and the share card count them', async (assert)=>{
