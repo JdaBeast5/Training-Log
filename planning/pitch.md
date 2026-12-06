@@ -167,6 +167,21 @@ At one merge a day (your pace, an assumption) that's about ten weeks of ready wo
 ## Decisions only you can make
 
 ### Owner's answers, 2026-11-07
+- **Owner (2026-12-06), pre-launch fixes, home programs and the soft launch: "All recommended"** (asked by the coordinator; items in `backlog.md` → "Pre-launch fixes, home programs and the testers' findings"; slots in `roadmap.md` 75a1–75a13, 80c15a, 88c1–88c2 and 97a–97e):
+  - **The tester's urgent fixes go first** (75a1–75a7, ahead of BL-97): the Undo toast over the cover's controls (UX-99), the unfolded rail over Settings (UX-100), "Reps left" rating the set just logged (BL-108), a new program opening on adding exercises (UX-101), "8×2min rounds" (BL-109), one-tap bodyweight reps (BL-110), and "Working set" over the numeral during a warm-up, keeping UX-62's C+ (UX-102).
+  - **With no RPE entered, the reps hold too** (BL-115). The between-session double progression is unchanged. Not a stored-data change.
+  - **A New lifter's first 5-week block skips the goal-volume set** (BL-116, after BL-86). No stored data.
+  - **Home programs stay home, tier (b):** Bodyweight uses floor, a chair and a sturdy table, with a pull-up bar as an optional harder step. Swaps, injury substitutes and body-goal focus rows stay home (BL-111, BL-112); the quick start's home list drops Athletic, Core, Running and Senior (BL-113); the cards say what equipment Calisthenics and Bodyweight need (BL-114); and Bodyweight is rebuilt (BL-118, then **BL-119, a stored-data change** the owner confirms in the builder session).
+  - **The soft launch (`soft-launch.md` §8), all as recommended:**
+    1. if the Phase 3 gate hasn't held by 13 Dec, the lifters start on 14 Dec, and the yoga and circuit testers join after BL-103 and BL-104;
+    2. feedback by a group chat and email;
+    3. support@ is free forwarding for now; a paid mailbox is decided before BIZ-16;
+    4. the social profiles are reserved now, private and empty;
+    5. the bio: "Your training plan and logbook. Tells you what to lift next. Free to log and to start. No ads." (`slogan.md` §10.5);
+    6. the LLC is formed now, effective in December;
+    7. the 8-frame store order: the bib at 4, a new own-routine frame at 5, the deload frame dropped (`store/screenshots.md` §2);
+    8. testers' words are used publicly only with their written yes.
+  - **Noted, no item:** RPE 6 raising the weight three times in one session (+8%) is the owner's 2026-11-25 rule of no per-session cap.
 - **Owner (2026-11-30), slimmer reviews and the email provider: "As you recommend"** (asked by the coordinator):
   - **The clinician** (a physical therapist or doctor) reviews **only** the medically modified programs, Senior Strength & Balance, and the "What's free" clause that names them. That replaces the 566-item claims list, whose remainder becomes a post-launch list.
     - **Fallback:** if nobody is booked by about 15 December, the launch stays on 19 January 2027. Those programs are held back from new selection as "coming soon", with "general fitness, not medical advice" framing. Anyone already on one keeps it, with no data change (BIZ-36, slot 89b). They return after the review.

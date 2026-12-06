@@ -67,6 +67,7 @@ Owner: marketing-manager. Written 2026-12-06 against live **v3.728** (`Branch-1`
 
 **If the Phase 3 gate hasn't held by Sun 13 Dec** (the checklist says the soft launch starts once it holds), the owner has two choices:
 - **(a) Recommended: a staggered start.** The lifters start on 14 Dec anyway. What's left at 75a–75m changes routines and round-based days, not the strength days they'll run in week 1, and none of the rounds items changes stored data (`launch-checklist.md` 1a). The yoga or circuit testers start the Monday after BL-103 and BL-104 merge. Week 2's routine and import asks move to whenever 75a–75e merge. This keeps the 11 Jan exit.
+- **Decided 2026-12-06: (a).** One change since this was written: the pre-launch fixes (75a1–75a13, `launch-checklist.md` 1a0) now come before 75b, and **UX-99 and BL-108 change the lifters' own rest screen.** If they haven't merged by Fri 11 Dec, add one line to the install message: "If an Undo bar pops up after you log a set, wait for it to go before tapping Skip rest."
 - **(b) Wait for the gate.** Everyone starts the Monday after it holds. If that's 21 Dec, the test is three weeks, which `launch-checklist.md` §5 already accepts on its fast path, and the exit review is still 11 Jan.
 
 ### 2.2 Updates during the test
@@ -283,7 +284,7 @@ I ran `node tools/visual/harness.js --store` on v3.728 today (7 frames, 0 outbou
 
 **Dropped:** "Deload weeks are planned in" (`store-deload`). `screenshots.md` already said to drop frame 6 or 7 when the bib arrives, and the deload state is broken anyway. Its idea moves into the description.
 
-**Copy that still names Gym mode** (marketing's to fix in a separate planning PR, not here):
+**Copy that still named Gym mode** (fixed 2026-12-06 in the pre-launch planning PR, after the owner's "All recommended"):
 - `store/landing-page.md`, lines 22 and 47;
 - `store/screenshots.md` §2, frame 2's row;
 - `store/app-store.md` line 236, which cites Gym mode's warm-up ramp as the evidence for the warm-up feature.
@@ -393,6 +394,19 @@ Free to log and to start. No ads.
 ---
 
 ## 8. What the owner must decide
+
+**Decided (owner, 2026-12-06): "All recommended".** Recorded in `pitch.md` → Owner's answers and `launch-checklist.md` §2. The answers:
+1. **(a) the staggered start:** if the gate hasn't held by Sun 13 Dec, the lifters start on 14 Dec, and the yoga and circuit testers join the Monday after BL-103 and BL-104 merge.
+2. **A group chat plus email replies.** No form service.
+3. **support@ is free forwarding for now.** A paid mailbox that can reply as support@ is decided before BIZ-16 merges.
+4. **The social profiles are reserved now,** private and empty until the public-copy gate.
+5. **The bio (§7) is approved:** "Your training plan and logbook. Tells you what to lift next. Free to log and to start. No ads.", under the slogan line. `slogan.md` §10.5 and `launch-checklist.md` §1d now carry it.
+6. **The LLC is formed now, effective in December** (the 12 Dec target stands; the 1 January option is dropped).
+7. **The 8-frame order (§5.2):** the bib at 4, a new own-routine frame at 5, the deload frame dropped. `store/screenshots.md` §2 is updated in the same PR, and the store copy no longer names Gym mode.
+8. **Testers' words are used publicly only with their written yes,** marked as a friend's.
+
+The questions as they were asked:
+
 
 1. **The start if the gate isn't there by Sun 13 Dec:** (a) a staggered start, lifters first (**recommended**), or (b) waiting (§2.1).
 2. **The feedback route:** a group chat plus email replies (**recommended**), or a form service, which is a third party holding the answers (§2.3).

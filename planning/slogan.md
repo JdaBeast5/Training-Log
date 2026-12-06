@@ -130,6 +130,8 @@ Not a brand slogan, but the best caption line we have. Use it on short videos of
 
 ### The social bio, built on the slogan
 
+*Superseded 2026-12-06 by §10.5.*
+
 Instagram, Threads and X (150 or more characters; this is 136):
 
 ```
@@ -429,6 +431,18 @@ The owner wrote: "I love what you came up with there! The main slogan and the ch
 - **MKT-21:** `APP_SLOGAN` beside `APP_NAME`, and the footer line. `ready`.
 - **MKT-22:** the Year in Lifting end card. `ready`. Slotted ahead of the tab audit, because the window opens 1 December.
 - **MKT-23:** the "Step up a plate!" cheer. The owner picked bib **A** (the next line) and Today **T1** (the cover) on 2026-11-24 ("Go with your recommendations"). It's `ready` after MKT-21.
+
+### 10.5 The social bio (owner, 2026-12-06, "All recommended")
+
+This replaces the §3 and §9.3 bios, whose "A free strength tracker" stopped being accurate under hybrid C (only three built-in programs stay free). It's `soft-launch.md` §7's wording, approved in its §8.5. Instagram, Threads and X (124 of 150 characters):
+
+```
+Plate by plate, step by step.
+Your training plan and logbook. Tells you what to lift next.
+Free to log and to start. No ads.
+```
+
+TikTok (80 characters) drops the slogan line: "Your training plan and logbook. Tells you what to lift next. No ads." (68). "Free to log and to start" is BIZ-35's promise; "No ads" is promised in `launch-copy/whats-free.md`. Posted only once the public-copy gate allows; the profiles stay private and empty until then (`soft-launch.md` §8.4).
 
 ---
 

@@ -233,7 +233,7 @@ Metadata must suit a 4+ audience whatever the rating (2.3.8): no shirtless progr
 | "add weight next time" after two sessions at the top of the range | `index.html:27532` ("Hit … for 2 sessions straight — add … next time") |
 | "go lighter" below the range | `index.html:27518` |
 | Easier week after three RPE 9+ sessions | `index.html:27505` |
-| Warm-up sets from today's weight | Gym mode's "Suggested warm-up ramp" (seen in the harness, `gym-dark-402`); `test-warmup-ramp-and-plates.js` |
+| Warm-up sets from today's weight | The warm-up ramp on Today: the open exercise's chips (UX-17a) and the cover's warm-up line (UX-62, `renderCoverWarmup`); `test-warmup-ramp-and-plates.js`, `test-cover-warmup.js` (updated 2026-12-06: Gym mode was retired in v3.652–v3.654) |
 | Plate calculator | `index.html:4221` (set-row plate calculator button) |
 | Rest timer starts on logging | `startRestTimer` called on a real set, `index.html:32040` |
 | "Same as Last Time" | `WHATS_NEW` 3.86 and 3.89 |

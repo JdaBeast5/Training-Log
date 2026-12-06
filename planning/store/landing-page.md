@@ -19,7 +19,7 @@ Owner: marketing-manager. Drafted 2026-11-08 against **v3.517**. Copy and sectio
 | `<title>` | `Platestep: tells you what to lift next` | 38 (keep under about 60) |
 | `meta description` | `Pick a program and Platestep gives you the weight and reps for every set, logs it in one tap, and adds weight when you've earned it. No ads. No account.` | 152 (keep under about 160) |
 | `og:title` / `og:description` | same as above | — |
-| `og:image` | 1200 × 630, made from the bib card (MKT-16) once it ships; until then frame 2 of the storyboard (Gym mode, "Log 185×6") on the day's plate ink, with the Sash mark | — |
+| `og:image` | 1200 × 630, made from the bib card (MKT-16, shipped v3.617) on the day's plate ink, with the Sash mark (`soft-launch.md` §5.2 item 4) | — |
 | Canonical | `https://platestep.app/` | — |
 | Structured data | `SoftwareApplication`, `applicationCategory: "HealthApplication"`, `operatingSystem: "Web"` (add "iOS" and "Android" only once those listings are live), `offers: { price: "0", priceCurrency: "USD" }`. **No `aggregateRating`**: we have no ratings, and marking up ones we don't have is fake social proof | — |
 
@@ -44,7 +44,7 @@ Searches the page is written to answer (proposed in `marketing.md` §4.4, not me
 
 - **Heading:** Your next set is already there
 - **Body:** Open it at the gym and the day's workout is waiting: every set has a target weight and reps, worked out from your program and your last few sessions. Warm-up sets and the plates for the bar are worked out too.
-- **Image:** frame 2 (Gym mode, "Log 185×6").
+- **Image:** frame 2 (`store-today`: Today's set card with **Log set**; `screenshots.md` §2, 2026-12-06).
 - **Fine print:** none needed.
 
 ### 2.3 Proof 2: progress you earn, with the rules in plain sight
