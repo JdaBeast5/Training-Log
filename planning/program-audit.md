@@ -479,3 +479,22 @@ The promise wording becomes: "never adds sets; load rises only in the smallest s
 - Land it before any public step and before hosted AI (BIZ-14).
 
 **Still unverified:** Pelland et al.'s publication year (2025 vs 2026). Check it with paper-lookup once D10 is approved.
+
+## BL-86 sign-off addendum (2026-12-06, origin/Branch-1 ca98f9b)
+The full sign-off, the goal × experience × days × place table and the amended acceptance criteria are in `planning/backlog.md` under BL-86. This addendum records only what changes this audit.
+
+- **Beginner routing:** "New" and "Under a year" go to the free program for their place, whatever the goal: Strength & Size at the gym, Bodyweight at home. They never go to a `HIGH_INTENSITY_PROGRAMS` key or to Bodybuilding. "New" with 5–6 days starts on the 4-day variant [ACSM09].
+- **Scorecard correction, Bodyweight → Frequency: P → W.** Only the 2-day variant is full body. The 3-day is Push / Pull / Legs once through. The 4-day, the 5-day default and the 6-day keep that pattern, so every muscle is trained 1× a week [FREQ19, PEL]. The 2026-11-07 scorecard graded the default as P; that was wrong.
+- **New finding, M-BW (medium, needs-owner content):** the Bodyweight variants need to become beginner-ready:
+  - full-body 3-day and upper/lower 4-day variants;
+  - Nordic Curl introduced at 2×3-5 for 4 weeks [PET11];
+  - the equipment it needs (a pull-up bar and a sturdy table) stated in the program's `short` line.
+  
+  The sketch is in BL-86's follow-ups. History is keyed by slot, so replacing slots needs a `SCHEMA_VERSION` / `runMigrations()` step, as BL-37 had.
+- **New finding, M-NV (medium, render-time only):** in gain and lean bulk, goal volume and block accumulation stack. A New lifter's Squat 4×4-6 reaches 6×4-6 in weeks 3–4. The proposed fix is to skip the goal-volume add while `experience` is New, for the first block [ACSM09, PEL].
+- **New source keys:**
+  - [ACSM09]: Ratamess et al. 2009, MSSE 41(3):687-708.
+  - [NSCA16]: Haff & Triplett 2016, *Essentials of Strength Training and Conditioning*, 4th ed.
+  - [SCH17]: Schoenfeld et al. 2017, JSCR 31(12):3508-3523.
+  - [KIK17]: Kikuchi & Nakazato 2017, J Exerc Sci Fit 15(1):37-42.
+  - [PET11]: Petersen et al. 2011, AJSM 39(11):2296-2303.
