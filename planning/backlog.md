@@ -7267,7 +7267,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-cover-warmup.js`. Sabotage: drop the `_warm` branch, and criterion 1 fails.
 - **Files:** `index.html` (`renderUpNext` near 34626; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-cover-first-time.js` (the "Target" label), `test-cover-warmup.js`.
-- **Status:** ready. Roadmap slot 75a7 (owner "All recommended", 2026-12-06; recorded as "match C+": the numeral stays the working set).
+- **Status:** done (v3.737, PR #354); was ready. Roadmap slot 75a7 (owner "All recommended", 2026-12-06; recorded as "match C+": the numeral stays the working set).
 
 ### BL-111: Home programs swap to home exercises (home audit, quick fix 1)
 - **Why (exercise-auditor, home audit, tier (b) approved 2026-12-06):** on Bodyweight and Calisthenics the swap picker offers gym equipment, because `EXERCISE_SUBS` (index.html:15351) is one list for every program:
