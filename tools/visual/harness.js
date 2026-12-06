@@ -655,10 +655,38 @@ async function duoGeometry(page){
       add(6, 'celebration banner inside the right column', b.left >= col[0] - 0.5 && b.right <= col[1] + 0.5 ? 'ok' : 'FAIL',
         `banner ${r1(b.left)}-${r1(b.right)}; right column ${r1(col[0])}-${r1(col[1])}`);
     }
+    // 7. The rail's buttons are hit where they're drawn (UX-100): UX-79's
+    // header stacking context put the cog, Search, Coach and the mark under
+    // the rail (.nav-pills), so a tap on them landed on the rail.
+    if(!panes) add(7, 'rail buttons hit', 'n/a', 'no two-pane grid');
+    else{
+      const ids = ['brandHome', 'globalSearchBtn', 'coachFab', 'settingsCog', 'navToday', 'navLog', 'navAnalysis', 'navHistory', 'navMore'];
+      const miss = [];
+      for(const id of ids){
+        const el = document.getElementById(id);
+        if(!shown(el)){ miss.push(`#${id} not shown`); continue; }
+        const b = el.getBoundingClientRect(), hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        if(!hit || !el.contains(hit)) miss.push(`#${id} under ${hit ? (hit.id ? '#' + hit.id : '.' + String(hit.className).split(' ')[0]) : 'nothing'}`);
+      }
+      add(7, 'rail buttons hit', miss.length ? 'FAIL' : 'ok', miss.length ? miss.join(', ') : ids.length + ' buttons');
+    }
     const vv = window.visualViewport;
     return { viewport: `${W}x${H}`, insets: `${ins.top} / ${ins.right} / ${ins.bottom} / ${ins.left}`,
       crease: r1(crease), panes: fmtPanes || 'none', scale: vv ? vv.scale : 1, checks };
   }, { ins: DUO.insets, band: DUO.creaseBand });
+}
+
+async function duoRailTaps(page){
+  const tap = async id => { const b = await (await page.$('#' + id)).boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(400); };
+  const shownView = () => page.evaluate(() => ['todayView', 'logView'].filter(id => getComputedStyle(document.getElementById(id)).display !== 'none').join(','));
+  const steps = [];
+  await tap('navLog'); steps.push(`Food tab -> ${await shownView()}`);
+  await tap('navToday'); steps.push(`Today tab -> ${await shownView()}`);
+  await tap('settingsCog');
+  const open = await page.evaluate(() => !!document.querySelector('#settingsOverlay.active'));
+  steps.push(`cog -> Settings ${open ? 'open' : 'not open'}`);
+  const ok = steps[0].endsWith('-> logView') && steps[1].endsWith('-> todayView') && open;
+  return { n: 8, name: 'rail taps (touch)', result: ok ? 'ok' : 'FAIL', detail: steps.join('; ') };
 }
 
 function geometryText(label, id, g){
@@ -1060,7 +1088,12 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       const file = path.join(outDir, `${state.id}.png`);
       await page.screenshot({ path: file, animations: 'disabled', caret: 'hide', scale: 'device', fullPage: !!state.fullPage });
       run.states.push({ id: state.id, ms: Date.now() - t0, bytes: fs.statSync(file).size });
-      if(state.group === 'duo') (run.geometry = run.geometry || []).push({ state: state.id, ...(await duoGeometry(page)) });
+      if(state.group === 'duo'){
+        const g = await duoGeometry(page);
+        // 8. (UX-100) On the Today tab, real touchscreen taps: Food's tab, Today's tab, then the cog opens Settings.
+        if(/^duo-today-/.test(state.id)) g.checks.push(await duoRailTaps(page));
+        (run.geometry = run.geometry || []).push({ state: state.id, ...g });
+      }
       if(state.groupsOpen){
         const c = await checkGroupsOpen(page, state, file);
         (run.groupChecks = run.groupChecks || []).push({ state: state.id, ...c });
