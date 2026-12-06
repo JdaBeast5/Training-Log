@@ -261,7 +261,7 @@ Also yours, already on the plan:
 | ☐ | **Email list** on the landing page | income plan S3 | **Owner yes, 2026-11-30.** It's specced in BIZ-16 (criterion 4) and MKT-14 (criterion 6). The draft is in `launch-copy/privacy.md` §7. The provider is your choice (O-9b; Buttondown recommended). **The form is live only when BIZ-35, BIZ-16, MKT-14 and BIZ-18 are all merged** | owner, BM |
 | ☐ | The slogan "Plate by plate, step by step." and the bio | `slogan.md` §10 | Decided. The bio's "free strength tracker" line needs MM's check (§1d) | MM |
 | ☐ | First videos: a 15-second screen recording of logging a set; "Load the bar. Log the set."; one long-form video a week (income plan §4) | `marketing.md` §4.5, `slogan.md` | Not started. **Shoot them on the release candidate** (no Gym mode, the new Today) | owner |
-| ☐ | Soft launch: 10–20 friends who lift, for 4 weeks (founding members, and the Play testers later) | `marketing.md` §4.3 step 1 | Not started. Private, so it can start once the gate holds | owner |
+| ☐ | Soft launch: 10–20 friends who lift, for 4 weeks (founding members, and the Play testers later) | **`soft-launch.md`** (plan, ready-to-send texts, exit criteria); `marketing.md` §4.3 step 1 | **Planned 2026-12-06, not started.** Invites Wed 9 Dec, weeks 1–4 Mon 14 Dec – Sun 10 Jan, exit review Mon 11 Jan, go/no-go Tue 12 Jan. Private, so it can start once the gate holds; a staggered start if it doesn't by 13 Dec is the owner's call (`soft-launch.md` §2.1, §8) | owner |
 | ☐ | Content calendar, weeks 1–8 | `marketing.md` §4.5 | Ready to use | owner, MM |
 | ☐ | Year in Lifting 2026 | MKT-06 (done) | Live from 1 Dec as a dogfood run, with **no address on the cards** (D16) | — |
 
