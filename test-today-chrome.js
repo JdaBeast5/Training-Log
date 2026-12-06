@@ -39,7 +39,7 @@ function mount({date = '2026-11-02', streak = 8} = {}){
     function animateNumberTo(el, n){ el.textContent = String(n); }
     function checkStreakMilestone(){}`,
     [extractConst(src, 'MOVED_TO_MORE'), extractConst(src, 'TODAY_CHROME_MOVES'), extractConst(src, 'OPEN_POSTURE_QUERY'), extractFunction(src, 'isOpenPosture'), extractConst(src, 'STREAK_FLAME_SVG'),
-     ...['clearViewEnter', 'scrollAppToTop', 'switchView', 'syncTodayChrome', 'renderLogDateBar', 'updateTodayFab', 'formatLogDateLabel', 'dateKeyMinusDays', 'fmtDayLabel', 'renderStreak', 'parseDateKey', 'formatDate'].map(f => extractFunction(src, f)),
+     ...['clearViewEnter', 'scrollAppToTop', 'switchView', 'syncTodayChrome', 'syncAppFooter' /* 2026-12-06 (v3.728, UX-84) */, 'renderLogDateBar', 'updateTodayFab', 'formatLogDateLabel', 'dateKeyMinusDays', 'fmtDayLabel', 'renderStreak', 'parseDateKey', 'formatDate'].map(f => extractFunction(src, f)),
      "document.getElementById('upNext').hidden = false;"]);
   const $ = id => window.document.getElementById(id);
   return { window, doc: window.document, $ };

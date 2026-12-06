@@ -402,8 +402,14 @@ test('REAL source (v3.509): the page is held to the screen only while a split ta
   assert.ok(!/split-primary\{[^}]*position:sticky/.test(outside) && !/container-type:size/.test(outside), 'phones keep one scrolling page');
 });
 
+// 2026-12-06 (v3.728, UX-84): the footer is inside the tab now (the right
+// page's last row), so the tab fills all the header leaves: its height is 0
+// here. (v3.509 read the fixed strip's calc(20px + inset).) The left pane
+// still ends at the same place on screen.
 test('REAL formulas (v3.509): every left pane ends 12px above the tab bar, whatever the header height or bottom inset', (assert)=>{
-  const footerH = decl(SHOWING + ' .app-footer', 'height');
+  assert.throws(() => decl(SHOWING + ' .app-footer', 'height'), /no height/, 'no fixed footer height');
+  assert.strictEqual(decl(SHOWING + ' .app-footer', 'text-align'), 'right', 'anchor: the unfolded footer rule');
+  const footerH = '0px';
   const paneMax = decl(PANE, 'max-height');
   const aboveBar = /--above-bar:([^;]+);/.exec(src)[1].trim();
   for(const [vh, top, inset, rail] of [[678, 170, 0, 53], [626, 110, 0, 53], [703, 193, 20, 64]]){

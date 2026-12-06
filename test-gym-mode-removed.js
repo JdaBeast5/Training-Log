@@ -60,7 +60,7 @@ test('criterion 3: boot never reads gym-session or gym-auto, so stored values (a
 // The real switchView, as test-view-switch-crossfade.js runs it.
 const SWITCH = [extractConst(src, 'STAGGER_MAX_STEPS'), extractConst(src, 'STAGGER_STEP_MS'), extractConst(src, 'MOVED_TO_MORE'),
   ...['clearViewEnter', 'scrollAppToTop', 'switchView'].map(n => extractFunction(src, n)), extractConst(src, 'TODAY_CHROME_MOVES'),
-  extractFunction(src, 'syncTodayChrome'), extractConst(src, 'VIEW_KEYS'), extractFunction(src, 'launchViewFromUrl'), extractFunction(src, 'restoreActiveView')];
+  extractFunction(src, 'syncTodayChrome') + '\n' + extractFunction(src, 'syncAppFooter') /* 2026-12-06 (v3.728, UX-84) */, extractConst(src, 'VIEW_KEYS'), extractFunction(src, 'launchViewFromUrl'), extractFunction(src, 'restoreActiveView')];
 const VIEWS = ['today', 'log', 'analysis', 'history', 'care', 'coach', 'learn'];
 const BODY = VIEWS.map(v => `<div id="${v}View"></div>`).join('') + ['Today', 'Log', 'Analysis', 'History', 'Care', 'Coach', 'Learn', 'More'].map(n => `<button id="nav${n}"></button>`).join('')
   + '<div id="stickyDayHeader"></div><div id="logDateBar"></div>';
