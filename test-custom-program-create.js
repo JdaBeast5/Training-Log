@@ -31,11 +31,14 @@ const SRC = [
   ...['CUSTOM_PROGRAM_MAX', 'CUSTOM_PROGRAM_MAX_DAYS', 'CUSTOM_PROGRAM_KEY', 'CUSTOM_PROGRAM_PREFIX', 'CUSTOM_PLATES'].map(n => extractConst(html, n)),
   ...['isCustomProgramKey', 'newCustomProgramKey', 'makeCustomProgram', 'validateCustomProgramName', 'readCustomPrograms',
     'writeCustomPrograms', 'installCustomPrograms', 'createCustomProgram', 'saveActiveProgram', 'loadDayOrder',
-    'loadWeekProgress', 'renderTabs', 'enterProgram', 'wireCustomProgramUI'].map(n => extractFunction(html, n)),
+    'loadWeekProgress', 'renderTabs', 'enterProgram', 'wireCustomProgramUI', 'openCustomExerciseForm' /* 2026-12-06 (v3.734, UX-101) */].map(n => extractFunction(html, n)),
 ].join('\n');
 
 function boot(){
-  const dom = new JSDOM(`<!DOCTYPE html><body>${box[0]}${tabsEl[0]}</body>`, { runScripts: 'outside-only' });
+  // 2026-12-06 (v3.734, UX-101): with the real add form, which Create opens on Today.
+  const form = html.match(/<div id="customExerciseForm" class="smooth-toggle">[\s\S]*?id="customExStatus"[^>]*><\/[a-z]+>\s*<\/div><\/div>/);
+  if(!form) throw new Error('#customExerciseForm markup not found');
+  const dom = new JSDOM(`<!DOCTYPE html><body><div class="settings-modal active" id="settingsOverlay"><button id="settingsClose"></button>${box[0]}</div>${tabsEl[0]}${form[0]}</body>`, { runScripts: 'outside-only' });
   const w = dom.window;
   const store = new Map();
   w.storage = {
@@ -64,6 +67,9 @@ function boot(){
     function renderWorkout(){ calls.push('renderWorkout'); }
     async function renderProgramSelector(){ calls.push('renderProgramSelector'); }
     function triggerCelebration(){ calls.push('celebrate'); }
+    function showView(v){ calls.push('showView:' + v); }
+    document.getElementById('settingsClose').addEventListener('click', ()=>{ calls.push('closeSettings'); document.getElementById('settingsOverlay').classList.remove('active'); });
+    HTMLElement.prototype.scrollIntoView = function(){};
     ${SRC}
     wireCustomProgramUI();
   `);
@@ -126,6 +132,19 @@ test('one way in: the create handler enters the program through enterProgram, on
   for(const step of ['saveActiveProgram()', 'loadDayOrder()', 'loadWeekProgress()', 'renderTabs()', 'renderWorkout()']){
     assert.ok(ep.includes(step), `enterProgram runs ${step}`);
   }
+});
+
+test('UX-101 criterion 3: straight after Create, Settings closes, Today shows, and #customExerciseForm is open with #customExName focused', async (assert)=>{
+  const { w } = boot();
+  w.document.getElementById('customProgName').value = 'My Split';
+  w.document.getElementById('customProgDays').value = '4';
+  w.document.getElementById('customProgCreate').click();
+  await settle(w);
+  assert.ok(w.calls.includes('closeSettings'), w.calls.join(' '));
+  assert.ok(w.calls.includes('showView:today'), w.calls.join(' '));
+  assert.ok(w.calls.indexOf('closeSettings') < w.calls.indexOf('showView:today'), 'Settings closes first');
+  assert.ok(w.document.getElementById('customExerciseForm').classList.contains('open'));
+  assert.strictEqual(w.document.activeElement, w.document.getElementById('customExName'));
 });
 
 run();

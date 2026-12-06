@@ -617,4 +617,52 @@ test('UX-25 criterion 3: on a rest day the session length and Add custom exercis
     assert.notStrictEqual(train.cs(el).display, 'none', (el.id || el.className) + ' on a training day');
 });
 
+// ---- v3.734 (UX-101): a new program's empty day says so -------------------
+// Real renderUpNext (this suite's sandbox), the real cover markup with
+// #coverAddExercises, isCustomProgramKey, openCustomExerciseForm and its click
+// wiring, and the real #customExerciseForm. Sabotage: drop the custom branch
+// in renderUpNext and the first test fails ("Rest day").
+function ownProgram(listHtml, day){
+  const ui = mount(listHtml);
+  ui.doc.body.insertAdjacentHTML('beforeend', extractElementById(src, 'customExerciseForm'));
+  ui.window.eval(`${extractConst(src, 'CUSTOM_PROGRAM_PREFIX')}
+    ${extractFunction(src, 'isCustomProgramKey')} ${extractFunction(src, 'openCustomExerciseForm')}
+    ${src.slice(src.indexOf("document.getElementById('coverAddExercises').addEventListener("), src.indexOf('\n', src.indexOf("document.getElementById('coverAddExercises').addEventListener(")))}
+    activeProgram = 'custom:mysplit'; var activeDay = 'd1';
+    var dayDefs = {d1: ${JSON.stringify(day)}, d2: {label: 'Day 2', exercises: []}};`);
+  ui.doc.getElementById('customExerciseForm').scrollIntoView = () => {};
+  ui.render();
+  return ui;
+}
+test('UX-101 criteria 1 and 4: a day of your own program with no exercises reads "Day 1 is empty", names adding exercises and offers Add exercises; not "Training today instead?"', (assert)=>{
+  const ui = ownProgram('', {label: 'Day 1', sub: 'Your session', exercises: []});
+  assert.strictEqual(ui.$('upNextLift').textContent, 'Day 1 is empty');
+  assert.strictEqual(ui.$('upNextTarget').textContent, 'Add the exercises you do on this day.');
+  assert.doesNotMatch(ui.doc.getElementById('upNext').textContent, /Training today instead/);
+  assert.strictEqual(ui.$('coverAddExercises').hidden, false);
+  assert.ok(ui.$('upNext').classList.contains('is-rest'), 'nothing to log, as on a rest day');
+  // Criterion 4: a day of your own program marked rest, and a built-in rest day, read as before.
+  const rest = ownProgram('', {label: 'Day 1', rest: true, exercises: []});
+  assert.strictEqual(rest.$('upNextLift').textContent, 'Rest day');
+  assert.strictEqual(rest.$('coverAddExercises').hidden, true);
+  const built = mount('');
+  assert.strictEqual(built.$('upNextLift').textContent, 'Rest day');
+  assert.strictEqual(built.$('upNextTarget').textContent, 'Training today instead? Tap the day above to pick one.');
+  assert.strictEqual(built.$('coverAddExercises').hidden, true);
+});
+test('UX-101 criterion 2: the cover\'s Add exercises opens #customExerciseForm and focuses #customExName', (assert)=>{
+  const ui = ownProgram('', {label: 'Day 1', exercises: []});
+  assert.ok(!ui.$('customExerciseForm').classList.contains('open'), 'anchor: closed');
+  ui.$('coverAddExercises').click();
+  assert.ok(ui.$('customExerciseForm').classList.contains('open'));
+  assert.strictEqual(ui.doc.activeElement, ui.$('customExName'));
+});
+test('UX-101 criteria 4 and 5: with an exercise on the day (added, or a custom program with one), the cover is its set 1 and Add exercises is gone', (assert)=>{
+  const ui = ownProgram(block(0, 'Bench Press', '3×8', [row(0, 0, 'Bench Press'), row(0, 1, 'Bench Press'), row(0, 2, 'Bench Press')].join('')), {label: 'Day 1', exercises: []});
+  assert.strictEqual(ui.$('upNextLift').textContent, 'Bench Press');
+  assert.strictEqual(ui.$('upNextLabel').textContent, 'Set 1 of 3');
+  assert.strictEqual(ui.$('coverAddExercises').hidden, true);
+  assert.ok(!ui.$('upNext').classList.contains('is-rest'));
+});
+
 run();
