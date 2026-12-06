@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.736';
+const APP_VERSION = '3.737';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10016,6 +10016,9 @@ const WHATS_NEW = {
   ]},
   '3.736': { headline: 'Bodyweight sets log in one tap', points: [
     'A bodyweight exercise with one written rep count, like Burpees 4×10, now starts with 10 filled in, so the first set logs in one tap instead of three. Ranges like 8-12 still ask you.',
+  ]},
+  '3.737': { headline: 'The big number says it is your working set', points: [
+    'While a warm-up is next, the big number on Today is labelled "Working set", so it doesn\'t read as a contradiction of the warm-up line under it.',
   ]},
 };
 
@@ -34741,7 +34744,14 @@ function renderCoverNumeral(card){
   const reps = v.reps || (card._range || '').replace(/(\d)\s*-\s*(\d)/, '$1–$2');
   const label = document.getElementById('upNextTargetLabel');
   const live = !card.classList.contains('is-done') && !!card._row;
-  if(label) label.hidden = !(live && isTarget && reps);
+  // v3.737 (UX-102, matching UX-62's C+): while a warm-up step is next, the
+  // numeral is still the working set (Log writes it) and the line above Log is
+  // the warm-up's, so the label says which: "Working set".
+  const working = live && !!card._warm;
+  if(label){
+    label.textContent = working ? 'Working set' : 'Target';
+    label.hidden = !(working || (live && isTarget && reps));
+  }
   // v3.670 (UX-71): a timed set names its time ("Log 45 s", "Log 20 min").
   const timed = repsTile === 'sec' || repsTile === 'min';
   if(live) document.getElementById('upNextLog').textContent = !isTarget ? (timed && !(hasWeight && v.weight) ? `Log ${v.reps} ${repsUnit}` : 'Log set')
@@ -34756,7 +34766,7 @@ function renderCoverNumeral(card){
   const len = w.textContent.length;
   el.classList.toggle('is-m', len >= 4 && len <= 5);
   el.classList.toggle('is-s', len >= 6);
-  el.setAttribute('aria-label', (label && !label.hidden ? 'Target: ' : '') + (bw && v.reps ? `Bodyweight${added > 0 ? ` plus ${trimUnitNum(added)} ${unit}` : ''} for ${reps} reps` : hasWeight && v.weight ? `${v.weight} ${unit}${reps ? ' for ' + reps + ' reps' : ''}` : (reps ? `${reps} ${repsUnit}` : '')));
+  el.setAttribute('aria-label', (label && !label.hidden ? label.textContent + ': ' : '') + (bw && v.reps ? `Bodyweight${added > 0 ? ` plus ${trimUnitNum(added)} ${unit}` : ''} for ${reps} reps` : hasWeight && v.weight ? `${v.weight} ${unit}${reps ? ' for ' + reps + ' reps' : ''}` : (reps ? `${reps} ${repsUnit}` : '')));
   // v3.656 (UX-62, C+): while a warm-up step is next, the plate stack is that step's load.
   // (The open-screen pane's stack keeps showing the working set.)
   if(card._warm) renderCoverBar(card, card._warm.weight, card._warm.of);
