@@ -53,6 +53,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Stored data:** none. **Clinician review:** BL-104 and BL-106 change medically modified and senior days, so they merge before the clinician's review.
   - **Count:** net **+9 ready** (each on a chain; none needs the owner), and UX-96 parked.
 
+- **Pre-launch fixes (2026-12-06, against v3.729; owner "All recommended" to every recommendation; specs in `backlog.md` → "Pre-launch fixes, home programs and the testers' findings"):** 21 items. No existing slot moved.
+  - **Section A, urgent, at 75a1–75a7,** in front of BL-97 (75b), the next build; UX-99 and UX-100 are critical. Then the home quick fixes (75a8–75a11), the no-RPE reps rule (75a12) and the drop cue (75a13).
+  - **BL-116** at 80c15a (after BL-86). **BL-118 and BL-119** (the Bodyweight rebuild, the one stored-data change) at 88c1–88c2, after BL-44 and before Phase 5. **The testers' lower-priority findings** at 97a–97e.
+  - **Count:** net **+21 ready** (13 now; BL-112 after BL-111; BL-116 after BL-86; BL-118 after BL-44; BL-119 after BL-118 and the owner's builder-session confirmation; 5 after the launch builds).
+  - **Timing:** 13 builds sit ahead of BL-97 now. At the recent pace (about 8 a day while usage lasts and merges are same-day) that's about two days. The rebuild sits behind the rest of Phase 3, so the soft launch's first weeks run on today's Bodyweight with the quick fixes. Pulling BL-44, BL-118 and BL-119 forward to 75a14–75a16 is the owner's call (not re-decided here).
+
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
   - branch protection and deny rules;
@@ -247,6 +253,21 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 75-0. **BL-107:** Progress, records and volume chart each entry under its own exercise, never a slot's newer one *(owner "Go" 2026-11-30 to the builder's draft; ready after BL-38; before BL-39 and BL-40, which change more slots)*
    - *Bring your own routine, the features (owner 2026-11-30). They come after the launch gates' program rewrites, and they build on the bug batch at 72a–72f.*
    - 75a. **BL-96:** your history follows the lift into a new routine (custom rows join the by-name history index) *(ready; after BL-52)*
+   - *Pre-launch fixes (project manager 2026-12-06, against v3.729; owner "All recommended"; specs in `backlog.md` → "Pre-launch fixes, home programs and the testers' findings"). The regression tester's pass on v3.728 found two critical defects (the Undo toast over Skip rest, and the unfolded rail over Settings) and five trust bugs in daily logging. BL-96 (75a) is merged and no auto-PR is open, so these go straight in front of BL-97 and are the next builds. The soft-launch invites go out Wed 9 Dec; week 1 starts Mon 14 Dec. UX-99 and UX-100 are separate versions on purpose: one is the phone, one is the Duo unfolded.*
+   - 75a1. **UX-99:** the Undo toast never covers the cover's controls (Skip rest, +30 s, Log, Log drop), checked by `elementFromPoint` at 320, 375 and 402 *(ready; critical: a tap on Skip rest deletes the set)*
+   - 75a2. **UX-100:** unfolded, Settings, Search and Coach can be tapped again (UX-79's header stacking context put them under the rail) *(ready; critical on the owner's Duo: Settings and Backup are unreachable unfolded)*
+   - 75a3. **BL-108:** "Reps left" on the rest screen rates the set just logged, so a rise shows on this rest *(ready)*
+   - 75a4. **UX-101:** a new program opens on adding exercises ("Day 1 is empty", Add exercises), not "Rest day" *(ready)*
+   - 75a5. **BL-109:** "8×2min rounds" logs eight 2-minute rounds (249 prescriptions) *(ready)*
+   - 75a6. **BL-110:** a bodyweight row with no history logs its written reps in one tap ("4×10" Burpees) *(ready)*
+   - 75a7. **UX-102:** "Working set" over the numeral while a warm-up is next (UX-62's C+ as picked: the numeral stays the working set) *(ready)*
+   - *Home programs stay home, the quick fixes (exercise-auditor's home audit, tier (b); owner "All recommended" 2026-12-06). The quick start sends home users to Bodyweight and Calisthenics, so they come before the soft launch's first week if the pace allows. None stores anything.*
+   - 75a8. **BL-111:** on Bodyweight and Calisthenics, Swap and the injury substitute offer only home exercises and ladder steps; saved swaps untouched *(ready)*
+   - 75a9. **BL-112:** body-goal focus rows on home programs are home exercises (no Lat Pulldown), and the empty body goal adds none *(ready, after BL-111)*
+   - 75a10. **BL-113:** the quick start's home list drops Athletic, Core, Running and Senior *(ready; experienced home users then land on Calisthenics, Jump Rope or Bodyweight; BL-86's table amended)*
+   - 75a11. **BL-114:** Calisthenics says it needs a pull-up bar plus dip bars or rings; Bodyweight says what it needs *(ready)*
+   - 75a12. **BL-115:** with no RPE entered, the reps hold too (owner's ruling 2026-12-06; the between-session rule unchanged) *(ready; not a stored-data change)*
+   - 75a13. **BL-117:** the drop's cue states the drop it suggests ("40% lighter", not "25%") *(ready; one line, so slotted early)*
    - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here *(ready; owner picked (a) on 2026-11-30, amending D6)*
    - 75c. **BL-98:** default sets know compound from single-joint *(ready; owner picked (a) on 2026-11-30)*
    - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) *(ready; owner picked (a) for both choices on 2026-11-30)*
@@ -305,6 +326,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 80c13. **UX-67:** Log pinned in a bottom band of the cover *(ready; owner picked A on 2026-11-25)*
    - 80c14. **UX-69:** the cover stays on the finished lift while its drop is offered *(ready; owner picked B on 2026-11-25; after UX-68)*
    - 80c15. **BL-86:** a beginner's first program fits a beginner (experience question; the card never contradicts the quick start) *(ready once the exercise-auditor confirms the program per goal; owner picked A on 2026-11-25)*
+   - 80c15a. **BL-116:** a New lifter's first 5-week block skips the goal-volume set (Squat 4×4-6 no longer reaches 6×4-6) *(ready, after BL-86; exercise-auditor; owner "All recommended" 2026-12-06; no stored data)*
    - 80d. **UX-41:** chevrons, links and "Done" in the ink (no link blue)
    - 80e. **UX-42:** selected chips select in the ink
    - 80f. **UX-43:** state notes flat, with a state bar and no glow (`--warning`, `--positive`, `--negative`)
@@ -346,6 +368,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 88a. **BL-41:** Powerlifting top single at RPE 8 with −10% back-offs (RPE mode only), then an optional meet peak from a stored meet date. Two versions, part 1 first. *(owner (a) 2026-11-09; ready after Phase 3, after BL-34)*
    - 88b. **BL-42:** Olympic % bands per lift from your best made lift, a miss counter (a miss is logged as fewer reps; no new field), and optional week-4 singles. *(owner (a) 2026-11-09; ready after Phase 3, after BL-77, BL-24, BL-51, BL-54)*
    - 88c. **BL-44:** bodyweight progression ladders (H-8, part 2), with nine new library entries; rungs swap through the existing picker. *(ready (after Phase 3); after BL-11, BL-56, BL-60, BL-72, BL-73, BL-76)*
+   - 88c1. **BL-118:** home ladders: table rows, split squats, single-leg hinges, the sliding leg curl and the Nordic's first-4-weeks dose, with nine library entries *(ready, after BL-44; owner "All recommended" 2026-12-06)*
+   - 88c2. **BL-119:** the Bodyweight rebuild: full body at 2–3 days, upper/lower at 4+, floor, chair and table with the bar optional; schema 14 migration *(ready, after BL-118; **stored-data change**: the owner confirms in the builder session with the sentence in its Status. Before Phase 5, because the quick start sends beginners at home to Bodyweight. Export a backup before merging.)*
    - 88d. **BL-45:** Broad Jump distance, optional hand-timed sprint times, quality stop cues, and a ground-contact count on Athletic days. *(owner (a) 2026-11-09: both fields; ready after Phase 3, after BL-55, BL-61)*
 
 ### Phase 5: Public launch (owner yes 2026-11-08, D8: after Phase 3 and its gates; web first, then Play, then the App Store)
@@ -399,6 +423,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
 95. MKT-11: friend challenges *(after BIZ-08 and MKT-01)*
 96. MKT-08: side-by-side progress photos *(parked until Phase 4 is done, then ready)*
 97. MKT-12: one dated, sourced comparison page, `compare.html` *(owner yes 2026-11-08, D6; after BL-29 and MKT-14)*
+   - *The testers' lower-priority findings (2026-12-06, owner "All recommended"). After the launch builds; none is a gate.*
+   - 97a. **UX-103:** Year in Lifting stands on its own on Today (out of "3 notes", each stat once, sentence case, "estimated 1RM") *(ready; its window closes 31 Dec, so it's worth building only if the loop reaches it by about 20 Dec)*
+   - 97b. **UX-104:** the drop offer fills its page at 402, and unfolded the right page follows the offered lift *(ready)*
+   - 97c. **UX-105:** four labels: "isolation-leg", a stray "·", "Lean Bulk program" → "goal", "+2 sets" *(ready)*
+   - 97d. **BL-120:** "Estimate nutrition" and "Find recipes" say why nothing happened with an empty field *(ready)*
+   - 97e. **UX-106:** Food and Care lose their last blue *(ready)*
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)*
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
 99b. **BIZ-33: the trial notices and the trial-end screen** (free program, Plus and free membership, at the same size) *(owner "C", 2026-11-30; after 99a. A run also skips it until the owner records `PLUS_LAUNCH_DATE`, announced at least 30 days earlier.)*
@@ -566,6 +596,7 @@ Theme 9 scores level with themes 4 and 5. Its bug batch (BL-87 to BL-92) still r
   - a plateau playbook (research #6).
 
   Each will be planned after the first 15 items ship.
+- *(2026-12-06, home audit, tier (b))* **Home programs stay home.** Bodyweight was Push / Pull / Legs once a week with a bar-only pull day, and Swap offered Bench Press and Lat Pulldown. BL-111 to BL-114 keep swaps, focus rows, the quick start and the cards honest about equipment; BL-118 and BL-119 rebuild Bodyweight as full body at 2–3 days and upper/lower at 4+, with floor, chair and table ladders. **Benchmark:** the r/bodyweightfitness Recommended Routine, which progresses each movement by a written ladder (a community routine, not an app; not re-checked this round). **One better:** the ladder step is suggested from the lifter's own two sessions, inside the same log as their gym work.
 
 ### 7. Recovery that understands lifting
 - **Problem:** `computeReadiness` (46843) ignores imported HRV. Readiness only flags; it never changes the session.

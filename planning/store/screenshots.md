@@ -18,12 +18,30 @@ Owner: marketing-manager. Drafted 2026-11-08 against **v3.517**. Replaces the si
 
 ---
 
-## 2. The storyboard (7 frames, plus an eighth when the bib ships)
+## 2. The storyboard: 8 frames (owner, 2026-12-06)
+
+**Decided 2026-12-06** (owner "All recommended", `soft-launch.md` §5.2 and §8.7). This order replaces the 2026-11-08 table below for both stores and the landing page. The bib moves to 4, a new own-routine frame goes in at 5, and the deload frame is dropped (its idea moves into the description). Gym mode was retired in v3.652–v3.654 (UX-17), so no frame shows it.
+
+| # | Caption (chars) | State | Notes |
+|---|---|---|---|
+| 1 | **Tells you what to lift next** (27) | `store-cover`: the cover's big target | The promise in one screen |
+| 2 | **One tap logs the set** (20) | `store-today`, re-framed on the set card with "Stay — aim for 6 reps" and **Log set** | Replaces the Gym mode frame. Read the why line before captioning: after BL-115 a set with no RPE reads "Same again", so the state must carry an entered RPE |
+| 3 | **Adds weight when you earn it** (28) | `store-progression`, with the badge in frame | As below |
+| 4 | **Pin your number on it** (21) | **new `store-bib`**: the session bib (MKT-16, MKT-17) | Moved up, as planned when the bib shipped |
+| 5 | **Your routine, or one of ours** (28) | **new `store-routine`**: UX-74's "I have my own routine" builder | After UX-74 merges. No competitor names on screen, so not the import screen |
+| 6 | **Every record, every week** (24) | `store-progress`, without the AI heading | |
+| 7 | **Programs that show their sources** (32) | `store-program`, scrolled to the sources | |
+| 8 | **Your log stays on your phone** (28) | `store-backup` | |
+
+The design-engineer re-shoots with `--store` on the release candidate (`launch-checklist.md` 1e), and fixes store mode first (`soft-launch.md` §5.1).
+
+### 2.0 The 2026-11-08 storyboard (superseded by the table above; kept for its per-frame notes)
+
 
 | # | Caption (chars) | App state | Harness today | What it needs |
 |---|---|---|---|---|
 | 1 | **Tells you what to lift next** (27) | Today, scrolled so the Day 1 "Upper · Strength" workout card leads, with the first exercise's target set visible | `today-dark-402` exists, but the card starts below the fold (Today's Priorities sits above it) and the header shows "1 day streak" | **New state `store-today`:** same seed, scrolled to the day's workout card (`.workout-card` or its current selector) with the first exercise open. Re-shoot once UX-05's cover ships, since that becomes the natural frame 1. Keep the "1 day streak" badge out of frame until MKT-01 (weekly consistency) ships: a calendar-day streak of 1 for a four-day-a-week lifter reads as a failure |
-| 2 | **One tap logs the set** (20) | Gym mode on Bench Press: two sets of 185×5 logged, the next chip "185×6", and the "Log 185×6" button | **`gym-dark-402`, as is.** It's the strongest existing frame | Nothing. **If Gym mode is retired** (owner decision D2: retired once tap counts match), swap in the equivalent Today set-chip state |
+| 2 | **One tap logs the set** (20) | Today's set card on Bench Press: two sets of 185×5 logged and **Log set** for the next | `store-today` (Gym mode was retired in v3.652–v3.654) | Re-framed on the set card, as in the 2026-12-06 table |
 | 3 | **Adds weight when you earn it** (28) | One exercise on Today with the progression badge reading "Hit … reps at … for 2 sessions straight — add … next time" (`index.html:27532`) | No state shows this badge legibly | **Fixture change:** in `make-fixture.js`, give one Day 1 accessory (not Bench, whose stalled-week story the other states rely on) two final sessions at the top of its rep target, then **new state `store-progression`** with that exercise expanded. Shoot it and read the badge before captioning: the caption must match what the badge actually says |
 | 4 | **Programs that show their sources** (32) | The Strength & Size program overview with its `basis` line ("ACSM's 2026 resistance training guidelines.", `index.html:11189`) and the week structure | No state | **New state `store-program`:** an action step that opens the program overview for the active program (`test-program-overview.js` shows the entry point). Crop or scroll so no clinical program name is visible |
 | 5 | **Every record, every week** (24) | Analysis with Training Trends expanded: the PR timeline and weekly trend for Bench (165 → 185 lb over eight weeks) | `progress-dark-402` exists but leads with the AI card and the Goal Progress Check | **New state `store-progress`:** seed the Analysis groups' collapsed state in `window.storage` so Training Trends is open and Insights is collapsed, then scroll to the PR timeline (`test-pr-timeline.js` for the selector) |
@@ -48,7 +66,7 @@ From App Store Connect Help, "Screenshot specifications":
 - The 6.5" class (1284 × 2778 or 1242 × 2688) is "required if app runs on iPhone and screenshots for iPhone with Dynamic Island (large display) aren't provided", so supplying 6.9" covers it. Apple scales them down for smaller iPhones.
 - **Up to 10 per device size**, as `.png`, `.jpg` or `.jpeg`.
 
-**Deliver: 1320 × 2868 PNG**, seven (later eight) frames.
+**Deliver: 1320 × 2868 PNG**, eight frames.
 
 **How to get there with the harness:**
 - Today the harness shoots 402 × 874 at DPR 2 (`SIZES`, `DPR` in `tools/visual/harness.js`), which gives 804 × 1748. That isn't an accepted size, and scaling it up would look soft.
@@ -67,7 +85,7 @@ Google's help pages weren't reachable from this session; these come from consist
 - **App icon: 512 × 512** PNG. `icon-512.png` already exists in the repo; check that it has no alpha before upload, since Play's icon spec has asked for 32-bit PNG in the past (not verified this session).
 
 **Why the Apple shots can't be reused as-is:** 1320 × 2868 is a 2.17 : 1 ratio, over Play's 2 : 1 limit. So Play gets its own composite:
-- **Deliver: 1080 × 1920 PNG, 24-bit, no alpha,** the same seven frames and captions.
+- **Deliver: 1080 × 1920 PNG, 24-bit, no alpha,** the same eight frames and captions.
 - Build it from the same 440 × 956 @3 capture: a caption band of about 300 px, and the capture scaled to fit the remaining 1080 × 1620, centred on the frame's ground. Flatten onto an opaque ground so no alpha channel survives (Playwright's PNG output has one unless the page background is opaque and `omitBackground` is false).
 
 ---

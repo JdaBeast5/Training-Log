@@ -25,8 +25,8 @@ Written by the project-manager on 2026-11-30, against live **v3.703** (`Branch-1
 
 | | Count | Notes |
 |---|---|---|
-| **Builds left in the loop before the launch builds are done** | **47**, **+9** from workouts in rounds (2026-11-30) | BIZ-35 early (72f1), 24 in Phase 3 (3 already in open PRs), 13 in the Phase 4 tail that the loop reaches first, and 9 in Phase 5 |
-| **Builds the launch strictly needs** | **30**, **+9** from workouts in rounds (2026-11-30) | BIZ-35, then the 23 Phase 3 items that gate (UX-83 no longer does), plus BIZ-15, BIZ-16, MKT-14, BIZ-18, BIZ-08 and BIZ-28 |
+| **Builds left in the loop before the launch builds are done** | **47**, **+9** from workouts in rounds (2026-11-30), **+16** from the pre-launch fixes (2026-12-06: 13 at 75a1–75a13, BL-116, BL-118, BL-119) | BIZ-35 early (72f1), 24 in Phase 3 (3 already in open PRs), 13 in the Phase 4 tail that the loop reaches first, and 9 in Phase 5 |
+| **Builds the launch strictly needs** | **30**, **+9** from workouts in rounds (2026-11-30), **+13** from the pre-launch fixes (2026-12-06: 75a1–75a13 sit in Phase 3's numbering, so the gate includes them) | BIZ-35, then the 23 Phase 3 items that gate (UX-83 no longer does), plus BIZ-15, BIZ-16, MKT-14, BIZ-18, BIZ-08 and BIZ-28 |
 | Tooling outside the loop | 1 | TOOL-03, from the DE; UX-75, UX-76, UX-77 and UX-84 wait for it |
 | Your real-world tasks | 20 | §2 (O-9b Buttondown sign-up and O-7a template service, added 2026-11-30) |
 | Reviews and sign-offs | 9 | §3 |
@@ -37,6 +37,36 @@ Written by the project-manager on 2026-11-30, against live **v3.703** (`Branch-1
 ## 1. Build gates, in order
 
 The status column uses `backlog.md` as of today. "In PR" means the PR is built and waiting for you to merge it.
+
+### 1a0. Pre-launch fixes (added 2026-12-06, against v3.729; owner "All recommended")
+
+The regression tester's pass on v3.728 and the exercise-auditor's home audit. Specs: `backlog.md` → "Pre-launch fixes, home programs and the testers' findings". **They are the next builds:** BL-96 (75a) is merged, no auto-PR is open, and these sit in front of BL-97 (75b). Being inside Phase 3's numbering, 75a1–75a13 are part of the hard gate. The statuses in the older tables below are as of 2026-11-30; `build-log.md` has everything through v3.729 (BL-96).
+
+| ☐ | Slot | ID | Title | Status | Waits on | Owner |
+|---|---|---|---|---|---|---|
+| ☐ | 75a1 | UX-99 | The Undo toast never covers the cover's controls (**critical**: Skip rest hits Undo and deletes the set) | ready | — | builder |
+| ☐ | 75a2 | UX-100 | Unfolded, Settings, Search and Coach can be tapped again (**critical on your Duo**; a v3.726 regression) | ready | — . **Check on the Duo after merge** | builder, owner |
+| ☐ | 75a3 | BL-108 | "Reps left" rates the set just logged | ready | — | builder |
+| ☐ | 75a4 | UX-101 | A new program opens on adding exercises | ready | — | builder |
+| ☐ | 75a5 | BL-109 | "8×2min rounds" logs eight 2-minute rounds | ready | — | builder |
+| ☐ | 75a6 | BL-110 | A bodyweight row logs its written reps in one tap | ready | — | builder |
+| ☐ | 75a7 | UX-102 | "Working set" over the numeral while a warm-up is next | ready | — | builder |
+| ☐ | 75a8 | BL-111 | Home programs swap to home exercises | ready | — | builder |
+| ☐ | 75a9 | BL-112 | Body-goal focus rows on home programs are home exercises | ready | BL-111 | builder |
+| ☐ | 75a10 | BL-113 | The quick start's home list holds only no-gym programs | ready | — | builder |
+| ☐ | 75a11 | BL-114 | The cards say what equipment Calisthenics and Bodyweight need | ready | — | builder |
+| ☐ | 75a12 | BL-115 | With no RPE entered, the reps hold too | ready | — | builder |
+| ☐ | 75a13 | BL-117 | The drop's cue states the real drop | ready | — | builder |
+
+**Later in the sequence, still before Phase 5:**
+
+| ☐ | Slot | ID | Title | Status | Waits on | Owner |
+|---|---|---|---|---|---|---|
+| ☐ | 80c15a | BL-116 | A New lifter's first block skips the goal-volume set | ready | BL-86 | builder |
+| ☐ | 88c1 | BL-118 | Home ladders and nine library entries | ready | BL-44 | builder |
+| ☐ | 88c2 | BL-119 | **The Bodyweight rebuild** (schema 14 migration) | ready | BL-118; **your stored-data confirmation in the builder session; a backup export before you merge** | owner, then builder |
+
+**After the launch builds (97a–97e), not gates:** UX-103 (Year in Lifting on Today; worth it only before 31 Dec), UX-104 (the drop offer's layout), UX-105 (four labels), BL-120 (empty-field dead ends in Food), UX-106 (blue leftovers in Food and Care).
 
 ### 1a. Phase 3: the hard gate
 
@@ -171,7 +201,7 @@ Nothing public may still say "the whole app is free" at launch.
 | ☐ | App Store and Play descriptions (FREE section) | placeholder already reworded | Paste `whats-free.md` verbatim at listing; declare in-app purchases once Plus is sold in a store build | MM, owner |
 | ☐ | Landing structured data `offers.price: "0"` | draft | Keep until Plus; then add the Plus offer or drop `offers` | MM |
 | ☐ | Launch posts | reworded 2026-11-30 | Fill `{PLUS_MONTH}`; Product Hunt pricing becomes "Free Options" once Plus launches | MM, owner |
-| ☐ | Social bio, "A free strength tracker that tells you what to lift next" (`slogan.md` §9.3, §10.2) | not reworded | **MM to confirm or change to "Free to log and to start"**: only 3 built-in programs stay free | MM |
+| ☑ | Social bio, "A free strength tracker that tells you what to lift next" (`slogan.md` §9.3, §10.2) | **decided 2026-12-06** (owner "All recommended", `soft-launch.md` §8.5) | Now: "Your training plan and logbook. Tells you what to lift next. Free to log and to start. No ads." (`slogan.md` §10.5). Posted when the public-copy gate allows | MM, owner |
 | ☐ | Store promotional text (`slogan.md` §10.2) | "…No ads. No account." | No change needed (no "free" claim) | — |
 | ☐ | What's New and landing: the Plus month, announced at least 30 days ahead | — | BIZ-33's `PLUS_LAUNCH_DATE`, which you record | owner |
 
@@ -181,10 +211,7 @@ Nothing public may still say "the whole app is free" at launch.
 
 `store/screenshots.md` was written against v3.517 and still shows Gym mode in frame 2 and the pre-redesign Today. The harness's `--store` mode already shoots `store-today`, `store-cover`, `store-progression`, `store-program`, `store-progress`, `store-deload` and `store-backup` (`tools/visual/harness.js`).
 
-- ☐ **MM:** update `screenshots.md` for the redesign:
-  - frame 2 becomes `store-cover`, not Gym mode;
-  - the bib (MKT-16 shipped) becomes frame 4;
-  - check that frame 1's cover is the post-UX-06 Today.
+- ☑ **MM (done 2026-12-06, owner "All recommended"):** `screenshots.md` §2 now holds the 8-frame order from `soft-launch.md` §5.2: the cover first, one-tap logging second, the bib at 4, a new own-routine frame (`store-routine`, after UX-74) at 5, and the deload frame dropped. No frame names Gym mode, and `landing-page.md` and `app-store.md` no longer cite it.
 - ☐ **DE:** re-shoot with `node tools/visual/harness.js --store` **on the release candidate**, after BL-37, BL-38 and the foldables, so no frame shows a program or screen that changes later. Read every progression badge before captioning it.
 - ☐ **MM:** before Play, add the foldable screenshots Play now asks for (`business.md` §9). TOOL-03's Duo shape can produce them.
 
@@ -203,12 +230,22 @@ Nothing public may still say "the whole app is free" at launch.
 
 ## 2. Your real-world tasks, in order
 
+**Soft-launch decisions (owner, 2026-12-06, "All recommended"; `soft-launch.md` §8, `pitch.md` → Owner's answers):**
+1. If the Phase 3 gate hasn't held by Sun 13 Dec, the soft launch starts with the lifters on 14 Dec; the yoga and circuit testers join after BL-103 and BL-104 merge.
+2. Feedback comes by a group chat and email replies; no form service.
+3. support@ is free forwarding for now; a paid mailbox is decided before BIZ-16 (O-9).
+4. The social profiles are reserved now, private and empty (O-10).
+5. The bio is "Your training plan and logbook. Tells you what to lift next. Free to log and to start. No ads." (§1d; `slogan.md` §10.5).
+6. The LLC is formed now, effective in December (O-2).
+7. The store frames follow the 8-frame order (§1e; `store/screenshots.md` §2).
+8. Testers' words are used publicly only with their written yes, marked as a friend's.
+
 The costs come from the plan's sources. "Not costed" means the plan has no figure.
 
 | ☐ | # | Task | Cost | By when | Unblocks |
 |---|---|---|---|---|---|
 | ☐ | O-1 | **Sunbiz name check** for the parent LLC (Ironwright, or the runner-up Plumbstone; `llc-naming.md` §4.2), plus a fictitious-name search for "Platestep" | free, about 5 minutes | 6 Dec | O-2 |
-| ☐ | O-2 | **Form the Florida parent LLC** on Sunbiz. Use a commercial registered agent and a business address, so your home address stays off the public record | $125 (filing plus registered-agent designation); the agent service isn't costed | 12 Dec (O7 target) | Everything with money |
+| ☐ | O-2 | **Form the Florida parent LLC** on Sunbiz. Use a commercial registered agent and a business address, so your home address stays off the public record **Decided 2026-12-06 (owner "All recommended", `soft-launch.md` §8.6): form it now, effective in December** (not 1 Jan 2027). | $125 (filing plus registered-agent designation); the agent service isn't costed | 12 Dec (O7 target) | Everything with money |
 | ☐ | O-3 | **EIN** from IRS.gov, never through a paid third party | free | the same day | Bank, Stripe, D-U-N-S |
 | ☐ | O-4 | **Fictitious name "Platestep"** under the LLC: newspaper notice, then the filing | about $50 (unverified) plus the notice | Dec–Jan | Selling as "Platestep" |
 | ☐ | O-5 | **Business bank account** in the LLC's name | usually free | 12 Dec | Stripe payouts |
@@ -217,8 +254,8 @@ The costs come from the plan's sources. "Not costed" means the plan has no figur
 | ☐ | O-7 | **Terms of sale, refund policy and the supporter terms** ("refundable until Plus v1 ships"). Counsel reads them **before Plus charges in March 2027** (owner, 2026-11-30). See §6 for BIZ-28 | counsel's fee | before BIZ-28 merges | BIZ-28 |
 | ☐ | O-8 | **A CPA** on estimated tax; check whether your county needs a local business tax receipt | not costed | Jan | — |
 | ☐ | O-9b | **Sign up for Buttondown** (chosen 2026-11-30). **Check two things on sign-up:** that double opt-in is on, and the free-tier limits. Leave open and click tracking off, then record the form endpoint in BIZ-16. BIZ-16 and MKT-14 wait for the endpoint | free tier for small lists (unverified; check its pricing) | by about 14 Dec | BIZ-16, MKT-14 |
-| ☐ | O-9 | **The support@platestep.com mailbox,** working and checked. Apple organisation enrolment also needs a company-domain email | not costed (registrar forwarding is often free) | **before BIZ-16 merges** (the privacy page prints it) | BIZ-16, the stores, posts, free-membership requests (BIZ-31) |
-| ☐ | O-10 | **Social handles:** reserve `platestep` (or the closest) on Instagram, Threads, X, TikTok and YouTube, plus a Reddit account for the posts. `marketing.md` §2.1 says they're **not checked** yet | free | **this week** (before any public mention) | Bios, posts, videos |
+| ☐ | O-9 | **The support@platestep.com mailbox,** working and checked. Apple organisation enrolment also needs a company-domain email **Decided 2026-12-06 (`soft-launch.md` §8.3): free registrar forwarding for the soft launch; decide on a paid mailbox that can reply as support@ before BIZ-16 merges.** | not costed (registrar forwarding is often free) | **before BIZ-16 merges** (the privacy page prints it) | BIZ-16, the stores, posts, free-membership requests (BIZ-31) |
+| ☐ | O-10 | **Social handles:** reserve `platestep` (or the closest) on Instagram, Threads, X, TikTok and YouTube, plus a Reddit account for the posts. `marketing.md` §2.1 says they're **not checked** yet **Decided 2026-12-06 (`soft-launch.md` §8.4): reserve them now, private and empty until the public-copy gate.** | free | **this week** (before any public mention) | Bios, posts, videos |
 | ☐ | O-11 | **Trademark:** re-run the USPTO knockout for PLATESTEP the week before launch (the 2026-11-08 knockout was clear). Decide whether to file intent-to-use in class 9 (and 41/42) **in the LLC's name** before the first launch post. Filing early fixes your priority date | USPTO fee per class; check the current fee schedule (unverified) | decide by about 8 Jan | — |
 | ☐ | O-12 | **Move the domain registrations** to a registrar account the LLC owns (`llc-naming.md` §5 step 10) | transfer fees vary | Jan | — |
 | ☐ | O-13 | **Forward platestep.app and platestep.com** with an HTTPS 301 to the app's current address. **Never as a Pages custom domain** (that would strand every log). Do it **after BIZ-18 merges**, then record it in BIZ-08 | free at most registrars | after slot 92 | BIZ-08 (93), the posts |
@@ -233,6 +270,8 @@ Also yours, already on the plan:
 - ☐ the stored-data confirmations for BL-88 and BL-89 in the builder session;
 - ☐ the UX-92 screen readout and a crease photo, which unblock UX-83;
 - ☐ a backup export before each migration merge (BL-88, BL-52, BL-37, BL-38).
+- ☐ **BL-119 (the Bodyweight rebuild, 2026-12-06):** your stored-data confirmation in the builder session (the sentence is in its Status), and a backup export before you merge it;
+- ☐ **UX-100:** after it merges, tap the cog unfolded on the Duo and check Settings opens.
 
 ---
 

@@ -1,5 +1,14 @@
 # Backlog
 
+**Pre-launch fixes, home programs and soft-launch decisions (2026-12-06, against v3.729, `origin/Branch-1` b2be434).** The regression tester's pass on v3.728, the exercise-auditor's home-program audit (tier (b)) and the marketing-manager's `soft-launch.md` §8. **Owner, 2026-12-06: "All recommended".** There are 21 new items in a new section before "Tooling and docs": "Pre-launch fixes, home programs and the testers' findings".
+- **A, urgent, at roadmap 75a1–75a7, ahead of BL-97 (the next build):** UX-99 (the Undo toast covers Skip rest and Log), UX-100 (unfolded, the rail covers Settings, Search and Coach; a v3.726 regression), BL-108 ("Reps left" rates the set just logged), UX-101 (a new program opens on adding exercises), BL-109 ("8×2min rounds" logs minutes), BL-110 (a bodyweight row logs its written reps in one tap) and UX-102 ("Working set" over the numeral while a warm-up is next, matching UX-62's C+).
+- **C, the home quick fixes, at 75a8–75a11:** BL-111 (swaps stay home), BL-112 (body-goal focus rows stay home), BL-113 (the quick start's home list) and BL-114 (the equipment on the cards).
+- **B, the owner's rulings:** BL-115 (no RPE, the reps hold too) at 75a12, then BL-117 (the drop's cue states the real drop) at 75a13; BL-116 (a New lifter's first block skips the goal-volume set) at 80c15a, after BL-86.
+- **C, the rebuild, at 88c1–88c2:** BL-118 (the home ladders, after BL-44) and **BL-119, the Bodyweight rebuild, a stored-data change** (schema 14). The owner's builder-session sentence is in BL-119's Status.
+- **E, after the launch builds, at 97a–97e:** UX-103 (Year in Lifting), UX-104 (the drop offer's layout), UX-105 (four labels), BL-120 (empty-field dead ends in Food) and UX-106 (blue leftovers).
+- **Amended:** BL-86 (the experienced home column, after BL-113), BL-83 (criterion 4, by BL-115) and BL-44 (criterion 5, by BL-111).
+- **Noted, no item:** N8 (RPE 6 raised the weight three times in a session) is the owner's no-cap rule (BL-83).
+
 **Workouts in rounds (2026-11-30, against v3.709, `origin/Branch-1` d8124b6).** The owner reported that Today runs yoga flows wrong (pose 1–5, rest, repeat for rounds; the app runs one exercise's sets, then the next). The exercise-auditor and the design-engineer investigated, and the owner answered "Go with your recommendations" to all six picks. There are nine new items and one parked, in a new section before "Tooling and docs":
 - **Quick fixes, `ready`, at roadmap 72f2–72f4,** right after BIZ-35 (72f1, the next build) and ahead of the foldables and the routine features: **BL-99** (the Tabata rests 10 s, not 90 s labelled "Hypertrophy"; 402 cardio rows lose the hypertrophy label), **BL-100** (the cover fills the breaths and rounds that were written: "5 breaths ×3" filled 3, "5 rounds" logged 25) and **UX-93** ("4×2min" reads as minutes, holds read "30 s each side", the cover chip fits).
 - **The rounds system, `ready`, at 75f–75m,** after BL-93 and inside Phase 3's numbering: **BL-101** (groups and the weave; supersets byte-identical), **UX-94** (the flow and circuit cover, option A, and the list block), **UX-95** (the interval countdown, option C, with a generated sound and the wake lock), **BL-102** (progression by kind, with a hard cap of 0 added rounds on rehab, prenatal and Senior), then the content: **BL-103** (yoga and mobility), **BL-104** (circuits), **BL-105** (the Tabata as 8×20s) and **BL-106** (rehab sequences).
@@ -2488,6 +2497,7 @@ All four are now ready after Phase 3. The owner answered "41a, 42a, 45a" on PR #
   - **Order:** after BL-11 (27), BL-56 (26a), BL-60 (31a), BL-73 (8b), BL-72 (8a) and BL-76.
 - **Tools:** none extra.
 - **Status:** ready (after Phase 3) (slot 88c). No new stored data and no program-shape change: the rungs use the existing selection key and `:sub:` history.
+- **Amended (2026-12-06, BL-111):** on Bodyweight and Calisthenics, `listedSubsFor` applies BL-111's home pools and `HOME_EXERCISE_SUBS` before the rungs. Criterion 5 becomes: Bodyweight d1 Push-up lists Default, Decline Push-up and Wall Push-up (BL-111), then "Easier" on Knee and Incline. No Bench Press. The criterion 1 examples (no program) are unchanged. BL-118 (88c1) and BL-119 (88c2) build on this item.
 
 ### BL-45: Athletic jump and sprint metrics
 - **Why:**
@@ -5771,6 +5781,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Risk:** medium. What is stored changes (fewer RPEs), and lifters who never enter RPE progress more slowly mid-session, by design. MKT-23's cheer ("only when `computeSuggestedSet` really raised the weight") reads between-session raises and is unaffected. The readiness card's RPE average (`READINESS_RPE_HIGH`) sees fewer values; it already handles missing RPE.
 - **Between sessions (owner, 2026-11-25, "Your recommendations please"):** the documented double-progression rule stays as it is. With no RPE entered, a lift still goes up after two sessions in a row with every set at the top of the range.
 - **Status:** shipped in v3.666 (PR #265, stacked on #264), awaiting the owner's merge. **Stored-data change, confirmed by the owner in the builder session (2026-11-25):** "I confirm BL-83 as written: if I don't enter an RPE, Log set stores none and the weight doesn't go up for the next set; if I enter one, the weight can go up whenever it justifies it, with no limit per session; existing RPEs stay as they are, and the between-session rule stays as documented." That also answers the question above: the between-session rule stays as documented (no change to `analyzeProgressionSignal`'s no-RPE path or branch 4).
+- **Amended (owner, 2026-12-06, "All recommended"):** criterion 4's "unchanged 'aim for N reps' call below the top" no longer holds with no RPE entered: BL-115 makes the reps hold too. The between-session rule stays as documented.
 
 ### UX-66: A cover chip opens the set sheet; only "Log set" commits (Friction #2)
 - **Why:** the cover's chips (`renderCoverChips`, 33788) forward a tap to the real list chip (`#upNextChips` click handler, 34604), and a **ready** list chip commits its set in one tap (34182, `logSetChip`). On the cover that puts a second commit button beside Log: the tester logged a set by tapping the ready chip to look at it (`s1-*-07-chip-tap-logged.png`).
@@ -5946,6 +5957,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Files:** `index.html` (10466–10536, 37080, 37199, 37478; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** medium: the first screen changes and (A) the profile gains a field.
 - **Status:** ready (exercise-auditor confirmed 2026-12-06). Owner's answer (2026-11-25): "Your recommendations please": **A**, add an experience question. The auditor's sign-off below replaces the Strength & Size placeholder and amends the acceptance criteria.
+- **Amended (2026-12-06, BL-113 and BL-119; owner "All recommended"):** BL-113 (75a10) takes `athletic`, `core`, `running` and `senior` out of `QUICK_START_HOME_PROGRAMS` before BL-86 builds. The table's "Home, experienced" column becomes (re-computed with the real `quickStartProgram` at v3.729): Fat Loss → Jump Rope; Muscle Gain, Lean Bulk, Recomp and Performance → **Calisthenics**; Maintenance → **Bodyweight**. The card's home place class reads the smaller set. The "Bodyweight content (needs-owner)" follow-up below is now BL-118 and BL-119 (approved), and the "beginner volume stacking" follow-up is BL-116.
 - **Exercise-auditor sign-off (2026-12-06, against origin/Branch-1 ca98f9b; `check.sh` green).** Today's routing was computed by running the real `quickStartProgram` over every goal × days × place (age 30, no body goal, no trend).
   - **Experience tiers.** The four answers make two routing tiers:
     - **Beginner:** "New" and "Under a year".
@@ -7121,6 +7133,406 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **What:** UX-95's countdown, offered on a flow group as an opt-in ("Guide me through it"). Each hold runs on the clock with a cue at the change, and it logs as it goes. Down Dog's adjustable hold length is the reference ([App Store](https://apps.apple.com/us/app/-/id983693694)).
 - **Why parked:** the owner's pick 1 is tap-per-pose (option A) now, and guided timing later. It also needs a per-user preference (`window.storage`), which is new persisted state.
 - **Status:** parked (owner 2026-11-30: "later opt-in"). Revisit after UX-95 has been used on device.
+
+## Pre-launch fixes, home programs and the testers' findings (project manager, 2026-12-06, against v3.729)
+
+**Where this comes from.** The regression tester ran Playwright passes over v3.728 on 2026-12-06 (scripts `r0.js`–`r9.js` and the bisect `bis.js`, with screenshots, kept in the coordinator's session scratchpad, not in the repo). The exercise-auditor audited the home programs (tier (b) approved). The marketing-manager's `soft-launch.md` §8 listed eight launch decisions. **Owner, 2026-12-06: "All recommended"**, which answers every question below. Line numbers are `index.html` at **v3.729** (`origin/Branch-1` b2be434); every build re-greps them.
+
+**Slots** (roadmap, Unified build sequence):
+- **A, the urgent fixes, at 75a1–75a7.** BL-96 (75a) is merged and no auto-PR is open, so the first not-built slot is BL-97 (75b). These go straight in front of it, so they are the next seven builds. The soft-launch invites go out Wed 9 Dec and week 1 starts Mon 14 Dec.
+- **C, the home quick fixes, at 75a8–75a11**, then B's reps rule (75a12) and the drop copy (75a13).
+- **B's beginner volume fix at 80c15a,** right after BL-86, because it reads BL-86's `experience` field.
+- **C, the rebuild, at 88c1–88c2,** after BL-44 (88c), whose `listedSubsFor` and `ladderStep` it extends, and before Phase 5 (89).
+- **E, the lower-priority findings, at 97a–97e,** after the launch builds (89–97) and before BIZ-29 (99).
+
+**Stored data:** only **BL-119** (the Bodyweight rebuild): a `SCHEMA_VERSION` 14 step through `relocateStampedEntries`, as BL-37 and BL-38 did. The owner confirms it in the builder session with the sentence in its Status. Nothing else here adds a key, a field or a migration.
+
+**Not an item:** N7 (reps creep with no RPE) is BL-115. N8 (RPE 6 raised the weight three times in one session, +8%) is the owner's own rule from 2026-11-25 (BL-83: "no once-per-session cap"), so it's noted, with no item.
+
+---
+
+### UX-99: The Undo toast never covers the cover's controls (N1, critical)
+- **Why (tester, v3.728, `r0.js`):**
+  - After every Log, the Undo toast (`showUndoToast`, index.html:32633; `.undo-toast`, 2304–2322) sits at `bottom: var(--above-bar) + 12px` for 5 s. While the cover is in view (`body.cover-in-view`, 35746) that's on top of the cover's own controls, at 402, 375 and 320.
+  - **"Skip rest" tapped within 5 s hits Undo:** it deletes the set just logged and the rest vanishes. 64% of "+30 s" (`#coverRestAdd`, 6016) and of "Skip rest" (`#coverRestSkip`, 6017) are under the toast.
+  - It also covers Log (`#upNextLog`, 6043) after a warm-up Done or Skip (`#coverWarmupDone`/`#coverWarmupSkip`, 6039–6040), the second lift of a superset, and "Log drop" / "Not now" (`#coverDropLog`/`#coverDropSkip`, 6033–6034).
+  - UX-61 (v3.701) stacked the toast above the rest pill, but only when the cover is out of view (2321–2322). The cover-in-view case was never handled.
+- **Change:**
+  - **The rule:** while `body.cover-in-view`, the toast's box never intersects any visible button in `#upNext`, the header's buttons or the tab bar.
+  - **Recommended mechanism:** one small sync, `syncUndoToastClearance()`, called from `showUndoToast` and from the cover-in-view observer. It sets `--undo-clear` on `<body>` to the distance from the viewport's bottom to the top of the highest visible control row in the cover's band (`.cover-rest-actions`, `.cover-drop`, `.cover-warmup`, `.cover-log`), plus 8 px. One CSS rule, `body.cover-in-view .undo-toast{bottom:var(--undo-clear)}`, places the toast above that row. At 320 it may cover the rest numeral, which is text, not a control.
+  - **Not changed:** the toast's 5 s timer, its message, the clone-and-replace listener, and UX-61's stack when the cover is out of view.
+- **Acceptance criteria:**
+  1. **jsdom, real `showUndoToast` and `syncUndoToastClearance`, with stubbed `getBoundingClientRect`:** the cover's band rows at known tops, `cover-in-view` on. `--undo-clear` equals `innerHeight − top of the highest visible row + 8`. Hidden rows (`hidden`) are skipped.
+  2. With `cover-in-view` off, `--undo-clear` doesn't apply (UX-61's two rules still win). Assert through the CSSOM: the in-view rule exists once, and both UX-61 rules are unchanged.
+  3. **The harness, real taps, at 320×693, 375×812 and 402×874:** in each of these states, `elementFromPoint` at the centre of every visible cover control returns that control (or a child) while the toast is active:
+     - resting after a working set (`#coverRestAdd`, `#coverRestSkip`, the steppers, `#upNextLog`);
+     - after warm-up Done and after warm-up Skip (`#upNextLog`);
+     - a superset's second lift (`#upNextLog`);
+     - the drop offer (`#coverDropLog`, `#coverDropSkip`).
+  4. `r0.js`'s case: Log a set, then tap "Skip rest" at 60% across within 1 s. The set stays logged, and the rest ends.
+- **Test plan:** extend `test-floating-layer.js` (criteria 1–2). Add a harness check, "toast clear of the cover", that runs the criterion 3 states (tooling, same PR). Sabotage: drop the in-view rule, and criterion 2 and the harness check fail.
+- **Files:** `index.html` (2304–2322, 32633, 35746; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-floating-layer.js`, `tools/visual/harness.js`.
+- **Risk:** the toast moves while the cover is in view. Guards: `test-floating-layer.js` (UX-61's stack), `test-rest-cover.js`, `test-cover-band.js`, `test-tap-counts.js`. Visual: contact sheet at 320, 375 and 402.
+- **Status:** ready. Roadmap slot 75a1 (owner "All recommended", 2026-12-06).
+
+### UX-100: Unfolded, Settings, Search and Coach can be tapped again (N2, critical on the owner's device)
+- **Why (tester, v3.728, `r3.js`, bisected with `bis.js`):**
+  - At 904×678 and 951×669, unfolded, the rail's box (`.nav-pills`, `position:fixed; z-index:30`, index.html:3227 and 5589) sits over the rail's own top and bottom buttons: `#settingsCog`, `#globalSearchBtn` and `#coachFab`. A real tap at the cog's centre lands on `.nav-pills`. **Settings and Backup can't be reached on the owner's iPhone Duo unfolded.**
+  - **A regression from v3.726 (UX-79).** v3.725 passes; v3.726 fails.
+  - **The cause:** UX-79 made the header `position:absolute; z-index:2` (5724–5728). That makes the header a stacking context, so the rail buttons inside it (`position:fixed; z-index:31`, 5580–5587) are now painted at the header's level 2, below the rail at 30.
+- **Change:** take the rail buttons out of the header's stacking context, or lift the header above the rail. The recommended fix is the header's `z-index` at 31 in the UX-79 rule, with the left page's content not covered: the header's box is only the left column's width (`--open-col-w`) and `--open-head-h` high, so it can't cover the right page or the rail's tabs. The builder checks that the rail's tab buttons stay tappable.
+- **Acceptance criteria:**
+  1. **CSSOM (jsdom):** under the open posture's media rule, the header's `z-index` is above `.nav-pills`' z-index, or the header creates no stacking context. Read the two values from the real stylesheet; don't hard-code them.
+  2. **Playwright, real taps, 904×678 (mobile and desktop) and 951×669:** `elementFromPoint` at the centre of `#settingsCog`, `#globalSearchBtn` and `#coachFab` returns that element. A touchscreen tap on the cog opens `#settingsOverlay`.
+  3. **The rail's tabs still work:** a tap on each of the five tab buttons calls `showView` with its view.
+  4. At 402×874 the harness's states are unchanged, apart from the version stamp.
+- **Test plan:** extend `test-open-header.js` (criterion 1). Add a harness `--duo` check, "rail buttons hit", that runs criteria 2–3 (tooling, same PR). Sabotage: put `z-index:2` back, and both fail.
+- **Files:** `index.html` (5724–5728; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-open-header.js`, `tools/visual/harness.js`.
+- **Risk:** low; one value in one rule, unfolded only. Guards: `test-open-rail.js`, `test-open-header.js`, `test-open-col-gutters.js`, `test-header-open-inset.js`, `test-coach-header-button.js`.
+- **Status:** ready. Roadmap slot 75a2 (owner "All recommended", 2026-12-06). **Check on the Duo after merge:** the cog opens Settings unfolded.
+
+### BL-108: "Reps left" on the rest screen rates the set just logged (N3, high)
+- **Why (tester, v3.728, `r4.js`):**
+  - While resting, the "Reps left" buttons (`.cover-rir`, index.html:6022–6025) call `setCoverRepsLeft` (34835), which writes `10 − RIR` into `#upNextRpe`. That's the **next** set's field. So the rating is saved with the next set, and the weight rise it justifies (BL-83's rule) comes one set late.
+  - The lifter rates the set they just did: the label is "Reps left", in the past tense of the set on screen.
+- **Change:**
+  - `setCoverRepsLeft(rir)` writes the RPE to **the set just logged**: the most recently committed row of the cover's lift (the row before `findNextSetRow`'s row, `n.prev`). It goes through that row's real `.ex-rpe` input and `change` event, so it's saved by the same `saveNow` → `saveExSet` path as an RPE typed in the set sheet.
+  - Then the cover re-runs the set-to-set call for the next set (`renderSetChips` → `recommendNextSet`, 35096), so a rise shows on this rest screen.
+  - `#upNextRpe` (the next set's own field) stays empty: BL-83's "nothing invented" holds.
+  - `renderCoverSteppers` (34786) shows the pressed button from the logged set's RPE, not from `#upNextRpe`.
+  - A second tap on another button replaces the logged set's RPE (no duplicates).
+  - Timed sets keep the buttons hidden, as today.
+- **Acceptance criteria** (real `logUpNext`, `commitSet`, `setCoverRepsLeft`, `renderCoverSteppers`, `renderSetChips`, `recommendNextSet` and the row's real save over stubbed `window.storage`):
+  1. Bench 4×4-6 at 185: Log set 1 at 185×6 with no RPE. During rest, tap "3+". The stored set 1 has `rpe` 7, and set 2's stored value is untouched.
+  2. In the same rest, the next set's suggestion is up one loadable step (190 with 5 lb plates), and `#upNextWeight` shows it before set 2 is logged.
+  3. `#upNextRpe.value === ''` after the tap. Log set 2 with one tap: it's stored with no RPE.
+  4. Tap "1" after "3+": set 1's RPE is 9, and the suggestion goes back to 185 (`dir:'same'`).
+  5. The pressed state: "3+" has `aria-checked="true"` after criterion 1, and "1" after criterion 4.
+- **Test plan:** new `test-cover-reps-left.js`. **Re-pin with a dated note** (owner, 2026-12-06): `test-rest-cover.js` criterion 3 (line 119) expects "Reps left: 2" to fill the next set's RPE with 8; it becomes the logged set's 8. Read `test-no-invented-rpe.js` first; it should pass unchanged. Sabotage: point `setCoverRepsLeft` back at `#upNextRpe`, and criteria 1 and 2 fail.
+- **Files:** `index.html` (`setCoverRepsLeft` 34835, `renderCoverSteppers` 34786, the click handler at 35726; `APP_VERSION`; `WHATS_NEW`: "Reps left on the rest screen now rates the set you just did, so a weight increase shows straight away."), `sw.js`, the new test, the re-pin.
+- **Risk:** medium: it changes which stored set gets the RPE. That's not a data-shape change: `rpe` is the same field on the same set object. Guards: `test-no-invented-rpe.js`, `test-rest-cover.js`, `test-next-set-recommendation.js`, `test-tap-counts.js`.
+- **Status:** ready. Roadmap slot 75a3 (owner "All recommended", 2026-12-06).
+
+### UX-101: A new program opens on adding exercises, not on "Rest day" (N4)
+- **Why (tester, v3.728):** creating a program (Settings → Your own programs → Create; `wireCustomProgramUI`, index.html:17583–17593) enters it on Day 1, which has no exercises. The cover reads "Rest day · Training today instead? Tap the day above to pick one." (`renderUpNext`'s `n.total === 0` branch, 34500–34515). The "Add custom exercise" button (`#addCustomExerciseBtn`, 6105) is about 1500 px further down. The celebration says "add exercises to each day", and the screen says the opposite.
+- **Change:**
+  - In `renderUpNext`'s empty branch, a day of a custom program (`isCustomProgramKey(activeProgram)`) with no exercises **and not marked `rest`** reads **"Day 1 is empty"**, with the line "Add the exercises you do on this day." and one cover action, **Add exercises**. A real rest day keeps today's text.
+  - **Add exercises** opens `#customExerciseForm` (as `#addCustomExerciseBtn` does, 42999), scrolls it into view and focuses `#customExName`.
+  - After Create, the app does the same at once: Today, with the form open and focused.
+- **Acceptance criteria** (real `createCustomProgram`, `enterProgram`, `renderWorkout`, `renderUpNext` and the create handler):
+  1. Create "My Split" with 4 days: `#upNextLift` reads "Day 1 is empty", the target line names adding exercises, and "Training today instead?" is not shown.
+  2. Clicking the cover's **Add exercises** opens `#customExerciseForm` (`.open`) and focuses `#customExName`.
+  3. Straight after Create, `#customExerciseForm` is open and `document.activeElement` is `#customExName`.
+  4. A built-in program's rest day, and a custom program's day with exercises, render as today.
+  5. Adding one exercise to Day 1 turns the cover into that exercise's set 1.
+- **Test plan:** extend `test-custom-program-create.js`. Sabotage: drop the custom branch, and criterion 1 fails.
+- **Files:** `index.html` (`renderUpNext` 34500–34515, the create handler 17583–17593, the cover markup near 6000; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Guards: `test-today-cover.js`, `test-custom-program-as-written.js`, `test-custom-exercise-names.js`. Visual: 402 contact sheet.
+- **Status:** ready. Roadmap slot 75a4 (owner "All recommended", 2026-12-06).
+
+### BL-109: "8×2min rounds" logs eight 2-minute rounds (N5)
+- **Why (tester, v3.728):** "Jump Rope — Basic Bounce 8×2min rounds" (index.html:11765) logs **"2 rounds"** on each of its 8 rows. UX-93 (v3.715) fixed "4×2min", but `getSetFieldUnit` (28622) tests `rounds` before minutes, so the "N×T min rounds" form reads as rounds, and `coverTimedValue` (34929) then takes the 2. That's **249 prescriptions** (239 `N×Tmin rounds` and 10 `N×T.5min rounds`; counted by regex over `index.html` at v3.729), across Boxing, Kickboxing, Muay Thai, BJJ, Jump Rope and others.
+- **Change:** in `getSetFieldUnit`, a time unit written before "rounds" (`\d\s*(min|s|sec)\b.*\brounds?\b`) is time: the unit is `min` (or `sec`), not `rounds`. Each row is then one round of T minutes, and 8 Logs make 8 rounds. "8 rounds" and "5 rounds" with no time stay `rounds` (BL-100).
+- **Acceptance criteria** (real `getSetFieldUnit`, `coverTimedValue`, `fillSetLogger` and `renderUpNext`):
+  1. `getSetFieldUnit('8×2min rounds') === 'min'`; `('4×1.5min rounds') === 'min'`; `('8 rounds') === 'rounds'`; `('5 breaths ×3') === 'breaths'`.
+  2. The cover on Basic Bounce: the reps tile reads "Min" with 2, `#upNextLog` reads "Log 2 min", and 8 Logs store 8 sets of 2.
+  3. **Sweep:** every `sets` string in `programs`, the `*_STYLES` tables and `PROGRAM_DAY_COUNT_VARIANTS` that matches the "N×T min rounds" form returns `min`. The test asserts the count it found (249 at v3.729), so a new one can't slip past.
+- **Test plan:** extend `test-cover-timed-rows.js`. Sabotage: put the rounds test back first, and criteria 1 and 3 fail.
+- **Files:** `index.html` (`getSetFieldUnit` 28622; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-rest-units.js` and `test-session-time-estimate.js` (they read the unit for rest and time); re-pin only a count that moves because of this item, with a dated note.
+- **Risk:** the rest tier and the session-time estimate read the same unit, so a combat day's estimate may change. That's intended (it now counts minutes), and the PR states the before and after for one Boxing day.
+- **Status:** ready. Roadmap slot 75a5 (owner "All recommended", 2026-12-06).
+
+### BL-110: A bodyweight row with no history logs its written reps in one tap (N6)
+- **Why (tester, v3.728):** "Burpees 4×10" and "Mountain Climbers 3×20" with no history show **"Enter reps"** (`renderUpNext`, index.html:34632), so the first set takes three taps (Log, type, Log). The prescription names one number. UX-71 (v3.670) fills a timed row from its prescription; a fixed rep count on a row with nothing to load gets nothing.
+- **Change:** in `fillSetLogger` (34894), when the reps tile is still empty, the unit is `reps`, the row has no weight field or is a bodyweight row (`data-bw`), and the prescription names **one** rep count (`4×10`, `3×20`, `3×15/side`), fill the tile with that count. A range (`3×8-12`), AMRAP or a weighted row is unchanged (UX-70's "Target" and "Enter weight").
+- **Acceptance criteria** (real `fillSetLogger`, `renderUpNext`, `logUpNext`):
+  1. Burpees `4×10`, no history: `#upNextReps.value === '10'`, `#upNextLog` reads "Log set", and one tap stores a set of 10.
+  2. Mountain Climbers `3×20` the same with 20; a `3×15/side` row fills 15.
+  3. Push-up `3×8-12` with no history still reads "Enter reps" with the placeholder "8-12"; `4×AMRAP` too.
+  4. A weighted Squat `3×5` with no history still reads "Enter weight".
+  5. A row with history fills from history, as today.
+- **Test plan:** extend `test-cover-first-time.js`. Sabotage: drop the fill, and criteria 1–2 fail.
+- **Files:** `index.html` (`fillSetLogger` 34894; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Guards: `test-cover-bodyweight.js`, `test-tap-counts.js`, `test-exercise-logger.js` (the open exercise's logger shares `fillSetLogger`, and gets the same fill).
+- **Status:** ready. Roadmap slot 75a6 (owner "All recommended", 2026-12-06).
+
+### UX-102: While a warm-up is next, the big number says it's the working set (F8)
+- **Why (tester, v3.728):** while a warm-up step is pending, the cover's numeral shows the working set (182.5×5) and the warm-up line shows 45×8, so the two numbers read as a contradiction.
+- **Checked against the owner's pick:** UX-62's **C+** (owner, 2026-11-24) says the big number and Log **stay the working set**, and the plate stack draws the warm-up step's load, captioned "Warm-up 2 of 4". That's what v3.729 does (`renderCoverWarmup`, index.html:34658; the stack at 34646). So the numeral is right by the owner's pick. What's missing is a word saying so.
+- **Change:** while `card._warm` is set, the label over the numeral (`#upNextTargetLabel`, 6005, today "Target") shows **"Working set"**, so the line reads "Warm-up 1 of 4 · 45×8" under a numeral labelled as the working set. Nothing else moves: Log stays the working set, and the stack stays the warm-up's.
+- **Acceptance criteria** (real `renderUpNext`, `renderCoverWarmup`):
+  1. Bench not started, ramp on: `#upNextTargetLabel` is visible and reads "Working set"; `#upNextNumeral` reads the working weight; `#coverWarmup` reads step 1.
+  2. After the last step (or a Skip), the label goes back to UX-70's rule ("Target" only while nothing is filled; otherwise hidden).
+  3. `test-tap-counts.js` is unchanged.
+- **Test plan:** extend `test-cover-warmup.js`. Sabotage: drop the `_warm` branch, and criterion 1 fails.
+- **Files:** `index.html` (`renderUpNext` near 34626; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Guards: `test-cover-first-time.js` (the "Target" label), `test-cover-warmup.js`.
+- **Status:** ready. Roadmap slot 75a7 (owner "All recommended", 2026-12-06; recorded as "match C+": the numeral stays the working set).
+
+### BL-111: Home programs swap to home exercises (home audit, quick fix 1)
+- **Why (exercise-auditor, home audit, tier (b) approved 2026-12-06):** on Bodyweight and Calisthenics the swap picker offers gym equipment, because `EXERCISE_SUBS` (index.html:15351) is one list for every program:
+  - Push-up → Bench Press (15385); Pike Push-up → DB Shoulder Press, Overhead Press (15410);
+  - Pull-ups (or assisted) and Chin-up → Lat Pulldown (15396, 15391); Inverted Row → Cable Row, Barbell Row (15393);
+  - Triceps Dip → Triceps Pushdown (15427); Glute Bridge → Hip Thrust, Romanian Deadlift (15367);
+  - Nordic Curl → Leg Curl (15372); Bodyweight Squat → Squat (15356).
+
+  And the injury substitute (`suggestSubstitute`, 49739, through `SUBSTITUTION_MAP.pull`, 49688) gives every pull "Chest-Supported Row", a machine or bench move.
+- **Change:**
+  - **The pools.** `HOME_SWAP_POOLS = {bodyweight: Set, calisthenics: Set}`, beside `EXERCISE_SUBS`:
+    - **bodyweight:** every exercise name in `programs.bodyweight` and its `PROGRAM_DAY_COUNT_VARIANTS` days (computed at load, not typed), plus Wall Push-up, Push-up (partial range), Sit-to-Stand and Scapular Retraction. Floor, chair, table, and the optional bar its pull day already uses.
+    - **calisthenics:** the bodyweight pool plus every name in `programs.calisthenics` and its variants (bar, dip bars, rings).
+  - **The picker** (`openExerciseSubModal`, 29890) and the swap icon's `hasSubs` (32308): on those two programs, alternatives come from `HOME_EXERCISE_SUBS[name]` when it exists, else `EXERCISE_SUBS[name]` filtered to the pool. A name left with nothing shows no swap icon.
+  - **`HOME_EXERCISE_SUBS`**, for the nine names that leak (each 1–2 alternatives, all in the pool):
+    - Push-up: Decline Push-up, Wall Push-up;
+    - Pike Push-up: Push-up, Decline Push-up;
+    - Pull-ups (or assisted): Chin-up, Inverted Row; Chin-up: Pull-ups (or assisted), Inverted Row; Inverted Row: Chin-up, Superman Hold;
+    - Triceps Dip: Decline Push-up, Push-up on Bodyweight; Dip (Bar/Ring), Push-up on Calisthenics;
+    - Glute Bridge: Superman Hold, Bird Dog; Nordic Curl: Glute Bridge; Bodyweight Squat: Sit-to-Stand, Bulgarian Split Squat.
+  - **The injury substitute:** `suggestSubstitute` gains a `program` argument. On the two home programs it picks the first category alternative in the pool (a pull gets Scapular Retraction). Both call sites (32301, 32574) pass `activeProgram`.
+  - **Saved swaps are untouched.** `applyExerciseSubs` (29583) keeps reading the full `EXERCISE_SUBS`, so a swap already stored (for example Lat Pulldown on Bodyweight's pull day) still applies, with its history. Only what the picker offers changes.
+  - `EXERCISE_SUBS` itself is unchanged, so its exactly-2-alternates invariant holds.
+- **Acceptance criteria** (real `openExerciseSubModal` with the real modal markup, `applyExerciseSubs`, `suggestSubstitute`, the real tables):
+  1. **Sweep:** for every exercise on every Bodyweight day (default and variants), every option the picker lists is in the bodyweight pool. The same for Calisthenics against its pool. The test asserts how many rows it checked.
+  2. Bodyweight Push-up lists Default, Decline Push-up and Wall Push-up, not Bench Press. Pull-ups (or assisted) never lists Lat Pulldown.
+  3. On `strength`, Push-up still lists Bench Press and Decline Push-up (unchanged).
+  4. A stored selection "Lat Pulldown" on Bodyweight's pull-day slot still applies (`__isSubbed`), with its `:sub:` key.
+  5. `suggestSubstitute('pull', 'Inverted Row', ['Lower Back'], 'bodyweight')` is Scapular Retraction; with `'strength'`, Chest-Supported Row. Two real call sites pass `activeProgram` (count call expressions, not text).
+- **Test plan:** extend `test-exercise-substitution.js` (a BL-111 block). Sabotage: drop the pool filter, and criteria 1–2 fail.
+- **Files:** `index.html` (15351, 29890, 32308, 32301, 32574, 49739; `APP_VERSION`; `WHATS_NEW`: "On Bodyweight and Calisthenics, Swap suggests exercises you can do at home."), `sw.js`, the test.
+- **Risk:** the picker gets shorter on two programs. Guards: `test-exercise-swap-tap-target.js`, `test-neck-isometric-swap.js`, `test-safety-cues.js`, `test-history-name-stamp.js`.
+- **Interplay with BL-44 (88c):** BL-44's `listedSubsFor` puts the ladder rungs after the alternatives. On the home programs it must apply this item's pool and `HOME_EXERCISE_SUBS` first. BL-44's criterion 5 (Bodyweight Push-up lists 6 options, including Bench Press) is amended in its own entry.
+- **Status:** ready. Roadmap slot 75a8 (owner "All recommended", 2026-12-06). No stored data.
+
+### BL-112: Body-goal focus rows on home programs are home exercises (home audit, quick fix 2)
+- **Why (exercise-auditor; this is where the owner saw lat pulldowns):** `getBodyGoalFocusExercises` (index.html:37043) adds two rows from `BODY_GOAL_FOCUS` (36978) on every program in `FOCUS_ELIGIBLE_PROGRAMS` (37007), which includes `bodyweight` and `calisthenics`:
+  - the "Lean & Athletic" / "Classic Muscular" V-Taper adds Lateral Raise and **Lat Pulldown**;
+  - Extra Mass adds DB Curl and Standing Calf Raise; Glute adds Hip Thrust; Athletic adds Box Jump.
+  - **The empty body goal fills itself.** `updateBodyGoalOptions` (38472) writes `options[0]` into `userProfile.bodyGoal` whenever it's empty, so a profile that never picked a body goal gets the first one's rows once the profile form has run (BL-86 found the same cause for "Lean & Toned").
+- **Change:**
+  - **`HOME_BODY_GOAL_FOCUS`**: one home version per focus, used when the program is `bodyweight` or `calisthenics`:
+    - V-Taper: Pike Push-up 3×8-12, Inverted Row 3×8-12 (Calisthenics: Pull-ups (or assisted) 3×AMRAP in place of the row);
+    - Glute: Glute Bridge 3×12-20, Clamshell 2×15-20/side;
+    - Extra Mass: Chin-up 3×AMRAP on Calisthenics, Inverted Row 3×8-12 on Bodyweight; Single-Leg Calf Raise 3×10-15/leg;
+    - Athletic: Plank 3×45s, Jump Squat 3×5;
+    - Toning: unchanged (it's already bodyweight).
+    
+    The existing "already programmed today" filter still applies.
+  - **The default fill:** on the home programs, focus rows need a body goal the **saved** profile holds. The in-memory fill from `updateBodyGoalOptions` never adds rows by itself. The fill itself is left alone; BL-86 owns the recommendation card's half.
+  - The focus rows' history keys are `f-<slug of the name>` (index.html:29503). A new name starts its own history; the old Lat Pulldown history stays under its key, readable in Progress. No key moves.
+- **Acceptance criteria** (real `getBodyGoalFocusExercises`, `populateProfileForm`, `updateBodyGoalOptions`, `renderWorkout`'s focus call):
+  1. **Sweep:** for every body goal in `BODY_GOALS` × the two home programs × every training day, every focus row's name is in BL-111's pool for that program.
+  2. "Lean & Athletic" on Bodyweight's pull day: no Lat Pulldown and no Lateral Raise.
+  3. On `strength`, every body goal gives exactly today's rows (snapshot from the real function).
+  4. A profile saved with `bodyGoal: ''`, after the real `populateProfileForm`, gets no focus rows on Bodyweight.
+- **Test plan:** new `test-home-focus-rows.js`. Sabotage: point the home programs back at `BODY_GOAL_FOCUS`, and criteria 1–2 fail.
+- **Files:** `index.html` (36978–37007, 37043, 38472; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-configurable-training-days.js`, `test-stable-trailing-keys.js`, `test-low-day-variants.js` and `test-bodybuilding-upper-detail.js` (they extract the focus code); re-pin only what this item moves.
+- **Risk:** `describeBodyGoalEffects` names the focus label; the labels are unchanged. Guards: the four suites above.
+- **Status:** ready (after BL-111, whose pools it reads). Roadmap slot 75a9 (owner "All recommended", 2026-12-06). No stored data.
+
+### BL-113: The quick start's home list holds only programs that need no gym (home audit, quick fix 3)
+- **Why (exercise-auditor):** `QUICK_START_HOME_PROGRAMS` (index.html:11197) lists `athletic`, `core`, `running` and `senior`, whose days use barbells, cables, boxes, a track or a pool. "At home, bodyweight" is the quick start's own label (11194).
+- **Change:** remove `athletic`, `core`, `running` and `senior` from the set until they have home versions. Nothing else changes.
+- **Impact (computed with the real `quickStartProgram` at v3.729: home, age 30, no body goal, no trend, days 2–6):**
+
+  | Goal | Today | After |
+  |---|---|---|
+  | Fat Loss | Jump Rope | Jump Rope |
+  | Muscle Gain | Calisthenics | Calisthenics |
+  | Lean Bulk | Athletic / Plyo | **Calisthenics** |
+  | Recomp | Athletic / Plyo | **Calisthenics** |
+  | Maintenance | Athletic / Plyo | **Bodyweight** |
+  | Performance | Athletic / Plyo | **Calisthenics** |
+
+  - **Before BL-86 ships**, this is everyone who picks "home". **After BL-86**, it's the experienced tiers only; beginners get Bodyweight. BL-86's table is amended to match (see its entry).
+  - **Calisthenics needs a pull-up bar plus dip bars or rings** (BL-114 says so on the card). Four of six goals now route experienced home users there. See "needs the owner" in the roadmap note.
+- **Acceptance criteria** (real `quickStartProgram`, `quickStartAllows`, `scoreAllPrograms`):
+  1. For every goal × days 2–6 × home, the result is in {bodyweight, calisthenics, jumprope, mobility, yoga, pilates, desk}, and never athletic, core, running or senior. Assert the full 30-case matrix.
+  2. The table above, case by case.
+  3. Gym routing is byte-identical to today (all 30 gym cases).
+- **Test plan:** extend `test-quick-start.js`. Sabotage: put `athletic` back, and criteria 1–2 fail.
+- **Files:** `index.html` (11197; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-program-recommendation.js` (BL-86 will read the set for the card's place class).
+- **Risk:** low; first run only. Nobody's saved program changes.
+- **Status:** ready. Roadmap slot 75a10 (owner "All recommended", 2026-12-06). No stored data.
+
+### BL-114: Calisthenics says it needs a bar and dip bars; Bodyweight says what it needs (home audit, quick fix 4)
+- **Why (exercise-auditor):** Calisthenics' card line (`short`, index.html:11973) is "Skill work — muscle-ups, levers, handstands, L-sits": nothing says it needs a pull-up bar and dip bars or rings. Bodyweight's (11684) is "No gym needed — anywhere, minimal equipment", but its pull day is Pull-ups and Chin-ups, which need a bar until BL-119 ships.
+- **Change:**
+  - Calisthenics' `short`: "Skill work: muscle-ups, levers, handstands, L-sits. Needs a pull-up bar plus dip bars or rings."
+  - Bodyweight's `short`, for now: "Floor, chair and table, plus a pull-up bar for the pull day." BL-119 changes it to "Floor, chair, table; bar optional." in the same PR that makes it true.
+  - The same sentence opens each program's `overview` equipment line, if it has one. No other copy moves.
+- **Acceptance criteria:** the real `programs` table: Calisthenics' `short` contains "pull-up bar" and "dip bars or rings"; Bodyweight's contains "pull-up bar". Both render in the program picker's row (real `renderProgramSelector`).
+- **Test plan:** extend `test-copy-truth.js`. Sabotage: revert one line, and the test fails. **Read first:** `test-concise-overviews.js` (length caps).
+- **Files:** `index.html` (11684, 11973; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** none beyond copy.
+- **Status:** ready. Roadmap slot 75a11 (owner "All recommended", 2026-12-06). No stored data.
+
+### BL-115: With no RPE entered, the reps hold too (owner's ruling, N7)
+- **Why (tester, v3.728; owner's ruling 2026-12-06):**
+  - With no RPE entered, the weight holds (BL-83) but the reps creep: Bench 5 → 6, Lat Pulldown 11 → 12, Cable Fly 12 → 15.
+  - **The cause:** `recommendNextSet` (index.html:35096), short of the top of the range, returns `{...same, reps: String(top), why: 'Stay — aim for N reps'}` whatever the RPE. The cover fills that, so one-tap Log stores the top of the range on the next set.
+  - **The owner's ruling (2026-12-06, "All recommended"):** with no RPE entered, reps hold too.
+- **Change** (this amends BL-83's criterion 4, "an unchanged 'aim for N reps' call below the top"):
+  - In `recommendNextSet`, short of the top and `rpe == null`: `{dir:'same', weight, reps: String(r), why: 'Same again — add how hard it felt to aim higher'}`.
+  - **With an entered RPE**, short of the top: unchanged ("Stay — aim for N reps").
+  - **Not changed:** the documented between-session double progression (BL-08, audit H-2; `analyzeProgressionSignal`, 30262): with no RPE, a lift still goes up after two sessions in a row with every set at the top of the range. `computeSuggestedSet`'s branch 4 is untouched.
+  - **Not a stored-data change:** no key, field or migration. It changes what the next set is filled with, not how anything is stored.
+- **Acceptance criteria** (real `recommendNextSet`, `renderSetChips`, `renderUpNext`, `logUpNext`):
+  1. Bench 4×4-6: set 1 at 185×5, no RPE → the next call is 185×5, `dir:'same'`, with the new why. One-tap Log stores 185×5.
+  2. The same with RPE 7 entered → 185×6, "Stay — aim for 6 reps" (today's call).
+  3. Lat Pulldown 3×8-12 at 11 with no RPE → 11; Cable Fly 3×12-15 at 12 → 12.
+  4. At the top with no RPE: unchanged (BL-83's "Add how hard it felt to let the weight go up").
+  5. `analyzeProgressionSignal` with two no-RPE sessions at the top → `increase` (unchanged).
+- **Test plan:** extend `test-no-invented-rpe.js` (a BL-115 block). **Re-pin with a dated note** (owner, 2026-12-06): any case in `test-next-set-recommendation.js` or `test-set-chips.js` that expects "aim for N" with no RPE. Sabotage: drop the `rpe == null` branch, and criteria 1 and 3 fail.
+- **Files:** `index.html` (`recommendNextSet` 35096; `APP_VERSION`; `WHATS_NEW`: "If you don't add how hard a set felt, the next set keeps the same reps as well as the same weight."), `sw.js`, the test, the re-pins.
+- **Risk:** lifters who never enter RPE no longer get a rep target mid-session. That's the ruling. Guards: `test-no-invented-rpe.js`, `test-next-set-recommendation.js`, `test-step-up-cheer.js`, `test-tap-counts.js`.
+- **Status:** ready. Roadmap slot 75a12 (owner "All recommended", 2026-12-06). No stored data.
+
+### BL-116: A new lifter's first block skips the goal-volume set (exercise-auditor, BL-86 follow-up)
+- **Why (exercise-auditor, BL-86 sign-off, 2026-12-06):** for Muscle Gain and Lean Bulk, `applyGoalVolume` (index.html:28947) adds +1 set per exercise, and `applyAccumulation` (29073) adds +1 on compounds in weeks 2–4. A "New" lifter's Squat on Strength & Size therefore goes 4×4-6 → 6×4-6 in weeks 3–4. Novices need 1–3 sets per exercise [ACSM09], and returns diminish with volume [PEL].
+- **Change:** in `renderWorkout`'s goal-volume call (31838), skip `applyGoalVolume` while `userProfile.experience === 'new'` and fewer than 35 days have passed since the first logged set (`earliestTrainingDate`, 33186), or nothing is logged yet. Accumulation and deloads are unchanged. Render-time only: nothing stored. "Under a year" and the experienced tiers are unchanged.
+- **Acceptance criteria** (real `applyGoalVolume`, `applyAccumulation`, the gate helper; `renderWorkout`'s call by a real-call count):
+  1. New, gain, Strength & Size d1, first set 20 days ago, week 3: Squat reads 5×4-6 (accumulation only), not 6×4-6.
+  2. The same at day 36: 6×4-6 (today's).
+  3. Under a year, and a profile without `experience`: today's output at every week.
+  4. Lean Bulk the same as gain; Maintenance (no goal volume) unchanged.
+- **Test plan:** extend `test-volume-modifier-gate.js`. Sabotage: drop the gate, and criterion 1 fails.
+- **Files:** `index.html` (31838, a 4-line helper beside `applyGoalVolume`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Guards: `test-volume-modifier-gate.js`, `test-accumulation-accessory-add.js`, `test-mesocycle-phase-tag.js`.
+- **Sources:** [ACSM09] Ratamess et al. 2009, MSSE 41(3):687-708; [PEL] as keyed in `program-audit.md`.
+- **Status:** ready (after BL-86, which adds `experience`). Roadmap slot 80c15a (owner "All recommended", 2026-12-06). No stored data.
+
+### BL-117: The drop's cue states the drop it suggests (B7)
+- **Why (tester):** the drop's cue always reads "Drop 1 · 25% lighter" (`dropSetCue`, index.html:35453), but the weight it suggests is rounded to what can be loaded, so Lateral Raise drops 25 → 15, which is **40%**.
+- **Change:** `dropSetCue(name, n, from, to)` prints the real drop, rounded to 5% ("Drop 1 · 40% lighter, no rest · …"), when both weights are known. With either one missing, it keeps today's words. `setSheetAddDrop` and the cover's drop offer pass the two weights.
+- **Acceptance criteria:** real `dropSetCue` and `suggestDropWeight`: Lateral Raise 25 → 15 reads "40% lighter"; Bench 185 → 140 reads "25% lighter"; no weights reads "25% lighter" (today's text).
+- **Test plan:** extend `test-drop-set-suggestion.js`. Sabotage: hard-code 25, and the Lateral Raise case fails.
+- **Files:** `index.html` (`dropSetCue`, `setSheetAddDrop`, `renderCoverDrop`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-cover-drop-offer.js`.
+- **Risk:** none beyond copy.
+- **Status:** ready. Roadmap slot 75a13 (owner "All recommended", 2026-12-06; slotted early because it's one line and it's a number the app shows that isn't true).
+
+### BL-118: Home ladders: table rows, split squats, single-leg hinges and the sliding curl (Bodyweight rebuild, part 1)
+- **Why:** the approved rebuild (BL-119) moves a lifter up a step when every set reaches 15, through BL-44's `PROGRESSION_LADDERS`, `listedSubsFor` and `ladderStep`. BL-44 ships the push, pike, pull-up, lever, L-sit and pistol ladders. The rebuild needs four more ladders, and their exercises aren't in the library yet. Splitting them out keeps BL-119 to the program tables and the migration.
+- **Change:**
+  1. **Ladders,** added to `PROGRESSION_LADDERS` (easiest first; * is a new library entry):
+     - row, no bar: Table Row (knees bent)* → Table Row* → Table Row (feet raised)*; Towel Door Row* as the listed alternative when there's no table;
+     - legs: Bodyweight Squat → Split Squat* → Bulgarian Split Squat → Box Pistol Squat (BL-44's rung) → Pistol Squat;
+     - hinge: Glute Bridge → Single-Leg Glute Bridge* → Single-Leg RDL*;
+     - hamstrings: Sliding Leg Curl* → Nordic Curl;
+     - push, extended: Diamond Push-up* as a listed alternative to Push-up (the triceps slot).
+  2. **Nordic dose:** a rung may carry a dose for its first weeks. Nordic Curl's is 2×3-5 for 4 weeks from the first logged Nordic set (its own `:sub:` history), then 3×5-8 [PET11]. Render-time, from history; nothing stored.
+  3. **Library:** 9 `content-exercises.js` entries (Table Row ×3, Towel Door Row, Split Squat, Single-Leg Glute Bridge, Single-Leg RDL, Sliding Leg Curl, Diamond Push-up). Each has its ladder base's category, a `videoQuery`, and 3 cues of 24 words or fewer, written by the exercise-auditor in the PR. The table rows' first cue names a sturdy table and checking that it can't tip.
+- **Acceptance criteria:**
+  1. `listedSubsFor('Glute Bridge')` on Bodyweight lists Single-Leg Glute Bridge and Single-Leg RDL as "Harder". `listedSubsFor('Table Row')` lists the knees-bent row as "Easier", the feet-raised row as "Harder", and Towel Door Row.
+  2. `ladderStep` on Table Row 3×6-15: two sessions with every set at 15 → up to Table Row (feet raised).
+  3. A Nordic Curl row whose first logged Nordic set is 10 days old renders 2×3-5; at 29 days, 3×5-8.
+  4. Each new name has an `exerciseInfo` entry with its base's category and 3 cues of 24 words or fewer; `regionsForExercise` equals the base's.
+  5. BL-111's pools include every new rung.
+- **Test plan:** extend BL-44's `test-bodyweight-ladders.js`. Sabotage: drop the Nordic dose, and criterion 3 fails. **Re-pins:** `test-concise-cues.js` and `test-safety-cues.js` counts (+9 exercises, +27 cues), with a dated note.
+- **Files:** `index.html` (`PROGRESSION_LADDERS`, `ladderStep`, BL-111's pools; `APP_VERSION`; `WHATS_NEW`), `content-exercises.js`, `sw.js`, the test.
+- **Risk:** low; nothing uses the new rungs until BL-119, except the picker on Bodyweight and Calisthenics.
+- **Sources:** [PET11] Petersen et al. 2011, AJSM 39(11):2296-2303 (Nordic introduction at 2×5, once a week).
+- **Status:** ready (after BL-44). Roadmap slot 88c1 (owner "All recommended", 2026-12-06). No stored data.
+
+### BL-119: The Bodyweight rebuild: full body at 2–3 days, upper/lower at 4+, home equipment only — **stored-data change**
+- **Why (exercise-auditor, home audit and BL-86 sign-off; tier (b) approved 2026-12-06):**
+  - The quick start sends every beginner who trains at home to Bodyweight (BL-86), and Maintenance to it for everyone (BL-113).
+  - At 3, 4, 5 and 6 days it's Push / Pull / Legs once through, so each muscle is trained once a week. The file's own comment above `PROGRAM_DAY_COUNT_VARIANTS` (index.html:18313) argues against that [FREQ19, PEL].
+  - Its pull day is Pull-ups and Chin-ups 4×AMRAP, which need a bar, and Triceps Dip on a chair loads the shoulder at end range.
+  - Nordic Curl 3×5-8 is a hard eccentric for an untrained lifter; the validated start is 2×5 once a week [PET11].
+- **The dose (all working sets):** 3 sets, 6–15 reps or 20–45 s, 1–2 reps in reserve, 60–120 s rest. Move up a rung (BL-44, BL-118) when every set reaches 15 (or 45 s) in two sessions in a row. Low-load sets taken near failure build muscle about as well as heavy ones [SCH17], and push-ups match a low-load bench press [KIK17].
+- **Equipment:** floor, a chair and a sturdy table. A pull-up bar is optional: the bar rows are the harder step on the pull ladder, never the written exercise.
+- **The days** (the default is the 5-day; `programs.bodyweight`, 11683; variants at 19949):
+  - **Full Body A:** Push-up (Incline if fewer than 6) 3×6-15; Split Squat 3×6-15/leg; Table Row 3×6-15; Glute Bridge 3×6-15; Plank 3×20-45s.
+  - **Full Body B:** Pike Push-up 3×6-15; Bodyweight Squat 3×6-15 (tempo 3-1-1); Table Row (knees bent) 3×6-15; Sliding Leg Curl 3×6-15; Side Plank 2×20-45s/side.
+  - **Full Body C:** Push-up 3×6-15; Bulgarian Split Squat (chair) 3×6-15/leg; Table Row 3×6-15; Single-Leg Glute Bridge 3×6-15/leg; Hollow Body Hold 2×20-45s.
+  - **Upper A:** Push-up 3×6-15; Table Row 3×6-15; Pike Push-up 3×6-15; Table Row (knees bent) 3×6-15; Diamond Push-up 2×6-15.
+  - **Lower A:** Split Squat 3×6-15/leg; Glute Bridge 3×6-15; Bodyweight Squat 3×6-15; Sliding Leg Curl 3×6-15; Plank 3×20-45s.
+  - **Upper B:** Pike Push-up 3×6-15; Table Row 3×6-15; Push-up 3×6-15; Towel Door Row 3×6-15; Superman Hold 2×20-45s.
+  - **Lower B:** Bulgarian Split Squat (chair) 3×6-15/leg; Single-Leg Glute Bridge 3×6-15/leg; Nordic Curl 2×3-5 (BL-118's dose); Single-Leg Calf Raise 3×6-15/leg; Side Plank 2×20-45s/side.
+  - **Low-impact full body:** Bodyweight Squat 2×6-15; Incline Push-up 2×6-15; Table Row (knees bent) 2×6-15; Glute Bridge 2×6-15; Bird Dog 2×6-15/side.
+  - **Core and mobility:** Hollow Body Hold, Side Plank, Bird Dog, Cat-Cow Mobility, Deep Squat Hold (existing entries), 2 sets each.
+- **The weeks:**
+  - **1 day:** Full Body A.
+  - **2 days:** Full Body A, B (d1, d4).
+  - **3 days:** Full Body A, B, C (d1, d3, d5).
+  - **4 days:** Upper A, Lower A, Upper B, Lower B (d1, d2, d4, d5).
+  - **5 days (the default):** the 4-day plus the low-impact full body (d6).
+  - **6 days:** the 5-day plus core and mobility (d3).
+  - **7 days:** unchanged in this item (flagged below).
+  - Rest days keep the program's existing rest and cardio notes.
+- **Volume check:** at 3+ days, push, pull, knee-dominant and hip-dominant work each get about 9–12 direct sets a week (3 days: 9 each; 4 and 5 days: 12 push, 12 pull, 9–12 legs, 9 hinge). The test computes them from the real tables.
+- **The card's line:** Bodyweight's `short` becomes "Floor, chair, table; bar optional." (BL-114's interim line goes).
+- **Migration (`SCHEMA_VERSION` 13 → 14, as BL-37 and BL-38):**
+  - `relocateStampedEntries` (10567) over Bodyweight's default and its 1-, 2-, 3-, 4- and 6-day variants, with frozen old layouts (`BODYWEIGHT_OLD_LAYOUTS_V14`) and a backup under `migration-backup-v14` first.
+  - A name-stamped entry moves to the slot that now holds its exercise in the same variant. Nothing unstamped moves. The history of an exercise that's no longer written (Pull-ups (or assisted), Chin-up, Triceps Dip, Decline Push-up, Burpees …) stays under its old key, where Progress and the by-name index (BL-96) still find it.
+  - It runs from init after the v13 move (`finishUpperDetailMove`), with its own pending flag. Until it succeeds, the stamp stays at 13, so the next launch retries.
+  - A stored swap on a slot whose written exercise changed stops applying (BL-73: a substitute applies only if it's listed for that exercise). The lifter picks again.
+- **Acceptance criteria:**
+  1. The real tables: every Bodyweight exercise, at every day count, is in BL-111's bodyweight pool, and none needs a bar.
+  2. 3 days: every pattern (push, pull, knee, hip) is trained 3× a week. 4–6 days: every pattern at least 2×.
+  3. Weekly direct sets per pattern are 9–12 at 3+ days (computed from the real tables, `parseSetCount`).
+  4. Every working row's `sets` parses to 2–3 sets and to 6–15 reps or 20–45 s, except Nordic Curl's 2×3-5.
+  5. **Migration:** a v13 profile with stamped entries on the old 3-day d1 Push-up and the old d3 Bodyweight Squat finds them under the new layout's slots holding those exercises. A stamped Pull-ups (or assisted) entry stays where it was. An unstamped entry doesn't move. The backup key is written before anything moves, and `meta:schemaVersion` is 14 after.
+  6. A second run is a no-op.
+  7. The 7-day variant and every other program are byte-identical (hash the tables, as `test-low-day-variants.js` does).
+- **Test plan:** new `test-bodyweight-rebuild.js` (the real `runMigrations`, `relocateStampedEntries` and the pending-move chain over the real tables). Sabotage: attribute unstamped entries to the old layout, and criterion 5 fails.
+- **Files:** `index.html` (`programs.bodyweight` 11683; `PROGRAM_DAY_COUNT_VARIANTS.bodyweight` 19949; `SCHEMA_VERSION` 7954; `runMigrations` 10096; the move chain near 10527; init near 54071; `APP_VERSION`; `WHATS_NEW`, written for the lifter: what changed in Bodyweight, that the history moved with the exercises, and to export a backup first), `sw.js`, the new test.
+  - **Re-pins:** `SCHEMA_VERSION` 14 in `test-stable-trailing-keys.js` and `test-custom-program-blocks-switch.js`; the `heldSchemaStamp` sandboxes BL-37 and BL-38 touched; the table hashes in `test-volume-modifier-gate.js`, `test-low-day-variants.js` and `test-bodybuilding-upper-detail.js` (only Bodyweight differs); the counts in `test-concise-cues.js`, `test-safety-cues.js`, `test-region-override.js` and `test-rep-parse-qualifiers.js`; `test-bodyweight-progression.js`.
+- **Risk:** high: it touches every Bodyweight user's history keys. The backup-first move and the stamp retry are BL-37's, already proven. **Export a backup before merging.**
+- **Flagged (not in this item):** the 7-day variant keeps today's PPL layout. Recommendation: the 6-day plus an easy walk day, in a follow-up item.
+- **Sources:** [PET11] as above; [SCH17] Schoenfeld et al. 2017, JSCR 31(12):3508-3523; [KIK17] Kikuchi & Nakazato 2017, J Exerc Sci Fit 15(1):37-42; [FREQ19], [PEL] and [SING24] as keyed in `program-audit.md`.
+- **Status:** ready (after BL-118). Roadmap slot 88c2 (owner "All recommended", 2026-12-06). **Stored-data change:** the builder stops and asks for the owner's confirmation in the builder session. **The owner sends:** "I confirm BL-119 as written: Bodyweight's default and its 1-, 2-, 3-, 4- and 6-day variants are rebuilt; a schema 14 migration, with a backup first, moves each name-stamped entry to the slot that now holds its exercise and leaves everything else where it is; the 7-day variant is unchanged; I've exported a backup."
+
+### UX-103: Year in Lifting stands on its own on Today (N10)
+- **Why (tester, v3.728, `r8.js`, 7 Dec):** Year in Lifting is buried in Today's "3 notes", its card repeats stats the recap already shows, the headings mix capitals, it says "e1rm", and the slogan is small.
+- **Change:** in December, Today shows Year in Lifting as its own row above the notes (not counted in "3 notes"). Each stat appears once. Headings are sentence case. "e1rm" becomes "estimated 1RM". The slogan is set at the card's caption size, not its footnote size. Copy and layout only; MKT-06's card content and dates are unchanged.
+- **Acceptance criteria:** real Priorities render on 7 Dec: the row is outside the notes group, and the notes count excludes it. No stat label appears twice in the card's text. No "e1rm" (case-insensitive) in the card. The headings match `/^[A-Z][^A-Z]*$/` apart from proper nouns and the app's name.
+- **Test plan:** extend `test-year-recap.js`. Sabotage: count the row in the notes again, and the count check fails.
+- **Files:** `index.html` (the year-recap row near 16436, Priorities; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Contact sheet, dark and light.
+- **Risk:** low; December only.
+- **Status:** ready. Roadmap slot 97a (owner "All recommended", 2026-12-06). *Its window closes on 31 Dec: if the launch builds aren't done by about 20 Dec, it's worth nothing this year. The roadmap note says so.*
+
+### UX-104: The drop offer fills its page (N11)
+- **Why (tester, v3.728):** at 402 the drop offer (`#coverDrop`, index.html:6031–6035) leaves about 430 px of empty space above Log drop. At 904 unfolded, the right page shows the next lift while the left page offers the drop, so the two pages disagree.
+- **Change:** at 402, the drop's weight takes the numeral's place (the cover's numeral style, "Drop · 15 lb"), and the cue sits under it. Unfolded, the right page's detail follows the cover's lift while the drop is offered.
+- **Acceptance criteria:** real `renderCoverDrop`: while offered, `#upNextNumeral` reads the drop weight, and the detail pane (`renderExerciseDetailBar`) names the offered lift. Harness: at 402, the gap between the cover's last text and Log drop is ≤ 120 px; at 904, the right page names the offered lift.
+- **Test plan:** extend `test-cover-drop-offer.js`, plus a harness state. Sabotage: drop the numeral branch, and the first check fails.
+- **Files:** `index.html` (`renderCoverDrop`, `renderExerciseDetailBar`, the drop CSS near 1119; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, `tools/visual/harness.js`.
+- **Risk:** low. Guards: `test-cover-drop-offer.js`, `test-tap-counts.js`.
+- **Status:** ready. Roadmap slot 97b (owner "All recommended", 2026-12-06).
+
+### UX-105: Four labels that read wrong (N12, copy)
+- **Why (tester, v3.728):**
+  - Learn shows the raw category key "isolation-leg".
+  - The Settings profile line has a stray "·" when a part is empty.
+  - The header's eyebrow reads "<name> · Lean Bulk program" (index.html:38524), which reads as a training program, not a nutrition goal.
+  - The workout's week tag says "+2 set" (`renderWorkout`, index.html:31903, `+${…length} set`).
+- **Change:** one label map for category keys in Learn ("isolation-leg" → "Leg isolation"); the profile line joins only non-empty parts; the eyebrow reads "<name> · Lean Bulk goal"; the week tag pluralises ("+2 sets", "+1 set").
+- **Acceptance criteria:** real render functions: no `-` category key in Learn's text; no leading, trailing or doubled "·" in the profile line with any part empty; the eyebrow ends in "goal"; `+2 sets` and `+1 set`.
+- **Test plan:** new `test-label-fixes.js`. Sabotage: revert the plural, and its case fails. **Read first:** `test-header-refresh.js` (pins the eyebrow).
+- **Files:** `index.html` (38524, 31903, Learn's category label, the profile line; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** none beyond copy.
+- **Status:** ready. Roadmap slot 97c (owner "All recommended", 2026-12-06).
+
+### BL-120: "Estimate nutrition" and "Find recipes" say why nothing happened (N12, dead ends)
+- **Why (tester, v3.728, `r5.js`, `r6.js`):** with an empty field, `#describeFoodSubmit` and `#recipeFinderSubmit` (index.html:6585, 6591) do nothing at all: no message, no focus.
+- **Change:** with an empty field, each one focuses its input (`#describeFoodInput`, `#recipeFinderInput`) and writes a status line: "Type what you ate first." / "Type what you feel like eating first." Nothing is sent.
+- **Acceptance criteria:** real submit handlers with empty inputs: `document.activeElement` is the input, the status text is set, and `fetch` (stubbed) isn't called. With text and no key, today's behaviour.
+- **Test plan:** new `test-food-empty-submit.js`. Sabotage: drop the empty check, and the status check fails.
+- **Files:** `index.html` (the two handlers; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** none.
+- **Status:** ready. Roadmap slot 97d (owner "All recommended", 2026-12-06).
+
+### UX-106: Food and Care lose their last blue (N12, colour)
+- **Why (tester, v3.728, `light-trio.png`):** Food and Care still have blue accents left from before Plate & Press (UX-38 to UX-61 moved every tab to the day's ink).
+- **Change:** each remaining blue literal or blue token use in Food's and Care's rules becomes the ink token the other tabs use. The builder lists each rule in the PR with its before and after.
+- **Acceptance criteria:** CSSOM: no rule whose selector is scoped to Food's or Care's views sets a blue (`--plate-blue` or a literal with hue 190–250) colour, background or border, except the "blue plate" day ink itself. Harness: food and care states, dark and light.
+- **Test plan:** extend `test-rgba-blue-yellow-consolidation.js`. Sabotage: restore one rule, and it fails.
+- **Files:** `index.html` (Food and Care CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Contact sheet.
+- **Risk:** visual only. Guards: `test-light-mode.js`, `test-design-tokens-v2.js`.
+- **Status:** ready. Roadmap slot 97e (owner "All recommended", 2026-12-06).
+
+---
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
