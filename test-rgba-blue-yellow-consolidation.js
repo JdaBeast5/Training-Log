@@ -21,7 +21,7 @@
 // extracted :root block, and assert the resolved string is byte-identical to
 // the literal rgba(...) that call site held before this pass (independently
 // verified against the diff, not re-derived from it).
-const { readIndexSource, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, extractElementById, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-rgba-blue-yellow-consolidation.js');
@@ -273,6 +273,54 @@ test('sabotage-relevant: zero literal rgba(R,G,B,...) DECLARATIONS remain anywhe
     const remaining = (before.match(re) || []).length;
     assert.strictEqual(remaining, 0, `expected zero remaining literal ${name} rgba() outside Gym Mode, found ${remaining}`);
   }
+});
+
+// v3.773 (UX-106): Food and Care lose their last blue. CSSOM (jsdom parses the
+// real <style>): no rule whose selector reaches Food's or Care's views sets a
+// blue colour, background, border, outline, shadow, fill or stroke:
+// --plate-blue, --plate-blue-rgb, or a literal with hue 190-250. The real
+// markup of #logView and #careView, plus the rows Food builds at run time
+// (a food result with more than one portion), is what the selectors are
+// matched against. Rules shared with the other tabs are listed (SHARED) and
+// left for their own pass; the day's own "blue plate" ink (--spot-blue,
+// --deep-blue) is allowed. Sabotage: restore .sleep-avg's --plate-blue, and
+// it fails.
+test('UX-106: no Food- or Care-scoped rule sets a blue (CSSOM over the real views)', (assert)=>{
+  const { JSDOM } = require('jsdom');
+  const css = src.slice(src.indexOf('<style>') + 7, src.indexOf('</style>'));
+  const body = extractElementById(src, 'logView') + extractElementById(src, 'careView');
+  const dom = new JSDOM(`<!doctype html><html><head><style>${css}</style></head><body>${body}</body></html>`);
+  const doc = dom.window.document;
+  doc.getElementById('logView').insertAdjacentHTML('beforeend', '<div class="food-result-row multiplied"><span class="frr-total">560 cal</span></div>');
+  const views = ['logView', 'careView'].map(id => doc.getElementById(id));
+  const hue = hex => { const n = hex.length === 4 ? hex.slice(1).split('').map(c => parseInt(c + c, 16)) : [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const [r, g, b] = n.map(x => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if(d < 0.08) return null;
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
+  const rgbHue = (r, g, b) => hue('#' + [r, g, b].map(x => Number(x).toString(16).padStart(2, '0')).join(''));
+  const isBlue = v => /var\(--plate-blue(-rgb)?\)/.test(v)
+    || (v.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).some(h => { const x = hue(h); return x != null && x >= 190 && x <= 250; })
+    || (v.match(/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/g) || []).some(c => { const [r, g, b] = c.match(/\d+/g); const x = rgbHue(r, g, b); return x != null && x >= 190 && x <= 250; });
+  const SHARED = ['input[type=checkbox], input[type=radio], input[type=range], progress', '.ex-details summary', '.ex-icon'];
+  const hits = [], shared = [];
+  let scanned = 0;
+  const walk = list => { for(const ru of list){
+    if(ru.cssRules && !ru.style){ walk(ru.cssRules); continue; }
+    if(!ru.style || !ru.selectorText) continue;
+    scanned++;
+    const props = [];
+    for(let i = 0; i < ru.style.length; i++){ const p = ru.style[i]; if(!p.startsWith('--') && /color|background|border|outline|shadow|fill|stroke/.test(p) && isBlue(ru.style.getPropertyValue(p))) props.push(p); }
+    if(!props.length) continue;
+    let reaches = false;
+    for(const sel of ru.selectorText.split(',')){ try{ if(views.some(v => v.matches(sel) || v.querySelector(sel))) reaches = true; }catch(e){ /* a selector jsdom can't match */ } }
+    if(!reaches) continue;
+    (SHARED.includes(ru.selectorText.replace(/"/g, '')) ? shared : hits).push(`${ru.selectorText} { ${props.join(', ')} }`);
+  } };
+  walk(doc.styleSheets[0].cssRules);
+  assert.ok(scanned > 1000, 'anchor: the real stylesheet parsed (' + scanned + ' rules)');
+  assert.ok(doc.querySelector('#logView #sleepAvg') && doc.querySelector('#careView'), 'anchor: the real views');
+  assert.deepStrictEqual(hits, [], 'Food/Care-scoped blue');
+  // Care's items are built at run time; the checkbox rule reaches Food's static checkboxes.
+  assert.ok(shared.some(r => /accent-color/.test(r)), 'anchor: the scan sees blue (the shared checkbox accent): ' + shared.join(' | '));
 });
 
 run();
