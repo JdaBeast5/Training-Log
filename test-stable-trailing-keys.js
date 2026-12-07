@@ -27,6 +27,7 @@ const FNS = ['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'nor
 const CODE = [...CONSTS.map(c => extractConst(src, c)), "var daysPerWeekPref = null, activeYogaStyle = 'flow';", /* 2026-11-30 (v3.709, BL-52): exKey's helpers */
   extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {declare: false, consts: false}),
   ...FNS.map(f => extractFunction(src, f)),
+  /* 2026-12-07 (v3.766, BL-44): applyExerciseSubs reads listedSubsFor */ extractConst(src, 'PROGRESSION_LADDERS'), extractConst(src, 'HOME_SWAP_PROGRAMS'), 'var _homeSwapPools = null;', ...['homeSwapPool', 'swapOptionsFor', 'ladderOf', 'listedSubsFor'].map(f => extractFunction(src, f)),
   // 2026-12-07 (v3.758, BL-39): these fixtures model the v9 move against Strength d1 as it was
   // (6 built-ins, L = 6). v3.758 appended Lateral Raise as a 7th; that change's own move and
   // read-time guard are test-accessory-appends.js. Anchor: the appended row is exactly that one.

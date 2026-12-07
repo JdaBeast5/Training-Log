@@ -26,7 +26,7 @@ const NEW = '4-Way Neck Isometric (hand or band)';
 
 const CONSTS = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'MEDICAL_STYLES', 'EXERCISE_SUBS'];
 const FNS = ['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'applyExerciseSubs', 'parseExKey'];
-const CODE = [...CONSTS.map(c => extractConst(src, c)), ...exKeyChunks(src, {consts: false}), /* 2026-11-30 (v3.709, BL-52): exKey's helpers */ "var DAYS_PER_WEEK_PROGRAMS = " + JSON.stringify([]) + ", DAYS_PER_WEEK_STYLE_CONTAINERS = [];", ...FNS.map(f => extractFunction(src, f))].join('\n');
+const CODE = [...CONSTS.map(c => extractConst(src, c)), ...exKeyChunks(src, {consts: false}), /* 2026-12-07 (v3.766, BL-44): applyExerciseSubs reads listedSubsFor */ extractConst(src, 'PROGRESSION_LADDERS'), extractConst(src, 'HOME_SWAP_PROGRAMS'), 'var _homeSwapPools = null;', ...['homeSwapPool', 'swapOptionsFor', 'ladderOf', 'listedSubsFor'].map(f => extractFunction(src, f)), /* 2026-11-30 (v3.709, BL-52): exKey's helpers */ "var DAYS_PER_WEEK_PROGRAMS = " + JSON.stringify([]) + ", DAYS_PER_WEEK_STYLE_CONTAINERS = [];", ...FNS.map(f => extractFunction(src, f))].join('\n');
 
 async function sandbox(store, body){
   const ctx = vm.createContext({console, __out: null, __store: store});
@@ -100,7 +100,7 @@ test('criterion 3 (swap picker): the real openExerciseSubModal shows the old set
     window.storage = {get: async (k) => (k in __store ? {key: k, value: __store[k]} : null), set: async () => {}, delete: async () => {}};
     function icon(){ return ''; } function escapeHtml(t){ return String(t); } function closeExerciseSubModal(){}
     function entriesForExercise(l){ return l; } function formatLastLoggedSummary(l){ return l.length ? l.map(e => e.date).join(',') : 'none'; }`,
-    [extractConst(src, 'EXERCISE_SUBS'), extractConst(src, 'HOME_SWAP_PROGRAMS'), extractFunction(src, 'homeSwapPool'), extractFunction(src, 'swapOptionsFor'), /* 2026-12-07 (v3.738, BL-111): the picker lists swapOptionsFor */ ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52) */ ...['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'openExerciseSubModal'].map(f => extractFunction(src, f))]);
+    [extractConst(src, 'EXERCISE_SUBS'), extractConst(src, 'HOME_SWAP_PROGRAMS'), extractFunction(src, 'homeSwapPool'), extractFunction(src, 'swapOptionsFor'), /* 2026-12-07 (v3.738, BL-111): the picker lists swapOptionsFor */ extractConst(src, 'PROGRESSION_LADDERS'), extractFunction(src, 'ladderOf'), extractFunction(src, 'listedSubsFor'), /* 2026-12-07 (v3.766, BL-44) */ ...exKeyChunks(src), /* 2026-11-30 (v3.709, BL-52) */ ...['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'openExerciseSubModal'].map(f => extractFunction(src, f))]);
   await w.openExerciseSubModal(1, {name: NEW, sets: '4×15s', noWeight: true, legacyName: 'Neck Bridges', __srcIndex: 1});
   const rows = Object.fromEntries([...w.document.querySelectorAll('.sub-option')].map(el => [el.dataset.name, el.querySelector('.sub-option-history').textContent]));
   assert.deepStrictEqual(rows, {[NEW]: 'none', 'Neck Bridges': '2026-09-01,2026-09-08', 'Chin Tucks': 'none'});
