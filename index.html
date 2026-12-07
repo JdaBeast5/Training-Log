@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.779';
+const APP_VERSION = '3.780';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10350,6 +10350,9 @@ const WHATS_NEW = {
   ]},
   '3.779': { headline: 'Swap shows what you\'re on', points: [
     'In the Swap sheet, the exercise you\'re on now shows its name again (it was drawn in the same colour as its highlight).',
+  ]},
+  '3.780': { headline: 'No stray dot under your name', points: [
+    'The line under your name in the header shows only the parts of your profile you have set, so an empty goal no longer leaves a trailing dot.',
   ]},
 };
 
@@ -40714,7 +40717,9 @@ function renderHeader(){
     // v3.468: no "7-day split" or "45-60 min sessions". Both were fixed text,
     // wrong for most programs (a 4-day upper/lower estimating ~74 min); the
     // workout card shows the real day and its estimate.
-    document.getElementById('headerSub').textContent = `${p.heightFt}'${p.heightIn}" · ${fmtWeight(p.weight)} · ${(GOAL_LABELS[p.goal]||'').toLowerCase()}`;
+    // v3.780: only the parts that are set, as the Settings profile line (v3.771), so
+    // an empty goal leaves no trailing "·" and an empty height no "undefined'".
+    document.getElementById('headerSub').textContent = [p.heightFt ? `${p.heightFt}'${p.heightIn || 0}"` : '', p.weight ? fmtWeight(p.weight) : '', (GOAL_LABELS[p.goal] || '').toLowerCase()].filter(Boolean).join(' · ');
   } else {
     document.getElementById('headerEyebrow').textContent = APP_NAME;
     document.getElementById('headerSub').textContent = 'Set up your profile below to personalize this';
