@@ -38,7 +38,9 @@ test('REAL invocation: top of the range and not a grind → up one loadable step
 
 test('REAL invocation: a grind or a short set → stay, and says why', (assert)=>{
   assert.deepStrictEqual(rec({weight:'135', reps:'8', rpe:'9'}, '4×6-8'), {dir:'same', weight:'135', reps:'8', why:'Stay — RPE 9 last set'});
-  assert.deepStrictEqual(rec({weight:'135', reps:'6', rpe:''}, '4×6-8'), {dir:'same', weight:'135', reps:'8', why:'Stay — aim for 8 reps'}, 'the chip shows the reps to build to');
+  // 2026-12-07 (v3.742, BL-115, owner's ruling 2026-12-06): with no RPE the reps hold too (was reps '8', "Stay — aim for 8 reps").
+  assert.deepStrictEqual(rec({weight:'135', reps:'6', rpe:''}, '4×6-8'), {dir:'same', weight:'135', reps:'6', why:'Same again — add how hard it felt to aim higher'}, 'no RPE: the same set again');
+  assert.deepStrictEqual(rec({weight:'135', reps:'6', rpe:'8'}, '4×6-8'), {dir:'same', weight:'135', reps:'8', why:'Stay — aim for 8 reps'}, 'with an RPE, the chip shows the reps to build to');
   assert.strictEqual(rec({weight:'135', reps:'7', rpe:'6'}, '4×6-8').dir, 'same', 'an easy set below the top still stays (double progression)');
 });
 

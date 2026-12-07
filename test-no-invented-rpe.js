@@ -40,14 +40,15 @@ const DECLS = [/^const prCelebrated = new Set\(\);$/m, /^let coverDropOffer = nu
 const DATE = '2026-11-25';
 const NAME = 'Lateral Raise';
 // The row as renderWorkout draws it from last session (25 × 15 at RPE 8 on every set): numeric placeholders.
-const setRow = i => `<div class="set-row" data-set-idx="${i}" data-ex-idx="0"><span class="set-row-owner">${NAME}</span>
-  <input class="ex-input ex-weight" placeholder="25" value=""><input class="ex-input ex-reps" placeholder="15" value=""><input class="ex-input ex-rpe" placeholder="8" value=""><span class="set-status"></span></div>`;
-const block = n => `<div class="exercise-block" id="b0"><div class="set-chips"></div><div class="exercise"><input type="checkbox" data-idx="0"><div class="ex-name">${NAME}</div><div class="ex-sets"><span>${n}×12-15</span></div></div>
-  <div class="sets-block">${Array.from({length: n}, (_, i) => setRow(i)).join('')}<button class="add-set-btn">Add Set</button></div></div>`;
+// 2026-12-07 (v3.742, BL-115): the lift, its range and last session's set are parameters (o); the defaults are BL-83's Lateral Raise.
+const setRow = (i, o = {}) => `<div class="set-row" data-set-idx="${i}" data-ex-idx="0"><span class="set-row-owner">${o.name || NAME}</span>
+  <input class="ex-input ex-weight" placeholder="${o.w || 25}" value=""><input class="ex-input ex-reps" placeholder="${o.r || 15}" value=""><input class="ex-input ex-rpe" placeholder="8" value=""><span class="set-status"></span></div>`;
+const block = (n, o = {}) => `<div class="exercise-block" id="b0"><div class="set-chips"></div><div class="exercise"><input type="checkbox" data-idx="0"><div class="ex-name">${o.name || NAME}</div><div class="ex-sets"><span>${n}×${o.range || '12-15'}</span></div></div>
+  <div class="sets-block">${Array.from({length: n}, (_, i) => setRow(i, o)).join('')}<button class="add-set-btn">Add Set</button></div></div>`;
 
-function mount(n = 5){
+function mount(n = 5, o = {}){
   const body = extractElementById(src, 'upNext').replace(' hidden>', '>') + extractElementById(src, 'undoToast') + extractElementById(src, 'finishSheet')
-    + extractElementById(src, 'celebrateBanner') + `<div id="exerciseList">${block(n)}</div><div id="dayTitle">Day 1</div>`;
+    + extractElementById(src, 'celebrateBanner') + `<div id="exerciseList">${block(n, o)}</div><div id="dayTitle">Day 1</div>`;
   const { window } = runJsdom(body, `
     var weightUnit = 'lb', distanceUnit = 'km', activeProgram = 'strength', activeDay = 'd1', selectedLogDate = ${JSON.stringify(DATE)}, exerciseDetailPinned = true;
     var restTargetBySlot = {}, SpeechRecognitionCtor = null, undoToastTimeout = null, celebrateTimeout = null, restTimerEndsAt = null, equipmentProfile = null;
@@ -73,7 +74,7 @@ function mount(n = 5){
     function trainingDayNumber(){ return 1; } function fmtDayLabel(d){ return d; } function cycleWeekOf(w){ return w; } function numberMilestoneOn(){ return 0; } function bibLeadLift(){ return null; }
     function openFinishSheet(){ document.getElementById('finishSheet').classList.add('active'); }`,
     [...DECLS, ...FNS, `
-      wireSetsBlock(document.getElementById('b0'), 0, {name: ${JSON.stringify(NAME)}, sets: '${n}x12-15'});
+      wireSetsBlock(document.getElementById('b0'), 0, {name: ${JSON.stringify(o.name || NAME)}, sets: '${n}x${o.range || '12-15'}'});
       renderAllSetChips(); renderUpNext();`]);
   const $ = id => window.document.getElementById(id);
   const flush = async () => { for(let i = 0; i < 8; i++) await new Promise(r => setTimeout(r, 0)); };
@@ -83,7 +84,7 @@ function mount(n = 5){
     const ok = window.logUpNext(); await flush(); $('undoToast').classList.remove('active'); return ok;
   };
   const stored = () => JSON.parse(window.__store['ex:strength:d1:0'] || '[]').find(e => e.date === DATE).sets;
-  const cover = () => ({weight: $('upNextWeight').value, numeral: $('upNextNumeral').querySelector('.cover-w').textContent, why: $('upNextWhy').hidden ? '' : $('upNextWhy').textContent});
+  const cover = () => ({weight: $('upNextWeight').value, reps: $('upNextReps').value, numeral: $('upNextNumeral').querySelector('.cover-w').textContent, why: $('upNextWhy').hidden ? '' : $('upNextWhy').textContent});
   return { window, $, flush, log, stored, cover };
 }
 
@@ -177,5 +178,52 @@ test('criterion 6: between sessions unchanged. Two no-RPE sessions at the top, s
   assert.strictEqual(signal([session('2026-11-18'), session('2026-11-21')]), 'increase', 'two sessions at the top, no RPE');
   assert.notStrictEqual(signal([session('2026-11-21')]), 'increase', 'one session at the top, no RPE');
 });
+
+// v3.742 (BL-115, owner's ruling 2026-12-06, amending BL-83's criterion 4):
+// with no RPE entered, the reps hold too. Short of the top, recommendNextSet
+// returned "Stay — aim for N reps" with the top as the reps whatever the RPE,
+// so one-tap Log stored Bench 5 → 6, Lat Pulldown 11 → 12, Cable Fly 12 → 15.
+// Now, with no RPE, the next set is the same set again; with one entered, the
+// call is unchanged. Sabotage: drop the `rpe == null` branch, and BL-115
+// criteria 1 and 3 fail.
+const SAME_AGAIN = 'Same again — add how hard it felt to aim higher';
+
+test('BL-115 criterion 1: Bench 4×4-6, set 1 at 185×5 with no RPE → the next set is 185×5, same, and one-tap Log stores 185×5', async (assert)=>{
+  const ui = mount(4, {name: 'Bench Press', range: '4-6', w: 185, r: 5});
+  assert.deepStrictEqual([ui.cover().weight, ui.cover().reps], ['185', '5'], 'anchor: set 1 fills 185×5');
+  await ui.log();
+  assert.ok(ui.stored()[0].rpe == null || ui.stored()[0].rpe === '', 'anchor: no RPE stored');
+  assert.deepStrictEqual([ui.cover().weight, ui.cover().reps, ui.cover().why], ['185', '5', SAME_AGAIN]);
+  await ui.log();
+  assert.deepStrictEqual([ui.stored()[1].weight, ui.stored()[1].reps], [185, 5]);
+  const chip = ui.$('b0').querySelector('.set-chip.is-ready');
+  assert.ok(chip && /185×5/.test(chip.textContent), 'the list\'s ready chip shows 185×5 too: ' + (chip && chip.textContent));
+  const rec = ui.window.recommendNextSet({weight: '185', reps: '5', rpe: ''}, '4×4-6', 5, false);
+  assert.strictEqual(rec.dir, 'same');
+});
+
+test('BL-115 criterion 2: the same set with RPE 7 entered → 185×6, "Stay — aim for 6 reps" (unchanged)', async (assert)=>{
+  const ui = mount(4, {name: 'Bench Press', range: '4-6', w: 185, r: 5});
+  await ui.log(7);
+  assert.strictEqual(ui.stored()[0].rpe, 7, 'anchor: RPE 7 stored');
+  assert.deepStrictEqual([ui.cover().weight, ui.cover().reps, ui.cover().why], ['185', '6', 'Stay — aim for 6 reps']);
+});
+
+test('BL-115 criterion 3: Lat Pulldown 3×8-12 at 11 with no RPE → 11; Cable Fly 3×12-15 at 12 → 12', async (assert)=>{
+  for(const [name, range, w, r] of [['Lat Pulldown', '8-12', 120, 11], ['Cable Fly', '12-15', 30, 12]]){
+    const ui = mount(3, {name, range, w, r});
+    await ui.log();
+    assert.deepStrictEqual([ui.cover().weight, ui.cover().reps, ui.cover().why], [String(w), String(r), SAME_AGAIN], name);
+    await ui.log();
+    assert.strictEqual(ui.stored()[1].reps, r, name + ': stored as shown');
+  }
+});
+
+test('BL-115 criterion 4: at the top with no RPE, unchanged (BL-83\'s call)', async (assert)=>{
+  const ui = mount(3, {name: 'Lat Pulldown', range: '8-12', w: 120, r: 12});
+  await ui.log();
+  assert.deepStrictEqual([ui.cover().weight, ui.cover().reps, ui.cover().why], ['120', '12', 'Add how hard it felt to let the weight go up']);
+});
+// BL-115 criterion 5 (between sessions, two no-RPE sessions at the top → increase) is criterion 6 above, unchanged.
 
 run();

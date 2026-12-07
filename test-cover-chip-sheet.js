@@ -99,7 +99,8 @@ test('criterion 3: a ready chip in the list (Then) still logs in one tap', (asse
   const ui = mount();
   ui.window.document.querySelector('#exerciseList .set-chip[data-set-idx="1"]').click();
   assert.strictEqual(ui.window.__commits, 1);
-  assert.strictEqual(ui.reps(1), '6', 'the chip\'s call (aim for 6, the top of 4-6), logged as shown');
+  // 2026-12-07 (v3.742, BL-115, owner's ruling 2026-12-06): set 1 has no RPE, so the call repeats its 5 reps (was '6', "aim for 6").
+  assert.strictEqual(ui.reps(1), '5', 'the chip\'s call (no RPE: the same 5 again), logged as shown');
   assert.ok(!ui.sheetOpen());
 });
 
