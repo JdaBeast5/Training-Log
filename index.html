@@ -1058,6 +1058,21 @@
   /* v3.657 (UX-63, owner C 2026-11-24): in a superset, the other lift's next set, so you can set up the next station. */
   .cover-then{margin-top:4px; font-size:var(--meta-on-spot); font-weight:600;}
   .cover-then[hidden]{display:none;}
+  /* v3.748 (UX-94): the round track and "Log round" (rounds-yoga.png, column A). */
+  .cover-rounds{display:flex; gap:6px; margin-top:10px;}
+  .cover-rounds[hidden]{display:none;}
+  .cover-rounds > i{flex:1; height:6px; border-radius:3px; background:currentColor; opacity:0.3;}
+  .cover-rounds > i.is-done{opacity:1;}
+  .cover-rounds > i.is-now{opacity:1; background:none; box-shadow:inset 0 0 0 1.5px currentColor;}
+  .cover-log-round{display:flex; align-items:center; gap:12px; margin-top:12px; padding-top:12px; border-top:1px solid currentColor; border-top-color:color-mix(in srgb, currentColor 25%, transparent); font-size:var(--meta-on-spot); font-weight:600;}
+  .cover-log-round[hidden]{display:none;}
+  .cover.is-resting .cover-log-round{display:none;} /* the rest has the cover; Log round returns with the round */
+  .cover-log-round > span{flex:1; min-width:0;}
+  .cover-log-round .cover-rest-btn{flex:0 0 auto; padding:0 14px;}
+  .round-dots{display:inline-flex; gap:4px; align-items:center; margin-left:8px; vertical-align:middle;}
+  .round-dots > i{width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--text-3); font-style:normal;}
+  .round-dots > i.is-done{background:var(--text); box-shadow:none;}
+  .round-dots > i.is-none{width:8px; height:2px; border-radius:1px; background:var(--text-3); box-shadow:none;}
   /* v3.648 (MKT-23): the cheer, in the cover's ink and display face; no motion. */
   .cover-cheer{margin-top:6px; font-family:var(--font-display); font-weight:800; font-stretch:68%; font-size:26px; line-height:1.05; letter-spacing:.005em;}
   .cover-cheer small{font-family:var(--font-sans); font-stretch:100%; font-weight:600; font-size:var(--meta-on-spot); margin-left:8px; letter-spacing:0;}
@@ -6125,6 +6140,8 @@
       <span class="cover-of" id="upNextLabel"></span>
     </div>
     <p class="cover-rx" id="upNextTarget"></p>
+    <!-- v3.748 (UX-94): a round group's rounds, one segment each (done, now, to come). -->
+    <div class="cover-rounds" id="upNextRounds" aria-hidden="true" hidden></div>
     <!-- v3.657 (UX-63): in a superset, the other lift's next set (supersetThenLine). -->
     <p class="cover-then" id="upNextThen" hidden></p>
     <!-- v3.648 (MKT-23): the cheer, only when the app raised this lift's weight. -->
@@ -6138,6 +6155,8 @@
     <span class="cover-target-label" id="upNextTargetLabel" hidden>Target</span>
     <div class="cover-numeral" id="upNextNumeral"><span class="cover-w"></span><span class="cover-u"></span><span class="cover-x"></span></div>
     <span class="cover-sr" id="upNextProgress"></span>
+    <!-- v3.748 (UX-94): log the rest of a round in one tap (2 or more items left). -->
+    <div class="cover-log-round" id="upNextRoundRow" hidden><span>Did the round without the phone?</span><button type="button" class="cover-rest-btn" id="upNextLogRound"></button></div>
     <!-- v3.597 (UX-08): rest takes over the cover. Shown while the rest timer
          runs (it follows the timer; startRestTimer is unchanged): the time left
          as the numeral, +30 s and Skip (the timer's own controls), and the next
@@ -8066,7 +8085,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.747';
+const APP_VERSION = '3.748';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10164,6 +10183,10 @@ const WHATS_NEW = {
   ]},
   '3.747': { headline: 'Groundwork for circuits and flows', points: [
     'No visible change yet. Programs can now set out a circuit or a yoga flow as rounds: each exercise once, then rest, then the next round. The first programs to use it come next.',
+  ]},
+  '3.748': { headline: 'Flows and circuits on the cover, round by round', points: [
+    'In a flow or circuit, the cover says where you are ("Round 2 of 3 · Pose 3 of 5"), shows the rounds as a track, and says what comes next ("Then Bridge Hold · no rest", or the rest before the next round).',
+    '"Log round" logs the rest of a round in one tap, with one Undo, and each exercise in the list shows a dot per round.',
   ]},
 };
 
@@ -33012,6 +33035,8 @@ async function renderWorkout(){
     block.className = 'exercise-block superset-pair round-group';
     block.dataset.groupKind = group.kind;
     block.dataset.rounds = String(group.rounds);
+    block.dataset.roundRest = String(group.roundRest); // v3.748 (UX-94): the cover's Then line
+    block.dataset.itemRest = String(group.itemRest);
     const memberHtml = (piece)=> `
       <div class="superset-member" data-ex-idx="${piece.i}"${piece.stepUp != null ? ` data-step-up="${piece.stepUp}"` : ''}>
         <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${first}">
@@ -35200,6 +35225,104 @@ function setCoverThen(text){
   el.hidden = !text;
 }
 
+// v3.748 (UX-94, owner's pick 1, option A): the cover in a round group.
+// "Round 2 of 3 · Pose 3 of 5" (Exercise in a circuit or rehab sequence), the
+// round track, the Then line ("Then Bridge Hold · no rest"; on the round's
+// last item "Then rest 30 s · Round 3 starts with Tree Pose"; while resting
+// before a round, "Round 3 starts with Tree Pose") and "Log round 2 · 3 left"
+// when 2 or more items are left. Called only for a round group's row.
+function roundGroupRest(sec){ return sec % 60 === 0 && sec >= 60 ? `${sec / 60} min` : `${sec} s`; }
+function roundGroupRowName(r){ return ((r.querySelector('.set-row-owner') || {}).textContent || '').trim(); }
+function roundGroupState(block, row){
+  const rows = [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')];
+  const isDone = r => !!r.querySelector('.ex-reps') && r.querySelector('.ex-reps').value !== '';
+  const round = Number(row.dataset.setIdx);
+  const inRound = rows.filter(r => Number(r.dataset.setIdx) === round);
+  const at = inRound.indexOf(row);
+  return {rows, isDone, round, rounds: Number(block.dataset.rounds) || 1, inRound, pos: at + 1,
+    left: inRound.filter(r => !isDone(r)), after: inRound.slice(at + 1).filter(r => !isDone(r)),
+    nextRoundFirst: rows.find(r => Number(r.dataset.setIdx) === round + 1) || null,
+    roundRest: Number(block.dataset.roundRest) || 0, itemRest: Number(block.dataset.itemRest) || 0};
+}
+function renderCoverRound(card, block, row){
+  const st = roundGroupState(block, row);
+  const noun = block.dataset.groupKind === 'flow' ? 'Pose' : 'Exercise';
+  document.getElementById('upNextLabel').textContent = `Round ${st.round + 1} of ${st.rounds} · ${noun} ${st.pos} of ${st.inRound.length}`;
+  const track = document.getElementById('upNextRounds');
+  if(track){
+    track.innerHTML = Array.from({length: st.rounds}, (_, k) => {
+      const done = st.rows.filter(r => Number(r.dataset.setIdx) === k).every(st.isDone);
+      return `<i class="${k === st.round ? 'is-now' : done ? 'is-done' : ''}"></i>`;
+    }).join('');
+    track.hidden = false;
+  }
+  const resting = typeof restTimerEndsAt !== 'undefined' && !!restTimerEndsAt;
+  let then = '';
+  if(resting && st.round > 0 && st.pos === 1 && !st.inRound.some(st.isDone)) then = `Round ${st.round + 1} starts with ${roundGroupRowName(row)}`;
+  else if(st.after.length) then = `Then ${roundGroupRowName(st.after[0])} · ${st.itemRest ? 'rest ' + roundGroupRest(st.itemRest) : 'no rest'}`;
+  else if(st.nextRoundFirst) then = `Then rest ${roundGroupRest(st.roundRest)} · Round ${st.round + 2} starts with ${roundGroupRowName(st.nextRoundFirst)}`;
+  setCoverThen(then);
+  const lr = document.getElementById('upNextRoundRow'), btn = document.getElementById('upNextLogRound');
+  if(lr && btn){
+    lr.hidden = st.left.length < 2;
+    btn.textContent = `Log round ${st.round + 1} · ${st.left.length} left`;
+  }
+}
+// "Flow complete · 3 rounds · all 15 holds logged" ("13 of 15 logged" when
+// some were left; "sets" outside a flow).
+function roundGroupDoneText(block){
+  const rows = [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')];
+  const done = rows.filter(r => r.querySelector('.ex-reps') && r.querySelector('.ex-reps').value !== '').length;
+  const rounds = Number(block.dataset.rounds) || 1, kind = block.dataset.groupKind;
+  const label = (typeof ROUND_GROUP_LABELS !== 'undefined' && ROUND_GROUP_LABELS[kind]) || 'Circuit';
+  return `${label} complete · ${rounds} round${rounds === 1 ? '' : 's'} · ${done === rows.length ? `all ${rows.length} ${kind === 'flow' ? 'holds' : 'sets'}` : `${done} of ${rows.length}`} logged`;
+}
+// "Log round 2 · 3 left": each remaining item of the cover's round, with the
+// value its chip shows, through commitSet in order (so saves, PRs and the
+// group's one round-end rest follow the usual path); then one Undo for all.
+function logCoverRound(){
+  const card = document.getElementById('upNext');
+  const list = document.getElementById('exerciseList');
+  const row = card && card._row;
+  const block = row && row.isConnected && row.closest('.round-group');
+  if(!block) return 0;
+  const st = roundGroupState(block, row);
+  const undo = [];
+  // With no suggestion yet (a first session), the value the cover's Log
+  // would write: a timed target's time (coverTimedValue), or a single written
+  // rep count on work with no weight (as fillSetLogger fills it).
+  const fallback = (r)=>{
+    const head = block.querySelector(`.exercise input[type=checkbox][data-idx="${r.dataset.exIdx}"]`);
+    const target = head && head.closest('.exercise') && head.closest('.exercise').querySelector('.ex-sets > span');
+    if(!target) return null;
+    if(coverSetUnit(target) !== 'reps') return {reps: String(coverTimedValue(target) || '')};
+    const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*$/i.exec(target.textContent.split('×')[1] || '');
+    return one && !r.querySelector('.ex-weight') ? {reps: one[1]} : null;
+  };
+  for(const r of st.left){
+    const chip = list.querySelector(`.set-chip[data-ex-idx="${r.dataset.exIdx}"][data-set-idx="${r.dataset.setIdx}"]`);
+    const values = chip && chip._values && (chip._values.reps || '') !== '' ? chip._values : fallback(r);
+    if(!values || (values.reps || '') === '') break; // a lift with no value to log: the person logs it
+    const before = {};
+    for(const f of ['weight', 'distance', 'rpe', 'reps']){ const el = r.querySelector('.ex-' + f); if(el) before[f] = el.value; }
+    const box = block.querySelector(`.exercise input[type=checkbox][data-idx="${r.dataset.exIdx}"]`);
+    undo.push({r, before, box, wasTicked: !!(box && box.checked)});
+    commitSet(r, values);
+  }
+  if(!undo.length) return 0;
+  showUndoToast(`Logged round ${st.round + 1} · ${undo.length} ${block.dataset.groupKind === 'flow' ? 'holds' : 'sets'}`, ()=>{
+    for(const u of undo.slice().reverse()){
+      writeSetToRow(u.r, u.before, true);
+      if(lastLoggedSetRow === u.r) lastLoggedSetRow = null;
+      if(u.box && !u.wasTicked && u.box.checked && u.box._autoTicked){
+        u.box._autoTicked = false; u.box.checked = false; u.box.dispatchEvent(new Event('change')); closeFinishSheet();
+      }
+    }
+    renderAllSetChips();
+  });
+  return undo.length;
+}
+
 // A placeholder is a suggestion only when it is a number ("185"); otherwise it
 // is the unit hint ("lb", "reps", "RPE") and the card falls back to the set
 // just logged for the same exercise, or empty.
@@ -35213,6 +35336,12 @@ function renderUpNext(){
   if(!card || !list) return;
   const n = findNextSetRow(list);
   card.hidden = false;
+  // v3.748 (UX-94): the round track and "Log round" show only in a round group.
+  { const t = document.getElementById('upNextRounds'), lr = document.getElementById('upNextRoundRow'); if(t) t.hidden = true; if(lr) lr.hidden = true; }
+  // v3.748 (UX-94): a round group just finished ("Flow complete · …") until the next set is logged.
+  const lastRow = typeof lastLoggedSetRow !== 'undefined' && lastLoggedSetRow && lastLoggedSetRow.isConnected ? lastLoggedSetRow : null;
+  const endGroup = lastRow && lastRow.closest('.round-group') && !(n.row && n.row.closest('.round-group') === lastRow.closest('.round-group'))
+    && lastRow.closest('.round-group').dataset.groupKind !== 'interval' ? lastRow.closest('.round-group') : null;
   // v3.593 (UX-06a): the cover. The day and its week/phase line come from the
   // workout card's own header, as renderWorkout just wrote it.
   const textOf = id => { const el = document.getElementById(id); return el ? el.textContent.trim() : ''; };
@@ -35281,7 +35410,8 @@ function renderUpNext(){
     document.getElementById('upNextLift').textContent = 'Session complete';
     // The truth: "All 40 sets logged" only when all are; "38 of 40" when some
     // were left in lifts ticked done.
-    document.getElementById('upNextTarget').textContent = n.done === n.total ? `All ${n.total} sets logged` : `${n.done} of ${n.total} sets logged`;
+    document.getElementById('upNextTarget').textContent = endGroup ? roundGroupDoneText(endGroup) // v3.748 (UX-94)
+      : n.done === n.total ? `All ${n.total} sets logged` : `${n.done} of ${n.total} sets logged`;
     document.getElementById('upNextChips').innerHTML = '';
     hint.hidden = caution.hidden = document.getElementById('upNextWhy').hidden = true;
     renderCoverWarmup(card, null); // v3.656 (UX-62)
@@ -35314,6 +35444,10 @@ function renderUpNext(){
       : presc.replace(/\s*×\s*/, ' × ').replace(/(\d)\s*s(?:ec)?\b/i, '$1 s').replace(/(\d)\s*min\b/i, '$1 min'))
       + (rir ? ' · ' + rir.getAttribute('aria-label') : '') : '';
   setCoverThen(supersetThenLine(list, n.row)); // v3.657 (UX-63)
+  // v3.748 (UX-94): a flow, circuit or rehab sequence speaks in rounds.
+  const roundBlock = n.row.closest('.round-group');
+  if(roundBlock && roundBlock.dataset.groupKind !== 'interval') renderCoverRound(card, roundBlock, n.row);
+  else if(endGroup) document.getElementById('upNextLabel').textContent = roundGroupDoneText(endGroup);
   const chip = list.querySelector(`.set-chip[data-ex-idx="${exIdx}"][data-set-idx="${n.row.dataset.setIdx}"]`);
   const why = document.getElementById('upNextWhy');
   if(why){ why.textContent = (chip && chip._values && chip._values.why) || ''; why.hidden = !why.textContent; }
@@ -35525,6 +35659,9 @@ function syncCoverRest(){
   const resting = !!restTimerEndsAt && !card.hidden && !card.classList.contains('is-rest');
   card.classList.toggle('is-resting', resting);
   box.hidden = !resting;
+  // v3.748 (UX-94): a round group's rest names the round it leads to.
+  { const lbl = box.querySelector('.cover-rest-label'), tier = document.getElementById('restTimerPanelTier');
+    if(lbl) lbl.textContent = tier && /^Rest before round \d+$/.test(tier.textContent) ? tier.textContent : 'Rest'; }
   const drain = document.getElementById('coverDrain');
   if(!resting){ if(drain) drain.style.transform = ''; return; }
   const left = restRemainingSeconds();
@@ -36018,6 +36155,28 @@ function renderSetChips(blockEl, glowRow){
   // No "+" chip: with four sets it wrapped onto a line of its own on every
   // exercise. Adding a set is rare; "+ Add set" stays inside the exercise.
   strip.hidden = rows.length === 0;
+  // v3.748 (UX-94): in a round group, each member's header has a dot per
+  // round: filled once logged, empty if not yet, a dash where it has no set.
+  if(blockEl.classList.contains('round-group')){
+    const rounds = Number(blockEl.dataset.rounds) || 0;
+    blockEl.querySelectorAll('.superset-member').forEach(m => {
+      const idx = m.dataset.exIdx;
+      let dots = m.querySelector('.round-dots');
+      if(!dots){ dots = document.createElement('span'); dots.className = 'round-dots'; (m.querySelector('.exercise') || m).appendChild(dots); }
+      let html = '', done = 0, has = 0;
+      for(let k = 0; k < rounds; k++){
+        const r = blockEl.querySelector(`.sets-block .set-row[data-ex-idx="${idx}"][data-set-idx="${k}"]`);
+        if(!r){ html += '<i class="is-none"></i>'; continue; }
+        has++;
+        const d = !!r.querySelector('.ex-reps') && r.querySelector('.ex-reps').value !== '';
+        if(d) done++;
+        html += `<i${d ? ' class="is-done"' : ''}></i>`;
+      }
+      dots.innerHTML = html;
+      dots.setAttribute('role', 'img');
+      dots.setAttribute('aria-label', `${done} of ${has} round${has === 1 ? '' : 's'} logged`);
+    });
+  }
 }
 
 // [GYM WARM-UP CHIPS, v3.392] The loggable ramp (.warmup-set-row, rendered
@@ -36443,6 +36602,7 @@ function stepSetSheet(field, dir, input){
   });
 })();
 document.getElementById('upNextLog').addEventListener('click', logUpNext);
+document.getElementById('upNextLogRound').addEventListener('click', logCoverRound); // v3.748 (UX-94)
 document.getElementById('upNextAdjust').addEventListener('click', ()=> setCoverAdjust(document.getElementById('upNextAdjust').getAttribute('aria-expanded') !== 'true'));
 document.getElementById('upNextFields').addEventListener('input', ()=> renderCoverNumeral(document.getElementById('upNext')));
 // v3.656 (UX-62): the cover's warm-up line. Done and Skip find the step and
