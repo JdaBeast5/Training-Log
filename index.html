@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.739';
+const APP_VERSION = '3.740';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10026,6 +10026,9 @@ const WHATS_NEW = {
   '3.739': { headline: 'Home programs add home exercises for your body goal', points: [
     'On Bodyweight and Calisthenics, the extra exercises for your body goal are ones you can do at home (no Lat Pulldown), and they only appear once you have picked a body goal in your profile.',
   ]},
+  '3.740': { headline: 'The quick start\'s home picks need no gym', points: [
+    'Choosing "At home" when you set up now picks Bodyweight, Calisthenics or Jump Rope, never a program whose days need a barbell, box, track or pool.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11238,7 +11241,10 @@ function quickStartSteps(){ return [
   {key: 'where', title: 'Where do you train?', options: [{value: 'gym', label: 'At a gym'}, {value: 'home', label: 'At home, bodyweight'}]},
 ]; }
 // "Home, bodyweight": only programs that need no barbell, pool, bike, wall or stations.
-const QUICK_START_HOME_PROGRAMS = new Set(['bodyweight', 'calisthenics', 'jumprope', 'core', 'mobility', 'yoga', 'pilates', 'athletic', 'running', 'desk', 'senior']);
+// v3.740 (BL-113, home audit quick fix 3): only programs whose days need no
+// gym. Athletic, Core, Running and Senior use barbells, cables, boxes, a track
+// or a pool; they come back here once they have home versions.
+const QUICK_START_HOME_PROGRAMS = new Set(['bodyweight', 'calisthenics', 'jumprope', 'mobility', 'yoga', 'pilates', 'desk']);
 function quickStartAllows(key, days, where){
   if(!programs[key] || key === 'medical' || isCustomProgramKey(key)) return false;
   if(where === 'gym' ? !VOLUME_MODIFIER_PROGRAMS.has(key) : !QUICK_START_HOME_PROGRAMS.has(key)) return false;
