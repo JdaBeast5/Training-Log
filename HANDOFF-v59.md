@@ -2080,3 +2080,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a12 BL-115 (with no RPE entered, the reps hold too).
 - v3.742 (BL-115, PR #359): recommendNextSet, short of the top with no RPE, returns the same set ("Same again — add how hard it felt to aim higher"). test-no-invented-rpe's mount takes {name, range, w, r}.
 - **Next:** 75a13 BL-117 (the drop's cue states the drop it suggests).
+- v3.743 (BL-117, PR #360, on #359): dropSetCue(name, n, from, to) states the real drop to 5%; coverDropOffer gains `from` (in memory).
+- **Next:** 75c BL-98 (default sets know compound from single-joint); 75b BL-97 shipped in v3.730.

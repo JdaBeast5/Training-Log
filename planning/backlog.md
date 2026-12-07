@@ -7408,7 +7408,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-drop-set-suggestion.js`. Sabotage: hard-code 25, and the Lateral Raise case fails.
 - **Files:** `index.html` (`dropSetCue`, `setSheetAddDrop`, `renderCoverDrop`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-cover-drop-offer.js`.
 - **Risk:** none beyond copy.
-- **Status:** ready. Roadmap slot 75a13 (owner "All recommended", 2026-12-06; slotted early because it's one line and it's a number the app shows that isn't true).
+- **Status:** done (v3.743, PR #360); was ready. Roadmap slot 75a13 (owner "All recommended", 2026-12-06; slotted early because it's one line and it's a number the app shows that isn't true).
 
 ### BL-118: Home ladders: table rows, split squats, single-leg hinges and the sliding curl (Bodyweight rebuild, part 1)
 - **Why:** the approved rebuild (BL-119) moves a lifter up a step when every set reaches 15, through BL-44's `PROGRESSION_LADDERS`, `listedSubsFor` and `ladderStep`. BL-44 ships the push, pike, pull-up, lever, L-sit and pistol ladders. The rebuild needs four more ladders, and their exercises aren't in the library yet. Splitting them out keeps BL-119 to the program tables and the migration.
