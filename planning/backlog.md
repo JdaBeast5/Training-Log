@@ -1017,7 +1017,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   3. The guardrail still fires below 70% of the estimate.
   4. A valid estimate whose window spans 14–20 days shows no prompt (DOM count 0); the same fixture extended to 21 days shows it (count 1).
 - **Test plan:** new `test-calorie-checkin.js`. Sabotage: drop the 21-day span check, and criterion 4 must fail. **Risk:** a new stored key (approved, D5), and targets everywhere change. **Files:** `index.html`, `sw.js`, the test.
-- **Status:** ready (after BL-17, and no sooner than 21 days after BL-17's merge) (owner yes 2026-11-08, D5). A run that picks it first checks BL-17's merge date on `origin/Branch-1`; if it's under 21 days, skip it as if it weren't ready.
+- **Status:** done (v3.757, PR #374); was ready (after BL-17, and no sooner than 21 days after BL-17's merge) (owner yes 2026-11-08, D5). A run that picks it first checks BL-17's merge date on `origin/Branch-1`; if it's under 21 days, skip it as if it weren't ready.
 
 ### BL-28: Saved meals
 - **Why:** MacroFactor and Cronometer offer saved meals (research §5). There's no equivalent here. "My Foods" (`custom-foods`, 35002) holds single items only.
