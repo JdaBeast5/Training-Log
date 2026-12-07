@@ -6388,7 +6388,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Risk:** low to medium. It only adds to the parsed rows in memory, and writes what UX-74 writes.
   - Strong's and Hevy's exact CSV formats are still unverified against a real export (BL-29). The fixture follows BL-29's documented columns. The title column names come from the same third-party importer documentation.
   - Not a stored-data change.
-- **Status:** ready (owner 2026-11-30; after UX-74). Roadmap slot 75e.
+- **Status:** done (v3.746, PR #363); was ready (owner 2026-11-30; after UX-74). Roadmap slot 75e.
 
 ### BL-96: Your history follows the lift into a new routine
 - **Why:** this is the design-engineer's point 1, corrected in code; see the section intro.

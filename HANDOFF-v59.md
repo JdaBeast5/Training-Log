@@ -2086,3 +2086,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75d UX-74 (the routine builder); check its "ready after" list and the renders in tools/design/byo/renders/ first.
 - v3.745 (UX-74, PR #362): `#routineBuilder` overlay; `openRoutineBuilder(from, key)`, `startRoutine`, `updateCustomProgram`, `wireRoutineBuilder`; `createCustomProgram(name, n, days)`; Settings' list is `.rb-routine-row` rows + `#buildRoutineBtn` (the old #customProgCreate form is gone). test-routine-builder exports `boot`/`build4x6` for test-tap-counts. Harness states builder-day-402/904.
 - **Next:** 75e BL-93 ("Make it your program?" after a Strong or Hevy import).
+- v3.746 (BL-93, PR #363): parsed rows carry `title`; `parsed.noRepRows`; `routineFromExport(parsed)`; `#importRoutineSheet` (showImportRoutineSheet / makeImportedRoutine / wireImportRoutineSheet) after a successful import. `routineDefaultName(base)`.
+- **Next:** 75f BL-101 (groups: N exercises in rounds) — the model later items build on.
