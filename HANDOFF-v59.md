@@ -2092,3 +2092,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75g UX-94 (the flow and circuit cover).
 - v3.748 (UX-94, PR #365, on #364): `renderCoverRound`, `roundGroupState`, `roundGroupDoneText`, `logCoverRound` (called only for a round group, so the cover suites' sandboxes didn't change); #upNextRounds, #upNextRoundRow/#upNextLogRound; dots inline in renderSetChips; syncCoverRest labels "Rest before round N" from #restTimerPanelTier. assembleGroup writes data-round-rest/-item-rest.
 - **Next:** 75h UX-95 (interval groups as a countdown on the cover).
+- v3.749 (UX-95, PR #366, on #365): `playCue`, `intervalRun`, `startInterval`/`intervalTick`/`intervalPrimary`/`intervalSkip`/`renderCoverInterval`; an interval group may be size 1; logUpNext hands the primary button to the countdown on an interval block; interval rows rest 0. Unverified: tones with the iOS silent switch.
+- **Next:** 75i BL-102 (progression by group kind).
