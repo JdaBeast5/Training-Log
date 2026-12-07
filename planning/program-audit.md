@@ -542,3 +542,184 @@ These are the 9 `content-exercises.js` entries for BL-118 (`planning/backlog.md`
   - For an unsupervised home lifter, starting low limits the severe soreness that makes people drop the exercise.
 - **What I'd change: one line, no numbers.** Re-word the BL-118 source note so it doesn't imply the dose is Petersen's. Something like: "[PET11] start (2×5, once a week), held at a lower volume per [CUT20]", with the new key [CUT20]: Cuthbert et al. 2020, Sports Med 50(1):83-99. The in-app "why" text should say the same.
 - **Not a change, but worth noting.** The spec keys the 4 weeks to the date of the first logged Nordic set, not to sessions. A lifter who logs one Nordic session and then stops for 3 weeks comes back to 3×5-8 having done one exposure. A session count ("the first 4 sessions with a Nordic set, or 4 weeks, whichever comes later") would track the protocol's intent more closely. That would change BL-118's acceptance criterion 3, so it's the owner's call, not the builder's.
+
+## Category audit and 7-day Bodyweight (2026-12-07)
+Written against origin/Branch-1 `0da298d` (`APP_VERSION` 3.781, `SCHEMA_VERSION` 16). Node evaluated the real `exerciseInfo` (357 entries; `index.html` adds none inline), `programs`, `PROGRAM_DAY_COUNT_VARIANTS`, `EXERCISE_MOVE`, `CARE_TYPE_TAG` and the home pools. The rest figures come from the real `restUnitKind`, `getDefaultRestSeconds` and `getRestReasonLabel`. The migration figures come from the real `relocateStampedEntries`, run over a fixture store. No app code or tests were changed.
+
+### A. How I judged "wrong"
+The owner already settled what a category means (BL-59, owner yes 2026-11-08; BL-40 for Wall Squat). A category says how the app **treats** a movement, not only which body part it works:
+- loaded strength patterns get a pattern category (`push`, `pull`, `squat`, `hinge`, `lunge`, `shoulder`, `arms`, `calf`, `isolation-leg`);
+- mobility, rehab moves, holds and drills that are never taken near failure go to `core`. That gives them no RIR label, no warm-up ramp, no accumulation set and mobility rest.
+
+So Chair Pose, Chaturanga, Deep Squat Hold, Horse Stance, Wall Slides, Shoulder CARs and Band Dislocates are `core` **on purpose**, and I don't relist them. An entry counts as an error here only if its category breaks that rule, or if no category can describe it (section C). The visible problem left after that is the Learn **label** "Core" on 99 stretches, rehab moves and Tai Chi forms. Section D fixes it as a display-only change.
+
+### B. Correction table (clear errors)
+| # | Exercise | Now | Proposed | Why | Owner? |
+|---|---|---|---|---|---|
+| 1 | Dip (Bar/Ring) | `arms` | `push` | A multi-joint press (pecs, front delts, triceps), loaded and taken near failure. `arms` flags only Elbow/Wrist and Hands/Fingers, so a resting **shoulder** is never flagged, and dips load the shoulder in end-range extension [MCK21]. | Yes (muscle-group totals) |
+| 2–14 | 13 grappling drills: Hip Escape (Shrimping), Bridge & Roll (Upa Escape), Technical Stand-up, Guard Retention Drill, Knee Slice Pass, Torreando Pass, Combat Base Drill, Double Leg Takedown, Single Leg Takedown, Rear Naked Choke Drill, Armbar from Guard Drill, Mount Control & Maintenance, Positional Sparring (Guard Retention) | `core` | new `grapple` (section C) | Partner technique work labelled "Core" that flags only Lower Back. BJJ injuries cluster at the knee, shoulder and elbow [BJJ24]. | Yes (new category; muscle-group totals) |
+| 15 | Sprawl Drills | `kick` | `grapple` | Takedown defence. BL-59 put it in `kick` because no grappling category existed; Learn now labels it "Striking". Moving it re-opens BL-59's choice, so it's the owner's call; it can stay `kick` if preferred. | Yes (re-opens BL-59) |
+| 16 | Wall Sit | `squat` | `core`, plus the overrides below | The same isometric hold as Wall Squat (isometric), which BL-40 filed `core` under BL-59's hold rule. As `squat` it counts as quad hypertrophy volume, rests 150 s as a "compound" and adds a 4-minute warm-up allowance to the day. | Yes (muscle-group totals) |
+
+**What changes for the lifter.** "Unchanged" means checked with the real tables.
+
+**1. Dip (Bar/Ring) → `push`.** It's in Calisthenics d1 at all 7 day counts (`4×8-12`; `3×8-12` at 1 day).
+- **Learn label:** Arms → Push.
+- **Care regions:** Elbow/Wrist and Hands/Fingers become Shoulder, Elbow/Wrist and Chest. A resting shoulder or chest now flags dips. A resting Hands/Fingers no longer does.
+- **Care swap:** on Calisthenics (a home pool), none today, because no `arms` alternative is in the pool. After the change it's "Push-up (partial range)", "reduces end-range shoulder loading".
+- **Rest:** 90 s "Hypertrophy · isolation" → 150 s "Hypertrophy · compound".
+- **RIR label:** "0–2 RIR" → "1–3 RIR".
+- **Warm-up:** now eligible. The ramp appears only when the logged dip load reaches 30 lb (`WARMUP_MIN_WORKING_WEIGHT_GENERIC`). The day's time estimate doesn't change, because d1 already has an eligible lift.
+- **Load step:** 2.5 lb → 5 lb floor (or 2% of e1RM if that's larger).
+- **MET:** 4 → 5.5.
+- **Compound:** Dip can now be one of Progress's lead lifts (`progressLeadLifts`). Accumulation doesn't apply, because Calisthenics isn't in `VOLUME_MODIFIER_PROGRAMS`.
+- **Muscle group:** Arms → Chest & Shoulders. That moves past weeks' Arms and Chest & Shoulders set totals and the landmark labels (read-time; no stored data changes). The BL-20 ledger counts by name and is unchanged.
+- **Icon:** unchanged (`EXERCISE_MOVE` tricepsExt).
+- **Test re-pins:** `test-exercise-substitution.js` `CROSS_ALLOWED` gains `Dip (Bar/Ring) -> Triceps Dip` and `Triceps Dip -> Dip (Bar/Ring)`. The two Close-Grip pairs already listed become same-group and stay harmless.
+
+**2–15. The grappling drills → `grapple`.** They're in Grappling at every day count (all `noWeight`), and Sprawl is also in MMA.
+- **Learn label:** Core (Striking for Sprawl) → Grappling.
+- **Care regions:** Lower Back alone becomes Knee, Hip, Lower Back, Shoulder, Elbow/Wrist and Neck (Sprawl today: Hip, Knee, Ankle/Foot).
+- **Care swap:** Bird Dog stays first (Sprawl: Hip CARs → Bird Dog).
+- **Rest:** needs the rule in section C, or Double Leg Takedown `5×5` jumps from 45 s to 240 s "Strength range · low reps", and Technical Stand-up `3×6/side` from 45 s to 90 s. With the rule, rep drills get 60 s and timed drills and rounds 60 s, against today's 45 s mobility and 60 s rounds.
+- **RIR label:** none, as today. That needs `grapple` in `RIR_NO_LABEL_CATEGORIES`, or the default gives a technique drill "0–2 RIR".
+- **MET:** 4 → 6 [CMP11].
+- **Muscle group:** Core → Combat, which has no landmark. A grappler's Core sets drop to their trunk work: Grappling d1 alone puts 15 drill sets into Core today. Past weeks' Core totals and year-recap Core sets change (read-time).
+- **Learn search:** "core" stops finding these; "grappl" finds them.
+- **Unchanged:** warm-up (not eligible), compound, icon (every drill has an `EXERCISE_MOVE`).
+- **Test re-pins:** `test-category-corrections.js` pins Sprawl = `kick` (MOVED.kick) and its group = Combat. The group stays Combat; the category pin moves.
+
+**16. Wall Sit → `core`.** It's used only as a Care swap (the `squat` and `isolation-leg` alternatives and a Hypertension swap). It's in no program slot.
+- **Same change:** add `'Wall Sit': ['Knee','Hip']` to `EXERCISE_REGION_OVERRIDE` and `'Wall Sit': null` to `EXERCISE_SUBSTITUTE_OVERRIDE`, as Wall Squat (isometric) has. Without them a resting knee stops flagging it, because `core` flags Lower Back.
+- **Learn label:** Squat → Core.
+- **Care regions:** unchanged (the override).
+- **Rest:** 150 s → 45 s "Mobility" when `noWeight`, or 90 s otherwise.
+- **Warm-up allowance:** no longer added.
+- **Load step:** 5 → 2.5. **MET:** 6 → 4.
+- **Muscle group:** Legs (Quads) → Core.
+- **RIR:** none either way (a timed row).
+- **Guards:** `test-region-override.js` 149 and 178 assert the `squat` swap *is* Wall Sit (category-independent, unaffected). Add Wall Sit to the region-override sweep's count.
+
+### C. Classes with no right category, and the smallest fix
+1. **Grappling (13 drills, plus Sprawl).** The smallest fix is one new key, `grapple`, in every category table in one version, as BL-59 did for `calf`. `test-category-corrections.js` criterion 4 sweeps for gaps.
+   - `RB_CATEGORY_LABELS`: `grapple: 'Grappling'`.
+   - `CATEGORY_TO_REGIONS`: `grapple: ['Knee','Hip','Lower Back','Shoulder','Elbow/Wrist','Neck']`.
+   - `CAT_TO_ICON`: `grapple: 'core'` (fallback only).
+   - `CATEGORY_MET`: `grapple: 6`.
+   - `CATEGORY_LOAD_INCREMENT`: `grapple: 2.5` (unused; the rows are `noWeight`).
+   - `MUSCLE_GROUP_MAP`: `grapple: 'Combat'`.
+   - `SUBSTITUTION_MAP`: `grapple: {alts:['Bird Dog','Hip CARs'], why:'keeps the trunk and hips moving with no partner and no impact'}`.
+   - `RIR_NO_LABEL_CATEGORIES`: add `'grapple'`.
+   - `restUnitKind`: `if(cat === 'grapple') return unitKind ? 'rounds' : 'drill';`, with `REST_BY_UNIT.drill = {sec: 60, label: 'Technique drill · short reset'}` [PRAC].
+   - Not in `WARMUP_ELIGIBLE_CATEGORIES` or `COMPOUND_CATEGORIES`.
+2. **Mobility, stretching and rehab moves filed `core` (99 entries).** The category is right by BL-59's rule; the label isn't. Section D.
+3. **Lower-leg front (Tibialis Raise, Heel Walk, Banded Dorsiflexion).** `calf` would be the antagonist; the audit said so for D-9. They stay `core`, and their regions are already overridden. Section D labels Tibialis Raise "Strengthen". Heel Walk and Banded Dorsiflexion have no `EXERCISE_MOVE` and keep "Core". Giving Banded Dorsiflexion `'mobility'` would make it "Mobility".
+4. **Neck (Neck Bridges, 4-Way Neck Isometric).** No neck category exists. Their regions are overridden and correct. Section D labels 4-Way Neck "Mobility" through its move, and Neck Bridges keeps "Core". Left as is: low traffic, and both read acceptably.
+5. **Board-sport drills (Surfboard Pop-Up, Skimboard Run-and-Drop, Wakeboard Edge Transition: `jump`) and the paddle simulations (`core`).** Their treatment fits: no RIR, plyometric or mobility rest, no goal sets. Debatable, so left.
+
+### D. The label fix (display only, no behaviour change)
+`exerciseCategoryLabel(cat, name)`. When `cat === 'core'` and `EXERCISE_MOVE[name] === 'mobility'`, it returns `CARE_TYPE_TAG[name]` capitalised ("Stretch", "Strengthen" or "Mobility": Care's own tag for the same card), else "Mobility". Otherwise it behaves as today. Both callers pass the name: the routine-builder rows and `buildExerciseSearchResultHtml`.
+- **Measured result (grappling excluded):** 75 entries read "Mobility" (yoga and partner poses, CARs, foam rolling, Tai Chi forms, breathing, jaw and nerve glides, five Pilates mat moves). 12 read "Stretch" (the wrist, neck, calf, hamstring, pec and IT-band stretches, and Pigeon Pose). 12 read "Strengthen" (Quad Set, Straight Leg Raise, Terminal Knee Extension, Clamshell, Side-Lying Hip Abduction, Tibialis Raise, Eccentric Wrist Extension, Grip Strengthening, Prone Y-T-W Raises, Isometric Shoulder Hold, Single-Leg Balance, Chin Tucks).
+- **Still "Core", correctly:** planks, crunches, carries, hanging raises and Bird Dog (its move is `corePlank`).
+- **Still "Core", acceptable:** the BL-59 holds (Chair Pose, Warrior II, Chaturanga, Deep Squat Hold, Horse Stance, Bow Stance, Wall Squat).
+- **Behaviour:** none. Search ranking still matches on the stored category text.
+- **Owner?** No; display only.
+
+### E. Safety gaps found on the way (not category changes)
+These come from BL-59's settled `core` holds, which flag only Lower Back. The established fix is `EXERCISE_REGION_OVERRIDE`, as BL-40 did for Wall Squat. Each needs a matching `EXERCISE_SUBSTITUTE_OVERRIDE` entry (`null`, or a named swap), because an override name never falls back to the category swap.
+- **Chaturanga** (yoga, 10 slots): `['Shoulder','Elbow/Wrist','Chest']`.
+- **Downward Dog** (10) and **Double Downward Dog (Stacked)** (3): `['Shoulder','Elbow/Wrist']`.
+- **L-sit Hold** (8; Calisthenics, Climbing) and **Tuck L-sit Hold**: `['Shoulder','Elbow/Wrist','Lower Back']`.
+- **Chair Pose** (10), **Partner Chair Pose** (6), **Horse Stance Hold** (3) and **Deep Squat Hold** (24, including Bodyweight's Core & Mobility day): `['Knee','Hip']`.
+- **Warrior II** (28), **Partner Warrior II Flow** (3) and **Bow Stance Transitions** (3): `['Knee','Hip']`.
+- **Triceps Dip** (`arms`; after section F it's in no program, but it's still a swap target from Dip): `['Shoulder','Elbow/Wrist']` [MCK21]. Bench dips need the most shoulder extension of the dip variants.
+
+### F. The 7-day Bodyweight plan
+**Design:** the 6-day plan unchanged, with its Full Rest day (d7) turned into an easy walk-and-mobility day. That's BL-119's own recommendation, and the app's rule for every other program's 7-day plan: "n=7 shares n=6's training days, and the extra slot is a light rest-tagged day" (`test-configurable-training-days.js` 105–112). Days d1–d6 copy `PROGRAM_DAY_COUNT_VARIANTS.bodyweight[6]` exactly (labels, plates, durations and rows). The variant's `short` ("The 6-day plan, plus one deliberately easy recovery day") and `overview` ("The 6-day plan unchanged, with the rest slot turned into light mobility. Even training daily, one day should load nothing near failure.") stay word for word, and both become true.
+
+| Day | Label / sub | Plate | Exercises (all `noWeight:true`) |
+|---|---|---|---|
+| d1 | Day 1 · Upper A | p-red 25, ~35 min | Push-up 3×6-15; Table Row 3×6-15; Pike Push-up 3×6-15; Table Row (knees bent) 3×6-15; Diamond Push-up 2×6-15 |
+| d2 | Day 2 · Lower A | p-blue 20, ~35 min | Split Squat 3×6-15/leg; Glute Bridge 3×6-15; Bodyweight Squat 3×6-15; Sliding Leg Curl 3×6-15; Plank 3×20-45s |
+| d3 | Day 3 · Core & Mobility | p-yellow 15, ~25 min | Hollow Body Hold 2×20-45s; Side Plank 2×20-45s/side; Bird Dog 2×6-15/side; Cat-Cow Mobility 2×10; Deep Squat Hold 2×20-45s |
+| d4 | Day 4 · Upper B | p-green 10, ~35 min | Pike Push-up 3×6-15; Table Row 3×6-15; Push-up 3×6-15; Towel Door Row 3×6-15; Superman Hold 2×20-45s |
+| d5 | Day 5 · Lower B | p-off 5, ~35 min | Bulgarian Split Squat 3×6-15/leg; Single-Leg Glute Bridge 3×6-15/leg; Nordic Curl 2×3-5; Single-Leg Calf Raise 3×6-15/leg; Side Plank 2×20-45s/side |
+| d6 | Day 6 · Low-Impact Full Body | p-off 5, ~25 min | Bodyweight Squat 2×6-15; Incline Push-up 2×6-15; Table Row (knees bent) 2×6-15; Glute Bridge 2×6-15; Bird Dog 2×6-15/side |
+| d7 | Day 7 · Mobility & Easy Cardio | p-white —, ~25 min, `rest:true` | note (the old 7-day d3 note, kept verbatim): "20-30 minutes of easy walking or cycling plus loose mobility, at conversational pace. Nothing is loaded near failure." |
+
+**Checked against BL-119's rules** (computed with `test-bodyweight-rebuild.js`'s own counting: the easy days and the Diamond triceps slot are excluded):
+- **Home equipment only:** every name is already in the 6-day plan, which passes BL-119 criterion 1 (BL-111 pool, no bar).
+- **Dose:** every working row is 2–3 sets of 6–15 reps or 20–45 s. The two exceptions are BL-119's own: Nordic Curl 2×3-5 (BL-118's intro dose [PET11]) and Cat-Cow 2×10 (mobility).
+- **Weekly direct sets per pattern:** push 12, pull 12, knee 9, hip 11, all within 9–12. Each pattern gets 2 hard days a week; counting the easy days: push 14, pull 14, knee 11, hip 13.
+- **One day that loads nothing near failure:** d7 (`rest:true`, plateNum "—", not "OFF", which is the Strength 7-day test's rule). d3 and d6 are 2-set easy days too.
+- **Honest trade-off:** there is no full rest day. That's what choosing 7 days means; d7 is the recovery day.
+
+**Build notes:**
+- **Tests:** in `test-configurable-training-days.js` 155–162, delete the Bodyweight special case, so `subs6 == subs7` holds for Bodyweight like every other program. Re-pin the `test-bodyweight-rebuild.js` criterion 7 hash, and extend its `WEEKS` to 7.
+- **Home pools change unless kept.** The old 7-day plan is the only place 11 names enter Bodyweight's `homeSwapPool`: Bicycle Crunch, Burpees, Calf Raise, Chin-up, Decline Push-up, Inverted Row, Jump Squat, Mountain Climbers, Pull-ups (or assisted), Push-up to Plank and Triceps Dip. Seven of them also leave Calisthenics' pool.
+  - Measured with the real `swapOptionsFor`, two **real Calisthenics slots** lose options: Dip (Bar/Ring) loses its only swap, Triceps Dip, and Muscle-up loses Chin-up.
+  - Keep both pools identical: add the 11 names to `HOME_POOL_EXTRAS` with a comment. Whether bar moves should leave Bodyweight's pool is a separate owner question.
+  - `HOME_EXERCISE_SUBS.bodyweight['Triceps Dip']` becomes unused (harmless; flag, don't delete).
+
+### G. Migration notes for `ex:bodyweight:v7:…` (needs owner: stored-data change)
+**Mechanism (as BL-119):**
+- `SCHEMA_VERSION` 16 → 17.
+- A frozen `BODYWEIGHT_OLD_LAYOUTS_V17 = {7: {d1: ['Push-up','Pike Push-up','Decline Push-up','Triceps Dip','Plank'], d2: ['Pull-ups (or assisted)','Chin-up','Inverted Row','Superman Hold'], d4: ['Bodyweight Squat','Bulgarian Split Squat','Glute Bridge','Nordic Curl','Calf Raise'], d5: ['Burpees','Mountain Climbers','Jump Squat','Push-up to Plank'], d6: ['Hollow Body Hold','Plank','Bicycle Crunch','Cat-Cow Mobility'], d7: ['Decline Push-up','Chin-up','Bulgarian Split Squat','Nordic Curl']}}`.
+- `relocateStampedEntries` over variant 7 with backup key `migration-backup-v17`.
+- A `finishBodyweight7Move` that runs after `finishBodyweightRebuildMove`, with its own pending flag and the stamp held at 16 until it succeeds.
+- No `legacySlotOwners` entries are needed. Unstamped entries on a `v7:` key are never read as a slot's own (`legacyEntriesUnambiguous` is false on a day-count variant), so they're already excluded from suggestions, and history views still list them.
+
+**Name-stamped entries that move** (verified with the real function):
+| Old slot | Exercise | New slot |
+|---|---|---|
+| v7:d1:1 | Pike Push-up | v7:d1:2 (Upper A), **but only on dates with no Decline Push-up entry in d1:2** (see below) |
+| v7:d1:4 | Plank | v7:d2:4 (Lower A) |
+| v7:d2:3 | Superman Hold | v7:d4:4 (Upper B) |
+| v7:d4:0 | Bodyweight Squat | v7:d2:2 (Lower A; the first match, ahead of d6:0) |
+| v7:d4:1 | Bulgarian Split Squat | v7:d5:0 (Lower B) |
+| v7:d4:2 | Glute Bridge | v7:d2:1 (Lower A; ahead of d6:3) |
+| v7:d4:3 | Nordic Curl | v7:d5:2 (Lower B) |
+| v7:d6:0 | Hollow Body Hold | v7:d3:0 (Core & Mobility) |
+| v7:d6:1 | Plank | v7:d2:4 |
+| v7:d6:3 | Cat-Cow Mobility | v7:d3:3 |
+| v7:d7:2 | Bulgarian Split Squat | v7:d5:0 |
+| v7:d7:3 | Nordic Curl | v7:d5:2 |
+
+**Stay where they are:**
+- **Still in its slot:** v7:d1:0 Push-up.
+- **No longer written:** Decline Push-up (d1:2, d7:0), Triceps Dip (d1:3), Pull-ups (or assisted) (d2:0), Chin-up (d2:1, d7:1), Inverted Row (d2:2), Calf Raise (d4:4; Single-Leg Calf Raise is a different name), Burpees, Mountain Climbers, Jump Squat and Push-up to Plank (d5:0–3), and Bicycle Crunch (d6:2). Their history stays under the old key, where Progress and the by-name index (BL-96) find it.
+- **Every unstamped entry** (logged before BL-51, v3.535).
+
+**Stored swaps:**
+- **Deleted:** `exercise-sub:bodyweight:v7:` at every old index whose exercise changed: d1:1–4, d2:0–3, d4:0–4, d5:0–3, d6:0–3 and d7:0–3. The lifter picks again (BL-73).
+- **Kept:** d1:0 (Push-up).
+- **Untouched:** substitute history under `:sub:` keys.
+
+**Two edge cases the owner should know about** (both are `relocateStampedEntries`' existing rules, which BL-119 accepted too):
+1. **"Never two entries for one date."** In the old Push day, Pike Push-up (d1:1) and Decline Push-up (d1:2) were logged on the same date. Pike's target is d1:2, so on any date where Decline already sits there, the Pike entry **stays at v7:d1:1** (now Table Row's slot). It's stamped, so it is never read as Table Row's history, and Progress still finds it by name. Nothing is lost; it just doesn't move.
+2. **Two old slots feeding one new slot on the same date.** Plank (old d1:4 and d6:1), Bulgarian Split Squat (old d4:1 and d7:2) and Nordic Curl (old d4:3 and d7:3) each merge into one slot. If a lifter logged both old days on the same calendar date, the second entry is treated as "already there" and removed from its source. It can be recovered only from `migration-backup-v17`. This is rare (two training days on one date), but tell the owner to **export a backup before merging**.
+
+**The owner sends:** "I confirm the 7-day Bodyweight rebuild as written: the 7-day plan becomes the 6-day plan plus an easy walk-and-mobility day; a schema 17 migration, with a backup first, moves each name-stamped `v7` entry to the slot that now holds its exercise and leaves everything else where it is; I've exported a backup."
+
+### H. Which items need the owner
+- **Needs the owner:**
+  - #1 Dip, #2–14 grappling and #16 Wall Sit: they change read-time Muscle-group totals and landmark labels for past weeks. No stored data changes, and no migration is needed, as with BL-59.
+  - #15 Sprawl: it re-opens BL-59's settled `kick`.
+  - The 7-day Bodyweight plan: a stored-data change, schema 17.
+- **No owner sign-off needed:**
+  - The label fix (D): display only.
+  - The region overrides (E): they add Care cautions and change no data. They are safety-relevant and should go first.
+  - The `HOME_POOL_EXTRAS` additions: they keep today's swap lists.
+
+### I. Checked and left (correct or debatable, not errors)
+- **Settled earlier:** Leg Curl and Seated Leg Curl `hinge` (M-8); Cable Fly `push` (BL-98); the carries `core` (BL-71); the BL-59 holds and mobility moves `core`.
+- **Grip twins:** Grip Strengthening (`core`, a Care rehab move) and Grip Strengthening (light) (`arms`, the loaded-elbow swap). They're inconsistent, but each fits its role.
+- **Rehab moves:** Prone Y-T-W Raises, Eccentric Wrist Extension and the knee rehab trio stay `core`. Moving them to `shoulder`, `arms` or `isolation-leg` would give rehab work an RIR label ("Stop 0–2 reps short"), and add a warm-up allowance for the shoulder moves. That's worse than the label fix.
+- **DB Shoulder Press** `shoulder` vs Overhead Press `push`: debatable.
+- **Pike Push-up / Elevated Pike Push-up** `shoulder`: debatable.
+- **Overhead Squat and Jerk Dip Squat** `oly`: correct.
+
+**New source keys:**
+- [MCK21]: McKenzie A. et al. 2021, "Glenohumeral Extension and the Dip: Considerations for the Strength and Conditioning Professional", Strength Cond J 43(1):93-100 (abstract and secondary summaries; the follow-up IJERPH 2022 study found that bench dips need the most shoulder extension of the variants). https://researchportal.scu.edu.au/esploro/outputs/journalArticle/Glenohumeral-Extension-and-the-Dip-Considerations/991012911500402368
+- [BJJ24]: an integrative systematic review of jiu-jitsu injuries, Rev Bras Ortop 2024 (7 studies, 2,847 practitioners): knee most affected, then chest and ribs, then shoulder. A 2021 survey of 1,140 athletes (Orthop J Sports Med, doi 10.1177/23259671211062568): knee 27.1%, elbow prominent. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11193589/
+- [CMP11]: Ainsworth et al. 2011, Compendium of Physical Activities, MSSE 43(8):1575-1581: wrestling 6.0 MET.
