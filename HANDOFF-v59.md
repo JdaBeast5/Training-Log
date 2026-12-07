@@ -2115,3 +2115,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.768 BIZ-15 build (PR #385, on #384):** CLINICAL_ACK_KEY, maybeShowClinicalAck (from saveActiveProgram), acknowledgeClinical, #clinicalAckSheet, formVideoAllowed. Skipped UX-88/UX-89 (need re-spec) and BL-118 (needs auditor cues).
 - **v3.769 UX-103 (PR #386, on #385):** #yearRecapToday, renderYearRecapToday, yearRecapTodayHtml; computeYearRecapCards returns details.
 - **v3.770 UX-104 (PR #387, on #386):** .cover.is-drop-offer .cover-lift-row margin-top:auto, the band's margin-top 0, its strong hidden; renderUpNext focuses coverDropOffer.exIdx.
+- **v3.771 UX-105 (PR #388, on #387):** exerciseCategoryLabel (RB_CATEGORY_LABELS shared; isolation-leg → Leg isolation), renderProfileSummary filter, eyebrow 'goal', accumulatedSets plural.

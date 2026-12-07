@@ -7512,7 +7512,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** new `test-label-fixes.js`. Sabotage: revert the plural, and its case fails. **Read first:** `test-header-refresh.js` (pins the eyebrow).
 - **Files:** `index.html` (38524, 31903, Learn's category label, the profile line; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** none beyond copy.
-- **Status:** ready. Roadmap slot 97c (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.771, PR #388); was ready. Roadmap slot 97c (owner "All recommended", 2026-12-06).
 
 ### BL-120: "Estimate nutrition" and "Find recipes" say why nothing happened (N12, dead ends)
 - **Why (tester, v3.728, `r5.js`, `r6.js`):** with an empty field, `#describeFoodSubmit` and `#recipeFinderSubmit` (index.html:6585, 6591) do nothing at all: no message, no focus.
