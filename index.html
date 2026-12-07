@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.780';
+const APP_VERSION = '3.781';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10353,6 +10353,9 @@ const WHATS_NEW = {
   ]},
   '3.780': { headline: 'No stray dot under your name', points: [
     'The line under your name in the header shows only the parts of your profile you have set, so an empty goal no longer leaves a trailing dot.',
+  ]},
+  '3.781': { headline: 'Undo stays off the drop set', points: [
+    'When a drop set is offered, the Undo pill now sits above the lift, the weight and the cue instead of covering the cue.',
   ]},
 };
 
@@ -34348,7 +34351,11 @@ function syncUndoToastClearance(){
     const bar = document.querySelector('.nav-pills'), barTop = bar ? bar.getBoundingClientRect().top : H;
     const start = (barTop > H / 2 && barTop < H ? barTop : H) - 12;
     const tr = toast.getBoundingClientRect(), across = tr.width > 0 ? [tr.left, tr.right] : [-Infinity, Infinity];
-    const boxes = [...document.querySelectorAll('#upNext button')].filter(el => !el.closest('[hidden]')).map(el => el.getBoundingClientRect())
+    // v3.781: while a drop is offered, its cue, weight and lift name sit right above
+    // Log drop (UX-104), so the pill steps over them too, into the free space above.
+    const card = document.getElementById('upNext');
+    const sel = card && card.classList.contains('is-drop-offer') ? '#upNext button, #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button';
+    const boxes = [...document.querySelectorAll(sel)].filter(el => !el.closest('[hidden]')).map(el => el.getBoundingClientRect())
       .filter(r => r.height > 0 && r.bottom > 0 && r.top < H && r.right > across[0] && r.left < across[1]);
     let bottom = start;
     for(let i = 0; i < boxes.length; i++){
