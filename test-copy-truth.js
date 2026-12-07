@@ -91,15 +91,18 @@ test('BL-114 criterion 1: Calisthenics\' line names a pull-up bar and dip bars o
   assert.strictEqual(w.document.getElementById('programSelectDesc').textContent, r);
 });
 
-test('BL-114 criterion 2: Bodyweight\'s line names the pull-up bar and no longer says "minimal equipment"', async (assert)=>{
+// 2026-12-07 (v3.778, BL-119): the rebuild takes the bar off every written
+// day, so the line becomes "Floor, chair, table; bar optional." (the item's own
+// wording, replacing BL-114's interim line), and the anchor flips: no day needs a bar.
+test('BL-114 criterion 2 (re-pinned by BL-119): Bodyweight\'s line says the bar is optional and no longer says "minimal equipment"', async (assert)=>{
   const [r] = runSandbox([extractConst(src, 'programs')], `__capture.push(programs.bodyweight.short);`);
-  assert.match(r, /pull-up bar/);
+  assert.strictEqual(r, 'Floor, chair, table; bar optional.');
   assert.ok(!/minimal equipment/.test(r), r);
   const w = selectorFor('bodyweight'); await w.__done;
   assert.strictEqual(w.document.getElementById('programSelectDesc').textContent, r);
-  // Anchor: the claim is true, a Bodyweight training day still has a bar exercise.
+  // Anchor: the claim is true, no Bodyweight training day has a bar exercise.
   const [bar] = runSandbox([extractConst(src, 'programs')], `__capture.push(Object.values(programs.bodyweight.days).some(d => (d.exercises || []).some(e => /Pull-up|Chin-up/.test(e.name))));`);
-  assert.strictEqual(bar, true);
+  assert.strictEqual(bar, false);
 });
 
 run();
