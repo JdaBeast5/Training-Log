@@ -7499,7 +7499,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-cover-drop-offer.js`, plus a harness state. Sabotage: drop the numeral branch, and the first check fails.
 - **Files:** `index.html` (`renderCoverDrop`, `renderExerciseDetailBar`, the drop CSS near 1119; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, `tools/visual/harness.js`.
 - **Risk:** low. Guards: `test-cover-drop-offer.js`, `test-tap-counts.js`.
-- **Status:** ready. Roadmap slot 97b (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.770, PR #387); was ready. Roadmap slot 97b (owner "All recommended", 2026-12-06).
 
 ### UX-105: Four labels that read wrong (N12, copy)
 - **Why (tester, v3.728):**
