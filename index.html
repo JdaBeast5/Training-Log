@@ -8090,7 +8090,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.750';
+const APP_VERSION = '3.751';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10199,6 +10199,9 @@ const WHATS_NEW = {
   '3.750': { headline: 'Circuits progress by rounds', points: [
     'In a circuit, once every exercise reaches the top of its range two sessions running, the app suggests one more round ("tap + Add a round"). Yoga flows hold their timing, interval protocols stay as written, and rehab, prenatal and Senior plans never add rounds.',
   ]},
+  '3.751': { headline: 'Yoga and mobility flows run in rounds', points: [
+    'The yoga flow days (Vinyasa, Power, Hatha, Yin, their Hot versions and Partner Yoga) and Mobility\'s Full Body Flow now run as flows: each pose once, then 30 s of rest, then the next round. The poses and their doses are as before.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12103,7 +12106,7 @@ const programs = {
         label:'Day 5', sub:'Full Body Flow', plate:'p-green', plateNum:'10', duration:'~30 min',
         exercises:[
           {name:'Sun Salutation Flow', sets:'3 rounds', noWeight:true},
-          {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true},
+          {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
           {name:'Couch Stretch', sets:'2×45s/side', noWeight:true},
           {name:'Spinal Wave', sets:'2×8', noWeight:true},
         ]
@@ -14694,16 +14697,16 @@ const YOGA_STYLES = {
         label:'Day 1', sub:'Vinyasa Flow', plate:'p-red', plateNum:'25', duration:'~40 min',
         exercises:[
           {name:'Sun Salutation Flow', sets:'5 rounds', noWeight:true},
-          {name:'Downward Dog', sets:'5 breaths ×3', noWeight:true},
-          {name:'Warrior II', sets:'5 breaths/side ×2', noWeight:true},
-          {name:'Triangle Pose', sets:'5 breaths/side', noWeight:true},
+          {name:'Downward Dog', sets:'3×5 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+          {name:'Warrior II', sets:'2×5 breaths/side', noWeight:true},
+          {name:'Triangle Pose', sets:'1×5 breaths/side', noWeight:true},
           {name:'Chaturanga', sets:'3×5', noWeight:true},
         ]
       },
       d2: {
         label:'Day 2', sub:'Power Yoga', plate:'p-blue', plateNum:'20', duration:'~40 min',
         exercises:[
-          {name:'Chair Pose', sets:'3×8 breaths', noWeight:true},
+          {name:'Chair Pose', sets:'3×8 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Plank', sets:'3×30-45s', noWeight:true},
           {name:'Warrior II', sets:'3×8 breaths/side', noWeight:true},
           {name:'Side Plank', sets:'2×20s/side', noWeight:true},
@@ -14717,7 +14720,7 @@ const YOGA_STYLES = {
       d4: {
         label:'Day 4', sub:'Hatha Flow', plate:'p-yellow', plateNum:'15', duration:'~40 min',
         exercises:[
-          {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true},
+          {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Triangle Pose', sets:'3×30s/side', noWeight:true},
           {name:'Warrior II', sets:'3×30s/side', noWeight:true},
           {name:'Bridge Hold', sets:'3×20-30s', noWeight:true},
@@ -14727,7 +14730,7 @@ const YOGA_STYLES = {
       d5: {
         label:'Day 5', sub:'Yin Yoga', plate:'p-green', plateNum:'10', duration:'~45 min',
         exercises:[
-          {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+          {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
           {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
           {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -14757,9 +14760,9 @@ const YOGA_STYLES = {
         note:'Room typically 95-105°F. Drink ~16oz of water in the two hours before class and sip (don\'t chug) throughout — the excess sweating here is real dehydration risk, not just discomfort.',
         exercises:[
           {name:'Sun Salutation Flow', sets:'6 rounds', noWeight:true},
-          {name:'Downward Dog', sets:'6 breaths ×3', noWeight:true},
-          {name:'Warrior II', sets:'6 breaths/side ×2', noWeight:true},
-          {name:'Triangle Pose', sets:'6 breaths/side', noWeight:true},
+          {name:'Downward Dog', sets:'3×6 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+          {name:'Warrior II', sets:'2×6 breaths/side', noWeight:true},
+          {name:'Triangle Pose', sets:'1×6 breaths/side', noWeight:true},
           {name:'Chaturanga', sets:'3×6', noWeight:true},
         ]
       },
@@ -14767,7 +14770,7 @@ const YOGA_STYLES = {
         label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
         note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
         exercises:[
-          {name:'Chair Pose', sets:'3×10 breaths', noWeight:true},
+          {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Plank', sets:'3×45s', noWeight:true},
           {name:'Warrior II', sets:'3×10 breaths/side', noWeight:true},
           {name:'Side Plank', sets:'2×30s/side', noWeight:true},
@@ -14782,7 +14785,7 @@ const YOGA_STYLES = {
         label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
         note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
         exercises:[
-          {name:'Tree Pose', sets:'3×30s/side', noWeight:true},
+          {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
           {name:'Warrior II', sets:'3×40s/side', noWeight:true},
           {name:'Bridge Hold', sets:'3×30s', noWeight:true},
@@ -14793,7 +14796,7 @@ const YOGA_STYLES = {
         label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
         note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
         exercises:[
-          {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+          {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
           {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
           {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -14824,7 +14827,7 @@ const YOGA_STYLES = {
         note:'Start sitting back to back and feel each other\'s breath — that\'s the warm-up. Move at the slower partner\'s pace.',
         exercises:[
           {name:'Seated Back-to-Back Breathing', sets:'2×2 min', noWeight:true},
-          {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true},
+          {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
           {name:'Double Tree Pose (Hands Joined)', sets:'2×30s/side', noWeight:true},
           {name:'Partner Twist (Seated, Facing)', sets:'2×30s/side', noWeight:true},
         ]
@@ -14833,7 +14836,7 @@ const YOGA_STYLES = {
         label:'Day 2', sub:'Partner Strength & Counterbalance', plate:'p-blue', plateNum:'20', duration:'~40 min',
         note:'Counterbalance poses work because you\'re both leaning on each other\'s weight, not muscling through alone — communicate before each pose about what feels stable versus what doesn\'t.',
         exercises:[
-          {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true},
+          {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
           {name:'Partner Plank (Facing, Hand-to-Wrist)', sets:'3×20-30s', noWeight:true},
           {name:'Partner Chair Pose (Back-to-Back)', sets:'3×20-30s', noWeight:true},
           {name:'Standing Counterbalance Lean', sets:'2×20s', noWeight:true},
@@ -14847,7 +14850,7 @@ const YOGA_STYLES = {
         label:'Day 4', sub:'Assisted Flexibility', plate:'p-yellow', plateNum:'15', duration:'~40 min',
         note:'The assisting partner applies only gentle, steady pressure and stops immediately when asked — never further than the receiving partner is comfortable.',
         exercises:[
-          {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true},
+          {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
           {name:'Assisted Pigeon Pose (Gentle Press)', sets:'2×45s/side/partner', noWeight:true},
           {name:'Partner Spinal Twist (Assisted)', sets:'2×30s/side/partner', noWeight:true},
           {name:'Assisted Shoulder Opener', sets:'2×30s/partner', noWeight:true},
@@ -14857,7 +14860,7 @@ const YOGA_STYLES = {
         label:'Day 5', sub:'Partner Balance & Flow', plate:'p-green', plateNum:'10', duration:'~40 min',
         note:'Balance poses here depend on both people committing to the same rhythm — count breaths out loud together if it helps stay synced.',
         exercises:[
-          {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true},
+          {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
           {name:'Partner Warrior II Flow (Mirrored)', sets:'3×6 breaths/side', noWeight:true},
           {name:'Partner Tree Pose (Hand-Assisted)', sets:'2×30s/side', noWeight:true},
           {name:'Synchronized Sun Salutation', sets:'4 rounds', noWeight:true},
@@ -21643,7 +21646,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d5: { label:'Day 5', sub:'Full Body Flow', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
             {name:'Sun Salutation Flow', sets:'3 rounds', noWeight:true},
-            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true},
+            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
             {name:'Couch Stretch', sets:'2×45s/side', noWeight:true},
             {name:'Spinal Wave', sets:'2×8', noWeight:true},
           ]
@@ -21689,7 +21692,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d6: { label:'Day 6', sub:'Full Body Flow', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
             {name:'Sun Salutation Flow', sets:'3 rounds', noWeight:true},
-            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true},
+            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
             {name:'Couch Stretch', sets:'2×45s/side', noWeight:true},
             {name:'Spinal Wave', sets:'2×8', noWeight:true},
           ]
@@ -21733,7 +21736,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d5: { label:'Day 5', sub:'Full Body Flow', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
             {name:'Sun Salutation Flow', sets:'3 rounds', noWeight:true},
-            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true},
+            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
             {name:'Couch Stretch', sets:'2×45s/side', noWeight:true},
             {name:'Spinal Wave', sets:'2×8', noWeight:true},
           ]
@@ -21788,7 +21791,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d5: { label:'Day 5', sub:'Full Body Flow', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
             {name:'Sun Salutation Flow', sets:'3 rounds', noWeight:true},
-            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true},
+            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
             {name:'Couch Stretch', sets:'2×45s/side', noWeight:true},
             {name:'Spinal Wave', sets:'2×8', noWeight:true},
           ]
@@ -27842,9 +27845,9 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d1: { label:'Day 1', sub:'Vinyasa Flow', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
               {name:'Sun Salutation Flow', sets:'5 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'5 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'5 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'5 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×5 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×5 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×5 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×5', noWeight:true},
             ]
           },
@@ -27852,7 +27855,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'A relaxed walk or complete rest. Let yesterday\'s effort actually absorb — yoga\'s benefits show up on the rest days too.' },
           d3: { label:'Day 3', sub:'Power Yoga', plate:'p-blue', plateNum:'20', duration:'~40 min',
             exercises:[
-              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×30-45s', noWeight:true},
               {name:'Warrior II', sets:'3×8 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×20s/side', noWeight:true},
@@ -27876,15 +27879,15 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d1: { label:'Day 1', sub:'Vinyasa Flow', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
               {name:'Sun Salutation Flow', sets:'5 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'5 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'5 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'5 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×5 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×5 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×5 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×5', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Power Yoga', plate:'p-blue', plateNum:'20', duration:'~40 min',
             exercises:[
-              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×30-45s', noWeight:true},
               {name:'Warrior II', sets:'3×8 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×20s/side', noWeight:true},
@@ -27916,15 +27919,15 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d1: { label:'Day 1', sub:'Vinyasa Flow', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
               {name:'Sun Salutation Flow', sets:'5 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'5 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'5 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'5 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×5 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×5 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×5 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×5', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Power Yoga', plate:'p-blue', plateNum:'20', duration:'~40 min',
             exercises:[
-              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×30-45s', noWeight:true},
               {name:'Warrior II', sets:'3×8 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×20s/side', noWeight:true},
@@ -27935,7 +27938,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'A relaxed walk or complete rest. Let yesterday\'s effort actually absorb — yoga\'s benefits show up on the rest days too.' },
           d4: { label:'Day 4', sub:'Hatha Flow', plate:'p-yellow', plateNum:'15', duration:'~40 min',
             exercises:[
-              {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true},
+              {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×30s/side', noWeight:true},
               {name:'Warrior II', sets:'3×30s/side', noWeight:true},
               {name:'Bridge Hold', sets:'3×20-30s', noWeight:true},
@@ -27944,7 +27947,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           },
           d5: { label:'Day 5', sub:'Yin Yoga', plate:'p-green', plateNum:'10', duration:'~45 min',
             exercises:[
-              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
               {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
               {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -27966,15 +27969,15 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d1: { label:'Day 1', sub:'Vinyasa Flow', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
               {name:'Sun Salutation Flow', sets:'5 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'5 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'5 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'5 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×5 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×5 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×5 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×5', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Power Yoga', plate:'p-blue', plateNum:'20', duration:'~40 min',
             exercises:[
-              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×30-45s', noWeight:true},
               {name:'Warrior II', sets:'3×8 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×20s/side', noWeight:true},
@@ -27985,7 +27988,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'A relaxed walk or complete rest. Let yesterday\'s effort actually absorb — yoga\'s benefits show up on the rest days too.' },
           d4: { label:'Day 4', sub:'Hatha Flow', plate:'p-yellow', plateNum:'15', duration:'~40 min',
             exercises:[
-              {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true},
+              {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×30s/side', noWeight:true},
               {name:'Warrior II', sets:'3×30s/side', noWeight:true},
               {name:'Bridge Hold', sets:'3×20-30s', noWeight:true},
@@ -27994,7 +27997,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           },
           d5: { label:'Day 5', sub:'Yin Yoga', plate:'p-green', plateNum:'10', duration:'~45 min',
             exercises:[
-              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
               {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
               {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -28025,15 +28028,15 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d1: { label:'Day 1', sub:'Vinyasa Flow', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
               {name:'Sun Salutation Flow', sets:'5 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'5 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'5 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'5 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×5 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×5 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×5 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×5', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Power Yoga', plate:'p-blue', plateNum:'20', duration:'~40 min',
             exercises:[
-              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×8 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×30-45s', noWeight:true},
               {name:'Warrior II', sets:'3×8 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×20s/side', noWeight:true},
@@ -28044,7 +28047,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'A relaxed walk or complete rest. Let yesterday\'s effort actually absorb — yoga\'s benefits show up on the rest days too, even at 7 days selected.' },
           d4: { label:'Day 4', sub:'Hatha Flow', plate:'p-yellow', plateNum:'15', duration:'~40 min',
             exercises:[
-              {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true},
+              {name:'Tree Pose', sets:'3×20-30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×30s/side', noWeight:true},
               {name:'Warrior II', sets:'3×30s/side', noWeight:true},
               {name:'Bridge Hold', sets:'3×20-30s', noWeight:true},
@@ -28053,7 +28056,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           },
           d5: { label:'Day 5', sub:'Yin Yoga', plate:'p-green', plateNum:'10', duration:'~45 min',
             exercises:[
-              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
               {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
               {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -28113,9 +28116,9 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Room typically 95-105°F. Drink ~16oz of water in the two hours before class and sip (don\'t chug) throughout — the excess sweating here is real dehydration risk, not just discomfort.',
             exercises:[
               {name:'Sun Salutation Flow', sets:'6 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'6 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'6 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'6 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×6 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×6 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×6 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×6', noWeight:true},
             ]
           },
@@ -28124,7 +28127,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
             note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
             exercises:[
-              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
               {name:'Warrior II', sets:'3×10 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×30s/side', noWeight:true},
@@ -28149,16 +28152,16 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Room typically 95-105°F. Drink ~16oz of water in the two hours before class and sip (don\'t chug) throughout — the excess sweating here is real dehydration risk, not just discomfort.',
             exercises:[
               {name:'Sun Salutation Flow', sets:'6 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'6 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'6 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'6 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×6 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×6 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×6 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×6', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
             note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
             exercises:[
-              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
               {name:'Warrior II', sets:'3×10 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×30s/side', noWeight:true},
@@ -28192,16 +28195,16 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Room typically 95-105°F. Drink ~16oz of water in the two hours before class and sip (don\'t chug) throughout — the excess sweating here is real dehydration risk, not just discomfort.',
             exercises:[
               {name:'Sun Salutation Flow', sets:'6 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'6 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'6 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'6 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×6 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×6 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×6 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×6', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
             note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
             exercises:[
-              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
               {name:'Warrior II', sets:'3×10 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×30s/side', noWeight:true},
@@ -28213,7 +28216,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
             note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
             exercises:[
-              {name:'Tree Pose', sets:'3×30s/side', noWeight:true},
+              {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
               {name:'Warrior II', sets:'3×40s/side', noWeight:true},
               {name:'Bridge Hold', sets:'3×30s', noWeight:true},
@@ -28223,7 +28226,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
             note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
             exercises:[
-              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
               {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
               {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -28246,16 +28249,16 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Room typically 95-105°F. Drink ~16oz of water in the two hours before class and sip (don\'t chug) throughout — the excess sweating here is real dehydration risk, not just discomfort.',
             exercises:[
               {name:'Sun Salutation Flow', sets:'6 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'6 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'6 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'6 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×6 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×6 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×6 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×6', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
             note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
             exercises:[
-              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
               {name:'Warrior II', sets:'3×10 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×30s/side', noWeight:true},
@@ -28267,7 +28270,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
             note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
             exercises:[
-              {name:'Tree Pose', sets:'3×30s/side', noWeight:true},
+              {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
               {name:'Warrior II', sets:'3×40s/side', noWeight:true},
               {name:'Bridge Hold', sets:'3×30s', noWeight:true},
@@ -28277,7 +28280,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
             note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
             exercises:[
-              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
               {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
               {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -28311,16 +28314,16 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Room typically 95-105°F. Drink ~16oz of water in the two hours before class and sip (don\'t chug) throughout — the excess sweating here is real dehydration risk, not just discomfort.',
             exercises:[
               {name:'Sun Salutation Flow', sets:'6 rounds', noWeight:true},
-              {name:'Downward Dog', sets:'6 breaths ×3', noWeight:true},
-              {name:'Warrior II', sets:'6 breaths/side ×2', noWeight:true},
-              {name:'Triangle Pose', sets:'6 breaths/side', noWeight:true},
+              {name:'Downward Dog', sets:'3×6 breaths', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
+              {name:'Warrior II', sets:'2×6 breaths/side', noWeight:true},
+              {name:'Triangle Pose', sets:'1×6 breaths/side', noWeight:true},
               {name:'Chaturanga', sets:'3×6', noWeight:true},
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
             note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
             exercises:[
-              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true},
+              {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
               {name:'Warrior II', sets:'3×10 breaths/side', noWeight:true},
               {name:'Side Plank', sets:'2×30s/side', noWeight:true},
@@ -28332,7 +28335,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
             note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
             exercises:[
-              {name:'Tree Pose', sets:'3×30s/side', noWeight:true},
+              {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
               {name:'Warrior II', sets:'3×40s/side', noWeight:true},
               {name:'Bridge Hold', sets:'3×30s', noWeight:true},
@@ -28342,7 +28345,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
             note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
             exercises:[
-              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true},
+              {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
               {name:'Sphinx Pose', sets:'2×90s', noWeight:true},
               {name:'Seated Forward Fold', sets:'2×90s', noWeight:true},
@@ -28404,7 +28407,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Start sitting back to back and feel each other\'s breath — that\'s the warm-up. Move at the slower partner\'s pace.',
             exercises:[
               {name:'Seated Back-to-Back Breathing', sets:'2×2 min', noWeight:true},
-              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true},
+              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Double Tree Pose (Hands Joined)', sets:'2×30s/side', noWeight:true},
               {name:'Partner Twist (Seated, Facing)', sets:'2×30s/side', noWeight:true},
             ]
@@ -28414,7 +28417,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Partner Strength & Counterbalance', plate:'p-blue', plateNum:'20', duration:'~40 min',
             note:'Counterbalance poses work because you\'re both leaning on each other\'s weight, not muscling through alone — communicate before each pose about what feels stable versus what doesn\'t.',
             exercises:[
-              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true},
+              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Partner Plank (Facing, Hand-to-Wrist)', sets:'3×20-30s', noWeight:true},
               {name:'Partner Chair Pose (Back-to-Back)', sets:'3×20-30s', noWeight:true},
               {name:'Standing Counterbalance Lean', sets:'2×20s', noWeight:true},
@@ -28438,7 +28441,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Start sitting back to back and feel each other\'s breath — that\'s the warm-up. Move at the slower partner\'s pace.',
             exercises:[
               {name:'Seated Back-to-Back Breathing', sets:'2×2 min', noWeight:true},
-              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true},
+              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Double Tree Pose (Hands Joined)', sets:'2×30s/side', noWeight:true},
               {name:'Partner Twist (Seated, Facing)', sets:'2×30s/side', noWeight:true},
             ]
@@ -28446,7 +28449,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d2: { label:'Day 2', sub:'Partner Strength & Counterbalance', plate:'p-blue', plateNum:'20', duration:'~40 min',
             note:'Counterbalance poses work because you\'re both leaning on each other\'s weight, not muscling through alone — communicate before each pose about what feels stable versus what doesn\'t.',
             exercises:[
-              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true},
+              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Partner Plank (Facing, Hand-to-Wrist)', sets:'3×20-30s', noWeight:true},
               {name:'Partner Chair Pose (Back-to-Back)', sets:'3×20-30s', noWeight:true},
               {name:'Standing Counterbalance Lean', sets:'2×20s', noWeight:true},
@@ -28479,7 +28482,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Start sitting back to back and feel each other\'s breath — that\'s the warm-up. Move at the slower partner\'s pace.',
             exercises:[
               {name:'Seated Back-to-Back Breathing', sets:'2×2 min', noWeight:true},
-              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true},
+              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Double Tree Pose (Hands Joined)', sets:'2×30s/side', noWeight:true},
               {name:'Partner Twist (Seated, Facing)', sets:'2×30s/side', noWeight:true},
             ]
@@ -28487,7 +28490,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d2: { label:'Day 2', sub:'Partner Strength & Counterbalance', plate:'p-blue', plateNum:'20', duration:'~40 min',
             note:'Counterbalance poses work because you\'re both leaning on each other\'s weight, not muscling through alone — communicate before each pose about what feels stable versus what doesn\'t.',
             exercises:[
-              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true},
+              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Partner Plank (Facing, Hand-to-Wrist)', sets:'3×20-30s', noWeight:true},
               {name:'Partner Chair Pose (Back-to-Back)', sets:'3×20-30s', noWeight:true},
               {name:'Standing Counterbalance Lean', sets:'2×20s', noWeight:true},
@@ -28498,7 +28501,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d4: { label:'Day 4', sub:'Assisted Flexibility', plate:'p-yellow', plateNum:'15', duration:'~40 min',
             note:'The assisting partner applies only gentle, steady pressure and stops immediately when asked — never further than the receiving partner is comfortable.',
             exercises:[
-              {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true},
+              {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Assisted Pigeon Pose (Gentle Press)', sets:'2×45s/side/partner', noWeight:true},
               {name:'Partner Spinal Twist (Assisted)', sets:'2×30s/side/partner', noWeight:true},
               {name:'Assisted Shoulder Opener', sets:'2×30s/partner', noWeight:true},
@@ -28507,7 +28510,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d5: { label:'Day 5', sub:'Partner Balance & Flow', plate:'p-green', plateNum:'10', duration:'~40 min',
             note:'Balance poses here depend on both people committing to the same rhythm — count breaths out loud together if it helps stay synced.',
             exercises:[
-              {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true},
+              {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Partner Warrior II Flow (Mirrored)', sets:'3×6 breaths/side', noWeight:true},
               {name:'Partner Tree Pose (Hand-Assisted)', sets:'2×30s/side', noWeight:true},
               {name:'Synchronized Sun Salutation', sets:'4 rounds', noWeight:true},
@@ -28529,7 +28532,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Start sitting back to back and feel each other\'s breath — that\'s the warm-up. Move at the slower partner\'s pace.',
             exercises:[
               {name:'Seated Back-to-Back Breathing', sets:'2×2 min', noWeight:true},
-              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true},
+              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Double Tree Pose (Hands Joined)', sets:'2×30s/side', noWeight:true},
               {name:'Partner Twist (Seated, Facing)', sets:'2×30s/side', noWeight:true},
             ]
@@ -28537,7 +28540,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d2: { label:'Day 2', sub:'Partner Strength & Counterbalance', plate:'p-blue', plateNum:'20', duration:'~40 min',
             note:'Counterbalance poses work because you\'re both leaning on each other\'s weight, not muscling through alone — communicate before each pose about what feels stable versus what doesn\'t.',
             exercises:[
-              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true},
+              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Partner Plank (Facing, Hand-to-Wrist)', sets:'3×20-30s', noWeight:true},
               {name:'Partner Chair Pose (Back-to-Back)', sets:'3×20-30s', noWeight:true},
               {name:'Standing Counterbalance Lean', sets:'2×20s', noWeight:true},
@@ -28548,7 +28551,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d4: { label:'Day 4', sub:'Assisted Flexibility', plate:'p-yellow', plateNum:'15', duration:'~40 min',
             note:'The assisting partner applies only gentle, steady pressure and stops immediately when asked — never further than the receiving partner is comfortable.',
             exercises:[
-              {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true},
+              {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Assisted Pigeon Pose (Gentle Press)', sets:'2×45s/side/partner', noWeight:true},
               {name:'Partner Spinal Twist (Assisted)', sets:'2×30s/side/partner', noWeight:true},
               {name:'Assisted Shoulder Opener', sets:'2×30s/partner', noWeight:true},
@@ -28557,7 +28560,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d5: { label:'Day 5', sub:'Partner Balance & Flow', plate:'p-green', plateNum:'10', duration:'~40 min',
             note:'Balance poses here depend on both people committing to the same rhythm — count breaths out loud together if it helps stay synced.',
             exercises:[
-              {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true},
+              {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Partner Warrior II Flow (Mirrored)', sets:'3×6 breaths/side', noWeight:true},
               {name:'Partner Tree Pose (Hand-Assisted)', sets:'2×30s/side', noWeight:true},
               {name:'Synchronized Sun Salutation', sets:'4 rounds', noWeight:true},
@@ -28590,7 +28593,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             note:'Start sitting back to back and feel each other\'s breath — that\'s the warm-up. Move at the slower partner\'s pace.',
             exercises:[
               {name:'Seated Back-to-Back Breathing', sets:'2×2 min', noWeight:true},
-              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true},
+              {name:'Partner Seated Forward Fold (Row)', sets:'3×30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Double Tree Pose (Hands Joined)', sets:'2×30s/side', noWeight:true},
               {name:'Partner Twist (Seated, Facing)', sets:'2×30s/side', noWeight:true},
             ]
@@ -28598,7 +28601,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d2: { label:'Day 2', sub:'Partner Strength & Counterbalance', plate:'p-blue', plateNum:'20', duration:'~40 min',
             note:'Counterbalance poses work because you\'re both leaning on each other\'s weight, not muscling through alone — communicate before each pose about what feels stable versus what doesn\'t.',
             exercises:[
-              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true},
+              {name:'Partner Boat Pose (Feet-to-Feet)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Partner Plank (Facing, Hand-to-Wrist)', sets:'3×20-30s', noWeight:true},
               {name:'Partner Chair Pose (Back-to-Back)', sets:'3×20-30s', noWeight:true},
               {name:'Standing Counterbalance Lean', sets:'2×20s', noWeight:true},
@@ -28609,7 +28612,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d4: { label:'Day 4', sub:'Assisted Flexibility', plate:'p-yellow', plateNum:'15', duration:'~40 min',
             note:'The assisting partner applies only gentle, steady pressure and stops immediately when asked — never further than the receiving partner is comfortable.',
             exercises:[
-              {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true},
+              {name:'Assisted Seated Forward Fold', sets:'2×45s/partner', noWeight:true, group:{kind:'flow', size:4, roundRest:30}},
               {name:'Assisted Pigeon Pose (Gentle Press)', sets:'2×45s/side/partner', noWeight:true},
               {name:'Partner Spinal Twist (Assisted)', sets:'2×30s/side/partner', noWeight:true},
               {name:'Assisted Shoulder Opener', sets:'2×30s/partner', noWeight:true},
@@ -28618,7 +28621,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d5: { label:'Day 5', sub:'Partner Balance & Flow', plate:'p-green', plateNum:'10', duration:'~40 min',
             note:'Balance poses here depend on both people committing to the same rhythm — count breaths out loud together if it helps stay synced.',
             exercises:[
-              {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true},
+              {name:'Double Downward Dog (Stacked)', sets:'3×20-30s', noWeight:true, group:{kind:'flow', size:3, roundRest:30}},
               {name:'Partner Warrior II Flow (Mirrored)', sets:'3×6 breaths/side', noWeight:true},
               {name:'Partner Tree Pose (Hand-Assisted)', sets:'2×30s/side', noWeight:true},
               {name:'Synchronized Sun Salutation', sets:'4 rounds', noWeight:true},

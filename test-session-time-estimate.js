@@ -20,9 +20,11 @@ const src = readIndexSource();
 const { test, run } = makeRunner('test-session-time-estimate.js');
 const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
 const CONSTS = ['EXERCISE_MOVE', 'WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT', 'EXERCISE_TRANSITION_MINUTES', 'WARMUP_RAMP_MINUTES', 'SESSION_LENGTH_SET_FLOOR',
-  'programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'MEDICAL_STYLES', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'YOGA_STYLES'];
+  'programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'MEDICAL_STYLES', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'YOGA_STYLES',
+  'ROUND_GROUP_KINDS' /* 2026-12-07 (v3.751, BL-103): yoga and mobility days carry flow groups now; unitMinutes reads them */];
 const FNS = ['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind' /* v3.713 (BL-99) */, 'getDefaultRestSeconds', 'parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount',
-  'parseEstimatedMinutes', 'groupIntoUnits', 'unitMinutes', 'totalMinutesForUnits', 'isWarmupOrCooldownUnit', 'applySessionLengthLimit'];
+  'parseEstimatedMinutes', 'groupIntoUnits', 'unitMinutes', 'totalMinutesForUnits', 'isWarmupOrCooldownUnit', 'applySessionLengthLimit',
+  'exerciseGroups', 'exerciseWorkMinutes' /* 2026-12-07 (v3.751, BL-103): the flow days' group estimate */];
 const CHUNKS = [INFO, ...CONSTS.map(c => extractConst(src, c)), ...FNS.map(f => extractFunction(src, f))];
 const sandbox = (code) => runSandbox(CHUNKS, code)[0];
 
