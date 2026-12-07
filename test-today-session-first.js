@@ -91,7 +91,8 @@ test('REAL markup: the moved pickers sit between the workout card and Keep In Mi
   // (test-duo-open-posture-layout.js); the pane is the direct child now.
   // 2026-11-22 (v3.610, UX-27): Today's Priorities sits directly under the
   // session pane now, so the pickers follow it.
-  const order = [document.getElementById('workoutCard').closest('.today-session-pane'), document.getElementById('todayInsightsCard'), styleCard(document), ...MOVED_IDS.map(id => document.getElementById(id))].map(idx);
+  // 2026-12-07 (v3.769, UX-103): Year in Lifting's own card sits between the session and the notes.
+  const order = [document.getElementById('workoutCard').closest('.today-session-pane'), document.getElementById('yearRecapToday'), document.getElementById('todayInsightsCard'), styleCard(document), ...MOVED_IDS.map(id => document.getElementById(id))].map(idx);
   for(let i = 1; i < order.length; i++){
     assert.strictEqual(order[i], order[i - 1] + 1, 'the Training Style card and its siblings must follow the workout card directly, in their old order');
   }
