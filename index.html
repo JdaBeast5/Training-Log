@@ -1066,7 +1066,9 @@
   .cover-rounds > i.is-now{opacity:1; background:none; box-shadow:inset 0 0 0 1.5px currentColor;}
   .cover-log-round{display:flex; align-items:center; gap:12px; margin-top:12px; padding-top:12px; border-top:1px solid currentColor; border-top-color:color-mix(in srgb, currentColor 25%, transparent); font-size:var(--meta-on-spot); font-weight:600;}
   .cover-log-round[hidden]{display:none;}
-  .cover.is-resting .cover-log-round{display:none;} /* the rest has the cover; Log round returns with the round */
+  .cover.is-resting .cover-log-round{display:none;}
+  .cover-interval-row{display:flex; margin-top:12px;}
+  .cover-interval-row[hidden]{display:none;} /* the rest has the cover; Log round returns with the round */
   .cover-log-round > span{flex:1; min-width:0;}
   .cover-log-round .cover-rest-btn{flex:0 0 auto; padding:0 14px;}
   .round-dots{display:inline-flex; gap:4px; align-items:center; margin-left:8px; vertical-align:middle;}
@@ -6156,6 +6158,8 @@
     <div class="cover-numeral" id="upNextNumeral"><span class="cover-w"></span><span class="cover-u"></span><span class="cover-x"></span></div>
     <span class="cover-sr" id="upNextProgress"></span>
     <!-- v3.748 (UX-94): log the rest of a round in one tap (2 or more items left). -->
+    <!-- v3.749 (UX-95): an interval countdown's Skip, while it runs. -->
+    <div class="cover-interval-row" id="upNextIntervalRow" hidden><button type="button" class="cover-rest-btn" id="upNextSkip">Skip</button></div>
     <div class="cover-log-round" id="upNextRoundRow" hidden><span>Did the round without the phone?</span><button type="button" class="cover-rest-btn" id="upNextLogRound"></button></div>
     <!-- v3.597 (UX-08): rest takes over the cover. Shown while the rest timer
          runs (it follows the timer; startRestTimer is unchanged): the time left
@@ -8085,7 +8089,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.748';
+const APP_VERSION = '3.749';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10187,6 +10191,9 @@ const WHATS_NEW = {
   '3.748': { headline: 'Flows and circuits on the cover, round by round', points: [
     'In a flow or circuit, the cover says where you are ("Round 2 of 3 · Pose 3 of 5"), shows the rounds as a track, and says what comes next ("Then Bridge Hold · no rest", or the rest before the next round).',
     '"Log round" logs the rest of a round in one tap, with one Undo, and each exercise in the list shows a dot per round.',
+  ]},
+  '3.749': { headline: 'Intervals run as a countdown', points: [
+    'An interval set such as a Tabata runs as a countdown on the cover: tap Start, and work and rest count down with a tone at each switch. Each finished work interval logs itself. Pause and Skip are there while it runs.',
   ]},
 };
 
@@ -29365,7 +29372,8 @@ function exerciseGroups(exercises){
   for(let i = 0; i < exercises.length; i++){
     const ex = exercises[i];
     const g = ex && ex.group;
-    if(g && ROUND_GROUP_KINDS.has(g.kind) && Number(g.size) >= 2 && i + 1 < exercises.length){
+    // v3.749 (UX-95): an interval group can be a single exercise (a Tabata).
+    if(g && ROUND_GROUP_KINDS.has(g.kind) && Number(g.size) >= (g.kind === 'interval' ? 1 : 2) && (g.kind === 'interval' || i + 1 < exercises.length)){
       const size = Math.min(Number(g.size), exercises.length - i);
       const group = {start: i, size, kind: g.kind, roundRest: Number(g.roundRest) || 0, itemRest: Number(g.itemRest) || 0, rounds: roundsOf(i, size)};
       if(g.kind === 'interval'){ group.work = Number(g.work) || 0; group.maxRounds = Number(g.maxRounds) || null; }
@@ -29382,6 +29390,8 @@ function exerciseGroups(exercises){
 // v3.747 (BL-101): "Flow · 3 rounds · 30 s rest after each round".
 const ROUND_GROUP_LABELS = {circuit: 'Circuit', flow: 'Flow', rehab: 'Sequence', interval: 'Intervals'};
 function roundGroupTagText(group){
+  // v3.749 (UX-95): "Intervals · 20 s on · 10 s off · 8 rounds".
+  if(group.kind === 'interval' && group.work) return `Intervals · ${group.work} s on · ${group.roundRest} s off · ${group.rounds} round${group.rounds === 1 ? '' : 's'}`;
   const rest = group.roundRest ? (group.roundRest % 60 === 0 ? `${group.roundRest / 60} min` : `${group.roundRest} s`) : '';
   return [ROUND_GROUP_LABELS[group.kind] || 'Circuit', `${group.rounds} round${group.rounds === 1 ? '' : 's'}`,
     rest ? `${rest} rest after each round` : 'no rest between rounds'].join(' · ');
@@ -29426,7 +29436,7 @@ function unitMinutes(unit){
   // v3.747 (BL-101): a round group is its work, plus its rest once per round
   // (and between items, when it has itemRest): no per-set rest. A superset
   // pair is unchanged.
-  const g = unit.length > 1 && unit[0] && unit[0].group && ROUND_GROUP_KINDS.has(unit[0].group.kind) ? exerciseGroups(unit)[0] : null;
+  const g = unit[0] && unit[0].group && ROUND_GROUP_KINDS.has(unit[0].group.kind) && (unit.length > 1 || unit[0].group.kind === 'interval') ? exerciseGroups(unit)[0] : null;
   if(g){
     const work = unit.reduce((sum, ex) => sum + exerciseWorkMinutes(ex), 0);
     const items = unit.reduce((sum, ex) => sum + (parseSetCount(ex.sets) || 0), 0);
@@ -33037,6 +33047,7 @@ async function renderWorkout(){
     block.dataset.rounds = String(group.rounds);
     block.dataset.roundRest = String(group.roundRest); // v3.748 (UX-94): the cover's Then line
     block.dataset.itemRest = String(group.itemRest);
+    if(group.work) block.dataset.work = String(group.work); // v3.749 (UX-95)
     const memberHtml = (piece)=> `
       <div class="superset-member" data-ex-idx="${piece.i}"${piece.stepUp != null ? ` data-step-up="${piece.stepUp}"` : ''}>
         <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${first}">
@@ -34758,15 +34769,7 @@ function completeRestTimer(opts){
   timeEl.textContent = "Time's up!";
   updateRestTimerRing();
   if(!silent){
-    try{
-      // simple audio beep to signal rest is over
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      osc.frequency.value = 880;
-      osc.connect(ctx.destination);
-      osc.start();
-      setTimeout(()=>{ osc.stop(); ctx.close(); }, 300);
-    }catch(e){}
+    try{ playCue(880, 300); }catch(e){} // v3.749 (UX-95): the one tone maker, shared with the interval countdown
     fireRestNotificationNow();
   }
   setTimeout(()=>{ el.classList.remove('active'); el.classList.remove('urgent'); el.classList.remove('expanded'); }, 2500);
@@ -35274,6 +35277,11 @@ function roundGroupDoneText(block){
   const rows = [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')];
   const done = rows.filter(r => r.querySelector('.ex-reps') && r.querySelector('.ex-reps').value !== '').length;
   const rounds = Number(block.dataset.rounds) || 1, kind = block.dataset.groupKind;
+  if(kind === 'interval'){ // v3.749 (UX-95): "Tabata done · 8 rounds · 4:00"
+    const work = Number(block.dataset.work) || 0, rest = Number(block.dataset.roundRest) || 0;
+    return `${work === 20 && rest === 10 ? 'Tabata' : 'Intervals'} done · ${rounds} round${rounds === 1 ? '' : 's'} · ${intervalClock(rounds * (work + rest))}`
+      + (done === rows.length ? '' : ` · ${done} of ${rows.length} logged`);
+  }
   const label = (typeof ROUND_GROUP_LABELS !== 'undefined' && ROUND_GROUP_LABELS[kind]) || 'Circuit';
   return `${label} complete · ${rounds} round${rounds === 1 ? '' : 's'} · ${done === rows.length ? `all ${rows.length} ${kind === 'flow' ? 'holds' : 'sets'}` : `${done} of ${rows.length}`} logged`;
 }
@@ -35338,10 +35346,11 @@ function renderUpNext(){
   card.hidden = false;
   // v3.748 (UX-94): the round track and "Log round" show only in a round group.
   { const t = document.getElementById('upNextRounds'), lr = document.getElementById('upNextRoundRow'); if(t) t.hidden = true; if(lr) lr.hidden = true; }
+  { const ir = document.getElementById('upNextIntervalRow'); if(ir) ir.hidden = true; card._interval = null; } // v3.749 (UX-95)
   // v3.748 (UX-94): a round group just finished ("Flow complete · …") until the next set is logged.
   const lastRow = typeof lastLoggedSetRow !== 'undefined' && lastLoggedSetRow && lastLoggedSetRow.isConnected ? lastLoggedSetRow : null;
   const endGroup = lastRow && lastRow.closest('.round-group') && !(n.row && n.row.closest('.round-group') === lastRow.closest('.round-group'))
-    && lastRow.closest('.round-group').dataset.groupKind !== 'interval' ? lastRow.closest('.round-group') : null;
+    ? lastRow.closest('.round-group') : null;
   // v3.593 (UX-06a): the cover. The day and its week/phase line come from the
   // workout card's own header, as renderWorkout just wrote it.
   const textOf = id => { const el = document.getElementById(id); return el ? el.textContent.trim() : ''; };
@@ -35490,9 +35499,155 @@ function renderUpNext(){
     dw.textContent = dropLine.dataset.weight; du.textContent = weightUnit; dx.textContent = '';
     document.getElementById('upNextNumeral').setAttribute('aria-label', `Drop set, ${dropLine.dataset.weight} ${weightUnit}`);
   }
+  // v3.749 (UX-95): an interval group runs as a countdown on the cover.
+  if(roundBlock && roundBlock.dataset.groupKind === 'interval'){ card._interval = roundBlock; renderCoverInterval(card, roundBlock); }
   card.dataset.rowKey = coverKey;
   if(!exerciseDetailPinned) focusExerciseDetail(n.row.dataset.exIdx, false); // v3.499
   renderExerciseDetailBar(); // v3.622 (UX-14): the pane's plate stack follows the next set, pinned or not
+}
+
+// v3.749 (UX-95, owner's picks 1, 3 and 6): an interval group (a Tabata) runs
+// as a countdown on the cover. Start; work runs `work` s, then rest runs
+// `roundRest` s, for `rounds` rounds, from deadlines (as the rest timer), so a
+// locked phone catches up on return. Each finished work interval is committed
+// to the next unlogged row through commitSet, with its seconds as the reps.
+// Skip in work commits the seconds done; Skip in rest starts the next work
+// now; Pause holds the deadline. The rest pill never runs (the interval's
+// rows rest 0). A tone at each work start, a lower one at each rest start,
+// three ticks over a rest's last 3 s (Web Audio, no file; never a vibration).
+// It stops when the day or date changes, and never starts while backdating.
+const CUE_WORK = 880, CUE_REST = 440, CUE_TICK = 660;
+let cueAudio = null;
+function playCue(freq, ms){
+  try{
+    if(!cueAudio){ const Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) return; cueAudio = new Ctx(); }
+    if(cueAudio.state === 'suspended' && cueAudio.resume) cueAudio.resume();
+    const osc = cueAudio.createOscillator();
+    osc.frequency.value = freq;
+    osc.connect(cueAudio.destination);
+    osc.start();
+    setTimeout(()=>{ try{ osc.stop(); osc.disconnect(); }catch(e){} }, ms);
+  }catch(e){}
+}
+function intervalClock(sec){ sec = Math.max(0, Math.ceil(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
+let intervalRun = null; // {key, exIdx, work, rest, rounds, round, phase, deadline, workStart, final, paused, ticks, timer}
+const intervalKey = () => `${activeProgram}|${activeDay}|${selectedLogDate}`;
+function intervalBlock(run){
+  const sets = document.querySelector(`#exerciseList .round-group[data-group-kind="interval"] .sets-block[data-idx="${run.exIdx}"]`);
+  return sets ? sets.closest('.round-group') : null;
+}
+const intervalRowDone = r => !!r.querySelector('.ex-reps') && r.querySelector('.ex-reps').value !== '';
+function intervalNextRow(block){ return [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')].find(r => !intervalRowDone(r)) || null; }
+function renderCoverInterval(card, block){
+  const run = intervalRun && intervalBlock(intervalRun) === block ? intervalRun : null;
+  const work = Number(block.dataset.work) || 0, rest = Number(block.dataset.roundRest) || 0, rounds = Number(block.dataset.rounds) || 1;
+  const rows = [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')];
+  const done = rows.filter(intervalRowDone).length;
+  const now = run ? run.round : done;
+  document.getElementById('upNextLabel').textContent = run ? `Round ${run.round + 1} of ${rounds}` : `${rounds} rounds`;
+  document.getElementById('upNextTarget').textContent = `${work} s on · ${rest} s off · ${rounds} rounds`;
+  const track = document.getElementById('upNextRounds');
+  if(track){ track.innerHTML = rows.map((r, k) => `<i class="${k === now && (!run || run.phase === 'work') ? 'is-now' : intervalRowDone(r) ? 'is-done' : ''}"></i>`).join(''); track.hidden = false; }
+  const left = run ? (run.paused ? run.paused / 1000 : (run.deadline - Date.now()) / 1000) : work;
+  const phase = run && run.phase === 'rest' ? 'rest' : 'work';
+  const [w, u, x] = document.getElementById('upNextNumeral').children;
+  w.textContent = intervalClock(left); u.textContent = phase; x.textContent = '';
+  document.getElementById('upNextNumeral').setAttribute('aria-label', `${intervalClock(left)} of ${phase}`);
+  setCoverThen(!run ? 'A tone at each switch. Each round logs itself.'
+    : run.phase === 'work' ? (run.round + 1 < rounds ? `Then rest ${rest} s · round ${run.round + 2}` : `Then rest ${rest} s · the last`)
+    : run.final ? 'Last rest' : `Round ${run.round + 2} starts on its own`);
+  const remaining = rows.length - done;
+  document.getElementById('upNextLog').textContent = !run ? `Start · ${intervalClock(remaining * (work + rest))}` : run.paused ? 'Resume' : 'Pause';
+  const ir = document.getElementById('upNextIntervalRow'); if(ir) ir.hidden = !run;
+  const lr = document.getElementById('upNextRoundRow'); if(lr) lr.hidden = true;
+}
+function intervalCommit(run, secs){
+  const block = intervalBlock(run);
+  const row = block && intervalNextRow(block);
+  if(!row) return false;
+  commitSet(row, {reps: String(secs)});
+  noteWorkoutActivity();
+  return true;
+}
+function intervalPaint(){
+  const card = document.getElementById('upNext'), run = intervalRun, block = run && intervalBlock(run);
+  if(card && block && card._interval === block) renderCoverInterval(card, block);
+}
+function stopInterval(){
+  if(intervalRun && intervalRun.timer) clearInterval(intervalRun.timer);
+  intervalRun = null;
+}
+function finishInterval(){
+  stopInterval();
+  renderUpNext(); // the cover moves on, with "Tabata done · …" (roundGroupDoneText)
+}
+function intervalTick(){
+  const run = intervalRun;
+  if(!run || run.paused) return;
+  if(run.key !== intervalKey() || !intervalBlock(run)){ stopInterval(); renderUpNext(); return; }
+  const now = Date.now();
+  let changed = false;
+  while(intervalRun === run && now >= run.deadline){
+    const at = run.deadline, fresh = now - at < 1500; // cues only for a switch that just happened
+    changed = true;
+    if(run.phase === 'work'){
+      intervalCommit(run, run.work);
+      run.final = run.round + 1 >= run.rounds;
+      run.phase = 'rest'; run.deadline = at + run.rest * 1000; run.ticks = new Set();
+      if(fresh) playCue(CUE_REST, 250);
+    }else{
+      if(run.final){ finishInterval(); return; }
+      run.round++; run.phase = 'work'; run.workStart = at; run.deadline = at + run.work * 1000;
+      if(fresh) playCue(CUE_WORK, 150);
+    }
+  }
+  if(run.phase === 'rest' && !run.final){
+    const left = Math.ceil((run.deadline - now) / 1000);
+    if(left >= 1 && left <= 3 && !run.ticks.has(left)){ run.ticks.add(left); playCue(CUE_TICK, 60); }
+  }
+  if(changed) renderUpNext(); else intervalPaint();
+}
+function startInterval(){
+  const card = document.getElementById('upNext');
+  const block = card && card._interval;
+  if(!block || intervalRun || isBackdating()) return false;
+  const row = intervalNextRow(block);
+  if(!row) return false;
+  const rows = [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')];
+  const now = Date.now();
+  intervalRun = {key: intervalKey(), exIdx: block.querySelector('.sets-block').dataset.idx, work: Number(block.dataset.work) || 20, rest: Number(block.dataset.roundRest) || 0,
+    rounds: rows.length, round: rows.indexOf(row), phase: 'work', workStart: now, deadline: now + (Number(block.dataset.work) || 20) * 1000, final: false, paused: 0, ticks: new Set()};
+  playCue(CUE_WORK, 150); // the first tone, inside the tap (iOS starts audio only from a gesture)
+  noteWorkoutActivity();
+  intervalRun.timer = setInterval(intervalTick, 250);
+  renderUpNext();
+  return true;
+}
+function intervalPrimary(){
+  const run = intervalRun;
+  if(!run) return startInterval();
+  if(run.paused){ const now = Date.now(); run.deadline = now + run.paused; if(run.phase === 'work') run.workStart = now - (run.work * 1000 - run.paused); run.paused = 0; }
+  else run.paused = Math.max(0, run.deadline - Date.now());
+  intervalPaint();
+  return true;
+}
+function intervalSkip(){
+  const run = intervalRun;
+  if(!run) return;
+  const now = Date.now();
+  if(run.paused){ run.deadline = now + run.paused; run.paused = 0; }
+  if(run.phase === 'work'){
+    intervalCommit(run, Math.max(1, Math.min(run.work, Math.round((now - run.workStart) / 1000))));
+    run.final = run.round + 1 >= run.rounds;
+    if(run.final){ finishInterval(); return; }
+    run.phase = 'rest'; run.deadline = now + run.rest * 1000; run.ticks = new Set();
+    playCue(CUE_REST, 250);
+  }else{
+    if(run.final){ finishInterval(); return; }
+    run.round++; run.phase = 'work'; run.workStart = now; run.deadline = now + run.work * 1000;
+    playCue(CUE_WORK, 150);
+  }
+  renderUpNext();
 }
 
 // v3.593 (UX-06a): the cover numeral is the set Log will write: the weight in
@@ -35883,6 +36038,7 @@ function readSetLogger(panel){
 // so the row only becomes a "real set" (rest timer, gym offer) once, after the
 // rest of the entry is in — the same order a person filling the row ends on.
 function logUpNext(){
+  { const c = document.getElementById('upNext'); if(c && c._interval && typeof intervalPrimary === 'function') return intervalPrimary(); } // v3.749 (UX-95)
   const list = document.getElementById('exerciseList');
   const n = list ? findNextSetRow(list) : {row:null};
   // v3.664 (BL-81): no next set and something logged: the button is Finish
@@ -36603,6 +36759,7 @@ function stepSetSheet(field, dir, input){
 })();
 document.getElementById('upNextLog').addEventListener('click', logUpNext);
 document.getElementById('upNextLogRound').addEventListener('click', logCoverRound); // v3.748 (UX-94)
+document.getElementById('upNextSkip').addEventListener('click', intervalSkip); // v3.749 (UX-95)
 document.getElementById('upNextAdjust').addEventListener('click', ()=> setCoverAdjust(document.getElementById('upNextAdjust').getAttribute('aria-expanded') !== 'true'));
 document.getElementById('upNextFields').addEventListener('input', ()=> renderCoverNumeral(document.getElementById('upNext')));
 // v3.656 (UX-62): the cover's warm-up line. Done and Skip find the step and
@@ -37545,7 +37702,8 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         .some(r => r !== setRow && r.dataset.exIdx !== setRow.dataset.exIdx && r.querySelector('.ex-reps') && r.querySelector('.ex-reps').value !== '');
       const restEx = pairedRound && getDefaultRestSeconds(pairLead) > getDefaultRestSeconds(ex) ? pairLead : ex;
       let restTarget = getDefaultRestSeconds(restEx), restLabel = getRestReasonLabel(restEx);
-      if(groupCtx){
+      if(groupCtx && groupCtx.kind === 'interval'){ restTarget = 0; restLabel = ''; } // v3.749 (UX-95): the countdown owns the rest
+      else if(groupCtx){
         const later = groupCtx.members.slice(groupCtx.members.indexOf(String(setRow.dataset.exIdx)) + 1);
         const midRound = later.some(m => row.querySelector(`.set-row[data-ex-idx="${m}"][data-set-idx="${setIdx}"]`));
         if(midRound){ restTarget = groupCtx.itemRest; restLabel = 'Rest'; }
