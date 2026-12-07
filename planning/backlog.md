@@ -7521,7 +7521,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** new `test-food-empty-submit.js`. Sabotage: drop the empty check, and the status check fails.
 - **Files:** `index.html` (the two handlers; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** none.
-- **Status:** ready. Roadmap slot 97d (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.772, PR #389); was ready. Roadmap slot 97d (owner "All recommended", 2026-12-06).
 
 ### UX-106: Food and Care lose their last blue (N12, colour)
 - **Why (tester, v3.728, `light-trio.png`):** Food and Care still have blue accents left from before Plate & Press (UX-38 to UX-61 moved every tab to the day's ink).
