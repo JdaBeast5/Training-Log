@@ -2099,3 +2099,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.752 (BL-104, PR #369, on #368): circuit groups on Boxing S&C d6, Hyrox d4/d6, Pilates d2/d4, Obesity d5, Diabetes d5 (22 blocks). Flagged: Boxing S&C d6 duration label.
 - v3.753 (BL-105, PR #370, on #369): Tabata 8×20s interval group on Jump Rope d5 and 4 variant copies.
 - v3.754 (BL-106, PR #371, on #370): rehab sequences on Postpartum d1, Prenatal d5, Senior d2/d6 (11 blocks).
+- **v3.755 BL-86 (PR #372, on #371):** quickStartDays, QUICK_START_BEGINNER/NEW_MAX_DAYS, quickStartProgram(experience), PROGRAM_REC_QUIET_DAYS and the card's allow filter, recommendProgram(allow) and lookGoal (savedBodyGoal), #pfExperience. Flag: harness tday-firstrun-* hangs on boot (pre-existing).
