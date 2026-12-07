@@ -7327,7 +7327,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** new `test-home-focus-rows.js`. Sabotage: point the home programs back at `BODY_GOAL_FOCUS`, and criteria 1–2 fail.
 - **Files:** `index.html` (36978–37007, 37043, 38472; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-configurable-training-days.js`, `test-stable-trailing-keys.js`, `test-low-day-variants.js` and `test-bodybuilding-upper-detail.js` (they extract the focus code); re-pin only what this item moves.
 - **Risk:** `describeBodyGoalEffects` names the focus label; the labels are unchanged. Guards: the four suites above.
-- **Status:** ready (after BL-111, whose pools it reads). Roadmap slot 75a9 (owner "All recommended", 2026-12-06). No stored data.
+- **Status:** done (v3.739, PR #356); was ready (after BL-111, whose pools it reads). Roadmap slot 75a9 (owner "All recommended", 2026-12-06). No stored data. Clamshell and Single-Leg Calf Raise joined BL-111's pool extras so every focus row is in the pool.
 
 ### BL-113: The quick start's home list holds only programs that need no gym (home audit, quick fix 3)
 - **Why (exercise-auditor):** `QUICK_START_HOME_PROGRAMS` (index.html:11197) lists `athletic`, `core`, `running` and `senior`, whose days use barbells, cables, boxes, a track or a pool. "At home, bodyweight" is the quick start's own label (11194).

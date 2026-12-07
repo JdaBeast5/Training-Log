@@ -2072,3 +2072,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a8 BL-111 (home programs swap to home exercises; HOME_SWAP_POOLS). Section A (75a1-75a7) is done.
 - v3.738 (BL-111, PR #355): `homeSwapPool`, `swapOptionsFor`, `HOME_EXERCISE_SUBS`; suggestSubstitute takes `program`. The picker and hasSubs read swapOptionsFor; applyExerciseSubs still reads EXERCISE_SUBS (saved swaps). BL-44's listedSubsFor must start from swapOptionsFor.
 - **Next:** 75a9 BL-112 (home body-goal focus rows).
+- v3.739 (BL-112, PR #356): `HOME_BODY_GOAL_FOCUS` (keyed by focus label), `savedBodyGoal` (loadProfile/saveProfile) and `focusBodyGoalFor(program)` for renderWorkout's focus call. Home pool extras gained Clamshell and Single-Leg Calf Raise. **Note:** the harness fixture's saved bodyGoal is '', so Bodyweight/Calisthenics shots show no focus rows now.
+- **Next:** 75a10 BL-113 (the quick start's home list drops Athletic, Core, Running and Senior).
