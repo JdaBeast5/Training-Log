@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.741';
+const APP_VERSION = '3.742';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10031,6 +10031,9 @@ const WHATS_NEW = {
   ]},
   '3.741': { headline: 'Bodyweight and Calisthenics say what equipment they need', points: [
     'Calisthenics\' description says it needs a pull-up bar plus dip bars or rings; Bodyweight\'s says floor, chair and table, plus a pull-up bar for the pull day.',
+  ]},
+  '3.742': { headline: 'With no effort entered, the next set repeats', points: [
+    'If you don\'t add how hard a set felt, the next set keeps the same reps as well as the same weight.',
   ]},
 };
 
@@ -35338,6 +35341,10 @@ function recommendNextSet(prev, setsStr, step, inDeload){
             why:`Go up ${trimUnitNum(step)} — ${r} reps${rpe != null ? ` at RPE ${trimUnitNum(rpe)}` : ''} last set`};
   }
   if(hitTop) return {...same, why:`Stay — RPE ${trimUnitNum(rpe)} last set`};
+  // v3.742 (BL-115, owner's ruling 2026-12-06): with no RPE entered, the
+  // reps hold too; short of the top, the next set repeats this one. The
+  // between-session double progression (analyzeProgressionSignal) is unchanged.
+  if(top != null && rpe == null) return {...same, why:'Same again — add how hard it felt to aim higher'};
   // Short of the top: same weight, and the chip shows the reps to build to,
   // so the number on it matches the words.
   if(top != null) return {...same, reps:String(top), why:`Stay — aim for ${top} reps`};
