@@ -7017,7 +7017,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - A timer that logs on its own must never log on the wrong day: it stops when the date or day changes (`selectedLogDate`), and it never runs while backdating (`isBackdating()`, as the rest timer).
   - Audio on iOS is the unverified part, and the visible countdown carries the timing without it.
   - **No stored-data change.**
-- **Status:** ready (after BL-101 and UX-94, whose round track it reuses). **Slot 75h** (the Tabata's content, BL-105, waits for it).
+- **Status:** done (v3.749, PR #366, on #365); was ready (after BL-101 and UX-94, whose round track it reuses). **Slot 75h** (the Tabata's content, BL-105, waits for it).
 
 ### BL-102: Progression by group kind: flows hold, circuits add reps then a round, intervals add rounds, rehab never
 - **Why:**

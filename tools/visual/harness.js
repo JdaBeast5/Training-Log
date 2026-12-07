@@ -269,6 +269,10 @@ function buildTodayStates(){
     // day in memory: no program has a group yet (BL-103 adds them).
     t(`tday-flow-mid-${theme}-402`, 402, theme, { flowAt: 'mid' });
     t(`tday-flow-end-${theme}-402`, 402, theme, { flowAt: 'end' });
+    // v3.749 (UX-95): a Tabata (an interval group of one) ready, and running
+    // (round 3, 6 s into work), in memory as the flow states.
+    t(`tday-interval-ready-${theme}-402`, 402, theme, { intervalAt: 'ready' });
+    t(`tday-interval-run-${theme}-402`, 402, theme, { intervalAt: 'run' });
     t(`tday-milestone-${theme}-402`, 402, theme, { storage: {} });
     t(`tday-firstrun-${theme}-402`, 402, theme, { fullPage: true, firstRun: true, createProfile: true, storage: {} });
     t(`tday-${theme}-904`, 904, theme, {});
@@ -986,6 +990,26 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             return true;
           });
           if(opened) await page.waitForSelector('#finishSheet.active', { timeout: 10000 });
+        }
+        if(state.intervalAt){
+          const ok = await page.evaluate(async at => {
+            if(typeof startInterval !== 'function') return false;
+            programs['custom:harnessint'] = {label: 'Jump Rope', custom: true, blocks: false, days: {d1: {label: 'Day 5', sub: 'HIIT Intervals', plate: 'p-green', plateNum: '10',
+              exercises: [{name: 'Jump Rope — Tabata Intervals', sets: '8×20s', noWeight: true, group: {kind: 'interval', size: 1, work: 20, roundRest: 10, maxRounds: 8}},
+                {name: 'Jump Rope — Freestyle Flow', sets: '4×2min', noWeight: true}]}}};
+            await enterProgram('custom:harnessint');
+            await new Promise(r => setTimeout(r, 400));
+            if(at === 'run'){
+              // The page clock is frozen, so the countdown is moved by its own deadline: 66 s in (round 3, 6 s of work done).
+              startInterval();
+              intervalRun.deadline -= 66000; intervalRun.workStart -= 66000;
+              const realCue = playCue; playCue = () => {}; intervalTick(); playCue = realCue;
+            }
+            document.getElementById('undoToast').classList.remove('active');
+            window.scrollTo(0, 0);
+            return true;
+          }, state.intervalAt);
+          if(ok) await page.waitForTimeout(600);
         }
         if(state.flowAt){
           const ok = await page.evaluate(async at => {
