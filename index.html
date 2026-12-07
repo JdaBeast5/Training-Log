@@ -6724,7 +6724,7 @@
       </div></div></div>
 
       <div class="section-divider"></div>
-      <div class="section-label">Add a food</div>
+      <div class="section-label" id="foodAddLabel">Add a food</div>
       <input type="text" id="foodSearchInput" class="food-search-input" placeholder="Search any food or restaurant..." aria-label="Search any food or restaurant">
       <!-- v3.574 (BL-18): one-tap recent foods, while the search box is empty (renderFoodRecents). -->
       <div class="food-recents" id="foodRecents" role="group" aria-label="Recent foods" hidden></div>
@@ -8102,7 +8102,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.760';
+const APP_VERSION = '3.761';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10243,6 +10243,9 @@ const WHATS_NEW = {
   ]},
   '3.760': { headline: 'Folding keeps your place', points: [
     'On a foldable, folding or unfolding keeps what you were doing: the field you were typing in (with the cursor where it was), an open sheet, and the day open in History.',
+  ]},
+  '3.761': { headline: 'Unfolded Food: adding gets its own page', points: [
+    'On an open foldable, Food shows your day on the left and Add a food (search, recents and the food list) at the top of the right page. Folded, it is as before.',
   ]},
 };
 
@@ -17693,6 +17696,32 @@ function arrangeLearnForPosture(){
     pane.remove();
   }
 }
+// v3.761 (UX-86): unfolded, adding is the task, so it gets a page. The "Add
+// a food" group (its label, the search field, the recents row, the USDA slot,
+// the category list and the results) moves into #foodAddPane, the first
+// thing on Food's right page; folded, each node goes back to its own marker,
+// so the phone order never changes. Moved, never rebuilt: listeners move
+// with the nodes, as Learn's do.
+const FOOD_ADD_IDS = ['foodAddLabel', 'foodSearchInput', 'foodRecents', 'usdaKeySettingsSlot', 'foodCats', 'foodItems'];
+function arrangeFoodForPosture(){
+  const view = document.getElementById('logView');
+  const nodes = FOOD_ADD_IDS.map(id => document.getElementById(id));
+  if(!view || nodes.some(n => !n)) return;
+  let pane = document.getElementById('foodAddPane');
+  if(isOpenPosture()){
+    if(!pane){
+      pane = document.createElement('div');
+      pane.id = 'foodAddPane';
+      pane.className = 'card food-add-pane';
+      const primary = view.querySelector(':scope > .split-primary');
+      if(primary) primary.after(pane); else view.insertBefore(pane, view.firstChild);
+    }
+    nodes.forEach(n => { if(!n._home){ n._home = document.createComment('home:' + n.id); n.before(n._home); } pane.appendChild(n); });
+  } else if(pane){
+    nodes.forEach(n => { if(n._home) n._home.after(n); });
+    pane.remove();
+  }
+}
 // v3.726 (UX-79): the marker the open screen's one-row chrome keys on
 // (body.open-posture), set from the same query on every posture change.
 function syncOpenPostureClass(){
@@ -17703,10 +17732,11 @@ function syncOpenPostureClass(){
 setTimeout(()=>{
   syncOpenPostureClass();
   arrangeLearnForPosture();
+  arrangeFoodForPosture(); // v3.761 (UX-86)
   if(window.matchMedia){
     const learnMq = window.matchMedia(OPEN_POSTURE_QUERY);
-    if(learnMq.addEventListener){ learnMq.addEventListener('change', syncOpenPostureClass); learnMq.addEventListener('change', arrangeLearnForPosture); }
-    else if(learnMq.addListener){ learnMq.addListener(syncOpenPostureClass); learnMq.addListener(arrangeLearnForPosture); }
+    if(learnMq.addEventListener){ learnMq.addEventListener('change', syncOpenPostureClass); learnMq.addEventListener('change', arrangeLearnForPosture); learnMq.addEventListener('change', arrangeFoodForPosture); }
+    else if(learnMq.addListener){ learnMq.addListener(syncOpenPostureClass); learnMq.addListener(arrangeLearnForPosture); learnMq.addListener(arrangeFoodForPosture); }
   }
 }, 0);
 
