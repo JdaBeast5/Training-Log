@@ -8066,7 +8066,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.746';
+const APP_VERSION = '3.747';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10161,6 +10161,9 @@ const WHATS_NEW = {
   ]},
   '3.746': { headline: 'Turn your Strong or Hevy history into a program', points: [
     'After you import from Strong or Hevy, the workouts you\'ve been repeating are offered as days of your own program, with the sets and reps you\'ve been doing lately. Tick the ones to keep and tap "Make it my program", or "Not now".',
+  ]},
+  '3.747': { headline: 'Groundwork for circuits and flows', points: [
+    'No visible change yet. Programs can now set out a circuit or a yoga flow as rounds: each exercise once, then rest, then the next round. The first programs to use it come next.',
   ]},
 };
 
@@ -29326,12 +29329,55 @@ function replaceSetCount(setsStr, newCount){
   return setsStr.replace(/^\d+(\s*×)/, `${newCount}$1`);
 }
 
+// v3.747 (BL-101): the one reader of a day's groups. A group is declared on
+// its first exercise, group: {kind, size, roundRest, itemRest} (kind circuit,
+// flow, interval or rehab; size consecutive exercises; rests in seconds;
+// interval groups also carry work and maxRounds). A superTag pair reads as
+// {kind:'superset', size:2, roundRest:null}. rounds is the largest member's
+// set count; a member with fewer sets drops out of the later rounds.
+const ROUND_GROUP_KINDS = new Set(['circuit', 'flow', 'interval', 'rehab']);
+function exerciseGroups(exercises){
+  const out = [];
+  const roundsOf = (start, size) => Math.max(1, ...exercises.slice(start, start + size).map(e => parseSetCount((e && e.sets) || '') || 0));
+  for(let i = 0; i < exercises.length; i++){
+    const ex = exercises[i];
+    const g = ex && ex.group;
+    if(g && ROUND_GROUP_KINDS.has(g.kind) && Number(g.size) >= 2 && i + 1 < exercises.length){
+      const size = Math.min(Number(g.size), exercises.length - i);
+      const group = {start: i, size, kind: g.kind, roundRest: Number(g.roundRest) || 0, itemRest: Number(g.itemRest) || 0, rounds: roundsOf(i, size)};
+      if(g.kind === 'interval'){ group.work = Number(g.work) || 0; group.maxRounds = Number(g.maxRounds) || null; }
+      out.push(group);
+      i += size - 1;
+    } else if(ex && ex.superTag && i + 1 < exercises.length){
+      out.push({start: i, size: 2, kind: 'superset', roundRest: null, itemRest: 0, rounds: roundsOf(i, 2)});
+      i++;
+    }
+  }
+  return out;
+}
+
+// v3.747 (BL-101): "Flow · 3 rounds · 30 s rest after each round".
+const ROUND_GROUP_LABELS = {circuit: 'Circuit', flow: 'Flow', rehab: 'Sequence', interval: 'Intervals'};
+function roundGroupTagText(group){
+  const rest = group.roundRest ? (group.roundRest % 60 === 0 ? `${group.roundRest / 60} min` : `${group.roundRest} s`) : '';
+  return [ROUND_GROUP_LABELS[group.kind] || 'Circuit', `${group.rounds} round${group.rounds === 1 ? '' : 's'}`,
+    rest ? `${rest} rest after each round` : 'no rest between rounds'].join(' · ');
+}
+
 // Fuses a superTag exercise with the one immediately after it into a single
-// unit, since supersets must move (trim or drop) together.
+// unit, since supersets must move (trim or drop) together. v3.747 (BL-101): a
+// round group is one unit too, whatever its size. Self-contained (no call to
+// exerciseGroups) so the suites that extract it alone run unchanged;
+// test-round-groups.js checks the two agree on every boundary.
 function groupIntoUnits(exercises){
   const units = [];
   for(let i=0; i<exercises.length; i++){
-    if(exercises[i].superTag && i+1 < exercises.length){
+    const g = exercises[i].group;
+    if(g && ['circuit', 'flow', 'interval', 'rehab'].includes(g.kind) && Number(g.size) >= 2 && i+1 < exercises.length){
+      const size = Math.min(Number(g.size), exercises.length - i);
+      units.push(exercises.slice(i, i + size));
+      i += size - 1; // the group's other members are already in this unit
+    } else if(exercises[i].superTag && i+1 < exercises.length){
       units.push([exercises[i], exercises[i+1]]);
       i++; // the paired exercise is already consumed into this unit
     } else {
@@ -29354,7 +29400,34 @@ function groupIntoUnits(exercises){
 const EXERCISE_TRANSITION_MINUTES = 1;
 
 function unitMinutes(unit){
+  // v3.747 (BL-101): a round group is its work, plus its rest once per round
+  // (and between items, when it has itemRest): no per-set rest. A superset
+  // pair is unchanged.
+  const g = unit.length > 1 && unit[0] && unit[0].group && ROUND_GROUP_KINDS.has(unit[0].group.kind) ? exerciseGroups(unit)[0] : null;
+  if(g){
+    const work = unit.reduce((sum, ex) => sum + exerciseWorkMinutes(ex), 0);
+    const items = unit.reduce((sum, ex) => sum + (parseSetCount(ex.sets) || 0), 0);
+    return work + g.rounds * g.roundRest / 60 + Math.max(0, items - g.rounds) * g.itemRest / 60 + EXERCISE_TRANSITION_MINUTES;
+  }
   return unit.reduce((sum,ex)=> sum + parseEstimatedMinutes(ex, parseSetCount(ex.sets)), 0) + EXERCISE_TRANSITION_MINUTES;
+}
+// v3.747 (BL-101): an exercise's work alone, for a round group's estimate:
+// holds (count × seconds × sides) and rep sets (3 s a rep, as
+// parseEstimatedMinutes counts them), without its rest between sets. Other
+// formats (minutes, distance) keep parseEstimatedMinutes' figure.
+function exerciseWorkMinutes(ex){
+  const setsStr = ex.sets || '';
+  const sec = setsStr.match(/(\d+)\s*×\s*(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*s(?:ec)?\b/i);
+  if(sec){
+    const sides = /\/\s*side/i.test(setsStr) ? 2 : 1;
+    return Number(sec[1]) * ((Number(sec[2]) + Number(sec[3] || sec[2])) / 2) * sides / 60;
+  }
+  if(/min\b|\d\s*(km|m|yd)\b/i.test(setsStr)) return parseEstimatedMinutes(ex, parseSetCount(setsStr));
+  const count = parseSetCount(setsStr) || 0;
+  const repMatch = setsStr.match(/×\s*(\d+)(?:\s*-\s*(\d+))?/);
+  const topRep = repMatch ? Number(repMatch[2] || repMatch[1]) : 0;
+  const repSides = /\/\s*(side|leg)/i.test(setsStr) ? 2 : 1;
+  return count * topRep * repSides * 3 / 60;
 }
 
 // v3.565 (BL-63): plus one warm-up ramp allowance per day, when the day has a
@@ -32524,6 +32597,11 @@ async function renderWorkout(){
   // v3.578 (BL-43): the Long Run cap reads the last 30 days of runs, once.
   const runLongestM = (activeProgram === 'running' && renderExercises.some(e=> e && e.name === 'Long Run')) ? await longestRunLast30Days() : 0;
 
+  // v3.747 (BL-101): round groups (not supersets, which keep their own path).
+  const roundGroups = exerciseGroups(renderExercises).filter(g => g.kind !== 'superset');
+  const roundGroupAt = new Map(roundGroups.map(g => [g.start, g]));
+  const roundGroupFollowers = new Set(roundGroups.flatMap(g => Array.from({length: g.size - 1}, (_, k) => g.start + 1 + k)));
+
   renderExercises.forEach((ex,i)=>{
     const isSupersetTop = !!ex.superTag;
     const isSupersetBottom = i > 0 && !!renderExercises[i-1].superTag;
@@ -32634,6 +32712,8 @@ async function renderWorkout(){
       // it's approached fresh, same as any other exercise, and only the
       // handover AFTER it is rest-free.
       const warmupEligible = !isSupersetBottom && (warmupEligiblePosition || isHeavySet);
+      // v3.747 (BL-101): in a round group, only its first member gets a ramp.
+      const groupRampOk = !roundGroupFollowers.has(i);
       const isEligibleCategory = WARMUP_ELIGIBLE_CATEGORIES.includes(exCategory);
       // v3.648 (MKT-23): set 1's suggestion, hoisted out of the warm-up branch so
       // the ramp (below) and the cheer read one value; v3.395: from the same slot
@@ -32644,7 +32724,7 @@ async function renderWorkout(){
       // Only on the lift's own history: "on last time" never means another program's session (as the bib).
       stepUp = (activeProgram !== 'medical' && !MEDICAL_STYLES[activeProgram] && !priorIsCrossProgram && isStepUp(suggestedFirst, firstBasis && firstBasis.weight))
         ? Math.round((Number(suggestedFirst.weight) - toDisplayWeight(firstBasis.weight)) * 10) / 10 : null;
-      if(warmupEligible && isEligibleCategory && showWeight){
+      if(warmupEligible && groupRampOk && isEligibleCategory && showWeight){
         // Below: either a numeric ramp, or the nudge saying why not. Never
         // neither.
         // Barbell lifts get the full bar-only-then-% ramp; any other loaded
@@ -32749,7 +32829,7 @@ async function renderWorkout(){
           // that simply is not worth four steps.
           warmupHtml = buildWarmupNudgeHtml(rampBasis ? 'light' : 'no-history');
         }
-      } else if(warmupEligible && isEligibleCategory && !showWeight){
+      } else if(warmupEligible && groupRampOk && isEligibleCategory && !showWeight){
         // No external load to build a numeric ramp off of (push-ups, pull-ups,
         // bodyweight squats, etc.), but the same "don't go in cold" principle
         // still applies — a short text nudge instead of a weight table.
@@ -32910,12 +32990,65 @@ async function renderWorkout(){
   renderExercises.forEach((ex,i)=>{
     const piece = exercisePieces[i];
     if(piece.isSupersetBottom) return; // already assembled as part of the top's pair, below
-    if(piece.isSupersetTop){
+    if(roundGroupFollowers.has(i)) return; // v3.747 (BL-101): assembled with its group's first member
+    if(roundGroupAt.has(i)){
+      assembleGroup(exercisePieces.slice(i, i + roundGroupAt.get(i).size), roundGroupAt.get(i));
+    } else if(piece.isSupersetTop){
       assembleSupersetPair(piece, exercisePieces[i+1]);
     } else {
       assembleSingleExercise(piece);
     }
   });
+
+  // v3.747 (BL-101): a round group (circuit, flow, interval, rehab sequence):
+  // the members' headers, then their rows in round order (set 0 of each
+  // member, then set 1 of each, …); a member with fewer sets drops out of the
+  // later rounds. A superset pair keeps assembleSupersetPair, unchanged.
+  // Rest comes after the round's last item (wireSetsBlock's group context).
+  function assembleGroup(pieces, group){
+    if(group.kind === 'superset') return assembleSupersetPair(pieces[0], pieces[1]);
+    const first = pieces[0].i;
+    const block = document.createElement('div');
+    block.className = 'exercise-block superset-pair round-group';
+    block.dataset.groupKind = group.kind;
+    block.dataset.rounds = String(group.rounds);
+    const memberHtml = (piece)=> `
+      <div class="superset-member" data-ex-idx="${piece.i}"${piece.stepUp != null ? ` data-step-up="${piece.stepUp}"` : ''}>
+        <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${first}">
+          ${piece.headerInnerHtml}
+        </div>
+        ${piece.cautionHtml}
+        ${piece.warmupHtml}
+      </div>
+    `;
+    const actionsHtml = (piece)=> `<div class="set-actions" data-ex-idx="${piece.i}"><span class="set-actions-owner">${escapeHtml(piece.ex.name)}</span>${piece.sameAsLastHtml}</div>`;
+    const rounds = Math.max(...pieces.map(p => p.setRowHtmlArr.length));
+    let rowsHtml = '';
+    for(let r = 0; r < rounds; r++) pieces.forEach(p => { if(p.setRowHtmlArr[r] != null) rowsHtml += p.setRowHtmlArr[r]; });
+    block.innerHTML = `
+      <div class="superset-tag round-group-tag"><span class="superset-tag-link" aria-hidden="true"></span>${escapeHtml(roundGroupTagText(group))}</div>
+      ${pieces.map(memberHtml).join('')}
+      <div class="set-chips" role="group"></div>
+      <div class="expand-wrap" id="exSetsPanel${first}">
+        <div>
+          ${exLoggerHtml()}
+          <div class="sets-block" data-day="${activeDay}" data-idx="${first}">
+            ${pieces.map(actionsHtml).join('')}
+            ${rowsHtml}
+            <button class="add-set-btn" type="button">+ Add a round</button>
+          </div>
+          ${pieces.map(p => p.summaryHtml).join('')}
+          ${pieces.map(p => p.badge).join('')}
+          ${pieces.map(p => p.detailsHtml).join('')}
+        </div>
+      </div>
+    `;
+    const ctx = {kind: group.kind, roundRest: group.roundRest, itemRest: group.itemRest, rounds: group.rounds, members: pieces.map(p => String(p.i))};
+    pieces.forEach(p => wireExerciseMember(block.querySelector(`.superset-member[data-ex-idx="${p.i}"]`), block, p.i, p));
+    pieces.forEach(p => wireSetsBlock(block, p.i, p.ex, p.fallbackEntry, null, ctx));
+    watchSetChips(block);
+    list.appendChild(block);
+  }
 
   function assembleSingleExercise(piece){
     const { ex, i } = piece;
@@ -37086,7 +37219,12 @@ function checkAllSetsCompleteAndAutoCheck(row, block, exIdx){
 
 // pairLead (v3.657, UX-63): for a superset's second lift, the first lift's
 // exercise, so the rest after the pair is the heavier lift's (owner (i) yes).
-function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead){
+// v3.747 (BL-101): groupCtx (a round group's {kind, roundRest, itemRest,
+// rounds, members}) sets the rest: after a set at round r, itemRest when a
+// later member has a row at round r (no timer when it's 0), otherwise
+// roundRest, "Rest before round r+2" (or "Rest" after the last round). A
+// superset passes pairLead, as before, and no groupCtx.
+function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
   const block = row.querySelector('.sets-block');
   const subVariant = subVariantOf(ex); // undefined when this slot isn't currently substituted
   // v3.561 (BL-72): the storage slot; exIdx stays the render index for the DOM.
@@ -37246,7 +37384,13 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead){
       const pairedRound = pairLead && [...row.querySelectorAll(`.set-row[data-set-idx="${setIdx}"]`)]
         .some(r => r !== setRow && r.dataset.exIdx !== setRow.dataset.exIdx && r.querySelector('.ex-reps') && r.querySelector('.ex-reps').value !== '');
       const restEx = pairedRound && getDefaultRestSeconds(pairLead) > getDefaultRestSeconds(ex) ? pairLead : ex;
-      const restTarget = getDefaultRestSeconds(restEx), restLabel = getRestReasonLabel(restEx);
+      let restTarget = getDefaultRestSeconds(restEx), restLabel = getRestReasonLabel(restEx);
+      if(groupCtx){
+        const later = groupCtx.members.slice(groupCtx.members.indexOf(String(setRow.dataset.exIdx)) + 1);
+        const midRound = later.some(m => row.querySelector(`.set-row[data-ex-idx="${m}"][data-set-idx="${setIdx}"]`));
+        if(midRound){ restTarget = groupCtx.itemRest; restLabel = 'Rest'; }
+        else{ restTarget = groupCtx.roundRest; restLabel = setIdx + 1 < groupCtx.rounds ? `Rest before round ${setIdx + 2}` : 'Rest'; }
+      }
       // v3.672 (BL-84, B6): the rest starts only as the row becomes a finished
       // set (reps, and weight where the lift has it); an edit of a logged set
       // re-saves without touching the timer, and a set cleared or undone stops
@@ -37327,7 +37471,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead){
       // target should be recorded for it. The bottom half carries no
       // superTag of its own, so it still gets the normal rest timer once
       // the pair is actually finished, exactly as before.
-      const isSupersetLeadIn = !!ex.superTag;
+      const isSupersetLeadIn = groupCtx ? !(restTarget > 0) : !!ex.superTag; // v3.747 (BL-101): a group's zero rest starts no timer
       // Same position isBackdating() already takes for saveExSet's own
       // rest/restTarget recording ("the elapsed time between two entries
       // typed on Sunday for a workout done on Thursday is a measurement of

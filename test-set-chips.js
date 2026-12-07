@@ -152,7 +152,8 @@ test('REAL invocation: an exercise ticked done offers no ready chip; a superset 
 
 test('REAL source: the strip sits OUTSIDE the expanding panel in both assemblies; renderWorkout draws it once, after the rows exist', (assert)=>{
   const strip = /<div class="set-chips" role="group"><\/div>\s*<div class="expand-wrap"/g;
-  assert.strictEqual((src.match(strip) || []).length, 2, 'single exercise and superset pair');
+  // 2026-12-07 (v3.747, BL-101): a third assembly, the round group.
+  assert.strictEqual((src.match(strip) || []).length, 3, 'single exercise, superset pair and round group');
   const fn = extractFunction(src, 'renderWorkout').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
   // Two real calls: the draw after the rows exist, and the row watcher (sets
   // added or swiped away change the rows without a change event).

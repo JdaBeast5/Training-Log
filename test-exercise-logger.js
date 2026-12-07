@@ -66,9 +66,10 @@ function mount(listHtml){
 
 test('REAL source: both exercise assemblies open their panel with the logger, once each; renderAllSetChips renders it', (assert)=>{
   const fn = extractFunction(src, 'renderWorkout').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
-  const panels = fn.match(/<div class="expand-wrap" id="exSetsPanel\$\{[it]\}">\s*<div>\s*\$\{exLoggerHtml\(\)\}/g) || [];
-  assert.strictEqual(panels.length, 2, 'single exercise and superset pair');
-  assert.strictEqual((fn.match(/exLoggerHtml\(\)/g) || []).length, 2, 'and nowhere else');
+  // 2026-12-07 (v3.747, BL-101): a third assembly, the round group (assembleGroup, its panel id from its first member).
+  const panels = fn.match(/<div class="expand-wrap" id="exSetsPanel\$\{(?:i|t|first)\}">\s*<div>\s*\$\{exLoggerHtml\(\)\}/g) || [];
+  assert.strictEqual(panels.length, 3, 'single exercise, superset pair and round group');
+  assert.strictEqual((fn.match(/exLoggerHtml\(\)/g) || []).length, 3, 'and nowhere else');
   // 2026-10-26 (v3.392): gym mode's warm-up chips are drawn between the two.
   assert.match(extractFunction(src, 'renderAllSetChips'), /renderSetChips\(b, glow\); renderWarmupChips\(b\); renderExerciseLogger\(b\);/);
 });
