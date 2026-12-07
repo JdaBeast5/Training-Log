@@ -543,6 +543,14 @@
     background:transparent; border:1px solid var(--text-3); border-radius:var(--r-control); box-shadow:none;
     min-height:48px; padding:12px 14px; color:var(--text); font-family:var(--font-sans); font-variant-numeric:tabular-nums;
   }
+  /* v3.774 (owner, 2026-12-07): the hint text in these fields had no colour of its
+     own, so each browser drew its default: iOS Safari's light grey read as typed
+     text in another face (seen on Coach's form-feedback fields), Chromium's a darker
+     grey. Every shared field's hint is the muted ink in the text face, as Food's
+     search already was. Opacity 1: Firefox and Safari would otherwise fade it again. */
+  .care-input::placeholder, .food-search-input::placeholder, .weight-input-row input::placeholder, .macro-input-row input::placeholder, .set-note-input::placeholder, .gsearch-input::placeholder, .custom-form input[type=text]::placeholder{
+    color:var(--text-muted); opacity:1; font-family:var(--font-sans);
+  }
   /* Focus: the ink, on the border and as a 2px ring (the global ring colour is a light blue for buttons). */
   .care-input:focus, .food-search-input:focus, .weight-input-row input:focus, .macro-input-row input:focus, .history-export-select:focus, .set-note-input:focus, .gsearch-input:focus, .custom-form input[type=text]:focus, .program-select:focus,
   .care-input:focus-visible, .food-search-input:focus-visible, .weight-input-row input:focus-visible, .macro-input-row input:focus-visible, .history-export-select:focus-visible, .set-note-input:focus-visible, .gsearch-input:focus-visible, .custom-form input[type=text]:focus-visible, .program-select:focus-visible{
@@ -8143,7 +8151,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.773';
+const APP_VERSION = '3.774';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10319,6 +10327,9 @@ const WHATS_NEW = {
   ]},
   '3.773': { headline: 'Food loses its last blue', points: [
     'Your sleep average, a food\'s total when you add more than one portion, and Change key now use the same ink as the rest of the app, not blue.',
+  ]},
+  '3.774': { headline: 'Field hints match the app', points: [
+    'The grey example text inside fields (Coach\'s form feedback, Care, Food and the rest) is now the same muted grey in the app\'s font everywhere. On iPhone it was a bright grey that looked like text already typed in.',
   ]},
 };
 
