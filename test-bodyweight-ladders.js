@@ -174,19 +174,28 @@ test('BL-118 criterion 2: Table Row 3×6-15, two sessions with every set at 15: 
   assert.strictEqual(r[1], null, 'not every set at 15');
 });
 
-test('BL-118 criterion 3: a Nordic Curl row whose first logged Nordic set is 10 days old renders 2×3-5; at 29 days, its own 3×5-8; home programs only', (assert)=>{
+test('BL-118 criterion 3 (v3.776: 4 sessions or 4 weeks, whichever is later): 10 days in renders 2×3-5; 29 days and 4 sessions, its own 3×5-8; home programs only', (assert)=>{
   const [r] = runSandbox([extractConst(src, 'HOME_SWAP_PROGRAMS'), extractConst(src, 'LADDER_INTRO_DOSES'), extractFunction(src, 'ladderIntroSets')], `
     const nordic = {name: 'Nordic Curl', sets: '3×5-8', noWeight: true};
-    const at = d => [{date: d, sets: [{reps: 4}, {reps: 4}]}, {date: '2026-12-05', sets: [{reps: 5}]}];
+    // v3.776: the window is the first 4 sessions or 4 weeks, whichever is later, so "at" logs four sessions.
+    const at = d => [{date: d, sets: [{reps: 4}, {reps: 4}]}, {date: '2026-11-29', sets: [{reps: 5}]}, {date: '2026-12-02', sets: [{reps: 5}]}, {date: '2026-12-05', sets: [{reps: 5}]}];
+    const once = d => [{date: d, sets: [{reps: 4}]}];
     __capture.push({ten: ladderIntroSets(nordic, at('2026-11-27'), 'bodyweight', '2026-12-07'), twentyNine: ladderIntroSets(nordic, at('2026-11-08'), 'bodyweight', '2026-12-07'),
       none: ladderIntroSets(nordic, [], 'calisthenics', '2026-12-07'), todayOnly: ladderIntroSets(nordic, [{date: '2026-12-07', sets: [{reps: 3}]}], 'bodyweight', '2026-12-07'),
       strength: ladderIntroSets(nordic, [], 'strength', '2026-12-07'), squat: ladderIntroSets({name: 'Bodyweight Squat', sets: '3×15'}, [], 'bodyweight', '2026-12-07'),
-      emptySets: ladderIntroSets(nordic, [{date: '2026-10-01', sets: [{reps: ''}]}], 'bodyweight', '2026-12-07')});`);
+      emptySets: ladderIntroSets(nordic, [{date: '2026-10-01', sets: [{reps: ''}]}], 'bodyweight', '2026-12-07'),
+      oneSessionLongAgo: ladderIntroSets(nordic, once('2026-11-01'), 'bodyweight', '2026-12-07'),
+      threeSessions: ladderIntroSets(nordic, at('2026-11-08').slice(1), 'bodyweight', '2026-12-07'),
+      sameDayTwice: ladderIntroSets(nordic, [...at('2026-11-08').slice(1), {date: '2026-12-05', sets: [{reps: 4}]}], 'bodyweight', '2026-12-07')});`);
   assert.strictEqual(r.ten, '2×3-5');
   assert.strictEqual(r.twentyNine, null, 'null: the row keeps its own 3×5-8');
   assert.strictEqual(r.none, '2×3-5', 'no Nordic logged yet: the lighter start');
   assert.strictEqual(r.todayOnly, '2×3-5', 'today\'s own sets do not start the clock');
   assert.strictEqual(r.emptySets, '2×3-5', 'a session with no reps is not a logged set');
+  // v3.776 (owner, the auditor's recommendation): 4 sessions or 4 weeks, whichever is later.
+  assert.strictEqual(r.oneSessionLongAgo, '2×3-5', 'one session 36 days ago: still the lighter start');
+  assert.strictEqual(r.threeSessions, '2×3-5', 'three sessions, though the first was 29 days ago');
+  assert.strictEqual(r.sameDayTwice, '2×3-5', 'two entries on one day count as one session');
   assert.strictEqual(r.strength, null, 'other programs keep their prescription');
   assert.strictEqual(r.squat, null);
   const rw = extractFunction(src, 'renderWorkout').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');

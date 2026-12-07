@@ -8151,7 +8151,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.775';
+const APP_VERSION = '3.776';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10334,6 +10334,9 @@ const WHATS_NEW = {
   '3.775': { headline: 'More home ladders', points: [
     'Bodyweight and Calisthenics swaps now include table rows (knees bent, straight, feet raised) and a towel door row, the split squat, single-leg glute bridge and RDL, the sliding leg curl and the diamond push-up, each with cues. They sit on ladders, so Today names the next step when you are ready.',
     'The Nordic curl starts lighter on the home programs: 2 sets of 3-5 for its first 4 weeks, then your usual sets.',
+  ]},
+  '3.776': { headline: 'The Nordic curl\'s light start lasts long enough', points: [
+    'The lighter Nordic curl sets now last your first 4 Nordic sessions or 4 weeks, whichever comes later, so a long break after your first try doesn\'t skip you straight to full sets.',
   ]},
 };
 
@@ -16006,12 +16009,16 @@ const PROGRESSION_LADDERS = [
 // the first logged Nordic set (Petersen et al. 2011 start at 2×5, once a week;
 // held at a lower volume, Cuthbert et al. 2020), then the row's own
 // prescription. On the home programs, where the ladders lead to it.
-const LADDER_INTRO_DOSES = {'Nordic Curl': {sets: '2×3-5', days: 28}};
+// v3.776 (owner, 2026-12-07, the exercise-auditor's recommendation): the
+// lighter dose lasts the first 4 sessions or 4 weeks, whichever is later, so a
+// lifter who did one Nordic session and stopped for 3 weeks isn't back at full
+// sets after a single session.
+const LADDER_INTRO_DOSES = {'Nordic Curl': {sets: '2×3-5', days: 28, sessions: 4}};
 function ladderIntroSets(ex, log, program, today){
   const dose = ex && LADDER_INTRO_DOSES[ex.name];
   if(!dose || !HOME_SWAP_PROGRAMS.includes(program) || ex.isCustom) return null;
-  const dates = (log || []).filter(e => e && e.date && e.date !== today && Array.isArray(e.sets) && e.sets.some(st => st && st.reps != null && st.reps !== '')).map(e => e.date).sort();
-  if(!dates.length) return dose.sets;
+  const dates = [...new Set((log || []).filter(e => e && e.date && e.date !== today && Array.isArray(e.sets) && e.sets.some(st => st && st.reps != null && st.reps !== '')).map(e => e.date))].sort();
+  if(dates.length < dose.sessions) return dose.sets;
   const days = Math.round((new Date(today + 'T00:00:00') - new Date(dates[0] + 'T00:00:00')) / 86400000);
   return days < dose.days ? dose.sets : null;
 }
