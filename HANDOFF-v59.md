@@ -2117,3 +2117,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.770 UX-104 (PR #387, on #386):** .cover.is-drop-offer .cover-lift-row margin-top:auto, the band's margin-top 0, its strong hidden; renderUpNext focuses coverDropOffer.exIdx.
 - **v3.771 UX-105 (PR #388, on #387):** exerciseCategoryLabel (RB_CATEGORY_LABELS shared; isolation-leg → Leg isolation), renderProfileSummary filter, eyebrow 'goal', accumulatedSets plural.
 - **v3.772 BL-120 (PR #389, on #388):** emptyQuickAddField (result line, role status, focus) from submitFoodDescription and submitRecipeSearch.
+- **v3.773 UX-106 (PR #390, on #389):** three Food rules to var(--text); the CSSOM scan in test-rgba-blue-yellow-consolidation lists the shared blue rules by name.
