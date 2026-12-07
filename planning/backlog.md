@@ -6448,7 +6448,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
 - **Test plan:** a new `test-default-sets.js`.
 - **Files:** `index.html` (beside `COMPOUND_CATEGORIES` 28434; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Nothing reads it until UX-74.
-- **Status:** ready. Owner's answer (2026-11-30): "All recommended": **(a)**, compound 3×8–12 and single-joint 3×12–15. Roadmap slot 75c.
+- **Status:** done (v3.744, PR #361); was ready. Owner's answer (2026-11-30): "All recommended": **(a)**, compound 3×8–12 and single-joint 3×12–15. Roadmap slot 75c. 22 names listed; Nordic Curl, Hip Thrust, Glute Bridge, Eccentric Heel Drop left out for the exercise-auditor to rule on.
 
 ### BL-94: Paste a routine as text
 - **Why:** a lot of routines live in notes and messages ("Push: Bench 4x6-8, OHP 3x8…"). Pasting one would skip the picker entirely.
