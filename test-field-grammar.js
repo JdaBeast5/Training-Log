@@ -100,4 +100,33 @@ test('criterion 3: every field is at least 16px (the iOS zoom guard still applie
   assert.strictEqual(guard.style.getPropertyPriority('font-size'), 'important');
 });
 
+// v3.774 (owner, 2026-12-07): every text field's hint (::placeholder) is the
+// muted ink in the text face. It had no colour of its own, so iOS Safari drew
+// its own light grey, which read as text already typed (Coach's form-feedback
+// fields). jsdom has no ::placeholder cascade, so this walks the real rules:
+// for each field, every rule ending in ::placeholder whose base selector
+// matches it, last one wins per property (the rules here share specificity
+// or rise with source order). Sabotage: drop the shared rule and Coach's two
+// fields (care-input) lose their colour.
+test('every text field\'s placeholder is --text-muted in --font-sans (Coach\'s fields included)', (assert)=>{
+  const doc = window.document;
+  doc.body.insertAdjacentHTML('beforeend', '<div id="coachView"><input type="text" id="coachExerciseInput" class="care-input"><input type="text" id="coachFocusInput" class="care-input"><textarea class="care-input care-textarea" id="ta"></textarea></div>');
+  const rules = [];
+  const walk = list => { for(const r of list){ if(r.cssRules && !r.style) walk(r.cssRules); else if(r.style && r.selectorText && r.selectorText.includes('::placeholder')) rules.push(r); } };
+  for(const sh of doc.styleSheets) walk(sh.cssRules);
+  assert.ok(rules.length > 10, 'anchor: placeholder rules parsed (' + rules.length + ')');
+  const ph = el => { const out = {}; for(const r of rules) for(const sel of r.selectorText.split(',')){
+    const m = /^(.*)::placeholder$/.exec(sel.trim()); if(!m || /:focus/.test(m[1])) continue;
+    let hit = false; try{ hit = el.matches(m[1]); }catch(e){}
+    if(hit) for(const p of ['color', 'font-family', 'opacity']){ const v = r.style.getPropertyValue(p); if(v) out[p] = v.trim(); } } return out; };
+  const ids = ['care', 'search', 'weight', 'macro', 'note', 'gsearch', 'custom', 'sett', 'coachExerciseInput', 'coachFocusInput', 'ta'];
+  for(const id of ids){
+    const p = ph(doc.getElementById(id));
+    assert.strictEqual(p.color, 'var(--text-muted)', id + ' ' + JSON.stringify(p));
+    assert.strictEqual(p['font-family'], 'var(--font-sans)', id);
+    assert.ok(p.opacity === undefined || Number(p.opacity) >= 0.8, id + ' opacity ' + p.opacity);
+  }
+  assert.strictEqual(ph(doc.getElementById('coachFocusInput')).opacity, '1', 'Coach\'s hint is not faded again by the browser');
+});
+
 run();
