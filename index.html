@@ -5568,6 +5568,11 @@
     .launch.is-open{animation:launchOpenFade .2s linear forwards; will-change:opacity;}
     .launch.is-open .door,.launch.is-open .side{animation:none;}
   }
+  /* v3.762 (UX-87): a fold or unfold is instant and in place. For the one
+     frame after the posture changes, nothing transitions (expand-wrap, the
+     sheets), so nothing animates from its old geometry. Not a motion
+     preference: it applies whatever Reduce Motion is set to. */
+  html.posture-snap, html.posture-snap *, html.posture-snap *::before, html.posture-snap *::after{ transition:none !important; }
   /* [OPEN POSTURE] (v3.490, from the Duo branch's 3.272) ------------------
      An unfolded foldable is wider than tall: about 951x669pt on the iPhone
      Duo (inferred, v3.701 screenshots; Settings → Diagnostics → Screen
@@ -8102,7 +8107,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.761';
+const APP_VERSION = '3.762';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10246,6 +10251,9 @@ const WHATS_NEW = {
   ]},
   '3.761': { headline: 'Unfolded Food: adding gets its own page', points: [
     'On an open foldable, Food shows your day on the left and Add a food (search, recents and the food list) at the top of the right page. Folded, it is as before.',
+  ]},
+  '3.762': { headline: 'No motion when you fold', points: [
+    'Folding or unfolding redraws the screen in place, with nothing sliding or growing from where it used to be.',
   ]},
 };
 
@@ -32659,7 +32667,17 @@ function restorePostureState(st){
 (function wirePostureStateKeep(){
   const mq = window.matchMedia && window.matchMedia(OPEN_POSTURE_QUERY);
   if(!mq) return;
-  const onChange = ()=>{ const st = capturePostureState(); requestAnimationFrame(()=> restorePostureState(st)); };
+  // v3.762 (UX-87): first too, so nothing animates while the others re-lay
+  // the page; html.posture-snap comes off after one frame.
+  const onChange = ()=>{
+    const root = document.documentElement;
+    root.classList.add('posture-snap');
+    // The other handlers have moved things by the time the frame runs: a
+    // style flush with the class still on applies the new layout without
+    // transitions; taking it off then changes nothing that could animate.
+    requestAnimationFrame(()=>{ void root.offsetWidth; root.classList.remove('posture-snap'); });
+    const st = capturePostureState(); requestAnimationFrame(()=> restorePostureState(st));
+  };
   if(mq.addEventListener) mq.addEventListener('change', onChange);
   else if(mq.addListener) mq.addListener(onChange);
 })();
