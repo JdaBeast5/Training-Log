@@ -277,3 +277,4 @@ Pre-D1 update, 2026-11-07 (no run, no branch, so no row):
 | 2026-12-07 | v3.770 | UX-104 | #387 | The drop offer sits together at the cover's foot (space above the lift); unfolded, the right page follows the offered lift. Flag: the undo toast covers the cue. |
 | 2026-12-07 | v3.771 | UX-105 | #388 | Learn's tags read labels (shared exerciseCategoryLabel); profile line skips empty parts; eyebrow says goal; +2 sets. Flags: #headerSub's trailing dot; Double Leg Takedown is core. |
 | 2026-12-07 | v3.772 | BL-120 | #389 | Empty Estimate nutrition / Find recipes focus the input and say what to type; nothing sent. |
+| 2026-12-07 | v3.773 | UX-106 | #390 | Food's last blue (.sleep-avg, multiplied .frr-total, .ai-key-change-btn) to the ink; Care had none. Flag: shared checkbox accent, .ex-details summary, .ex-icon. |

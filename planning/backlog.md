@@ -7530,7 +7530,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-rgba-blue-yellow-consolidation.js`. Sabotage: restore one rule, and it fails.
 - **Files:** `index.html` (Food and Care CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Contact sheet.
 - **Risk:** visual only. Guards: `test-light-mode.js`, `test-design-tokens-v2.js`.
-- **Status:** ready. Roadmap slot 97e (owner "All recommended", 2026-12-06).
+- **Status:** done (v3.773, PR #390); was ready. Roadmap slot 97e (owner "All recommended", 2026-12-06).
 
 ---
 
