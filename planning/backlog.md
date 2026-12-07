@@ -7352,7 +7352,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-quick-start.js`. Sabotage: put `athletic` back, and criteria 1–2 fail.
 - **Files:** `index.html` (11197; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. **Read first:** `test-program-recommendation.js` (BL-86 will read the set for the card's place class).
 - **Risk:** low; first run only. Nobody's saved program changes.
-- **Status:** ready. Roadmap slot 75a10 (owner "All recommended", 2026-12-06). No stored data.
+- **Status:** done (v3.740, PR #357); was ready. Roadmap slot 75a10 (owner "All recommended", 2026-12-06). No stored data. Measured table matched the spec's.
 
 ### BL-114: Calisthenics says it needs a bar and dip bars; Bodyweight says what it needs (home audit, quick fix 4)
 - **Why (exercise-auditor):** Calisthenics' card line (`short`, index.html:11973) is "Skill work — muscle-ups, levers, handstands, L-sits": nothing says it needs a pull-up bar and dip bars or rings. Bodyweight's (11684) is "No gym needed — anywhere, minimal equipment", but its pull day is Pull-ups and Chin-ups, which need a bar until BL-119 ships.

@@ -2074,3 +2074,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a9 BL-112 (home body-goal focus rows).
 - v3.739 (BL-112, PR #356): `HOME_BODY_GOAL_FOCUS` (keyed by focus label), `savedBodyGoal` (loadProfile/saveProfile) and `focusBodyGoalFor(program)` for renderWorkout's focus call. Home pool extras gained Clamshell and Single-Leg Calf Raise. **Note:** the harness fixture's saved bodyGoal is '', so Bodyweight/Calisthenics shots show no focus rows now.
 - **Next:** 75a10 BL-113 (the quick start's home list drops Athletic, Core, Running and Senior).
+- v3.740 (BL-113, PR #357): QUICK_START_HOME_PROGRAMS drops athletic, core, running, senior.
+- **Next:** 75a11 BL-114 (Calisthenics and Bodyweight say what equipment they need).
