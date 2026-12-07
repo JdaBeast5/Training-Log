@@ -52,6 +52,11 @@ test('criterion 1: the 2- and 4-day appends and Powerlifting 3-day', (assert)=>{
 test('criterion 1: every other Bodybuilding and Powerlifting variant and both base programs are unchanged (Branch-1 v3.709 snapshot)', (assert)=>{
   const r = data(`const changed = {bodybuilding: ['2', '3', '4'], powerlifting: ['3']}; const out = {};
     for(const p of ['bodybuilding', 'powerlifting']){ out[p] = programs[p].days; for(const [n, v] of Object.entries(PROGRAM_DAY_COUNT_VARIANTS[p])) if(!changed[p].includes(n)) out[p + n] = v; }
+    // 2026-12-07 (v3.758, BL-39): base Powerlifting d5 gained Face Pull at its end ('~55 min');
+    // taking that off must give back the v3.711 snapshot exactly.
+    const d5 = programs.powerlifting.days.d5;
+    if(d5.exercises.length !== 5 || d5.exercises[4].name !== 'Face Pull' || d5.duration !== '~55 min') throw new Error('BL-39 anchor');
+    out.powerlifting = {...out.powerlifting, d5: {...d5, duration: '~50 min', exercises: d5.exercises.slice(0, 4)}};
     __capture.push(out);`);
   // 2026-11-30 (v3.711, BL-38): re-taken after base Bodybuilding's d4, d5 and d6 changed (BL-38's own
   // layout); against v3.710 exactly those three days differ.

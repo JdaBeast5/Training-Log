@@ -8102,7 +8102,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.757';
+const APP_VERSION = '3.758';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -8115,7 +8115,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 13; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 14; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -10233,6 +10233,10 @@ const WHATS_NEW = {
   '3.757': { headline: 'A weekly calorie check-in', points: [
     'On Mondays, once you have three weeks of food and weigh-ins, Today can offer to update your calorie target to what your own logs show you burn. It changes only when you tap Update, and Undo puts it back.',
   ]},
+  '3.758': { headline: 'More shoulder, chest, back and hamstring work in Strength & Size, Powerbuilding and Powerlifting', points: [
+    'A few exercises are added at the end of some days, about 5 minutes each.',
+    'Nothing before them changes.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -10335,6 +10339,7 @@ let trailingSlotsMovePending = false; // v3.561 (BL-72): set by runMigrations, c
 let variantKeysMovePending = false; // v3.709 (BL-52): set by runMigrations, cleared by finishVariantKeysMove
 let lowVariantsMovePending = false; // v3.710 (BL-37): set by runMigrations, cleared by finishLowVariantsMove
 let upperDetailMovePending = false; // v3.711 (BL-38): set by runMigrations, cleared by finishUpperDetailMove
+let accessoryAppendsMovePending = false; // v3.758 (BL-39): set by runMigrations, cleared by finishAccessoryAppendsMove
 // The stamp a launch may write: held below each move still to run, so the
 // next launch retries it (v9: 8, v11: 10, v12: 11).
 function heldSchemaStamp(){
@@ -10342,6 +10347,7 @@ function heldSchemaStamp(){
   if(variantKeysMovePending) return Math.min(SCHEMA_VERSION, 10);
   if(lowVariantsMovePending) return Math.min(SCHEMA_VERSION, 11);
   if(upperDetailMovePending) return Math.min(SCHEMA_VERSION, 12);
+  if(accessoryAppendsMovePending) return Math.min(SCHEMA_VERSION, 13);
   return SCHEMA_VERSION;
 }
 async function runMigrations(){
@@ -10672,6 +10678,11 @@ async function runMigrations(){
   // 4 and 5 gained an exercise each); BL-37's relocation over the base d4-d6
   // keys, after the v12 move (finishUpperDetailMove), backup first.
   if(version < 13) upperDetailMovePending = true;
+  // v14 (v3.758, BL-39, owner option (b) 2026-11-08): accessories appended to
+  // Strength & Size d1, d4, d5, Powerbuilding d4, d6 and Powerlifting d5; the
+  // same relocation over those base keys, after the v13 move
+  // (finishAccessoryAppendsMove), backup first.
+  if(version < 14) accessoryAppendsMovePending = true;
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -10786,6 +10797,35 @@ async function finishUpperDetailMove(){
   try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
 }
 const MIGRATION_BACKUP_V13_KEY = 'migration-backup-v13';
+// v3.758 (BL-39): the v14 move, after the v13 move. The base days' layout
+// before v3.758 is the same list without the appended tail, so no stored swap
+// at an existing index changes; one at an appended index (a trailing row's,
+// from before BL-72) goes.
+async function finishAccessoryAppendsMove(){
+  if(!accessoryAppendsMovePending || upperDetailMovePending || lowVariantsMovePending || variantKeysMovePending || trailingSlotsMovePending) return;
+  let ok = false;
+  try{ ok = await relocateStampedEntries(Object.entries(ACCESSORY_APPENDS_OLD_LAYOUT_V14).map(([program, oldLayout])=> ({program, variant: null,
+    days: DAYS_PER_WEEK_ORIGINAL[program].days, dayIds: Object.keys(oldLayout), oldLayout})), MIGRATION_BACKUP_V14_KEY); }catch(e){ ok = false; }
+  if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
+  accessoryAppendsMovePending = false;
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
+}
+const MIGRATION_BACKUP_V14_KEY = 'migration-backup-v14';
+// The six base days before v3.758 (frozen: programs already holds the appends).
+const ACCESSORY_APPENDS_OLD_LAYOUT_V14 = {
+  strength: {
+    d1: ['Bench Press', 'Barbell Row', 'Overhead Press', 'Lat Pulldown', 'DB Curl', 'Triceps Pushdown'],
+    d4: ['Incline DB Press', 'Cable Row', 'DB Shoulder Press', 'Pull-ups (or assisted)', 'Lateral Raise', 'Face Pull'],
+    d5: ['Deadlift', 'Bulgarian Split Squat', 'Leg Extension', 'Hip Thrust', 'Standing Calf Raise'],
+  },
+  powerbuilding: {
+    d4: ['Deadlift', 'Barbell Row', 'Lat Pulldown', 'Face Pull', 'EZ Bar Curl'],
+    d6: ['Leg Press', 'Romanian Deadlift', 'Cable Row', 'Rope Pushdown', 'Cable Crunch', 'Hanging Leg Raise'],
+  },
+  powerlifting: {
+    d5: ['Bench Press', 'Overhead Press', 'Lat Pulldown', 'DB Curl'],
+  },
+};
 // Base Bodybuilding Days 4-6 before v3.711 (frozen: programs already holds the new days).
 const BODYBUILDING_OLD_LAYOUT_V13 = {
   d4: ['Overhead Press', 'Lateral Raise', 'Rear Delt Fly', 'Cable Crunch', 'Hanging Leg Raise'],
@@ -11604,7 +11644,7 @@ const programs = {
     label: 'Strength & Size', short: 'Upper/lower strength + hypertrophy', overview: 'A four-day upper/lower split that trains strength and size as separate jobs: two heavy, low-rep days on the main lifts, then two higher-rep accessory days for growth. Rest and active recovery fill the rest of the week. Pick it for a bigger total and a bigger physique on four days — less volume per lift than Powerbuilding\'s five-day split, but a day shorter.',
     days: {
       d1: {
-        label:'Day 1', sub:'Upper · Strength', plate:'p-red', plateNum:'25', duration:'~55 min',
+        label:'Day 1', sub:'Upper · Strength', plate:'p-red', plateNum:'25', duration:'~60 min',
         exercises:[
           {name:'Bench Press', sets:'4×4-6'},
           {name:'Barbell Row', sets:'4×6-8'},
@@ -11612,6 +11652,7 @@ const programs = {
           {name:'Lat Pulldown', sets:'3×10-12'},
           {name:'DB Curl', sets:'3×10-12', superTag:'Superset with next'},
           {name:'Triceps Pushdown', sets:'3×10-12'},
+          {name:'Lateral Raise', sets:'3×12-20'},
         ]
       },
       d2: {
@@ -11629,7 +11670,7 @@ const programs = {
         note:'20-30 min zone 2 cardio (incline walk / bike). Keep it conversational pace — this is recovery, not a second workout.'
       },
       d4: {
-        label:'Day 4', sub:'Upper · Hypertrophy', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+        label:'Day 4', sub:'Upper · Hypertrophy', plate:'p-yellow', plateNum:'15', duration:'~65 min',
         exercises:[
           {name:'Incline DB Press', sets:'4×10-12'},
           {name:'Cable Row', sets:'4×10-12'},
@@ -11637,10 +11678,12 @@ const programs = {
           {name:'Pull-ups (or assisted)', sets:'3×AMRAP'},
           {name:'Lateral Raise', sets:'3×12-15', superTag:'Superset with next'},
           {name:'Face Pull', sets:'3×15'},
+          {name:'Cable Fly', sets:'2×12-15'},
+          {name:'Overhead Triceps Extension', sets:'3×10-12'},
         ]
       },
       d5: {
-        label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~55 min',
+        label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~60 min',
         // Deadlift stays at 5-6 reps on a day labelled Hypertrophy, and this
         // is deliberate — it is NOT the defect that was fixed on d1/d2 (where
         // "Strength" days were prescribing hypertrophy-tier reps).
@@ -11658,6 +11701,7 @@ const programs = {
           {name:'Leg Extension', sets:'3×12-15'},
           {name:'Hip Thrust', sets:'3×10-12'},
           {name:'Standing Calf Raise', sets:'3×12-15'},
+          {name:'Seated Leg Curl', sets:'3×10-12'},
         ]
       },
       d6: {
@@ -12373,12 +12417,13 @@ const programs = {
         ]
       },
       d5: {
-        label:'Day 5', sub:'Bench Accessory + Volume', plate:'p-green', plateNum:'10', duration:'~50 min',
+        label:'Day 5', sub:'Bench Accessory + Volume', plate:'p-green', plateNum:'10', duration:'~55 min',
         exercises:[
           {name:'Bench Press', sets:'4×8'},
           {name:'Overhead Press', sets:'3×8-10'},
           {name:'Lat Pulldown', sets:'3×10-12'},
           {name:'DB Curl', sets:'3×10-12'},
+          {name:'Face Pull', sets:'3×15'},
         ]
       },
       d6: {
@@ -12440,13 +12485,14 @@ const programs = {
         note:'20-30 min zone 2 cardio (incline walk / bike). The heavy top sets this week add up on the joints and CNS — recovery isn\'t optional here.'
       },
       d4: {
-        label:'Day 4', sub:'Deadlift + Back/Biceps', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+        label:'Day 4', sub:'Deadlift + Back/Biceps', plate:'p-yellow', plateNum:'15', duration:'~60 min',
         exercises:[
           {name:'Deadlift', sets:'4×5'},
           {name:'Barbell Row', sets:'4×8-10'},
           {name:'Lat Pulldown', sets:'3×10-12'},
           {name:'Face Pull', sets:'3×15'},
           {name:'EZ Bar Curl', sets:'3×10-12'},
+          {name:'Pull-ups (or assisted)', sets:'3×6-10'},
         ]
       },
       d5: {
@@ -12460,7 +12506,7 @@ const programs = {
         ]
       },
       d6: {
-        label:'Day 6', sub:'Accessory Pump Day', plate:'p-off', plateNum:'5', duration:'~45 min',
+        label:'Day 6', sub:'Accessory Pump Day', plate:'p-off', plateNum:'5', duration:'~55 min',
         // Posterior chain was the one real hole in this program. Weekly sets
         // ran arms 18, push 16, shoulders 12, quads 11 — and hamstrings 7,
         // from a single Leg Curl on d1 plus the d4 deadlift. Against ACSM
@@ -12479,6 +12525,8 @@ const programs = {
           {name:'Rope Pushdown', sets:'3×12-15'},
           {name:'Cable Crunch', sets:'3×15'},
           {name:'Hanging Leg Raise', sets:'3×12-15'},
+          {name:'Incline DB Press', sets:'3×8-12'},
+          {name:'Lateral Raise', sets:'3×15-20'},
         ]
       },
       d7: {
@@ -30560,6 +30608,12 @@ function legacySlotOwners(){ return {
   'ex:bodybuilding:d6:3': 'Rope Pushdown', 'ex:bodybuilding:d6:4': 'Incline Walk',
   // Trailing custom, focus or bonus positions before BL-72: the owner is unknown.
   'ex:bodybuilding:d4:5': null, 'ex:bodybuilding:d5:6': null, 'ex:bodybuilding:d6:5': null, 'ex:bodybuilding:d6:6': null,
+  // v3.758 (BL-39): the appended accessories' indexes held custom, focus or
+  // bonus rows (and Strength d1:6 the 1-day variant's Triceps Pushdown, and the
+  // peak-week Cable Fly): the owner of an unstamped entry there is unknown.
+  'ex:strength:d1:6': null, 'ex:strength:d4:6': null, 'ex:strength:d4:7': null, 'ex:strength:d5:5': null,
+  'ex:powerbuilding:d4:5': null, 'ex:powerbuilding:d6:6': null, 'ex:powerbuilding:d6:7': null,
+  'ex:powerlifting:d5:4': null,
 }; }
 // Marks each unstamped entry read from a listed key with its old owner, as a
 // non-enumerable property: JSON never writes it, so a save stores nothing new.
@@ -55647,6 +55701,7 @@ if(activeUserId){
     await finishVariantKeysMove(); // v3.709 (BL-52): after the v9 move
     await finishLowVariantsMove(); // v3.710 (BL-37): after the v11 move
     await finishUpperDetailMove(); // v3.711 (BL-38): after the v12 move
+    await finishAccessoryAppendsMove(); // v3.758 (BL-39): after the v13 move
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior

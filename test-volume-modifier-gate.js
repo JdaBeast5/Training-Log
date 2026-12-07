@@ -155,6 +155,7 @@ test('criterion 2: strength d1, goal gain, week 3 gains sets exactly as before v
     'Lat Pulldown 4×10-12',
     'DB Curl 4×10-12',
     'Triceps Pushdown 4×10-12',
+    'Lateral Raise 4×12-20', // 2026-12-07 (v3.758, BL-39): appended 3×12-20, +1 for the goal
     'Cable Fly 3×12-15',
   ]);
 });
@@ -281,6 +282,15 @@ test('BL-07 criterion 4: goal gain is unchanged on all four lifting programs (sn
       for(const [w, days] of sets) for(const [d, day] of Object.entries(days || {})) out[w + '/' + d] = applyGoalVolume(day.exercises || [], 'gain', p).map(e => e.name + ' ' + e.sets);
     }
     __capture.push(out);`);
+  // 2026-12-07 (v3.758, BL-39): six base days gained 8 rows at their ends. With those
+  // rows taken off, every day must match the v3.540 snapshot exactly.
+  const APPENDED = {'strength/d1': ['Lateral Raise'], 'strength/d4': ['Cable Fly', 'Overhead Triceps Extension'], 'strength/d5': ['Seated Leg Curl'],
+    'powerbuilding/d4': ['Pull-ups (or assisted)'], 'powerbuilding/d6': ['Incline DB Press', 'Lateral Raise'], 'powerlifting/d5': ['Face Pull']};
+  for(const [k, names] of Object.entries(APPENDED)){
+    const tail = r[k].slice(-names.length).map(x => x.replace(/ [^ ]+$/, ''));
+    assert.deepStrictEqual(tail, names, k + ': the appended rows are last');
+    r[k] = r[k].slice(0, -names.length);
+  }
   assert.strictEqual(Object.keys(r).length, 196);
   assert.strictEqual(require('crypto').createHash('sha256').update(JSON.stringify(r)).digest('hex'), GAIN_SHA256_V3540);
 });
