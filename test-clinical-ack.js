@@ -73,4 +73,20 @@ test('criterion 4: no "Watch form video" on a clinical program\'s exercises or o
   assert.match(extractFunction(src, 'renderExerciseDetail'), /typeof formVideoAllowed !== 'function' \|\| formVideoAllowed\(\) \? `<a class="ex-video-link"/, 'the unfolded detail pane follows the same rule');
 });
 
+// v3.777 (owner, 2026-12-07, flagged by the project-manager in #393): Learn's
+// exercise library (buildExerciseSearchResultHtml) follows BIZ-15's rule too.
+// Sabotage: drop the formVideoAllowed guard there, and this fails.
+test('v3.777: Learn\'s library rows have no "Watch form video" on a clinical program; other programs keep it', (assert)=>{
+  const { window, document } = runJsdom('<div id="r"></div>', `var activeProgram = 'medical'; function getExerciseIcon(){ return '<svg></svg>'; }`,
+    [extractConst(src, 'exerciseInfo'), extractConst(src, 'RB_CATEGORY_LABELS'), ...['escapeHtml', 'exerciseCategoryLabel', 'formVideoAllowed', 'buildExerciseSearchResultHtml'].map(f => extractFunction(src, f))]);
+  const names = ['Bench Press', 'Glute Bridge', 'Wall Squat (isometric)', 'Table Row'];
+  const box = document.getElementById('r');
+  box.innerHTML = names.map(n => window.buildExerciseSearchResultHtml(n)).join('');
+  assert.strictEqual(box.querySelectorAll('.ex-details').length, names.length, 'anchor: every row rendered');
+  assert.strictEqual(box.querySelectorAll('a.ex-video-link').length, 0);
+  window.eval("activeProgram = 'bodyweight'");
+  box.innerHTML = names.map(n => window.buildExerciseSearchResultHtml(n)).join('');
+  assert.strictEqual(box.querySelectorAll('a.ex-video-link').length, names.length, 'a non-clinical program keeps every link');
+});
+
 run();
