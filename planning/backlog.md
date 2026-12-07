@@ -6965,7 +6965,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - **The superset path is the one that matters.** It has to stay identical: criterion 1's snapshot and the untouched UX-63 suites guard it.
   - Undo, drop sets and the PR moment read rows by `data-ex-idx`, which doesn't change.
   - **No stored-data change**, no migration: a round is set *r* of each member.
-- **Status:** ready. **Slot 75f** (the model every later item builds on; after BL-93, so BL-37's variant rebuild has already landed in the tables BL-103 edits).
+- **Status:** done (v3.747, PR #364); was ready. **Slot 75f** (the model every later item builds on; after BL-93, so BL-37's variant rebuild has already landed in the tables BL-103 edits).
 
 ### UX-94: The flow and circuit cover (option A), and the group as one block in the list
 - **Why:** the owner's pick 1, option A, rendered in `rounds-yoga.png` (column A) and `rounds-circuit.png`. With BL-101 the rows are in the right order, but the cover still says "Set 2 of 3 · Warrior II", which is the wrong frame: the lifter is on round 2, pose 3. Down Dog (4.9 stars, 323K ratings on the [US App Store](https://apps.apple.com/us/app/-/id983693694)) runs a flow by the clock; that's UX-96, parked. A logger that tracks the flow pose by pose is what no tracker we know of does.

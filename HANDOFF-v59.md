@@ -2088,3 +2088,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75e BL-93 ("Make it your program?" after a Strong or Hevy import).
 - v3.746 (BL-93, PR #363): parsed rows carry `title`; `parsed.noRepRows`; `routineFromExport(parsed)`; `#importRoutineSheet` (showImportRoutineSheet / makeImportedRoutine / wireImportRoutineSheet) after a successful import. `routineDefaultName(base)`.
 - **Next:** 75f BL-101 (groups: N exercises in rounds) — the model later items build on.
+- v3.747 (BL-101, PR #364): `exerciseGroups`, `ROUND_GROUP_KINDS`, `roundGroupTagText`, `exerciseWorkMinutes`; renderWorkout's nested `assembleGroup` (round groups reuse .superset-pair/.superset-member; tag .superset-tag.round-group-tag); `wireSetsBlock(row, exIdx, ex, fb, pairLead, groupCtx)`. `groupIntoUnits` is self-contained on purpose (suites extract it alone). The cover's Then line is still pair-only (UX-94).
+- **Next:** 75g UX-94 (the flow and circuit cover).
