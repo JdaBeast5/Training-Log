@@ -63,4 +63,43 @@ test('criterion 3: the old strings are gone outside comments; the only other mat
   assert.ok(/<li>Growth hormone and muscle protein synthesis/.test(gh[0]), 'the one left is the Care sleep card (flagged)');
 });
 
+// v3.741 (BL-114, home audit quick fix 4; owner "All recommended", 2026-12-06):
+// the program picker's line says what the two home programs need. Calisthenics
+// needs a pull-up bar plus dip bars or rings; Bodyweight's pull day needs a bar
+// until BL-119 rebuilds it. Real: the programs table and renderProgramSelector
+// writing #programSelectDesc. Neither overview has an equipment line, so no
+// overview moves. Sabotage: revert either short, and the matching test fails.
+function selectorFor(program){
+  const { window } = runJsdom(`<select id="programSelector"></select><div id="programSelectDesc"></div><div id="programOverview"></div>`, `
+    var activeProgram = ${JSON.stringify(program)}; var userProfile = {};
+    async function scoreAllPrograms(){ return {}; } function renderProgramSource(){} function renderCustomProgramList(){}
+    function renderTips(){} function updateMasterclassLinkBtn(){}
+    ${['Posing', 'CustomBlocks', 'MartialArt', 'Cycling', 'Watersports', 'Medical', 'Yoga', 'SwimStyles', 'ClimbTechniques', 'WatersportsTechniques',
+      'CombatTechniques', 'GrappleTechniques', 'OlyTechniques', 'StrengthTechniques', 'RunningTechniques', 'HyroxTechniques', 'PilatesTechniques',
+      'YogaTechniques', 'CalisthenicsTechniques', 'CyclingTechniques'].map(n => `function toggle${n}Card(){}`).join(' ')}`,
+    [extractConst(src, 'programs'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'), extractFunction(src, 'isCustomProgramKey'),
+     extractFunction(src, 'renderProgramSelector'), 'window.__done = renderProgramSelector();']);
+  return window;
+}
+
+test('BL-114 criterion 1: Calisthenics\' line names a pull-up bar and dip bars or rings, in the real table and the real picker', async (assert)=>{
+  const [r] = runSandbox([extractConst(src, 'programs')], `__capture.push(programs.calisthenics.short);`);
+  assert.match(r, /pull-up bar/);
+  assert.match(r, /dip bars or rings/);
+  assert.match(r, /muscle-ups, levers, handstands, L-sits/, 'the skill list stays');
+  const w = selectorFor('calisthenics'); await w.__done;
+  assert.strictEqual(w.document.getElementById('programSelectDesc').textContent, r);
+});
+
+test('BL-114 criterion 2: Bodyweight\'s line names the pull-up bar and no longer says "minimal equipment"', async (assert)=>{
+  const [r] = runSandbox([extractConst(src, 'programs')], `__capture.push(programs.bodyweight.short);`);
+  assert.match(r, /pull-up bar/);
+  assert.ok(!/minimal equipment/.test(r), r);
+  const w = selectorFor('bodyweight'); await w.__done;
+  assert.strictEqual(w.document.getElementById('programSelectDesc').textContent, r);
+  // Anchor: the claim is true, a Bodyweight training day still has a bar exercise.
+  const [bar] = runSandbox([extractConst(src, 'programs')], `__capture.push(Object.values(programs.bodyweight.days).some(d => (d.exercises || []).some(e => /Pull-up|Chin-up/.test(e.name))));`);
+  assert.strictEqual(bar, true);
+});
+
 run();
