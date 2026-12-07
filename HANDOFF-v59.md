@@ -2084,3 +2084,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75c BL-98 (default sets know compound from single-joint); 75b BL-97 shipped in v3.730.
 - v3.744 (BL-98, PR #361): `SINGLE_JOINT_EXERCISES` (22 names) and `defaultSetsFor(name)` beside COMPOUND_CATEGORIES; nothing reads it until UX-74.
 - **Next:** 75d UX-74 (the routine builder); check its "ready after" list and the renders in tools/design/byo/renders/ first.
+- v3.745 (UX-74, PR #362): `#routineBuilder` overlay; `openRoutineBuilder(from, key)`, `startRoutine`, `updateCustomProgram`, `wireRoutineBuilder`; `createCustomProgram(name, n, days)`; Settings' list is `.rb-routine-row` rows + `#buildRoutineBtn` (the old #customProgCreate form is gone). test-routine-builder exports `boot`/`build4x6` for test-tap-counts. Harness states builder-day-402/904.
+- **Next:** 75e BL-93 ("Make it your program?" after a Strong or Hevy import).
