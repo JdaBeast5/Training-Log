@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.737';
+const APP_VERSION = '3.738';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10019,6 +10019,9 @@ const WHATS_NEW = {
   ]},
   '3.737': { headline: 'The big number says it is your working set', points: [
     'While a warm-up is next, the big number on Today is labelled "Working set", so it doesn\'t read as a contradiction of the warm-up line under it.',
+  ]},
+  '3.738': { headline: 'Home programs swap to home exercises', points: [
+    'On Bodyweight and Calisthenics, Swap suggests exercises you can do at home.',
   ]},
 };
 
@@ -15499,6 +15502,55 @@ const EXERCISE_SUBS = {
   'Toes-to-Bar': ['Hanging Leg Raise', 'Dragon Flag'],
   'Weighted Sit-up': ['V-Up', 'The Hundred'],
 };
+
+// [HOME SWAPS] v3.738 (BL-111, home audit tier (b), owner 2026-12-06) -----------
+// On Bodyweight and Calisthenics the swap picker and the injury substitute
+// offer only what those programs can be done with: EXERCISE_SUBS is one list
+// for every program, so Push-up offered Bench Press and Pull-ups Lat Pulldown.
+// The pool is computed from the program's own days (and day-count variants),
+// plus a few floor moves; Calisthenics adds its bar, dip-bar and ring work.
+// HOME_EXERCISE_SUBS gives the names that leaked a home alternative; any other
+// name's EXERCISE_SUBS list is filtered to the pool. Saved swaps are untouched
+// (applyExerciseSubs reads the full EXERCISE_SUBS), and EXERCISE_SUBS itself
+// is unchanged.
+const HOME_SWAP_PROGRAMS = ['bodyweight', 'calisthenics'];
+const HOME_POOL_EXTRAS = ['Wall Push-up', 'Push-up (partial range)', 'Sit-to-Stand', 'Scapular Retraction', 'Bird Dog'];
+const HOME_EXERCISE_SUBS_SHARED = {
+  'Push-up': ['Decline Push-up', 'Wall Push-up'],
+  'Pike Push-up': ['Push-up', 'Decline Push-up'],
+  'Pull-ups (or assisted)': ['Chin-up', 'Inverted Row'],
+  'Chin-up': ['Pull-ups (or assisted)', 'Inverted Row'],
+  'Inverted Row': ['Chin-up', 'Superman Hold'],
+  'Glute Bridge': ['Superman Hold', 'Bird Dog'],
+  'Nordic Curl': ['Glute Bridge'],
+  'Bodyweight Squat': ['Sit-to-Stand', 'Bulgarian Split Squat'],
+};
+const HOME_EXERCISE_SUBS = {
+  bodyweight: {...HOME_EXERCISE_SUBS_SHARED, 'Triceps Dip': ['Decline Push-up', 'Push-up']},
+  calisthenics: {...HOME_EXERCISE_SUBS_SHARED, 'Triceps Dip': ['Dip (Bar/Ring)', 'Push-up']},
+};
+let _homeSwapPools = null;
+function homeSwapPool(program){
+  if(!HOME_SWAP_PROGRAMS.includes(program)) return null;
+  if(!_homeSwapPools){
+    const namesOf = key => {
+      const out = new Set(), add = days => Object.values(days || {}).forEach(d => (d && d.exercises || []).forEach(e => { if(e && e.name) out.add(e.name); }));
+      add(programs[key] && programs[key].days);
+      Object.values(PROGRAM_DAY_COUNT_VARIANTS[key] || {}).forEach(v => add(v && v.days));
+      return out;
+    };
+    const bodyweight = new Set([...namesOf('bodyweight'), ...HOME_POOL_EXTRAS]);
+    _homeSwapPools = {bodyweight, calisthenics: new Set([...bodyweight, ...namesOf('calisthenics')])};
+  }
+  return _homeSwapPools[program];
+}
+// The swaps the picker lists for a name on this program; null when there are none.
+function swapOptionsFor(name, program){
+  const pool = homeSwapPool(program);
+  const list = !pool ? EXERCISE_SUBS[name]
+    : (HOME_EXERCISE_SUBS[program][name] || (EXERCISE_SUBS[name] || []).filter(n => pool.has(n)));
+  return list && list.length ? list : null;
+}
 
 let dayDefs = programs[activeProgram].days;
 
@@ -29959,7 +30011,7 @@ function formatLastLoggedSummary(log){
 
 async function openExerciseSubModal(idx, ex){
   const baseName = ex.__originalName || ex.name;
-  const alts = EXERCISE_SUBS[baseName];
+  const alts = swapOptionsFor(baseName, activeProgram); // v3.738 (BL-111): home programs list home moves
   if(!alts) return; // shouldn't happen — the swap control is only ever shown when alts exist
   subModalCurrentIdx = idx;
 
@@ -32369,14 +32421,14 @@ async function renderWorkout(){
         hitRegionsForRow = hitRegions;
         // v3.524 (BL-04): suggestSubstitute knows the exercise-specific swaps
         // (and returns none for an overridden exercise without one).
-        const sub = suggestSubstitute(info.category, ex.name, hitRegions);
+        const sub = suggestSubstitute(info.category, ex.name, hitRegions, activeProgram);
         const swapHtml = sub ? ` Try <b>${escapeHtml(sub.name)}</b> instead — ${escapeHtml(sub.why)}.` : '';
         cautionHtml = `<div class="ex-caution">${icon('warning')} You marked ${regionBtns} as resting — consider skipping or lightening this one.${swapHtml} Clear it in Care when you're ready. <button type="button" class="ex-ai-tailor-btn">Tailor to what I logged</button></div>`;
       }
     }
 
     const subBaseName = ex.__originalName || ex.name;
-    const hasSubs = !!EXERCISE_SUBS[subBaseName];
+    const hasSubs = !!swapOptionsFor(subBaseName, activeProgram); // v3.738 (BL-111)
     const subTagHtml = ex.__isSubbed ? `<span class="super-tag sub-tag">Swapped from ${escapeHtml(ex.__originalName)}</span>` : '';
     const swapIconHtml = hasSubs ? ` <span class="ex-swap-icon">${icon('swap')}</span>` : '';
 
@@ -32642,7 +32694,7 @@ async function renderWorkout(){
             : `They've marked ${piece.hitRegionsForRow.join(' & ')} as currently resting, but no specific symptom detail is on file.`;
           const persona = getCoachPersona();
           const info = exerciseInfo[ex.name];
-          const sub = suggestSubstitute(info.category, ex.name, piece.hitRegionsForRow);
+          const sub = suggestSubstitute(info.category, ex.name, piece.hitRegionsForRow, activeProgram);
           const prompt = `You are ${persona}. Someone is looking at "${ex.name}" in today's workout, which loads a region they've marked as resting. ${symptomLine} The app's default suggestion is "${sub ? sub.name : 'no direct substitute on file'}". Give a short, specific take (2-3 sentences, no headers or markdown) on whether that default substitute actually makes sense given what they described, or whether something else would be more appropriate — tied to the actual symptom, not generic category advice. You are not a doctor — if what they described sounds like it needs an in-person evaluation (sharp pain, numbness, a pop/snap, or anything not clearly improving), say so plainly rather than just suggesting an exercise swap.`;
           // effort:'medium' — this is a short 2-3 sentence take, not a task
           // that needs Sonnet 5's default 'high' adaptive reasoning depth.
@@ -49913,7 +49965,7 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps
 // are unchanged; an exercise-specific one needs every hit area on its `for`.
-function suggestSubstitute(category, currentExName, hitRegions){
+function suggestSubstitute(category, currentExName, hitRegions, program){
   if(Object.prototype.hasOwnProperty.call(EXERCISE_SUBSTITUTE_OVERRIDE, currentExName)){
     const own = EXERCISE_SUBSTITUTE_OVERRIDE[currentExName];
     if(!own) return null;
@@ -49925,6 +49977,12 @@ function suggestSubstitute(category, currentExName, hitRegions){
   }
   const sub = SUBSTITUTION_MAP[category];
   if(!sub) return null;
+  // v3.738 (BL-111): on a home program, the first alternative it can be done with (a pull: Scapular Retraction).
+  const pool = typeof homeSwapPool === 'function' ? homeSwapPool(program) : null;
+  if(pool){
+    const home = sub.alts.find(a=> a !== currentExName && pool.has(a));
+    return home ? {name: home, why: sub.why} : null;
+  }
   const pick = sub.alts.find(a=> a !== currentExName) || sub.alts[0];
   return {name: pick, why: sub.why};
 }

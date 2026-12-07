@@ -7301,7 +7301,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Files:** `index.html` (15351, 29890, 32308, 32301, 32574, 49739; `APP_VERSION`; `WHATS_NEW`: "On Bodyweight and Calisthenics, Swap suggests exercises you can do at home."), `sw.js`, the test.
 - **Risk:** the picker gets shorter on two programs. Guards: `test-exercise-swap-tap-target.js`, `test-neck-isometric-swap.js`, `test-safety-cues.js`, `test-history-name-stamp.js`.
 - **Interplay with BL-44 (88c):** BL-44's `listedSubsFor` puts the ladder rungs after the alternatives. On the home programs it must apply this item's pool and `HOME_EXERCISE_SUBS` first. BL-44's criterion 5 (Bodyweight Push-up lists 6 options, including Bench Press) is amended in its own entry.
-- **Status:** ready. Roadmap slot 75a8 (owner "All recommended", 2026-12-06). No stored data.
+- **Status:** done (v3.738, PR #355); was ready. Roadmap slot 75a8 (owner "All recommended", 2026-12-06). No stored data. Bird Dog joined the bodyweight pool's extras (the spec's Glute Bridge alternative; no Bodyweight day has it). BL-44's listedSubsFor should build on swapOptionsFor.
 
 ### BL-112: Body-goal focus rows on home programs are home exercises (home audit, quick fix 2)
 - **Why (exercise-auditor; this is where the owner saw lat pulldowns):** `getBodyGoalFocusExercises` (index.html:37043) adds two rows from `BODY_GOAL_FOCUS` (36978) on every program in `FOCUS_ELIGIBLE_PROGRAMS` (37007), which includes `bodyweight` and `calisthenics`:

@@ -2070,3 +2070,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a7 UX-102 ("Working set" over the numeral while a warm-up is next).
 - v3.737 (UX-102, PR #354): renderCoverNumeral labels the numeral "Working set" while card._warm is set.
 - **Next:** 75a8 BL-111 (home programs swap to home exercises; HOME_SWAP_POOLS). Section A (75a1-75a7) is done.
+- v3.738 (BL-111, PR #355): `homeSwapPool`, `swapOptionsFor`, `HOME_EXERCISE_SUBS`; suggestSubstitute takes `program`. The picker and hasSubs read swapOptionsFor; applyExerciseSubs still reads EXERCISE_SUBS (saved swaps). BL-44's listedSubsFor must start from swapOptionsFor.
+- **Next:** 75a9 BL-112 (home body-goal focus rows).

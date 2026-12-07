@@ -4,7 +4,7 @@
 // check over EXERCISE_SUBS itself. Tier 1: this table drives real key
 // generation (independent per-substitute history), so a bad entry doesn't
 // just look wrong, it can misfile logged data.
-const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runSandboxAsync, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -284,6 +284,88 @@ test('BL-92 criterion 4: a body-goal focus row is still never swapped, even with
     __capture.push(exercises[0]);
   `);
   assert.strictEqual(row.name, 'Bench Press');
+});
+
+// ---- v3.738 (BL-111): home programs swap to home exercises -------------------
+// Real openExerciseSubModal over the real modal markup, swapOptionsFor and
+// homeSwapPool over the real programs / PROGRAM_DAY_COUNT_VARIANTS / EXERCISE_SUBS
+// tables, applyExerciseSubs, and suggestSubstitute with the real
+// SUBSTITUTION_MAP. Sabotage: drop the pool filter in swapOptionsFor, and the
+// sweep and the Push-up criterion fail.
+const SWAP_CHUNKS = [extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), extractConst(src, 'EXERCISE_SUBS'),
+  ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HOME_EXERCISE_SUBS_SHARED', 'HOME_EXERCISE_SUBS'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
+  extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {consts: false}), ...['homeSwapPool', 'swapOptionsFor', 'slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog',
+    'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners', 'openExerciseSubModal', 'applyExerciseSubs'].map(f => extractFunction(src, f))];
+function picker(program, store = {}){
+  const { window: w } = runJsdom('<div id="subModalOverlay"><div id="subModalTitle"></div><div id="subModalOptions"></div></div>', `
+    var activeProgram = ${JSON.stringify(program)}, activeDay = 'd1', activeMartialArt = 'boxing', activeCyclingStyle = 'road', activeWatersportsStyle = 'surfing', activeMedicalStyle = 'diabetes';
+    var subModalCurrentIdx = null; var __store = ${JSON.stringify(store)};
+    window.storage = {get: async (k) => (k in __store ? {key: k, value: __store[k]} : null), set: async () => {}, delete: async () => {}};
+    function icon(){ return ''; } function escapeHtml(t){ return String(t); } function closeExerciseSubModal(){}
+    function entriesForExercise(l){ return l; } function formatLastLoggedSummary(){ return ''; }`, SWAP_CHUNKS);
+  const options = async (ex, idx = 0) => { w.document.getElementById('subModalOptions').innerHTML = ''; await w.openExerciseSubModal(idx, ex); return [...w.document.querySelectorAll('.sub-option')].map(el => el.dataset.name); };
+  return { w, options };
+}
+
+test('BL-111 criterion 1 (sweep): on Bodyweight and Calisthenics, every option the real picker lists for every exercise on every day (and day-count variant) is in that program\'s pool', async (assert)=>{
+  const counts = {};
+  for(const program of ['bodyweight', 'calisthenics']){
+    const p = picker(program);
+    const days = p.w.eval(`(() => { const out = []; const add = days => Object.values(days || {}).forEach(d => (d.exercises || []).forEach(e => e && e.name && out.push(e))); add(programs[${JSON.stringify(program)}].days); Object.values(PROGRAM_DAY_COUNT_VARIANTS[${JSON.stringify(program)}] || {}).forEach(v => add(v && v.days)); return JSON.stringify(out); })()`);
+    const pool = new Set(JSON.parse(p.w.eval(`JSON.stringify([...homeSwapPool(${JSON.stringify(program)})])`)));
+    let rows = 0, listed = 0;
+    for(const ex of JSON.parse(days)){
+      rows++;
+      if(!p.w.swapOptionsFor(ex.name, program)) continue;
+      const opts = await p.options(ex);
+      listed++;
+      for(const o of opts) assert.ok(pool.has(o), `${program}: ${ex.name} lists ${o}`);
+    }
+    counts[program] = {rows, listed};
+  }
+  // The rows checked (each day's rows, default and variants) and the pickers that opened, at v3.738.
+  assert.deepStrictEqual(counts, {bodyweight: {rows: 118, listed: 71}, calisthenics: {rows: 103, listed: 47}});
+});
+
+test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and Wall Push-up, not Bench Press; Pull-ups (or assisted) never lists Lat Pulldown', async (assert)=>{
+  const p = picker('bodyweight');
+  assert.deepStrictEqual(await p.options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Decline Push-up', 'Wall Push-up']);
+  const pull = await p.options({name: 'Pull-ups (or assisted)', sets: '3×AMRAP'});
+  assert.ok(!pull.includes('Lat Pulldown'), pull.join(', '));
+  assert.deepStrictEqual(pull, ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row']);
+  assert.deepStrictEqual(await picker('calisthenics').options({name: 'Triceps Dip', sets: '3×10'}), ['Triceps Dip', 'Dip (Bar/Ring)', 'Push-up']);
+  // A name left with nothing (Calf Raise's swaps are gym moves) has no swap icon there.
+  assert.strictEqual(p.w.swapOptionsFor('Calf Raise', 'bodyweight'), null);
+});
+
+test('BL-111 criterion 3: on strength, Push-up still lists Bench Press and Decline Push-up (unchanged)', async (assert)=>{
+  assert.deepStrictEqual(await picker('strength').options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Bench Press', 'Decline Push-up']);
+});
+
+test('BL-111 criterion 4: a stored "Lat Pulldown" on Bodyweight\'s pull slot still applies, with its :sub: key', async (assert)=>{
+  const p = picker('bodyweight', {'exercise-sub:bodyweight:d1:0': 'Lat Pulldown'});
+  const r = await p.w.eval(`(async () => { const list = [{name: 'Pull-ups (or assisted)', sets: '3×AMRAP'}]; await applyExerciseSubs(list, 'bodyweight', 'd1'); return JSON.stringify({ex: list[0], key: exKey('bodyweight', 'd1', 0, subVariantOf(list[0]))}); })()`);
+  const { ex, key } = JSON.parse(r);
+  assert.strictEqual(ex.name, 'Lat Pulldown');
+  assert.strictEqual(ex.__isSubbed, true);
+  assert.strictEqual(key, 'ex:bodyweight:d1:0:sub:lat-pulldown');
+});
+
+test('BL-111 criterion 5: suggestSubstitute: a pull on Bodyweight is Scapular Retraction, on strength Chest-Supported Row; both call sites pass activeProgram', (assert)=>{
+  const [home, gym, cal] = runSandbox([extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'),
+    ...['SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE'].filter(n => src.includes('const ' + n + ' ')).map(n => extractConst(src, n)),
+    ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'SUBSTITUTION_MAP', 'EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
+    extractFunction(src, 'homeSwapPool'), extractFunction(src, 'suggestSubstitute')], `
+    __capture.push(suggestSubstitute('pull', 'Inverted Row', ['Lower Back'], 'bodyweight'));
+    __capture.push(suggestSubstitute('pull', 'Inverted Row', ['Lower Back'], 'strength'));
+    __capture.push(suggestSubstitute('pull', 'Inverted Row', ['Lower Back'], 'calisthenics'));`);
+  assert.strictEqual(home.name, 'Scapular Retraction');
+  assert.strictEqual(gym.name, 'Chest-Supported Row');
+  assert.strictEqual(cal.name, 'Scapular Retraction');
+  const code = src.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
+  const calls = [...code.matchAll(/\bsuggestSubstitute\(([^)]*)\)/g)].map(m => m[1]).filter(a => !/^category,/.test(a.trim()));
+  assert.strictEqual(calls.length, 2, 'two call sites: ' + calls.join(' | '));
+  for(const a of calls) assert.match(a, /,\s*activeProgram\s*$/);
 });
 
 run();
