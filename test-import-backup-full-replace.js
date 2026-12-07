@@ -88,6 +88,17 @@ test('REAL invocation: a key that exists on the device but is ABSENT from the ba
   assert.strictEqual(captured[0].reloaded, true, 'a successful restore must still reload, matching existing behavior');
 });
 
+// 2026-12-07 (v3.764, BL-41 part 2): Powerlifting's meet date restores like any other key.
+test('REAL invocation: pl-meet-date round-trips through a restore', async (assert)=>{
+  const captured = await runSandboxAsync([], `
+    ${baseGlobals({'pl-meet-date': '2026-12-01'}, [])}
+    var __fakeFile = { text: async ()=> JSON.stringify({schemaVersion:7, exportedAt:'2026-06-01T00:00:00.000Z', profileName:'Test', data:{'pl-meet-date':'2026-12-20'}}) };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push(__store);
+  `);
+  assert.strictEqual(captured[0]['pl-meet-date'], '2026-12-20');
+});
+
 test('REAL invocation: an existing photo NOT present in the backup\'s photos object is deleted; one that IS present is restored', async (assert)=>{
   const captured = await runSandboxAsync([], `
     ${baseGlobals({}, ['old-photo-1', 'old-photo-2'])}

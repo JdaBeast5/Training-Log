@@ -6367,6 +6367,12 @@
           <label class="save-to-library-label"><input type="checkbox" id="customProgBlocksToggle"><span>Use Platestep's deloads and volume</span></label>
           <div class="history-hint field-note">Off: your sets and reps stay exactly as you wrote them, every week. On: every 5th week is a lighter deload, and sets build through each block. Switching starts the block again at week 1.</div>
         </div>
+        <!-- v3.764 (BL-41 part 2): Powerlifting's optional meet date. -->
+        <div id="plMeetRow" hidden>
+          <label class="care-label" for="plMeetDate">Meet date (optional)</label>
+          <input type="date" id="plMeetDate" class="care-input" aria-describedby="plMeetNote">
+          <div class="history-hint field-note" id="plMeetNote">From two weeks out the plan peaks: fewer sets and a heavier single, then lighter openers, then rest days before the meet. Clear the date to train as usual.</div>
+        </div>
         <!-- v3.745 (UX-74): the empty-program form is replaced by the builder. -->
         <div class="rb-routines-title" id="customProgTitle">Your own routines</div>
         <div id="customProgList"></div>
@@ -8107,7 +8113,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.763';
+const APP_VERSION = '3.764';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10257,6 +10263,9 @@ const WHATS_NEW = {
   ]},
   '3.763': { headline: 'Powerlifting: a top single, then back-offs', points: [
     'In RPE mode, Powerlifting\'s squat, bench and deadlift days open with one heavy single at RPE 8 (about 2 reps left), then the other sets 10% lighter.',
+  ]},
+  '3.764': { headline: 'Powerlifting: peak for a meet', points: [
+    'Add your meet date on the Powerlifting card. From two weeks out the plan cuts sets and makes the single heavier, then lighter openers the last week, then rest days before the meet.',
   ]},
 };
 
@@ -13168,7 +13177,7 @@ const USER_TEXT = {
   bodybuilding:  { basis:"ACSM's 2026 resistance training guidelines.",
                    limits:"High accessory volume — expect 60-75 minute sessions. Built for a gym, not a home setup." },
   powerlifting:  { basis:"Competitive powerlifting practice, plus ACSM's 2026 guidelines for the general strength recommendations.",
-                   limits:"Doesn't prescribe percentages or a meet peak — those are individual. It won't teach you the lifts either." },
+                   limits:"Doesn't prescribe percentages. The meet peak is a general two-week taper, not one tuned to you. It won't teach you the lifts either." }, // v3.764 (BL-41): it has a meet peak now
   oly:           { basis:"Standard weightlifting coaching practice. No formal guideline exists for this sport.",
                    limits:"The snatch and clean & jerk are technical lifts that genuinely need a coach. This gives you the structure, not the technique." },
   running:       { basis:"A 2022 review comparing strength approaches for runners, which found heavy lifting improved running economy more than plyometrics.",
@@ -18046,6 +18055,30 @@ async function enterProgram(key){
 
 // v3.705 (BL-89): one switch per custom program for the block, goal volume
 // and the ±1 set (BL-88's blocks field). Shown only on a custom program.
+// v3.764 (BL-41 part 2): the meet date (pl-meet-date, an ISO date; owner (a)
+// 2026-11-09). Only Powerlifting shows the field, and only Powerlifting reads it.
+const PL_MEET_DATE_KEY = 'pl-meet-date';
+let plMeetDate = null;
+async function loadPlMeetDate(){
+  plMeetDate = null;
+  try{ const r = await window.storage.get(PL_MEET_DATE_KEY); if(r && /^\d{4}-\d{2}-\d{2}$/.test(r.value || '')) plMeetDate = r.value; }catch(e){}
+}
+function togglePlMeetCard(){
+  const row = document.getElementById('plMeetRow'), input = document.getElementById('plMeetDate');
+  if(!row || !input) return;
+  row.hidden = activeProgram !== 'powerlifting';
+  input.value = plMeetDate || '';
+}
+async function setPlMeetDate(iso){
+  const v = /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso : null;
+  try{ if(v) await window.storage.set(PL_MEET_DATE_KEY, v); else await window.storage.delete(PL_MEET_DATE_KEY); }catch(e){ return; }
+  plMeetDate = v;
+  renderWorkout();
+}
+(function wirePlMeetDate(){
+  const input = document.getElementById('plMeetDate');
+  if(input) input.addEventListener('change', ()=> setPlMeetDate(input.value));
+})();
 function toggleCustomBlocksCard(){
   const row = document.getElementById('customProgBlocksRow');
   const box = document.getElementById('customProgBlocksToggle');
@@ -18075,7 +18108,7 @@ function wireCustomProgramUI(){
   const blocksBox = document.getElementById('customProgBlocksToggle');
   if(blocksBox) blocksBox.addEventListener('change', async ()=>{
     await setCustomProgramBlocks(activeProgram, blocksBox.checked);
-    toggleCustomBlocksCard();
+    toggleCustomBlocksCard(); togglePlMeetCard(); // v3.764 (BL-41)
   });
   const listEl = document.getElementById('customProgList');
   if(!listEl) return;
@@ -18413,7 +18446,7 @@ async function renderProgramSelector(trendStatus){
   descEl.textContent = programs[activeProgram].short;
   overviewEl.textContent = programs[activeProgram].overview;
   togglePosingCard();
-  toggleCustomBlocksCard(); // v3.705 (BL-89)
+  toggleCustomBlocksCard(); togglePlMeetCard(); // v3.705 (BL-89); v3.764 (BL-41)
   toggleMartialArtCard();
   toggleCyclingCard();
   toggleWatersportsCard();
@@ -18456,7 +18489,7 @@ async function renderProgramSelector(trendStatus){
     renderWorkout();
     renderDaysPerWeekWarning();
     togglePosingCard();
-    toggleCustomBlocksCard(); // v3.705 (BL-89)
+    toggleCustomBlocksCard(); togglePlMeetCard(); // v3.705 (BL-89); v3.764 (BL-41)
     toggleMartialArtCard();
     toggleCyclingCard();
     toggleWatersportsCard();
@@ -30211,6 +30244,31 @@ function deloadDuration(sets){
   const lo = cut(m[1]), hi = m[2] != null ? cut(m[2]) : null;
   return `${hi != null && hi !== lo ? `${lo}-${hi}` : lo} min${sets.slice(m[0].length)}`;
 }
+// v3.764 (BL-41 part 2): the meet peak, from days out (the meet minus the
+// day on screen, so backdating reads the right day): 8-14 'peak', 4-7
+// 'openers', 0-3 'rest', anything else (after the meet included) null.
+// Tapers cut volume and keep intensity (Travis et al. 2020, 2021; Pritchard
+// et al. 2016); nothing is written when the peak ends.
+function peakPhaseFor(meetIso, dayIso){
+  if(!meetIso || !dayIso) return null;
+  const days = Math.round((new Date(meetIso + 'T00:00:00') - new Date(dayIso + 'T00:00:00')) / 86400000);
+  if(days >= 8 && days <= 14) return 'peak';
+  if(days >= 4 && days <= 7) return 'openers';
+  if(days >= 0 && days <= 3) return 'rest';
+  return null;
+}
+// Sets in the peak: 'peak' x0.6 (rounded), 'openers' x0.5 (down), at least 1;
+// custom rows untouched. About -50% across the two weeks.
+function applyPeakVolume(exercises, phase){
+  if(phase !== 'peak' && phase !== 'openers') return exercises;
+  return exercises.map(ex=>{
+    if(ex.isCustom || !hasNumericSetPrefix(ex.sets)) return ex;
+    const n = parseSetCount(ex.sets);
+    if(!n) return ex;
+    const m = phase === 'peak' ? Math.max(1, Math.round(n * 0.6)) : Math.max(1, Math.floor(n * 0.5));
+    return m === n ? ex : {...ex, sets: replaceSetCount(ex.sets, m)};
+  });
+}
 function applyDeloadVolumeReduction(exercises, program){
   return exercises.map(ex=>{
     if(!hasNumericSetPrefix(ex.sets)){
@@ -31763,8 +31821,12 @@ function topSingleBadgeHtml(ex, ctx){
   const left = `about ${rir} rep${rir === 1 ? '' : 's'} left`;
   const n = Math.max(0, parseSetCount(ex.sets) - 1);
   const s0 = topSingleSuggestion(0, ctx), s1 = topSingleSuggestion(1, ctx);
-  if(!s0 || !s1) return `<div class="progress-badge">Work up to a single that feels like RPE ${ctx.singleRpe} (${left}), then the other sets 10% lighter.</div>`;
-  return `<div class="progress-badge">Top single at RPE ${ctx.singleRpe} (${left}): around ${trimUnitNum(s0.weight)} ${weightUnit}. Then ${n}×${ctx.bottomRep} at about ${trimUnitNum(s1.weight)} ${weightUnit} (10% lighter).</div>`;
+  // v3.764 (BL-41 part 2): the meet peak's words lead.
+  const lead = ctx.phase === 'peak' ? 'Heaviest single of the prep: RPE 9, no grinders. '
+    : ctx.phase === 'openers' ? 'Your opener should feel like this: RPE 7. ' : '';
+  if(!s0 || !s1) return `<div class="progress-badge">${lead}Work up to a single that feels like RPE ${ctx.singleRpe} (${left}), then the other sets 10% lighter.</div>`;
+  const backoffs = n ? ` Then ${n} set${n === 1 ? '' : 's'} of ${ctx.bottomRep} at about ${trimUnitNum(s1.weight)} ${weightUnit} (10% lighter).` : '';
+  return `<div class="progress-badge">${lead}Top single at RPE ${ctx.singleRpe} (${left}): around ${trimUnitNum(s0.weight)} ${weightUnit}.${backoffs}</div>`;
 }
 function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx, sourceNote, prior}){
   const note = sourceNote || '';
@@ -32924,7 +32986,13 @@ async function renderWorkout(){
   const mesoWeek = await getMesocycleWeek();
   // v3.641 (BL-32): today only, when the person chose an easier day.
   const easierToday = !isBackdating() && await easierDayToday();
-  if(inDeloadWeek){
+  // v3.764 (BL-41 part 2): inside a Powerlifting meet's window the peak
+  // replaces the deload and accumulation (no second cut, no added sets).
+  const peakPhase = activeProgram === 'powerlifting' ? peakPhaseFor(plMeetDate, selectedLogDate) : null;
+  const meetDaysOut = peakPhase ? Math.round((new Date(plMeetDate + 'T00:00:00') - new Date(selectedLogDate + 'T00:00:00')) / 86400000) : null;
+  if(peakPhase){
+    fullExercises = applyPeakVolume(fullExercises, peakPhase);
+  } else if(inDeloadWeek){
     fullExercises = applyDeloadVolumeReduction(fullExercises, activeProgram);
   } else {
     // Accumulation and deload are mutually exclusive by construction (week 5 is
@@ -33090,12 +33158,13 @@ async function renderWorkout(){
       // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
       const topSingleRow = isTopSingleRow(ex, activeProgram);
       const signal = analyzeProgressionSignal(topSingleRow ? buildPastSessions(stripTopSingles(ownLogs[i])) : pastSessions, ex, exCategory, activeProgram);
-      const singleRpe = topSingleRow ? singleRpeFor(null, inDeloadWeek) : null;
+      const singleRpe = topSingleRow ? singleRpeFor(peakPhase, inDeloadWeek && !peakPhase) : null;
       const topSingle = topSingleRow && singleRpe != null;
       if(topSingle) topSingleAttr = ' data-top-single="1"';
       const ownPriorSingle = ownPrior && ownPrior.sets && ownPrior.sets.length >= 2 && ownPrior.sets[0] && Number(ownPrior.sets[0].reps) === 1 ? ownPrior.sets[0].weight : null;
       const todaySingle = todayEntry && todayEntry.sets && todayEntry.sets[0] && Number(todayEntry.sets[0].reps) === 1 ? todayEntry.sets[0].weight : null;
-      const tsCtx = topSingle ? {e1rmLb: rpeCtx.e1rm, exName: ex.name, bottomRep: parseBottomRep(ex.sets) || topRep, singleRpe,
+      const meetRest = peakPhase === 'rest' && !ex.noWeight; // v3.764: rest days before the meet: no load suggested
+      const tsCtx = topSingle ? {e1rmLb: rpeCtx.e1rm, exName: ex.name, bottomRep: parseBottomRep(ex.sets) || topRep, singleRpe, phase: peakPhase,
         lastSingleLb: ownPriorSingle != null ? Number(ownPriorSingle) : null, todaySingleLb: todaySingle != null ? Number(todaySingle) : null} : null;
       // v3.560 (BL-11): weightless rows progress by reps or seconds.
       const repSug = suggestRepProgression(ownLogs[i], ex, activeProgram, (roundGroups.find(g => i >= g.start && i < g.start + g.size) || {}).kind); // v3.750 (BL-102)
@@ -33108,7 +33177,8 @@ async function renderWorkout(){
       // correct: there's no double-progression or 1RM concept for reps-only
       // bodyweight work, but the reps/RPE inputs below are unaffected either way.
       const badgeInfo = buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx, sourceNote, prior});
-      badge = topSingle ? topSingleBadgeHtml(ex, tsCtx) : badgeInfo.html; // v3.763 (BL-41)
+      badge = meetRest ? `<div class="progress-badge">Meet in ${meetDaysOut} day${meetDaysOut === 1 ? '' : 's'}: rest from lifting.</div>` // v3.764 (BL-41)
+        : topSingle ? topSingleBadgeHtml(ex, tsCtx) : badgeInfo.html; // v3.763 (BL-41)
       if(!badge && repSug) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
       if(!badge && activeProgram === 'running') badge = runningProgressionBadge(ex, {week: mesoWeek, inDeloadWeek, longestM: runLongestM, prior}); // v3.578 (BL-43)
 
@@ -33154,7 +33224,7 @@ async function renderWorkout(){
       // the ramp (below) and the cheer read one value; v3.395: from the same slot
       // basis the fields use (from another program, its fallback is that basis too).
       const firstBasis = priorSetForSlot(prior, 0, ex, priorIsCrossProgram);
-      const suggestedFirst = topSingle ? topSingleSuggestion(0, tsCtx) : computeSuggestedSet(firstBasis, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior); // v3.763 (BL-41)
+      const suggestedFirst = meetRest ? null : topSingle ? topSingleSuggestion(0, tsCtx) : computeSuggestedSet(firstBasis, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior); // v3.763 (BL-41)
       // The cheer's step, in display units, when the weight really goes up; never on a clinical program.
       // Only on the lift's own history: "on last time" never means another program's session (as the bib).
       stepUp = (activeProgram !== 'medical' && !MEDICAL_STYLES[activeProgram] && !priorIsCrossProgram && isStepUp(suggestedFirst, firstBasis && firstBasis.weight))
@@ -33293,7 +33363,7 @@ async function renderWorkout(){
         // to a set that already has a logged value — a saved set shows what was
         // actually done, and a suggestion has no business overwriting the
         // display of a fact.
-        const suggested = savedSet ? null : topSingle ? topSingleSuggestion(setIdx, tsCtx) // v3.763 (BL-41)
+        const suggested = savedSet || meetRest ? null : topSingle ? topSingleSuggestion(setIdx, tsCtx) // v3.763 (BL-41); v3.764 meet rest
           : computeSuggestedSet(placeholderSet, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior);
         // v3.656 (UX-62): with no history, the weight typed on the cover stays the ghost, so the cover keeps showing it.
         const typedLb = coverWarmupBasis.get(coverBasisKey(i, ex.name));
@@ -55878,6 +55948,7 @@ if(activeUserId){
     await loadWakeLockPref();
     await loadWarmupSetsPref();
     await loadManualDeloadPref();
+    await loadPlMeetDate(); // v3.764 (BL-41 part 2)
     await loadEquipmentProfile();
     await loadSuggestionModePref();
     getMesocycleWeek().then(w=> renderLoadModeNote(w)).catch(()=>{});

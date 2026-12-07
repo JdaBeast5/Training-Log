@@ -2318,7 +2318,7 @@ All four are now ready after Phase 3. The owner answered "41a, 42a, 45a" on PR #
   - The three signal call sites must agree, or the fit check will call Powerlifting under-progressing.
 - **Tools:** `code-review` at high (progression path).
 - **Owner answer (2026-11-09, PR #99, "41a"):** (a), both: the top single in RPE mode, plus the stored meet date (`pl-meet-date`) and the two-week taper. Build both parts as written, as two versions.
-- **Status:** part 1 done (v3.763, PR #380); part 2 (the meet peak) ready. Was: ready (after Phase 3, after BL-34). Slot 88a.
+- **Status:** done (v3.764, PR #381); was part 1 done (v3.763, PR #380); part 2 (the meet peak) ready. Was: ready (after Phase 3, after BL-34). Slot 88a.
 
 ### BL-42: Olympic % bands per lift, with a miss counter
 - **Why:**

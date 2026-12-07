@@ -28,6 +28,7 @@ const SRC = [
   ...['CUSTOM_PROGRAM_KEY', 'CUSTOM_PROGRAM_PREFIX', 'VOLUME_MODIFIER_PROGRAMS'].map(n => extractConst(html, n)),
   ...['isCustomProgramKey', 'volumeModifiersApply', 'readCustomPrograms', 'writeCustomPrograms', 'installCustomPrograms',
     'toggleCustomBlocksCard', 'setCustomProgramBlocks', 'wireCustomProgramUI'].map(n => extractFunction(html, n)),
+    'function togglePlMeetCard(){}', // 2026-12-07 (v3.764, BL-41): the meet-date row, beside the blocks row
 ].join('\n');
 
 const DAY = {label: 'Day 1', sub: 'Your session', exercises: []};
