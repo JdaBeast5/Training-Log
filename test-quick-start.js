@@ -174,4 +174,29 @@ test('R9 routing: "gym" stays on lifting programs (never Jump Rope for "lose"); 
   assert.strictEqual(await route('gain', 4, 'gym'), 'bodybuilding', 'anchor: 4 days, the recommendation stands');
 });
 
+// v3.740 (BL-113, home audit quick fix 3): the quick start's "At home" list holds
+// only programs that need no gym. Athletic, Core, Running and Senior use barbells,
+// cables, boxes, a track or a pool. Real quickStartProgram, quickStartAllows,
+// recommendProgram and scoreAllPrograms; home, age 30, no body goal, no trend.
+// Sabotage: put 'athletic' back in QUICK_START_HOME_PROGRAMS, and criteria 1 and 2 fail.
+const GOALS = ['lose', 'gain', 'recomp', 'leanbulk', 'maintain', 'performance'];
+async function matrix(where){
+  const w = boot(); await w.__boot; const out = {};
+  for(const goal of GOALS) for(const d of [2, 3, 4, 5, 6]) out[`${goal}/${d}`] = await w.eval(`quickStartProgram({...userProfile, goal: '${goal}'}, ${d}, '${where}')`);
+  return out;
+}
+test('BL-113 criteria 1 and 2: home, every goal × 2-6 days: only no-gym programs, never athletic, core, running or senior; the spec\'s table case by case', async (assert)=>{
+  const m = await matrix('home');
+  assert.strictEqual(Object.keys(m).length, 30);
+  const ok = new Set(['bodyweight', 'calisthenics', 'jumprope', 'mobility', 'yoga', 'pilates', 'desk']);
+  for(const [k, v] of Object.entries(m)) assert.ok(ok.has(v), `${k} → ${v}`);
+  const want = {lose: 'jumprope', gain: 'calisthenics', leanbulk: 'calisthenics', recomp: 'calisthenics', maintain: 'bodyweight', performance: 'calisthenics'};
+  for(const goal of GOALS) for(const d of [2, 3, 4, 5, 6]) assert.strictEqual(m[`${goal}/${d}`], want[goal], `${goal}/${d}`);
+});
+test('BL-113 criterion 3: gym routing is byte-identical to v3.739 (all 30 cases)', async (assert)=>{
+  const m = await matrix('gym');
+  assert.deepStrictEqual(m, GYM_V3739);
+});
+const GYM_V3739 = {"lose/2": "strength", "lose/3": "strength", "lose/4": "strength", "lose/5": "strength", "lose/6": "strength", "gain/2": "powerbuilding", "gain/3": "powerbuilding", "gain/4": "bodybuilding", "gain/5": "bodybuilding", "gain/6": "bodybuilding", "recomp/2": "strength", "recomp/3": "strength", "recomp/4": "strength", "recomp/5": "strength", "recomp/6": "strength", "leanbulk/2": "strength", "leanbulk/3": "strength", "leanbulk/4": "strength", "leanbulk/5": "strength", "leanbulk/6": "strength", "maintain/2": "strength", "maintain/3": "strength", "maintain/4": "strength", "maintain/5": "strength", "maintain/6": "strength", "performance/2": "powerlifting", "performance/3": "powerlifting", "performance/4": "powerlifting", "performance/5": "powerlifting", "performance/6": "powerlifting"};
+
 run();
