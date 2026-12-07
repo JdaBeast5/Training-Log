@@ -8143,7 +8143,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.770';
+const APP_VERSION = '3.771';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10310,6 +10310,9 @@ const WHATS_NEW = {
     'In December, Today shows your year in lifting as its own card above your notes: sessions, sets, weeks trained, your biggest estimated 1RM gain, your most-trained muscle group and your longest run of weeks, each once.',
   ]},  '3.770': { headline: 'The drop set offer sits together', points: [
     'When a drop set is offered, its weight, the cue and Log drop now sit together at the bottom of the screen, with no gap between them. Unfolded, the right page shows the lift you are dropping, not the next one.',
+  ]},
+  '3.771': { headline: 'Four labels read right', points: [
+    'Learn\'s exercise search names each category ("Leg isolation", not "isolation-leg"); your profile line skips any part you haven\'t set; the header calls Lean Bulk a goal, not a program; and the week tag says "+2 sets".',
   ]},
 };
 
@@ -18348,7 +18351,13 @@ function wireCustomProgramUI(){
 // writes nothing: the draft lives here, in memory, until Start.
 const RB_DAY_NAMES = ['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Full body'];
 const RB_CATEGORY_LABELS = {push: 'Push', pull: 'Pull', squat: 'Squat', hinge: 'Hinge', lunge: 'Lunge', oly: 'Olympic', shoulder: 'Shoulders',
-  arms: 'Arms', calf: 'Calves', 'isolation-leg': 'Legs', core: 'Core', cardio: 'Cardio', jump: 'Jumps', throw: 'Throws', punch: 'Striking', kick: 'Striking'};
+  arms: 'Arms', calf: 'Calves', 'isolation-leg': 'Leg isolation', core: 'Core', cardio: 'Cardio', jump: 'Jumps', throw: 'Throws', punch: 'Striking', kick: 'Striking'};
+// v3.771 (UX-105): one label for an exercise's category key, for the routine
+// builder's rows and Learn's search results (which printed the raw key,
+// "isolation-leg"). A key with no label is capitalised.
+function exerciseCategoryLabel(cat){
+  return RB_CATEGORY_LABELS[cat] || (cat ? cat[0].toUpperCase() + cat.slice(1) : '');
+}
 let routineDraft = null;   // {key, from, name, days:[{sub, exercises:[{name, sets, ...}]}]}
 let routineScreen = null;  // {view:'day'|'summary', day, fromSummary}
 
@@ -18442,7 +18451,7 @@ function renderRoutineResults(){
   const have = new Set(routineDraft.days[routineScreen.day].exercises.map(e => e.name));
   const rows = matchExerciseNames(q, EXERCISE_SUGGEST_LIMIT).filter(n => !have.has(n)).map(n => {
     const cat = exerciseInfo[n] && exerciseInfo[n].category;
-    const meta = [RB_CATEGORY_LABELS[cat] || (cat ? cat[0].toUpperCase() + cat.slice(1) : ''), defaultSetsFor(n)].filter(Boolean).join(' · ');
+    const meta = [exerciseCategoryLabel(cat), defaultSetsFor(n)].filter(Boolean).join(' · ');
     return `<button type="button" class="rb-result" data-name="${escapeHtml(n)}" aria-label="Add ${escapeHtml(n)}, ${escapeHtml(defaultSetsFor(n))}">`
       + `<span class="rb-result-text"><span class="rb-result-name">${routineMatchHtml(n, q)}</span><span class="rb-result-meta">${escapeHtml(meta)}</span></span>`
       + `<span class="rb-add" aria-hidden="true">+</span></button>`;
@@ -33357,13 +33366,14 @@ async function renderWorkout(){
   const accumulated = !inDeloadWeek && renderExercises.some(ex=> ex.accumulated);
   const accessoryAdded = !inDeloadWeek && renderExercises.some(ex=> ex.accumulatedAccessory);
   const cyclePos = cycleWeekOf(mesoWeek);
+  const accumulatedSets = renderExercises.filter(ex=> ex.accumulated).length; // v3.771 (UX-105): "+2 sets", "+1 set"
   // accessoryAdded is reported separately from accumulated (not folded into
   // the same "+X set" count) because it isn't a set added to an existing
   // exercise — it's a whole extra exercise, and counting it alongside sets
   // would make the number describe something that didn't happen.
   const suffix = wasShortened ? ' (shortened)'
     : inDeloadWeek ? ' (deload)'
-    : (accumulated || accessoryAdded) ? ` (week ${cyclePos}${accumulated ? ` · +${renderExercises.filter(ex=> ex.accumulated).length} set` : ''}${accessoryAdded ? ' · +1 exercise' : ''})`
+    : (accumulated || accessoryAdded) ? ` (week ${cyclePos}${accumulated ? ` · +${accumulatedSets} set${accumulatedSets === 1 ? '' : 's'}` : ''}${accessoryAdded ? ' · +1 exercise' : ''})`
     : goalVolApplied ? (goalVolKind === 'hypertrophy' ? ' (+1 set · muscle-gain goal)' : ' (strength goal)')
     : '';
   durationEl.textContent = `~${Math.round(estimatedMinutes)} min${suffix}`;
@@ -40588,7 +40598,9 @@ function renderBodyGoalEffect(bodyGoal){
 function renderHeader(){
   const p = userProfile;
   if(p.name){
-    document.getElementById('headerEyebrow').textContent = `${p.name} · ${GOAL_LABELS[p.goal] || ''} program`;
+    // v3.771 (UX-105): the goal is a nutrition goal, not a training program.
+    const goal = GOAL_LABELS[p.goal];
+    document.getElementById('headerEyebrow').textContent = goal ? `${p.name} · ${goal} goal` : p.name;
     // v3.468: no "7-day split" or "45-60 min sessions". Both were fixed text,
     // wrong for most programs (a 4-day upper/lower estimating ~74 min); the
     // workout card shows the real day and its estimate.
@@ -40603,7 +40615,10 @@ function renderProfileSummary(){
   const p = userProfile;
   const summaryEl = document.getElementById('profileSummary');
   if(p.name){
-    summaryEl.innerHTML = `<b>${escapeHtml(p.name)}</b> · ${p.heightFt}'${p.heightIn}" · ${fmtWeight(p.weight)} · ${GOAL_LABELS[p.goal]}`;
+    // v3.771 (UX-105): only the parts that are set, so an empty one leaves no stray "·".
+    const height = p.heightFt ? `${p.heightFt}'${p.heightIn || 0}"` : '';
+    const rest = [height, p.weight ? fmtWeight(p.weight) : '', GOAL_LABELS[p.goal] || ''].filter(Boolean).map(escapeHtml);
+    summaryEl.innerHTML = [`<b>${escapeHtml(p.name)}</b>`, ...rest].join(' · ');
   } else {
     summaryEl.textContent = 'Tap to set up — personalizes your nutrition targets and program recommendation';
   }
@@ -52264,7 +52279,7 @@ function buildExerciseSearchResultHtml(name){
   const cuesHtml = info.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join('');
   return `
     <details class="ex-details care-details">
-      <summary><span class="care-type-tag mobility">${escapeHtml(info.category)}</span> ${escapeHtml(name)}</summary>
+      <summary><span class="care-type-tag mobility">${escapeHtml(typeof exerciseCategoryLabel === 'function' ? exerciseCategoryLabel(info.category) : info.category)}</span> ${escapeHtml(name)}</summary>
       <div class="ex-detail-body">
         <div class="ex-icon">${iconSvg}</div>
         <div class="ex-detail-content">

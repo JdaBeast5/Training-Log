@@ -48,7 +48,7 @@ test('REAL invocation: renderHeader shows the name as typed, not force-uppercase
      'renderHeader(); window.__named = document.getElementById("headerEyebrow").textContent;',
      'userProfile = {}; renderHeader(); window.__empty = document.getElementById("headerEyebrow").textContent;']);
   assert.ok(window.__named.startsWith('Jordan · '), window.__named);
-  assert.ok(/ program$/.test(window.__named), window.__named);
+  assert.ok(/ goal$/.test(window.__named), window.__named); // v3.771 (UX-105): "Recomp goal", a nutrition goal, not a program
   // v3.515 Liftnext, v3.517 Platestep: the fallback reads APP_NAME.
   assert.strictEqual(window.__empty, 'Platestep');
 });
