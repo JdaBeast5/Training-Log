@@ -45,7 +45,7 @@ test('REAL markup: the coach button draws the app\'s own chat-bubble path (ident
 
 test('REAL markup: the setup buttons keep their words, minus the emoji', (assert)=>{
   const want = { switchProfileBtn: /^Switch profile/, printProgramBtn: /^Print my program/, exportDataBtn: /^Export my data/,
-                 importDataBtn: /^Import backup/, verifyBackupBtn: /^Check a backup file/, customProgCreate: /^\+ Create program$/ };
+                 importDataBtn: /^Import backup/, verifyBackupBtn: /^Check a backup file/ }; // 2026-12-07 (v3.745, UX-74): customProgCreate went with the old form
   for(const [id, re] of Object.entries(want)) assert.match(document.getElementById(id).textContent.trim(), re, id);
 });
 

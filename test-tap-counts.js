@@ -32,7 +32,10 @@ const PARENT_TAPS = {logRecentFood: 1, logReadySet: 1,
   // v3.608 (UX-28): Training Style moved into Settings. At v3.607 changing program was a scroll to the foot of Today
   // and the select; it is now the Settings icon and the select: 2, the new ceiling. A relocation agreed in the vision
   // (planning/design-vision.md §4), not a regression of a counted action.
-  changeProgram: 2};
+  changeProgram: 2,
+  // 2026-12-07 (v3.745, UX-74): first run to a saved 4-day x 6-exercise routine. A new action; the ceiling is the
+  // design-engineer's 40 (34 with the per-day autofocus). Before it: 113 taps, 48 typed fields and a relaunch.
+  buildRoutine4x6: 40};
 
 function statement(startText){
   const i = src.indexOf(startText);
@@ -202,6 +205,21 @@ test('UX-28: changing program takes 2 taps: the Settings icon, then #programSele
   sel.dispatchEvent(new window.Event('change')); taps++;
   assert.strictEqual(window.__switched, 1, 'the second: the switch');
   assert.ok(taps <= PARENT_TAPS.changeProgram, `changeProgram: ${taps} > ${PARENT_TAPS.changeProgram}`);
+});
+
+test('UX-74: first run to a saved 4 × 6 routine (I have my own routine, a chip and 6 picks a day, Next day / Finish, Start) takes at most 40 taps', async (assert)=>{
+  const { boot, build4x6 } = require('./test-routine-builder.js');
+  const b = boot();
+  b.w.eval('showQuickStart()');
+  b.tap(b.$('quickStartOwn'));
+  await build4x6(b);
+  b.tap(b.$('rbStart'));
+  await b.settle();
+  const map = JSON.parse(b.store.get('custom-programs'));
+  assert.strictEqual(Object.keys(map).length, 1, 'anchor: the routine was saved');
+  assert.strictEqual(b.w.eval('activeProgram'), Object.keys(map)[0], 'anchor: and entered');
+  for(let i = 1; i <= 4; i++) assert.strictEqual(JSON.parse(b.store.get(`custom-ex:${Object.keys(map)[0]}:d${i}`)).length, 6, 'anchor: 6 lifts on d' + i);
+  assert.ok(b.taps() <= PARENT_TAPS.buildRoutine4x6, `taps ${b.taps()} > ${PARENT_TAPS.buildRoutine4x6}`);
 });
 
 run();

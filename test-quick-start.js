@@ -46,6 +46,7 @@ function boot({users = [], create = 'Alex', stored = {}, activityDates = null} =
     extractConst(src, 'HIGH_INTENSITY_PROGRAMS'), extractConst(src, 'RECOVERY_FRIENDLY_PROGRAMS'), extractConst(src, 'TREND_INTENSITY_BOOST'), extractConst(src, 'TREND_INTENSITY_CUT'),
     extractConst(src, 'TREND_RECOVERY_BOOST'), extractConst(src, 'CURRENT_PROGRAM_TREND_BOOST'), extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
     extractConst(src, 'STYLE_KEY_FOR_PROGRAM'), extractConst(src, 'STYLE_RECOMMENDATIONS'), extractConst(src, 'NEW_PROFILE_SESSION_KEY'), extractConst(src, 'QUICK_START_HOME_PROGRAMS'),
+    extractConst(src, 'RB_CHEVRON') /* 2026-12-07 (v3.745, UX-74): step 1's "I have my own routine" row draws it */, 'function openRoutineBuilder(from){ window.__builderOpened = from; }',
     ...['rawGet', 'rawSet', 'getUserList', 'setUserList', 'escapeHtml', 'showUserPicker', 'hideUserPicker', 'isCustomProgramKey', 'saveProfile', 'loadProfile',
       'saveDaysPerWeekPref', 'saveActiveProgram', 'scoreAllPrograms', 'recommendStyle', 'recommendProgram',
       'profileJustCreated', 'quickStartSteps', 'quickStartAllows', 'quickStartProgram', 'renderQuickStartStep', 'showQuickStart', 'closeQuickStart', 'maybeStartQuickStart'].map(f => extractFunction(src, f)),

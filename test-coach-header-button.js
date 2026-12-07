@@ -74,6 +74,8 @@ const FIXED_ALLOWED = {
   // 2026-12-01 (v3.717, UX-92): Diagnostics' crease guide, drawn for 10 s on request, pointer-events:none.
   'diagnostic overlay (10 s, untappable)': ['.crease-guide'],
   // 2026-12-01 (v3.723, UX-82): unfolded only, the header's buttons are the rail's top and foot (the tab bar is the rail).
+  // 2026-12-07 (v3.745, UX-74): the routine builder is a full-screen overlay, like the picker it opens from.
+  'routine builder (full screen, opened on request)': ['.routine-builder'],
   'the open-screen rail (header buttons, unfolded only)': ['.wrap > header .brand-mark, .wrap > header .header-search, .wrap > header .coach-fab, .wrap > header .settings-cog'],
 };
 test('criterion 2: nothing is position:fixed over the content apart from the named kinds; the coach button is not among them', (assert)=>{
