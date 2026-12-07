@@ -2098,3 +2098,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.751 (BL-103, PR #368, on #367): flow groups on yoga/mobility content (65 blocks); test-rounds-content.js holds the v3.750 snapshot (BEFORE) — BL-104..106 extend it.
 - v3.752 (BL-104, PR #369, on #368): circuit groups on Boxing S&C d6, Hyrox d4/d6, Pilates d2/d4, Obesity d5, Diabetes d5 (22 blocks). Flagged: Boxing S&C d6 duration label.
 - v3.753 (BL-105, PR #370, on #369): Tabata 8×20s interval group on Jump Rope d5 and 4 variant copies.
+- v3.754 (BL-106, PR #371, on #370): rehab sequences on Postpartum d1, Prenatal d5, Senior d2/d6 (11 blocks).
