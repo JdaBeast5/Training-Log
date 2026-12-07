@@ -2496,7 +2496,7 @@ All four are now ready after Phase 3. The owner answered "41a, 42a, 45a" on PR #
   - **A rung swapped on a calisthenics weighted slot keeps the slot's weight field.** That's intended: weighted calisthenics is normal (BL-56).
   - **Order:** after BL-11 (27), BL-56 (26a), BL-60 (31a), BL-73 (8b), BL-72 (8a) and BL-76.
 - **Tools:** none extra.
-- **Status:** ready (after Phase 3) (slot 88c). No new stored data and no program-shape change: the rungs use the existing selection key and `:sub:` history.
+- **Status:** done (v3.766, PR #383); was ready (after Phase 3) (slot 88c). No new stored data and no program-shape change: the rungs use the existing selection key and `:sub:` history.
 - **Amended (2026-12-06, BL-111):** on Bodyweight and Calisthenics, `listedSubsFor` applies BL-111's home pools and `HOME_EXERCISE_SUBS` before the rungs. Criterion 5 becomes: Bodyweight d1 Push-up lists Default, Decline Push-up and Wall Push-up (BL-111), then "Easier" on Knee and Incline. No Bench Press. The criterion 1 examples (no program) are unchanged. BL-118 (88c1) and BL-119 (88c2) build on this item.
 
 ### BL-45: Athletic jump and sprint metrics
