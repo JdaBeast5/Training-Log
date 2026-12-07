@@ -498,3 +498,47 @@ The full sign-off, the goal × experience × days × place table and the amended
   - [SCH17]: Schoenfeld et al. 2017, JSCR 31(12):3508-3523.
   - [KIK17]: Kikuchi & Nakazato 2017, J Exerc Sci Fit 15(1):37-42.
   - [PET11]: Petersen et al. 2011, AJSM 39(11):2296-2303.
+
+## BL-118 library entries (2026-12-07)
+These are the 9 `content-exercises.js` entries for BL-118 (`planning/backlog.md`, BL-118 change 3), written against origin/Branch-1. They're ready to paste inside `const exerciseInfo = { … }`. The builder adds the usual `// v3.NNN (BL-118)` trailing comment. Each one has its ladder base's category, a `videoQuery` and 3 cues. The longest cue is 23 words, counted with `split(/\s+/)`, the same count `test-concise-cues.js` uses. None of the 9 names is already in the library.
+
+```js
+  'Table Row (knees bent)': {category:'pull', videoQuery:'table row bent knees bodyweight row beginner', cues:['Use a sturdy table; before getting under it, pull down hard on the edge. If it lifts or rocks, use another.','Lie under it, grip the edge shoulder-width, knees bent and feet flat, body straight from knees to shoulders.','Pull your chest to the edge, squeeze your shoulder blades together, then lower slowly to straight arms.']},
+  'Table Row': {category:'pull', videoQuery:'table row bodyweight back exercise at home', cues:['Use a sturdy table; before getting under it, pull down hard on the edge. If it lifts or rocks, use another.','Legs straight, heels on the floor, body rigid from heels to shoulders; brace so your hips don\'t sag as you pull.','Pull your chest to the edge, elbows about 45° from your sides, pause a second, then lower under control.']},
+  'Table Row (feet raised)': {category:'pull', videoQuery:'feet elevated inverted row table', cues:['Use a sturdy table; before getting under it, pull down hard on the edge. If it lifts or rocks, use another.','Heels on a chair that won\'t slide, at about table height, so your body is near horizontal and rigid.','Pull your chest to the edge and pause; if you can\'t touch it every rep, go back to the regular Table Row.']},
+  'Towel Door Row': {category:'pull', videoQuery:'towel door row bodyweight back exercise', cues:['Loop a towel round both handles of an open door, facing its edge; tug hard first to check the handles hold.','Feet either side of the door near its base, arms straight, lean back with your body in one straight line.','Row your chest toward the door edge, squeezing your shoulder blades; walk your feet closer to make it harder.']},
+  'Split Squat': {category:'lunge', videoQuery:'bodyweight split squat proper form', cues:['Take a long stride, back heel up, feet hip-width apart like train tracks, not a tightrope.','Drop straight down until the back knee nearly touches the floor; the front knee can travel forward over the toes.','Stay tall and push through the whole front foot to stand; finish all reps on one leg, then switch.']},
+  'Single-Leg Glute Bridge': {category:'hinge', videoQuery:'single leg glute bridge proper form', cues:['Lie on your back, one foot flat and close to your hips, the other knee hugged to your chest.','Drive through the heel and lift until knee, hip and shoulder line up; keep both hips level, no tilting.','Squeeze and hold a second at the top; if your hamstring cramps, bring the foot closer to your hips.']},
+  'Single-Leg RDL': {category:'hinge', videoQuery:'single leg romanian deadlift bodyweight form', cues:['Stand on one leg, knee soft; hinge at the hip so your chest tips forward as your free leg reaches back.','Keep your hips square to the floor; don\'t let the free hip open up toward the ceiling.','Stop at a strong hamstring stretch, before your back rounds; drive the hip forward to stand, a fingertip on a wall if needed.']},
+  'Sliding Leg Curl': {category:'hinge', videoQuery:'sliding leg curl towel hamstring curl', cues:['Lie on your back, heels on sliders or towels on a smooth floor, and lift your hips into a bridge.','Keep your hips high as you pull your heels in toward your glutes; don\'t let them sag as your knees bend.','Slide your heels back out slowly over about three seconds; that slow return is what builds you toward the Nordic.']},
+  'Diamond Push-up': {category:'push', videoQuery:'diamond push up proper form', cues:['Hands together under your chest, thumbs and index fingers touching to form a diamond; body straight head to heels.','Lower until your chest touches your hands, elbows tucked back along your sides, not flared out.','This loads the triceps and wrists more; if your wrists or elbows ache, move the hands slightly apart or drop to your knees.']},
+```
+
+**The base behind each category:**
+- **Table Row (knees bent), Table Row, Table Row (feet raised), Towel Door Row → `pull`.** These follow Inverted Row, whose first cue already says "bar or sturdy table", and Pull-ups (or assisted) and Chin-up, which are also `pull`.
+- **Split Squat → `lunge`.** It follows Bulgarian Split Squat, the next rung up. Bodyweight Squat, the rung below, is `squat`, so the two candidate bases disagree. A split stance is a lunge pattern, and `lunge` keeps the Split Squat's regions (Knee, Hip, IT Band/Outer Thigh) the same as the rest of its ladder above it.
+- **Single-Leg Glute Bridge and Single-Leg RDL → `hinge`.** Both follow Glute Bridge.
+- **Sliding Leg Curl → `hinge`.** It follows Nordic Curl.
+- **Diamond Push-up → `push`.** It follows Push-up.
+
+**Safety, in order:**
+1. **The three table rows share an identical first cue on purpose.** They're one ladder, and the tip check should read the same at every rung. Pulling down on the edge is the right test: under load, the edge you hang from is pulled down and toward you, so that's the direction the table could tip. Pushing down on the table top tests nothing.
+2. **Towel Door Row** uses the open-door, face-the-edge setup. Pulling in the door's own plane can't swing the door shut. The tug test checks the handles, which are the only failure point.
+3. **The feet-raised row's chair** gets "won't slide". A chair sliding away mid-set drops the lifter's hips, so it's the second failure point on that rung.
+
+**Needs the builder's attention in `index.html` (BL-118 criterion 4).** `regionsForExercise` reads `EXERCISE_REGION_OVERRIDE` before the category. Nordic Curl has an override, `['Knee','Hip']`, so Sliding Leg Curl needs the same entry. Without it, Sliding Leg Curl gets `hinge`'s Lower Back and Hip, and a resting knee isn't flagged. That breaks "regions equal the base's" and is a Care-safety gap: the sliding curl loads the knee flexors just as the Nordic does. None of the other 8 bases has an override, so their category alone matches.
+
+**The Nordic dose, checked against [PET11].** The spec says 2×3-5 for the first 4 weeks, then 3×5-8.
+- **What [PET11] used.** Petersen et al. 2011, AJSM 39(11):2296-2303, used the Mjølsnes et al. 2004 (Scand J Med Sci Sports 14(5):311-317) 10-week ramp:
+  - week 1: 1 session of 2×5;
+  - weeks 2 to 4: up to 3 sessions a week, at 2×6, then 3×6-8, then 3×8-10;
+  - weeks 5 to 10: 3 sessions a week of 3 sets of 12, 10 and 8;
+  - then 1 session a week in season.
+
+  The start (2×5, once a week) and the weeks 5 to 10 block are confirmed in secondary descriptions of the protocol. The week 2 to 4 steps are from my reading of the trial's table and should be checked against the paper before anyone quotes them as Petersen's numbers.
+- **The verdict: fair as a conservative introduction, but not Petersen's dose.** The spec's opening (2 sets, at most 5 reps) matches Petersen's week 1. After that the spec holds well below the trial: 3×5-8 is less than Petersen's week 4, and far below the 3×12/10/8 three times a week that produced the injury reduction. The lower dose is still defensible:
+  - Cuthbert et al. 2020 (Sports Med 50(1):83-99, systematic review and meta-analysis) found that low-volume Nordic programs gave eccentric-strength and fascicle-length gains similar to high-volume ones. It also found that the high prescribed doses drive poor adherence.
+  - Presland et al. 2018 (Scand J Med Sci Sports, doi 10.1111/sms.13085) found that a low-volume maintenance phase kept the architectural gains.
+  - For an unsupervised home lifter, starting low limits the severe soreness that makes people drop the exercise.
+- **What I'd change: one line, no numbers.** Re-word the BL-118 source note so it doesn't imply the dose is Petersen's. Something like: "[PET11] start (2×5, once a week), held at a lower volume per [CUT20]", with the new key [CUT20]: Cuthbert et al. 2020, Sports Med 50(1):83-99. The in-app "why" text should say the same.
+- **Not a change, but worth noting.** The spec keys the 4 weeks to the date of the first logged Nordic set, not to sessions. A lifter who logs one Nordic session and then stops for 3 weeks comes back to 3×5-8 having done one exposure. A session count ("the first 4 sessions with a Nordic set, or 4 weeks, whichever comes later") would track the protocol's intent more closely. That would change BL-118's acceptance criterion 3, so it's the owner's call, not the builder's.
