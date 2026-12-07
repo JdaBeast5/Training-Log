@@ -18,6 +18,8 @@ const { test, run } = makeRunner('test-concise-cues.js');
 const OVER_24_LEFT = 0; // v3.333: 178 -> 156 (batch 1 rewrote 70 cues over 20 words); v3.334: 78; v3.335: 0
 
 const MUST_KEEP = [
+  // 2026-12-07 (v3.759, BL-40): the wall squat's breathing rule
+  /no breath-holding/,
   // v3.333 — batch 1
   /never on the knee/, /Sharp or pinching pain in the front knee or groin means come out/,
   /releases the instant they're asked/, /The person folding controls the depth/, /not the neck or lower back/,
@@ -48,10 +50,11 @@ function cues(){
 // v3.642 (BL-58): +7 Light/Speed variants with 3 cues each, -6 unreferenced cycling entries with 3 each (335 -> 336, 1015 -> 1018).
 // 2026-11-30 (v3.710, BL-37): +1 Seated Leg Curl with 3 cues (336 -> 337, 1018 -> 1021).
 // 2026-11-30 (v3.711, BL-38): +1 Incline DB Curl with 3 cues (337 -> 338, 1021 -> 1024).
-test('REAL data: no cue was dropped — 338 exercises, 1024 cues', (assert)=>{
+// 2026-12-07 (v3.759, BL-40): +1 Wall Squat (isometric) with 3 cues (338 -> 339, 1024 -> 1027).
+test('REAL data: no cue was dropped — 339 exercises, 1027 cues', (assert)=>{
   const c = cues();
-  assert.strictEqual(Object.keys(c).length, 338);
-  assert.strictEqual(Object.values(c).flat().length, 1024);
+  assert.strictEqual(Object.keys(c).length, 339);
+  assert.strictEqual(Object.values(c).flat().length, 1027);
 });
 
 test('REAL data: cues over 24 words are down to ' + OVER_24_LEFT, (assert)=>{

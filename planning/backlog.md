@@ -1537,7 +1537,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   - Re-grepped.
   - Exact text, the library entry and its region safety, sources with checked DOIs, and the gate criterion.
   - Found in the refresh: no "Wall Squat" existed in the library, and a `core` hold would not flag a resting knee.
-- **Status:** ready (after BL-72; its migration step needs BL-51's name stamps and BL-37's helper) (owner yes 2026-11-07, D4: the appends; 2026-11-08: dose (b), history (b)). Slot 85. Its clinical text is also in scope for the clinician's review before listing (BIZ-15, D9(e)). *Original question:* "Add an isometric wall-squat block to the hypertension plan, and supervised-progression notes to the osteoporosis and Achilles plans?"
+- **Status:** done (v3.759, PR #376); was ready (after BL-72; its migration step needs BL-51's name stamps and BL-37's helper) (owner yes 2026-11-07, D4: the appends; 2026-11-08: dose (b), history (b)). Slot 85. Its clinical text is also in scope for the clinician's review before listing (BIZ-15, D9(e)). *Original question:* "Add an isometric wall-squat block to the hypertension plan, and supervised-progression notes to the osteoporosis and Achilles plans?"
 
 ---
 
@@ -6750,7 +6750,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-duo-posture-continuity.js`; harness resize `duo` → 402 → `duo` with the selection asserted as PR evidence. Sabotage: skip the focus restore, and criterion 1 must fail.
 - **Files:** `index.html` (`wirePostureContinuity` 44592, the posture listeners at 16730, 35000 and 35375; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium: several listeners share the change event; order matters. iOS may blur the field on a resize; the device check says whether the keyboard reopens.
-- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
+- **Status:** done (v3.760, PR #377); was ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
 
 ### UX-86: Unfolded Food: the day on the left page, adding on the right (F12, F21)
 - **Why:** on the Food screenshot, "Add a food" and its chips sit at the left pane's foot under the bar, while the right page holds the grocery list. Adding is the task, so it gets a page. Mock-up: `tools/design/foldable/renders/food-dark.png`.
