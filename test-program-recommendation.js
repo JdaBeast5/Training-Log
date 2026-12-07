@@ -215,4 +215,64 @@ test('sabotage-relevant: recommendStyle is actually wired into recommendProgram 
   assert.strictEqual(countCallSites(src, 'recommendStyle'), 1);
 });
 
+// ---- v3.755 (BL-86): the card waits, and a beginner's card fits a beginner -------
+// renderProgramRec in jsdom with the real recommendProgram, quickStartAllows
+// and earliestTrainingDate. A profile with experience sees no card until 14
+// days after its first logged session; then a beginner's card never names a
+// high-intensity program or Bodybuilding.
+// Sabotage: drop the beginner clause from the card's allow filter and the
+// day-30 card names Powerbuilding.
+const { runJsdom } = require('./testHelpers.js');
+const CARD = [...chunks,
+  ...['VOLUME_MODIFIER_PROGRAMS', 'QUICK_START_HOME_PROGRAMS', 'QUICK_START_BEGINNER', 'PROGRAM_REC_QUIET_DAYS', 'CUSTOM_PROGRAM_PREFIX'].map(c => extractConst(src, c)),
+  ...['isCustomProgramKey', 'quickStartAllows', 'isRealDateKey', 'entryHasLoggedSet', 'earliestTrainingDate', 'renderProgramRec'].map(f => extractFunction(src, f))];
+async function card({profile, program = 'strength', firstDate, today = '2026-12-31', days = 3, bodyGoal}){
+  const globals = `var userProfile = ${JSON.stringify(profile)}; var daysPerWeekPref = ${days};
+    var STYLE_STATE_SETTERS = {}, STYLE_LABELS_FOR_PROGRAM = {}; ${bodyGoal === undefined ? '' : 'var savedBodyGoal = ' + JSON.stringify(bodyGoal) + ';'}
+    function getTodayKey(){ return ${JSON.stringify(today)}; }
+    async function getDismissedRecKey(){ return null; } async function dismissProgramRec(){}
+    async function readExCorpus(){ return ${JSON.stringify(firstDate ? [{log: [{date: firstDate, sets: [{weight: 100, reps: 5}]}]}] : [])}; }`;
+  const { window, document } = runJsdom('<div id="programRecommendation">old</div>', globals, CARD);
+  window.eval(`activeProgram = ${JSON.stringify(program)};`);
+  await window.renderProgramRec('thriving');
+  return {text: document.getElementById('programRecommendation').textContent.replace(/\s+/g, ' ').trim(), active: window.eval('activeProgram')};
+}
+
+test('BL-86: with experience set, the card is quiet until 14 days after the first logged session', async (assert)=>{
+  const p = {goal: 'gain', bodyGoal: '', age: 30, experience: '1to3'};
+  assert.strictEqual((await card({profile: p, firstDate: '2026-12-18'})).text, '', '13 days: quiet');
+  assert.strictEqual((await card({profile: p})).text, '', 'no session yet: quiet');
+  const at14 = await card({profile: p, firstDate: '2026-12-17'});
+  assert.ok(/Recommended for your goal/.test(at14.text), '14 days: the card shows: ' + at14.text);
+  const legacy = await card({profile: {goal: 'gain', bodyGoal: '', age: 30}});
+  assert.ok(/Recommended for your goal/.test(legacy.text), 'a profile without experience keeps today\'s card, no wait');
+});
+
+test('BL-86: a New 3-day gym lifter on Strength never sees Bodybuilding, Powerbuilding or a high-intensity program at day 30', async (assert)=>{
+  const seen = [];
+  for(const goal of ['gain', 'lose', 'maintain', 'recomp', 'strength', 'endurance', 'general']){
+    for(const experience of ['new', 'under1']){
+      const r = await card({profile: {goal, bodyGoal: 'muscular', age: 30, experience}, firstDate: '2026-12-01'});
+      seen.push(r.text);
+      assert.ok(!/Bodybuilding|Powerbuilding|Hyrox|CrossFit|Combat|Boxing/i.test(r.text.replace(/bodybuilding-style/gi, '')), goal + '/' + experience + ': ' + r.text);
+      assert.strictEqual(r.active, 'strength', 'the card never changes the program by itself');
+    }
+  }
+  const exp = await card({profile: {goal: 'gain', bodyGoal: 'muscular', age: 30, experience: '3plus'}, firstDate: '2026-12-01', days: 5});
+  assert.ok(/Powerbuilding|Bodybuilding/.test(exp.text), 'anchor: an experienced 5-day lifter can still be offered one: ' + exp.text);
+});
+
+test('BL-86: the look sentence quotes only a saved body goal', async (assert)=>{
+  const p = {goal: 'gain', bodyGoal: 'muscular', age: 30, experience: '3plus'};
+  const unsaved = await card({profile: p, firstDate: '2026-12-01', days: 5, bodyGoal: ''});
+  assert.ok(!/"muscular"/.test(unsaved.text), 'the form default is not quoted: ' + unsaved.text);
+  const saved = await card({profile: p, firstDate: '2026-12-01', days: 5, bodyGoal: 'V-taper'});
+  assert.ok(/"V-taper"/.test(saved.text), 'the saved goal is: ' + saved.text);
+});
+
+test('BL-86: recommendProgram returns null when nothing is allowed', async (assert)=>{
+  const [r] = await runSandboxAsync(chunks, `__capture.push(await recommendProgram({goal:'gain', bodyGoal:'', age:30}, null, () => false));`);
+  assert.strictEqual(r, null);
+});
+
 run();
