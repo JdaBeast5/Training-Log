@@ -8143,7 +8143,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.771';
+const APP_VERSION = '3.772';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10313,6 +10313,9 @@ const WHATS_NEW = {
   ]},
   '3.771': { headline: 'Four labels read right', points: [
     'Learn\'s exercise search names each category ("Leg isolation", not "isolation-leg"); your profile line skips any part you haven\'t set; the header calls Lean Bulk a goal, not a program; and the week tag says "+2 sets".',
+  ]},
+  '3.772': { headline: 'Empty food searches say why', points: [
+    'Tapping Estimate nutrition or Find recipes with nothing typed now says what to type and puts the cursor in the box, instead of doing nothing.',
   ]},
 };
 
@@ -42495,10 +42498,18 @@ function buildRecipeSearchUrl(name){
   return `https://www.google.com/search?q=${encodeURIComponent(name + ' recipe')}`;
 }
 
+// v3.772 (BL-120): an empty field used to do nothing at all on Estimate
+// nutrition or Find recipes. Now it says why, in that form's result line, and
+// puts the cursor in the field. Nothing is sent.
+function emptyQuickAddField(input, resultId, words){
+  const el = document.getElementById(resultId);
+  if(el) el.innerHTML = `<div class="empty-note" role="status">${escapeHtml(words)}</div>`;
+  input.focus();
+}
 async function submitRecipeSearch(){
   const input = document.getElementById('recipeFinderInput');
   const query = input.value.trim();
-  if(!query) return;
+  if(!query){ emptyQuickAddField(input, 'recipeFinderResult', 'Type what you feel like eating first.'); return; } // v3.772 (BL-120)
   clearOtherQuickAddResults('recipeFinderResult');
   const resultEl = document.getElementById('recipeFinderResult');
   const apiKey = await getApiKey();
@@ -43639,7 +43650,7 @@ function renderDescribeResult(resultEl, input){
 async function submitFoodDescription(){
   const input = document.getElementById('describeFoodInput');
   const description = input.value.trim();
-  if(!description) return;
+  if(!description){ emptyQuickAddField(input, 'describeFoodResult', 'Type what you ate first.'); return; } // v3.772 (BL-120)
   clearOtherQuickAddResults('describeFoodResult');
   const resultEl = document.getElementById('describeFoodResult');
   const apiKey = await getApiKey();
