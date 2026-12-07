@@ -26,7 +26,12 @@ const FNS = ['slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'nor
   'getBodyGoalFocusExercises', 'trailingDaysFor', 'trailingDayFor', 'trailingExKey', 'trailingSubKey', 'migrateTrailingSlotsV9'];
 const CODE = [...CONSTS.map(c => extractConst(src, c)), "var daysPerWeekPref = null, activeYogaStyle = 'flow';", /* 2026-11-30 (v3.709, BL-52): exKey's helpers */
   extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {declare: false, consts: false}),
-  ...FNS.map(f => extractFunction(src, f))].join('\n');
+  ...FNS.map(f => extractFunction(src, f)),
+  // 2026-12-07 (v3.758, BL-39): these fixtures model the v9 move against Strength d1 as it was
+  // (6 built-ins, L = 6). v3.758 appended Lateral Raise as a 7th; that change's own move and
+  // read-time guard are test-accessory-appends.js. Anchor: the appended row is exactly that one.
+  "if(programs.strength.days.d1.exercises.length !== 7 || programs.strength.days.d1.exercises[6].name !== 'Lateral Raise') throw new Error('BL-39 anchor');",
+  "programs.strength.days.d1 = {...programs.strength.days.d1, exercises: programs.strength.days.d1.exercises.slice(0, 6)};"].join('\n');
 
 async function sandbox(store, body){
   const ctx = vm.createContext({console, __out: null, __store: store});
@@ -162,7 +167,8 @@ test('the move waits for its inputs: runMigrations marks it pending and stamps 8
   // 2026-11-30 (v3.709, BL-52): v11 (the day-count history keys) follows; it holds the stamp at 10 until its own move completes.
   // 2026-11-30 (v3.710, BL-37): v12 (the rebuilt low day-count variants) follows; one rule, heldSchemaStamp, holds the stamp below each pending move.
   // 2026-11-30 (v3.711, BL-38): v13 (base Bodybuilding Upper Detail) follows.
-  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 13;/);
+  // 2026-12-07 (v3.758, BL-39): v14 (the appended accessories) follows.
+  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 14;/);
   const rm = extractFunction(src, 'runMigrations');
   assert.match(rm, /if\(version < 9\) trailingSlotsMovePending = true;/);
   assert.match(rm, /const stamp = heldSchemaStamp\(\);/);
@@ -173,7 +179,7 @@ test('the move waits for its inputs: runMigrations marks it pending and stamps 8
     && at(/await finishTrailingSlotsMove\(\);/) > at(/await loadDaysPerWeekPref\(\);/), 'after the styles, the day-count pref and the custom programs');
   const finish = extractFunction(src, 'finishTrailingSlotsMove');
   const runFinish = async (ok) => { const ctx = vm.createContext({__store: {}}); await vm.runInContext(`(async ()=>{
-    var trailingSlotsMovePending = true, variantKeysMovePending = false, lowVariantsMovePending = false, upperDetailMovePending = false; const SCHEMA_VERSION = 9; // v3.709/v3.710: no v11 or v12 move pending here
+    var trailingSlotsMovePending = true, variantKeysMovePending = false, lowVariantsMovePending = false, upperDetailMovePending = false, accessoryAppendsMovePending = false; const SCHEMA_VERSION = 9; // v3.709/v3.710: no v11 or v12 move pending here
     ${extractFunction(src, 'heldSchemaStamp')}
     var window = {storage: {set: async (k, v) => { __store[k] = v; }}};
     async function migrateTrailingSlotsV9(){ return ${ok}; }

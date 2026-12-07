@@ -33,10 +33,11 @@ test('criterion 1: an 8×100m swim is 18 ± 2 minutes (was 8)', (assert)=>{
   assert.ok(Math.abs(m - 18) <= 2, String(m));
 });
 
-test('criterion 2: the Strength d1 total is within ±15% of its authored ~55', (assert)=>{
+// 2026-12-07 (v3.758, BL-39): Strength d1 gained Lateral Raise 3×12-20 and is authored ~60 min.
+test('criterion 2: the Strength d1 total is within ±15% of its authored ~60', (assert)=>{
   const r = sandbox(`const d = programs.strength.days.d1; __capture.push({est: totalMinutesForUnits(groupIntoUnits(d.exercises)), authored: d.duration});`);
-  assert.strictEqual(r.authored, '~55 min', 'anchor: authored duration');
-  assert.ok(Math.abs(r.est - 55) <= 55 * 0.15, String(r.est));
+  assert.strictEqual(r.authored, '~60 min', 'anchor: authored duration');
+  assert.ok(Math.abs(r.est - 60) <= 60 * 0.15, String(r.est));
 });
 
 test('criterion 3 (owner: measured on lifting and cardio days, under 12%): few such days estimate below 0.6× their authored duration', (assert)=>{
