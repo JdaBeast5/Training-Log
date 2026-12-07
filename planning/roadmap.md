@@ -59,6 +59,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Count:** net **+21 ready** (13 now; BL-112 after BL-111; BL-116 after BL-86; BL-118 after BL-44; BL-119 after BL-118 and the owner's builder-session confirmation; 5 after the launch builds).
   - **Timing:** 13 builds sit ahead of BL-97 now. At the recent pace (about 8 a day while usage lasts and merges are same-day) that's about two days. The rebuild sits behind the rest of Phase 3, so the soft launch's first weeks run on today's Bodyweight with the quick fixes. Pulling BL-44, BL-118 and BL-119 forward to 75a14–75a16 is the owner's call (not re-decided here).
 
+- **Category audit (2026-12-07, against v3.781; specs in `backlog.md` → "Category audit and 7-day Bodyweight"):** 7 items. No existing slot moved.
+  - **Ready:** BL-121 (region overrides, safety) at 97f and UX-107 (Learn's label) at 97g. The auditor asked for BL-121 to go first among these. Pulling it ahead of the launch builds is the owner's call (not re-decided here).
+  - **Needs the owner:** BL-122, BL-123, BL-124 and BL-125 (read-time muscle-group totals, BL-125 also re-opens BL-59), and BL-126 (stored data, schema 17).
+  - **Folded:** the `HOME_POOL_EXTRAS` additions into BL-126.
+  - **Count:** net **+2 ready**, 5 needs-owner.
+
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
   - branch protection and deny rules;
@@ -429,6 +435,10 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 97c. **UX-105:** four labels: "isolation-leg", a stray "·", "Lean Bulk program" → "goal", "+2 sets" *(ready)*
    - 97d. **BL-120:** "Estimate nutrition" and "Find recipes" say why nothing happened with an empty field *(ready)*
    - 97e. **UX-106:** Food and Care lose their last blue *(ready)*
+   - *The category audit (exercise-auditor, 2026-12-07; specs in `backlog.md` → "Category audit and 7-day Bodyweight").*
+   - 97f. **BL-121:** the core holds (Chaturanga, Downward Dog, the L-sits, the chair, horse, bow, deep-squat and Warrior II holds) and Triceps Dip flag the joints they load, with matching swap entries *(ready; safety)*
+   - 97g. **UX-107:** Learn labels `core` mobility moves "Mobility", "Stretch" or "Strengthen", as Care does *(ready; display only)*
+   - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)*
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
 99b. **BIZ-33: the trial notices and the trial-end screen** (free program, Plus and free membership, at the same size) *(owner "C", 2026-11-30; after 99a. A run also skips it until the owner records `PLUS_LAUNCH_DATE`, announced at least 30 days earlier.)*
