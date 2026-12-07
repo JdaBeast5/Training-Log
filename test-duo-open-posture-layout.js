@@ -94,8 +94,10 @@ test('single-column order is unchanged: the session follows the recommendation b
   assert.equal(kids[pane - 1].id, 'programRecommendation', 'the interrupts stay above the session (test-today-session-first.js)');
   // 2026-11-22 (v3.610, UX-27): Today's Priorities now sits directly under the
   // session as one line; the Training Style card follows it.
-  assert.equal(kids[pane + 1].id, 'todayInsightsCard', 'Today\'s Priorities directly follows the session');
-  assert.ok(kids[pane + 2].querySelector('#programHeader'), 'then the Training Style card');
+  // 2026-12-07 (v3.769, UX-103): Year in Lifting's own card (in season) sits between them.
+  assert.equal(kids[pane + 1].id, 'yearRecapToday', 'Year in Lifting\'s card directly follows the session');
+  assert.equal(kids[pane + 2].id, 'todayInsightsCard', 'then Today\'s Priorities');
+  assert.ok(kids[pane + 3].querySelector('#programHeader'), 'then the Training Style card');
   assert.equal(kids[kids.length - 1].id, 'profileCardPermanentSlot');
 });
 

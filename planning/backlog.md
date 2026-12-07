@@ -7490,7 +7490,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-year-recap.js`. Sabotage: count the row in the notes again, and the count check fails.
 - **Files:** `index.html` (the year-recap row near 16436, Priorities; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Contact sheet, dark and light.
 - **Risk:** low; December only.
-- **Status:** ready. Roadmap slot 97a (owner "All recommended", 2026-12-06). *Its window closes on 31 Dec: if the launch builds aren't done by about 20 Dec, it's worth nothing this year. The roadmap note says so.*
+- **Status:** done (v3.769, PR #386); was ready. Roadmap slot 97a (owner "All recommended", 2026-12-06). *Its window closes on 31 Dec: if the launch builds aren't done by about 20 Dec, it's worth nothing this year. The roadmap note says so.*
 
 ### UX-104: The drop offer fills its page (N11)
 - **Why (tester, v3.728):** at 402 the drop offer (`#coverDrop`, index.html:6031–6035) leaves about 430 px of empty space above Log drop. At 904 unfolded, the right page shows the next lift while the left page offers the drop, so the two pages disagree.

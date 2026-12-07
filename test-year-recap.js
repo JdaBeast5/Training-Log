@@ -20,7 +20,13 @@ const src = readIndexSource();
 const { test, run } = makeRunner('test-year-recap.js');
 
 const LET_SHOWN = /^let yearRecapShown = null;/m.exec(src)[0];
-const RECAP = [extractConst(src, 'YEAR_RECAP_MIN_DATES'), LET_SHOWN, ...['isLoggedSet', 'yearRecapYearFor', 'yearRecapFrom', 'computeYearRecap', 'getYearRecapInsight', 'yearRecapCard', 'shareYearRecapCard'].map(f => extractFunction(src, f))];
+const RECAP = [extractConst(src, 'YEAR_RECAP_MIN_DATES'), LET_SHOWN, ...['isLoggedSet', 'yearRecapYearFor', 'yearRecapFrom', 'computeYearRecap', 'getYearRecapInsight', 'yearRecapCard', 'shareYearRecapCard'].map(f => extractFunction(src, f)),
+  // 2026-12-07 (v3.769, UX-103): Today's card reads the year's details (computeYearRecapCards) and is its own card.
+  ...['MUSCLE_GROUP_MAP', 'VOLUME_LANDMARKS', 'YEAR_RECAP_NO_E1RM', 'STREAK_MILESTONES', 'APP_SLOGAN'].map(c => extractConst(src, c)),
+  ...['dateKeyMinusDays', 'mondayOf', 'estimated1RM', 'weekStreakNeed', 'weekTrainingCounts', 'computeWeekStreak', 'toDisplayWeight', 'trimUnitNum', 'fmtWeight',
+    'yearRecapDetailsFrom', 'yearRecapCards', 'computeYearRecapCards', 'escapeHtml', 'yearRecapTodayHtml', 'renderYearRecapToday'].map(f => extractFunction(src, f)),
+  "var exerciseInfo = typeof exerciseInfo !== 'undefined' ? exerciseInfo : {}; var weightUnit = typeof weightUnit !== 'undefined' ? weightUnit : 'lb';",
+  "var daysPerWeekPref = typeof daysPerWeekPref !== 'undefined' ? daysPerWeekPref : null; var LB_PER_KG = typeof LB_PER_KG !== 'undefined' ? LB_PER_KG : 0.453592;"];
 
 // 120 training dates in 2026 (every third day from 2 January), some logged
 // twice, plus 2025 and 2027 dates that must not count.
@@ -102,7 +108,8 @@ test('criterion 2: 30 November no row; 1 December the row; 15 January still last
   const at = async (today) => await mount({today, store, corpus: f.corpus}).getYearRecapInsight();
   assert.strictEqual(await at('2026-11-30'), null);
   const dec = await at('2026-12-01');
-  assert.match(dec, /Your 2026 in lifting is ready\.<\/b> 120 sessions · 540 sets\./);
+  // 2026-12-07 (v3.769, UX-103): Today's own card: a sentence-case title, then each stat once.
+  assert.match(dec, />Your 2026 in lifting<\/div><div class="year-recap-today-line"><b>120<\/b> sessions · <b>540<\/b> sets/);
   assert.match(await at('2027-01-15'), /Your 2026 in lifting/);
   assert.strictEqual(await at('2027-01-16'), null);
   assert.strictEqual(await at('2026-07-04'), null);
@@ -138,7 +145,7 @@ const renderSrc = extractFunction(src, 'renderTodayInsights');
 const OTHERS = [...renderSrc.matchAll(/\b(get[A-Za-z]+Insight)\(\)/g)].map(m => m[1]).filter(n => n !== 'getYearRecapInsight');
 function mountRender(opts){
   const stubs = OTHERS.map(n => `async function ${n}(){ return ${JSON.stringify((opts.rows || {})[n] || null)}; }`).join('\n');
-  const { window } = runJsdom('<div class="card" id="todayInsightsCard" style="display:none"><div id="todayInsightsList"></div></div>', `
+  const { window } = runJsdom('<div class="card" id="yearRecapToday" hidden></div><div class="card" id="todayInsightsCard" style="display:none"><div id="todayInsightsList"></div></div>', `
     window.__store = ${JSON.stringify(opts.store)}; window.__shared = null;
     window.storage = { get: async k => k in window.__store ? { value: window.__store[k] } : null, set: async (k, v) => { window.__store[k] = v; }, delete: async k => { delete window.__store[k]; } };
     window.__corpusReads = 0; window.readExCorpus = async () => { window.__corpusReads++; return ${JSON.stringify(opts.corpus)}; };
@@ -158,17 +165,19 @@ test('criterion 6a: the real renderTodayInsights shows the row in its slot (unde
   const w = mountRender({store: {'activity-dates': JSON.stringify(f.dates)}, corpus: f.corpus,
     rows: {getDeficitGuardrailInsight: 'deficit row', getCycleInsight: 'cycle row', getWeeklyRecapInsight: 'weekly row'}});
   await w.renderTodayInsights();
-  assert.deepStrictEqual(ids(w), ['weeklyRecap', 'deficit', 'yearRecap', 'cycle']);
+  // 2026-12-07 (v3.769, UX-103): its own card above the notes, not one of them.
+  assert.deepStrictEqual(ids(w), ['weeklyRecap', 'deficit', 'cycle']);
+  assert.strictEqual(w.document.getElementById('yearRecapToday').hidden, false, 'the card shows');
   w.document.querySelector('[data-year-recap-share]').click(); await tick();
   assert.strictEqual(w.__shared.btnId, 'yearRecapShareBtn');
   assert.strictEqual(json(w.__shared.card).headline, '2026 IN LIFTING');
   w.document.querySelector('[data-year-recap-hide]').click(); await tick(); await tick(); await tick();
   assert.strictEqual(w.__store['recap-2026-dismissed'], '1');
-  assert.deepStrictEqual(ids(w), ['weeklyRecap', 'deficit', 'cycle'], 'the row is gone');
+  assert.strictEqual(w.document.getElementById('yearRecapToday').hidden, true, 'the card is gone');
   assert.strictEqual(w.__toast, 'Hidden for 2026');
   await w.__undo(); await tick();
   assert.ok(!('recap-2026-dismissed' in w.__store), 'Undo removes the key');
-  assert.deepStrictEqual(ids(w), ['weeklyRecap', 'deficit', 'yearRecap', 'cycle'], 'and the row is back');
+  assert.strictEqual(w.document.getElementById('yearRecapToday').hidden, false, 'and the card is back');
   // And the real getter alone, with the key stored:
   const g = mount({store: {'activity-dates': JSON.stringify(f.dates), 'recap-2026-dismissed': '1'}, corpus: f.corpus});
   assert.strictEqual(await g.getYearRecapInsight(), null);
@@ -179,7 +188,7 @@ test('criterion 7a: no share button while a medical program is active (the row a
   const f = fixture();
   const w = mountRender({store: {'activity-dates': JSON.stringify(f.dates)}, corpus: f.corpus, program: 'medical'});
   await w.renderTodayInsights();
-  assert.deepStrictEqual(ids(w), ['yearRecap']);
+  assert.strictEqual(w.document.getElementById('yearRecapToday').hidden, false); // v3.769 (UX-103): its own card
   assert.strictEqual(w.document.querySelector('[data-year-recap-share]'), null);
   assert.ok(w.document.querySelector('[data-year-recap-hide]'));
   await w.shareYearRecapCard(2026);
@@ -215,9 +224,8 @@ test('review fixes: rest days marked done and weight-only days are not sessions;
 // weekTrainingCounts and computeWeekStreak, the real estimated1RM, mondayOf,
 // MUSCLE_GROUP_MAP and VOLUME_LANDMARKS, and the real fmtWeight.
 // Sabotage: drop the oly/jump/throw exclusion and criterion 6b fails.
-const B_CHUNKS = [...['MUSCLE_GROUP_MAP', 'VOLUME_LANDMARKS', 'YEAR_RECAP_NO_E1RM', 'STREAK_MILESTONES', 'APP_SLOGAN' /* v3.647 (MKT-22) */].map(c => extractConst(src, c)),
-  ...['dateKeyMinusDays', 'mondayOf', 'estimated1RM', 'weekStreakNeed', 'weekTrainingCounts', 'computeWeekStreak', 'toDisplayWeight', 'trimUnitNum', 'fmtWeight',
-    'yearRecapDetailsFrom', 'yearRecapCards', 'computeYearRecapCards', 'renderYearRecapHistory', 'escapeHtml'].map(f => extractFunction(src, f))];
+// 2026-12-07 (v3.769, UX-103): RECAP carries the details helpers now; B adds only History's renderer.
+const B_CHUNKS = ['renderYearRecapHistory'].map(f => extractFunction(src, f));
 const B_INFO = `var exerciseInfo = {'Back Squat': {category: 'squat'}, 'Bench Press': {category: 'push'}, 'Snatch': {category: 'oly'}, 'Box Jump': {category: 'jump'}, 'Barbell Row': {category: 'pull'}, 'Rowing Machine': {category: 'cardio'}};
   var weightUnit = 'lb', daysPerWeekPref = null, LB_PER_KG = 2.20462;`;
 const add = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -381,6 +389,35 @@ test('MKT-22 criterion 3: History lists the slogan card last, with its own Share
   assert.strictEqual(medRows.length, 6);
   assert.ok(medRows[5].textContent.includes(SLOGAN));
   assert.strictEqual(med.document.querySelectorAll('[data-year-recap-card]').length, 0);
+});
+
+// ---- v3.769 (UX-103): Year in Lifting stands on its own on Today ----------------
+// The real renderTodayInsights on 7 December with the real getYearRecapInsight
+// over fixtureB (a squat gain, the most-trained group, a 13-week run).
+// Sabotage: put 'yearRecap' back in the notes' order, and the count check fails.
+test('UX-103: on 7 Dec the card is outside the notes and the count leaves it out; each stat once; no "e1rm"; sentence-case title', async (assert)=>{
+  const f = fixtureB();
+  const w = mountRender({store: {'activity-dates': JSON.stringify(f.dates)}, corpus: f.corpus, rows: {getDeficitGuardrailInsight: 'deficit row', getCycleInsight: 'cycle row'}});
+  w.eval(`window.exerciseInfo = ${JSON.stringify({'Back Squat': {category: 'squat'}, 'Barbell Row': {category: 'pull'}, 'Snatch': {category: 'oly'}, 'Box Jump': {category: 'jump'}, 'Rowing Machine': {category: 'cardio'}})}; exerciseInfo = window.exerciseInfo;`);
+  const sum = w.document.createElement('span'); sum.id = 'prioritiesSummaryText'; w.document.body.appendChild(sum);
+  w.eval("getTodayKey = function(){ return '2026-12-07'; }");
+  await w.renderTodayInsights();
+  const card = w.document.getElementById('yearRecapToday');
+  assert.strictEqual(card.hidden, false);
+  assert.strictEqual(card.closest('#todayInsightsCard'), null, 'outside the notes group');
+  assert.deepStrictEqual(ids(w), ['deficit', 'cycle']);
+  assert.match(sum.textContent, /^2 notes · /, 'the count leaves the card out: ' + sum.textContent);
+  const text = card.textContent.replace(/Share card|Hide/g, '');
+  assert.match(text, /Biggest estimated 1RM gain: \+\d+ lb, (Squat|Back Squat)/, text);
+  assert.doesNotMatch(card.textContent, /e1rm/i);
+  for(const label of ['sessions', 'sets', 'weeks trained', 'estimated 1RM', 'Most-trained', 'in a row']){
+    const n = text.split(label).length - 1;
+    assert.strictEqual(n, 1, `"${label}" appears ${n} times`);
+  }
+  const title = card.querySelector('.year-recap-today-title').textContent;
+  assert.match(title.replace(/\d{4}/, ''), /^[A-Z][^A-Z]*$/, 'sentence case: ' + title);
+  assert.ok(card.querySelector('.year-recap-today-slogan'), 'the slogan at caption size');
+  assert.match(src, /\.year-recap-today-slogan\{font-size:var\(--fs-caption\);/);
 });
 
 run();

@@ -1437,6 +1437,10 @@
   .import-review .import-actions{display:flex; gap:8px; margin-top:10px;}
   .save-meal-form{display:flex; flex-direction:column; gap:8px; padding-top:8px;}
   .saved-meals-label{margin-top:2px;}
+  /* v3.769 (UX-103): Today's Year in Lifting card. */
+  .year-recap-today-title{font-weight:700; font-size:var(--fs-lead); margin-bottom:6px;}
+  .year-recap-today-line{margin:2px 0;}
+  .year-recap-today-slogan{font-size:var(--fs-caption); color:var(--text-2); margin-top:8px;}
   .year-recap-btn{
     min-height:40px; padding:0 14px; border-radius:var(--radius-md); border:1px solid var(--line-bright);
     background:var(--surface2); color:var(--text); font:inherit; font-weight:600; font-size:13px;
@@ -6318,6 +6322,8 @@
        state is a window.storage preference (today-priorities-open), and a
        safety row opens it regardless (renderTodayInsights). Keeps .card for
        the shared card hooks; the card look is gone. -->
+  <!-- v3.769 (UX-103): Year in Lifting, in season, its own card above the notes (not one of them). -->
+  <div class="card year-recap-today" id="yearRecapToday" hidden role="region" aria-labelledby="yearRecapTodayTitle"></div>
   <div class="card today-priorities" id="todayInsightsCard" style="display:none" role="region" aria-label="Today's Priorities">
     <button type="button" class="priorities-summary" id="prioritiesSummary" aria-expanded="false" aria-controls="prioritiesWrap">
       <span class="priorities-summary-text" id="prioritiesSummaryText"></span>
@@ -8131,7 +8137,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.768';
+const APP_VERSION = '3.769';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10294,6 +10300,8 @@ const WHATS_NEW = {
     'On Athletic days the first jump row counts your ground contacts so far.',
   ]},  '3.768': { headline: 'Clinical plans ask for your care team\'s clearance', points: [
     'The first time you choose a health-condition plan, one screen asks you to use it with your care team\'s clearance. Those plans and Care\'s moves no longer link to a general video search.',
+  ]},  '3.769': { headline: 'Year in Lifting gets its own card', points: [
+    'In December, Today shows your year in lifting as its own card above your notes: sessions, sets, weeks trained, your biggest estimated 1RM gain, your most-trained muscle group and your longest run of weeks, each once.',
   ]},
 };
 
@@ -17019,7 +17027,7 @@ async function getYearRecapInsight(){
     const res = await window.storage.get(`recap-${year}-dismissed`);
     if(res && res.value) return null;
   }catch(e){}
-  const r = await computeYearRecap(year);
+  const {recap: r, details: d} = await computeYearRecapCards(year); // v3.769 (UX-103): the details for Today's card
   if(r.sessions < YEAR_RECAP_MIN_DATES) return null;
   // Kept for the Share button, so a tap shares at once (iOS allows
   // navigator.share only shortly after the tap), and the card's font starts
@@ -17029,7 +17037,19 @@ async function getYearRecapInsight(){
   // No share button while a medical program is active (summit note).
   const share = activeProgram === 'medical' ? ''
     : `<button type="button" class="year-recap-btn" id="yearRecapShareBtn" data-year-recap-share="${year}">Share card</button>`;
-  return `<b>Your ${year} in lifting is ready.</b> ${r.sessions} sessions · ${r.sets.toLocaleString('en-US')} sets.`
+  return yearRecapTodayHtml(year, r, d, share);
+}
+// v3.769 (UX-103): Today's Year in Lifting card. Each stat once, sentence
+// case, "estimated 1RM" (never "e1rm"), the slogan at caption size. Copy and
+// layout only: the share cards (MKT-06) and the dates are unchanged.
+function yearRecapTodayHtml(year, r, d, share){
+  const lines = [`<b>${r.sessions}</b> sessions · <b>${r.sets.toLocaleString('en-US')}</b> sets${d && d.weeks ? ` · <b>${d.weeks}</b> weeks trained` : ''}`];
+  if(d && d.topLift) lines.push(`Biggest estimated 1RM gain: <b>+${escapeHtml(fmtWeight(d.topLift.gainLb))}</b>, ${escapeHtml(d.topLift.name)}`);
+  if(d && d.topGroup) lines.push(`Most-trained: <b>${escapeHtml(d.topGroup.group.charAt(0).toUpperCase() + d.topGroup.group.slice(1))}</b>`);
+  if(d && d.longestStreak > 0) lines.push(`Longest run: <b>${d.longestStreak}</b> week${d.longestStreak === 1 ? '' : 's'} in a row`);
+  return `<div class="year-recap-today-title" id="yearRecapTodayTitle">Your ${year} in lifting</div>`
+    + lines.map(l => `<div class="year-recap-today-line">${l}</div>`).join('')
+    + `<div class="year-recap-today-slogan">That's your year. ${escapeHtml(APP_SLOGAN)}</div>`
     + `<span class="year-recap-actions">${share}<button type="button" class="year-recap-btn" data-year-recap-hide="${year}">Hide</button></span>`;
 }
 
@@ -17120,7 +17140,8 @@ async function computeYearRecapCards(year){
   }catch(e){}
   try{ corpus = await readExCorpus(); }catch(e){}
   const r = yearRecapFrom(year, dates, corpus);
-  return {recap: r, cards: yearRecapCards(r, yearRecapDetailsFrom(year, dates, corpus))};
+  const details = yearRecapDetailsFrom(year, dates, corpus);
+  return {recap: r, details, cards: yearRecapCards(r, details)}; // details: v3.769 (UX-103), Today's card reads them
 }
 
 // The History entry: in season (yearRecapYearFor) and with enough sessions,
@@ -17171,6 +17192,28 @@ async function getEarlyDeloadInsight(){
     + `<span class="year-recap-actions"><button type="button" class="year-recap-btn" data-early-deload>Take it this week</button></span>`;
 }
 
+// v3.769 (UX-103): the Year in Lifting card's body and its buttons: share the
+// card, or hide it for the year (with Undo). Hidden when there is nothing.
+function renderYearRecapToday(html){
+  const box = document.getElementById('yearRecapToday');
+  if(!box) return;
+  box.hidden = !html;
+  box.innerHTML = html || '';
+  if(!html) return;
+  const recapShare = box.querySelector('[data-year-recap-share]');
+  if(recapShare) recapShare.addEventListener('click', (e)=>{ e.stopPropagation(); shareYearRecapCard(Number(recapShare.dataset.yearRecapShare)); });
+  const recapHide = box.querySelector('[data-year-recap-hide]');
+  if(recapHide) recapHide.addEventListener('click', async (e)=>{
+    e.stopPropagation();
+    const key = `recap-${recapHide.dataset.yearRecapHide}-dismissed`;
+    try{ await window.storage.set(key, '1'); }catch(err){}
+    await renderTodayInsights();
+    showUndoToast(`Hidden for ${recapHide.dataset.yearRecapHide}`, async ()=>{
+      try{ await window.storage.delete(key); }catch(err){}
+      await renderTodayInsights();
+    });
+  });
+}
 async function renderTodayInsights(){
   const card = document.getElementById('todayInsightsCard');
   const el = document.getElementById('todayInsightsList');
@@ -17217,8 +17260,10 @@ async function renderTodayInsights(){
   // log safe, neither about today's training.
   // calorieCheckin (v3.757, BL-27; Mondays) sits under deficit: both are about
   // what to eat, and deficit is the safety one.
-  const rows = {pregnancyHeat, readiness, earlyDeload, sessionHeadsUp, weeklyRecap, deficit, calorieCheckin, yearRecap, cycle, stackNudge, staleRegion, weighIn, waterPace, installHint, backup};
-  const order = ['pregnancyHeat', 'readiness', 'earlyDeload', 'sessionHeadsUp', 'weeklyRecap', 'deficit', 'calorieCheckin', 'yearRecap', 'cycle', 'stackNudge', 'staleRegion', 'weighIn', 'waterPace', 'installHint', 'backup'];
+  // v3.769 (UX-103): Year in Lifting is its own card above the notes, not a note.
+  if(typeof renderYearRecapToday === 'function') renderYearRecapToday(yearRecap); // guarded: suites extract renderTodayInsights alone
+  const rows = {pregnancyHeat, readiness, earlyDeload, sessionHeadsUp, weeklyRecap, deficit, calorieCheckin, cycle, stackNudge, staleRegion, weighIn, waterPace, installHint, backup};
+  const order = ['pregnancyHeat', 'readiness', 'earlyDeload', 'sessionHeadsUp', 'weeklyRecap', 'deficit', 'calorieCheckin', 'cycle', 'stackNudge', 'staleRegion', 'weighIn', 'waterPace', 'installHint', 'backup'];
   const hidden = await getHiddenPriorities();
   const items = order.filter(id => rows[id] && !hidden.includes(id));
   if(items.length === 0){
@@ -17275,20 +17320,6 @@ async function renderTodayInsights(){
     e.stopPropagation();
     setManualDeload(true);
     await renderTodayInsights();
-  });
-  // The year recap row's buttons: share the card, or hide it for the year.
-  const recapShare = el.querySelector('[data-year-recap-share]');
-  if(recapShare) recapShare.addEventListener('click', (e)=>{ e.stopPropagation(); shareYearRecapCard(Number(recapShare.dataset.yearRecapShare)); });
-  const recapHide = el.querySelector('[data-year-recap-hide]');
-  if(recapHide) recapHide.addEventListener('click', async (e)=>{
-    e.stopPropagation();
-    const key = `recap-${recapHide.dataset.yearRecapHide}-dismissed`;
-    try{ await window.storage.set(key, '1'); }catch(err){}
-    await renderTodayInsights();
-    showUndoToast(`Hidden for ${recapHide.dataset.yearRecapHide}`, async ()=>{
-      try{ await window.storage.delete(key); }catch(err){}
-      await renderTodayInsights();
-    });
   });
   // v3.757 (BL-27): the calorie check-in. Update stores the maintenance (with
   // Undo, which puts back what was there); Not now writes nothing.
