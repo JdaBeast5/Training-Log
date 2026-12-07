@@ -2101,3 +2101,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.754 (BL-106, PR #371, on #370): rehab sequences on Postpartum d1, Prenatal d5, Senior d2/d6 (11 blocks).
 - **v3.755 BL-86 (PR #372, on #371):** quickStartDays, QUICK_START_BEGINNER/NEW_MAX_DAYS, quickStartProgram(experience), PROGRAM_REC_QUIET_DAYS and the card's allow filter, recommendProgram(allow) and lookGoal (savedBodyGoal), #pfExperience. Flag: harness tday-firstrun-* hangs on boot (pre-existing).
 - **v3.756 BL-116 (PR #373, on #372):** NEW_LIFTER_GOAL_VOLUME_DAYS and newLifterSkipsGoalVolume gate renderWorkout's applyGoalVolume call. Flag: goalVolumeContextLine doesn't pass the gate yet.
+- **v3.757 BL-27 (PR #374, on #373):** NUTRITION_TARGET_OVERRIDE_KEY, nutritionTargetOverride (loadProfile), computeTargets(p, override) + formulaTdee, calorieCheckinOffer, getCalorieCheckinInsight, setNutritionTargetOverride. Flag: no control to return to the formula.

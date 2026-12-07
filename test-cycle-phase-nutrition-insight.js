@@ -135,6 +135,7 @@ const OTHER_INSIGHT_STUBS = `
   async function getYearRecapInsight(){ return null; } // 2026-11-10 (v3.548, MKT-06a): Year in Lifting (test-year-recap.js)
   async function getEarlyDeloadInsight(){ return null; } // 2026-11-10 (v3.554, BL-23): early deload (test-manual-deload-override.js)
   async function getInstallHintInsight(){ return null; } // 2026-11-23 (v3.628, BIZ-10): install hint (test-install-hint.js)
+  async function getCalorieCheckinInsight(){ return null; } // 2026-12-07 (v3.757, BL-27): calorie check-in (test-calorie-checkin.js)
 `;
 
 const wiringBodyHtml = `
