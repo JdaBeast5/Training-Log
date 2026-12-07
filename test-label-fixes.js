@@ -82,4 +82,19 @@ test('criterion 4: the week tag reads "+2 sets" and "+1 set" (renderWorkout\'s o
   assert.strictEqual(tag(3, 'acc'), ' (week 4 · +3 sets · +1 exercise)');
 });
 
+// v3.780: the header's sub line (renderHeader, #headerSub) joins only the set
+// parts too, as criterion 2's profile line does (flagged in #388). Sabotage:
+// join every part again, and the empty-goal case ends in "·".
+test('the header sub line has no leading, trailing or doubled "·" with any part empty', (assert)=>{
+  const { window, document } = runJsdom('<div id="headerEyebrow"></div><div id="headerSub"></div>',
+    'var userProfile = {}; function fmtWeight(w){ return w + " lb"; }',
+    [extractConst(src, 'GOAL_LABELS'), extractConst(src, 'APP_NAME'), extractFunction(src, 'renderHeader')]);
+  const sub = p => { window.eval(`userProfile = ${JSON.stringify(p)}`); window.renderHeader(); return document.getElementById('headerSub').textContent; };
+  const full = {name: 'Jordan', heightFt: 5, heightIn: 10, weight: 180, goal: 'leanbulk'};
+  assert.strictEqual(sub(full), `5'10" · 180 lb · lean bulk`, 'anchor: every part set');
+  for(const c of [{goal: ''}, {weight: null}, {heightFt: null, heightIn: null}, {weight: null, goal: ''}])
+    assert.doesNotMatch(sub({...full, ...c}), /^\s*·|·\s*$|·\s*·|undefined|null/, JSON.stringify(c));
+  assert.strictEqual(sub({...full, goal: ''}), `5'10" · 180 lb`);
+});
+
 run();
