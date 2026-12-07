@@ -7047,7 +7047,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - Yoga holds in flows stop suggesting +5 s. That's the auditor's rule and the owner's yes; holds outside a group keep BL-11.
   - **No stored-data change.** A suggestion is text, and rows are only added by the lifter's tap.
   - Guarded by `test-bodyweight-progression.js`, `test-rpe-safety-caps.js` (BL-02, BL-69) and `test-volume-modifier-gate.js` (BL-01).
-- **Status:** ready (after BL-101). **Slot 75i** (before the content items, so no grouped day ever runs with the wrong progression).
+- **Status:** done (v3.750, PR #367); was ready (after BL-101). **Slot 75i** (before the content items, so no grouped day ever runs with the wrong progression).
 
 ### BL-103: Yoga and mobility run as flows
 - **Why:** the owner's report. The yoga days are written pose by pose and run set by set. Once BL-101 to BL-102 have shipped, the days only need their group tags and their trailing multipliers rewritten.

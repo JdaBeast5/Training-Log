@@ -1068,6 +1068,7 @@
   .cover-log-round[hidden]{display:none;}
   .cover.is-resting .cover-log-round{display:none;}
   .cover-interval-row{display:flex; margin-top:12px;}
+  .round-group-ready{font-size:13px; font-weight:600; color:var(--text); margin:2px 0 6px;} /* v3.750 (BL-102) */
   .cover-interval-row[hidden]{display:none;} /* the rest has the cover; Log round returns with the round */
   .cover-log-round > span{flex:1; min-width:0;}
   .cover-log-round .cover-rest-btn{flex:0 0 auto; padding:0 14px;}
@@ -8089,7 +8090,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.749';
+const APP_VERSION = '3.750';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10194,6 +10195,9 @@ const WHATS_NEW = {
   ]},
   '3.749': { headline: 'Intervals run as a countdown', points: [
     'An interval set such as a Tabata runs as a countdown on the cover: tap Start, and work and rest count down with a tone at each switch. Each finished work interval logs itself. Pause and Skip are there while it runs.',
+  ]},
+  '3.750': { headline: 'Circuits progress by rounds', points: [
+    'In a circuit, once every exercise reaches the top of its range two sessions running, the app suggests one more round ("tap + Add a round"). Yoga flows hold their timing, interval protocols stay as written, and rehab, prenatal and Senior plans never add rounds.',
   ]},
 };
 
@@ -31596,8 +31600,14 @@ function priorSetForSlot(prior, setIdx, ex, crossProgram){
 // (buildPastSessions drops sessions with no weighted set). Never on the
 // clinical plans or Senior (SAF-1). Returns {value, unit} | {harder: true,
 // words} | null.
-function suggestRepProgression(log, ex, program){
+// v3.750 (BL-102): groupKind is the kind of the round group the exercise is
+// in (renderWorkout passes it): inside a flow, circuit, interval or rehab group
+// a member never climbs on its own. A flow's dose is the sequence; a circuit
+// adds a round once every member is at the top (groupProgression); an
+// interval's protocol is fixed. Supersets and lone exercises are unchanged.
+function suggestRepProgression(log, ex, program, groupKind){
   if(!ex || program === 'medical' || program === 'senior') return null;
+  if(groupKind && groupKind !== 'superset') return null;
   // v3.642 (BL-58): technique work (the light handstand hold) holds its dose.
   if(typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name] && exerciseInfo[ex.name].technique) return null;
   const sets = ex.sets || '';
@@ -31615,6 +31625,49 @@ function suggestRepProgression(log, ex, program){
   const next = least + (hold ? 5 : 1);
   if(next > (hold ? 60 : 15)) return {harder: true, words: 'Ready for a harder variation'};
   return {value: next, unit: hold ? 's' : 'reps'};
+}
+
+// v3.750 (BL-102): a round group's one progression: another round, never
+// more reps or less rest. memberLogs: [{ex, log}] in member order. Returns
+// {addRound: true, rounds, words} | null.
+//  - flow, rehab (and superset): null; any group on medical or senior: null (SAF-1, cap 0).
+//  - circuit: in each of the last two sessions every member logged every
+//    round at or above the top of its range (BL-08's test, per member), up
+//    to the written rounds + 2.
+//  - interval: every round at the full work in each of the last two
+//    sessions, up to maxRounds (a Tabata's 8: never).
+// Nothing is added by itself: the words point at "+ Add a round".
+const GROUP_EXTRA_ROUNDS = 2;
+function groupProgression(group, memberLogs, program){
+  if(!group || !Array.isArray(memberLogs) || !memberLogs.length) return null;
+  if(program === 'medical' || program === 'senior') return null;
+  if(group.kind !== 'circuit' && group.kind !== 'interval') return null;
+  const past = log => [...(log || [])].filter(e => e && e.date !== selectedLogDate && Array.isArray(e.sets))
+    .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 2);
+  const reps = st => st && st.reps != null && st.reps !== '' ? Number(st.reps) : null;
+  const topOf = ex => {
+    const sets = ex.sets || '';
+    const hold = /×\s*(\d+)(?:\s*-\s*(\d+))?\s*(?:s|secs?|seconds?)\b/i.exec(sets);
+    return hold ? Number(hold[2] || hold[1]) : parseTopRep(sets);
+  };
+  const written = Number(group.rounds) || 1;
+  let latest = 0;
+  for(const {ex, log} of memberLogs){
+    const sessions = past(log);
+    if(sessions.length < 2) return null;
+    const need = Math.max(1, parseSetCount(ex.sets || '') || 0);
+    const target = group.kind === 'interval' ? Number(group.work) || topOf(ex) : topOf(ex);
+    if(!(target > 0)) return null;
+    for(const e of sessions){
+      const done = e.sets.map(reps).filter(r => r != null);
+      if(done.length < need || done.some(r => r < target)) return null;
+    }
+    latest = Math.max(latest, sessions[0].sets.map(reps).filter(r => r != null).length);
+  }
+  const rounds = Math.max(written, latest);
+  const cap = group.kind === 'interval' ? (Number(group.maxRounds) || 0) : written + GROUP_EXTRA_ROUNDS;
+  if(rounds + 1 > cap) return null;
+  return {addRound: true, rounds: rounds + 1, words: `Ready for ${rounds + 1} rounds: tap + Add a round`};
 }
 
 // v3.648 (MKT-23, owner 2026-11-24, slogan.md §10): the cheer. It shows only
@@ -32696,7 +32749,7 @@ async function renderWorkout(){
         easier: easierToday ? (easierDayWhy || true) : null}; // v3.641 (BL-32)
       const signal = analyzeProgressionSignal(pastSessions, ex, exCategory, activeProgram);
       // v3.560 (BL-11): weightless rows progress by reps or seconds.
-      const repSug = suggestRepProgression(ownLogs[i], ex, activeProgram);
+      const repSug = suggestRepProgression(ownLogs[i], ex, activeProgram, (roundGroups.find(g => i >= g.start && i < g.start + g.size) || {}).kind); // v3.750 (BL-102)
       const sourceNote = priorIsCrossProgram ? ` <span style="opacity:0.7; font-weight:400;">— ${escapeHtml(priorSourceLabel)}</span>` : '';
 
       // Progression badges, the warm-up ramp, and the volume/1RM summary are
@@ -33020,6 +33073,8 @@ async function renderWorkout(){
   // per lone exercise, one shared exercise-block per superset pair (its rows
   // interleaved: top's set 1, bottom's set 1, top's set 2, and so on — the
   // order requested directly: "weave them together since it's a superset").
+  // v3.750 (BL-102): each round group's progression (another round, or none).
+  roundGroups.forEach(g => { g.ready = groupProgression(g, Array.from({length: g.size}, (_, k) => ({ex: renderExercises[g.start + k], log: ownLogs[g.start + k]})), activeProgram); });
   renderExercises.forEach((ex,i)=>{
     const piece = exercisePieces[i];
     if(piece.isSupersetBottom) return; // already assembled as part of the top's pair, below
@@ -33048,6 +33103,7 @@ async function renderWorkout(){
     block.dataset.roundRest = String(group.roundRest); // v3.748 (UX-94): the cover's Then line
     block.dataset.itemRest = String(group.itemRest);
     if(group.work) block.dataset.work = String(group.work); // v3.749 (UX-95)
+    if(group.ready) block.dataset.ready = group.ready.words; // v3.750 (BL-102)
     const memberHtml = (piece)=> `
       <div class="superset-member" data-ex-idx="${piece.i}"${piece.stepUp != null ? ` data-step-up="${piece.stepUp}"` : ''}>
         <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${first}">
@@ -33063,6 +33119,7 @@ async function renderWorkout(){
     for(let r = 0; r < rounds; r++) pieces.forEach(p => { if(p.setRowHtmlArr[r] != null) rowsHtml += p.setRowHtmlArr[r]; });
     block.innerHTML = `
       <div class="superset-tag round-group-tag"><span class="superset-tag-link" aria-hidden="true"></span>${escapeHtml(roundGroupTagText(group))}</div>
+      ${group.ready ? `<div class="round-group-ready">${escapeHtml(group.ready.words)}</div>` : ''}
       ${pieces.map(memberHtml).join('')}
       <div class="set-chips" role="group"></div>
       <div class="expand-wrap" id="exSetsPanel${first}">
@@ -35250,6 +35307,9 @@ function roundGroupState(block, row){
 function renderCoverRound(card, block, row){
   const st = roundGroupState(block, row);
   const noun = block.dataset.groupKind === 'flow' ? 'Pose' : 'Exercise';
+  // v3.750 (BL-102): "Ready for 5 rounds: tap + Add a round", before the group's first set.
+  const why = document.getElementById('upNextWhy');
+  if(why && block.dataset.ready && !st.rows.some(st.isDone)){ why.textContent = block.dataset.ready; why.hidden = false; }
   document.getElementById('upNextLabel').textContent = `Round ${st.round + 1} of ${st.rounds} · ${noun} ${st.pos} of ${st.inRound.length}`;
   const track = document.getElementById('upNextRounds');
   if(track){
@@ -35553,6 +35613,7 @@ function renderCoverInterval(card, block){
   const [w, u, x] = document.getElementById('upNextNumeral').children;
   w.textContent = intervalClock(left); u.textContent = phase; x.textContent = '';
   document.getElementById('upNextNumeral').setAttribute('aria-label', `${intervalClock(left)} of ${phase}`);
+  { const why = document.getElementById('upNextWhy'); if(why && block.dataset.ready && !run && !done){ why.textContent = block.dataset.ready; why.hidden = false; } } // v3.750 (BL-102)
   setCoverThen(!run ? 'A tone at each switch. Each round logs itself.'
     : run.phase === 'work' ? (run.round + 1 < rounds ? `Then rest ${rest} s · round ${run.round + 2}` : `Then rest ${rest} s · the last`)
     : run.final ? 'Last rest' : `Round ${run.round + 2} starts on its own`);
