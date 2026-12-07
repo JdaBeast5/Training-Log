@@ -116,11 +116,12 @@ test('criterion 4: only its own program: the other stored program is byte-identi
 // 2026-11-30 (v3.710, BL-37): v12 is BL-37's.
 // 2026-11-30 (v3.711, BL-38): v13 is BL-38's.
 // 2026-12-07 (v3.758, BL-39; v3.759, BL-40): v14 and v15 are those items' moves, not this item's.
-test('criterion 5: no migration of its own: SCHEMA_VERSION is 15 (BL-40) and runMigrations has no step past v15', (assert)=>{
-  assert.match(extractConst(html, 'SCHEMA_VERSION'), /= 15;/);
+// 2026-12-07 (v3.778, BL-119): v16 is BL-119's.
+test('criterion 5: no migration of its own: SCHEMA_VERSION is 16 (BL-119) and runMigrations has no step past v16', (assert)=>{
+  assert.match(extractConst(html, 'SCHEMA_VERSION'), /= 16;/);
   const rm = extractFunction(html, 'runMigrations').replace(/\/\/.*$/gm, '');
   const steps = [...rm.matchAll(/version < (\d+)\)/g)].map(m => Number(m[1]));
-  assert.strictEqual(Math.max(...steps), 15, steps.join(' '));
+  assert.strictEqual(Math.max(...steps), 16, steps.join(' '));
 });
 
 test('the selector and the selector render both refresh the row (one call each)', (assert)=>{

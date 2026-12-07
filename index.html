@@ -8151,7 +8151,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.777';
+const APP_VERSION = '3.778';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -8164,7 +8164,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 15; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 16; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -10341,6 +10341,11 @@ const WHATS_NEW = {
   '3.777': { headline: 'Learn follows the clinical plans\' video rule', points: [
     'On a health-condition plan, Learn\'s exercise library no longer links to a general video search, as the plan\'s own exercises already didn\'t.',
   ]},
+  '3.778': { headline: 'Bodyweight, rebuilt for home', points: [
+    'Bodyweight now trains every pattern at least twice a week: full body at 1-3 days a week, upper and lower days at 4 or more. Everything needs only a floor, a chair and a sturdy table; a pull-up bar is optional.',
+    'Each set is 6-15 reps or 20-45 seconds, stopping 1-2 reps short of failure. When every set reaches 15 two sessions running, Today names the next, harder step.',
+    'Your history moved with your exercises: a lift still in the program finds its past sets in its new place, and lifts no longer in it (pull-ups, chin-ups, dips) keep theirs in History and Progress. The 7-day plan is unchanged for now.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -10445,6 +10450,7 @@ let lowVariantsMovePending = false; // v3.710 (BL-37): set by runMigrations, cle
 let upperDetailMovePending = false; // v3.711 (BL-38): set by runMigrations, cleared by finishUpperDetailMove
 let accessoryAppendsMovePending = false; // v3.758 (BL-39): set by runMigrations, cleared by finishAccessoryAppendsMove
 let wallSquatMovePending = false; // v3.759 (BL-40): set by runMigrations, cleared by finishWallSquatMove
+let bodyweightRebuildMovePending = false; // v3.778 (BL-119): set by runMigrations, cleared by finishBodyweightRebuildMove
 // The stamp a launch may write: held below each move still to run, so the
 // next launch retries it (v9: 8, v11: 10, v12: 11).
 function heldSchemaStamp(){
@@ -10454,6 +10460,7 @@ function heldSchemaStamp(){
   if(upperDetailMovePending) return Math.min(SCHEMA_VERSION, 12);
   if(accessoryAppendsMovePending) return Math.min(SCHEMA_VERSION, 13);
   if(wallSquatMovePending) return Math.min(SCHEMA_VERSION, 14);
+  if(bodyweightRebuildMovePending) return Math.min(SCHEMA_VERSION, 15);
   return SCHEMA_VERSION;
 }
 async function runMigrations(){
@@ -10793,6 +10800,10 @@ async function runMigrations(){
   // Hypertension d2, d5 and d6; the same relocation over those style keys,
   // after the v14 move (finishWallSquatMove), backup first.
   if(version < 15) wallSquatMovePending = true;
+  // v16 (v3.778, BL-119, owner 2026-12-07): Bodyweight rebuilt (full body at 1-3
+  // days, upper/lower at 4+); the same relocation over its default and 1-, 2-, 3-,
+  // 4- and 6-day keys, after the v15 move (finishBodyweightRebuildMove), backup first.
+  if(version < 16) bodyweightRebuildMovePending = true;
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -10933,6 +10944,33 @@ async function finishWallSquatMove(){
   try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
 }
 const MIGRATION_BACKUP_V15_KEY = 'migration-backup-v15';
+// v3.778 (BL-119, owner 2026-12-07): the v16 move, after the v15 move. Bodyweight's
+// default and its 1-, 2-, 3-, 4- and 6-day variants were rebuilt; within each,
+// a name-stamped entry moves to the slot that now holds its exercise, nothing
+// unstamped moves, and an exercise no longer written (Pull-ups, Chin-up,
+// Triceps Dip …) keeps its history under its old key. The 7-day variant is
+// unchanged. Backup first; retried next launch until it completes.
+async function finishBodyweightRebuildMove(){
+  if(!bodyweightRebuildMovePending || wallSquatMovePending || accessoryAppendsMovePending || upperDetailMovePending || lowVariantsMovePending || variantKeysMovePending || trailingSlotsMovePending) return;
+  let ok = false;
+  try{ ok = await relocateStampedEntries(Object.entries(BODYWEIGHT_OLD_LAYOUTS_V16).map(([k, oldLayout])=> {
+    const variant = k === 'default' ? null : Number(k);
+    return {program: 'bodyweight', variant, days: variant ? ((PROGRAM_DAY_COUNT_VARIANTS.bodyweight || {})[variant] || {}).days || {} : DAYS_PER_WEEK_ORIGINAL.bodyweight.days, oldLayout};
+  }), MIGRATION_BACKUP_V16_KEY); }catch(e){ ok = false; }
+  if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
+  bodyweightRebuildMovePending = false;
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
+}
+const MIGRATION_BACKUP_V16_KEY = 'migration-backup-v16';
+// Bodyweight's training days before v3.778 (frozen: the tables hold the rebuild).
+const BODYWEIGHT_OLD_LAYOUTS_V16 = {
+  default: {d1: ['Push-up', 'Pike Push-up', 'Decline Push-up', 'Triceps Dip', 'Plank'], d2: ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row', 'Superman Hold'], d4: ['Bodyweight Squat', 'Bulgarian Split Squat', 'Glute Bridge', 'Nordic Curl', 'Calf Raise'], d5: ['Burpees', 'Mountain Climbers', 'Jump Squat', 'Push-up to Plank'], d6: ['Hollow Body Hold', 'Plank', 'Bicycle Crunch', 'Cat-Cow Mobility']},
+  1: {d1: ['Push-up', 'Pull-ups (or assisted)', 'Bodyweight Squat', 'Plank']},
+  2: {d1: ['Push-up', 'Bodyweight Squat', 'Inverted Row', 'Plank'], d3: ['Pull-ups (or assisted)', 'Bulgarian Split Squat', 'Triceps Dip', 'Hollow Body Hold']},
+  3: {d1: ['Push-up', 'Pike Push-up', 'Decline Push-up', 'Triceps Dip', 'Plank'], d3: ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row', 'Superman Hold'], d5: ['Bodyweight Squat', 'Bulgarian Split Squat', 'Glute Bridge', 'Nordic Curl', 'Calf Raise']},
+  4: {d1: ['Push-up', 'Pike Push-up', 'Decline Push-up', 'Triceps Dip', 'Plank'], d3: ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row', 'Superman Hold'], d5: ['Bodyweight Squat', 'Bulgarian Split Squat', 'Glute Bridge', 'Nordic Curl', 'Calf Raise'], d6: ['Burpees', 'Mountain Climbers', 'Jump Squat', 'Push-up to Plank']},
+  6: {d1: ['Push-up', 'Pike Push-up', 'Decline Push-up', 'Triceps Dip', 'Plank'], d2: ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row', 'Superman Hold'], d4: ['Bodyweight Squat', 'Bulgarian Split Squat', 'Glute Bridge', 'Nordic Curl', 'Calf Raise'], d5: ['Burpees', 'Mountain Climbers', 'Jump Squat', 'Push-up to Plank'], d6: ['Hollow Body Hold', 'Plank', 'Bicycle Crunch', 'Cat-Cow Mobility'], d7: ['Decline Push-up', 'Chin-up', 'Bulgarian Split Squat', 'Nordic Curl']},
+};
 // Hypertension d2, d5 and d6 before v3.759 (frozen: MEDICAL_STYLES holds the wall squat).
 const HYPERTENSION_OLD_LAYOUT_V15 = {
   d2: ['Bodyweight Squat', 'Wall Push-up', 'Seated Cable Row'],
@@ -12144,78 +12182,62 @@ const programs = {
   },
 
   bodyweight: {
-    label: 'Bodyweight', short: 'Floor, chair and table, plus a pull-up bar for the pull day.', overview: 'A full-body strength program built on leverage and single-limb variations instead of external load — no gym or equipment needed. Push, pull and leg days are followed by a conditioning day and a core-and-mobility day, and progression comes from harder variations, not just more reps. For travel, no gym access, or training with your bodyweight by choice — it builds real strength, not a stopgap.',
+    label: 'Bodyweight', short: 'Floor, chair, table; bar optional.', overview: 'Home strength training with no gym: a floor, a chair and a sturdy table, a pull-up bar optional. Leverage, single-leg work and harder variations replace external load. Upper and lower days train every pattern twice a week (full body at two and three days), 3 sets of 6-15 reps or 20-45 s, 1-2 reps short of failure, moving up a step when every set reaches 15.',
+    // v3.778 (BL-119, owner 2026-12-07; exercise-auditor's home audit): full body at
+    // 2-3 days, upper/lower at 4+, home equipment only. Every pattern twice a week
+    // or more [FREQ19]; 3×6-15 near failure builds muscle as well as heavy loads
+    // [SCH17], push-ups match a low-load bench press [KIK17]; the Nordic starts at
+    // BL-118's lighter dose [PET11]. Progress up the BL-44/BL-118 ladders.
     days: {
-      d1: {
-        label:'Day 1', sub:'Push', plate:'p-red', plateNum:'25', duration:'~35 min',
-        exercises:[
-          {name:'Push-up', sets:'4×AMRAP', noWeight:true},
-          {name:'Pike Push-up', sets:'3×10-12', noWeight:true},
-          {name:'Decline Push-up', sets:'3×12-15', noWeight:true},
-          {name:'Triceps Dip', sets:'3×12-15', noWeight:true},
-          {name:'Plank', sets:'3×45s', noWeight:true},
-        ]
+      d1: { label:'Day 1', sub:'Upper A', plate:'p-red', plateNum:'25', duration:'~35 min',
+          exercises:[
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'3×6-15', noWeight:true},
+            {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
+          ]
       },
-      d2: {
-        label:'Day 2', sub:'Pull', plate:'p-blue', plateNum:'20', duration:'~35 min',
-        exercises:[
-          {name:'Pull-ups (or assisted)', sets:'4×AMRAP', noWeight:true},
-          {name:'Chin-up', sets:'3×AMRAP', noWeight:true},
-          {name:'Inverted Row', sets:'3×12-15', noWeight:true},
-          {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
-        ]
+      d2: { label:'Day 2', sub:'Lower A', plate:'p-blue', plateNum:'20', duration:'~35 min',
+          exercises:[
+            {name:'Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Glute Bridge', sets:'3×6-15', noWeight:true},
+            {name:'Bodyweight Squat', sets:'3×6-15', noWeight:true},
+            {name:'Sliding Leg Curl', sets:'3×6-15', noWeight:true},
+            {name:'Plank', sets:'3×20-45s', noWeight:true},
+          ]
       },
-      d3: {
-        label:'Day 3', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
-        note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.'
+      d3: { label:'Day 3', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+            note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
+      d4: { label:'Day 4', sub:'Upper B', plate:'p-yellow', plateNum:'15', duration:'~35 min',
+          exercises:[
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Towel Door Row', sets:'3×6-15', noWeight:true},
+            {name:'Superman Hold', sets:'2×20-45s', noWeight:true},
+          ]
       },
-      d4: {
-        label:'Day 4', sub:'Legs', plate:'p-yellow', plateNum:'15', duration:'~35 min',
-        // Verified against bodyweight-specific literature. Bodyweight
-        // training matches free weights for hypertrophy provided sets reach
-        // or approach failure in roughly the 6-35 rep range, so the lack of
-        // external load is not itself the limitation. Lower body is the one
-        // documented exception: hamstring activation differs between hip
-        // extension and leg curl patterns, and there is no bodyweight hip
-        // extension that recruits the hamstrings well. Covering both
-        // patterns therefore needs a curl, for which the Nordic is the
-        // bodyweight option.
-        //
-        // This day had Glute Bridge (hip extension) and no curl pattern, so
-        // hamstring work was one-sided. Nordic Curl added — the same
-        // solution the calisthenics program already uses on its leg day.
-        // Glute Bridge stays: both patterns are needed, one does not replace
-        // the other.
-        exercises:[
-          {name:'Bodyweight Squat', sets:'4×20-25', noWeight:true},
-          {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-          {name:'Glute Bridge', sets:'3×15-20', noWeight:true},
-          {name:'Nordic Curl', sets:'3×5-8', noWeight:true},
-          {name:'Calf Raise', sets:'3×20-25', noWeight:true},
-        ]
+      d5: { label:'Day 5', sub:'Lower B', plate:'p-green', plateNum:'10', duration:'~35 min',
+          exercises:[
+            {name:'Bulgarian Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Single-Leg Glute Bridge', sets:'3×6-15/leg', noWeight:true},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Single-Leg Calf Raise', sets:'3×6-15/leg', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
+          ]
       },
-      d5: {
-        label:'Day 5', sub:'Full Body Conditioning', plate:'p-green', plateNum:'10', duration:'~35 min',
-        exercises:[
-          {name:'Burpees', sets:'4×30-45s', noWeight:true},
-          {name:'Mountain Climbers', sets:'4×30s', noWeight:true},
-          {name:'Jump Squat', sets:'3×6-8', noWeight:true},
-          {name:'Push-up to Plank', sets:'3×10', noWeight:true},
-        ]
+      d6: { label:'Day 6', sub:'Low-Impact Full Body', plate:'p-off', plateNum:'5', duration:'~25 min',
+          exercises:[
+            {name:'Bodyweight Squat', sets:'2×6-15', noWeight:true},
+            {name:'Incline Push-up', sets:'2×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'2×6-15', noWeight:true},
+            {name:'Glute Bridge', sets:'2×6-15', noWeight:true},
+            {name:'Bird Dog', sets:'2×6-15/side', noWeight:true},
+          ]
       },
-      d6: {
-        label:'Day 6', sub:'Core & Mobility', plate:'p-off', plateNum:'5', duration:'~30 min',
-        exercises:[
-          {name:'Hollow Body Hold', sets:'3×20-30s', noWeight:true},
-          {name:'Plank', sets:'3×45-60s', noWeight:true},
-          {name:'Bicycle Crunch', sets:'3×15/side', noWeight:true},
-          {name:'Cat-Cow Mobility', sets:'2×10', noWeight:true},
-        ]
-      },
-      d7: {
-        label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
-        note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.'
-      },
+      d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+            note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
     }
   },
 
@@ -13281,7 +13303,7 @@ const USER_TEXT = {
   calisthenics:  { basis:"A 2023 gymnastics review and a 2019 isometric-training review back the static-hold progressions here. The straight-arm-vs-bent-arm split itself is coaching tradition — real, but not something either study specifically tested.",
                    limits:"Skip ahead in the progressions and you'll find out why they exist — levers and planches load connective tissue hard." },
   bodyweight:    { basis:"ACSM's 2026 guidelines, which found bodyweight and bands count as resistance training.",
-                   limits:"Needs no equipment, but progress depends on sets being genuinely hard. Easy reps won't do much." },
+                   limits:"Needs a floor, a chair and a sturdy table, and progress depends on sets being genuinely hard. Easy reps won't do much." }, // v3.778 (BL-119)
   athletic:      { basis:"A 2023 meta-analysis across ages found lower jump volumes work just as well as higher ones for explosive power — real support for training less but better here, not a compromise.",
                    limits:"Low volume on purpose — quality beats accumulation here. Needs a surface with some give, and a proper warm-up." },
   boxingsc:      { basis:"A real biomechanics study found your trunk and legs generate roughly 3x the punch force your arms do — the actual reason this trains rotational power, not arm strength. Neck work is included as reasonable, low-risk practice; the best current evidence (a 2023 meta-analysis, in general team sports) found the link between neck strength and lower concussion risk isn't actually well-supported, so it's trained here without a proven protective claim behind it.",
@@ -15773,7 +15795,11 @@ const EXERCISE_MOVE = {
   '4-Way Neck Isometric (hand or band)':'mobility', 'Swan':'mobility', 'The Hundred':'coreCrunch', 'Roll-Up':'coreCrunch',
   'Single Leg Stretch':'coreCrunch', 'Double Leg Stretch':'coreCrunch', 'Criss-Cross':'coreCrunch',
   'Spine Stretch Forward':'mobility', 'Rolling Like a Ball':'coreCrunch', 'Single Leg Circles':'mobility', 'Saw':'mobility',
-  'Side Kick Series':'mobility', 'Teaser (Prep)':'coreCrunch'
+  'Side Kick Series':'mobility', 'Teaser (Prep)':'coreCrunch',
+  // v3.778 (BL-119): the rebuilt Bodyweight days' new names, as their ladder bases.
+  'Table Row':'row', 'Table Row (knees bent)':'row', 'Table Row (feet raised)':'row', 'Towel Door Row':'row',
+  'Incline Push-up':'horizontalPress', 'Diamond Push-up':'horizontalPress', 'Split Squat':'lunge',
+  'Single-Leg Glute Bridge':'hinge', 'Single-Leg RDL':'hinge', 'Sliding Leg Curl':'squat', 'Single-Leg Calf Raise':'squat'
 };
 
 
@@ -21032,16 +21058,18 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     },
   },
   bodyweight: {
+    // v3.778 (BL-119): rebuilt with the default; the 7-day variant is unchanged (flagged).
     1: {
-      short: 'Full-body bodyweight — the floor for this program',
-      overview: 'One full-body session touching push, pull and legs. It\'s real strength training without external load; a second day, splitting the patterns, would help more than anything else.',
+      short: 'One full-body session — the floor for this program',
+      overview: 'One full-body session: push, legs, a row, a hip hinge and a plank. A second day would help more than anything else.',
       days: {
-        d1: { label:'Day 1', sub:'Full-Body Bodyweight', plate:'p-red', plateNum:'25', duration:'~40 min',
+        d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
-            {name:'Push-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Pull-ups (or assisted)', sets:'3×AMRAP', noWeight:true},
-            {name:'Bodyweight Squat', sets:'3×20-25', noWeight:true},
-            {name:'Plank', sets:'2×45s', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Glute Bridge', sets:'3×6-15', noWeight:true},
+            {name:'Plank', sets:'3×20-45s', noWeight:true},
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
@@ -21059,29 +21087,31 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
       }
     },
     2: {
-      short: 'Two full-body sessions, push+legs led and pull+legs led',
-      overview: 'Two full-body sessions, one led by push and one by pull, with legs in both. A split over two days would train each pattern only once a week.',
+      short: 'Two full-body sessions, A and B',
+      overview: 'Two full-body sessions with different variations of each pattern, so push, pull, knee and hip work each come twice a week.',
       days: {
-        d1: { label:'Day 1', sub:'Full Body A — Push Led', plate:'p-red', plateNum:'25', duration:'~40 min',
+        d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
-            {name:'Push-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Bodyweight Squat', sets:'3×20-25', noWeight:true},
-            {name:'Inverted Row', sets:'3×12-15', noWeight:true},
-            {name:'Plank', sets:'2×45s', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Glute Bridge', sets:'3×6-15', noWeight:true},
+            {name:'Plank', sets:'3×20-45s', noWeight:true},
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
-        d3: { label:'Day 3', sub:'Full Body B — Pull Led', plate:'p-blue', plateNum:'20', duration:'~40 min',
+        d3: { label:'Day 3', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+        d4: { label:'Day 4', sub:'Full Body B', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Pull-ups (or assisted)', sets:'3×AMRAP', noWeight:true},
-            {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-            {name:'Triceps Dip', sets:'3×12-15', noWeight:true},
-            {name:'Hollow Body Hold', sets:'2×20-30s', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Bodyweight Squat', sets:'3×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'3×6-15', noWeight:true},
+            {name:'Sliding Leg Curl', sets:'3×6-15', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
           ]
         },
-        d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
-          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
         d5: { label:'Day 5', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
         d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -21091,87 +21121,90 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
       }
     },
     3: {
-      short: 'Push, Pull, and Legs — classic bodyweight split',
-      overview: 'Push, pull and legs each get their own full day, with no accessory-only days diluting focus.',
+      short: 'Three full-body sessions, A, B and C',
+      overview: 'Three full-body sessions, each pattern three times a week with a different variation each day, 9 sets per pattern.',
       days: {
-        d1: { label:'Day 1', sub:'Push', plate:'p-red', plateNum:'25', duration:'~35 min',
+        d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
-            {name:'Push-up', sets:'4×AMRAP', noWeight:true},
-            {name:'Pike Push-up', sets:'3×10-12', noWeight:true},
-            {name:'Decline Push-up', sets:'3×12-15', noWeight:true},
-            {name:'Triceps Dip', sets:'3×12-15', noWeight:true},
-            {name:'Plank', sets:'3×45s', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Glute Bridge', sets:'3×6-15', noWeight:true},
+            {name:'Plank', sets:'3×20-45s', noWeight:true},
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
-        d3: { label:'Day 3', sub:'Pull', plate:'p-blue', plateNum:'20', duration:'~35 min',
+        d3: { label:'Day 3', sub:'Full Body B', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Pull-ups (or assisted)', sets:'4×AMRAP', noWeight:true},
-            {name:'Chin-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Inverted Row', sets:'3×12-15', noWeight:true},
-            {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Bodyweight Squat', sets:'3×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'3×6-15', noWeight:true},
+            {name:'Sliding Leg Curl', sets:'3×6-15', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
           ]
         },
         d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
-        d5: { label:'Day 5', sub:'Legs', plate:'p-yellow', plateNum:'15', duration:'~35 min',
+        d5: { label:'Day 5', sub:'Full Body C', plate:'p-yellow', plateNum:'15', duration:'~35 min',
           exercises:[
-            {name:'Bodyweight Squat', sets:'4×20-25', noWeight:true},
-            {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-            {name:'Glute Bridge', sets:'3×15-20', noWeight:true},
-            {name:'Nordic Curl', sets:'3×5-8', noWeight:true},
-            {name:'Calf Raise', sets:'3×20-25', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Bulgarian Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Single-Leg Glute Bridge', sets:'3×6-15/leg', noWeight:true},
+            {name:'Hollow Body Hold', sets:'2×20-45s', noWeight:true},
           ]
         },
-        d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
-          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+        d6: { label:'Day 6', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+          note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
         d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
       }
     },
     4: {
-      short: 'Push, Pull, Legs, plus Full Body Conditioning',
-      overview: 'Push, pull and leg days, plus a full-body conditioning day. Core and mobility return at six days and up.',
+      short: 'Upper, lower, upper, lower',
+      overview: 'Two upper and two lower days: every pattern twice a week, about 12 sets each.',
       days: {
-        d1: { label:'Day 1', sub:'Push', plate:'p-red', plateNum:'25', duration:'~35 min',
+        d1: { label:'Day 1', sub:'Upper A', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
-            {name:'Push-up', sets:'4×AMRAP', noWeight:true},
-            {name:'Pike Push-up', sets:'3×10-12', noWeight:true},
-            {name:'Decline Push-up', sets:'3×12-15', noWeight:true},
-            {name:'Triceps Dip', sets:'3×12-15', noWeight:true},
-            {name:'Plank', sets:'3×45s', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'3×6-15', noWeight:true},
+            {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
           ]
         },
-        d2: { label:'Day 2', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+        d2: { label:'Day 2', sub:'Lower A', plate:'p-blue', plateNum:'20', duration:'~35 min',
+          exercises:[
+            {name:'Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Glute Bridge', sets:'3×6-15', noWeight:true},
+            {name:'Bodyweight Squat', sets:'3×6-15', noWeight:true},
+            {name:'Sliding Leg Curl', sets:'3×6-15', noWeight:true},
+            {name:'Plank', sets:'3×20-45s', noWeight:true},
+          ]
+        },
+        d3: { label:'Day 3', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
           note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
-        d3: { label:'Day 3', sub:'Pull', plate:'p-blue', plateNum:'20', duration:'~35 min',
+        d4: { label:'Day 4', sub:'Upper B', plate:'p-yellow', plateNum:'15', duration:'~35 min',
           exercises:[
-            {name:'Pull-ups (or assisted)', sets:'4×AMRAP', noWeight:true},
-            {name:'Chin-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Inverted Row', sets:'3×12-15', noWeight:true},
-            {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Towel Door Row', sets:'3×6-15', noWeight:true},
+            {name:'Superman Hold', sets:'2×20-45s', noWeight:true},
           ]
         },
-        d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
-          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
-        d5: { label:'Day 5', sub:'Legs', plate:'p-yellow', plateNum:'15', duration:'~35 min',
+        d5: { label:'Day 5', sub:'Lower B', plate:'p-green', plateNum:'10', duration:'~35 min',
           exercises:[
-            {name:'Bodyweight Squat', sets:'4×20-25', noWeight:true},
-            {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-            {name:'Glute Bridge', sets:'3×15-20', noWeight:true},
-            {name:'Nordic Curl', sets:'3×5-8', noWeight:true},
-            {name:'Calf Raise', sets:'3×20-25', noWeight:true},
+            {name:'Bulgarian Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Single-Leg Glute Bridge', sets:'3×6-15/leg', noWeight:true},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Single-Leg Calf Raise', sets:'3×6-15/leg', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
           ]
         },
-        d6: { label:'Day 6', sub:'Full Body Conditioning', plate:'p-green', plateNum:'10', duration:'~35 min',
-          exercises:[
-            {name:'Burpees', sets:'4×30-45s', noWeight:true},
-            {name:'Mountain Climbers', sets:'4×30s', noWeight:true},
-            {name:'Jump Squat', sets:'3×6-8', noWeight:true},
-            {name:'Push-up to Plank', sets:'3×10', noWeight:true},
-          ]
-        },
+        d6: { label:'Day 6', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+          note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
         d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
       }
@@ -21179,61 +21212,65 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     // 5 intentionally omitted — this is the program's own authored default
     // (DAYS_PER_WEEK_ORIGINAL.bodyweight), used as-is.
     6: {
-      short: 'The full 5-day program plus unilateral & isometric progressions',
-      overview: 'The 5-day program plus a sixth day of harder leverage and single-limb variations, instead of repeating push, pull or legs.',
+      short: 'The 5-day plan plus core and mobility',
+      overview: 'The 5-day plan plus a core and mobility day on Day 3, at an easy dose.',
       days: {
-        d1: { label:'Day 1', sub:'Push', plate:'p-red', plateNum:'25', duration:'~35 min',
+        d1: { label:'Day 1', sub:'Upper A', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
-            {name:'Push-up', sets:'4×AMRAP', noWeight:true},
-            {name:'Pike Push-up', sets:'3×10-12', noWeight:true},
-            {name:'Decline Push-up', sets:'3×12-15', noWeight:true},
-            {name:'Triceps Dip', sets:'3×12-15', noWeight:true},
-            {name:'Plank', sets:'3×45s', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'3×6-15', noWeight:true},
+            {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
           ]
         },
-        d2: { label:'Day 2', sub:'Pull', plate:'p-blue', plateNum:'20', duration:'~35 min',
+        d2: { label:'Day 2', sub:'Lower A', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Pull-ups (or assisted)', sets:'4×AMRAP', noWeight:true},
-            {name:'Chin-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Inverted Row', sets:'3×12-15', noWeight:true},
-            {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+            {name:'Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Glute Bridge', sets:'3×6-15', noWeight:true},
+            {name:'Bodyweight Squat', sets:'3×6-15', noWeight:true},
+            {name:'Sliding Leg Curl', sets:'3×6-15', noWeight:true},
+            {name:'Plank', sets:'3×20-45s', noWeight:true},
           ]
         },
-        d3: { label:'Day 3', sub:'Rest / Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
-          note:'20-30 min zone 2 cardio — a brisk outdoor walk or bike works great here, no gym required.' },
-        d4: { label:'Day 4', sub:'Legs', plate:'p-yellow', plateNum:'15', duration:'~35 min',
+        d3: { label:'Day 3', sub:'Core & Mobility', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
-            {name:'Bodyweight Squat', sets:'4×20-25', noWeight:true},
-            {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-            {name:'Glute Bridge', sets:'3×15-20', noWeight:true},
-            {name:'Nordic Curl', sets:'3×5-8', noWeight:true},
-            {name:'Calf Raise', sets:'3×20-25', noWeight:true},
-          ]
-        },
-        d5: { label:'Day 5', sub:'Full Body Conditioning', plate:'p-green', plateNum:'10', duration:'~35 min',
-          exercises:[
-            {name:'Burpees', sets:'4×30-45s', noWeight:true},
-            {name:'Mountain Climbers', sets:'4×30s', noWeight:true},
-            {name:'Jump Squat', sets:'3×6-8', noWeight:true},
-            {name:'Push-up to Plank', sets:'3×10', noWeight:true},
-          ]
-        },
-        d6: { label:'Day 6', sub:'Core & Mobility', plate:'p-off', plateNum:'5', duration:'~30 min',
-          exercises:[
-            {name:'Hollow Body Hold', sets:'3×20-30s', noWeight:true},
-            {name:'Plank', sets:'3×45-60s', noWeight:true},
-            {name:'Bicycle Crunch', sets:'3×15/side', noWeight:true},
+            {name:'Hollow Body Hold', sets:'2×20-45s', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
+            {name:'Bird Dog', sets:'2×6-15/side', noWeight:true},
             {name:'Cat-Cow Mobility', sets:'2×10', noWeight:true},
+            {name:'Deep Squat Hold', sets:'2×20-45s', noWeight:true},
           ]
         },
-        d7: { label:'Day 7', sub:'Unilateral & Isometric Progressions', plate:'p-off', plateNum:'5', duration:'~35 min',
+        d4: { label:'Day 4', sub:'Upper B', plate:'p-green', plateNum:'10', duration:'~35 min',
           exercises:[
-            {name:'Decline Push-up', sets:'3×12-15', noWeight:true},
-            {name:'Chin-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-            {name:'Nordic Curl', sets:'3×5-8', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Towel Door Row', sets:'3×6-15', noWeight:true},
+            {name:'Superman Hold', sets:'2×20-45s', noWeight:true},
           ]
         },
+        d5: { label:'Day 5', sub:'Lower B', plate:'p-off', plateNum:'5', duration:'~35 min',
+          exercises:[
+            {name:'Bulgarian Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Single-Leg Glute Bridge', sets:'3×6-15/leg', noWeight:true},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Single-Leg Calf Raise', sets:'3×6-15/leg', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
+          ]
+        },
+        d6: { label:'Day 6', sub:'Low-Impact Full Body', plate:'p-off', plateNum:'5', duration:'~25 min',
+          exercises:[
+            {name:'Bodyweight Squat', sets:'2×6-15', noWeight:true},
+            {name:'Incline Push-up', sets:'2×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'2×6-15', noWeight:true},
+            {name:'Glute Bridge', sets:'2×6-15', noWeight:true},
+            {name:'Bird Dog', sets:'2×6-15/side', noWeight:true},
+          ]
+        },
+        d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
       }
     },
     7: {
@@ -31039,6 +31076,15 @@ function legacySlotOwners(){ return {
   'ex:powerlifting:d5:4': null,
   // v3.759 (BL-40): the wall squat's indexes held only custom rows before.
   'ex:medical:hypertension:d2:3': null, 'ex:medical:hypertension:d5:3': null, 'ex:medical:hypertension:d6:2': null,
+  // v3.778 (BL-119): Bodyweight's default days before the rebuild (an index past
+  // the old day's end held custom, focus or bonus rows: unknown).
+  'ex:bodyweight:d1:1': 'Pike Push-up', 'ex:bodyweight:d1:2': 'Decline Push-up', 'ex:bodyweight:d1:3': 'Triceps Dip', 'ex:bodyweight:d1:4': 'Plank',
+  'ex:bodyweight:d2:0': 'Pull-ups (or assisted)', 'ex:bodyweight:d2:1': 'Chin-up', 'ex:bodyweight:d2:2': 'Inverted Row',
+  'ex:bodyweight:d2:3': 'Superman Hold', 'ex:bodyweight:d2:4': null, 'ex:bodyweight:d4:0': 'Bodyweight Squat',
+  'ex:bodyweight:d4:1': 'Bulgarian Split Squat', 'ex:bodyweight:d4:2': 'Glute Bridge', 'ex:bodyweight:d4:3': 'Nordic Curl',
+  'ex:bodyweight:d4:4': 'Calf Raise', 'ex:bodyweight:d5:0': 'Burpees', 'ex:bodyweight:d5:1': 'Mountain Climbers', 'ex:bodyweight:d5:2': 'Jump Squat',
+  'ex:bodyweight:d5:3': 'Push-up to Plank', 'ex:bodyweight:d5:4': null, 'ex:bodyweight:d6:0': 'Hollow Body Hold', 'ex:bodyweight:d6:1': 'Plank',
+  'ex:bodyweight:d6:2': 'Bicycle Crunch', 'ex:bodyweight:d6:3': 'Cat-Cow Mobility', 'ex:bodyweight:d6:4': null,
 }; }
 // Marks each unstamped entry read from a listed key with its old owner, as a
 // non-enumerable property: JSON never writes it, so a save stores nothing new.
@@ -56455,6 +56501,7 @@ if(activeUserId){
     await finishUpperDetailMove(); // v3.711 (BL-38): after the v12 move
     await finishAccessoryAppendsMove(); // v3.758 (BL-39): after the v13 move
     await finishWallSquatMove(); // v3.759 (BL-40): after the v14 move
+    await finishBodyweightRebuildMove(); // v3.778 (BL-119): after the v15 move
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior

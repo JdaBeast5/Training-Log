@@ -49,13 +49,14 @@ test('criterion 1: every Single-Leg Bound prescription is counted per leg (45 sl
   assert.deepStrictEqual(sets.filter(s => !/\/leg$/.test(s)), []);
 });
 
-test('criterion 2: no jump-category prescription has a top rep above 8 (real parseTopRep); Jump Squat is 3×6-8 in exactly 9 slots', (assert)=>{
+test('criterion 2: no jump-category prescription has a top rep above 8 (real parseTopRep); Jump Squat is 3×6-8 in exactly 6 slots (9 before BL-119)', (assert)=>{
   const jump = SLOTS.filter(s => s.category === 'jump');
   assert.ok(jump.length > 100, 'the sweep reaches the jump slots: ' + jump.length);
   const [tops] = runSandbox(PARSERS, `__capture.push(${JSON.stringify(jump.map(s => s.sets))}.map(parseTopRep));`);
   const over = jump.filter((s, i) => tops[i] === null || tops[i] > 8).map((s, i) => s.owner + '|' + s.name + '|' + s.sets);
   assert.deepStrictEqual(over, []);
-  assert.strictEqual(SLOTS.filter(s => s.name === 'Jump Squat' && s.sets === '3×6-8').length, 9);
+  // 2026-12-07 (v3.778, BL-119): Bodyweight's conditioning day (default, 4- and 6-day) is gone with the rebuild: 9 -> 6.
+  assert.strictEqual(SLOTS.filter(s => s.name === 'Jump Squat' && s.sets === '3×6-8').length, 6);
   assert.strictEqual(SLOTS.filter(s => /×12-15/.test(s.sets) && s.category === 'jump').length, 0);
 });
 

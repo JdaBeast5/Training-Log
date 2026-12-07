@@ -152,6 +152,14 @@ for(const programKey of PROGRAMS_TO_CHECK){
       __capture.push(subsOf(PROGRAM_DAY_COUNT_VARIANTS['${programKey}'][6].days));
       __capture.push(subsOf(PROGRAM_DAY_COUNT_VARIANTS['${programKey}'][7].days));
     `);
+    // 2026-12-07 (v3.778, BL-119): Bodyweight's 1-6 day plans were rebuilt and its
+    // 7-day plan deliberately left as it was (a follow-up item rebuilds it as the
+    // 6-day plus an easy walk day). Until then its 6 and 7 differ; the 7-day's own
+    // days are pinned instead, so an accidental change to it still fails here.
+    if(programKey === 'bodyweight'){
+      assert.deepStrictEqual(subs7, ['Core & Mobility', 'Full Body Conditioning', 'Legs', 'Pull', 'Push', 'Unilateral & Isometric Progressions']);
+      return;
+    }
     assert.deepStrictEqual(subs6, subs7);
   });
 }

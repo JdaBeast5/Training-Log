@@ -333,7 +333,8 @@ test('BL-111 criterion 1 (sweep): on Bodyweight and Calisthenics, every option t
   // The rows checked (each day's rows, default and variants) and the pickers that opened.
   // 2026-12-07 (v3.739, BL-112): Clamshell and Single-Leg Calf Raise joined the pool (the home
   // body-goal rows), so Calf Raise swaps to Single-Leg Calf Raise: 5 more pickers on each (v3.738: 71 / 47).
-  assert.deepStrictEqual(counts, {bodyweight: {rows: 118, listed: 76}, calisthenics: {rows: 103, listed: 52}});
+  // 2026-12-07 (v3.778, BL-119): Bodyweight rebuilt (more rows, fewer of them with listed swaps): 118/76 -> 131/68.
+  assert.deepStrictEqual(counts, {bodyweight: {rows: 131, listed: 68}, calisthenics: {rows: 103, listed: 52}});
 });
 
 test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and Wall Push-up, not Bench Press; Pull-ups (or assisted) never lists Lat Pulldown', async (assert)=>{
