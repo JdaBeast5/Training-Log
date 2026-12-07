@@ -1465,7 +1465,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   - Re-grepped.
   - Exact sets, durations and names (Pull-ups (or assisted), Seated Leg Curl).
   - Found in the refresh: appending is **not** fully history-safe here. The audit's rule missed the custom, body-goal and bonus slots that sit after the built-ins. Hence the read-time guard; the owner chose BL-72 plus option (b) on 2026-11-08.
-- **Status:** ready (after BL-72; its migration step needs BL-51's name stamps and BL-37's helper) (owner yes 2026-11-07, D4: the appends; 2026-11-08: option (b)). Slot 84. *Original question:* "Append these accessories to your lifting programs (about +6 min on the affected days)?"
+- **Status:** done (v3.758, PR #375); was ready (after BL-72; its migration step needs BL-51's name stamps and BL-37's helper) (owner yes 2026-11-07, D4: the appends; 2026-11-08: option (b)). Slot 84. *Original question:* "Append these accessories to your lifting programs (about +6 min on the affected days)?"
 
 ### BL-40: Hypertension isometrics and medical progression notes (M-7)
 - **Why:**
