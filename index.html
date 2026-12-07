@@ -8151,7 +8151,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.776';
+const APP_VERSION = '3.777';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10337,6 +10337,9 @@ const WHATS_NEW = {
   ]},
   '3.776': { headline: 'The Nordic curl\'s light start lasts long enough', points: [
     'The lighter Nordic curl sets now last your first 4 Nordic sessions or 4 weeks, whichever comes later, so a long break after your first try doesn\'t skip you straight to full sets.',
+  ]},
+  '3.777': { headline: 'Learn follows the clinical plans\' video rule', points: [
+    'On a health-condition plan, Learn\'s exercise library no longer links to a general video search, as the plan\'s own exercises already didn\'t.',
   ]},
 };
 
@@ -52337,6 +52340,8 @@ function buildCareItemHtml(name){
 // Reuses the exact same card markup/CSS as the Care library items above,
 // just with the exercise's own category shown as the tag instead of a
 // Care-specific stretch/strengthen/mobility label.
+// v3.777 (owner, 2026-12-07): BIZ-15's rule in Learn's library too: no general
+// video search on a clinical program (formVideoAllowed).
 function buildExerciseSearchResultHtml(name){
   const info = exerciseInfo[name];
   if(!info) return '';
@@ -52350,7 +52355,7 @@ function buildExerciseSearchResultHtml(name){
         <div class="ex-icon">${iconSvg}</div>
         <div class="ex-detail-content">
           <ul class="ex-cues">${cuesHtml}</ul>
-          <a class="ex-video-link" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener">Watch form video</a>
+          ${typeof formVideoAllowed !== 'function' || formVideoAllowed() ? `<a class="ex-video-link" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener">Watch form video</a>` : ''}
         </div>
       </div>
     </details>
