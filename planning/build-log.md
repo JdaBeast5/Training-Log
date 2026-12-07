@@ -269,3 +269,4 @@ Pre-D1 update, 2026-11-07 (no run, no branch, so no row):
 | 2026-12-07 | v3.762 | UX-87 | #379 | No motion on fold: html.posture-snap for one frame (style flushed with it on, then removed). |
 | 2026-12-07 | v3.763 | BL-41 part 1 | #380 | Powerlifting top single at RPE 8 with -10% back-offs (RPE mode); signal reads the back-offs. Part 2 (meet peak) next. |
 | 2026-12-07 | v3.764 | BL-41 part 2 | #381 | Meet peak: pl-meet-date field, peakPhaseFor, applyPeakVolume, RPE 9/7 singles, rest-day badges; Powerlifting limits text corrected. |
+| 2026-12-07 | v3.765 | BL-42 | #382 | Olympic % bands per lift (84-day best made lift), week-4 singles, miss counter; fixes #380's field label for top single/back-off. |
