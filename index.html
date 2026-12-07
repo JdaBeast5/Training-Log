@@ -8102,7 +8102,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.758';
+const APP_VERSION = '3.759';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -8115,7 +8115,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 14; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 15; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -10237,6 +10237,10 @@ const WHATS_NEW = {
     'A few exercises are added at the end of some days, about 5 minutes each.',
     'Nothing before them changes.',
   ]},
+  '3.759': { headline: 'Hypertension plan: a wall-squat hold, and clearer next steps for bone and Achilles plans', points: [
+    'A 4 × 2-minute wall squat ends Days 2, 5 and 6. Breathe throughout.',
+    'The osteoporosis and Achilles plans now explain the supervised next step and what it\'s based on.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -10340,6 +10344,7 @@ let variantKeysMovePending = false; // v3.709 (BL-52): set by runMigrations, cle
 let lowVariantsMovePending = false; // v3.710 (BL-37): set by runMigrations, cleared by finishLowVariantsMove
 let upperDetailMovePending = false; // v3.711 (BL-38): set by runMigrations, cleared by finishUpperDetailMove
 let accessoryAppendsMovePending = false; // v3.758 (BL-39): set by runMigrations, cleared by finishAccessoryAppendsMove
+let wallSquatMovePending = false; // v3.759 (BL-40): set by runMigrations, cleared by finishWallSquatMove
 // The stamp a launch may write: held below each move still to run, so the
 // next launch retries it (v9: 8, v11: 10, v12: 11).
 function heldSchemaStamp(){
@@ -10348,6 +10353,7 @@ function heldSchemaStamp(){
   if(lowVariantsMovePending) return Math.min(SCHEMA_VERSION, 11);
   if(upperDetailMovePending) return Math.min(SCHEMA_VERSION, 12);
   if(accessoryAppendsMovePending) return Math.min(SCHEMA_VERSION, 13);
+  if(wallSquatMovePending) return Math.min(SCHEMA_VERSION, 14);
   return SCHEMA_VERSION;
 }
 async function runMigrations(){
@@ -10683,6 +10689,10 @@ async function runMigrations(){
   // same relocation over those base keys, after the v13 move
   // (finishAccessoryAppendsMove), backup first.
   if(version < 14) accessoryAppendsMovePending = true;
+  // v15 (v3.759, BL-40, owner option (b) 2026-11-08): the wall squat ends
+  // Hypertension d2, d5 and d6; the same relocation over those style keys,
+  // after the v14 move (finishWallSquatMove), backup first.
+  if(version < 15) wallSquatMovePending = true;
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -10811,6 +10821,24 @@ async function finishAccessoryAppendsMove(){
   try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
 }
 const MIGRATION_BACKUP_V14_KEY = 'migration-backup-v14';
+// v3.759 (BL-40): the v15 move, after the v14 move, over the Hypertension
+// style's own keys (ex:medical:hypertension:...).
+async function finishWallSquatMove(){
+  if(!wallSquatMovePending || accessoryAppendsMovePending || upperDetailMovePending || lowVariantsMovePending || variantKeysMovePending || trailingSlotsMovePending) return;
+  let ok = false;
+  try{ ok = await relocateStampedEntries([{program: 'medical', style: 'hypertension', variant: null, days: MEDICAL_STYLES.hypertension.days,
+    dayIds: Object.keys(HYPERTENSION_OLD_LAYOUT_V15), oldLayout: HYPERTENSION_OLD_LAYOUT_V15}], MIGRATION_BACKUP_V15_KEY); }catch(e){ ok = false; }
+  if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
+  wallSquatMovePending = false;
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
+}
+const MIGRATION_BACKUP_V15_KEY = 'migration-backup-v15';
+// Hypertension d2, d5 and d6 before v3.759 (frozen: MEDICAL_STYLES holds the wall squat).
+const HYPERTENSION_OLD_LAYOUT_V15 = {
+  d2: ['Bodyweight Squat', 'Wall Push-up', 'Seated Cable Row'],
+  d5: ['Glute Bridge', 'Band External Rotation', 'Standing Calf Raise'],
+  d6: ['Cat-Cow Mobility', 'Diaphragmatic Breathing'],
+};
 // The six base days before v3.758 (frozen: programs already holds the appends).
 const ACCESSORY_APPENDS_OLD_LAYOUT_V14 = {
   strength: {
@@ -10866,7 +10894,9 @@ async function relocateStampedEntries(scopes, backupKey){
   const parseLog = (v)=>{ try{ const l = v ? JSON.parse(v) : []; return Array.isArray(l) ? l : null; }catch(e){ return null; } };
 
   for(const scope of scopes){
-    const program = scope.program, n = scope.variant || null;
+    // v3.759 (BL-40): scope.style, a style program's style (medical:
+    // hypertension), keys its slots, its custom list and its swaps.
+    const program = scope.program, n = scope.variant || null, style = scope.style || null;
     const days = scope.days || {};
     const inScope = (dayId)=> !scope.dayIds || scope.dayIds.includes(dayId);
     // Every slot the rebuilt variant expects, in d1…d7 order: the built-ins by
@@ -10876,19 +10906,22 @@ async function relocateStampedEntries(scopes, backupKey){
     for(const dayId of Object.keys(days)){
       const day = days[dayId];
       if(!day || day.rest || !inScope(dayId)) continue;
-      (day.exercises || []).forEach((ex, i)=> slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n})}));
-      const named = (prefix, name)=>{ const slug = slugifyExerciseName(name || ''); if(slug) slots.push({dayId, name, key: exKeyForLocation({program, dayId, idx: prefix + slug})}); };
+      (day.exercises || []).forEach((ex, i)=> slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n, style})}));
+      const named = (prefix, name)=>{ const slug = slugifyExerciseName(name || ''); if(slug) slots.push({dayId, name, key: exKeyForLocation({program, dayId, idx: prefix + slug, style})}); };
       try{ (getBodyGoalFocusExercises(bodyGoal, program, day) || []).forEach(ex => named('f-', ex.name)); }catch(e){}
-      try{ (await getCustomExercises(program, dayId) || []).forEach(ex => named('c-', ex && ex.name)); }catch(e){}
+      try{
+        const custom = style ? (parseLog(await get(`custom-ex:${program}:${style}:${dayId}`)) || []) : (await getCustomExercises(program, dayId) || []);
+        custom.forEach(ex => named('c-', ex && typeof ex.name === 'string' ? canonicalExerciseName(ex.name) : null));
+      }catch(e){}
       const bonus = ((ACCUMULATION_ACCESSORY_POOL[program] || {})[dayId] || null);
       if(bonus) named('a-', bonus.name);
     }
-    const prefix = n ? `ex:${program}:v${n}:` : `ex:${program}:`;
+    const prefix = `ex:${program}:${style ? style + ':' : ''}${n ? 'v' + n + ':' : ''}`;
     for(const key of await list(prefix)){
       const parts = key.slice(prefix.length).split(':');
       const dayId = parts[0], idx = parts[1];
       if(!/^\d+$/.test(idx || '') || !days[dayId] || !inScope(dayId)) continue; // built-in slots of this scope's days only (a plain prefix also lists v<N> keys: not days)
-      const plainKey = exKeyForLocation({program, dayId, idx: Number(idx), variant: n});
+      const plainKey = exKeyForLocation({program, dayId, idx: Number(idx), variant: n, style});
       const here = slots.find(sl => sl.key === plainKey);
       const log = parseLog(await value(key));
       if(!log) continue;
@@ -10913,7 +10946,7 @@ async function relocateStampedEntries(scopes, backupKey){
     for(const [dayId, names] of Object.entries(scope.oldLayout || {})){
       const now = ((days[dayId] || {}).exercises || []);
       for(let i = 0; i < Math.max(names.length, now.length); i++){
-        if(!now[i] || now[i].name !== names[i]) sources.add(variantTargetKey('exercise-sub', program, {style: null, variant: n}, dayId, i, ''));
+        if(!now[i] || now[i].name !== names[i]) sources.add(variantTargetKey('exercise-sub', program, {style, variant: n}, dayId, i, ''));
       }
     }
   }
@@ -13190,12 +13223,12 @@ const USER_TEXT = {
                  limits:"The person being stretched sets the depth — always, in every pose. Never push a partner further than they ask for." },
   obesity:     { basis:"ACSM's 2026 guidelines, which found that for clinical populations, turning up consistently matters more than any training variable.",
                  limits:"Low-impact by design. Doesn't address medication or other conditions — worth a conversation with your doctor first." },
-  hypertension:{ basis:"A 2026 meta-analysis of 105 trials found combined aerobic and resistance training among the most effective ways to lower blood pressure. Exhaling through each lift instead of holding your breath is separately well-studied — measured at roughly half the blood-pressure spike of the same lift.",
+  hypertension:{ basis:"A 2026 meta-analysis of 105 trials found combined aerobic and resistance training among the most effective ways to lower blood pressure. Exhaling through each lift instead of holding your breath is separately well-studied — measured at roughly half the blood-pressure spike of the same lift. Isometric holds such as the wall squat lowered resting blood pressure the most in a 2023 analysis of 270 trials. This plan uses them three times a week, as those trials did.",
                  limits:"Don't hold your breath under load — that spikes blood pressure. Get clearance before starting, and this doesn't replace medication or monitoring." },
   diabetes:    { basis:"The American Diabetes Association's own guidance behind the combined training here. The post-meal walk timing comes from a study finding three 15-minute walks after meals beat one 45-minute walk for blood sugar control — same total time, better result, because of when it happened.",
                  limits:"The post-meal walk timing is the point — it targets the glucose rise after eating. If you take insulin or medication that can cause low blood sugar, talk to your team about how exercise fits your dosing." },
-  osteoporosis:{ basis:"A 2022 UK consensus statement behind the weight-bearing, resistance and balance work here — and behind the no-spinal-flexion rule specifically. It also caps impact at brisk-walking level for anyone with a vertebral fracture, which is why Day 3 says the same.",
-                 limits:"Bending and twisting the spine under load is left out deliberately — don't add it back. This can't assess your fracture risk; that needs a scan and a doctor." },
+  osteoporosis:{ basis:"A 2022 UK consensus statement behind the weight-bearing, resistance and balance work here — and behind the no-spinal-flexion rule specifically. It also caps impact at brisk-walking level for anyone with a vertebral fracture, which is why Day 3 says the same. A 2018 trial (LIFTMOR) found closely supervised heavy lifting, 5 sets of 5 at about 80-85% of maximum, was safe and raised spine and hip bone density in women with low bone mass.",
+                 limits:"Bending and twisting the spine under load is left out deliberately — don't add it back. This can't assess your fracture risk; that needs a scan and a doctor. Heavier lifting can come later, but only with a physio or trained coach supervising; don't add load on your own." },
   bariatricEarly:{ basis:"Physical activity guidelines for bariatric surgery patients (2024 review of trials).",
                  limits:"There's no ab work here on purpose — the guideline delays it for 8-12 weeks after surgery. Timelines are typical, not personal: follow your surgical team." },
   bariatricRebuilding:{ basis:"Physical activity guidelines for bariatric surgery patients (2024 review of trials).",
@@ -13210,7 +13243,7 @@ const USER_TEXT = {
                  limits:"Can't tell a rotator cuff problem from instability or a neck issue — and they need different treatment. Move between phases on how the shoulder responds, not the calendar." },
   rehabAcl:    { basis:"A 2016 multi-society consensus statement behind the criteria-based (not calendar-based) approach here. A separate real-world study found 38% of athletes who returned WITHOUT passing return-to-sport testing got reinjured within 2 years, vs. 6% of those who passed — the actual reason this app keeps saying wait for criteria, not weeks.",
                  limits:"Real recovery runs 9-12 months and progresses on what you can do, not weeks elapsed. Returning early raises the risk of doing it again. Your surgeon and physio outrank this program." },
-  rehabAchilles:{ basis:"Eccentric heel-drop loading (the Alfredson approach), at a lower daily volume than the original protocol — supported by a trial finding reduced volume worked comparably.",
+  rehabAchilles:{ basis:"Eccentric heel-drop loading (the Alfredson approach), at a lower daily volume than the original protocol — supported by a trial finding reduced volume worked comparably. A 2015 trial found heavy slow calf raises (3 seconds up, 3 down, 3 times a week, building from 15 reps toward 6 as the weight rises) worked as well as heel drops, and people stuck with them better. Ask your PT whether that suits you.",
                  limits:"For mid-portion Achilles pain — pain right at the heel bone often responds badly to full heel drops, so get it checked. Some discomfort during the exercise is expected; sharp or worsening pain isn't. Doesn't apply to a suspected rupture, which is urgent." },
   rehabLowerback:{ basis:"Dr. Stuart McGill's own published spine-stabilization research — the exercises here (the curl-up, side plank and bird dog specifically) are quantified and validated in his actual papers, not just associated with his name secondhand.",
                  limits:"Seek care rather than training through it if you have numbness in the saddle area, changes in bladder or bowel control, weakness in a leg that's getting worse, or unexplained weight loss." },
@@ -13358,12 +13391,13 @@ const MEDICAL_STYLES = {
         ]
       },
       d2: {
-        label:'Day 2', sub:'Resistance — Full Body A', plate:'p-blue', plateNum:'20', duration:'~30 min',
+        label:'Day 2', sub:'Resistance — Full Body A', plate:'p-blue', plateNum:'20', duration:'~40 min',
         note:'The most important rule here: breathe out as you lift and in as you lower, and never hold your breath under load — that breath-hold spikes blood pressure far more than the weight does. Keep your grip relaxed too.',
         exercises:[
           {name:'Bodyweight Squat', sets:'2×12 (moderate pace, controlled)', noWeight:true},
           {name:'Wall Push-up', sets:'2×10', noWeight:true},
           {name:'Seated Cable Row', sets:'2×12'},
+          {name:'Wall Squat (isometric)', sets:'4×2 min (rest 1-2 min)', noWeight:true},
         ]
       },
       d3: {
@@ -13378,19 +13412,21 @@ const MEDICAL_STYLES = {
         ]
       },
       d5: {
-        label:'Day 5', sub:'Resistance — Full Body B', plate:'p-green', plateNum:'10', duration:'~30 min',
+        label:'Day 5', sub:'Resistance — Full Body B', plate:'p-green', plateNum:'10', duration:'~40 min',
         note:'Rest 60-90 seconds between sets, longer than you might default to, so blood pressure doesn\'t stack up across the session.',
         exercises:[
           {name:'Glute Bridge', sets:'2×12', noWeight:true},
           {name:'Band External Rotation', sets:'2×12', noWeight:true},
           {name:'Standing Calf Raise', sets:'2×15', noWeight:true},
+          {name:'Wall Squat (isometric)', sets:'4×2 min (rest 1-2 min)', noWeight:true},
         ]
       },
       d6: {
-        label:'Day 6', sub:'Active Recovery / Stretching', plate:'p-off', plateNum:'5', duration:'~20 min',
+        label:'Day 6', sub:'Active Recovery / Stretching', plate:'p-off', plateNum:'5', duration:'~30 min',
         exercises:[
           {name:'Cat-Cow Mobility', sets:'2×10', noWeight:true},
           {name:'Diaphragmatic Breathing', sets:'3×60s', noWeight:true},
+          {name:'Wall Squat (isometric)', sets:'4×2 min (rest 1-2 min)', noWeight:true},
         ]
       },
       d7: {
@@ -15574,6 +15610,7 @@ const EXERCISE_MOVE = {
   'Triceps Dip':'tricepsExt',
   'Chin-up':'pulldownPullup', 'Inverted Row':'row',
   'Bodyweight Squat':'squat', 'Jump Squat':'jump',
+  'Wall Squat (isometric)':'squat', // v3.759 (BL-40)
   'Glute Bridge':'hinge',
   'Mountain Climbers':'corePlank', 'Hollow Body Hold':'corePlank', 'Bicycle Crunch':'coreCrunch',
   'Jump Rope — Basic Bounce':'cardio', 'Jump Rope — Alternate Foot Step':'cardio', 'Jump Rope — Speed Singles':'cardio',
@@ -30614,6 +30651,8 @@ function legacySlotOwners(){ return {
   'ex:strength:d1:6': null, 'ex:strength:d4:6': null, 'ex:strength:d4:7': null, 'ex:strength:d5:5': null,
   'ex:powerbuilding:d4:5': null, 'ex:powerbuilding:d6:6': null, 'ex:powerbuilding:d6:7': null,
   'ex:powerlifting:d5:4': null,
+  // v3.759 (BL-40): the wall squat's indexes held only custom rows before.
+  'ex:medical:hypertension:d2:3': null, 'ex:medical:hypertension:d5:3': null, 'ex:medical:hypertension:d6:2': null,
 }; }
 // Marks each unstamped entry read from a listed key with its old owner, as a
 // non-enumerable property: JSON never writes it, so a save stores nothing new.
@@ -51259,6 +51298,7 @@ const CATEGORY_TO_REGIONS = {
 const EXERCISE_REGION_OVERRIDE = {
   'Neck Bridges':        ['Neck','Upper Back'],
   '4-Way Neck Isometric (hand or band)': ['Neck'], // v3.564 (BL-35): `core`, but it loads the neck
+  'Wall Squat (isometric)': ['Knee','Hip'], // v3.759 (BL-40): `core` (a hold), but it loads the knees
   'Hangboard Max Hang':  ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Hangboard Repeaters': ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Lock-off Hold':       ['Hands/Fingers','Elbow/Wrist','Shoulder'],
@@ -51353,6 +51393,7 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Single-Leg Calf Raise': SUB_CALF_HOLD, 'Heel Walk': null, 'Banded Dorsiflexion': null, // v3.570 (BL-60): as Calf Raise and Tibialis Raise
   'Hangboard Max Hang': SUB_FEET_ON_HANG, 'Hangboard Repeaters': SUB_FEET_ON_HANG, 'Lock-off Hold': SUB_FEET_ON_HANG,
   'Neck Bridges': SUB_NECK_ISO,
+  'Wall Squat (isometric)': null, // v3.759 (BL-40): no single swap fits a resting knee or hip; the row is still flagged
   '4-Way Neck Isometric (hand or band)': {name:'Chin Tucks', why:'gentle neck work with no resistance', for:['Neck']}, // v3.564 (BL-35)
   "Farmer's Carry": [SUB_VEST_CARRY, SUB_BIRD_DOG], 'Farmers Carry (Heavy)': [SUB_VEST_CARRY, SUB_BIRD_DOG], 'Suitcase Carry': [SUB_VEST_CARRY, SUB_BIRD_DOG],
   'Hanging Leg Raise': SUB_LYING_RAISE, 'Toes-to-Bar': SUB_LYING_RAISE,
@@ -55702,6 +55743,7 @@ if(activeUserId){
     await finishLowVariantsMove(); // v3.710 (BL-37): after the v11 move
     await finishUpperDetailMove(); // v3.711 (BL-38): after the v12 move
     await finishAccessoryAppendsMove(); // v3.758 (BL-39): after the v13 move
+    await finishWallSquatMove(); // v3.759 (BL-40): after the v14 move
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior
