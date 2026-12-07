@@ -208,4 +208,101 @@ test('on Analysis with the jump rail stuck to the top, the anchor is the card un
   assert.equal(topOf(document, 'underRail'), 104, 'the card under the rail keeps its place');
 });
 
+// ── v3.760 (UX-85): the change handler keeps the field, the sheet and the day ──
+// The real postureFieldState, capturePostureState, restorePostureState and
+// wirePostureStateKeep, with the real showHistoryDayPane (its day card
+// builder stubbed), in jsdom. matchMedia is one fake MediaQueryList whose
+// change listeners run in the order added. After the keeper, a second
+// listener stands in for the handlers that re-lay the page: it moves the
+// search field's card (as arrangeLearnForPosture moves Learn's, which drops
+// focus) and redraws History's pane hidden. storage is counted.
+// Sabotage: skip the focus restore, and criterion 1 fails.
+const KEEP = ['OPEN_POSTURE_QUERY'].map(c => extractConst(src, c)).concat(
+  ['isOpenPosture', 'showHistoryDayPane', 'postureFieldState', 'capturePostureState', 'restorePostureState'].map(f => extractFunction(src, f)),
+  [extractIIFE(src, 'wirePostureStateKeep'), 'wirePostureStateKeep();']);
+function keepSetup(){
+  const html = `
+    <div id="logView"><div class="card" id="searchCard"><input type="search" id="foodSearchInput"></div><div id="rightPage"></div></div>
+    <div id="historyHeatmapGrid"><div class="calendar-cell" data-jump-date="2026-11-23"></div><div class="calendar-cell" data-jump-date="2026-11-24"></div></div>
+    <div id="historyDayCard" hidden><div id="historyDayTitle"></div><div id="historyDayBody"></div></div>
+    <div class="set-sheet" id="setSheet"><input id="setSheetWeight"><input id="setSheetReps"></div>`;
+  const globals = `
+    window.__open = true; window.__listeners = [];
+    window.matchMedia = () => ({get matches(){ return window.__open; }, addEventListener: (t, fn) => window.__listeners.push(fn)});
+    window.__frames = [];
+    window.requestAnimationFrame = cb => { window.__frames.push(cb); return window.__frames.length; };
+    window.__flush = () => { const f = window.__frames; window.__frames = []; f.forEach(cb => cb()); };
+    window.__writes = 0;
+    window.storage = {set: async () => { window.__writes++; }, delete: async () => { window.__writes++; }};
+    Object.defineProperty(window, 'localStorage', {configurable: true, value: {setItem(){ window.__writes++; }, removeItem(){ window.__writes++; }, getItem(){ return null; }}});
+    var _historyDayMap = {'2026-11-23': [], '2026-11-24': []};
+    function fmtDayLabel(k){ return k; } function buildHistoryDayCardHtml(k){ return '<p>' + k + '</p>'; }`;
+  const r = runJsdom(html, globals, KEEP);
+  // The re-layout, after the keeper: moves the field's card, hides the day pane.
+  r.window.__listeners.push(() => {
+    const d = r.document;
+    d.getElementById('rightPage').appendChild(d.getElementById('searchCard'));
+    d.getElementById('historyDayCard').hidden = true;
+    d.querySelectorAll('[data-jump-date]').forEach(c => c.classList.remove('is-shown'));
+  });
+  return r;
+}
+const postureChange = (w, open) => { w.__open = open; w.__listeners.forEach(fn => fn({matches: open})); };
+
+test('UX-85 criterion 1: a focused search field keeps its focus, value and caret across a fold', (assert)=>{
+  const { window, document } = keepSetup();
+  const f = document.getElementById('foodSearchInput');
+  f.value = 'chick'; f.focus(); f.setSelectionRange(5, 5);
+  postureChange(window, false);
+  assert.notStrictEqual(document.activeElement, f, 'anchor: the re-layout dropped the focus');
+  window.__flush();
+  assert.strictEqual(document.activeElement, f, 'focused again');
+  assert.strictEqual(f.value, 'chick');
+  assert.deepStrictEqual([f.selectionStart, f.selectionEnd], [5, 5]);
+  f.setSelectionRange(2, 4);
+  postureChange(window, true); window.__flush();
+  assert.deepStrictEqual([document.activeElement === f, f.selectionStart, f.selectionEnd], [true, 2, 4], 'and back, with a selection');
+});
+
+test('UX-85 criterion 2: History\'s shown day is still shown after an unfold re-lays the pane', (assert)=>{
+  const { window, document } = keepSetup();
+  window.showHistoryDayPane('2026-11-24');
+  assert.strictEqual(document.getElementById('historyDayCard').hidden, false, 'anchor: the day is shown');
+  postureChange(window, true);
+  assert.strictEqual(document.getElementById('historyDayCard').hidden, true, 'anchor: the re-layout hid it');
+  window.__flush();
+  const card = document.getElementById('historyDayCard');
+  assert.deepStrictEqual([card.hidden, card.dataset.date, document.querySelector('.is-shown').dataset.jumpDate], [false, '2026-11-24', '2026-11-24']);
+});
+
+test('UX-85 criterion 3: an open set sheet stays open with its values', (assert)=>{
+  const { window, document } = keepSetup();
+  const sheet = document.getElementById('setSheet');
+  sheet.classList.add('active');
+  document.getElementById('setSheetWeight').value = '185'; document.getElementById('setSheetReps').value = '8';
+  window.__listeners.push(() => { sheet.classList.remove('active'); document.getElementById('setSheetWeight').value = ''; }); // a re-render that closes it
+  postureChange(window, false); window.__flush();
+  assert.ok(sheet.classList.contains('active'));
+  assert.deepStrictEqual([document.getElementById('setSheetWeight').value, document.getElementById('setSheetReps').value], ['185', '8']);
+});
+
+test('UX-85 criterion 4: nothing is stored', (assert)=>{
+  const { window, document } = keepSetup();
+  const f = document.getElementById('foodSearchInput'); f.value = 'oat'; f.focus();
+  window.showHistoryDayPane('2026-11-23');
+  document.getElementById('setSheet').classList.add('active');
+  postureChange(window, false); window.__flush(); postureChange(window, true); window.__flush();
+  assert.strictEqual(window.__writes, 0);
+});
+
+test('UX-85: the keeper\'s MediaQueryList is created before every other posture listener\'s (they report in creation order)', (assert)=>{
+  const at = re => src.search(re);
+  const keeper = at(/\(function wirePostureStateKeep\(\)\{\n  const mq = window\.matchMedia/);
+  assert.ok(keeper > 0, 'anchor: found');
+  for(const re of [/\(function watchTodayChrome\(\)\{/, /mq\.addEventListener\('change', \(\)=> renderExerciseDetail\(\)\)/, /\(function watchAppFooterPosture\(\)\{/])
+    assert.ok(at(re) > keeper, String(re));
+  // Learn's list is made in a setTimeout(0), after the whole script has run.
+  assert.match(src, /setTimeout\(\(\)=>\{\n  syncOpenPostureClass\(\);\n  arrangeLearnForPosture\(\);/);
+});
+
 run();

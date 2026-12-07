@@ -8102,7 +8102,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.759';
+const APP_VERSION = '3.760';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10240,6 +10240,9 @@ const WHATS_NEW = {
   '3.759': { headline: 'Hypertension plan: a wall-squat hold, and clearer next steps for bone and Achilles plans', points: [
     'A 4 × 2-minute wall squat ends Days 2, 5 and 6. Breathe throughout.',
     'The osteoporosis and Achilles plans now explain the supervised next step and what it\'s based on.',
+  ]},
+  '3.760': { headline: 'Folding keeps your place', points: [
+    'On a foldable, folding or unfolding keeps what you were doing: the field you were typing in (with the cursor where it was), an open sheet, and the day open in History.',
   ]},
 };
 
@@ -32584,6 +32587,52 @@ const OPEN_POSTURE_QUERY = '(min-width:760px) and (min-height:560px), (horizonta
 function isOpenPosture(){
   return !!(window.matchMedia && window.matchMedia(OPEN_POSTURE_QUERY).matches);
 }
+
+// v3.760 (UX-85): folding keeps your place. On a posture change, before the
+// other change handlers move anything (Learn's panes, the footer, the detail
+// pane), this records the focused text field (its id, value and caret), each
+// open sheet (with its fields' values) and History's shown day, in memory
+// only (a fold is a resize, not a reload). After the re-layout (one frame)
+// it puts each back: the caret and focus, the sheet still open, the day still
+// shown. Its MediaQueryList is created here, before every other posture
+// listener's, so it hears the change first (lists report in creation order).
+// The scroll position is wirePostureContinuity's (on resize).
+function postureFieldState(el){
+  if(!el || !el.id) return null;
+  const text = el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && ['text', 'search', 'number', 'email', 'tel', 'url', ''].includes(el.type || ''));
+  if(!text) return null;
+  const sel = k => { try{ return el[k]; }catch(e){ return null; } }; // number fields throw
+  return {id: el.id, value: el.value, start: sel('selectionStart'), end: sel('selectionEnd')};
+}
+function capturePostureState(){
+  const sheets = [...document.querySelectorAll('.set-sheet.active, .sub-modal-overlay.active')].filter(s => s.id)
+    .map(s => ({id: s.id, values: [...s.querySelectorAll('input[id], textarea[id], select[id]')].map(i => [i.id, i.value])}));
+  const dayCard = document.getElementById('historyDayCard');
+  return {field: postureFieldState(document.activeElement), sheets, historyDay: (dayCard && !dayCard.hidden && dayCard.dataset.date) || null};
+}
+function restorePostureState(st){
+  if(!st) return;
+  for(const sh of st.sheets){
+    const el = document.getElementById(sh.id);
+    if(!el) continue;
+    el.classList.add('active'); // re-docked, never closed by a fold
+    for(const [id, v] of sh.values){ const f = document.getElementById(id); if(f && f.value !== v) f.value = v; }
+  }
+  if(st.historyDay && isOpenPosture() && typeof showHistoryDayPane === 'function') showHistoryDayPane(st.historyDay);
+  const f = st.field && document.getElementById(st.field.id);
+  if(f && f.isConnected){
+    if(f.value !== st.field.value) f.value = st.field.value;
+    if(document.activeElement !== f){ try{ f.focus({preventScroll: true}); }catch(e){ f.focus(); } }
+    if(st.field.start != null){ try{ f.setSelectionRange(st.field.start, st.field.end); }catch(e){} }
+  }
+}
+(function wirePostureStateKeep(){
+  const mq = window.matchMedia && window.matchMedia(OPEN_POSTURE_QUERY);
+  if(!mq) return;
+  const onChange = ()=>{ const st = capturePostureState(); requestAnimationFrame(()=> restorePostureState(st)); };
+  if(mq.addEventListener) mq.addEventListener('change', onChange);
+  else if(mq.addListener) mq.addListener(onChange);
+})();
 
 // Tapping an exercise header toggles just that exercise. (v3.653, UX-17b: Gym
 // mode's open-foldable switch, where opening one closed the other, went with it.)
