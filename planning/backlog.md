@@ -6991,7 +6991,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - The cover is the most-tested surface in the app (25 suites load `renderUpNext`'s chunk). Every new element is hidden outside a group, so their fixtures don't change.
   - "Log round" commits several sets at once, so it's the one new way to log. It goes through `commitSet` like a chip tap, so saves, PR checks and Undo follow the existing path.
   - **No stored-data change.**
-- **Status:** ready (after BL-101). **Slot 75g** (the owner's pick; without it, BL-103's yoga days would weave correctly but still read "Set 2 of 3").
+- **Status:** done (v3.748, PR #365, on #364); was ready (after BL-101). **Slot 75g** (the owner's pick; without it, BL-103's yoga days would weave correctly but still read "Set 2 of 3").
 
 ### UX-95: Interval groups run as a countdown on the cover (option C), with a generated sound and the wake lock
 - **Why:** the owner's pick 1 for intervals, and picks 3 and 6. Rendered in `rounds-tabata.png`. A Tabata is 8 × (20 s on, 10 s off): no one can tap Log and read a rest pill inside a 10 s gap. Seconds Pro is a paid interval timer, with spoken interval names and warnings before each interval ([App Store](https://apps.apple.com/us/app/seconds-pro-interval-timer-for-hiit-tabata/id363978811)), but it logs nothing. Here the countdown *is* the log: each finished work interval becomes a set.
