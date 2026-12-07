@@ -7431,7 +7431,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Files:** `index.html` (`PROGRESSION_LADDERS`, `ladderStep`, BL-111's pools; `APP_VERSION`; `WHATS_NEW`), `content-exercises.js`, `sw.js`, the test.
 - **Risk:** low; nothing uses the new rungs until BL-119, except the picker on Bodyweight and Calisthenics.
 - **Sources:** [PET11] Petersen et al. 2011, AJSM 39(11):2296-2303 (Nordic introduction at 2×5, once a week).
-- **Status:** ready (after BL-44). Roadmap slot 88c1 (owner "All recommended", 2026-12-06). No stored data.
+- **Status:** done (v3.775, PR #394); was ready (after BL-44). Roadmap slot 88c1 (owner "All recommended", 2026-12-06). No stored data.
 
 ### BL-119: The Bodyweight rebuild: full body at 2–3 days, upper/lower at 4+, home equipment only — **stored-data change**
 - **Why (exercise-auditor, home audit and BL-86 sign-off; tier (b) approved 2026-12-06):**
