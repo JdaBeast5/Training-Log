@@ -81,10 +81,72 @@ test('criterion 3: history kept: every pose keeps its position and slotIdOf on t
   assert.deepStrictEqual(r, []);
 });
 
-test('criterion 4: every authored group is a flow with roundRest 30 and no itemRest', (assert)=>{
-  const r = sbx(`__capture.push(${ALL_DAYS}.flatMap(([w, id, ex]) => ex.filter(e => e.group).map(e => [w + ' ' + id, e.group])));`);
-  assert.strictEqual(r.length, 65, 'anchor: 65 groups');
+test('criterion 4: every authored flow has roundRest 30 and no itemRest', (assert)=>{
+  // v3.752 (BL-104): the flows only (circuits are BL-104's, below).
+  const r = sbx(`__capture.push(${ALL_DAYS}.flatMap(([w, id, ex]) => ex.filter(e => e.group && e.group.kind === 'flow').map(e => [w + ' ' + id, e.group])));`);
+  assert.strictEqual(r.length, 65, 'anchor: 65 flows');
   for(const [where, g] of r){ assert.strictEqual(g.roundRest, 30, where); assert.ok(!('itemRest' in g), where); assert.strictEqual(g.kind, 'flow', where); }
+});
+
+
+// ---- v3.752 (BL-104): the circuits run in rounds --------------------------------
+// Boxing S&C d6, Hyrox d4 and d6, Pilates d2 and d4, Obesity-Modified d5 and
+// Diabetes d5 (Walking left after the group), and every variant copy of those
+// days (22 blocks), carry group: {kind:'circuit', size, roundRest} on their
+// first exercise. BEFORE_104 is those blocks as v3.751 wrote them.
+// Sabotage: tag Walking into Diabetes d5's group and criterion 1 fails.
+const BEFORE_104 = {"boxing-d6": [[["Burpees", "4\u00d710"], ["Mountain Climbers", "3\u00d720"], ["Side Plank", "3\u00d720-30s/side"], ["Farmer's Carry", "3\u00d730s"]], [["Burpees", "4\u00d710"], ["Mountain Climbers", "3\u00d720"], ["Side Plank", "3\u00d720-30s/side"], ["Farmer's Carry", "3\u00d730s"]], [["Burpees", "4\u00d710"], ["Mountain Climbers", "3\u00d720"], ["Side Plank", "3\u00d720-30s/side"], ["Farmer's Carry", "3\u00d730s"]]], "hyrox-d4": [[["Wall Balls", "5\u00d715"], ["Burpee Broad Jumps", "4\u00d710"], ["Sandbag Lunges", "4\u00d720 (10/leg)"], ["SkiErg Intervals", "6\u00d7250m"]], [["Wall Balls", "5\u00d715"], ["Burpee Broad Jumps", "4\u00d710"], ["Sandbag Lunges", "4\u00d720 (10/leg)"], ["SkiErg Intervals", "6\u00d7250m"]], [["Wall Balls", "5\u00d715"], ["Burpee Broad Jumps", "4\u00d710"], ["Sandbag Lunges", "4\u00d720 (10/leg)"], ["SkiErg Intervals", "6\u00d7250m"]], [["Wall Balls", "5\u00d715"], ["Burpee Broad Jumps", "4\u00d710"], ["Sandbag Lunges", "4\u00d720 (10/leg)"], ["SkiErg Intervals", "6\u00d7250m"]]], "hyrox-d6": [[["Farmers Carry (Heavy)", "4\u00d740m"], ["Sandbag Lunges", "3\u00d720 (10/leg)"], ["Rowing Machine Intervals", "4\u00d7500m"], ["Wall Balls", "3\u00d720"]], [["Farmers Carry (Heavy)", "4\u00d740m"], ["Sandbag Lunges", "3\u00d720 (10/leg)"], ["Rowing Machine Intervals", "4\u00d7500m"], ["Wall Balls", "3\u00d720"]], [["Farmers Carry (Heavy)", "4\u00d740m"], ["Sandbag Lunges", "3\u00d720 (10/leg)"], ["Rowing Machine Intervals", "4\u00d7500m"], ["Wall Balls", "3\u00d720"]]], "pilates-d2": [[["Single Leg Stretch", "2\u00d710/side"], ["Double Leg Stretch", "2\u00d78-10"], ["Criss-Cross", "2\u00d710/side"], ["Spine Stretch Forward", "2\u00d76-8"]], [["Single Leg Stretch", "2\u00d710/side"], ["Double Leg Stretch", "2\u00d78-10"], ["Criss-Cross", "2\u00d710/side"], ["Spine Stretch Forward", "2\u00d76-8"]], [["Single Leg Stretch", "2\u00d710/side"], ["Double Leg Stretch", "2\u00d78-10"], ["Criss-Cross", "2\u00d710/side"], ["Spine Stretch Forward", "2\u00d76-8"]], [["Single Leg Stretch", "2\u00d710/side"], ["Double Leg Stretch", "2\u00d78-10"], ["Criss-Cross", "2\u00d710/side"], ["Spine Stretch Forward", "2\u00d76-8"]], [["Single Leg Stretch", "2\u00d710/side"], ["Double Leg Stretch", "2\u00d78-10"], ["Criss-Cross", "2\u00d710/side"], ["Spine Stretch Forward", "2\u00d76-8"]], [["Single Leg Stretch", "2\u00d710/side"], ["Double Leg Stretch", "2\u00d78-10"], ["Criss-Cross", "2\u00d710/side"], ["Spine Stretch Forward", "2\u00d76-8"]]], "pilates-d4": [[["Rolling Like a Ball", "2\u00d78-10"], ["Single Leg Circles", "2\u00d76/direction/side"], ["Saw", "2\u00d75/side"], ["Plank", "2\u00d730-45s"]], [["Rolling Like a Ball", "2\u00d78-10"], ["Single Leg Circles", "2\u00d76/direction/side"], ["Saw", "2\u00d75/side"], ["Plank", "2\u00d730-45s"]], [["Rolling Like a Ball", "2\u00d78-10"], ["Single Leg Circles", "2\u00d76/direction/side"], ["Saw", "2\u00d75/side"], ["Plank", "2\u00d730-45s"]], [["Rolling Like a Ball", "2\u00d78-10"], ["Single Leg Circles", "2\u00d76/direction/side"], ["Saw", "2\u00d75/side"], ["Plank", "2\u00d730-45s"]]], "obesity-d5": [[["Bodyweight Squat", "2\u00d712"], ["Wall Push-up", "2\u00d712"], ["Seated Cable Row", "2\u00d712"], ["Glute Bridge", "2\u00d712"]]], "diabetes-d5": [[["Bodyweight Squat", "2\u00d712"], ["Wall Push-up", "2\u00d712"], ["Seated Cable Row", "2\u00d712"], ["Walking", "10 min"]]]};
+const MED = [extractConst(src, 'MEDICAL_STYLES'), extractConst(src, 'GROUP_EXTRA_ROUNDS'), ...['groupProgression', 'suggestRepProgression', 'parseTopRep'].map(f => extractFunction(src, f)),
+  "var selectedLogDate = '2026-12-07'; var exerciseInfo = {};"];
+const med = body => runSandbox([...CHUNKS, ...MED], body)[0];
+
+test('BL-104 criterion 1: exerciseGroups returns exactly the circuits', (assert)=>{
+  const want = {
+    'boxingsc d6': [['circuit', 0, 4, 4, 90, 0]], 'hyrox d4': [['circuit', 0, 4, 6, 90, 0]], 'hyrox d6': [['circuit', 0, 4, 4, 90, 0]],
+    'pilates d2': [['circuit', 0, 4, 2, 60, 0]], 'pilates d4': [['circuit', 0, 4, 2, 60, 0]],
+  };
+  for(const [k, g] of Object.entries(want)){ const [w, id] = k.split(' '); assert.deepStrictEqual(groupsOf(w, id), g, k); }
+  const m = med(`__capture.push(['obesity', 'diabetes'].map(k => exerciseGroups(MEDICAL_STYLES[k].days.d5.exercises).map(g => [g.kind, g.start, g.size, g.rounds, g.roundRest, g.itemRest])))`);
+  assert.deepStrictEqual(m, [[['circuit', 0, 4, 2, 60, 0]], [['circuit', 0, 3, 2, 60, 0]]], 'Obesity d5 and Diabetes d5 (Walking after the group)');
+});
+
+test('BL-104 criterion 2: doses and history keys unchanged on every matched block (22)', (assert)=>{
+  const now = med(`const days = ${ALL_DAYS}; Object.entries(MEDICAL_STYLES).forEach(([k, st]) => Object.entries(st.days || {}).forEach(([id, d]) => d && d.exercises && days.push(['medical:' + k, id, d.exercises])));
+    const out = {}; for(const [, , ex] of days) if(ex.some(e => e.group && e.group.kind === 'circuit')){ const k = ex.map(e => e.name).join('|'); (out[k] = out[k] || []).push(ex.map(e => [e.name, e.sets])); }
+    __capture.push(out);`);
+  let blocks = 0;
+  const fmt = arr => arr.map(b => b.map(([n, s]) => n + ' ' + s).join('; ')).sort();
+  for(const [kind, list] of Object.entries(BEFORE_104)){
+    const after = now[list[0].map(([n]) => n).join('|')] || [];
+    assert.deepStrictEqual(fmt(after), fmt(list), kind + ': same exercises, same order, same doses');
+    blocks += list.length;
+  }
+  assert.strictEqual(blocks, 22, 'anchor: 22 blocks');
+});
+
+test('BL-104 criterion 3: on the medical days a perfect two-session log progresses nothing', (assert)=>{
+  const r = med(`const out = [];
+    for(const k of ['obesity', 'diabetes']){
+      const ex = MEDICAL_STYLES[k].days.d5.exercises, g = exerciseGroups(ex)[0];
+      const log = e => ['2026-12-01', '2026-12-04'].map(date => ({date, sets: Array.from({length: parseSetCount(e.sets)}, () => ({reps: parseTopRep(e.sets)}))}));
+      out.push(groupProgression(g, ex.slice(g.start, g.start + g.size).map(e => ({ex: e, log: log(e)})), 'medical'));
+      out.push(...ex.slice(g.start, g.start + g.size).map(e => suggestRepProgression(log(e), e, 'medical', 'circuit')));
+    }
+    __capture.push(out);`);
+  assert.ok(r.length === 9 && r.every(v => v === null), JSON.stringify(r));
+});
+
+test('BL-104 criterion 4: Boxing S&C d6 estimates its work plus 4 × 90 s, less than with a rest after every set', (assert)=>{
+  const FNS = ['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'getDefaultRestSeconds', 'parseEstimatedMinutes', 'groupIntoUnits', 'unitMinutes', 'totalMinutesForUnits', 'exerciseWorkMinutes'];
+  const info = extractConst(require('fs').readFileSync(require('path').join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
+  const r = runSandbox([...CHUNKS, info, ...['EXERCISE_MOVE', 'WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT', 'EXERCISE_TRANSITION_MINUTES', 'WARMUP_RAMP_MINUTES'].map(c => extractConst(src, c)), ...FNS.map(f => extractFunction(src, f))],
+    `const ex = programs.boxingsc.days.d6.exercises; const g = exerciseGroups(ex)[0];
+     const work = ex.reduce((s, e) => s + exerciseWorkMinutes(e), 0);
+     const perSet = ex.map(e => ({name: e.name, sets: e.sets})).reduce((s, e) => s + parseEstimatedMinutes(e, parseSetCount(e.sets)) + EXERCISE_TRANSITION_MINUTES, 0);
+     __capture.push({unit: unitMinutes(ex), work, rounds: g.rounds, perSet, label: programs.boxingsc.days.d6.duration});`)[0];
+  assert.ok(Math.abs(r.unit - (r.work + 4 * 90 / 60 + 1)) < 1e-9, JSON.stringify(r));
+  assert.ok(r.unit < r.perSet, 'the round rest replaces the rest after every set');
+  assert.strictEqual(r.label, '~35 min', 'the label is left as written (flagged in the PR)');
 });
 
 run();
