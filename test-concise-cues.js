@@ -51,10 +51,11 @@ function cues(){
 // 2026-11-30 (v3.710, BL-37): +1 Seated Leg Curl with 3 cues (336 -> 337, 1018 -> 1021).
 // 2026-11-30 (v3.711, BL-38): +1 Incline DB Curl with 3 cues (337 -> 338, 1021 -> 1024).
 // 2026-12-07 (v3.759, BL-40): +1 Wall Squat (isometric) with 3 cues (338 -> 339, 1024 -> 1027).
-test('REAL data: no cue was dropped — 339 exercises, 1027 cues', (assert)=>{
+// 2026-12-07 (v3.766, BL-44): +9 ladder rungs with 3 cues each (339 -> 348, 1027 -> 1054).
+test('REAL data: no cue was dropped — 348 exercises, 1054 cues', (assert)=>{
   const c = cues();
-  assert.strictEqual(Object.keys(c).length, 339);
-  assert.strictEqual(Object.values(c).flat().length, 1027);
+  assert.strictEqual(Object.keys(c).length, 348);
+  assert.strictEqual(Object.values(c).flat().length, 1054);
 });
 
 test('REAL data: cues over 24 words are down to ' + OVER_24_LEFT, (assert)=>{

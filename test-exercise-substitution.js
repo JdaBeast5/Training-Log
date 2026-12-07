@@ -16,6 +16,10 @@ const staticChunks = [
   extractFunction(src, 'exKey'),
   extractFunction(src, 'subSelectionKey'),
   extractFunction(src, 'subVariantOf'),
+  // 2026-12-07 (v3.766, BL-44): applyExerciseSubs accepts the picker's list (listedSubsFor: BL-111's
+  // home lists, then the ladder's rungs) as well as EXERCISE_SUBS.
+  ...['PROGRESSION_LADDERS', 'HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HOME_EXERCISE_SUBS_SHARED', 'HOME_EXERCISE_SUBS'].map(n => extractConst(src, n)), 'var _homeSwapPools = null;',
+  ...['homeSwapPool', 'swapOptionsFor', 'ladderOf', 'listedSubsFor'].map(f => extractFunction(src, f)),
 ];
 
 const { test, run } = makeRunner('test-exercise-substitution.js');
@@ -295,7 +299,8 @@ test('BL-92 criterion 4: a body-goal focus row is still never swapped, even with
 const SWAP_CHUNKS = [extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), extractConst(src, 'EXERCISE_SUBS'),
   ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HOME_EXERCISE_SUBS_SHARED', 'HOME_EXERCISE_SUBS'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
   extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {consts: false}), ...['homeSwapPool', 'swapOptionsFor', 'slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog',
-    'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners', 'openExerciseSubModal', 'applyExerciseSubs'].map(f => extractFunction(src, f))];
+    'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners', 'openExerciseSubModal', 'applyExerciseSubs',
+    'ladderOf', 'listedSubsFor'].map(f => extractFunction(src, f)), extractConst(src, 'PROGRESSION_LADDERS')]; // ladderOf, listedSubsFor: 2026-12-07 (v3.766, BL-44)
 function picker(program, store = {}){
   const { window: w } = runJsdom('<div id="subModalOverlay"><div id="subModalTitle"></div><div id="subModalOptions"></div></div>', `
     var activeProgram = ${JSON.stringify(program)}, activeDay = 'd1', activeMartialArt = 'boxing', activeCyclingStyle = 'road', activeWatersportsStyle = 'surfing', activeMedicalStyle = 'diabetes';
@@ -319,7 +324,9 @@ test('BL-111 criterion 1 (sweep): on Bodyweight and Calisthenics, every option t
       if(!p.w.swapOptionsFor(ex.name, program)) continue;
       const opts = await p.options(ex);
       listed++;
-      for(const o of opts) assert.ok(pool.has(o), `${program}: ${ex.name} lists ${o}`);
+      // 2026-12-07 (v3.766, BL-44): a ladder's rungs follow the home list, pool or not (the amendment's criterion 5).
+      const ladder = p.w.eval(`JSON.stringify(ladderOf(${JSON.stringify(ex.name)}) || [])`);
+      for(const o of opts) assert.ok(pool.has(o) || JSON.parse(ladder).includes(o), `${program}: ${ex.name} lists ${o}`);
     }
     counts[program] = {rows, listed};
   }
@@ -331,10 +338,12 @@ test('BL-111 criterion 1 (sweep): on Bodyweight and Calisthenics, every option t
 
 test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and Wall Push-up, not Bench Press; Pull-ups (or assisted) never lists Lat Pulldown', async (assert)=>{
   const p = picker('bodyweight');
-  assert.deepStrictEqual(await p.options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Decline Push-up', 'Wall Push-up']);
+  // 2026-12-07 (v3.766, BL-44): then the push-up ladder's other rungs, easiest first (its amended criterion 5).
+  assert.deepStrictEqual(await p.options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Decline Push-up', 'Wall Push-up', 'Knee Push-up', 'Incline Push-up']);
   const pull = await p.options({name: 'Pull-ups (or assisted)', sets: '3×AMRAP'});
   assert.ok(!pull.includes('Lat Pulldown'), pull.join(', '));
-  assert.deepStrictEqual(pull, ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row']);
+  // 2026-12-07 (v3.766, BL-44): then the pull-up ladder's easier rung.
+  assert.deepStrictEqual(pull, ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row', 'Negative Pull-up']);
   assert.deepStrictEqual(await picker('calisthenics').options({name: 'Triceps Dip', sets: '3×10'}), ['Triceps Dip', 'Dip (Bar/Ring)', 'Push-up']);
   // A name left with nothing (Bulgarian Split Squat's swaps are gym moves) has no swap icon there.
   // 2026-12-07 (v3.739, BL-112): Calf Raise now keeps Single-Leg Calf Raise (in the pool since BL-112).
@@ -343,7 +352,8 @@ test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and 
 });
 
 test('BL-111 criterion 3: on strength, Push-up still lists Bench Press and Decline Push-up (unchanged)', async (assert)=>{
-  assert.deepStrictEqual(await picker('strength').options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Bench Press', 'Decline Push-up']);
+  // 2026-12-07 (v3.766, BL-44): the library swaps are unchanged and lead; the ladder's rungs follow (its criterion 1).
+  assert.deepStrictEqual(await picker('strength').options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Bench Press', 'Decline Push-up', 'Wall Push-up', 'Knee Push-up', 'Incline Push-up']);
 });
 
 test('BL-111 criterion 4: a stored "Lat Pulldown" on Bodyweight\'s pull slot still applies, with its :sub: key', async (assert)=>{

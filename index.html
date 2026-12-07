@@ -8113,7 +8113,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.765';
+const APP_VERSION = '3.766';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10269,6 +10269,8 @@ const WHATS_NEW = {
   ]},  '3.765': { headline: 'Olympic lifting by percentage', points: [
     'Snatch, clean & jerk, the power variants and the pulls now suggest a weight band from your best snatch or clean & jerk in the last 12 weeks, rising week by week; week 4 adds up to 3 heavy singles.',
     'Misses count: two at one weight suggests dropping back, and three in a session says finish the lift and move on.',
+  ]},  '3.766': { headline: 'Bodyweight ladders', points: [
+    'Push-ups, pike push-ups, pull-ups, the front lever, the L-sit and the pistol squat now have easier and harder steps in Swap, and Today names the next one when you are ready (or when a step is too hard).',
   ]},
 };
 
@@ -15910,6 +15912,65 @@ function swapOptionsFor(name, program){
   const list = !pool ? EXERCISE_SUBS[name]
     : (HOME_EXERCISE_SUBS[program][name] || (EXERCISE_SUBS[name] || []).filter(n => pool.has(n)));
   return list && list.length ? list : null;
+}
+// v3.766 (BL-44, audit H-8): bodyweight progression ladders, easiest first.
+// The push-up ladder follows measured loads (Ebben et al. 2011: knee 49% of
+// body mass, a 30 cm incline 55%, the floor 64%, feet up 70%), so the knee
+// push-up sits below the incline. Bench dip -> bar dip is left out on purpose
+// (end-range shoulder extension). The rungs swap through the existing picker.
+const PROGRESSION_LADDERS = [
+  ['Wall Push-up', 'Knee Push-up', 'Incline Push-up', 'Push-up', 'Decline Push-up'],
+  ['Pike Push-up', 'Elevated Pike Push-up'],
+  ['Negative Pull-up', 'Pull-ups (or assisted)'],
+  ['Tuck Front Lever', 'Advanced Tuck Front Lever', 'Straddle Front Lever', 'Front Lever Hold'],
+  ['Tuck L-sit Hold', 'L-sit Hold'],
+  ['Box Pistol Squat', 'Pistol Squat'],
+];
+function ladderOf(name){ return PROGRESSION_LADDERS.find(l => l.includes(name)) || null; }
+// The one list of what a slot may be swapped to: its swaps (BL-111's home
+// lists on Bodyweight and Calisthenics), then its ladder's other rungs not
+// already listed, easiest first. null when there are none.
+function listedSubsFor(name, program){
+  const base = swapOptionsFor(name, program) || [];
+  const ladder = ladderOf(name);
+  const out = [...base, ...(ladder ? ladder.filter(n => n !== name && !base.includes(n)) : [])];
+  return out.length ? out : null;
+}
+// A row's next rung from its own history ({dir, to} | null): up when BL-11
+// says "harder variation", an AMRAP's every set passed 15, or a short hold
+// (top 30 s or less) reached its top on every set, two sessions running; down
+// when every set fell below the bottom (an AMRAP: a first set under 5) two
+// sessions running. At the top of a ladder, up is words only, on a row with a
+// weight field. Never on medical or senior, custom or body-goal rows.
+function ladderStep(ex, log, program){
+  if(!ex || program === 'medical' || program === 'senior' || ex.isCustom || ex.isBodyGoalFocus) return null;
+  const ladder = ladderOf(ex.name);
+  if(!ladder) return null;
+  const at = ladder.indexOf(ex.name);
+  const past = [...(log || [])].filter(e => e && e.date !== selectedLogDate && Array.isArray(e.sets))
+    .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 2);
+  if(past.length < 2) return null;
+  const done = past.map(e => e.sets.filter(st => st && st.reps != null && st.reps !== '').map(st => Number(st.reps)));
+  if(done.some(d => !d.length)) return null;
+  const sets = ex.sets || '';
+  const hold = /×\s*(\d+)(?:\s*-\s*(\d+))?\s*(?:s|secs?|seconds?)\b/i.exec(sets);
+  const amrap = /AMRAP/i.test(sets);
+  const top = hold ? Number(hold[2] || hold[1]) : parseTopRep(sets);
+  const bottom = hold ? Number(hold[1]) : parseBottomRep(sets);
+  const rep = suggestRepProgression(log, ex, program);
+  const up = !!(rep && rep.harder) || (amrap && done.every(d => d.every(r => r > 15)))
+    || (!!hold && top <= 30 && done.every(d => d.every(r => r >= top)));
+  if(up){
+    if(ladder[at + 1]) return {dir: 'up', to: ladder[at + 1]};
+    return ex.noWeight ? null : {dir: 'up', to: null};
+  }
+  const down = amrap ? done.every(d => d[0] < 5) : (bottom != null && done.every(d => d.every(r => r < bottom)));
+  return down && at > 0 ? {dir: 'down', to: ladder[at - 1]} : null;
+}
+function ladderStepWords(step){
+  if(!step) return '';
+  if(step.dir === 'down') return `Too hard today? ${step.to} is one step easier: tap Swap.`;
+  return step.to ? `Ready for ${step.to}: tap Swap and pick it.` : 'Add load or a 3-second lowering.';
 }
 
 let dayDefs = programs[activeProgram].days;
@@ -30524,7 +30585,10 @@ function subVariantOf(ex){
 async function applyExerciseSubs(exercises, program, dayId){
   await Promise.all(exercises.map(async (ex, i)=>{
     if(!ex || ex.isBodyGoalFocus) return;
-    if(!EXERCISE_SUBS[ex.name]) return;
+    // v3.766 (BL-44): the picker's own list (home swaps, ladder rungs), and the
+    // library's swaps, so a choice stored before BL-111 narrowed a home list still applies.
+    const listed = [...(EXERCISE_SUBS[ex.name] || []), ...(listedSubsFor(ex.name, program) || [])];
+    if(!listed.length) return;
     let subName = null;
     try{
       const res = await window.storage.get(subSelectionKey(program, dayId, slotIdOf(ex, i))); // v3.561 (BL-72)
@@ -30534,7 +30598,7 @@ async function applyExerciseSubs(exercises, program, dayId){
     // for the slot's current exercise. Read-time only; nothing is deleted, so
     // if the exercise returns, the old choice applies again. Known limit: a
     // choice also listed for the new exercise (a shared alternate) still applies.
-    if(subName && subName !== ex.name && (EXERCISE_SUBS[ex.name] || []).includes(subName)){
+    if(subName && subName !== ex.name && listed.includes(subName)){
       // v3.564 (BL-35): swapping a replaced slot back to its old exercise
       // restores the old prescription, so new sets match the ones on that key.
       const sets = (subName === ex.legacyName && ex.legacySets) ? ex.legacySets : ex.sets;
@@ -30858,7 +30922,7 @@ function formatLastLoggedSummary(log){
 
 async function openExerciseSubModal(idx, ex){
   const baseName = ex.__originalName || ex.name;
-  const alts = swapOptionsFor(baseName, activeProgram); // v3.738 (BL-111): home programs list home moves
+  const alts = listedSubsFor(baseName, activeProgram); // v3.738 (BL-111): home moves; v3.766 (BL-44): then the ladder's rungs
   if(!alts) return; // shouldn't happen — the swap control is only ever shown when alts exist
   subModalCurrentIdx = idx;
 
@@ -30874,7 +30938,9 @@ async function openExerciseSubModal(idx, ex){
     // old exercise shows the plain key's history and the new one its own.
     const variant = subVariantOf({...ex, name, __isSubbed: name !== baseName});
     const log = await getExLog(activeDay, slotIdOf(ex, idx), variant); // v3.561 (BL-72)
-    return {name, isDefault: name === baseName, summary: formatLastLoggedSummary(entriesForExercise(log, name))}; // v3.535 (BL-51)
+    const ladder = ladderOf(baseName); // v3.766 (BL-44): a rung says which way it goes
+    const step = ladder && ladder.includes(name) && name !== baseName ? (ladder.indexOf(name) < ladder.indexOf(baseName) ? 'Easier' : 'Harder') : '';
+    return {name, isDefault: name === baseName, step, summary: formatLastLoggedSummary(entriesForExercise(log, name))}; // v3.535 (BL-51)
   }));
 
   optionsEl.innerHTML = rows.map(r=>{
@@ -30882,7 +30948,7 @@ async function openExerciseSubModal(idx, ex){
     return `
       <div class="sub-option ${isSelected ? 'selected' : ''}" data-name="${escapeHtml(r.name)}">
         <div class="sub-option-text">
-          <div class="sub-option-name">${escapeHtml(r.name)}${r.isDefault ? '<span class="sub-option-default-tag">Default</span>' : ''}</div>
+          <div class="sub-option-name">${escapeHtml(r.name)}${r.isDefault ? '<span class="sub-option-default-tag">Default</span>' : ''}${r.step ? `<span class="sub-option-default-tag">${r.step}</span>` : ''}</div>
           <div class="sub-option-history">${r.summary}</div>
         </div>
         ${isSelected ? `<span class="sub-option-check">${icon('check', {size:'15px'})}</span>` : ''}
@@ -33290,6 +33356,8 @@ async function renderWorkout(){
       const badgeInfo = buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx, sourceNote, prior});
       badge = meetRest ? `<div class="progress-badge">Meet in ${meetDaysOut} day${meetDaysOut === 1 ? '' : 's'}: rest from lifting.</div>` // v3.764 (BL-41)
         : topSingle ? topSingleBadgeHtml(ex, tsCtx) : badgeInfo.html; // v3.763 (BL-41)
+      const rung = ladderStep(ex, ownLogs[i], activeProgram); // v3.766 (BL-44): name the next rung
+      if(!badge && rung) badge = `<div class="progress-badge">${escapeHtml(ladderStepWords(rung))}</div>`;
       if(!badge && repSug) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
       if(!badge && activeProgram === 'running') badge = runningProgressionBadge(ex, {week: mesoWeek, inDeloadWeek, longestM: runLongestM, prior}); // v3.578 (BL-43)
 
@@ -33578,7 +33646,7 @@ async function renderWorkout(){
     }
 
     const subBaseName = ex.__originalName || ex.name;
-    const hasSubs = !!swapOptionsFor(subBaseName, activeProgram); // v3.738 (BL-111)
+    const hasSubs = !!listedSubsFor(subBaseName, activeProgram); // v3.738 (BL-111); v3.766 (BL-44)
     const subTagHtml = ex.__isSubbed ? `<span class="super-tag sub-tag">Swapped from ${escapeHtml(ex.__originalName)}</span>` : '';
     const swapIconHtml = hasSubs ? ` <span class="ex-swap-icon">${icon('swap')}</span>` : '';
 
