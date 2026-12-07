@@ -170,4 +170,37 @@ test('BL-105 criteria 1-3: all 5 copies read 8×20s with the interval group; "8 
   assert.strictEqual(r.slot, r.slotOld, 'same history key');
 });
 
+// ---- v3.754 (BL-106): rehab, prenatal, postpartum and Senior sequences -----------
+// Postpartum d1 (breath and pelvic floor, 30 s), Prenatal d5 (three moves,
+// 60 s; the pelvic-floor breath after), Senior d2 and d6 (five moves, 60 s),
+// and their variant copies (11 blocks): group {kind:'rehab', ...}. They never
+// add rounds (BL-102's cap). BEFORE_106 is those blocks as v3.753 wrote them.
+const BEFORE_106 = {"senior-d2": [[["Single-Leg Balance", "3\u00d720-30s/side"], ["Heel-to-Toe Walk", "3\u00d710 steps"], ["Clamshell", "2\u00d712-15/side"], ["Bird Dog", "2\u00d78-10/side"], ["Ankle Circles", "2\u00d710/direction"]], [["Single-Leg Balance", "3\u00d720-30s/side"], ["Heel-to-Toe Walk", "3\u00d710 steps"], ["Clamshell", "2\u00d712-15/side"], ["Bird Dog", "2\u00d78-10/side"], ["Ankle Circles", "2\u00d710/direction"]], [["Single-Leg Balance", "3\u00d720-30s/side"], ["Heel-to-Toe Walk", "3\u00d710 steps"], ["Clamshell", "2\u00d712-15/side"], ["Bird Dog", "2\u00d78-10/side"], ["Ankle Circles", "2\u00d710/direction"]], [["Single-Leg Balance", "3\u00d720-30s/side"], ["Heel-to-Toe Walk", "3\u00d710 steps"], ["Clamshell", "2\u00d712-15/side"], ["Bird Dog", "2\u00d78-10/side"], ["Ankle Circles", "2\u00d710/direction"]], [["Single-Leg Balance", "3\u00d720-30s/side"], ["Heel-to-Toe Walk", "3\u00d710 steps"], ["Clamshell", "2\u00d712-15/side"], ["Bird Dog", "2\u00d78-10/side"], ["Ankle Circles", "2\u00d710/direction"]], [["Single-Leg Balance", "3\u00d720-30s/side"], ["Heel-to-Toe Walk", "3\u00d710 steps"], ["Clamshell", "2\u00d712-15/side"], ["Bird Dog", "2\u00d78-10/side"], ["Ankle Circles", "2\u00d710/direction"]]], "senior-d6": [[["Heel-to-Toe Walk", "2\u00d710 steps"], ["Cat-Cow Mobility", "2\u00d78-10"], ["Hip CARs", "2\u00d75/direction"], ["Marching in Place", "2\u00d730-45s"], ["Plank", "2\u00d715-20s"]], [["Heel-to-Toe Walk", "2\u00d710 steps"], ["Cat-Cow Mobility", "2\u00d78-10"], ["Hip CARs", "2\u00d75/direction"], ["Marching in Place", "2\u00d730-45s"], ["Plank", "2\u00d715-20s"]], [["Heel-to-Toe Walk", "2\u00d710 steps"], ["Cat-Cow Mobility", "2\u00d78-10"], ["Hip CARs", "2\u00d75/direction"], ["Marching in Place", "2\u00d730-45s"], ["Plank", "2\u00d715-20s"]]], "prenatal-d5": [[["Sit-to-Stand", "2\u00d78-10"], ["Bird Dog", "2\u00d78-10/side"], ["Clamshell", "2\u00d712-15/side"], ["Pelvic Floor Connection Breath", "3\u00d710"]]], "postpartum-d1": [[["Diaphragmatic Breathing", "3\u00d710 breaths"], ["Pelvic Floor Connection Breath", "3\u00d710"], ["Pelvic Tilt", "2\u00d710-12"], ["Bird Dog", "2\u00d76-8/side"], ["Dead Bug", "2\u00d76-8/side"]]]};
+test('BL-106 criteria 1-3: the sequences, unchanged doses and keys, no progression, and "Sequence" (never "Circuit") on their tag', (assert)=>{
+  const r = med(`const out = {};
+    const g = d => exerciseGroups(d.exercises).map(x => [x.kind, x.start, x.size, x.rounds, x.roundRest]);
+    out.postpartum = g(MEDICAL_STYLES.postpartum.days.d1); out.prenatal = g(MEDICAL_STYLES.prenatal.days.d5);
+    out.senior2 = g(programs.senior.days.d2); out.senior6 = g(programs.senior.days.d6);
+    const perfect = e => ['2026-12-01', '2026-12-04'].map(date => ({date, sets: Array.from({length: parseSetCount(e.sets)}, () => ({reps: 99}))}));
+    out.prog = [[MEDICAL_STYLES.postpartum.days.d1, 'medical'], [MEDICAL_STYLES.prenatal.days.d5, 'medical'], [programs.senior.days.d2, 'senior'], [programs.senior.days.d6, 'senior'], [programs.senior.days.d2, 'bodyweight']]
+      .map(([d, p]) => { const x = exerciseGroups(d.exercises)[0]; return groupProgression(x, d.exercises.slice(x.start, x.start + x.size).map(e => ({ex: e, log: perfect(e)})), p); });
+    __capture.push(out);`);
+  assert.deepStrictEqual(r.postpartum, [['rehab', 0, 2, 3, 30]]);
+  assert.deepStrictEqual(r.prenatal, [['rehab', 0, 3, 2, 60]], 'the pelvic-floor breath stays after it');
+  assert.deepStrictEqual(r.senior2, [['rehab', 0, 5, 3, 60]]);
+  assert.deepStrictEqual(r.senior6, [['rehab', 0, 5, 2, 60]]);
+  assert.deepStrictEqual(r.prog, [null, null, null, null, null], 'never, on any program (rehab kind)');
+  const tags = runSandbox([extractConst(src, 'ROUND_GROUP_LABELS'), extractFunction(src, 'roundGroupTagText')],
+    `__capture.push([roundGroupTagText({kind:'rehab', rounds:3, roundRest:30}), roundGroupTagText({kind:'rehab', rounds:2, roundRest:60})]);`)[0];
+  assert.deepStrictEqual(tags, ['Sequence · 3 rounds · 30 s rest after each round', 'Sequence · 2 rounds · 1 min rest after each round']);
+  assert.ok(!tags.some(t => /Circuit/.test(t)));
+  const now = med(`const days = ${ALL_DAYS}; Object.entries(MEDICAL_STYLES).forEach(([k, st]) => Object.entries(st.days || {}).forEach(([id, d]) => d && d.exercises && days.push(['medical:' + k, id, d.exercises])));
+    const out = {}; for(const [, , ex] of days) if(ex.some(e => e.group && e.group.kind === 'rehab')){ const k = ex.map(e => e.name).join('|'); (out[k] = out[k] || []).push(ex.map(e => [e.name, e.sets])); }
+    __capture.push(out);`);
+  let blocks = 0;
+  const fmt = arr => arr.map(b => b.map(([n, s]) => n + ' ' + s).join('; ')).sort();
+  for(const [kind, list] of Object.entries(BEFORE_106)){ assert.deepStrictEqual(fmt(now[list[0].map(([n]) => n).join('|')] || []), fmt(list), kind); blocks += list.length; }
+  assert.strictEqual(blocks, 11, 'anchor: 11 blocks');
+});
+
 run();

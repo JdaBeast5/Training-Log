@@ -8090,7 +8090,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.753';
+const APP_VERSION = '3.754';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10207,6 +10207,9 @@ const WHATS_NEW = {
   ]},
   '3.753': { headline: 'The Tabata is a real Tabata', points: [
     'Jump Rope\'s Tabata Intervals is now eight 20 s bouts with 10 s between them, run as a countdown on the cover that logs each bout itself (it was "8 rounds" with a long rest after each).',
+  ]},
+  '3.754': { headline: 'Breath and balance work runs as a sequence', points: [
+    'Postpartum day 1\'s breathing, Prenatal day 5\'s functional moves and Senior\'s balance days now run as a sequence repeated, with rest after each round, as they are taught. They never add rounds by themselves.',
   ]},
 };
 
@@ -12476,7 +12479,7 @@ const programs = {
       d2: {
         label:'Day 2', sub:'Balance & Stability', plate:'p-blue', plateNum:'20', duration:'~30 min',
         exercises:[
-          {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true},
+          {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
           {name:'Heel-to-Toe Walk', sets:'3×10 steps', noWeight:true},
           {name:'Clamshell', sets:'2×12-15/side', noWeight:true},
           {name:'Bird Dog', sets:'2×8-10/side', noWeight:true},
@@ -12510,7 +12513,7 @@ const programs = {
       d6: {
         label:'Day 6', sub:'Balance & Mobility', plate:'p-off', plateNum:'5', duration:'~25 min',
         exercises:[
-          {name:'Heel-to-Toe Walk', sets:'2×10 steps', noWeight:true},
+          {name:'Heel-to-Toe Walk', sets:'2×10 steps', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
           {name:'Cat-Cow Mobility', sets:'2×8-10', noWeight:true},
           {name:'Hip CARs', sets:'2×5/direction', noWeight:true},
           {name:'Marching in Place', sets:'2×30-45s', noWeight:true},
@@ -13597,7 +13600,7 @@ const MEDICAL_STYLES = {
         ]},
       d5: { label:'Day 5', sub:'Functional Strength', plate:'p-green', plateNum:'10', duration:'~30 min',
         exercises:[
-          {name:'Sit-to-Stand', sets:'2×8-10', noWeight:true},
+          {name:'Sit-to-Stand', sets:'2×8-10', noWeight:true, group:{kind:'rehab', size:3, roundRest:60}},
           {name:'Bird Dog', sets:'2×8-10/side', noWeight:true},
           {name:'Clamshell', sets:'2×12-15/side', noWeight:true},
           {name:'Pelvic Floor Connection Breath', sets:'3×10', noWeight:true},
@@ -13619,7 +13622,7 @@ const MEDICAL_STYLES = {
     days: {
       d1: { label:'Day 1', sub:'Foundational Core & Breath', plate:'p-red', plateNum:'25', duration:'~25 min',
         exercises:[
-          {name:'Diaphragmatic Breathing', sets:'3×10 breaths', noWeight:true},
+          {name:'Diaphragmatic Breathing', sets:'3×10 breaths', noWeight:true, group:{kind:'rehab', size:2, roundRest:30}},
           {name:'Pelvic Floor Connection Breath', sets:'3×10', noWeight:true},
           {name:'Pelvic Tilt', sets:'2×10-12', noWeight:true},
           {name:'Bird Dog', sets:'2×6-8/side', noWeight:true},
@@ -22642,7 +22645,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'A relaxed 15-20 min walk if you feel like it — otherwise full rest. This isn\'t a day to push anything.' },
         d3: { label:'Day 3', sub:'Balance & Stability', plate:'p-blue', plateNum:'20', duration:'~30 min',
           exercises:[
-            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true},
+            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
             {name:'Heel-to-Toe Walk', sets:'3×10 steps', noWeight:true},
             {name:'Clamshell', sets:'2×12-15/side', noWeight:true},
             {name:'Bird Dog', sets:'2×8-10/side', noWeight:true},
@@ -22674,7 +22677,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d2: { label:'Day 2', sub:'Balance & Stability', plate:'p-blue', plateNum:'20', duration:'~30 min',
           exercises:[
-            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true},
+            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
             {name:'Heel-to-Toe Walk', sets:'3×10 steps', noWeight:true},
             {name:'Clamshell', sets:'2×12-15/side', noWeight:true},
             {name:'Bird Dog', sets:'2×8-10/side', noWeight:true},
@@ -22715,7 +22718,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d2: { label:'Day 2', sub:'Balance & Stability', plate:'p-blue', plateNum:'20', duration:'~30 min',
           exercises:[
-            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true},
+            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
             {name:'Heel-to-Toe Walk', sets:'3×10 steps', noWeight:true},
             {name:'Clamshell', sets:'2×12-15/side', noWeight:true},
             {name:'Bird Dog', sets:'2×8-10/side', noWeight:true},
@@ -22765,7 +22768,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d2: { label:'Day 2', sub:'Balance & Stability', plate:'p-blue', plateNum:'20', duration:'~30 min',
           exercises:[
-            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true},
+            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
             {name:'Heel-to-Toe Walk', sets:'3×10 steps', noWeight:true},
             {name:'Clamshell', sets:'2×12-15/side', noWeight:true},
             {name:'Bird Dog', sets:'2×8-10/side', noWeight:true},
@@ -22794,7 +22797,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d6: { label:'Day 6', sub:'Balance & Mobility', plate:'p-off', plateNum:'5', duration:'~25 min',
           exercises:[
-            {name:'Heel-to-Toe Walk', sets:'2×10 steps', noWeight:true},
+            {name:'Heel-to-Toe Walk', sets:'2×10 steps', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
             {name:'Cat-Cow Mobility', sets:'2×8-10', noWeight:true},
             {name:'Hip CARs', sets:'2×5/direction', noWeight:true},
             {name:'Marching in Place', sets:'2×30-45s', noWeight:true},
@@ -22826,7 +22829,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d2: { label:'Day 2', sub:'Balance & Stability', plate:'p-blue', plateNum:'20', duration:'~30 min',
           exercises:[
-            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true},
+            {name:'Single-Leg Balance', sets:'3×20-30s/side', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
             {name:'Heel-to-Toe Walk', sets:'3×10 steps', noWeight:true},
             {name:'Clamshell', sets:'2×12-15/side', noWeight:true},
             {name:'Bird Dog', sets:'2×8-10/side', noWeight:true},
@@ -22855,7 +22858,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d6: { label:'Day 6', sub:'Balance & Mobility', plate:'p-off', plateNum:'5', duration:'~25 min',
           exercises:[
-            {name:'Heel-to-Toe Walk', sets:'2×10 steps', noWeight:true},
+            {name:'Heel-to-Toe Walk', sets:'2×10 steps', noWeight:true, group:{kind:'rehab', size:5, roundRest:60}},
             {name:'Cat-Cow Mobility', sets:'2×8-10', noWeight:true},
             {name:'Hip CARs', sets:'2×5/direction', noWeight:true},
             {name:'Marching in Place', sets:'2×30-45s', noWeight:true},
