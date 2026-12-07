@@ -323,8 +323,10 @@ test('BL-111 criterion 1 (sweep): on Bodyweight and Calisthenics, every option t
     }
     counts[program] = {rows, listed};
   }
-  // The rows checked (each day's rows, default and variants) and the pickers that opened, at v3.738.
-  assert.deepStrictEqual(counts, {bodyweight: {rows: 118, listed: 71}, calisthenics: {rows: 103, listed: 47}});
+  // The rows checked (each day's rows, default and variants) and the pickers that opened.
+  // 2026-12-07 (v3.739, BL-112): Clamshell and Single-Leg Calf Raise joined the pool (the home
+  // body-goal rows), so Calf Raise swaps to Single-Leg Calf Raise: 5 more pickers on each (v3.738: 71 / 47).
+  assert.deepStrictEqual(counts, {bodyweight: {rows: 118, listed: 76}, calisthenics: {rows: 103, listed: 52}});
 });
 
 test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and Wall Push-up, not Bench Press; Pull-ups (or assisted) never lists Lat Pulldown', async (assert)=>{
@@ -334,8 +336,10 @@ test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and 
   assert.ok(!pull.includes('Lat Pulldown'), pull.join(', '));
   assert.deepStrictEqual(pull, ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row']);
   assert.deepStrictEqual(await picker('calisthenics').options({name: 'Triceps Dip', sets: '3×10'}), ['Triceps Dip', 'Dip (Bar/Ring)', 'Push-up']);
-  // A name left with nothing (Calf Raise's swaps are gym moves) has no swap icon there.
-  assert.strictEqual(p.w.swapOptionsFor('Calf Raise', 'bodyweight'), null);
+  // A name left with nothing (Bulgarian Split Squat's swaps are gym moves) has no swap icon there.
+  // 2026-12-07 (v3.739, BL-112): Calf Raise now keeps Single-Leg Calf Raise (in the pool since BL-112).
+  assert.strictEqual(p.w.swapOptionsFor('Bulgarian Split Squat', 'bodyweight'), null);
+  assert.deepStrictEqual([...p.w.swapOptionsFor('Calf Raise', 'bodyweight')], ['Single-Leg Calf Raise']);
 });
 
 test('BL-111 criterion 3: on strength, Push-up still lists Bench Press and Decline Push-up (unchanged)', async (assert)=>{

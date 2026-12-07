@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.738';
+const APP_VERSION = '3.739';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10022,6 +10022,9 @@ const WHATS_NEW = {
   ]},
   '3.738': { headline: 'Home programs swap to home exercises', points: [
     'On Bodyweight and Calisthenics, Swap suggests exercises you can do at home.',
+  ]},
+  '3.739': { headline: 'Home programs add home exercises for your body goal', points: [
+    'On Bodyweight and Calisthenics, the extra exercises for your body goal are ones you can do at home (no Lat Pulldown), and they only appear once you have picked a body goal in your profile.',
   ]},
 };
 
@@ -15514,7 +15517,8 @@ const EXERCISE_SUBS = {
 // (applyExerciseSubs reads the full EXERCISE_SUBS), and EXERCISE_SUBS itself
 // is unchanged.
 const HOME_SWAP_PROGRAMS = ['bodyweight', 'calisthenics'];
-const HOME_POOL_EXTRAS = ['Wall Push-up', 'Push-up (partial range)', 'Sit-to-Stand', 'Scapular Retraction', 'Bird Dog'];
+const HOME_POOL_EXTRAS = ['Wall Push-up', 'Push-up (partial range)', 'Sit-to-Stand', 'Scapular Retraction', 'Bird Dog',
+  'Clamshell', 'Single-Leg Calf Raise']; // v3.739 (BL-112): the home body-goal rows' floor moves
 const HOME_EXERCISE_SUBS_SHARED = {
   'Push-up': ['Decline Push-up', 'Wall Push-up'],
   'Pike Push-up': ['Push-up', 'Decline Push-up'],
@@ -31943,7 +31947,7 @@ async function renderWorkout(){
     if(res && res.value) completed = JSON.parse(res.value);
   }catch(e){ completed = {}; }
 
-  const focusExercises = getBodyGoalFocusExercises(userProfile.bodyGoal, activeProgram, day);
+  const focusExercises = getBodyGoalFocusExercises(focusBodyGoalFor(activeProgram), activeProgram, day); // v3.739 (BL-112)
   const customExercises = (await getCustomExercises(activeProgram, activeDay)).map(ex=>({...ex, isCustom:true}));
   // Tagged with their position in the AUTHORED list before anything transforms
   // it. Overrides are keyed by that index, and by the time a row renders,
@@ -37224,6 +37228,37 @@ const BODY_GOAL_FOCUS = [
 // hybrid — an aesthetic focus exercise fits its stated purpose directly.
 const FOCUS_ELIGIBLE_PROGRAMS = ['strength','bodybuilding','powerlifting','athletic','calisthenics','bodyweight','oly','powerbuilding'];
 
+// v3.739 (BL-112, home audit quick fix 2): on Bodyweight and Calisthenics each
+// focus is done at home (the V-Taper added Lateral Raise and Lat Pulldown).
+// Keyed by the focus's label, which is unchanged; Toning is already
+// bodyweight. Every name is in BL-111's pool for its program.
+const HOME_BODY_GOAL_FOCUS = {
+  'V-Taper Focus (Frank Zane style)': {
+    bodyweight: [{name:'Pike Push-up', sets:'3×8-12', noWeight:true}, {name:'Inverted Row', sets:'3×8-12', noWeight:true}],
+    calisthenics: [{name:'Pike Push-up', sets:'3×8-12', noWeight:true}, {name:'Pull-ups (or assisted)', sets:'3×AMRAP', noWeight:true}],
+  },
+  'Glute & Hip Focus (Bret Contreras\' "glute trinity" method)': {
+    bodyweight: [{name:'Glute Bridge', sets:'3×12-20', noWeight:true}, {name:'Clamshell', sets:'2×15-20/side', noWeight:true}],
+    calisthenics: [{name:'Glute Bridge', sets:'3×12-20', noWeight:true}, {name:'Clamshell', sets:'2×15-20/side', noWeight:true}],
+  },
+  'Extra Mass Focus (Schoenfeld volume principle)': {
+    bodyweight: [{name:'Inverted Row', sets:'3×8-12', noWeight:true}, {name:'Single-Leg Calf Raise', sets:'3×10-15/leg', noWeight:true}],
+    calisthenics: [{name:'Chin-up', sets:'3×AMRAP', noWeight:true}, {name:'Single-Leg Calf Raise', sets:'3×10-15/leg', noWeight:true}],
+  },
+  'Athletic Conditioning Focus': {
+    bodyweight: [{name:'Plank', sets:'3×45s', noWeight:true}, {name:'Jump Squat', sets:'3×5', noWeight:true}],
+    calisthenics: [{name:'Plank', sets:'3×45s', noWeight:true}, {name:'Jump Squat', sets:'3×5', noWeight:true}],
+  },
+};
+// v3.739 (BL-112): the body goal the saved profile holds (loadProfile and
+// saveProfile keep it). On the home programs focus rows read this, so the
+// profile form's in-memory default (updateBodyGoalOptions fills an empty goal
+// with the first option) never adds rows by itself.
+let savedBodyGoal = '';
+function focusBodyGoalFor(program){
+  return HOME_SWAP_PROGRAMS.includes(program) ? savedBodyGoal : userProfile.bodyGoal;
+}
+
 // Custom exercises are scoped per program+day, same as the built-in list
 // they sit alongside — a custom exercise added to Push Day only shows up
 // on Push Day, not every day in the program. For Combat/Cycling/
@@ -37263,8 +37298,10 @@ function getBodyGoalFocusExercises(bodyGoal, program, day){
   if(!FOCUS_ELIGIBLE_PROGRAMS.includes(program)) return [];
   const match = BODY_GOAL_FOCUS.find(f=>f.pattern.test(bodyGoal));
   if(!match) return [];
+  // v3.739 (BL-112): a home program's own version of the focus, where it has one.
+  const home = (typeof HOME_BODY_GOAL_FOCUS !== 'undefined' && HOME_BODY_GOAL_FOCUS[match.label] || {})[program];
   // Skip any focus exercise that's already programmed today, so we never duplicate one
-  return match.exercises
+  return (home || match.exercises)
     .filter(ex=> !day.exercises.some(dayEx=>dayEx.name === ex.name))
     .map(ex=> ({...ex, isBodyGoalFocus:true, focusLabel: match.label}));
 }
@@ -37298,6 +37335,7 @@ async function loadProfile(){
     const res = await window.storage.get('user-profile');
     if(res && res.value) userProfile = {...userProfile, ...JSON.parse(res.value)};
     else freshProfile = true;
+    savedBodyGoal = (res && res.value && JSON.parse(res.value).bodyGoal) || ''; // v3.739 (BL-112)
     invalidateFoodPrefCache();
   }catch(e){ freshProfile = !!(e && e.message === 'not found'); }
   profileWasFresh = freshProfile; // v3.626 (BIZ-01): read by the quick start
@@ -37313,7 +37351,7 @@ async function loadProfile(){
 }
 
 async function saveProfile(){
-  try{ await window.storage.set('user-profile', JSON.stringify(userProfile)); }catch(e){}
+  try{ await window.storage.set('user-profile', JSON.stringify(userProfile)); savedBodyGoal = userProfile.bodyGoal || ''; }catch(e){} // v3.739 (BL-112)
 }
 
 // --- Weight unit preference (lb/kg) ----------------------------------------
