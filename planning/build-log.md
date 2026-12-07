@@ -272,3 +272,4 @@ Pre-D1 update, 2026-11-07 (no run, no branch, so no row):
 | 2026-12-07 | v3.765 | BL-42 | #382 | Olympic % bands per lift (84-day best made lift), week-4 singles, miss counter; fixes #380's field label for top single/back-off. |
 | 2026-12-07 | v3.766 | BL-44 | #383 | Bodyweight ladders: PROGRESSION_LADDERS, listedSubsFor (picker, swap control, apply), ladderStep words, 9 library entries. Fixed: BL-111 home swaps never applied. Flag: selected swap row's name invisible (pre-existing). |
 | 2026-12-07 | v3.767 | BL-45 | #384 | Broad Jump best jump (jump, cm) and sprint hand time (secs) in the set sheet; session average, quality stop, Athletic ground contacts. |
+| 2026-12-07 | v3.768 | BIZ-15 (build) | #385 | One-time care-team acknowledgement on clinical programs (clinical-ack); no form-video links on clinical exercises or Care items. Clinician review remains the owner's. |

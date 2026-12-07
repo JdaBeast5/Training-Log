@@ -150,10 +150,10 @@ test('criterion 3: the real video-link builders each render one a.ex-video-link 
       window.__care = Object.keys(CARE_TYPE_TAG)[0];`]);
   const one = id => { const l = window.document.querySelectorAll(`#${id} a.ex-video-link`); return l; };
   const s = one('s'), c = one('c'), w = one('watersportsTechniquesList');
-  assert.strictEqual(s.length, 1); assert.strictEqual(c.length, 1); assert.ok(w.length >= 1, 'watersports rows');
+  // 2026-12-07 (v3.768, BIZ-15): Care's items render no video link now (an unfiltered search on care moves).
+  assert.strictEqual(s.length, 1); assert.strictEqual(c.length, 0); assert.ok(w.length >= 1, 'watersports rows');
   assert.strictEqual(s[0].getAttribute('href'), 'https://www.youtube.com/results?search_query=' + window.__q('Bench Press'));
-  assert.strictEqual(c[0].getAttribute('href'), 'https://www.youtube.com/results?search_query=' + window.__q(window.__care));
-  for(const a of [s[0], c[0], w[0]]){
+  for(const a of [s[0], w[0]]){
     assert.strictEqual(a.textContent.trim(), 'Watch form video'); assert.ok(!a.hasAttribute('aria-label'), 'named by its text');
     assert.ok(parseFloat(winning(a, 'min-height')) >= 44, winning(a, 'min-height'));
   }

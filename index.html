@@ -7881,6 +7881,17 @@
   </div>
 </div>
 
+<!-- v3.768 (BIZ-15): the one-time care-team acknowledgement, the first time a clinical program is chosen. -->
+<div class="sub-modal-overlay" id="clinicalAckSheet" role="dialog" aria-modal="true" aria-labelledby="clinicalAckTitle">
+  <div class="sub-modal-sheet">
+    <div class="sub-modal-header">
+      <div class="sub-modal-title" id="clinicalAckTitle">Use this with your care team's clearance</div>
+    </div>
+    <p class="history-hint" id="clinicalAckBody">These are training plans changed for a health condition, not treatment. Check with your doctor or physio before you start, and where they say something different, follow them.</p>
+    <button type="button" class="save-btn" id="clinicalAckOk">I understand</button>
+  </div>
+</div>
+
 <!-- v3.598 (UX-09a): the finish sheet, opened by the completing set of a
      session (renderWorkout) in place of the "Session complete!" toast. -->
 <div class="sub-modal-overlay finish-sheet" id="finishSheet" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
@@ -8120,7 +8131,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.767';
+const APP_VERSION = '3.768';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10281,6 +10292,8 @@ const WHATS_NEW = {
   ]},  '3.767': { headline: 'Jump distances and sprint times', points: [
     'Broad Jump sets can record your best jump, and sprints a hand-timed time, both optional in the set sheet. Today shows your session average against last time, and says when quality has dropped enough to stop.',
     'On Athletic days the first jump row counts your ground contacts so far.',
+  ]},  '3.768': { headline: 'Clinical plans ask for your care team\'s clearance', points: [
+    'The first time you choose a health-condition plan, one screen asks you to use it with your care team\'s clearance. Those plans and Care\'s moves no longer link to a general video search.',
   ]},
 };
 
@@ -17558,6 +17571,34 @@ async function saveActiveProgram(){
     // deload-week clock so it counts from the new program, not the old one.
     await window.storage.set('program-cycle-start', getTodayKey());
   }catch(e){}
+  if(typeof maybeShowClinicalAck === 'function') await maybeShowClinicalAck(); // v3.768 (BIZ-15); guarded: suites extract this function alone
+}
+// v3.768 (BIZ-15, owner D8/D9(e)): the first time a clinical program (any
+// MEDICAL_STYLES style, all under 'medical') is chosen, one screen asks for
+// the care team's clearance; "I understand" stores clinical-ack, and it never
+// shows again, for this or another clinical style. Non-clinical: never.
+const CLINICAL_ACK_KEY = 'clinical-ack';
+async function maybeShowClinicalAck(){
+  if(activeProgram !== 'medical') return false;
+  try{ const r = await window.storage.get(CLINICAL_ACK_KEY); if(r && r.value) return false; }catch(e){}
+  const sheet = document.getElementById('clinicalAckSheet');
+  if(!sheet || sheet.classList.contains('active')) return false;
+  sheet.classList.add('active');
+  return true;
+}
+async function acknowledgeClinical(){
+  try{ await window.storage.set(CLINICAL_ACK_KEY, '1'); }catch(e){}
+  const sheet = document.getElementById('clinicalAckSheet');
+  if(sheet) sheet.classList.remove('active');
+}
+(function wireClinicalAck(){
+  const ok = document.getElementById('clinicalAckOk');
+  if(ok) ok.addEventListener('click', acknowledgeClinical);
+})();
+// v3.768 (BIZ-15): no unfiltered video search on a clinical program's
+// exercises or on Care's items.
+function formVideoAllowed(){
+  return typeof activeProgram === 'undefined' || activeProgram !== 'medical';
 }
 
 // --- Deload week detection: standard block-periodization structure (e.g.
@@ -32902,7 +32943,7 @@ function buildDetailsHtml(ex){
         <div class="ex-icon">${iconSvg}</div>
         <div class="ex-detail-content">
           <ul class="ex-cues">${cuesHtml}</ul>
-          <a class="ex-video-link" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener">Watch form video</a>
+          ${typeof formVideoAllowed !== 'function' || formVideoAllowed() ? `<a class="ex-video-link" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener">Watch form video</a>` : ''}
         </div>
       </div>
     </details>
@@ -38009,7 +38050,7 @@ async function renderExerciseDetail(){
   const info = (typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name]) || null;
   const cuesHtml = info && info.cues && info.cues.length
     ? `<div class="exh-section-label">Cues</div><ul class="ex-cues">${info.cues.map(c=> `<li>${escapeHtml(c)}</li>`).join('')}</ul>`
-      + `<a class="ex-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(info.videoQuery || ex.name + ' proper form')}" target="_blank" rel="noopener">Watch form video</a>`
+      + (typeof formVideoAllowed !== 'function' || formVideoAllowed() ? `<a class="ex-video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(info.videoQuery || ex.name + ' proper form')}" target="_blank" rel="noopener">Watch form video</a>` : '') // v3.768 (BIZ-15)
     : '';
   const shownIdx = exerciseDetailIdx;
   const historyHtml = await buildExerciseHistoryHtml(Number(shownIdx), ex, {maxRows:5});
@@ -52153,9 +52194,8 @@ function buildCareItemHtml(name){
   if(!info) return '';
   const type = CARE_TYPE_TAG[name] || 'mobility';
   const typeLabel = type.charAt(0).toUpperCase() + type.slice(1);
-  // `query` is already encodeURIComponent'd and `iconSvg` (below, in the
-  // search variant) is deliberately raw markup. Everything else is text.
-  const query = encodeURIComponent(info.videoQuery || `${name} proper form`);
+  // `iconSvg` (in the search variant below) is deliberately raw markup.
+  // Everything else is text. v3.768 (BIZ-15): no form-video search link here.
   const cuesHtml = info.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join('');
   return `
     <details class="ex-details care-details">
@@ -52163,7 +52203,6 @@ function buildCareItemHtml(name){
       <div class="ex-detail-body">
         <div class="ex-detail-content">
           <ul class="ex-cues">${cuesHtml}</ul>
-          <a class="ex-video-link" href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener">Watch form video</a>
         </div>
       </div>
     </details>
