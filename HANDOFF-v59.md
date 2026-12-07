@@ -2107,3 +2107,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.760 UX-85 (PR #377, on #376):** postureFieldState, capturePostureState, restorePostureState, wirePostureStateKeep (its MQL first in creation order).
 - **v3.761 UX-86 (PR #378, on #377):** FOOD_ADD_IDS, arrangeFoodForPosture, #foodAddLabel id, #foodAddPane.
 - **v3.762 UX-87 (PR #379, on #378):** html.posture-snap rule (top level); added in wirePostureStateKeep's change handler.
+- **v3.763 BL-41 part 1 (PR #380, on #379):** isTopSingleRow, singleRpeFor, topSingleSuggestion, topSingleBadgeHtml, stripTopSingles, signalSessionsFor; recommendNextSet's fifth argument; piece.topSingleAttr. Not covered: assembleSupersetPair, nextTimeSuggestion.
