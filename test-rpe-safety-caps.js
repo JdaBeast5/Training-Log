@@ -338,12 +338,15 @@ test('BL-69 review: a logged weight of 0 does not anchor the cap (behaves as no 
   assert.strictEqual(r.sug.weight, r.raw);
 });
 
-test('BL-69 criterion 6: smallestLoadStep( has exactly 2 real call sites (the clinical gate and the cap), comments stripped', (assert)=>{
+// 2026-12-07 (v3.765, BL-42): a third caller, olyMissAdvice (an Olympic lift's drop after two misses
+// is at least one loadable step).
+test('BL-69 criterion 6: smallestLoadStep( has exactly 3 real call sites (the clinical gate, the cap, and the Olympic miss drop), comments stripped', (assert)=>{
   const code = stripLineComments(indexOnly);
   const all = (code.match(/\bsmallestLoadStep\s*\(/g) || []).length;
   const decl = (code.match(/function\s+smallestLoadStep\s*\(/g) || []).length;
   assert.strictEqual(decl, 1);
-  assert.strictEqual(all - decl, 2);
+  assert.strictEqual(all - decl, 3);
+  assert.ok(/\bsmallestLoadStep\s*\(/.test(stripLineComments(extractFunction(src, 'olyMissAdvice'))));
   assert.ok(/\bsmallestLoadStep\s*\(/.test(stripLineComments(extractFunction(src, 'analyzeProgressionSignal'))));
   assert.ok(/\bsmallestLoadStep\s*\(/.test(stripLineComments(extractFunction(src, 'capClinicalRpeLoad'))));
 });

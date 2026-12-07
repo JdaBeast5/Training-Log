@@ -2407,7 +2407,7 @@ All four are now ready after Phase 3. The owner answered "41a, 42a, 45a" on PR #
   - **Order:** after BL-77 (slot 9c), BL-24 (slot 22), BL-51 (9a) and BL-54 (one name per exercise, so the corpus groups Snatch once).
 - **Tools:** `code-review` at high (the progression path).
 - **Owner answer (2026-11-09, PR #99, "42a"):** (a). A miss is logged as fewer reps than prescribed (0 means the first rep was missed), with no new field. The week-4 optional singles are approved. The 0-rep fix is pulled forward as BL-77.
-- **Status:** ready (after Phase 3, after BL-77). Slot 88b.
+- **Status:** done (v3.765, PR #382); was ready (after Phase 3, after BL-77). Slot 88b.
 
 ### BL-44: Bodyweight progression ladders (H-8, part 2)
 - **Why:**
