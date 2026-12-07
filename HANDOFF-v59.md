@@ -2076,3 +2076,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a10 BL-113 (the quick start's home list drops Athletic, Core, Running and Senior).
 - v3.740 (BL-113, PR #357): QUICK_START_HOME_PROGRAMS drops athletic, core, running, senior.
 - **Next:** 75a11 BL-114 (Calisthenics and Bodyweight say what equipment they need).
+- v3.741 (BL-114, PR #358): Calisthenics' and Bodyweight's `short` name their equipment (test-copy-truth +2). **Flagged:** Bodyweight's overview still says "no gym or equipment needed"; BL-119 should fix it with the short.
+- **Next:** 75a12 BL-115 (with no RPE entered, the reps hold too).

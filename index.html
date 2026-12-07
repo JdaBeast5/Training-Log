@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.740';
+const APP_VERSION = '3.741';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10029,6 +10029,9 @@ const WHATS_NEW = {
   '3.740': { headline: 'The quick start\'s home picks need no gym', points: [
     'Choosing "At home" when you set up now picks Bodyweight, Calisthenics or Jump Rope, never a program whose days need a barbell, box, track or pool.',
   ]},
+  '3.741': { headline: 'Bodyweight and Calisthenics say what equipment they need', points: [
+    'Calisthenics\' description says it needs a pull-up bar plus dip bars or rings; Bodyweight\'s says floor, chair and table, plus a pull-up bar for the pull day.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11731,7 +11734,7 @@ const programs = {
   },
 
   bodyweight: {
-    label: 'Bodyweight', short: 'No gym needed — anywhere, minimal equipment', overview: 'A full-body strength program built on leverage and single-limb variations instead of external load — no gym or equipment needed. Push, pull and leg days are followed by a conditioning day and a core-and-mobility day, and progression comes from harder variations, not just more reps. For travel, no gym access, or training with your bodyweight by choice — it builds real strength, not a stopgap.',
+    label: 'Bodyweight', short: 'Floor, chair and table, plus a pull-up bar for the pull day.', overview: 'A full-body strength program built on leverage and single-limb variations instead of external load — no gym or equipment needed. Push, pull and leg days are followed by a conditioning day and a core-and-mobility day, and progression comes from harder variations, not just more reps. For travel, no gym access, or training with your bodyweight by choice — it builds real strength, not a stopgap.',
     days: {
       d1: {
         label:'Day 1', sub:'Push', plate:'p-red', plateNum:'25', duration:'~35 min',
@@ -12020,7 +12023,7 @@ const programs = {
   },
 
   calisthenics: {
-    label: 'Calisthenics / Gymnastics', short: 'Skill work — muscle-ups, levers, handstands, L-sits', overview: 'Progressions toward muscle-ups, levers, handstands and L-sits, building the prerequisite strength in order instead of attempting the end skill and hoping. Push and pull skill days are separate from straight-arm static holds, with core/L-sit, explosive-legs and skill-and-mobility days. For chasing a specific bodyweight skill, not general bodyweight fitness.',
+    label: 'Calisthenics / Gymnastics', short: 'Skill work: muscle-ups, levers, handstands, L-sits. Needs a pull-up bar plus dip bars or rings.', overview: 'Progressions toward muscle-ups, levers, handstands and L-sits, building the prerequisite strength in order instead of attempting the end skill and hoping. Push and pull skill days are separate from straight-arm static holds, with core/L-sit, explosive-legs and skill-and-mobility days. For chasing a specific bodyweight skill, not general bodyweight fitness.',
     days: {
       d1: {
         label:'Day 1', sub:'Push Skills', plate:'p-red', plateNum:'25', duration:'~40 min',

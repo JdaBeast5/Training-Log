@@ -7364,7 +7364,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-copy-truth.js`. Sabotage: revert one line, and the test fails. **Read first:** `test-concise-overviews.js` (length caps).
 - **Files:** `index.html` (11684, 11973; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** none beyond copy.
-- **Status:** ready. Roadmap slot 75a11 (owner "All recommended", 2026-12-06). No stored data.
+- **Status:** done (v3.741, PR #358); was ready. Roadmap slot 75a11 (owner "All recommended", 2026-12-06). No stored data. Flagged: Bodyweight's overview still says "no gym or equipment needed" (left for BL-119 or the owner).
 
 ### BL-115: With no RPE entered, the reps hold too (owner's ruling, N7)
 - **Why (tester, v3.728; owner's ruling 2026-12-06):**
