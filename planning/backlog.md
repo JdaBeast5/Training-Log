@@ -2562,7 +2562,7 @@ All four are now ready after Phase 3. The owner answered "41a, 42a, 45a" on PR #
   - **Order:** after BL-55 (13c), BL-56 (26a), BL-61 (6c) and BL-14/57 (sprint rest).
 - **Tools:** none extra.
 - **Owner answer (2026-11-09, PR #99, "45a"):** (a), both optional fields: `jump` (cm) on Broad Jump sets and `secs` (hand-timed) on sprint reps. They're additive like `distance` and `note`, so no migration is needed.
-- **Status:** ready (after Phase 3; after BL-55 and BL-61). Slot 88d.
+- **Status:** done (v3.767, PR #384); was ready (after Phase 3; after BL-55 and BL-61). Slot 88d.
 
 ### BL-79: Drop set adds a set at a challenging lower weight
 - **Why:**
