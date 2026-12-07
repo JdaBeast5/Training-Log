@@ -8101,7 +8101,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.755';
+const APP_VERSION = '3.756';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10225,6 +10225,9 @@ const WHATS_NEW = {
   '3.755': { headline: 'A first program that fits a beginner', points: [
     'Setting up now asks how long you have been strength training. If you are new to it, or under a year in, you start on Strength & Size at a gym or Bodyweight at home, whatever your goal; brand new on 5 or 6 days starts on 4.',
     'The program suggestion stays quiet for your first two weeks of training, keeps to programs that fit where and how often you train, and never quotes a body goal you have not picked. You can change your experience in your profile.',
+  ]},
+  '3.756': { headline: 'Fewer sets in a new lifter\'s first weeks', points: [
+    'If you are new to strength training, your first five weeks skip the extra set a muscle-gain goal adds to each exercise. The program\'s own sets, and its build-up weeks, are unchanged.',
   ]},
 };
 
@@ -29635,6 +29638,16 @@ function goalVolumeContextLine(goal, program){
   return '';
 }
 
+// v3.756 (BL-116): a New lifter's first 35 days (from the first logged set,
+// or before any) skip the goal-volume set. Novices need 1-3 sets per exercise
+// (Ratamess et al. 2009, ACSM position stand). Accumulation and deloads are
+// unchanged. Render-time only: nothing stored.
+const NEW_LIFTER_GOAL_VOLUME_DAYS = 35;
+function newLifterSkipsGoalVolume(experience, firstDate, todayKey){
+  if(experience !== 'new') return false;
+  if(!firstDate) return true;
+  return (new Date(todayKey + 'T00:00:00') - new Date(firstDate + 'T00:00:00')) / 86400000 < NEW_LIFTER_GOAL_VOLUME_DAYS;
+}
 function applyGoalVolume(exercises, goal, program){
   // v3.518 (BL-01): only the four lifting programs, and custom programs
   // with blocks on (BL-88), take goal-based sets. See VOLUME_MODIFIER_PROGRAMS.
@@ -32617,7 +32630,10 @@ async function renderWorkout(){
   // adjusted baseline: a deload week reduces whatever the goal called for,
   // and session-length trimming caps the result. Ordering it last instead
   // would let a hypertrophy bump silently undo a deload.
-  fullExercises = applyGoalVolume(fullExercises, userProfile.goal, activeProgram);
+  let firstSetDate = null;
+  if(userProfile.experience === 'new'){ try{ firstSetDate = earliestTrainingDate(await readExCorpus()); }catch(e){} }
+  if(!newLifterSkipsGoalVolume(userProfile.experience, firstSetDate, getTodayKey()))
+    fullExercises = applyGoalVolume(fullExercises, userProfile.goal, activeProgram);
 
   // Deload weeks reduce actual set volume, not just suggest a lighter
   // weight — applied here, before session-length trimming, so a deload

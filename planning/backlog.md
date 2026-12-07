@@ -7399,7 +7399,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Files:** `index.html` (31838, a 4-line helper beside `applyGoalVolume`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-volume-modifier-gate.js`, `test-accumulation-accessory-add.js`, `test-mesocycle-phase-tag.js`.
 - **Sources:** [ACSM09] Ratamess et al. 2009, MSSE 41(3):687-708; [PEL] as keyed in `program-audit.md`.
-- **Status:** ready (after BL-86, which adds `experience`). Roadmap slot 80c15a (owner "All recommended", 2026-12-06). No stored data.
+- **Status:** done (v3.756, PR #373); was ready (after BL-86, which adds `experience`). Roadmap slot 80c15a (owner "All recommended", 2026-12-06). No stored data.
 
 ### BL-117: The drop's cue states the drop it suggests (B7)
 - **Why (tester):** the drop's cue always reads "Drop 1 · 25% lighter" (`dropSetCue`, index.html:35453), but the weight it suggests is rounded to what can be loaded, so Lateral Raise drops 25 → 15, which is **40%**.

@@ -285,4 +285,53 @@ test('BL-07 criterion 4: goal gain is unchanged on all four lifting programs (sn
   assert.strictEqual(require('crypto').createHash('sha256').update(JSON.stringify(r)).digest('hex'), GAIN_SHA256_V3540);
 });
 
+// ---- v3.756 (BL-116): a New lifter's first 35 days skip the goal-volume set ----
+// The real newLifterSkipsGoalVolume gates the real applyGoalVolume, in
+// renderWorkout's order (gate, goal volume, accumulation). Strength & Size d1
+// has no Squat (it's the upper day); its Bench Press is also 4×4-6.
+// Sabotage: make the gate return false, and criterion 1 fails (6×4-6).
+const GATE = [...chunks, extractConst(src, 'NEW_LIFTER_GOAL_VOLUME_DAYS'), extractFunction(src, 'newLifterSkipsGoalVolume')];
+function bench(experience, goal, first, week, today = '2026-12-31'){
+  return runSandbox(GATE, `let e = programs.strength.days.d1.exercises;
+    if(!newLifterSkipsGoalVolume(${JSON.stringify(experience)}, ${JSON.stringify(first)}, ${JSON.stringify(today)})) e = applyGoalVolume(e, ${JSON.stringify(goal)}, 'strength');
+    e = applyAccumulation(e, ${week}, 'strength');
+    __capture.push(e.find(x => x.name === 'Bench Press').sets);`)[0];
+}
+
+test('BL-116 criterion 1: New, gain, first set 20 days ago, week 3: Bench Press 5×4-6 (accumulation only), not 6×4-6', (assert)=>{
+  assert.strictEqual(bench('new', 'gain', '2026-12-11', 3), '5×4-6');
+  assert.strictEqual(bench('new', 'gain', null, 3), '5×4-6', 'nothing logged yet: skipped too');
+  assert.strictEqual(bench('new', 'gain', '2026-12-11', 1), '4×4-6', 'week 1: the written sets');
+});
+
+test('BL-116 criterion 2: the same at day 36 is today\'s 6×4-6; day 35 is the first day back', (assert)=>{
+  assert.strictEqual(bench('new', 'gain', '2026-11-25', 3), '6×4-6', 'day 36');
+  assert.strictEqual(bench('new', 'gain', '2026-11-26', 3), '6×4-6', 'day 35');
+  assert.strictEqual(bench('new', 'gain', '2026-11-27', 3), '5×4-6', 'day 34');
+});
+
+test('BL-116 criterion 3: Under a year, 1-3 years and no experience keep today\'s output at every week', (assert)=>{
+  for(const exp of ['under1', '1to3', '3plus', undefined]){
+    for(const week of [1, 2, 3, 4, 5]){
+      const today = bench(exp, 'gain', '2026-12-11', week), base = runSandbox(chunks, `__capture.push(applyAccumulation(applyGoalVolume(programs.strength.days.d1.exercises, 'gain', 'strength'), ${week}, 'strength').find(x => x.name === 'Bench Press').sets);`)[0];
+      assert.strictEqual(today, base, exp + ' week ' + week);
+    }
+  }
+  assert.strictEqual(bench('under1', 'gain', '2026-12-11', 3), '6×4-6', 'anchor: Under a year still gets the goal set');
+});
+
+test('BL-116 criterion 4: Lean Bulk as gain; Maintenance unchanged', (assert)=>{
+  assert.strictEqual(bench('new', 'leanbulk', '2026-12-11', 3), '5×4-6');
+  assert.strictEqual(bench('new', 'leanbulk', '2026-11-25', 3), '6×4-6');
+  assert.strictEqual(bench('new', 'maintain', '2026-12-11', 3), bench('3plus', 'maintain', '2026-12-11', 3));
+  assert.strictEqual(bench('new', 'maintain', '2026-12-11', 3), '5×4-6');
+});
+
+test('BL-116: renderWorkout gates its one applyGoalVolume call with newLifterSkipsGoalVolume (real calls, comments ignored)', (assert)=>{
+  const body = extractFunction(src, 'renderWorkout').split('\n').filter(l => !l.trim().startsWith('//')).join('\n');
+  const gates = body.match(/\bnewLifterSkipsGoalVolume\s*\(/g) || [];
+  assert.strictEqual(gates.length, 1, 'one gate call');
+  assert.ok(/if\(!newLifterSkipsGoalVolume\(userProfile\.experience, firstSetDate, getTodayKey\(\)\)\)\s*\n\s*fullExercises = applyGoalVolume\(/.test(body), 'the gate guards the goal-volume call');
+});
+
 run();
