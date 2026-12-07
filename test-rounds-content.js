@@ -149,4 +149,25 @@ test('BL-104 criterion 4: Boxing S&C d6 estimates its work plus 4 × 90 s, less 
   assert.strictEqual(r.label, '~35 min', 'the label is left as written (flagged in the PR)');
 });
 
+// ---- v3.753 (BL-105): the Tabata is 8×20s and runs as an interval ----------------
+// Jump Rope d5's Tabata and its 4 variant copies: sets '8×20s', group
+// {kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}. Nothing else
+// on the day changes.
+test('BL-105 criteria 1-3: all 5 copies read 8×20s with the interval group; "8 rounds" is gone; one 8-round interval; rest 10 s; same slot', (assert)=>{
+  const code = src.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
+  assert.strictEqual((code.match(/\{name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:\{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8\}\}/g) || []).length, 5);
+  assert.strictEqual((code.match(/name:'Jump Rope — Tabata Intervals', sets:'8 rounds'/g) || []).length, 0);
+  const FN = ['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'getDefaultRestSeconds', 'getSetFieldUnit'];
+  const info = extractConst(require('fs').readFileSync(require('path').join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
+  const r = runSandbox([...CHUNKS, info, ...['EXERCISE_MOVE', 'NON_REP_UNITS', 'REST_BY_UNIT'].map(c => extractConst(src, c)), ...FN.map(f => extractFunction(src, f))],
+    `const d = programs.jumprope.days.d5.exercises, i = d.findIndex(e => e.name === 'Jump Rope — Tabata Intervals'), ex = d[i];
+     __capture.push({i, count: parseSetCount(ex.sets), unit: getSetFieldUnit(ex.sets), rest: getDefaultRestSeconds(ex),
+       groups: exerciseGroups(d).map(g => [g.kind, g.start, g.size, g.rounds, g.roundRest, g.work, g.maxRounds]), slot: slotIdOf(ex, i), slotOld: slotIdOf({name: ex.name, sets: '8 rounds'}, i)});`)[0];
+  assert.strictEqual(r.count, 8);
+  assert.strictEqual(r.unit, 'sec');
+  assert.strictEqual(r.rest, 10);
+  assert.deepStrictEqual(r.groups, [['interval', r.i, 1, 8, 10, 20, 8]]);
+  assert.strictEqual(r.slot, r.slotOld, 'same history key');
+});
+
 run();

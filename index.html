@@ -8090,7 +8090,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.752';
+const APP_VERSION = '3.753';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10205,6 +10205,9 @@ const WHATS_NEW = {
   '3.752': { headline: 'Circuits run in rounds', points: [
     'Boxing S&C\'s Core & Conditioning Circuit, Hyrox\'s Station Skills and Full Simulation Finisher, Pilates\' two abdominal series, and the Full-Body Circuits on the Obesity-Modified and Diabetes plans now run as circuits: each exercise once, then the rest after the round.',
   ]},
+  '3.753': { headline: 'The Tabata is a real Tabata', points: [
+    'Jump Rope\'s Tabata Intervals is now eight 20 s bouts with 10 s between them, run as a countdown on the cover that logs each bout itself (it was "8 rounds" with a long rest after each).',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12025,7 +12028,7 @@ const programs = {
       d5: {
         label:'Day 5', sub:'HIIT Intervals', plate:'p-green', plateNum:'10', duration:'~30 min',
         exercises:[
-          {name:'Jump Rope — Tabata Intervals', sets:'8 rounds', noWeight:true},
+          {name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}},
           {name:'Jump Rope — Freestyle Flow', sets:'4×2min', noWeight:true},
           {name:'Plank', sets:'3×45s', noWeight:true},
         ]
@@ -21392,7 +21395,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
         d5: { label:'Day 5', sub:'HIIT Intervals', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
-            {name:'Jump Rope — Tabata Intervals', sets:'8 rounds', noWeight:true},
+            {name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}},
             {name:'Jump Rope — Freestyle Flow', sets:'4×2min', noWeight:true},
             {name:'Plank', sets:'3×45s', noWeight:true},
           ]
@@ -21436,7 +21439,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d6: { label:'Day 6', sub:'HIIT Intervals', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
-            {name:'Jump Rope — Tabata Intervals', sets:'8 rounds', noWeight:true},
+            {name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}},
             {name:'Jump Rope — Freestyle Flow', sets:'4×2min', noWeight:true},
             {name:'Plank', sets:'3×45s', noWeight:true},
           ]
@@ -21478,7 +21481,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d5: { label:'Day 5', sub:'HIIT Intervals', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
-            {name:'Jump Rope — Tabata Intervals', sets:'8 rounds', noWeight:true},
+            {name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}},
             {name:'Jump Rope — Freestyle Flow', sets:'4×2min', noWeight:true},
             {name:'Plank', sets:'3×45s', noWeight:true},
           ]
@@ -21529,7 +21532,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d5: { label:'Day 5', sub:'HIIT Intervals', plate:'p-green', plateNum:'10', duration:'~30 min',
           exercises:[
-            {name:'Jump Rope — Tabata Intervals', sets:'8 rounds', noWeight:true},
+            {name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8}},
             {name:'Jump Rope — Freestyle Flow', sets:'4×2min', noWeight:true},
             {name:'Plank', sets:'3×45s', noWeight:true},
           ]
