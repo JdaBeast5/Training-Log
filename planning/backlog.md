@@ -6777,28 +6777,157 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Status:** done (v3.762, PR #379); was ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
 
 ### UX-88: Unfolded History: a compact month with its sessions under it (F15)
-- **Why:** on the History screenshot, the month alone fills the left page: the cells scale to the pane's width, at 128 pt per row.
-- **Change:** inside the open-posture block, `#historyHeatmapGrid` (7018) cells are capped at 44–56 pt tall, so the month and at least three of its sessions fit on the left page.
+- **Why (re-measured at v3.774, `origin/Branch-1` eeedd21, harness `--duo`, `duo-history-dark`, 951×669 with the Duo's insets):**
+  - The left page (`.split-primary`) runs from 118 to 611 (493 px). At scroll 0 it holds the card's title (143–171) and hint (171–204.6, then a 14 px gap), the month (218.6–588.1: the header, the weekday row, the grid at 278.6–549.1 and the legend at 563.1–588.1) and the filter row (600.1–649.1). `#historyList` starts at 657.1, past the page's foot, so no session shows at scroll 0.
+  - The cells are 52.5 × 52.5 (`.calendar-cell{aspect-ratio:1}`, 3859, on a 7-column grid), not 128 pt: that figure was from an older layout (`design-vision.md` D9).
+  - Even where the list does scroll into view, it's month groups, each a closed `<details>` (`renderHistory`, 53071; filled on open by `fillHistoryMonth`). So the shown month's sessions aren't under it; a summary row for each month is.
+  - `design-vision.md` §10 (History) asks for "the month at ≥ 44 pt cells, then that month's sessions as rows". Unfolded, a tapped day already opens on the right page (`showHistoryDayPane`, 47342), so the left page only needs one row per session to tap.
+  - **Measured with the CSS below injected into the harness page** (hint hidden, cells 44 tall, two 44 px rows after the legend): the grid is 231–459 (cells 44), the legend 473–498, and the rows 510–598, inside the page's 611. In a six-week month the grid is one row (46 px) taller, so the first row still fits (556–600) and the second is a short scroll away.
+- **Change:**
+  - **Markup:** `<div id="historyMonthSessions" class="history-month-sessions" hidden></div>` inside `#historyHeatmap`, right after `.calendar-legend` (7290–7296).
+  - **`renderHistoryMonthSessions()`**, a new function beside `renderHistoryHeatmapMonth` (47265):
+    - Folded (`!isOpenPosture()`): it empties the container and sets `hidden`.
+    - Open: it lists every date in `_historyDayMap` in the calendar's shown month (`historyHeatmapViewYear`/`historyHeatmapViewMonth`) with at least one exercise, newest first, as one `<button type="button" class="history-month-row" data-jump-date="…">` each. A row reads `fmtDayLabel(date)` on the left and "N exercises" ("1 exercise" for one) on the right, in the `.month-count` style.
+    - Range and search: it follows neither, as the calendar doesn't. Weigh-in-only and rest days get no row.
+    - A month with no session: one `.empty-note`, "Nothing logged in <Month YYYY>.", so the space is never blank.
+    - Tapping a row calls `jumpToHistoryDay(date)`, the cell's handler, so the day opens on the right page.
+  - **Calls:**
+    - at the end of `renderHistoryHeatmapMonth` (month navigation);
+    - at the end of `renderHistory`, after `_historyDayMap` is set (the heatmap renders unawaited, before the day map exists);
+    - on the `OPEN_POSTURE_QUERY` change, added to the existing registration block beside `arrangeLearnForPosture` (17987–17996). No new `matchMedia` list.
+    - The first two are guarded with `typeof renderHistoryMonthSessions === 'function'`, the file's pattern for calls that suites extracting one function load without (`toggleExerciseBlockFromHeader`). `test-history-heatmap.js`, `test-heatmap-future-days.js` and `test-history-date-range-filter.js` run those functions alone.
+  - **`showHistoryDayPane`** (47349): its `is-shown` toggle also covers `#historyMonthSessions [data-jump-date]`, so the shown day is marked in the list as in the grid.
+  - **CSS, inside the open-posture block only** (beside 5742):
+    - `#historyView > .split-primary .history-hint{display:none}`: the hint's green/red key describes the day rows, which unfolded are on the right page, where the deltas carry their own sign.
+    - `#historyHeatmapGrid .calendar-cell{aspect-ratio:auto; height:44px}`. The cell keeps its column's width, and `#historyHeatmapGrid .calendar-cell:not(.plate-block){border-radius:22px}` keeps the round marks round-ended rather than oval.
+    - `.history-month-sessions:not([hidden]){display:block; margin-top:12px}`, and `.history-month-row` at `min-height:44px`, full width, with a `--line-soft` rule under each.
+  - **Folded, nothing changes:** the container stays hidden and empty, and no rule outside the block moves.
+  - **Not in scope:** the month groups under the filter row stay as they are. The shown month's sessions are listed in both places unfolded; folding the two together would change the phone's list.
 - **Acceptance criteria:**
-  1. CSSOM: the open rule caps the cell height between 44 and 56 px.
-  2. Harness `--duo`, History: the cell height is 44–56, and ≥ 3 session rows are on the left page at scroll 0.
-  3. Outside the block nothing changed (`test-heatmap-future-days.js` passes).
-- **Test plan:** extend `test-heatmap-future-days.js` or new `test-history-open-month.js`. Sabotage: drop the cap, and criterion 1 must fail.
-- **Files:** `index.html` (7009–7020, the calendar CSS, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
-- **Risk:** low.
-- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)* **Build attempt 2026-12-07 (builder), not shipped:** at the Duo (951×669) the cells are already about 54 px tall (the 128 pt figure came from an older layout), so the 44–56 cap saves about 40 px, and no session row reaches the left page at scroll 0: the header, the card's title and description, the legend and the filter row fill it. Criterion 2 can't be met by the cap alone; it needs a re-spec (for example, the card's description or the legend hidden unfolded). Treat as needs-respec.
+  1. **jsdom, open** (`isOpenPosture` stubbed true). Set-up: the real `renderHistoryHeatmapMonth`, `renderHistoryMonthSessions`, `showHistoryDayPane`, `jumpToHistoryDay` and `buildHistoryDayCardHtml` over the real `#historyView` markup. `_historyDayMap` holds:
+     - 2026-11-02 with 3 exercises;
+     - 2026-11-01 with a weight only;
+     - 2026-10-30 and 2026-10-28 with 2 exercises each.
+
+     With the calendar on November 2026, `#historyMonthSessions` is not `hidden` and holds exactly one `.history-month-row`, `data-jump-date="2026-11-02"`, whose text has `fmtDayLabel('2026-11-02')` and "3 exercises".
+  2. **Month navigation:** with the calendar moved to October 2026 and `renderHistoryHeatmapMonth()` called, the rows are 2026-10-30 then 2026-10-28, and no November row is left.
+  3. **Tap:** clicking the 2026-10-28 row leaves `#historyDayCard` not `hidden`, with `dataset.date === '2026-10-28'`. That row and only that row has `is-shown`.
+  4. **Empty month:** on a month with no session, there's no row and one `.empty-note` reading "Nothing logged in September 2026."
+  5. **Folded** (`isOpenPosture` false): after `renderHistoryMonthSessions()` the container is `hidden` and has no children, and `jumpToHistoryDay` still scrolls the list (`test-history-heatmap.js` passes unchanged).
+  6. **CSSOM:**
+     - Inside the open-posture block, the `#historyHeatmapGrid .calendar-cell` rule has `height: 44px` and `aspect-ratio: auto`, and the left page's `.history-hint` rule has `display: none`.
+     - Outside the block, `.calendar-cell` still has `aspect-ratio: 1` (`test-heatmap-future-days.js` passes unchanged).
+  7. **Harness `--duo`, `duo-history-dark` and `duo-history-light`, at scroll 0:**
+     - the first numbered cell is 44 ± 0.5 px tall;
+     - `#historyMonthSessions`'s top is ≤ the left pane's bottom − 88 (room for two rows);
+     - the 2026-11-02 row lies wholly inside the left pane's visible box;
+     - checks 3 and 4 print `ok`.
+
+     The PR reports the numbers.
+- **Test plan:**
+  - New `test-history-open-month.js` for criteria 1–6. Criterion 7 is the PR's harness evidence, with the contact sheet (`node tools/visual/harness.js --duo --base <commit>`), since the page changes.
+  - **Sabotage 1:** drop the call from `renderHistoryHeatmapMonth`, and criterion 2 fails (the November row is still listed).
+  - **Sabotage 2:** drop the cell rule, and criterion 6 fails.
+- **Files:** `index.html`, `sw.js` and `test-history-open-month.js`:
+  - in `index.html`: the `#historyHeatmap` markup (7290–7296), `renderHistoryHeatmapMonth` (47265), `showHistoryDayPane` (47342), `renderHistory` (53071), the posture registration block (17987–17996), the open-posture block (5740–5742), `APP_VERSION` and `WHATS_NEW`.
+
+  Guards: `test-heatmap-future-days.js`, `test-history-heatmap.js`, `test-history-date-range-filter.js`, `test-history-2-0.js` (the card count: the new list is inside the card, not a card), `test-open-screen-2-0.js` (the `showHistoryDayPane(keep || …)` pin in `renderHistory`; add the new call on its own line after it) and `test-duo-posture-continuity.js` (History's shown day survives a fold).
+- **Risk:** low to medium, open screen only. What could regress:
+  - The 402 layout: guarded by criterion 6's outside-the-block check and the default harness run, which must be pixel-identical at 402.
+  - A suite that extracts `renderHistory` or `renderHistoryHeatmapMonth` alone: guarded by the `typeof` checks; the guard suites above must pass unchanged.
+  - The posture-change order: UX-85's `wirePostureStateKeep` listens first and restores the shown day after one frame. The new list re-renders in the same pass as Learn's and Food's arrangement, before that frame, so the restored `is-shown` lands on the new rows.
+- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)* **Build attempt 2026-12-07 (builder), not shipped:** at the Duo (951×669) the cells are already about 54 px tall (the 128 pt figure came from an older layout), so the 44–56 cap saves about 40 px, and no session row reaches the left page at scroll 0: the header, the card's title and description, the legend and the filter row fill it. Criterion 2 can't be met by the cap alone; it needs a re-spec (for example, the card's description or the legend hidden unfolded). Treat as needs-respec. **Re-specced 2026-12-07 (project manager, at v3.774):** the needs-respec above is resolved.
+  - The builder's reading is confirmed by measurement: cells 52.5 px, `#historyList` at 657.1 against the page's foot at 611.
+  - The goal is unchanged: unfolded, the left page shows the month with its sessions under it. It's now met by one row per session of the shown month directly under the calendar (tap opens the day on the right page), plus 44 px cells and the hint hidden on the left page. The fit was checked by injecting that CSS into the harness page.
+  - Slot 86d and the dependency are unchanged.
 
 ### UX-89: Unfolded Learn: the right page is never empty (F16)
-- **Why:** on the Learn screenshot, the right page's lower half is empty. `arrangeLearnForPosture` (16702) puts search, Recently trained and the index on the left; an opened exercise or technique still opens as a sheet.
-- **Change:** unfolded, opening an exercise or a technique renders it into the right page instead of a sheet; folded, it's the sheet as now. By default (nothing opened) the right page shows the first lift of today's session.
+- **Why (re-measured at v3.774, `origin/Branch-1` eeedd21, harness `--duo`, `duo-learn-dark`, 951×669 with the Duo's insets):**
+  - `arrangeLearnForPosture` (17931) puts the library search, Recently Trained and the masterclass index in the left page (`#learnNavPane`). The right page holds:
+    - the program's masterclass (`strengthTechniquesCard`, 22–301.8);
+    - Research & Sources (325.8–395.6);
+    - the version line (419.6–445.6).
+
+    Below that, the right page is empty down to its foot at 635 (669 less the 34 inset): about 190 px, while the left page runs to 611 and scrolls on to 1357.
+  - **There's no sheet to replace.** An exercise in the library's results (`renderExerciseSearchResults`, 52459) or in Recently Trained (`renderRecentlyTrained`, 18190) is a `<details>` built by `buildExerciseSearchResultHtml` (52299). It opens in place, in the left page, and pushes the rest of the list down. A masterclass already opens on the right (`openMasterclass` shows its card, a right-column child of `#learnView`), so techniques need nothing.
+  - `design-vision.md` §10 (Learn) asks for the opened item on the right page and, by default, the first lift of today's session. Today's right page already works this way (`#exerciseDetailCard`, `renderExerciseDetail` 38112), as does History's (`#historyDayCard`, `showHistoryDayPane` 47342): the item heads the right page (`order:-1`, 5740), and the list on the left is for choosing.
+- **Change:**
+  - **Markup:** `<div class="card learn-exercise-card" id="learnExerciseCard" hidden>` in `#learnView`, right after `#recentlyTrainedCard` (7498–7502). It holds a `.card-title` with `<span id="learnExerciseTitle" aria-live="polite">`, a `.history-hint` ("Cues and a form video. Choose another exercise on the left to see it here.") and `<div id="learnExerciseBody">`.
+    - Placed before the index card, so `arrangeLearnForPosture`'s fold (`view.appendChild(index)`) still restores the phone order exactly.
+    - It stays in `#learnView`, not the left pane, so it's a right-page child.
+  - **CSS:**
+    - `.learn-exercise-card[hidden]` joins `.exercise-detail-card[hidden], .history-day-card[hidden]{display:none}` (788).
+    - In the open-posture block, `.learn-exercise-card` joins `.exercise-detail-card, .history-day-card{order:-1}` (5740), so it heads the right page, above the program's masterclass.
+  - **`buildExerciseSearchResultHtml`:** the `<details>` gains `data-ex-name="<escaped name>"`. Nothing else changes, and it stays the one renderer (global search, 56828, also uses it).
+  - **New functions, after `renderRecentlyTrained`:**
+    - `let learnExerciseName = null`: the exercise you chose, in memory only (a fold is a resize, as UX-85 keeps History's day). It's never written to storage.
+    - `showLearnExercise(name)`: returns `false` folded (`!isOpenPosture()`) or when `exerciseInfo[name]` is missing.
+      - Otherwise it fills `#learnExerciseTitle` with the name, and `#learnExerciseBody` with the `.ex-detail-body` of `buildExerciseSearchResultHtml(name)`, parsed through a `<template>`. That's the same cues and video link as the inline row, with no second template.
+      - It unhides the card, sets `card.dataset.name`, calls `markLearnExerciseRows()` and returns `true`.
+    - `markLearnExerciseRows()`: toggles `is-shown` on the `details[data-ex-name]` in `#exerciseSearchResults` and `#recentlyTrainedList` whose name is the card's.
+    - `renderLearnExercisePane()`: folded, it hides the card. Open, it shows the first of these that `showLearnExercise` accepts:
+      1. `learnExerciseName`;
+      2. **today's first lift**: the first `#exerciseList [data-ex-idx]` in document order, through `exerciseDetailByIdx` (38057). The DOM, not the map alone, because the map is never cleared between days.
+      3. the first `#recentlyTrainedList details[data-ex-name]`.
+
+      With none of them, the card still shows, its title "Exercise Library" and an empty body under the hint. Unfolded, the card is never hidden on Learn.
+    - `onLearnExerciseClick(e)`: one delegated `click` listener on `#learnView`, registered once. The lists move into `#learnNavPane` and back, inside `#learnView`, so it survives every fold.
+      - For a `summary` of a `details.ex-details` inside `#exerciseSearchResults` or `#recentlyTrainedList`: if `showLearnExercise(name)` returns `true`, it calls `e.preventDefault()`, so the row doesn't open in place, and sets `learnExerciseName`.
+      - Folded, it returns `false`, nothing is prevented, and the row opens inline as now.
+  - **Calls**, each guarded with `typeof … === 'function'` (suites run these functions alone: `test-recently-trained.js`, `test-open-screen-2-0.js`, `test-search-2-0.js`):
+    - `renderLearnExercisePane()` at the end of `renderRecentlyTrained` (both the empty and the filled path), which `VIEW_RENDERERS.learn` (47658) runs on every entry;
+    - `renderLearnExercisePane()` at the end of `arrangeLearnForPosture`, which already runs at load and on every posture change (17987–17996);
+    - `markLearnExerciseRows()` at the end of `renderExerciseSearchResults`, so a new search marks the shown exercise.
+  - **Not in scope:**
+    - Your own history with the lift. Today's `buildExerciseHistoryHtml` reads the active day's slot, not a name; a follow-up can add it.
+    - The global search sheet's rows, which keep opening in place.
 - **Acceptance criteria:**
-  1. jsdom, `matchMedia` matching: the real open call for an exercise renders it in the right page, and no sheet gains `active`.
-  2. Not matching: the same call opens the sheet (v3.701's behaviour).
-  3. Unfolded with nothing opened, the right page holds today's first lift's name.
-- **Test plan:** new `test-learn-open-page.js`. Sabotage: always open the sheet, and criterion 1 must fail.
-- **Files:** `index.html` (`arrangeLearnForPosture` 16702, the open functions near 16642–16760; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-learn-tab-card-order.js`, `test-sheet-focus-and-figures.js` (UX-57).
-- **Risk:** medium: two open paths for one action. Focus must land on the opened item (UX-57's rule).
-- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)* **Build attempt 2026-12-07 (builder), not shipped:** Learn's exercises (search results and Recently Trained) open as inline `<details>` in the list (`buildExerciseSearchResultHtml`), not as a sheet, so there is no sheet to replace and criterion 2's "opens the sheet" has nothing to pin. It needs a re-spec of what opens on the right page. Treat as needs-respec.
+  1. **jsdom, open** (`isOpenPosture` stubbed true). Set-up:
+     - the real `#learnView` markup;
+     - the real `buildExerciseSearchResultHtml`, `renderExerciseSearchResults`, `arrangeLearnForPosture`, `showLearnExercise`, `markLearnExerciseRows`, `renderLearnExercisePane` and `onLearnExerciseClick`, wired as in the app;
+     - `exerciseInfo` holding Bench Press (3 cues) and Back Squat.
+
+     After `renderExerciseSearchResults('bench')`, a click on Bench Press's `summary`:
+     - returns `defaultPrevented === true`, and its `<details>` isn't `open`;
+     - leaves `#learnExerciseCard` not `hidden`, with its title "Bench Press" and 3 `.ex-cues li` in `#learnExerciseBody`;
+     - gives that row, and only that row, `is-shown`.
+  2. **The same from Recently Trained:** a click on a `#recentlyTrainedList` row (built by the same builder) shows that exercise.
+  3. **Folded** (`isOpenPosture` false): the same click has `defaultPrevented === false`, and the card is `hidden`. That's v3.774's in-place row.
+  4. **Default, open, nothing chosen:**
+     - with `#exerciseList` holding a first `[data-ex-idx="0"]` and `exerciseDetailByIdx[0]` Back Squat, `renderLearnExercisePane()` shows "Back Squat";
+     - with an empty `#exerciseList`, it shows the first Recently Trained row's exercise;
+     - with neither, the card isn't `hidden`, and its title is "Exercise Library".
+  5. **Fold and unfold keep the choice:**
+     - choose Bench Press, then fold (stub false, call `arrangeLearnForPosture()`), and the card is `hidden`;
+     - unfold (stub true, call it again), and the card shows Bench Press, not the default Back Squat;
+     - no `window.storage` or `localStorage` write occurs (counted).
+  6. **Only Learn's lists:** a click on a `.ex-details summary` built by the same builder in a container outside `#learnView` isn't prevented while open.
+  7. **Phone order:** `#learnView`'s phone order is the v3.774 list with `learnExerciseCard` after `recentlyTrainedCard`, and the fold round trip in `test-open-screen-2-0.js` still restores it.
+  8. **Harness `--duo`, `duo-learn-dark` and `duo-learn-light`, at scroll 0:**
+     - `#learnExerciseCard` is in grid column 2, and is the right page's first visible child;
+     - its title is the fixture's Day 1 first lift (Bench Press);
+     - `#appFooter`'s bottom is ≥ the left pane's bottom: no empty lower half (it's 445.6 against 611 at v3.774);
+     - checks 3 and 4 print `ok`.
+
+     The PR reports the numbers.
+- **Test plan:**
+  - New `test-learn-open-page.js` for criteria 1–6. Re-pin `test-learn-tab-card-order.js` for criterion 7: 18 → 19 top-level cards, `learnExerciseCard` after `recentlyTrainedCard`, with a dated note. Criterion 8 is the PR's harness evidence, with the contact sheet (`node tools/visual/harness.js --duo --base <commit>`), since the page changes.
+  - **Sabotage 1:** make `showLearnExercise` return `false` always, and criteria 1 and 2 fail.
+  - **Sabotage 2:** drop the today's-first-lift step, and criterion 4's first case fails.
+- **Files:** `index.html`, `sw.js`, `test-learn-open-page.js` and `test-learn-tab-card-order.js` (re-pin):
+  - in `index.html`: the `#learnView` markup (7490–7502), the CSS at 788 and 5740, `arrangeLearnForPosture` (17931), `renderRecentlyTrained` (18190) and the new functions after it, `buildExerciseSearchResultHtml` (52299), `renderExerciseSearchResults` (52459), `APP_VERSION` and `WHATS_NEW`.
+
+  Guards: `test-open-screen-2-0.js` (Learn's left pane and the fold round trip), `test-recently-trained.js`, `test-search-2-0.js` (global search's rows), `test-care-learn-ink.js`, `test-label-fixes.js`, `test-ink-affordances.js` (the builder's markup) and `test-duo-posture-continuity.js`.
+- **Risk:** medium.
+  - **One tap, two behaviours by posture.** Folded is untouched: nothing is prevented when `showLearnExercise` declines, and criterion 3 pins it.
+  - **Assistive tech:** unfolded, a row's `summary` is still announced as a disclosure that doesn't expand. The title's `aria-live` announces the exercise shown on the right instead. The device check should confirm VoiceOver reads it.
+  - **The default reads Today's DOM.** On a rest day or before Today renders, it falls to Recently Trained, then to the empty title, and is never blank (criterion 4).
+  - **Noticed, not in scope:** `buildExerciseSearchResultHtml` always links a form video, while `renderExerciseDetail` hides it on a clinical program (`formVideoAllowed`, BIZ-15, v3.768). The card inherits the builder's behaviour; whether BIZ-15 covers the Learn library is a separate question.
+- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)* **Build attempt 2026-12-07 (builder), not shipped:** Learn's exercises (search results and Recently Trained) open as inline `<details>` in the list (`buildExerciseSearchResultHtml`), not as a sheet, so there is no sheet to replace and criterion 2's "opens the sheet" has nothing to pin. It needs a re-spec of what opens on the right page. Treat as needs-respec. **Re-specced 2026-12-07 (project manager, at v3.774):** the needs-respec above is resolved.
+  - The goal is unchanged: unfolded, Learn's right page is never empty.
+  - Unfolded, a tapped exercise row shows on the right page (`#learnExerciseCard`, Today's and History's pattern) instead of opening in place. Folded, it opens in place as now. By default the card shows today's first lift, then the most recent Recently Trained lift.
+  - The right page's empty band was measured: content ends at 445.6, against the left page's 611.
+  - Slot 86e and the dependency are unchanged.
 
 ### UX-90: The finish sheet and the weekly recap as a two-page spread (F19)
 - **Why:** the one place where open is better than folded, not just bigger. Left page: the result (the week strip, three numbers, the best set huge). Right page: "Next time" and why, and the share card as it will look. It's layout only: UX-09a and UX-11 own the content. It's also the strongest foldable screenshot for Play's foldable listing slots (business.md §9).
