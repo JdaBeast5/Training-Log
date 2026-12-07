@@ -8107,7 +8107,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.762';
+const APP_VERSION = '3.763';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10254,6 +10254,9 @@ const WHATS_NEW = {
   ]},
   '3.762': { headline: 'No motion when you fold', points: [
     'Folding or unfolding redraws the screen in place, with nothing sliding or growing from where it used to be.',
+  ]},
+  '3.763': { headline: 'Powerlifting: a top single, then back-offs', points: [
+    'In RPE mode, Powerlifting\'s squat, bench and deadlift days open with one heavy single at RPE 8 (about 2 reps left), then the other sets 10% lighter.',
   ]},
 };
 
@@ -16705,8 +16708,7 @@ async function getSessionHeadsUpInsight(){
     }
     if(!flagged){
       const log = entriesForExercise(await getExLog(activeDay, slotIdOf(ex, idx), subVariantOf(ex)), ex.name); // v3.535 (BL-51); v3.561 slotIdOf (BL-72)
-      const pastSessions = buildPastSessions(log);
-      const signal = analyzeProgressionSignal(pastSessions, ex, info.category, activeProgram);
+      const signal = analyzeProgressionSignal(signalSessionsFor(log, ex, activeProgram), ex, info.category, activeProgram); // v3.763 (BL-41): a top single reads its back-offs
       if(signal && (signal.type==='decrease' || signal.type==='deload')) flagged = true;
     }
     if(flagged) flaggedCount++;
@@ -31015,6 +31017,48 @@ function targetRpeForWeek(week){
   return RPE_BY_CYCLE_WEEK[cycleWeekOf(week)] ?? 8;
 }
 
+// v3.763 (BL-41, part 1): Powerlifting's competition lifts, in RPE mode, open
+// with a top single at RPE 8 (about 2 reps left) and run the other sets 10%
+// under it (RTS practice; the RIR-based RPE scale, Zourdos et al. 2016; RPE
+// loading, Helms et al. 2018). Only Squat, Bench Press and Deadlift rows of 3+
+// sets of 5 or fewer, never custom, body-goal or swapped rows. The rule lives
+// here, so no key, slot or program table changes.
+const TOP_SINGLE_LIFTS = ['Squat', 'Bench Press', 'Deadlift'];
+const TOP_SINGLE_BACKOFF = 0.9;
+const TOP_SINGLE_WEEKLY_CAP = 1.05; // one mis-rated single can't lift next week's by more than 5%
+function isTopSingleRow(ex, program){
+  if(program !== 'powerlifting' || typeof loadSuggestionMode === 'undefined' || loadSuggestionMode !== 'rpe') return false;
+  if(!ex || !TOP_SINGLE_LIFTS.includes(ex.name) || ex.isCustom || ex.isBodyGoalFocus || ex.__isSubbed) return false;
+  const top = parseTopRep(ex.sets || '');
+  return parseSetCount(ex.sets || '') >= 3 && top != null && top <= 5;
+}
+// The single's RPE: 8; part 2's meet peak changes it ('peak' 9, 'openers' 7,
+// 'rest' none). None in a deload week: set 1 is then an ordinary set.
+function singleRpeFor(peakPhase, inDeload){
+  if(inDeload || peakPhase === 'rest') return null;
+  return peakPhase === 'peak' ? 9 : peakPhase === 'openers' ? 7 : 8;
+}
+// Display units. Set 0: the single from the e1RM (capped at last single x 1.05);
+// later sets: 10% under today's logged single, or under the suggested one.
+function topSingleSuggestion(setIdx, {e1rmLb, exName, bottomRep, singleRpe, lastSingleLb, todaySingleLb} = {}){
+  if(e1rmLb == null || singleRpe == null) return null;
+  const raw = loadForRpeTarget(e1rmLb, 1, singleRpe);
+  if(raw == null) return null;
+  const capLb = lastSingleLb != null ? Math.min(raw, lastSingleLb * TOP_SINGLE_WEEKLY_CAP) : raw;
+  const single = snapToLoadable(toDisplayWeight(capLb), exName, 'down');
+  if(setIdx === 0) return {weight: single, reps: 1, reason: 'top-single'};
+  const base = todaySingleLb != null ? toDisplayWeight(todaySingleLb) : single;
+  return {weight: snapToLoadable(base * TOP_SINGLE_BACKOFF, exName, 'down'), reps: bottomRep, reason: 'backoff'};
+}
+// The progression signal reads the back-offs: an entry's set 0, when it is a
+// single and more sets follow, is left out of a fresh copy (nothing stored).
+function stripTopSingles(log){
+  return (log || []).map(e => (e && Array.isArray(e.sets) && e.sets.length >= 2 && e.sets[0] && Number(e.sets[0].reps) === 1) ? {...e, sets: e.sets.slice(1)} : e);
+}
+function signalSessionsFor(log, ex, program){
+  return buildPastSessions(isTopSingleRow(ex, program) ? stripTopSingles(log) : log);
+}
+
 // v3.519 (BL-02, audit SAF-2): the ONE place a target RPE is decided. The
 // badge, the suggested weight and the Settings note all ask this, so they
 // can't disagree.
@@ -31375,7 +31419,7 @@ async function computeProgramFitTrend(){
       const pastSessions = buildPastSessions(log);
       if(pastSessions.length < 2) continue; // a fit judgement needs two sessions per lift (the signal itself can increase from one, BL-08)
       total++;
-      const signal = analyzeProgressionSignal(pastSessions, ex, info.category, activeProgram);
+      const signal = analyzeProgressionSignal(signalSessionsFor(log, ex, activeProgram), ex, info.category, activeProgram); // v3.763 (BL-41)
       if(signal && signal.type==='increase') increase++;
       else if(signal && signal.type==='decrease') decrease++;
       else if(signal && signal.type==='deload') deload++;
@@ -31712,6 +31756,16 @@ function getRestReasonLabel(ex){
 // The direction is what makes the invariant checkable: whatever this says must
 // agree with the way computeSuggestedSet moves the number, and a test can now
 // assert that across every combination instead of reading the code.
+// v3.763 (BL-41): a top-single row's badge: the single and its back-offs, or
+// in words when there is no e1RM yet.
+function topSingleBadgeHtml(ex, ctx){
+  const rir = rirFromRpe(ctx.singleRpe);
+  const left = `about ${rir} rep${rir === 1 ? '' : 's'} left`;
+  const n = Math.max(0, parseSetCount(ex.sets) - 1);
+  const s0 = topSingleSuggestion(0, ctx), s1 = topSingleSuggestion(1, ctx);
+  if(!s0 || !s1) return `<div class="progress-badge">Work up to a single that feels like RPE ${ctx.singleRpe} (${left}), then the other sets 10% lighter.</div>`;
+  return `<div class="progress-badge">Top single at RPE ${ctx.singleRpe} (${left}): around ${trimUnitNum(s0.weight)} ${weightUnit}. Then ${n}×${ctx.bottomRep} at about ${trimUnitNum(s1.weight)} ${weightUnit} (10% lighter).</div>`;
+}
 function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx, sourceNote, prior}){
   const note = sourceNote || '';
 
@@ -32994,6 +33048,7 @@ async function renderWorkout(){
     let setRowHtmlArr = [];
     let summaryHtml = '';
     let badge = '';
+    let topSingleAttr = ''; // v3.763 (BL-41): data-top-single on the row's header
     let noPrior = false; // v3.579 (BIZ-05)
     let stepUp = null; // v3.648 (MKT-23): the cheer's step, set below
     let rampFrom = ''; // v3.656 (UX-62): 'none' wants a ramp with no basis yet; 'cover' built from the typed weight
@@ -33031,7 +33086,17 @@ async function renderWorkout(){
       // for every set of every exercise on the day.
       const rpeCtx = {e1rm: recentBestE1RM(pastSessions), stepE1rm: recentBestE1RM(pastSessions, {plain: true}), week: mesoWeek, program: activeProgram, category: exCategory, // v3.640 (BL-34)
         easier: easierToday ? (easierDayWhy || true) : null}; // v3.641 (BL-32)
-      const signal = analyzeProgressionSignal(pastSessions, ex, exCategory, activeProgram);
+      // v3.763 (BL-41): a top-single row's signal reads its back-offs (the single
+      // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
+      const topSingleRow = isTopSingleRow(ex, activeProgram);
+      const signal = analyzeProgressionSignal(topSingleRow ? buildPastSessions(stripTopSingles(ownLogs[i])) : pastSessions, ex, exCategory, activeProgram);
+      const singleRpe = topSingleRow ? singleRpeFor(null, inDeloadWeek) : null;
+      const topSingle = topSingleRow && singleRpe != null;
+      if(topSingle) topSingleAttr = ' data-top-single="1"';
+      const ownPriorSingle = ownPrior && ownPrior.sets && ownPrior.sets.length >= 2 && ownPrior.sets[0] && Number(ownPrior.sets[0].reps) === 1 ? ownPrior.sets[0].weight : null;
+      const todaySingle = todayEntry && todayEntry.sets && todayEntry.sets[0] && Number(todayEntry.sets[0].reps) === 1 ? todayEntry.sets[0].weight : null;
+      const tsCtx = topSingle ? {e1rmLb: rpeCtx.e1rm, exName: ex.name, bottomRep: parseBottomRep(ex.sets) || topRep, singleRpe,
+        lastSingleLb: ownPriorSingle != null ? Number(ownPriorSingle) : null, todaySingleLb: todaySingle != null ? Number(todaySingle) : null} : null;
       // v3.560 (BL-11): weightless rows progress by reps or seconds.
       const repSug = suggestRepProgression(ownLogs[i], ex, activeProgram, (roundGroups.find(g => i >= g.start && i < g.start + g.size) || {}).kind); // v3.750 (BL-102)
       const sourceNote = priorIsCrossProgram ? ` <span style="opacity:0.7; font-weight:400;">— ${escapeHtml(priorSourceLabel)}</span>` : '';
@@ -33043,7 +33108,7 @@ async function renderWorkout(){
       // correct: there's no double-progression or 1RM concept for reps-only
       // bodyweight work, but the reps/RPE inputs below are unaffected either way.
       const badgeInfo = buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx, sourceNote, prior});
-      badge = badgeInfo.html;
+      badge = topSingle ? topSingleBadgeHtml(ex, tsCtx) : badgeInfo.html; // v3.763 (BL-41)
       if(!badge && repSug) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
       if(!badge && activeProgram === 'running') badge = runningProgressionBadge(ex, {week: mesoWeek, inDeloadWeek, longestM: runLongestM, prior}); // v3.578 (BL-43)
 
@@ -33089,7 +33154,7 @@ async function renderWorkout(){
       // the ramp (below) and the cheer read one value; v3.395: from the same slot
       // basis the fields use (from another program, its fallback is that basis too).
       const firstBasis = priorSetForSlot(prior, 0, ex, priorIsCrossProgram);
-      const suggestedFirst = computeSuggestedSet(firstBasis, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior);
+      const suggestedFirst = topSingle ? topSingleSuggestion(0, tsCtx) : computeSuggestedSet(firstBasis, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior); // v3.763 (BL-41)
       // The cheer's step, in display units, when the weight really goes up; never on a clinical program.
       // Only on the lift's own history: "on last time" never means another program's session (as the bib).
       stepUp = (activeProgram !== 'medical' && !MEDICAL_STYLES[activeProgram] && !priorIsCrossProgram && isStepUp(suggestedFirst, firstBasis && firstBasis.weight))
@@ -33228,7 +33293,8 @@ async function renderWorkout(){
         // to a set that already has a logged value — a saved set shows what was
         // actually done, and a suggestion has no business overwriting the
         // display of a fact.
-        const suggested = savedSet ? null : computeSuggestedSet(placeholderSet, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior);
+        const suggested = savedSet ? null : topSingle ? topSingleSuggestion(setIdx, tsCtx) // v3.763 (BL-41)
+          : computeSuggestedSet(placeholderSet, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior);
         // v3.656 (UX-62): with no history, the weight typed on the cover stays the ghost, so the cover keeps showing it.
         const typedLb = coverWarmupBasis.get(coverBasisKey(i, ex.name));
         const weightPlaceholder = suggested
@@ -33349,7 +33415,7 @@ async function renderWorkout(){
       headerInnerHtml, sameAsLastHtml, warmupHtml, setRowHtmlArr, summaryHtml, badge,
       cautionHtml, detailsHtml: buildDetailsHtml(ex),
       fallbackEntry: fallbackPriorEntries[i],
-      noPrior, stepUp, rampFrom,
+      noPrior, stepUp, rampFrom, topSingleAttr, // v3.763 (BL-41)
     };
   });
 
@@ -33390,7 +33456,7 @@ async function renderWorkout(){
     if(group.ready) block.dataset.ready = group.ready.words; // v3.750 (BL-102)
     const memberHtml = (piece)=> `
       <div class="superset-member" data-ex-idx="${piece.i}"${piece.stepUp != null ? ` data-step-up="${piece.stepUp}"` : ''}>
-        <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${first}">
+        <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${first}"${piece.topSingleAttr || ''}>
           ${piece.headerInnerHtml}
         </div>
         ${piece.cautionHtml}
@@ -33445,7 +33511,7 @@ async function renderWorkout(){
         ${piece.badge}
     `;
     row.innerHTML = `
-      <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${i}">
+      <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${i}"${piece.topSingleAttr || ''}>
         ${piece.headerInnerHtml}
       </div>
       <div class="set-chips" role="group"></div>
@@ -36528,7 +36594,7 @@ function setChipValues(row, prev){
 //  - otherwise STAY at the same weight: after a grind, same reps; short of the
 //    top, the chip shows the top of the range to build to. Never up in a deload week.
 // `prev` is the logged set {weight, reps, rpe}; `step` is a loadable jump.
-function recommendNextSet(prev, setsStr, step, inDeload){
+function recommendNextSet(prev, setsStr, step, inDeload, topSingle){
   const w = parseFloat(prev.weight), r = parseInt(prev.reps, 10);
   if(isNaN(w) || isNaN(r)) return null;
   const top = parseTopRep(setsStr || ''), bottom = parseBottomRep(setsStr || '') || top;
@@ -36539,6 +36605,15 @@ function recommendNextSet(prev, setsStr, step, inDeload){
   const easyEnough = rpe != null && rpe <= 8;
   const same = {dir:'same', weight:trimUnitNum(w), reps:String(r)};
   if(inDeload) return {...same, why:'Deload week — hold the weight'};
+  // v3.763 (BL-41): after today's top single, the back-offs go 10% under it;
+  // after a back-off they hold (they don't climb set to set).
+  if(topSingle){
+    if(topSingle.prevWasSingle){
+      const st = step > 0 ? step : 1;
+      return {dir:'down', weight:trimUnitNum(Math.floor(w * (topSingle.backoffPct || TOP_SINGLE_BACKOFF) / st) * st), reps:String(bottom || r), why:'Back-offs: 10% under today\'s single'};
+    }
+    return {...same, why:'Back-offs hold this weight'};
+  }
   if(hitTop && rpe == null) return {...same, why:'Add how hard it felt to let the weight go up'};
   if(hitTop && easyEnough && step > 0){
     return {dir:'up', weight:trimUnitNum(Math.round((w + step) * 100) / 100), reps:String(bottom || r),
@@ -36611,7 +36686,7 @@ function renderSetChips(blockEl, glowRow){
     if(!v.done && prevV && prevV.done && prevV.weight && rangeFor[ex] != null){
       const presc = (blockEl.querySelector(`.exercise input[type=checkbox][data-idx="${ex}"]`) || {closest:()=>null}).closest('.exercise');
       const sets = presc && presc.querySelector('.ex-sets > span') ? presc.querySelector('.ex-sets > span').textContent : '';
-      const rec = recommendNextSet(prevV, sets, setSheetWeightStep(row), inDeload);
+      const rec = recommendNextSet(prevV, sets, setSheetWeightStep(row), inDeload, presc && presc.dataset.topSingle ? {backoffPct: TOP_SINGLE_BACKOFF, prevWasSingle: Number(row.dataset.setIdx) === 1} : undefined); // v3.763 (BL-41)
       if(rec){ v.weight = rec.weight; v.reps = rec.reps; v.trend = rec.dir; v.why = rec.why; v.suggested = true; }
     }
     prevFor[ex] = v;
