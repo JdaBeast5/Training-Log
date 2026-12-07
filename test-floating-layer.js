@@ -165,4 +165,24 @@ test('UX-99 criterion 2: the in-view rule exists once and reads --undo-clear (fa
   assert.strictEqual((src.match(/syncUndoToastClearance\(\); \/\/ v3\.731/g) || []).length, 2, 'called from showUndoToast and (while the pill is up) the cover-in-view observer');
 });
 
+// v3.781: while a drop is offered (UX-104 puts the lift row, the numeral and the
+// cue right above Log drop), the pill steps over that text too, not only the
+// buttons; otherwise only the buttons, as before. Sabotage: buttons only, and the
+// pill lands on the cue (182px).
+test('v3.781: during a drop offer the pill clears the cue, the weight and the lift name; without the offer, buttons only', (assert)=>{
+  const build = offer => {
+    const { window } = runJsdom(`<section id="upNext" class="${offer ? 'is-drop-offer' : ''}"><div class="cover-lift-row" id="lift"></div><div id="upNextNumeral"></div>
+      <div class="cover-drop"><span class="cover-drop-what" id="cue"></span><button id="log"></button><button id="skip"></button></div></section><div class="nav-pills" id="bar"></div>` + extractElementById(src, 'undoToast'),
+      'var undoToastTimeout = null; window.requestAnimationFrame = () => 0;', [extractFunction(src, 'syncUndoToastClearance')]);
+    Object.defineProperty(window, 'innerHeight', {value: 874, configurable: true});
+    const d = window.document, rect = (top, bottom) => () => ({top, bottom, left: 18, right: 384, width: 366, height: bottom - top});
+    // 402 after UX-104: lift 545-575, numeral 580-660, cue 685-725, Log drop / Not now 736-792, bar at 800.
+    for(const [id, t, b] of [['lift', 545, 575], ['upNextNumeral', 580, 660], ['cue', 685, 725], ['log', 736, 792], ['skip', 736, 792], ['bar', 800, 874]]) d.getElementById(id).getBoundingClientRect = rect(t, b);
+    d.body.classList.add('cover-in-view'); window.syncUndoToastClearance();
+    return d.body.style.getPropertyValue('--undo-clear');
+  };
+  assert.strictEqual(build(true), String(874 - (545 - 8)) + 'px', 'above the lift name: 874 - 537');
+  assert.strictEqual(build(false), String(874 - (736 - 8)) + 'px', 'no offer: 8 above the buttons only, as UX-99');
+});
+
 run();
