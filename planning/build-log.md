@@ -265,3 +265,4 @@ Pre-D1 update, 2026-11-07 (no run, no branch, so no row):
 | 2026-12-07 | v3.758 | BL-39 | #375 | 8 accessories appended to 6 base days; legacySlotOwners null at the new indexes; schema 14 (finishAccessoryAppendsMove, migration-backup-v14). Flag: pre-v3.561 installs' v9 move now sees Strength d1 as 7 rows. |
 | 2026-12-07 | v3.759 | BL-40 | #376 | Hypertension wall squat (d2, d5, d6), LIFTMOR and Beyer notes, 3 cites; schema 15 (finishWallSquatMove; relocateStampedEntries gains scope.style). Flags: the stale 'longest limits' comment; clinician review list. |
 | 2026-12-07 | v3.760 | UX-85 | #377 | Folding keeps the focused field (value, caret), open sheets and History's shown day (wirePostureStateKeep, in memory). Device check pending. |
+| 2026-12-07 | v3.761 | UX-86 | #378 | Unfolded Food: Add a food leads the right page (arrangeFoodForPosture, per-node home markers). Not done: UX-81's keyboard rule. |

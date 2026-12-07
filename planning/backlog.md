@@ -6763,7 +6763,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** new `test-food-open-pages.js`. Sabotage: skip the move back, and criterion 2 must fail.
 - **Files:** `index.html` (`#logView` 6439–6500, the open-posture block; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Guards: `test-duo-open-posture-log-split.js`, `test-food-recents.js`, `test-tap-counts.js`.
 - **Risk:** medium: moved nodes must keep their listeners (they do, as Learn's do).
-- **Status:** ready (after BL-38, UX-81) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)* *It also needs UX-81: its Change reuses UX-81's keyboard rule (F21).*
+- **Status:** done (v3.761, PR #378); was ready (after BL-38, UX-81) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)* *It also needs UX-81: its Change reuses UX-81's keyboard rule (F21).*
 
 ### UX-87: No motion when the screen folds or unfolds (F18)
 - **Why:** Safari reports a fold only as a resize, after the fact, so `expand-wrap` and the sheets animate from their old geometry. The right feel is instant and in place (`design-vision.md` §10.5).
