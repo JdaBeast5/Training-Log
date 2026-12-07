@@ -7952,7 +7952,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.742';
+const APP_VERSION = '3.743';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10034,6 +10034,9 @@ const WHATS_NEW = {
   ]},
   '3.742': { headline: 'With no effort entered, the next set repeats', points: [
     'If you don\'t add how hard a set felt, the next set keeps the same reps as well as the same weight.',
+  ]},
+  '3.743': { headline: 'A drop set says how much lighter it really is', points: [
+    'The drop-set cue states the drop the suggested weight makes (25 → 15 lb reads "40% lighter"), not always 25%.',
   ]},
 };
 
@@ -34888,7 +34891,7 @@ function renderCoverDrop(){
   if(!o || o.sheet){ const was = !line.hidden; line.hidden = true; if(was) renderUpNext(); return; }
   line.dataset.lift = o.name; line.dataset.weight = trimUnitNum(o.weight);
   document.getElementById('coverDropWhat').textContent = `Drop set · ${trimUnitNum(o.weight)} ${weightUnit}`;
-  document.getElementById('coverDropCue').textContent = `${o.name} · ${dropSetCue(o.name, 1).replace(/^Drop 1 · /, '')}`;
+  document.getElementById('coverDropCue').textContent = `${o.name} · ${dropSetCue(o.name, 1, o.from, o.weight).replace(/^Drop 1 · /, '')}`;
   document.getElementById('coverDropLog').setAttribute('aria-label', `Log a drop set of ${o.name} at ${trimUnitNum(o.weight)} ${weightUnit}`);
   const was = !line.hidden;
   line.hidden = false;
@@ -34931,7 +34934,7 @@ function noteSetForCoverDrop(block, setRow, ex, rest){
   if(weight == null) return;
   if(restTimerEndsAt){ const close = document.getElementById('restTimerClose'); if(close) close.click(); }
   const offer = coverDropOffer = {key: coverDropKey(), exIdx: setRow.dataset.exIdx, setIdx: setRow.dataset.setIdx, name: setSheetExercise(setRow).name,
-    weight, seconds: rest.seconds, label: rest.label, sheet: false, setAt: Date.now()};
+    weight, from: w.value /* v3.743 (BL-117): the cue's real drop */, seconds: rest.seconds, label: rest.label, sheet: false, setAt: Date.now()};
   // v3.668 (UX-68): unanswered for 20 s, the offer goes and its rest starts, counted from the set.
   offer.timer = setTimeout(()=>{ if(coverDropOffer === offer && !offer.sheet) endCoverDrop(true, true); }, COVER_DROP_RELEASE_MS);
   persistRestTimer();
@@ -35687,10 +35690,14 @@ function setSheetExercise(row){
     || (exName && exName.firstChild ? exName.firstChild.textContent.trim() : '');
   return {name, sets: presc ? presc.textContent.trim() : ''};
 }
-function dropSetCue(name, n){
+// v3.743 (BL-117): with both weights known, the cue states the real drop,
+// rounded to 5% (25 → 15 is "40% lighter"); otherwise the usual 25% / 20%.
+function dropSetCue(name, n, from, to){
   const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[name] : null;
   const words = info && COMPOUND_CATEGORIES.has(info.category) ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
-  return `Drop ${n} · ${n === 1 ? 25 : 20}% lighter, no rest · ${words}`;
+  const f = parseFloat(from), t = parseFloat(to);
+  const pct = f > 0 && t >= 0 && t < f ? Math.round((1 - t / f) * 20) * 5 : (n === 1 ? 25 : 20);
+  return `Drop ${n} · ${pct}% lighter, no rest · ${words}`;
 }
 // The suggested drop n from a weight in display units, or null (nothing lighter is loadable).
 function suggestDropWeight(row, fromDisplay, n){
@@ -35709,8 +35716,8 @@ function setSheetAddDrop(saved){
   const n = lines.length + 1;
   if(n > DROP_SET_MAX) return null;
   let weight = saved ? saved.weight : '', lightest = false;
+  const from = n === 1 ? document.getElementById('setSheetWeight').value : lines[n - 2].querySelector('.set-sheet-drop-weight').value;
   if(!saved){
-    const from = n === 1 ? document.getElementById('setSheetWeight').value : lines[n - 2].querySelector('.set-sheet-drop-weight').value;
     const w = suggestDropWeight(row, from, n);
     // No weight to drop from leaves the line blank; a weight with nothing lighter says so.
     if(w != null) weight = String(trimUnitNum(w));
@@ -35719,7 +35726,7 @@ function setSheetAddDrop(saved){
   const unit = document.getElementById('setSheetWeightUnit').textContent || weightUnit;
   const ex = setSheetExercise(row);
   box.insertAdjacentHTML('beforeend', `<div class="set-sheet-drop">
-    <p class="set-sheet-drop-cue">${escapeHtml(dropSetCue(ex.name, n))}</p>
+    <p class="set-sheet-drop-cue">${escapeHtml(dropSetCue(ex.name, n, from, weight))}</p>
     <div class="set-sheet-drop-fields">
       <button type="button" class="set-sheet-pm set-sheet-drop-pm" data-dir="-1" aria-label="Drop ${n}, less weight">−</button>
       <input type="number" inputmode="decimal" class="set-sheet-drop-weight" aria-label="Drop ${n} weight in ${escapeHtml(unit)}" value="${escapeHtml(weight)}">

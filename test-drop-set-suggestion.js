@@ -352,4 +352,28 @@ test('criterion 6: the drop branch is the only change to the engine path: a non-
   assert.deepStrictEqual(real, without);
 });
 
+// v3.743 (BL-117, tester B7): the drop's cue states the drop it suggests. It
+// always read "25% lighter", but suggestDropWeight floors to what can be loaded,
+// so Lateral Raise 25 -> 15 is 40%. dropSetCue(name, n, from, to) rounds the real
+// drop to 5% when both weights are known; with either missing, today's words.
+// Real: dropSetCue, suggestDropWeight (computeSuggestedSet), setSheetAddDrop.
+// Sabotage: hard-code 25 in dropSetCue, and the Lateral Raise case fails.
+const CUE = [...ENGINE, extractFunction(src, 'dropSetCue')];
+test('BL-117: Lateral Raise 25 -> 15 reads "40% lighter"; Bench 185 -> 140 "25% lighter"; no weights, today\'s "25% lighter"', (assert)=>{
+  const r = runSandbox(CUE, `__capture.push({
+    lr: dropSetCue('Lateral Raise', 1, '25', '15'), bench: dropSetCue('Bench Press', 1, 185, 140), none: dropSetCue('Bench Press', 1),
+    half: dropSetCue('Lateral Raise', 1, '25', ''), d2: dropSetCue('Bench Press', 2), lr2: dropSetCue('Lateral Raise', 2, 15, 10)});`)[0];
+  assert.match(r.lr, /^Drop 1 · 40% lighter, no rest · /);
+  assert.match(r.bench, /^Drop 1 · 25% lighter, no rest · /);
+  assert.match(r.none, /^Drop 1 · 25% lighter, no rest · /);
+  assert.match(r.half, /^Drop 1 · 25% lighter/, 'one weight missing: today\'s words');
+  assert.match(r.d2, /^Drop 2 · 20% lighter/, 'drop 2 with no weights: today\'s words');
+  assert.match(r.lr2, /^Drop 2 · 35% lighter/, '15 -> 10 is 33%, to the nearest 5%');
+  // Anchor: the tester's numbers are the engine's (the drop suggestDropWeight passes on).
+  const lr = runSandbox(CUE, `const s = computeSuggestedSet({weight:25}, {type:'drop', n:1}, false, (exerciseInfo['Lateral Raise'] || {}).category, {name:'Lateral Raise', sets:'3×12-15'});
+    __capture.push({w: s && s.weight, cue: dropSetCue('Lateral Raise', 1, 25, s && s.weight)});`)[0];
+  assert.strictEqual(lr.w, 15, 'Lateral Raise 25 -> 15');
+  assert.match(lr.cue, /40% lighter/);
+});
+
 run();
