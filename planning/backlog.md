@@ -7127,7 +7127,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Risk:**
   - **Clinician review:** it changes how prenatal, postpartum and Senior days run, so it must merge before the clinician's slim review (`launch-checklist.md` §3).
   - **No stored-data change.**
-- **Status:** ready (after BL-101, UX-94 and BL-102). **Slot 75m** (last: it rests on the cap from BL-102 and the cover from UX-94, and must land before the clinical review).
+- **Status:** done (v3.754, PR #371); was ready (after BL-101, UX-94 and BL-102). **Slot 75m** (last: it rests on the cap from BL-102 and the cover from UX-94, and must land before the clinical review).
 
 ### UX-96: Guided timing for yoga flows (opt-in)
 - **What:** UX-95's countdown, offered on a flow group as an opt-in ("Guide me through it"). Each hold runs on the clock with a cue at the change, and it logs as it goes. Down Dog's adjustable hold length is the reference ([App Store](https://apps.apple.com/us/app/-/id983693694)).
