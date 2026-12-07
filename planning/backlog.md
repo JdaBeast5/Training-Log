@@ -7385,7 +7385,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-no-invented-rpe.js` (a BL-115 block). **Re-pin with a dated note** (owner, 2026-12-06): any case in `test-next-set-recommendation.js` or `test-set-chips.js` that expects "aim for N" with no RPE. Sabotage: drop the `rpe == null` branch, and criteria 1 and 3 fail.
 - **Files:** `index.html` (`recommendNextSet` 35096; `APP_VERSION`; `WHATS_NEW`: "If you don't add how hard a set felt, the next set keeps the same reps as well as the same weight."), `sw.js`, the test, the re-pins.
 - **Risk:** lifters who never enter RPE no longer get a rep target mid-session. That's the ruling. Guards: `test-no-invented-rpe.js`, `test-next-set-recommendation.js`, `test-step-up-cheer.js`, `test-tap-counts.js`.
-- **Status:** ready. Roadmap slot 75a12 (owner "All recommended", 2026-12-06). No stored data.
+- **Status:** done (v3.742, PR #359); was ready. Roadmap slot 75a12 (owner "All recommended", 2026-12-06). No stored data.
 
 ### BL-116: A new lifter's first block skips the goal-volume set (exercise-auditor, BL-86 follow-up)
 - **Why (exercise-auditor, BL-86 sign-off, 2026-12-06):** for Muscle Gain and Lean Bulk, `applyGoalVolume` (index.html:28947) adds +1 set per exercise, and `applyAccumulation` (29073) adds +1 on compounds in weeks 2–4. A "New" lifter's Squat on Strength & Size therefore goes 4×4-6 → 6×4-6 in weeks 3–4. Novices need 1–3 sets per exercise [ACSM09], and returns diminish with volume [PEL].
