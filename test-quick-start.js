@@ -27,7 +27,8 @@ const src = readIndexSource();
 const CREATE = extractFunction(src, 'createNewUser');
 const CREATE_PATCHED = CREATE.replace('switchToUser(newId);', "rawSet('active-user', newId);");
 const FINISH = extractFunction(src, 'finishQuickStart');
-const FINISH_PATCHED = FINISH.replace('location.reload();', 'window.__reloaded = true;');
+// 2026-12-07 (v3.755, BL-86): finishQuickStart has a second reload, after the "Starting with 4 training days" note.
+const FINISH_PATCHED = FINISH.split('location.reload();').join('window.__reloaded = true;');
 
 function boot({users = [], create = 'Alex', stored = {}, activityDates = null} = {}){
   const dom = new JSDOM(`<!DOCTYPE html><body>${extractElementById(src, 'userPickerOverlay')}</body>`, {runScripts: 'dangerously', url: 'https://platestep.test/'});
@@ -45,11 +46,11 @@ function boot({users = [], create = 'Alex', stored = {}, activityDates = null} =
   const chunks = [extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'), extractConst(src, 'GOAL_LABELS'), extractConst(src, 'programs'), extractConst(src, 'PROGRAM_FIT_SCORES'),
     extractConst(src, 'HIGH_INTENSITY_PROGRAMS'), extractConst(src, 'RECOVERY_FRIENDLY_PROGRAMS'), extractConst(src, 'TREND_INTENSITY_BOOST'), extractConst(src, 'TREND_INTENSITY_CUT'),
     extractConst(src, 'TREND_RECOVERY_BOOST'), extractConst(src, 'CURRENT_PROGRAM_TREND_BOOST'), extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
-    extractConst(src, 'STYLE_KEY_FOR_PROGRAM'), extractConst(src, 'STYLE_RECOMMENDATIONS'), extractConst(src, 'NEW_PROFILE_SESSION_KEY'), extractConst(src, 'QUICK_START_HOME_PROGRAMS'),
+    extractConst(src, 'STYLE_KEY_FOR_PROGRAM'), extractConst(src, 'STYLE_RECOMMENDATIONS'), extractConst(src, 'NEW_PROFILE_SESSION_KEY'), extractConst(src, 'QUICK_START_HOME_PROGRAMS'), extractConst(src, 'QUICK_START_BEGINNER'), extractConst(src, 'QUICK_START_NEW_MAX_DAYS') /* 2026-12-07 (v3.755, BL-86) */,
     extractConst(src, 'RB_CHEVRON') /* 2026-12-07 (v3.745, UX-74): step 1's "I have my own routine" row draws it */, 'function openRoutineBuilder(from){ window.__builderOpened = from; }',
     ...['rawGet', 'rawSet', 'getUserList', 'setUserList', 'escapeHtml', 'showUserPicker', 'hideUserPicker', 'isCustomProgramKey', 'saveProfile', 'loadProfile',
       'saveDaysPerWeekPref', 'saveActiveProgram', 'scoreAllPrograms', 'recommendStyle', 'recommendProgram',
-      'profileJustCreated', 'quickStartSteps', 'quickStartAllows', 'quickStartProgram', 'renderQuickStartStep', 'showQuickStart', 'closeQuickStart', 'maybeStartQuickStart'].map(f => extractFunction(src, f)),
+      'profileJustCreated', 'quickStartSteps', 'quickStartAllows', 'quickStartDays' /* v3.755 (BL-86) */, 'quickStartProgram', 'renderQuickStartStep', 'showQuickStart', 'closeQuickStart', 'maybeStartQuickStart'].map(f => extractFunction(src, f)),
     CREATE_PATCHED, FINISH_PATCHED, 'let quickStartAnswers = null, profileWasFresh = false;',
     "document.getElementById('quickStartSkip').addEventListener('click', closeQuickStart);",
     `${create && !users.length ? `createNewUser(${JSON.stringify(create)});` : ''}
@@ -70,8 +71,9 @@ function boot({users = [], create = 'Alex', stored = {}, activityDates = null} =
   return w;
 }
 const tick = () => new Promise(r => setTimeout(r, 30));
-async function answer(w, goal, days, where){
-  for(const v of [goal, String(days), where]){
+// 2026-12-07 (v3.755, BL-86): a fourth question, experience. The existing cases answer "3+ years", which routes as before.
+async function answer(w, goal, days, where, experience = '3plus'){
+  for(const v of [goal, String(days), where, experience]){
     const btn = [...w.document.querySelectorAll('#quickStartOptions .quick-start-option')].find(b => b.dataset.value === v);
     if(!btn) throw new Error('no option ' + v + ' in ' + w.document.getElementById('quickStartTitle').textContent);
     btn.click();
@@ -81,7 +83,7 @@ async function answer(w, goal, days, where){
 
 test('anchors: the two reload sites the fixture replaces each exist exactly once', (assert)=>{
   assert.strictEqual(CREATE.split('switchToUser(newId);').length - 1, 1);
-  assert.strictEqual(FINISH.split('location.reload();').length - 1, 1);
+  assert.strictEqual(FINISH.split('location.reload();').length - 1, 2); // 2026-12-07 (v3.755, BL-86): the 4-day note's Start reloads too
   assert.notStrictEqual(CREATE_PATCHED, CREATE); assert.notStrictEqual(FINISH_PATCHED, FINISH);
 });
 
@@ -91,7 +93,7 @@ test('criterion 1: with an empty user list, creating a profile shows quick-start
   const ov = w.document.getElementById('userPickerOverlay');
   assert.ok(ov.classList.contains('active') && ov.classList.contains('quick-start-mode'));
   assert.strictEqual(w.document.getElementById('quickStart').hidden, false);
-  assert.strictEqual(w.document.getElementById('quickStartStep').textContent, 'Step 1 of 3');
+  assert.strictEqual(w.document.getElementById('quickStartStep').textContent, 'Step 1 of 4'); // 2026-12-07 (v3.755, BL-86): was 'of 3'
   assert.strictEqual(w.document.getElementById('quickStartTitle').textContent, "What's your goal?");
   assert.strictEqual(w.document.querySelectorAll('#quickStartOptions .quick-start-option').length, 6, 'the existing goal options');
   // Switching to an existing user (a saved profile).
@@ -199,5 +201,55 @@ test('BL-113 criterion 3: gym routing is byte-identical to v3.739 (all 30 cases)
   assert.deepStrictEqual(m, GYM_V3739);
 });
 const GYM_V3739 = {"lose/2": "strength", "lose/3": "strength", "lose/4": "strength", "lose/5": "strength", "lose/6": "strength", "gain/2": "powerbuilding", "gain/3": "powerbuilding", "gain/4": "bodybuilding", "gain/5": "bodybuilding", "gain/6": "bodybuilding", "recomp/2": "strength", "recomp/3": "strength", "recomp/4": "strength", "recomp/5": "strength", "recomp/6": "strength", "leanbulk/2": "strength", "leanbulk/3": "strength", "leanbulk/4": "strength", "leanbulk/5": "strength", "leanbulk/6": "strength", "maintain/2": "strength", "maintain/3": "strength", "maintain/4": "strength", "maintain/5": "strength", "maintain/6": "strength", "performance/2": "powerlifting", "performance/3": "powerlifting", "performance/4": "powerlifting", "performance/5": "powerlifting", "performance/6": "powerlifting"};
+
+// ---- v3.755 (BL-86, owner A; exercise-auditor 2026-12-06) -----------------------
+// A fourth question, experience. A beginner (New or Under a year) gets
+// Strength & Size at the gym and Bodyweight at home, whatever the goal; New on
+// 5 or 6 days starts on 4 with a note; experienced lifters route as before.
+const GOALS86 = ['lose', 'gain', 'leanbulk', 'recomp', 'maintain', 'performance'];
+test('BL-86: every goal × 2-6 days × place, New and Under a year: strength (gym) or bodyweight (home), never high-intensity or Bodybuilding (60 per tier)', async (assert)=>{
+  const w = boot(); await w.__boot;
+  for(const exp of ['new', 'under1']){
+    let n = 0;
+    for(const goal of GOALS86) for(const days of [2, 3, 4, 5, 6]) for(const where of ['gym', 'home']){
+      const k = await w.eval(`quickStartProgram({...userProfile, goal: ${JSON.stringify(goal)}}, ${days}, ${JSON.stringify(where)}, ${JSON.stringify(exp)})`);
+      assert.strictEqual(k, where === 'gym' ? 'strength' : 'bodyweight', `${exp} ${goal} ${days} ${where}`);
+      assert.ok(!w.eval(`HIGH_INTENSITY_PROGRAMS.includes(${JSON.stringify(k)})`) && k !== 'bodybuilding');
+      n++;
+    }
+    assert.strictEqual(n, 60);
+  }
+});
+
+test('BL-86: 1-3 and 3+ years route exactly as the function did with no experience (all 60 combinations)', async (assert)=>{
+  const w = boot(); await w.__boot;
+  for(const exp of ['1to3', '3plus']) for(const goal of GOALS86) for(const days of [2, 3, 4, 5, 6]) for(const where of ['gym', 'home']){
+    const p = `{...userProfile, goal: ${JSON.stringify(goal)}}`;
+    assert.strictEqual(await w.eval(`quickStartProgram(${p}, ${days}, ${JSON.stringify(where)}, ${JSON.stringify(exp)})`),
+      await w.eval(`quickStartProgram(${p}, ${days}, ${JSON.stringify(where)})`), `${exp} ${goal} ${days} ${where}`);
+  }
+  // Anchor: the experienced pick can be a high-intensity program (gain, 3 days, gym).
+  assert.strictEqual(await w.eval(`quickStartProgram({...userProfile, goal: 'gain'}, 3, 'gym', '3plus')`), 'powerbuilding');
+});
+
+test('BL-86: New on 6 days saves 4 days, Strength & Size, the profile\'s experience, and shows the note before the app opens; Under a year on 6 keeps 6', async (assert)=>{
+  const w = boot(); await w.__boot;
+  await answer(w, 'gain', 6, 'gym', 'new');
+  assert.strictEqual(w.eval('daysPerWeekPref'), 4);
+  assert.strictEqual(w.eval('activeProgram'), 'strength');
+  assert.strictEqual(w.eval('userProfile.experience'), 'new');
+  assert.strictEqual(JSON.parse(w.__store['user-profile']).experience, 'new', 'saved');
+  assert.strictEqual(w.document.getElementById('quickStartTitle').textContent, 'Starting with 4 training days');
+  assert.ok(w.document.getElementById('quickStartOptions').classList.contains('is-note'), 'the note drops the list divider');
+  assert.match(w.document.getElementById('quickStartOptions').textContent, /Use the other days for an easy walk\. You can add days in Settings after a few weeks\./);
+  assert.ok(!w.__reloaded, 'not yet');
+  w.document.getElementById('quickStartGo').click();
+  assert.strictEqual(w.__reloaded, true, 'Start opens the app');
+  const u = boot(); await u.__boot;
+  await answer(u, 'gain', 6, 'gym', 'under1');
+  assert.strictEqual(u.eval('daysPerWeekPref'), 6);
+  assert.strictEqual(u.eval('activeProgram'), 'strength');
+  assert.strictEqual(u.__reloaded, true, 'no note: straight in');
+});
 
 run();

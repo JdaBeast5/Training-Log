@@ -4032,6 +4032,7 @@
     margin:6px 0 18px;
   }
   .user-picker-list, .quick-start-options{display:flex; flex-direction:column; gap:0; border-top:1px solid var(--rule); margin-bottom:16px;}
+  .quick-start-options.is-note{border-top:0;} /* v3.755 (BL-86): the beginner note is not a list */
   .user-picker-list:empty{border-top:0; margin:0;} /* first run: no profiles, no stray rule */
   .user-pick-btn{
     width:100%; min-height:56px; padding:12px 0; background:none; border:0; border-bottom:1px solid var(--rule); color:var(--text);
@@ -6589,6 +6590,16 @@
         <option value="performance">Improve Performance</option>
       </select>
 
+      <!-- v3.755 (BL-86): the quick start's answer, editable; saving never changes the program. -->
+      <label class="care-label" for="pfExperience">Strength training experience</label>
+      <select id="pfExperience" class="care-input">
+        <option value="">Not set</option>
+        <option value="new">New to it</option>
+        <option value="under1">Under a year</option>
+        <option value="1to3">1–3 years</option>
+        <option value="3plus">3+ years</option>
+      </select>
+
       <label class="care-label" for="pfBodyGoal">Body Goal</label>
       <select id="pfBodyGoal" class="care-input"></select>
       <div class="history-hint" id="bodyGoalEffect" aria-live="polite"></div>
@@ -8090,7 +8101,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.754';
+const APP_VERSION = '3.755';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10211,6 +10222,10 @@ const WHATS_NEW = {
   '3.754': { headline: 'Breath and balance work runs as a sequence', points: [
     'Postpartum day 1\'s breathing, Prenatal day 5\'s functional moves and Senior\'s balance days now run as a sequence repeated, with rest after each round, as they are taught. They never add rounds by themselves.',
   ]},
+  '3.755': { headline: 'A first program that fits a beginner', points: [
+    'Setting up now asks how long you have been strength training. If you are new to it, or under a year in, you start on Strength & Size at a gym or Bodyweight at home, whatever your goal; brand new on 5 or 6 days starts on 4.',
+    'The program suggestion stays quiet for your first two weeks of training, keeps to programs that fit where and how often you train, and never quotes a body goal you have not picked. You can change your experience in your profile.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11421,7 +11436,18 @@ function quickStartSteps(){ return [
   {key: 'goal', title: 'What\'s your goal?', options: Object.entries(GOAL_LABELS).map(([value, label]) => ({value, label}))},
   {key: 'days', title: 'How many days a week can you train?', options: [2, 3, 4, 5, 6].map(n => ({value: n, label: `${n} days`}))},
   {key: 'where', title: 'Where do you train?', options: [{value: 'gym', label: 'At a gym'}, {value: 'home', label: 'At home, bodyweight'}]},
+  // v3.755 (BL-86, owner A; exercise-auditor 2026-12-06): experience, saved on the profile.
+  {key: 'experience', title: 'How long have you been strength training?', options: [{value: 'new', label: 'New to it'}, {value: 'under1', label: 'Under a year'},
+    {value: '1to3', label: '1–3 years'}, {value: '3plus', label: '3+ years'}]},
 ]; }
+// v3.755 (BL-86): a beginner (New or Under a year) gets the free program for
+// their place, whatever the goal: Strength & Size at the gym, Bodyweight at
+// home; never a HIGH_INTENSITY_PROGRAMS key, never Bodybuilding. New plus 5 or
+// 6 days starts on 4 (the novice dose is 2-3 days). Experienced lifters route
+// as before.
+const QUICK_START_BEGINNER = new Set(['new', 'under1']);
+const QUICK_START_NEW_MAX_DAYS = 4;
+function quickStartDays(days, experience){ return experience === 'new' && days > QUICK_START_NEW_MAX_DAYS ? QUICK_START_NEW_MAX_DAYS : days; }
 // "Home, bodyweight": only programs that need no barbell, pool, bike, wall or stations.
 // v3.740 (BL-113, home audit quick fix 3): only programs whose days need no
 // gym. Athletic, Core, Running and Senior use barbells, cables, boxes, a track
@@ -11432,7 +11458,8 @@ function quickStartAllows(key, days, where){
   if(where === 'gym' ? !VOLUME_MODIFIER_PROGRAMS.has(key) : !QUICK_START_HOME_PROGRAMS.has(key)) return false;
   return !(key === 'bodybuilding' && days <= 3);
 }
-async function quickStartProgram(p, days, where){
+async function quickStartProgram(p, days, where, experience){
+  if(QUICK_START_BEGINNER.has(experience)) return where === 'gym' ? 'strength' : 'bodyweight'; // v3.755 (BL-86)
   const rec = await recommendProgram(p);
   if(quickStartAllows(rec.key, days, where)) return rec.key;
   const scores = await scoreAllPrograms(p);
@@ -11480,10 +11507,23 @@ function closeQuickStart(){
 async function finishQuickStart(){
   const a = quickStartAnswers;
   userProfile.goal = a.goal;
+  if(a.experience) userProfile.experience = a.experience; // v3.755 (BL-86)
   await saveProfile();
-  await saveDaysPerWeekPref(a.days);
-  activeProgram = await quickStartProgram(userProfile, a.days, a.where);
+  const days = quickStartDays(a.days, a.experience);
+  await saveDaysPerWeekPref(days);
+  activeProgram = await quickStartProgram(userProfile, days, a.where, a.experience);
   await saveActiveProgram();
+  // v3.755 (BL-86): New on 5 or 6 days starts on 4, and is told so before the app opens.
+  if(days !== a.days){
+    document.getElementById('quickStartStep').textContent = '';
+    document.getElementById('quickStartTitle').textContent = `Starting with ${days} training days`;
+    document.getElementById('quickStartOptions').classList.add('is-note');
+    document.getElementById('quickStartOptions').innerHTML = `<p class="user-picker-promise quick-start-note">Use the other days for an easy walk. You can add days in Settings after a few weeks.</p>`
+      + `<button type="button" class="save-btn" id="quickStartGo">Start</button>`;
+    document.getElementById('quickStartSkip').hidden = true;
+    document.getElementById('quickStartGo').addEventListener('click', () => { closeQuickStart(); location.reload(); });
+    return;
+  }
   closeQuickStart();
   location.reload(); // boots into the new program, as creating the profile did
 }
@@ -39644,21 +39684,27 @@ function recommendStyle(programKey, p, trendStatus){
   return fn ? fn(p, trendStatus) : null;
 }
 
-async function recommendProgram(p, trendStatus){
+// v3.755 (BL-86): `allow` (optional) filters the candidates (the card's rules).
+async function recommendProgram(p, trendStatus, allow){
   if(trendStatus === undefined) trendStatus = await getCurrentTrendStatus();
   const scores = await scoreAllPrograms(p, trendStatus);
-  const topKey = Object.keys(scores).sort((a,b)=> scores[b]-scores[a])[0];
+  const ranked = Object.keys(scores).sort((a,b)=> scores[b]-scores[a]);
+  const topKey = allow ? ranked.find(allow) : ranked[0];
+  if(!topKey) return null;
+  // v3.755 (BL-86): a body goal is quoted only when the saved profile holds one
+  // (the form fills an in-memory default; BL-112's savedBodyGoal is the saved one).
+  const lookGoal = typeof savedBodyGoal !== 'undefined' ? savedBodyGoal : p.bodyGoal;
   const whyMap = {
     jumprope: 'Fat loss responds best to a conditioning-forward approach — Jump Rope keeps you in a calorie deficit while still building some strength.',
     running: 'A structured running progression is one of the most efficient tools for a fat-loss goal.',
     athletic: 'Athletic / Plyo builds the explosive power and speed that a performance goal is usually chasing.',
-    bodybuilding: `Bodybuilding's higher-volume, isolation-focused split matches a "${p.bodyGoal}" look better than a pure strength program.`,
+    bodybuilding: lookGoal ? `Bodybuilding's higher-volume, isolation-focused split matches a "${lookGoal}" look better than a pure strength program.` : null,
     strength: p.goal==='recomp' ? 'Strength & Size is built for exactly this — losing fat while building/keeping muscle at the same time.' : p.goal==='leanbulk' ? 'Strength & Size is built for exactly this — a compound-lift strength focus with real hypertrophy volume, so the surplus goes toward muscle rather than just the scale.' : 'Strength & Size blends compound lifts with hypertrophy accessory work — a solid default.',
     oly: 'Olympic lifting develops the explosive, technical power that a performance goal calls for.',
     combat: 'Boxing/kickboxing burns serious calories while still building strength and coordination.',
     powerlifting: 'A dedicated squat/bench/deadlift cycle is the most direct route to maximum strength.',
     calisthenics: 'Skill-based bodyweight training builds impressive relative strength and a lean look at the same time.',
-    powerbuilding: `Powerbuilding pairs a heavy top lift with bodybuilding-style accessory volume every session — built for chasing strength and size at the same time, which fits a "${p.bodyGoal}" goal well.`,
+    powerbuilding: lookGoal ? `Powerbuilding pairs a heavy top lift with bodybuilding-style accessory volume every session — built for chasing strength and size at the same time, which fits a "${lookGoal}" goal well.` : null,
     senior: 'Senior Strength & Balance keeps you strong and steady for the long run — exactly what a maintenance-focused goal is protecting.',
     swimming: 'Structured pool training builds serious conditioning while staying easy on the joints — a strong fit for a performance or fat-loss goal.',
     climbing: 'Rock Climbing builds the finger strength, pulling power, and core tension that a performance-focused goal is chasing, in a genuinely different way than barbell training.',
@@ -39923,10 +39969,27 @@ const STYLE_STATE_SETTERS = {
   medical(key){ activeMedicalStyle = key; programs.medical.days = MEDICAL_STYLES[key].days; return saveMedicalStyle(); },
 };
 
+// v3.755 (BL-86, exercise-auditor's rules): a profile with `experience` (the
+// quick start's) hears nothing until 14 days after its first logged set. The
+// candidate keeps the active program's place (gym or home) and passes
+// quickStartAllows for the saved days; a beginner is never offered a
+// HIGH_INTENSITY_PROGRAMS key or Bodybuilding. The best allowed candidate is
+// shown, or nothing.
+const PROGRAM_REC_QUIET_DAYS = 14;
 async function renderProgramRec(trendStatus){
   const el = document.getElementById('programRecommendation');
-  const rec = await recommendProgram(userProfile, trendStatus);
-  if(rec.key === activeProgram){
+  const p = userProfile;
+  if(p.experience){
+    let first = null;
+    try{ first = earliestTrainingDate(await readExCorpus()); }catch(e){}
+    if(!first || (new Date(getTodayKey() + 'T00:00:00') - new Date(first + 'T00:00:00')) / 86400000 < PROGRAM_REC_QUIET_DAYS){ el.innerHTML = ''; return; }
+  }
+  const place = VOLUME_MODIFIER_PROGRAMS.has(activeProgram) ? 'gym' : QUICK_START_HOME_PROGRAMS.has(activeProgram) ? 'home' : null;
+  const beginner = QUICK_START_BEGINNER.has(p.experience);
+  const allow = !p.experience ? null : k => (!place || quickStartAllows(k, daysPerWeekPref || 4, place))
+    && !(beginner && (HIGH_INTENSITY_PROGRAMS.includes(k) || k === 'bodybuilding'));
+  const rec = await recommendProgram(p, trendStatus, allow);
+  if(!rec || rec.key === activeProgram){
     el.innerHTML = '';
     return;
   }
@@ -39995,6 +40058,7 @@ function populateProfileForm(){
   document.getElementById('pfGoalWeight').value = p.goalWeight ? trimUnitNum(toDisplayWeight(p.goalWeight)) : '';
   document.getElementById('pfActivity').value = p.activity;
   document.getElementById('pfGoal').value = p.goal;
+  { const xp = document.getElementById('pfExperience'); if(xp) xp.value = p.experience || ''; } // v3.755 (BL-86)
   document.getElementById('pfCycleTrackingEnabled').checked = p.cycleTrackingEnabled !== false;
   updatePfCycleTrackingRowVisibility();
   document.getElementById('pfDietaryPreference').value = p.dietaryPreference || '';
@@ -40066,6 +40130,7 @@ document.getElementById('pfSave').addEventListener('click', async ()=>{
     activity: Number(document.getElementById('pfActivity').value),
     goal: document.getElementById('pfGoal').value,
     bodyGoal: document.getElementById('pfBodyGoal').value,
+    experience: (document.getElementById('pfExperience') || {}).value || undefined, // v3.755 (BL-86)
     conditions: readConditionSelections(),
     dietaryPreference: document.getElementById('pfDietaryPreference').value,
     dietaryFlags: {
