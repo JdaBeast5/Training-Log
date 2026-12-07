@@ -1537,7 +1537,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   - Re-grepped.
   - Exact text, the library entry and its region safety, sources with checked DOIs, and the gate criterion.
   - Found in the refresh: no "Wall Squat" existed in the library, and a `core` hold would not flag a resting knee.
-- **Status:** ready (after BL-72; its migration step needs BL-51's name stamps and BL-37's helper) (owner yes 2026-11-07, D4: the appends; 2026-11-08: dose (b), history (b)). Slot 85. Its clinical text is also in scope for the clinician's review before listing (BIZ-15, D9(e)). *Original question:* "Add an isometric wall-squat block to the hypertension plan, and supervised-progression notes to the osteoporosis and Achilles plans?"
+- **Status:** done (v3.759, PR #376); was ready (after BL-72; its migration step needs BL-51's name stamps and BL-37's helper) (owner yes 2026-11-07, D4: the appends; 2026-11-08: dose (b), history (b)). Slot 85. Its clinical text is also in scope for the clinician's review before listing (BIZ-15, D9(e)). *Original question:* "Add an isometric wall-squat block to the hypertension plan, and supervised-progression notes to the osteoporosis and Achilles plans?"
 
 ---
 
