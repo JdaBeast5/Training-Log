@@ -90,7 +90,7 @@ function block(exIdx, name, sets, logged, total, w, r, drop){
 // window.storage (store, shared across a "reload"); the clock is fake (__now),
 // and timers of a second or more wait for __fireLong().
 function mount({drop = true, date = '2026-11-24', weight = '45', logged = 2, faceTag = false, savedDrop = false,
-    lift = 'Lateral Raise', liftSets = '3×12-15', persist = false, store = {}, now = 1764000000000, realCover = false} = {}){
+    lift = 'Lateral Raise', liftSets = '3×12-15', persist = false, store = {}, now = 1764000000000, realCover = false, detail = false} = {}){
   const body = extractElementById(src, 'upNext').replace(' hidden>', '>') + extractElementById(src, 'restTimer')
     + extractElementById(src, 'setSheetScrim') + extractElementById(src, 'setSheet')
     + `<div id="exerciseList">${block(0, lift, liftSets, logged, 3, weight, '12', drop)}${block(1, 'Face Pull', '3×15', 0, 3, '40', '15', false)}</div>`;
@@ -122,7 +122,7 @@ function mount({drop = true, date = '2026-11-24', weight = '45', logged = 2, fac
     function calcPlatesPerSide(){ return null; } function formatPlateResult(){ return ''; } function analyzeProgressionSignal(){ return null; }
     function buildPastSessions(){ return []; } async function getExLog(){ return []; } function makeSwipeable(){} function noteWorkoutActivity(){}
     function firstSetHint(){ return ''; } function deleteSet(){}
-    function renderCoverBar(){} function renderExerciseDetailBar(){} var exerciseDetailPinned = true; /* v3.676 (UX-69): realCover */
+    function renderCoverBar(){} function renderExerciseDetailBar(){} ${detail ? 'var exerciseDetailPinned = false; window.__focus = []; function focusExerciseDetail(i){ window.__focus.push(String(i)); }' : 'var exerciseDetailPinned = true;'} /* v3.676 (UX-69): realCover; v3.770 (UX-104): detail records the right page's lift */
   `, [...ENGINE_CONSTS.map(n => extractConst(src, n)), ...ENGINE_FNS.map(n => extractFunction(src, n)), STATE, OFFER,
     ...(persist ? [extractConst(src, 'REST_TIMER_STATE_KEY'), extractFunction(src, 'persistRestTimer'), extractFunction(src, 'restoreRestTimer')] : []),
     ...UI_FNS.map(n => extractFunction(src, n)), ...(realCover ? COVER_FNS.map(n => extractFunction(src, n)) : []), ...BUTTONS, CLOSE, `
@@ -412,6 +412,43 @@ test('UX-69: the 20 s release and Log drop also move the cover on', async (asser
   log.$('coverDropLog').click();
   assert.strictEqual(coverView(log).lift, 'Face Pull', 'the sheet takes the drop; the cover moves on');
   assert.strictEqual(coverView(log).offer, false);
+});
+
+// v3.770 (UX-104): the drop offer fills its page. While offered, the numeral is
+// the drop's weight (the real renderCoverDrop -> renderUpNext), the unfolded
+// right page follows the offered lift (focusExerciseDetail, recorded), and the
+// CSS puts the free space above the lift, not between the numeral and Log drop.
+// Sabotage (each run and seen failing): drop the numeral branch: criterion 1;
+// focus n.row always: criterion 2; restore the band's margin-top:auto: criterion 3.
+test('UX-104 criterion 1: while offered, #upNextNumeral reads the drop weight (real renderCoverDrop)', async (assert)=>{
+  const ui = mount({realCover: true});
+  ui.logOnCover('45', '12'); await ui.flush();
+  assert.ok(ui.line(), 'anchor: offered (renderCoverDrop redrew the cover itself)');
+  assert.strictEqual(ui.$('upNextNumeral').children[0].textContent, '30');
+  assert.strictEqual(ui.$('upNextNumeral').getAttribute('aria-label'), 'Drop set, 30 lb');
+  assert.ok(ui.$('upNext').classList.contains('is-drop-offer'), 'anchor: the offer layout is on');
+});
+
+test('UX-104 criterion 2: unfolded, the right page names the offered lift while the drop is offered, and the next lift after', async (assert)=>{
+  const ui = mount({realCover: true, detail: true});
+  ui.window.renderUpNext();
+  assert.strictEqual(ui.window.__focus.at(-1), '0', 'anchor: Lateral Raise (block 0) is next');
+  ui.logOnCover('45', '12'); await ui.flush();
+  assert.ok(ui.line(), 'anchor: offered');
+  assert.strictEqual(ui.$('upNextLift').textContent, 'Lateral Raise', 'anchor: the cover stays on the lift');
+  assert.strictEqual(ui.window.__focus.at(-1), '0', 'the right page follows the offered lift');
+  ui.$('coverDropSkip').click();
+  assert.strictEqual(ui.$('upNextLift').textContent, 'Face Pull', 'anchor: moved on');
+  assert.strictEqual(ui.window.__focus.at(-1), '1', 'then the next lift');
+});
+
+test('UX-104 criterion 3 (CSS): while offered, the space goes above the lift, and the band follows the numeral and cue', (assert)=>{
+  const css = src.slice(src.indexOf('<style'), src.indexOf('</style>'));
+  const rule = sel => { const m = new RegExp(sel.replace(/[.*()[\]]/g, '\\$&') + '\\{([^}]*)\\}').exec(css); return m ? m[1] : null; };
+  assert.match(rule('.cover.is-drop-offer .cover-lift-row') || '', /margin-top:auto/);
+  assert.match(rule('.cover.is-drop-offer .cover-drop') || '', /margin-top:0;/);
+  assert.doesNotMatch(rule('.cover.is-drop-offer .cover-drop'), /margin-top:auto/);
+  assert.match(rule('.cover.is-drop-offer .cover-drop-what strong') || '', /display:none/, 'the heading that repeats the numeral hides');
 });
 
 test('UX-69 (CSSOM): the drop-offer cover hides the Log row and the next lift\'s lines', (assert)=>{

@@ -1138,8 +1138,14 @@
   .cover-drop .cover-drop-log{border:1.5px solid currentColor;}
   /* v3.681: while a drop is offered (UX-69) the drop line is the cover's band (UX-67):
      Log drop and Not now where Log set sits, at its height; Log drop filled like Log set. */
-  .cover.is-drop-offer .cover-drop{order:2; margin-top:auto; padding-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .cover.is-drop-offer .cover-drop{order:2; margin-top:0; padding-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:12px;}
   .cover.is-drop-offer .cover-drop-what{grid-column:1 / -1;}
+  /* v3.770 (UX-104): the offer fills its page. The lift, "Drop set" and the drop's
+     weight as the numeral sit just above the cue and Log drop / Not now (the
+     band stays where Log set sits); the free space goes above the lift. The
+     cue's own "Drop set · 15 lb" heading would repeat the numeral, so it hides. */
+  .cover.is-drop-offer .cover-lift-row{margin-top:auto;}
+  .cover.is-drop-offer .cover-drop-what strong{display:none;}
   .cover.is-drop-offer .cover-drop button{min-height:56px;}
   .cover.is-drop-offer .cover-drop .cover-drop-log{background:var(--cover-action); color:var(--on-cover-action); border:0;}
   .cover.is-drop-offer .cover-drop .cover-drop-skip{border:1.5px solid currentColor;}
@@ -8137,7 +8143,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.769';
+const APP_VERSION = '3.770';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10302,6 +10308,8 @@ const WHATS_NEW = {
     'The first time you choose a health-condition plan, one screen asks you to use it with your care team\'s clearance. Those plans and Care\'s moves no longer link to a general video search.',
   ]},  '3.769': { headline: 'Year in Lifting gets its own card', points: [
     'In December, Today shows your year in lifting as its own card above your notes: sessions, sets, weeks trained, your biggest estimated 1RM gain, your most-trained muscle group and your longest run of weeks, each once.',
+  ]},  '3.770': { headline: 'The drop set offer sits together', points: [
+    'When a drop set is offered, its weight, the cue and Log drop now sit together at the bottom of the screen, with no gap between them. Unfolded, the right page shows the lift you are dropping, not the next one.',
   ]},
 };
 
@@ -36336,7 +36344,10 @@ function renderUpNext(){
   // v3.749 (UX-95): an interval group runs as a countdown on the cover.
   if(roundBlock && roundBlock.dataset.groupKind === 'interval'){ card._interval = roundBlock; renderCoverInterval(card, roundBlock); }
   card.dataset.rowKey = coverKey;
-  if(!exerciseDetailPinned) focusExerciseDetail(n.row.dataset.exIdx, false); // v3.499
+  // v3.770 (UX-104): while a drop is offered, the unfolded right page follows the
+  // cover's lift (the offered one), not the next lift.
+  const offered = dropOn && typeof coverDropOffer !== 'undefined' && coverDropOffer ? coverDropOffer.exIdx : null;
+  if(!exerciseDetailPinned) focusExerciseDetail(offered != null ? offered : n.row.dataset.exIdx, false); // v3.499
   renderExerciseDetailBar(); // v3.622 (UX-14): the pane's plate stack follows the next set, pinned or not
 }
 

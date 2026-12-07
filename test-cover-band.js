@@ -60,8 +60,11 @@ test('no listener moved: the band\'s controls are the same elements, once each',
 });
 
 // v3.681: while a drop is offered (UX-69) its line is the band.
-test('v3.681: in the drop-offer state the drop line takes the band (order and margin-top:auto as the Log row), its buttons at Log\'s height', (assert)=>{
-  assert.strictEqual(get(top, '.cover.is-drop-offer .cover-drop', 'margin-top'), 'auto');
+test('v3.681: in the drop-offer state the drop line takes the band (order as the Log row; v3.770 UX-104: the space above the lift), its buttons at Log\'s height', (assert)=>{
+  // v3.770 (UX-104): the free space goes above the lift (its row takes margin-top:auto);
+  // the band follows the numeral and cue, and stays at the foot of the cover.
+  assert.strictEqual(get(top, '.cover.is-drop-offer .cover-lift-row', 'margin-top'), 'auto');
+  assert.match(get(top, '.cover.is-drop-offer .cover-drop', 'margin-top'), /^0(px)?$/);
   assert.strictEqual(get(top, '.cover.is-drop-offer .cover-drop', 'order'), get(top, '.cover-log', 'order'));
   assert.strictEqual(get(top, '.cover.is-drop-offer .cover-drop button', 'min-height'), get(top, '.cover .cover-go', 'min-height'));
   assert.strictEqual(get(top, '.cover.is-drop-offer .cover-log', 'display'), 'none', 'Log set is hidden meanwhile (UX-69)');
