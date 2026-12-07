@@ -2095,3 +2095,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - v3.749 (UX-95, PR #366, on #365): `playCue`, `intervalRun`, `startInterval`/`intervalTick`/`intervalPrimary`/`intervalSkip`/`renderCoverInterval`; an interval group may be size 1; logUpNext hands the primary button to the countdown on an interval block; interval rows rest 0. Unverified: tones with the iOS silent switch.
 - **Next:** 75i BL-102 (progression by group kind).
 - v3.750 (BL-102, PR #367): `groupProgression`, `GROUP_EXTRA_ROUNDS`; `suggestRepProgression(log, ex, program, groupKind)`; group.ready → .round-group-ready and #upNextWhy.
+- v3.751 (BL-103, PR #368, on #367): flow groups on yoga/mobility content (65 blocks); test-rounds-content.js holds the v3.750 snapshot (BEFORE) — BL-104..106 extend it.

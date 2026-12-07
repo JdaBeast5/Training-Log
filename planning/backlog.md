@@ -7072,7 +7072,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - **No stored-data change**: built-in tables only, keys unchanged (criterion 3).
   - Users on yoga see their days change shape, which is the point.
   - Guarded by `test-variant-history-keys.js` (BL-52) and `test-stable-trailing-keys.js`.
-- **Status:** ready (after BL-101, UX-94 and BL-102). **Slot 75j** (a launch item: yoga is the owner's report, and "built on published research" can't ship over flows that run wrong).
+- **Status:** done (v3.751, PR #368); was ready (after BL-101, UX-94 and BL-102). **Slot 75j** (a launch item: yoga is the owner's report, and "built on published research" can't ship over flows that run wrong).
 
 ### BL-104: The circuits run in rounds: Boxing S&C, Hyrox, Pilates, Obesity-Modified and Diabetes — **clinician review**
 - **Why:** Boxing S&C d6 is titled "Core & Conditioning Circuit" and Obesity d5 "Full-Body Circuit", but both run each exercise's sets back to back with 90 s after every set (BL-99's measurement). A circuit's point is moving between stations with little rest and resting after the round [ACSM26].
