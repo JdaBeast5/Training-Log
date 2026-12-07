@@ -76,7 +76,7 @@ function selectorFor(program){
     function renderTips(){} function updateMasterclassLinkBtn(){}
     ${['Posing', 'CustomBlocks', 'MartialArt', 'Cycling', 'Watersports', 'Medical', 'Yoga', 'SwimStyles', 'ClimbTechniques', 'WatersportsTechniques',
       'CombatTechniques', 'GrappleTechniques', 'OlyTechniques', 'StrengthTechniques', 'RunningTechniques', 'HyroxTechniques', 'PilatesTechniques',
-      'YogaTechniques', 'CalisthenicsTechniques', 'CyclingTechniques'].map(n => `function toggle${n}Card(){}`).join(' ')}`,
+      'YogaTechniques', 'CalisthenicsTechniques', 'CyclingTechniques', 'PlMeet' /* 2026-12-07 (v3.764, BL-41) */].map(n => `function toggle${n}Card(){}`).join(' ')}`,
     [extractConst(src, 'programs'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'), extractFunction(src, 'isCustomProgramKey'),
      extractFunction(src, 'renderProgramSelector'), 'window.__done = renderProgramSelector();']);
   return window;

@@ -118,8 +118,79 @@ test('criterion 10 (part 1): real calls in renderWorkout and renderSetChips, com
 test('the badge: the single and its back-offs, or words when there is no e1RM', (assert)=>{
   const r = run1(`${extractFunction(src, 'topSingleBadgeHtml')}
     __capture.push([topSingleBadgeHtml({name: 'Squat', sets: '5×5'}, {e1rmLb: 400, exName: 'Squat', bottomRep: 5, singleRpe: 8}), topSingleBadgeHtml({name: 'Squat', sets: '5×5'}, {e1rmLb: null, exName: 'Squat', bottomRep: 5, singleRpe: 8})]);`);
-  assert.match(r[0], /Top single at RPE 8 \(about 2 reps left\): around 360 lb\. Then 4×5 at about 320 lb \(10% lighter\)\./);
+  // 2026-12-07 (v3.764, BL-41 part 2): counts in sets (D15): "4 sets of 5", not "4×5".
+  assert.match(r[0], /Top single at RPE 8 \(about 2 reps left\): around 360 lb\. Then 4 sets of 5 at about 320 lb \(10% lighter\)\./);
   assert.match(r[1], /Work up to a single that feels like RPE 8 \(about 2 reps left\), then the other sets 10% lighter\./);
+});
+
+// ---- v3.764 (BL-41 part 2): the meet peak ----------------------------------------
+// Sabotage: make applyPeakVolume return its input, and criterion 8 fails.
+test('criterion 7: peakPhaseFor counts days out from the day on screen', (assert)=>{
+  const [r] = runSandbox([extractFunction(src, 'peakPhaseFor')], `__capture.push(['2026-12-06', '2026-12-12', '2026-12-13', '2026-12-16', '2026-12-17', '2026-12-20', '2026-12-05', '2026-12-21'].map(d => peakPhaseFor('2026-12-20', d)).concat([peakPhaseFor(null, '2026-12-10')]));`);
+  assert.deepStrictEqual(r, ['peak', 'peak', 'openers', 'openers', 'rest', 'rest', null, null, null]);
+});
+
+test('criterion 8: applyPeakVolume on the real Powerlifting Day 1 (14 sets: 9 in the peak, 5 in openers); a custom row is untouched', (assert)=>{
+  const [r] = runSandbox([...PROG, ...['parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount', 'applyPeakVolume'].map(f => extractFunction(src, f))], `
+    const d1 = programs.powerlifting.days.d1.exercises.concat([{name: 'Band Row', sets: '3×15', isCustom: true}]);
+    const sets = ex => ex.map(e => e.name + ' ' + e.sets);
+    __capture.push({before: sets(d1), peak: sets(applyPeakVolume(d1, 'peak')), openers: sets(applyPeakVolume(d1, 'openers')), rest: sets(applyPeakVolume(d1, 'rest'))});`);
+  assert.deepStrictEqual(r.before.slice(0, 4), ['Squat 5×5', 'Pause Squat 3×3', 'Leg Press 3×8-10', 'Weighted Sit-up 3×12'], 'anchor: Day 1 as authored');
+  assert.deepStrictEqual(r.peak, ['Squat 3×5', 'Pause Squat 2×3', 'Leg Press 2×8-10', 'Weighted Sit-up 2×12', 'Band Row 3×15']);
+  assert.deepStrictEqual(r.openers, ['Squat 2×5', 'Pause Squat 1×3', 'Leg Press 1×8-10', 'Weighted Sit-up 1×12', 'Band Row 3×15']);
+  assert.deepStrictEqual(r.rest, r.before, 'rest days keep the sets (the badge says rest)');
+});
+
+test('criterion 10 (part 2): renderWorkout calls peakPhaseFor and applyPeakVolume once each, and the peak replaces the deload/accumulation branch', (assert)=>{
+  const rw = extractFunction(src, 'renderWorkout').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  assert.strictEqual((rw.match(/\bpeakPhaseFor\(/g) || []).length, 1);
+  assert.strictEqual((rw.match(/\bapplyPeakVolume\(/g) || []).length, 1);
+  assert.match(rw, /if\(peakPhase\)\{\s*fullExercises = applyPeakVolume\(fullExercises, peakPhase\);\s*\} else if\(inDeloadWeek\)\{/);
+  assert.match(rw, /singleRpeFor\(peakPhase, inDeloadWeek && !peakPhase\)/);
+});
+
+test('the copy: peak and openers lead the single\'s badge; rest days read "Meet in N days: rest from lifting." with no load', (assert)=>{
+  const r = run1(`${extractFunction(src, 'topSingleBadgeHtml')}
+    const c = {e1rmLb: 400, exName: 'Squat', bottomRep: 5};
+    __capture.push([topSingleBadgeHtml({name: 'Squat', sets: '3×5'}, {...c, singleRpe: 9, phase: 'peak'}), topSingleBadgeHtml({name: 'Squat', sets: '2×5'}, {...c, singleRpe: 7, phase: 'openers'})]);`);
+  assert.match(r[0], /^<div class="progress-badge">Heaviest single of the prep: RPE 9, no grinders\. Top single at RPE 9 \(about 1 rep left\)/);
+  assert.match(r[1], /^<div class="progress-badge">Your opener should feel like this: RPE 7\. Top single at RPE 7 \(about 3 reps left\).*Then 1 set of 5/);
+  const rw = extractFunction(src, 'renderWorkout');
+  assert.match(rw, /Meet in \$\{meetDaysOut\} day\$\{meetDaysOut === 1 \? '' : 's'\}: rest from lifting\./);
+  assert.match(rw, /const suggestedFirst = meetRest \? null :/);
+  assert.match(rw, /const suggested = savedSet \|\| meetRest \? null :/);
+});
+
+test('the meet date: shown on Powerlifting only; a change stores it (or clears it) and redraws; the helpers write nothing', async (assert)=>{
+  const { runJsdom } = require('./testHelpers.js');
+  const html = `<div id="plMeetRow" hidden><input type="date" id="plMeetDate"></div>`;
+  const { window, document } = runJsdom(html, `var activeProgram = 'strength', __store = {}, __draws = 0;
+    window.storage = {get: async k => (k in __store ? {value: __store[k]} : null), set: async (k, v) => { __store[k] = v; }, delete: async k => { delete __store[k]; }};
+    function renderWorkout(){ __draws++; }`, [extractConst(src, 'PL_MEET_DATE_KEY'), 'let plMeetDate = null;',
+    ...['loadPlMeetDate', 'togglePlMeetCard', 'setPlMeetDate'].map(f => extractFunction(src, f)), "(function(){ const i = document.getElementById('plMeetDate'); i.addEventListener('change', ()=> setPlMeetDate(i.value)); })();"]);
+  window.togglePlMeetCard();
+  assert.strictEqual(document.getElementById('plMeetRow').hidden, true, 'Strength: hidden');
+  window.eval("activeProgram = 'powerlifting'"); window.togglePlMeetCard();
+  assert.strictEqual(document.getElementById('plMeetRow').hidden, false, 'Powerlifting: shown');
+  const input = document.getElementById('plMeetDate');
+  input.value = '2026-12-20'; input.dispatchEvent(new window.Event('change'));
+  await new Promise(r => setTimeout(r, 20));
+  assert.deepStrictEqual([window.eval('__store["pl-meet-date"]'), window.eval('plMeetDate'), window.eval('__draws')], ['2026-12-20', '2026-12-20', 1]);
+  input.value = ''; input.dispatchEvent(new window.Event('change'));
+  await new Promise(r => setTimeout(r, 20));
+  assert.deepStrictEqual([window.eval('"pl-meet-date" in __store'), window.eval('plMeetDate'), window.eval('__draws')], [false, null, 2]);
+  const before = window.eval('JSON.stringify(__store)');
+  await window.loadPlMeetDate();
+  const [p] = runSandbox([...['parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount', 'applyPeakVolume', 'peakPhaseFor'].map(f => extractFunction(src, f))],
+    `__capture.push([peakPhaseFor('2026-12-20', '2026-12-10'), applyPeakVolume([{name: 'Squat', sets: '5×5'}], 'peak')[0].sets]);`);
+  assert.deepStrictEqual(p, ['peak', '3×5']);
+  assert.strictEqual(window.eval('JSON.stringify(__store)'), before, 'loading and the pure helpers write nothing');
+});
+
+test('copy truth: Powerlifting\'s "Before you start" no longer says it has no meet peak', (assert)=>{
+  const [u] = runSandbox([extractConst(src, 'USER_TEXT')], `__capture.push(USER_TEXT.powerlifting.limits);`);
+  assert.doesNotMatch(u, /or a meet peak/);
+  assert.match(u, /The meet peak is a general two-week taper, not one tuned to you\./);
 });
 
 run();

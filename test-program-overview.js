@@ -153,7 +153,7 @@ function topLevelHarness(){
     async function scoreAllPrograms(){ return {}; }
     function renderProgramSource(){}
     function renderCustomProgramList(){}
-    function togglePosingCard(){} function toggleCustomBlocksCard(){} /* 2026-11-30 (v3.705, BL-89) */ function toggleMartialArtCard(){} function toggleCyclingCard(){}
+    function togglePosingCard(){} function toggleCustomBlocksCard(){} /* 2026-11-30 (v3.705, BL-89) */ function togglePlMeetCard(){} /* 2026-12-07 (v3.764, BL-41) */ function toggleMartialArtCard(){} function toggleCyclingCard(){}
     function toggleWatersportsCard(){} function toggleMedicalCard(){} function toggleYogaCard(){}
     function toggleSwimStylesCard(){} function toggleClimbTechniquesCard(){} function toggleWatersportsTechniquesCard(){}
     function toggleCombatTechniquesCard(){} function toggleGrappleTechniquesCard(){} function toggleOlyTechniquesCard(){}

@@ -158,10 +158,13 @@ test('REAL invocation: getComputedStyle on the actual #valCal element, through t
 // and a 1px-per-side padding trim scoped to input[type=date].care-input,
 // live-remeasured at exactly 40.8px afterward.
 
-test('sabotage-relevant: exactly one type="date" input exists in the whole app — this fix (and its scope) is sized to the real, current surface, not a guess', (assert)=>{
+test('sabotage-relevant: exactly two type="date" inputs exist in the whole app (v3.764 added the meet date) — this fix (and its scope) is sized to the real, current surface, not a guess', (assert)=>{
   const matches = src.match(/<input[^>]*type="date"[^>]*>/g) || [];
-  assert.strictEqual(matches.length, 1, `expected exactly one type="date" input, found ${matches.length}`);
-  assert.match(matches[0], /id="cycleLastPeriod"/, 'the one date input should still be #cycleLastPeriod');
+  // 2026-12-07 (v3.764, BL-41): Powerlifting's meet date is the second; it is a .care-input too, so the
+  // input[type=date].care-input padding trim covers it.
+  assert.strictEqual(matches.length, 2, `expected two type="date" inputs, found ${matches.length}`);
+  assert.ok(matches.some(m => /id="cycleLastPeriod"/.test(m)), '#cycleLastPeriod is still one of them');
+  assert.ok(matches.some(m => /id="plMeetDate"[^>]*class="care-input"/.test(m)), 'the meet date is a care-input');
 });
 
 test(':root now declares color-scheme:dark, matching the fact that this app has no light theme anywhere (no prefers-color-scheme, no data-theme, no toggle)', (assert)=>{
