@@ -7682,6 +7682,13 @@
     <label class="set-sheet-value"><input type="number" inputmode="decimal" id="setSheetWeight" aria-label="Weight"><small id="setSheetWeightUnit">lb</small></label>
     <button type="button" class="set-sheet-pm" data-field="weight" data-dir="1" aria-label="More weight">+</button>
   </div>
+  <!-- v3.767 (BL-45): Broad Jump's best jump and a sprint's hand time, optional. -->
+  <div class="set-sheet-step" data-field="jump" hidden>
+    <label class="set-sheet-value"><input type="number" inputmode="decimal" min="0" id="setSheetJump" aria-label="Best jump (optional)"><small id="setSheetJumpUnit">cm, best jump</small></label>
+  </div>
+  <div class="set-sheet-step" data-field="secs" hidden>
+    <label class="set-sheet-value"><input type="number" inputmode="decimal" step="0.01" min="0" id="setSheetSecs" aria-label="Time in seconds, hand-timed (optional)"><small>s, hand-timed</small></label>
+  </div>
   <div class="set-sheet-step" data-field="reps">
     <button type="button" class="set-sheet-pm" data-field="reps" data-dir="-1" aria-label="One rep fewer">−</button>
     <label class="set-sheet-value"><input type="number" inputmode="numeric" id="setSheetReps" aria-label="Reps"><small id="setSheetRepsUnit">reps</small></label>
@@ -8113,7 +8120,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.766';
+const APP_VERSION = '3.767';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10271,6 +10278,9 @@ const WHATS_NEW = {
     'Misses count: two at one weight suggests dropping back, and three in a session says finish the lift and move on.',
   ]},  '3.766': { headline: 'Bodyweight ladders', points: [
     'Push-ups, pike push-ups, pull-ups, the front lever, the L-sit and the pistol squat now have easier and harder steps in Swap, and Today names the next one when you are ready (or when a step is too hard).',
+  ]},  '3.767': { headline: 'Jump distances and sprint times', points: [
+    'Broad Jump sets can record your best jump, and sprints a hand-timed time, both optional in the set sheet. Today shows your session average against last time, and says when quality has dropped enough to stop.',
+    'On Athletic days the first jump row counts your ground contacts so far.',
   ]},
 };
 
@@ -15967,6 +15977,68 @@ function ladderStep(ex, log, program){
   const down = amrap ? done.every(d => d[0] < 5) : (bottom != null && done.every(d => d.every(r => r < bottom)));
   return down && at > 0 ? {dir: 'down', to: ladder[at - 1]} : null;
 }
+// v3.767 (BL-45): Athletic's measured sets. Broad Jump keeps the day's best
+// jump per set (jump, whole cm; entered in cm, or in for mi users) and
+// Sprint Intervals a hand time per rep (secs, 2 decimals). Optional, and
+// written only when given (as distance and note); never a distance, so no
+// cardio reader counts a jump as a run.
+const SET_METRIC_FIELDS = {'Broad Jump': 'jump', 'Sprint Intervals': 'secs'};
+function measureFieldFor(name){ return SET_METRIC_FIELDS[name] || null; }
+function jumpToCm(display){
+  if(display === '' || display == null) return '';
+  const v = Number(display);
+  if(!(v > 0)) return '';
+  return Math.round(distanceUnit === 'mi' ? v * 2.54 : v);
+}
+function cmToJumpDisplay(cm){
+  if(cm == null) return '';
+  return distanceUnit === 'mi' ? String(Math.round(cm / 2.54)) : String(Math.round(cm));
+}
+function jumpUnitLabel(){ return distanceUnit === 'mi' ? 'in' : 'cm'; }
+// Stop on quality (text only, never automatic; practice thresholds): a jump
+// more than 10% under today's best, a sprint more than 5% slower than today's
+// fastest. The newest value is the one judged.
+function qualityCutoff(kind, todayValues){
+  const vals = (todayValues || []).map(Number).filter(v => v > 0);
+  if(vals.length < 2) return null;
+  const last = vals[vals.length - 1], before = vals.slice(0, -1);
+  if(kind === 'jump'){
+    const best = Math.max(...before);
+    const short = (best - last) / best;
+    return short > 0.10 ? {stop: true, pct: Math.round(short * 100), words: `That jump was ${Math.round(short * 100)}% short of today's best: stop jumps for today.`} : null;
+  }
+  if(kind === 'sprint'){
+    const fastest = Math.min(...before);
+    const slow = (last - fastest) / fastest;
+    return slow > 0.05 ? {stop: true, pct: Math.round(slow * 100), words: `Speed has dropped ${Math.round(slow * 100)}%: stop sprints for today.`} : null;
+  }
+  return null;
+}
+// The mean of each session's measured sets (the average, not the best, is
+// the sensitive signal: Claudino et al. 2017): {now, last} over the two
+// newest sessions that have one.
+function metricSessionStats(log, key){
+  const sessions = [...(log || [])].filter(e => e && Array.isArray(e.sets))
+    .map(e => ({date: e.date, vals: e.sets.map(st => st && Number(st[key])).filter(v => v > 0)}))
+    .filter(x => x.vals.length).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0);
+  if(!sessions.length) return null;
+  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+  return {now: mean(sessions[0].vals), last: sessions[1] ? mean(sessions[1].vals) : null};
+}
+function jumpSessionStats(log){ return metricSessionStats(log, 'jump'); }
+// Ground contacts so far today: logged reps on jump-category rows, x2 on a
+// per-leg prescription. rows: [{name, sets, reps: [today's logged reps]}].
+function countGroundContacts(rows){
+  let n = 0;
+  for(const r of rows || []){
+    const info = typeof exerciseInfo !== 'undefined' && exerciseInfo[r.name];
+    if(!info || info.category !== 'jump') continue;
+    const each = /\/\s*(?:leg|side)\b/i.test(r.sets || '') ? 2 : 1;
+    for(const x of r.reps || []) n += (Number(x) || 0) * each;
+  }
+  return n;
+}
+const GROUND_CONTACT_GUIDE = 100;
 function ladderStepWords(step){
   if(!step) return '';
   if(step.dir === 'down') return `Too hard today? ${step.to} is one step easier: tap Swap.`;
@@ -32715,7 +32787,7 @@ async function saveExWarmupSkipped(dayId, idx, labels, subVariant, exName){
   return entry.warmupsSkipped || [];
 }
 
-async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, distance, note, exName){
+async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, distance, note, exName, extra){
   const log = await getExLog(dayId, idx, subVariant);
   // v3.535 (BL-51): a new entry records which exercise it belongs to.
   const stampName = subVariant || exName || null;
@@ -32772,6 +32844,14 @@ async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, dist
   // distance this set already had instead of dropping it.
   const prevSet = entry.sets[setIdx];
   if(distance === undefined && prevSet && prevSet.distance != null && set.distance == null) set.distance = prevSet.distance;
+  // v3.767 (BL-45): a jump (whole cm) or a sprint time (s), written only when
+  // given; a caller without the field keeps what the set already had.
+  for(const k of ['jump', 'secs']){
+    if(extra && extra[k] !== undefined){
+      const v = extra[k] === '' || extra[k] == null ? null : Number(extra[k]);
+      if(v != null && v > 0) set[k] = k === 'jump' ? Math.round(v) : Math.round(v * 100) / 100;
+    } else if(prevSet && prevSet[k] != null) set[k] = prevSet[k];
+  }
   entry.sets[setIdx] = set;
 
   log.sort((a,b)=> new Date(a.date+'T00:00:00')-new Date(b.date+'T00:00:00'));
@@ -33223,6 +33303,14 @@ async function renderWorkout(){
   const logs = await Promise.all(renderExercises.map((ex,i)=> getExLog(activeDay, slotIdOf(ex, i), subVariantOf(ex)))); // v3.561 (BL-72)
   // v3.535 (BL-51): what suggestions read; today's sets still come from logs[i].
   const ownLogs = logs.map((log, i)=> entriesForExercise(log, renderExercises[i] && renderExercises[i].name));
+  // v3.767 (BL-45): on Athletic days, the ground contacts logged so far today
+  // (display only), on the day's first jump row.
+  let groundContacts = null, firstJumpRow = -1;
+  if(activeProgram === 'athletic'){
+    groundContacts = countGroundContacts(renderExercises.map((ex, k) => ({name: ex.name, sets: ex.sets,
+      reps: (((ownLogs[k] || []).find(e => e.date === selectedLogDate) || {}).sets || []).map(st => st && st.reps)})));
+    firstJumpRow = renderExercises.findIndex(ex => (exerciseInfo[ex.name] || {}).category === 'jump');
+  }
   // v3.598 (UX-09a): what the finish sheet's "Next time" rows read.
   const finishListEl = document.getElementById('exerciseList');
   if(finishListEl) finishListEl._finishInputs = renderExercises.map((ex, i)=> ({ex, log: ownLogs[i], category: (exerciseInfo[ex.name] || {}).category}));
@@ -33360,6 +33448,16 @@ async function renderWorkout(){
       if(!badge && rung) badge = `<div class="progress-badge">${escapeHtml(ladderStepWords(rung))}</div>`;
       if(!badge && repSug) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
       if(!badge && activeProgram === 'running') badge = runningProgressionBadge(ex, {week: mesoWeek, inDeloadWeek, longestM: runLongestM, prior}); // v3.578 (BL-43)
+      // v3.767 (BL-45): a measured row's session average, and the quality stop.
+      const measure = measureFieldFor(ex.name);
+      if(measure){
+        const fmt = v => measure === 'jump' ? `${cmToJumpDisplay(v)} ${jumpUnitLabel()}` : `${(Math.round(v * 100) / 100).toFixed(2)} s`;
+        const stats = metricSessionStats(ownLogs[i], measure);
+        if(stats) badge += `<div class="progress-hint">Session average ${fmt(stats.now)}${stats.last != null ? ` (last time ${fmt(stats.last)})` : ''}</div>`;
+        const cut = qualityCutoff(measure === 'jump' ? 'jump' : 'sprint', ((todayEntry && todayEntry.sets) || []).map(st => st && st[measure]));
+        if(cut) badge += `<div class="progress-hint">${escapeHtml(cut.words)}</div>`;
+      }
+      if(i === firstJumpRow && groundContacts != null) badge += `<div class="progress-hint">Ground contacts so far today: ${groundContacts} (guide: about ${GROUND_CONTACT_GUIDE} per session)</div>`;
 
       // THE FIRST TWO EXERCISES OF THE DAY, unconditionally.
       //
@@ -33586,6 +33684,7 @@ async function renderWorkout(){
               ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight${sugClass}" aria-label="Set ${setIdx+1} weight in ${weightUnit}${sugAria}" placeholder="${weightPlaceholder}" value="${savedSet && savedSet.weight!=null ? trimUnitNum(toDisplayWeight(savedSet.weight)) : ''}">
               <span class="ex-x">×</span>` : ''}
               <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps${sugClass}" aria-label="Set ${setIdx+1} reps" placeholder="${repsPlaceholder}" value="${savedSet && savedSet.reps!=null ? savedSet.reps : ''}">
+              ${measureFieldFor(ex.name) ? `<input type="hidden" class="ex-${measureFieldFor(ex.name)}" value="${savedSet ? (measureFieldFor(ex.name) === 'jump' ? cmToJumpDisplay(savedSet.jump) : (savedSet.secs != null ? savedSet.secs : '')) : ''}">` : ''}
               <input type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="5" max="10" class="ex-input ex-rpe" aria-label="Set ${setIdx+1} RPE, 5 to 10" placeholder="${placeholderSet && placeholderSet.rpe!=null ? placeholderSet.rpe : 'RPE'}" value="${savedSet && savedSet.rpe!=null ? savedSet.rpe : ''}">
               ${dropOk ? `<button type="button" class="set-drop-btn${savedSet && savedSet.drops && savedSet.drops.length ? ' has-drops' : ''}" aria-label="Add a drop set under set ${setIdx+1}"></button>` : ''}
               <button type="button" class="set-note-btn${savedSet && savedSet.note ? ' has-note' : ''}" aria-label="${savedSet && savedSet.note ? 'Edit note on set '+(setIdx+1) : 'Add a note to set '+(setIdx+1)}" aria-expanded="false"></button>
@@ -36798,7 +36897,7 @@ document.addEventListener('click', (e)=>{
 // Shared by Up next and the set chips: one path into the row, not two.
 // `force` also writes empty values (used by Undo to put a row back).
 function writeSetToRow(row, values, force){
-  for(const field of ['weight', 'distance', 'rpe', 'reps']){
+  for(const field of ['weight', 'distance', 'jump', 'secs', 'rpe', 'reps']){ // jump, secs: v3.767 (BL-45), before reps (whose change saves)
     const src = row.querySelector('.ex-' + field);
     if(!src) continue;
     const v = values[field];
@@ -37092,7 +37191,7 @@ function renderAllSetChips(){
 // `force` writes empty fields too (an edit that clears a weight).
 function commitSet(row, values, force){
   const before = {};
-  for(const f of ['weight', 'distance', 'rpe', 'reps']){ const el = row.querySelector('.ex-' + f); if(el) before[f] = el.value; }
+  for(const f of ['weight', 'distance', 'jump', 'secs', 'rpe', 'reps']){ const el = row.querySelector('.ex-' + f); if(el) before[f] = el.value; } // jump, secs: v3.767
   // v3.663 (BL-80): the lift's own box, as it was before this commit. Logging a
   // lift's last set auto-ticks it (checkAllSetsCompleteAndAutoCheck marks the
   // box _autoTicked); Undo takes back that tick, and only that one: a tick made
@@ -37203,6 +37302,13 @@ function openSetSheet(row, chip){
   const w = row.querySelector('.ex-weight');
   document.getElementById('setSheetWeightUnit').textContent = w && !/^\d/.test(w.placeholder) ? w.placeholder : weightUnit;
   document.getElementById('setSheetDistanceUnit').textContent = distanceUnit;
+  for(const f of ['jump', 'secs']){ // v3.767 (BL-45): shown only on a row that measures it (guarded: suites extract this with older markup)
+    const src = row.querySelector('.ex-' + f), step = sheet.querySelector(`.set-sheet-step[data-field="${f}"]`), input = document.getElementById(f === 'jump' ? 'setSheetJump' : 'setSheetSecs');
+    if(step) step.hidden = !src;
+    if(input) input.value = src ? src.value : '';
+  }
+  const jumpUnit = document.getElementById('setSheetJumpUnit');
+  if(jumpUnit && typeof jumpUnitLabel === 'function') jumpUnit.textContent = jumpUnitLabel() + ', best jump';
   const r = row.querySelector('.ex-reps');
   document.getElementById('setSheetRepsUnit').textContent = r && r.placeholder && !/^[\d.\s-]+$/.test(r.placeholder) ? r.placeholder : 'reps';
   const rpeNow = has('rpe') ? row.querySelector('.ex-rpe').value : '';
@@ -37355,6 +37461,8 @@ function saveSetSheet(){
   const values = {
     weight: document.getElementById('setSheetWeight').value,
     distance: document.getElementById('setSheetDistance').value,
+    jump: (document.getElementById('setSheetJump') || {}).value, // v3.767 (BL-45)
+    secs: (document.getElementById('setSheetSecs') || {}).value,
     reps: repsInput.value,
     rpe: sheet._rpe || '',
   };
@@ -38408,7 +38516,9 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       // distance saved earlier on this set is kept rather than erased.
       const distValM = !dInput ? undefined : (distValRaw === '' ? '' : toCanonicalMetres(distValRaw));
       const noteVal = nInput ? nInput.value : '';
-      const result = await saveExSet(activeDay, slot, setIdx, weightValLb, rInput.value, rpeInput.value, subVariant, distValM, noteVal, ex.name);
+      const jIn = setRow.querySelector('.ex-jump'), sIn = setRow.querySelector('.ex-secs'); // v3.767 (BL-45)
+      const extra = (jIn || sIn) ? {jump: jIn ? jumpToCm(jIn.value) : undefined, secs: sIn ? sIn.value : undefined} : undefined;
+      const result = await saveExSet(activeDay, slot, setIdx, weightValLb, rInput.value, rpeInput.value, subVariant, distValM, noteVal, ex.name, extra);
       // An empty row is an empty row whichever of its fields exist — a cardio
       // set with only a distance is still a logged set, so distance joins the
       // "is there anything here?" test rather than being ignored by it.
@@ -38714,6 +38824,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight" aria-label="Set ${newIdx+1} weight in ${weightUnit}" placeholder="${weightUnit}" value="">
         <span class="ex-x">×</span>` : ''}
         <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps" aria-label="Set ${newIdx+1} reps" placeholder="${getSetFieldUnit(ex.sets)}" value="">
+        ${typeof measureFieldFor === 'function' && measureFieldFor(ex.name) ? `<input type="hidden" class="ex-${measureFieldFor(ex.name)}" value="">` : ''}
         <input type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="5" max="10" class="ex-input ex-rpe" aria-label="Set ${newIdx+1} RPE, 5 to 10" placeholder="RPE" value="">
         ${dropOk ? `<button type="button" class="set-drop-btn" aria-label="Add a drop set under set ${newIdx+1}"></button>` : ''}
         <button type="button" class="set-note-btn" aria-label="Add a note to set ${newIdx+1}" aria-expanded="false"></button>

@@ -99,6 +99,18 @@ test('REAL invocation: pl-meet-date round-trips through a restore', async (asser
   assert.strictEqual(captured[0]['pl-meet-date'], '2026-12-20');
 });
 
+// 2026-12-07 (v3.767, BL-45): a set's jump and secs restore with it.
+test('REAL invocation: a Broad Jump set\'s jump and a sprint\'s secs round-trip through a restore', async (assert)=>{
+  const log = JSON.stringify([{date: '2026-12-01', sets: [{weight: null, reps: 5, rpe: null, jump: 245}, {weight: null, reps: 1, rpe: null, secs: 5.1}]}]);
+  const captured = await runSandboxAsync([], `
+    ${baseGlobals({}, [])}
+    var __fakeFile = { text: async ()=> JSON.stringify({schemaVersion:7, exportedAt:'2026-06-01T00:00:00.000Z', profileName:'Test', data:{'ex:athletic:d1:1': ${JSON.stringify(log)}}}) };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push(__store);
+  `);
+  assert.strictEqual(captured[0]['ex:athletic:d1:1'], log);
+});
+
 test('REAL invocation: an existing photo NOT present in the backup\'s photos object is deleted; one that IS present is restored', async (assert)=>{
   const captured = await runSandboxAsync([], `
     ${baseGlobals({}, ['old-photo-1', 'old-photo-2'])}

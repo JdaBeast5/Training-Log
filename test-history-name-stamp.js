@@ -193,7 +193,8 @@ test('anchors (real-call counts, comments stripped): renderWorkout, the heads-up
   assert.strictEqual(count('renderWorkout', /\[\.\.\.ownLogs\[i\]\]/g), 1);
   assert.strictEqual(count('getSessionHeadsUpInsight', /entriesForExercise\(/g), 1);
   assert.strictEqual(count('computeProgramFitTrend', /entriesForExercise\(/g), 1);
-  assert.strictEqual(count('wireSetsBlock', /saveExSet\([^)]*ex\.name\)/g), 2);
+  // 2026-12-07 (v3.767, BL-45): the row's save passes an optional trailing `extra` (jump, secs) after ex.name.
+  assert.strictEqual(count('wireSetsBlock', /saveExSet\([^)]*ex\.name(?:, extra)?\)/g), 2);
   assert.strictEqual(count('wireSetsBlock', /saveExSet\(/g), 2);
   // Every other writer passes the name too, and gets today's entry from todayEntryFor.
   assert.strictEqual(count('wireSetsBlock', /saveEx(?:DropSet|WarmupSet|WarmupSkipped)\(/g), 5);
