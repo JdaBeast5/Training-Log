@@ -1689,6 +1689,8 @@
   /* v3.682 (UX-42): selected in the ink, as Progress's lift chips (UX-10): no blue, no glow. */
   .sub-option.selected{background:var(--text); border-color:var(--text); color:var(--surface-1); box-shadow:none;}
   .sub-option.selected .sub-option-check{color:var(--surface-1);}
+  /* v3.779: the selected row's fill is the ink, so its name takes the surface (it was ink on ink, invisible). */
+  .sub-option.selected .sub-option-name{color:var(--surface-1);}
   .sub-option-text{min-width:0;}
   .sub-option-name{font-family:var(--font-sans); font-weight:600; font-size:14px; color:var(--text);}
   .sub-option-default-tag{font-size:11px; color:var(--text-muted); font-weight:700; margin-left:6px;}
@@ -8151,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.778';
+const APP_VERSION = '3.779';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10345,6 +10347,9 @@ const WHATS_NEW = {
     'Bodyweight now trains every pattern at least twice a week: full body at 1-3 days a week, upper and lower days at 4 or more. Everything needs only a floor, a chair and a sturdy table; a pull-up bar is optional.',
     'Each set is 6-15 reps or 20-45 seconds, stopping 1-2 reps short of failure. When every set reaches 15 two sessions running, Today names the next, harder step.',
     'Your history moved with your exercises: a lift still in the program finds its past sets in its new place, and lifts no longer in it (pull-ups, chin-ups, dips) keep theirs in History and Progress. The 7-day plan is unchanged for now.',
+  ]},
+  '3.779': { headline: 'Swap shows what you\'re on', points: [
+    'In the Swap sheet, the exercise you\'re on now shows its name again (it was drawn in the same colour as its highlight).',
   ]},
 };
 
