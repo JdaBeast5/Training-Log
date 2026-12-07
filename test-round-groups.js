@@ -46,7 +46,7 @@ function piece(i, name, sets){
   return {i, ex: {name, sets: sets.replace('×', 'x')}, headerInnerHtml: `<input type="checkbox" data-idx="${i}"><div class="ex-name">${name}</div><div class="ex-sets"><span>${sets}</span></div>`,
     cautionHtml: '', warmupHtml: '', sameAsLastHtml: '', setRowHtmlArr: rows, summaryHtml: '', badge: '', detailsHtml: '', fallbackEntry: null, stepUp: null};
 }
-function mount(){
+function mount(extraFns = [], extraGlobals = ''){
   const body = extractElementById(src, 'upNext').replace(' hidden>', '>') + extractElementById(src, 'undoToast') + extractElementById(src, 'finishSheet')
     + extractElementById(src, 'celebrateBanner') + `<div id="exerciseList"></div><div id="dayTitle">Day 1</div>`;
   const { window } = runJsdom(body, `
@@ -74,8 +74,9 @@ function mount(){
     function trainingDayNumber(){ return 1; } function fmtDayLabel(d){ return d; } function cycleWeekOf(w){ return w; } function numberMilestoneOn(){ return 0; } function bibLeadLift(){ return null; }
     function openFinishSheet(){}
     var list = document.getElementById('exerciseList');
-    function exLoggerHtml(){ return ''; } function wireExerciseMember(){} function watchSetChips(){}`,
-    [...DECLS, ...CONSTS, ...FNS, `
+    function exLoggerHtml(){ return ''; } function wireExerciseMember(){} function watchSetChips(){}
+    ${extraGlobals}`,
+    [...DECLS, ...CONSTS, ...FNS, ...extraFns.map(n => extractFunction(src, n)), `
       // Records every wireSetsBlock call (its pairLead and group context), then runs the real one.
       const __realWire = wireSetsBlock;
       wireSetsBlock = function(row, exIdx, ex, fb, pairLead, ctx){ window.__wired.push({exIdx, pairLead: pairLead ? pairLead.name : null, ctx: ctx ? JSON.parse(JSON.stringify(ctx)) : null}); return __realWire.apply(this, arguments); };`]);
@@ -235,4 +236,6 @@ test('the tag names each kind; a superTag pair and a lone exercise are not round
   assert.deepStrictEqual(r, ['Circuit · 4 rounds · 1 min rest after each round', 'Sequence · 2 rounds · 45 s rest after each round', 'Intervals · 1 round · no rest between rounds', 0, [2]]);
 });
 
-run();
+// test-cover-rounds.js (UX-94) builds on this harness.
+module.exports = { mount, piece, list, plain, FNS_NAMES: null };
+if(require.main === module) run();

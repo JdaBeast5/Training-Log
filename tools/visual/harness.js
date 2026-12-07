@@ -264,6 +264,11 @@ function buildTodayStates(){
     t(`tday-superset-${theme}-402`, 402, theme, { supersetNext: 'DB Curl' });
     // v3.658 (UX-64): Lateral Raise's sets logged on the cover, so its drop set is offered.
     t(`tday-dropoffer-${theme}-402`, 402, theme, { dropOffer: 'Lateral Raise' });
+    // v3.748 (UX-94): a 5-pose flow (BL-101's group) mid-round (round 2, pose 3)
+    // and at round end (round 1 logged, its rest on the cover). Installed as a
+    // day in memory: no program has a group yet (BL-103 adds them).
+    t(`tday-flow-mid-${theme}-402`, 402, theme, { flowAt: 'mid' });
+    t(`tday-flow-end-${theme}-402`, 402, theme, { flowAt: 'end' });
     t(`tday-milestone-${theme}-402`, 402, theme, { storage: {} });
     t(`tday-firstrun-${theme}-402`, 402, theme, { fullPage: true, firstRun: true, createProfile: true, storage: {} });
     t(`tday-${theme}-904`, 904, theme, {});
@@ -981,6 +986,32 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             return true;
           });
           if(opened) await page.waitForSelector('#finishSheet.active', { timeout: 10000 });
+        }
+        if(state.flowAt){
+          const ok = await page.evaluate(async at => {
+            if(typeof exerciseGroups !== 'function' || typeof renderCoverRound !== 'function') return false;
+            const poses = ['Tree Pose', 'Triangle Pose', 'Warrior II', 'Bridge Hold', 'Seated Forward Fold'];
+            programs['custom:harnessflow'] = {label: 'Yoga', custom: true, blocks: false, days: {d1: {label: 'Day 1', sub: 'Hatha Flow', plate: 'p-yellow', plateNum: '15',
+              exercises: poses.map((name, i) => ({name, sets: i === 0 || i === 2 ? '3×30s/side' : i === 4 ? '3×45s' : '3×20-30s', noWeight: true, ...(i === 0 ? {group: {kind: 'flow', size: 5, roundRest: 30}} : {})}))}}};
+            await enterProgram('custom:harnessflow');
+            await new Promise(r => setTimeout(r, 400));
+            const list = document.getElementById('exerciseList');
+            const logRow = (e, r) => {
+              const row = list.querySelector(`.round-group .set-row[data-ex-idx="${e}"][data-set-idx="${r}"]`);
+              const chip = list.querySelector(`.set-chip[data-ex-idx="${e}"][data-set-idx="${r}"]`);
+              commitSet(row, chip && chip._values && chip._values.reps ? chip._values : {reps: String(coverTimedValue(row.closest('.round-group').querySelector(`.exercise input[data-idx="${e}"]`).closest('.exercise').querySelector('.ex-sets > span')))});
+            };
+            const settle = () => new Promise(r => setTimeout(r, 120));
+            for(let e = 0; e < 5; e++){ logRow(e, 0); await settle(); }
+            if(at === 'mid'){
+              if(restTimerEndsAt) document.getElementById('restTimerClose').click();
+              logRow(0, 1); await settle(); logRow(1, 1); await settle();
+            }
+            document.getElementById('undoToast').classList.remove('active');
+            renderUpNext(); window.scrollTo(0, 0);
+            return true;
+          }, state.flowAt);
+          if(ok) await page.waitForTimeout(600);
         }
         if(state.builder){
           const opened = await page.evaluate(async () => {
