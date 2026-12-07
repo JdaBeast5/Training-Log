@@ -2096,3 +2096,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75i BL-102 (progression by group kind).
 - v3.750 (BL-102, PR #367): `groupProgression`, `GROUP_EXTRA_ROUNDS`; `suggestRepProgression(log, ex, program, groupKind)`; group.ready → .round-group-ready and #upNextWhy.
 - v3.751 (BL-103, PR #368, on #367): flow groups on yoga/mobility content (65 blocks); test-rounds-content.js holds the v3.750 snapshot (BEFORE) — BL-104..106 extend it.
+- v3.752 (BL-104, PR #369, on #368): circuit groups on Boxing S&C d6, Hyrox d4/d6, Pilates d2/d4, Obesity d5, Diabetes d5 (22 blocks). Flagged: Boxing S&C d6 duration label.

@@ -8090,7 +8090,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.751';
+const APP_VERSION = '3.752';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10201,6 +10201,9 @@ const WHATS_NEW = {
   ]},
   '3.751': { headline: 'Yoga and mobility flows run in rounds', points: [
     'The yoga flow days (Vinyasa, Power, Hatha, Yin, their Hot versions and Partner Yoga) and Mobility\'s Full Body Flow now run as flows: each pose once, then 30 s of rest, then the next round. The poses and their doses are as before.',
+  ]},
+  '3.752': { headline: 'Circuits run in rounds', points: [
+    'Boxing S&C\'s Core & Conditioning Circuit, Hyrox\'s Station Skills and Full Simulation Finisher, Pilates\' two abdominal series, and the Full-Body Circuits on the Obesity-Modified and Diabetes plans now run as circuits: each exercise once, then the rest after the round.',
   ]},
 };
 
@@ -12697,7 +12700,7 @@ const programs = {
       d6: {
         label:'Day 6', sub:'Core & Conditioning Circuit', plate:'p-off', plateNum:'5', duration:'~35 min',
         exercises:[
-          {name:'Burpees', sets:'4×10', noWeight:true},
+          {name:'Burpees', sets:'4×10', noWeight:true, group:{kind:'circuit', size:4, roundRest:90}},
           {name:'Mountain Climbers', sets:'3×20', noWeight:true},
           {name:'Side Plank', sets:'3×20-30s/side', noWeight:true},
           {name:'Farmer\'s Carry', sets:'3×30s'},
@@ -12814,7 +12817,7 @@ const programs = {
         note:'Hip, ankle, and shoulder mobility, 20-25 min. Between running volume and sled/carry work, this program loads the whole body hard — recovery isn\'t optional here.' },
       d4: { label:'Day 4', sub:'Station Skills', plate:'p-yellow', plateNum:'15', duration:'~40 min',
         exercises:[
-          {name:'Wall Balls', sets:'5×15'},
+          {name:'Wall Balls', sets:'5×15', group:{kind:'circuit', size:4, roundRest:90}},
           {name:'Burpee Broad Jumps', sets:'4×10', noWeight:true},
           {name:'Sandbag Lunges', sets:'4×20 (10/leg)'},
           {name:'SkiErg Intervals', sets:'6×250m', noWeight:true},
@@ -12828,7 +12831,7 @@ const programs = {
         ]},
       d6: { label:'Day 6', sub:'Full Simulation Finisher', plate:'p-off', plateNum:'5', duration:'~45 min',
         exercises:[
-          {name:'Farmers Carry (Heavy)', sets:'4×40m'},
+          {name:'Farmers Carry (Heavy)', sets:'4×40m', group:{kind:'circuit', size:4, roundRest:90}},
           {name:'Sandbag Lunges', sets:'3×20 (10/leg)'},
           {name:'Rowing Machine Intervals', sets:'4×500m', noWeight:true},
           {name:'Wall Balls', sets:'3×20'},
@@ -12891,7 +12894,7 @@ const programs = {
         ]},
       d2: { label:'Day 2', sub:'Abdominal Series I', plate:'p-blue', plateNum:'20', duration:'~35 min',
         exercises:[
-          {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true},
+          {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
           {name:'Double Leg Stretch', sets:'2×8-10', noWeight:true},
           {name:'Criss-Cross', sets:'2×10/side', noWeight:true},
           {name:'Spine Stretch Forward', sets:'2×6-8', noWeight:true},
@@ -12900,7 +12903,7 @@ const programs = {
         note:'Gentle spinal mobility and breath work, 15-20 min. Precise control is the whole point of this method — real rest protects that quality for the next session.' },
       d4: { label:'Day 4', sub:'Abdominal Series II & Control', plate:'p-yellow', plateNum:'15', duration:'~35 min',
         exercises:[
-          {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true},
+          {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
           {name:'Single Leg Circles', sets:'2×6/direction/side', noWeight:true},
           {name:'Saw', sets:'2×5/side', noWeight:true},
           {name:'Plank', sets:'2×30-45s', noWeight:true},
@@ -13221,7 +13224,7 @@ const MEDICAL_STYLES = {
         label:'Day 5', sub:'Full-Body Circuit', plate:'p-green', plateNum:'10', duration:'~30 min',
         note:'Progression: once a movement feels easy for the full set, add resistance gradually — roughly 5% more once you can do 15 reps on a lower-body move or 12 on an upper-body one with good form.',
         exercises:[
-          {name:'Bodyweight Squat', sets:'2×12', noWeight:true},
+          {name:'Bodyweight Squat', sets:'2×12', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
           {name:'Wall Push-up', sets:'2×12', noWeight:true},
           {name:'Seated Cable Row', sets:'2×12'},
           {name:'Glute Bridge', sets:'2×12', noWeight:true},
@@ -13333,7 +13336,7 @@ const MEDICAL_STYLES = {
         label:'Day 5', sub:'Combined Full-Body Circuit', plate:'p-green', plateNum:'10', duration:'~30 min',
         note:'Combining aerobic and resistance work in the same program consistently outperforms either alone for blood sugar management — that\'s exactly why this week mixes both rather than picking one.',
         exercises:[
-          {name:'Bodyweight Squat', sets:'2×12', noWeight:true},
+          {name:'Bodyweight Squat', sets:'2×12', noWeight:true, group:{kind:'circuit', size:3, roundRest:60}},
           {name:'Wall Push-up', sets:'2×12', noWeight:true},
           {name:'Seated Cable Row', sets:'2×12'},
           {name:'Walking', sets:'10 min', noWeight:true},
@@ -23197,7 +23200,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Gentle spinal mobility and breath work, 15-20 min. Precise control is the whole point of this method — real rest protects that quality for the next session.' },
         d3: { label:'Day 3', sub:'Abdominal Series I', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true},
+            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Double Leg Stretch', sets:'2×8-10', noWeight:true},
             {name:'Criss-Cross', sets:'2×10/side', noWeight:true},
             {name:'Spine Stretch Forward', sets:'2×6-8', noWeight:true},
@@ -23229,7 +23232,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Gentle spinal mobility and breath work, 15-20 min. Precise control is the whole point of this method — real rest protects that quality for the next session.' },
         d3: { label:'Day 3', sub:'Abdominal Series I', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true},
+            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Double Leg Stretch', sets:'2×8-10', noWeight:true},
             {name:'Criss-Cross', sets:'2×10/side', noWeight:true},
             {name:'Spine Stretch Forward', sets:'2×6-8', noWeight:true},
@@ -23265,7 +23268,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d2: { label:'Day 2', sub:'Abdominal Series I', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true},
+            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Double Leg Stretch', sets:'2×8-10', noWeight:true},
             {name:'Criss-Cross', sets:'2×10/side', noWeight:true},
             {name:'Spine Stretch Forward', sets:'2×6-8', noWeight:true},
@@ -23275,7 +23278,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Gentle spinal mobility and breath work, 15-20 min. Precise control is the whole point of this method — real rest protects that quality for the next session.' },
         d4: { label:'Day 4', sub:'Abdominal Series II & Control', plate:'p-yellow', plateNum:'15', duration:'~35 min',
           exercises:[
-            {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true},
+            {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Single Leg Circles', sets:'2×6/direction/side', noWeight:true},
             {name:'Saw', sets:'2×5/side', noWeight:true},
             {name:'Plank', sets:'2×30-45s', noWeight:true},
@@ -23311,7 +23314,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d2: { label:'Day 2', sub:'Abdominal Series I', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true},
+            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Double Leg Stretch', sets:'2×8-10', noWeight:true},
             {name:'Criss-Cross', sets:'2×10/side', noWeight:true},
             {name:'Spine Stretch Forward', sets:'2×6-8', noWeight:true},
@@ -23321,7 +23324,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Gentle spinal mobility and breath work, 15-20 min. Precise control is the whole point of this method — real rest protects that quality for the next session.' },
         d4: { label:'Day 4', sub:'Abdominal Series II & Control', plate:'p-yellow', plateNum:'15', duration:'~35 min',
           exercises:[
-            {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true},
+            {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Single Leg Circles', sets:'2×6/direction/side', noWeight:true},
             {name:'Saw', sets:'2×5/side', noWeight:true},
             {name:'Plank', sets:'2×30-45s', noWeight:true},
@@ -23367,7 +23370,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d2: { label:'Day 2', sub:'Abdominal Series I', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true},
+            {name:'Single Leg Stretch', sets:'2×10/side', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Double Leg Stretch', sets:'2×8-10', noWeight:true},
             {name:'Criss-Cross', sets:'2×10/side', noWeight:true},
             {name:'Spine Stretch Forward', sets:'2×6-8', noWeight:true},
@@ -23377,7 +23380,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Gentle spinal mobility and breath work, 15-20 minutes, and real rest: fatigue degrades the precise control this method depends on.' },
         d4: { label:'Day 4', sub:'Abdominal Series II & Control', plate:'p-yellow', plateNum:'15', duration:'~35 min',
           exercises:[
-            {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true},
+            {name:'Rolling Like a Ball', sets:'2×8-10', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
             {name:'Single Leg Circles', sets:'2×6/direction/side', noWeight:true},
             {name:'Saw', sets:'2×5/side', noWeight:true},
             {name:'Plank', sets:'2×30-45s', noWeight:true},
@@ -23602,7 +23605,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d6: { label:'Day 6', sub:'Core & Conditioning Circuit', plate:'p-off', plateNum:'5', duration:'~35 min',
           exercises:[
-            {name:'Burpees', sets:'4×10', noWeight:true},
+            {name:'Burpees', sets:'4×10', noWeight:true, group:{kind:'circuit', size:4, roundRest:90}},
             {name:'Mountain Climbers', sets:'3×20', noWeight:true},
             {name:'Side Plank', sets:'3×20-30s/side', noWeight:true},
             {name:'Farmer\'s Carry', sets:'3×30s'},
@@ -23657,7 +23660,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d6: { label:'Day 6', sub:'Core & Conditioning Circuit', plate:'p-off', plateNum:'5', duration:'~35 min',
           exercises:[
-            {name:'Burpees', sets:'4×10', noWeight:true},
+            {name:'Burpees', sets:'4×10', noWeight:true, group:{kind:'circuit', size:4, roundRest:90}},
             {name:'Mountain Climbers', sets:'3×20', noWeight:true},
             {name:'Side Plank', sets:'3×20-30s/side', noWeight:true},
             {name:'Farmer\'s Carry', sets:'3×30s'},
@@ -23794,7 +23797,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Hip, ankle, and shoulder mobility, 20-25 min. Between running volume and sled/carry work, this program loads the whole body hard — recovery isn\'t optional here.' },
         d4: { label:'Day 4', sub:'Station Skills', plate:'p-yellow', plateNum:'15', duration:'~40 min',
           exercises:[
-            {name:'Wall Balls', sets:'5×15'},
+            {name:'Wall Balls', sets:'5×15', group:{kind:'circuit', size:4, roundRest:90}},
             {name:'Burpee Broad Jumps', sets:'4×10', noWeight:true},
             {name:'Sandbag Lunges', sets:'4×20 (10/leg)'},
             {name:'SkiErg Intervals', sets:'6×250m', noWeight:true},
@@ -23840,7 +23843,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Hip, ankle, and shoulder mobility, 20-25 min. Between running volume and sled/carry work, this program loads the whole body hard — recovery isn\'t optional here.' },
         d4: { label:'Day 4', sub:'Station Skills', plate:'p-yellow', plateNum:'15', duration:'~40 min',
           exercises:[
-            {name:'Wall Balls', sets:'5×15'},
+            {name:'Wall Balls', sets:'5×15', group:{kind:'circuit', size:4, roundRest:90}},
             {name:'Burpee Broad Jumps', sets:'4×10', noWeight:true},
             {name:'Sandbag Lunges', sets:'4×20 (10/leg)'},
             {name:'SkiErg Intervals', sets:'6×250m', noWeight:true},
@@ -23856,7 +23859,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d6: { label:'Day 6', sub:'Full Simulation Finisher', plate:'p-off', plateNum:'5', duration:'~45 min',
           exercises:[
-            {name:'Farmers Carry (Heavy)', sets:'4×40m'},
+            {name:'Farmers Carry (Heavy)', sets:'4×40m', group:{kind:'circuit', size:4, roundRest:90}},
             {name:'Sandbag Lunges', sets:'3×20 (10/leg)'},
             {name:'Rowing Machine Intervals', sets:'4×500m', noWeight:true},
             {name:'Wall Balls', sets:'3×20'},
@@ -23894,7 +23897,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           note:'Hip, ankle, and shoulder mobility, 20-25 min. Between running volume and sled/carry work, this program loads the whole body hard — recovery isn\'t optional here, even at 7 days selected.' },
         d4: { label:'Day 4', sub:'Station Skills', plate:'p-yellow', plateNum:'15', duration:'~40 min',
           exercises:[
-            {name:'Wall Balls', sets:'5×15'},
+            {name:'Wall Balls', sets:'5×15', group:{kind:'circuit', size:4, roundRest:90}},
             {name:'Burpee Broad Jumps', sets:'4×10', noWeight:true},
             {name:'Sandbag Lunges', sets:'4×20 (10/leg)'},
             {name:'SkiErg Intervals', sets:'6×250m', noWeight:true},
@@ -23910,7 +23913,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         },
         d6: { label:'Day 6', sub:'Full Simulation Finisher', plate:'p-off', plateNum:'5', duration:'~45 min',
           exercises:[
-            {name:'Farmers Carry (Heavy)', sets:'4×40m'},
+            {name:'Farmers Carry (Heavy)', sets:'4×40m', group:{kind:'circuit', size:4, roundRest:90}},
             {name:'Sandbag Lunges', sets:'3×20 (10/leg)'},
             {name:'Rowing Machine Intervals', sets:'4×500m', noWeight:true},
             {name:'Wall Balls', sets:'3×20'},

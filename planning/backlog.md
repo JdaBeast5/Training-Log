@@ -7093,7 +7093,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Risk:**
   - **Clinician review:** this changes how two `MEDICAL_STYLES` days are shown and rested (a "Circuit · 2 rounds · 60 s rest after each round" line, and rest after the round instead of after each set). It must merge before the clinician's slim review reads those programs (`launch-checklist.md` §3).
   - **No stored-data change.**
-- **Status:** ready (after BL-101, UX-94 and BL-102). **Slot 75k** (a launch item; it lands before the clinician reads the medical programs).
+- **Status:** done (v3.752, PR #369); was ready (after BL-101, UX-94 and BL-102). **Slot 75k** (a launch item; it lands before the clinician reads the medical programs).
 
 ### BL-105: The Tabata is written as 8×20s and runs as an interval
 - **Why:** the owner's pick 3. "8 rounds" is the misread behind BL-99 and BL-100; the protocol is eight 20 s bouts with 10 s between them ([Tabata 1996](https://pubmed.ncbi.nlm.nih.gov/8897392/)).
