@@ -2165,6 +2165,18 @@
   .rb-note{font-size:13px; line-height:1.5; color:var(--text-2); margin:14px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
   .rb-note b{color:var(--text);}
   .rb-delete{min-height:44px; padding:0; border:0; background:none; color:var(--negative); font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
+  .ir-title{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:40px; line-height:1.05; margin:4px 0 10px;}
+  .ir-lede{font-size:16px; line-height:1.45; color:var(--text); margin:0 0 12px;}
+  .ir-day{display:grid; grid-template-columns:40px 1fr auto; column-gap:12px; align-items:center; width:100%; padding:14px 0; border:0; border-top:1px solid var(--rule);
+    background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+  .ir-day[aria-pressed="false"] .rb-num{background:none; color:var(--text-3); box-shadow:inset 0 0 0 1.5px var(--text-3);}
+  .ir-day[aria-pressed="false"] .rb-sum-title, .ir-day[aria-pressed="false"] .rb-sum-names{color:var(--text-3);}
+  .ir-day:disabled{cursor:default;}
+  .ir-tick{display:grid; place-items:center; width:28px; height:28px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--text-3);}
+  .ir-day[aria-pressed="true"] .ir-tick{background:var(--text); color:var(--ground); box-shadow:none;}
+  .ir-tick svg{width:16px; height:16px;}
+  .ir-day[aria-pressed="false"] .ir-tick svg{display:none;}
+  .ir-skip{font-size:13px; line-height:1.5; color:var(--text-2); margin:12px 0 0; padding-top:12px; border-top:1px solid var(--rule);}
   .quick-start-or{font-size:13px; color:var(--text-2); margin:18px 0 0; padding-bottom:6px;}
   .quick-start-own{display:flex; align-items:center; gap:10px; border-top:1px solid var(--rule);}
   .quick-start-own-text{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
@@ -5963,6 +5975,24 @@
   </div>
 </div>
 
+<!-- v3.746 (BL-93): after a Strong or Hevy import, "Make it your program?":
+     the file's repeated workouts as days (routineFromExport), in the
+     builder's frame. Nothing is kept unless "Make it my program" is tapped. -->
+<div class="routine-builder" id="importRoutineSheet" role="dialog" aria-modal="true" aria-labelledby="irTitle" hidden>
+  <div class="rb-frame">
+    <div class="rb-bar">
+      <button type="button" class="rb-back" id="irBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5.5 8.5 12 15 18.5"/></svg>Settings</button>
+      <div class="rb-bar-title">Import</div>
+      <span class="rb-bar-end" aria-hidden="true"></span>
+    </div>
+    <div class="rb-body" id="irBody"></div>
+    <div class="rb-foot">
+      <button type="button" class="rb-quiet" id="irNotNow">Not now</button>
+      <button type="button" class="save-btn" id="irMake">Make it my program</button>
+    </div>
+  </div>
+</div>
+
 <div class="pull-refresh-indicator" id="pullRefreshIndicator">
   <div class="pull-refresh-spinner" id="pullRefreshSpinner"><svg width="1em" height="1em" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M12 5v14 M6.5 13.5 12 19l5.5-5.5"/></svg></div>
   <div class="pull-refresh-label" id="pullRefreshLabel">Pull to refresh</div>
@@ -8036,7 +8066,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.745';
+const APP_VERSION = '3.746';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10128,6 +10158,9 @@ const WHATS_NEW = {
   '3.745': { headline: 'Build your own routine in a minute', points: [
     'Bring your own routine: in Settings, "Build a new routine" takes one screen per day. Name the day, search the exercise library and tap + to add each lift at sensible sets, then Start. A new device asks too, under "I have my own routine".',
     'Your routines are listed in Settings; tap one to edit its days or delete it.',
+  ]},
+  '3.746': { headline: 'Turn your Strong or Hevy history into a program', points: [
+    'After you import from Strong or Hevy, the workouts you\'ve been repeating are offered as days of your own program, with the sets and reps you\'ve been doing lately. Tick the ones to keep and tap "Make it my program", or "Not now".',
   ]},
 };
 
@@ -17831,9 +17864,10 @@ function routineSummaryLine(days){
   const sets = days.reduce((a, d) => a + d.exercises.reduce((b, e) => b + routineSetsCount(e.sets), 0), 0);
   return `${days.length} day${days.length === 1 ? '' : 's'} · ${ex} exercise${ex === 1 ? '' : 's'} · ${sets} set${sets === 1 ? '' : 's'} a week`;
 }
-function routineDefaultName(){
+function routineDefaultName(base){
+  base = base || 'My routine';
   const labels = new Set(Object.keys(programs).map(k => String(programs[k].label).trim().toLowerCase()));
-  for(let i = 1; ; i++){ const n = i === 1 ? 'My routine' : `My routine ${i}`; if(!labels.has(n.toLowerCase())) return n; }
+  for(let i = 1; ; i++){ const n = i === 1 ? base : `${base} ${i}`; if(!labels.has(n.toLowerCase())) return n; }
 }
 function routinePlate(i){ return CUSTOM_PLATES[i % CUSTOM_PLATES.length].plate; }
 
@@ -47191,13 +47225,13 @@ function parseWorkoutExport(text){
   let source, idx, weightUnit = null, distPerUnit = null;
   if(col('exercise name') >= 0 && col('date') >= 0){
     source = 'Strong';
-    idx = {date: col('date'), name: col('exercise name'), order: col('set order'), weight: col('weight'), reps: col('reps'), rpe: col('rpe')};
+    idx = {date: col('date'), name: col('exercise name'), order: col('set order'), weight: col('weight'), reps: col('reps'), rpe: col('rpe'), title: col('workout name')};
   } else if(col('exercise_title') >= 0 && col('start_time') >= 0){
     source = 'Hevy';
     const wk = col('weight_kg'), wl = col('weight_lbs'), dk = col('distance_km'), dm = col('distance_miles');
     weightUnit = wk >= 0 ? 'kg' : wl >= 0 ? 'lb' : null;
     distPerUnit = dk >= 0 ? 1000 : dm >= 0 ? 1609.344 : null;
-    idx = {date: col('start_time'), name: col('exercise_title'), type: col('set_type'), weight: wk >= 0 ? wk : wl, reps: col('reps'), rpe: col('rpe'), dist: dk >= 0 ? dk : dm};
+    idx = {date: col('start_time'), name: col('exercise_title'), type: col('set_type'), weight: wk >= 0 ? wk : wl, reps: col('reps'), rpe: col('rpe'), dist: dk >= 0 ? dk : dm, title: col('title')};
   } else {
     return {ok: false, error: "That doesn't look like a Strong or Hevy export: the columns aren't ones either app writes."};
   }
@@ -47205,6 +47239,11 @@ function parseWorkoutExport(text){
   // Rows left out, by reason, so the review can say which (an unreadable date
   // format would otherwise drop a whole file without explanation).
   const skipped = {warmup: 0, noReps: 0, unreadable: 0};
+  // v3.746 (BL-93): the workout's title (Strong's "Workout Name", Hevy's
+  // `title`), in memory only, for routineFromExport; and the titled rows left
+  // out for having no reps (timed work), which its "Not added" names.
+  const titleOf = r => idx.title >= 0 ? String(r[idx.title] || '').trim() : '';
+  const noRepRows = [];
   for(const r of rows.slice(1)){
     const date = importDateKey(r[idx.date]);
     const name = String(r[idx.name] || '').trim();
@@ -47213,11 +47252,13 @@ function parseWorkoutExport(text){
     if(idx.type != null && idx.type >= 0 && /warm/i.test(String(r[idx.type] || ''))){ skipped.warmup++; continue; }      // Hevy: set_type warmup
     const reps = num(r[idx.reps]);
     const distance = idx.dist != null && idx.dist >= 0 && distPerUnit && num(r[idx.dist]) ? num(r[idx.dist]) * distPerUnit : null;
-    if(!(reps > 0) && !(distance > 0)){ skipped.noReps++; continue; }
+    if(!(reps > 0) && !(distance > 0)){ skipped.noReps++; if(titleOf(r)) noRepRows.push({date, name, title: titleOf(r)}); continue; }
     const weight = idx.weight >= 0 ? num(r[idx.weight]) : null;
-    sets.push({date, name, weight: weight > 0 ? weight : null, reps: reps > 0 ? reps : null, rpe: idx.rpe >= 0 ? num(r[idx.rpe]) : null, distance});
+    const set = {date, name, weight: weight > 0 ? weight : null, reps: reps > 0 ? reps : null, rpe: idx.rpe >= 0 ? num(r[idx.rpe]) : null, distance};
+    if(titleOf(r)) set.title = titleOf(r);
+    sets.push(set);
   }
-  return {ok: true, source, weightUnit, sets, skipped};
+  return {ok: true, source, weightUnit, sets, skipped, noRepRows};
 }
 
 // A name from the other app → an exercise in this one, or null. Exact (any
@@ -47313,6 +47354,67 @@ function planWorkoutImport(parsed, fileWeightUnit){
   };
 }
 
+// v3.746 (BL-93): the routine in an export. The archive keeps no workout name
+// or order, so this reads the parsed file while the import screen holds it.
+// Sessions (a date and a title) are grouped by title; each title is a
+// candidate day with its session count and last date. Its exercises are the
+// ones in at least half of its last 4 sessions, in the order they first
+// appear there, named by the import's matcher. Sets: the median count of
+// non-miss sets per session, × the lowest-highest reps. A title is ticked
+// with at least 3 sessions in the 8 weeks before the file's newest date.
+// Lifts with no reps (timed or distance) are listed under notAdded.
+const ROUTINE_IMPORT_RECENT_DAYS = 56, ROUTINE_IMPORT_MIN_RECENT = 3, ROUTINE_IMPORT_LAST_N = 4;
+function routineFromExport(parsed){
+  const sessions = new Map(); // date \0 title -> {date, title, order: [app], sets: Map(app -> [set])}
+  const sessionOf = (date, title) => {
+    const k = date + '\u0000' + title;
+    if(!sessions.has(k)) sessions.set(k, {date, title, order: [], sets: new Map(), noReps: new Set()});
+    return sessions.get(k);
+  };
+  let newest = '';
+  for(const st of (parsed && parsed.sets) || []){
+    if(!st.title) continue;
+    const s = sessionOf(st.date, st.title);
+    if(st.date > newest) newest = st.date;
+    const app = matchImportName(st.name);
+    if(!app) continue;
+    if(!(st.reps > 0)){ s.noReps.add(app); continue; }
+    if(!s.sets.has(app)){ s.sets.set(app, []); s.order.push(app); }
+    s.sets.get(app).push(st);
+  }
+  for(const r of (parsed && parsed.noRepRows) || []){
+    sessionOf(r.date, r.title).noReps.add(matchImportName(r.name) || r.name);
+    if(r.date > newest) newest = r.date;
+  }
+  if(!sessions.size) return {source: parsed && parsed.source, candidates: []};
+  const cutoff = dateKeyMinusDays(newest, ROUTINE_IMPORT_RECENT_DAYS);
+  const byTitle = new Map();
+  for(const s of sessions.values()){ if(!byTitle.has(s.title)) byTitle.set(s.title, []); byTitle.get(s.title).push(s); }
+  const median = a => { const v = [...a].sort((x, y) => x - y); return v[Math.floor((v.length - 1) / 2)]; };
+  const candidates = [...byTitle].map(([title, list]) => {
+    list.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    const last = list.slice(-ROUTINE_IMPORT_LAST_N);
+    const seen = new Map();
+    last.forEach(s => s.order.forEach(app => seen.set(app, (seen.get(app) || 0) + 1)));
+    const exercises = [...seen].filter(([, n]) => n * 2 >= last.length).map(([name]) => {
+      const counts = [], reps = [];
+      last.forEach(s => {
+        const sets = (s.sets.get(name) || []).filter(st => !isMissedSet(st));
+        if(!sets.length) return;
+        counts.push(sets.length);
+        sets.forEach(st => reps.push(st.reps));
+      });
+      const lo = Math.min(...reps), hi = Math.max(...reps);
+      return {name, sets: `${median(counts)}×${lo === hi ? lo : lo + '-' + hi}`};
+    });
+    const have = new Set(exercises.map(e => e.name));
+    const notAdded = [...new Set(last.flatMap(s => [...s.noReps]))].filter(n => !have.has(n));
+    const recent = list.filter(s => s.date >= cutoff).length;
+    return {title, count: list.length, last: list[list.length - 1].date, ticked: recent >= ROUTINE_IMPORT_MIN_RECENT && exercises.length > 0, exercises, notAdded};
+  });
+  return {source: parsed.source, newest, candidates};
+}
+
 // Writes the plan to imported: keys only. Re-importing a file from the same
 // source replaces that source's entries on the dates it covers, so nothing doubles.
 async function applyWorkoutImport(plan){
@@ -47395,11 +47497,14 @@ function renderImportReview(){
     if(!done || !done.setCount || importRunning) return;
     importRunning = true;
     const status = document.getElementById('importOtherAppStatus');
+    const parsedNow = importPending.parsed; // v3.746 (BL-93): the file's titles, for the routine
     try{
       await applyWorkoutImport(done);
       importPending = null;
       renderImportReview();
       status.textContent = `Imported ${done.setCount} set${done.setCount === 1 ? '' : 's'} from ${done.source}. They show in your records and strength charts.`;
+      const routine = routineFromExport(parsedNow);
+      if(routine.candidates.some(c => c.ticked)) showImportRoutineSheet(routine, done.setCount);
     }catch(err){
       // Some exercises may already be saved; Import again is safe (it replaces
       // the same dates), and Remove shows for whatever was written.
@@ -47413,6 +47518,87 @@ function renderImportReview(){
 async function refreshImportedControls(){
   const btn = document.getElementById('removeImportedBtn');
   if(btn) btn.hidden = (await importedKeys()).length === 0;
+}
+
+// v3.746 (BL-93): "Make it your program?" (frame 7). Each candidate day is a
+// toggle; at most CUSTOM_PROGRAM_MAX_DAYS can be ticked. Saving goes through
+// UX-74's path: createCustomProgram with the ticked days (the title as the
+// day's sub), then enterProgram. Nothing is written to an ex: key (D6).
+let importRoutine = null; // {source, setCount, candidates}
+const IR_TICK = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 12.5 10 17.5 19 7"/></svg>';
+function importRoutineDate(key, newest){
+  const d = new Date(key + 'T00:00:00');
+  const opts = key.slice(0, 4) === String(newest || '').slice(0, 4) ? {weekday: 'short', day: 'numeric', month: 'short'} : {day: 'numeric', month: 'short', year: 'numeric'};
+  try{ return d.toLocaleDateString('en-GB', opts).replace(/,/g, ''); }catch(e){ return key; }
+}
+function renderImportRoutineSheet(){
+  const r = importRoutine;
+  const ticked = r.candidates.filter(c => c.ticked).length;
+  const full = ticked >= CUSTOM_PROGRAM_MAX_DAYS;
+  const notAdded = [...new Set(r.candidates.filter(c => c.ticked).flatMap(c => c.notAdded))];
+  let n = 0;
+  document.getElementById('irBody').innerHTML = `
+    <div class="rb-eyebrow">From ${escapeHtml(r.source)} · ${r.setCount.toLocaleString('en-US')} set${r.setCount === 1 ? '' : 's'} imported</div>
+    <h2 class="ir-title" id="irTitle">Make it your program?</h2>
+    <p class="ir-lede">You repeat these workouts. Each one you keep becomes a day, with the sets and reps you've been doing lately.</p>
+    ${r.candidates.map((c, i) => {
+      const num = c.ticked ? ++n : '';
+      return `<button type="button" class="ir-day" data-i="${i}" aria-pressed="${c.ticked ? 'true' : 'false'}"${!c.ticked && (full || !c.exercises.length) ? ' disabled' : ''}>
+        <span class="rb-num ${routinePlate(c.ticked ? num - 1 : 0)}" aria-hidden="true">${num}</span>
+        <span class="rb-sum-title">${escapeHtml(c.title)}<span class="rb-sum-count">${c.count} time${c.count === 1 ? '' : 's'} · last ${escapeHtml(importRoutineDate(c.last, r.newest))}</span></span>
+        <span class="ir-tick" aria-hidden="true">${IR_TICK}</span>
+        <span class="rb-sum-names">${escapeHtml(c.exercises.map(e => `${e.name} ${e.sets}`).join(', ') || 'No lifts with reps')}</span></button>`;
+    }).join('')}
+    ${notAdded.length ? `<p class="ir-skip" id="irNotAdded">Not added (no reps to set): ${escapeHtml(notAdded.join(', '))}. Add them to a day in Settings if you want them.</p>` : ''}
+    <div class="exedit-error" id="irError" role="alert"></div>`;
+  document.getElementById('irMake').disabled = ticked === 0;
+}
+function showImportRoutineSheet(routine, setCount){
+  importRoutine = {...routine, setCount, candidates: routine.candidates.map(c => ({...c}))};
+  // No more than a program holds, the most recent first in line.
+  let kept = 0;
+  importRoutine.candidates.forEach(c => { if(c.ticked){ if(kept < CUSTOM_PROGRAM_MAX_DAYS) kept++; else c.ticked = false; } });
+  document.getElementById('importRoutineSheet').hidden = false;
+  renderImportRoutineSheet();
+}
+function closeImportRoutineSheet(){
+  importRoutine = null;
+  document.getElementById('importRoutineSheet').hidden = true;
+  document.getElementById('irBody').innerHTML = '';
+}
+async function makeImportedRoutine(){
+  const r = importRoutine;
+  if(!r) return;
+  const days = r.candidates.filter(c => c.ticked).slice(0, CUSTOM_PROGRAM_MAX_DAYS).map(c => ({sub: c.title, exercises: c.exercises.map(e => ({name: e.name, sets: e.sets}))}));
+  if(!days.length) return;
+  const res = await createCustomProgram(routineDefaultName(`My ${r.source} routine`), days.length, days);
+  if(!res.ok){ document.getElementById('irError').textContent = res.error; return; }
+  await enterProgram(res.key);
+  closeImportRoutineSheet();
+  await renderProgramSelector();
+  const settingsClose = document.getElementById('settingsClose');
+  if(settingsClose && document.querySelector('#settingsOverlay.active')) settingsClose.click();
+  showView('today');
+  triggerCelebration('check', 'Program ready', `${res.def.label}: Day 1 is up next.`, false);
+}
+function wireImportRoutineSheet(){
+  const root = document.getElementById('importRoutineSheet');
+  if(!root) return;
+  root.addEventListener('click', (e) => {
+    if(!importRoutine) return;
+    const t = e.target.closest('button');
+    if(!t || t.disabled) return;
+    if(t.id === 'irBack' || t.id === 'irNotNow') return closeImportRoutineSheet();
+    if(t.id === 'irMake') return makeImportedRoutine();
+    if(t.classList.contains('ir-day')){
+      const c = importRoutine.candidates[Number(t.dataset.i)];
+      c.ticked = !c.ticked;
+      renderImportRoutineSheet();
+      const again = root.querySelector(`.ir-day[data-i="${t.dataset.i}"]`);
+      if(again) try{ again.focus({preventScroll: true}); }catch(err){}
+    }
+  });
+  root.addEventListener('keydown', (e) => { if(e.key === 'Escape' && importRoutine){ e.preventDefault(); closeImportRoutineSheet(); } });
 }
 
 // PRs and the e1RM charts only (D6): the slot corpus plus the archive.
@@ -54867,6 +55053,7 @@ if(activeUserId){
 initScrollLock();
 wireCustomProgramUI();
 wireRoutineBuilder(); // v3.745 (UX-74)
+wireImportRoutineSheet(); // v3.746 (BL-93)
 
 (function wireSettings(){
   const overlay = document.getElementById('settingsOverlay');
