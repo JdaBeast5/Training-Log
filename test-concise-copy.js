@@ -39,7 +39,7 @@ function noteFor(anchor){
 const NOTES = [
   // 2026-11-16 (v3.585, UX-04): the Analysis tab is labelled Progress now, so the hint names it.
   ['What needs attention today', 14, [/Insights &? ?Program Fit/, /Progress/]],
-  ['An empty program with as many days', 18, [/delete/]],
+  // 2026-12-07 (v3.745, UX-74): the empty-program form and its note are gone; the routine builder replaced them.
   ['Hot Yoga:', 24, [/doctor's clearance/, /heart|breathing|heat/]],
   ['surgical team', 34, [/doctor/, /never instead|not a replacement/, /medical history/]],
   ['Powers Cycle Tracking', 18, [/doesn't change your program or nutrition targets/]],

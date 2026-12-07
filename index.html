@@ -2088,20 +2088,93 @@
   .rest-timer-panel-adjust{
     display:flex; flex-wrap:wrap; gap:6px; padding:0 2px 4px;
   }
+  /* v3.745 (UX-74): Settings' "Your own routines" rows and the routine builder
+     (tools/design/byo/renders, frames 1-4 and 6). */
+  .rb-routines-title{font-size:13px; color:var(--text-2); margin:14px 2px 4px;}
+  .rb-routine-row{
+    display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:10px 2px;
+    background:none; border:0; border-top:1px solid var(--line-bright); color:var(--text); font:inherit; font-size:15px; text-align:left; cursor:pointer;
+  }
+  #customProgList > .rb-routine-row:first-child{border-top:0;}
+  .rb-routine-label{flex:1; min-width:0; font-weight:600;}
+  .rb-routine-meta{color:var(--text-2); font-size:13px; white-space:nowrap;}
+  .rb-chev{width:16px; height:16px; flex:0 0 auto; color:var(--text-2);}
+  .routine-builder{position:fixed; inset:0; z-index:1010; background:var(--ground); color:var(--text); display:flex; justify-content:center;}
+  .routine-builder[hidden]{display:none;}
+  .rb-frame{display:flex; flex-direction:column; width:100%; max-width:560px; height:100%;
+    padding:env(safe-area-inset-top, 0px) 20px 0;}
+  .rb-bar{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; min-height:52px;}
+  .rb-back{display:inline-flex; align-items:center; gap:4px; justify-self:start; min-height:44px; padding:0 8px 0 0;
+    background:none; border:0; color:var(--text); font:inherit; font-size:16px; font-weight:600; cursor:pointer;}
+  .rb-back svg{width:20px; height:20px;}
+  .rb-bar-title{font-size:14px; color:var(--text-2);}
+  .rb-body{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding-bottom:16px;}
+  .rb-foot{display:grid; grid-template-columns:1fr 2fr; gap:12px; padding:12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--rule);}
+  .rb-foot .save-btn{margin:0; min-height:48px;}
+  .rb-quiet{min-height:48px; border-radius:var(--radius-md); border:0; background:var(--surface-2); color:var(--text); font:inherit; font-weight:600; font-size:15px; cursor:pointer;}
+  .rb-quiet:disabled{opacity:0.45; cursor:default;}
+  .rb-day-head{display:flex; align-items:center; gap:12px; padding:6px 0 8px; border-bottom:2px solid var(--text);}
+  .rb-num{flex:0 0 auto; display:grid; place-items:center; width:40px; height:40px; border-radius:50%;
+    font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:22px; background:var(--spot-red); color:var(--on-red);}
+  .rb-num.p-blue{background:var(--spot-blue); color:var(--on-blue);}
+  .rb-num.p-yellow{background:var(--spot-yellow); color:var(--on-yellow);}
+  .rb-num.p-green{background:var(--spot-green); color:var(--on-green);}
+  .rb-day-name{flex:1; min-width:0; background:none; border:0; color:var(--text); padding:0;
+    font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:44px !important; line-height:1.1;} /* !important: over the 16px iOS zoom guard, as the set sheet's */
+  .rb-day-name::placeholder{color:var(--text-3);}
+  .rb-day-name:focus{outline:none;}
+  .rb-chips{display:flex; gap:8px; overflow-x:auto; padding:14px 0 6px; scrollbar-width:none;}
+  .rb-chips::-webkit-scrollbar{display:none;}
+  .rb-chip{flex:0 0 auto; min-height:40px; padding:0 16px; border-radius:12px; border:0; background:var(--surface-2); color:var(--text);
+    font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
+  .rb-chip[aria-pressed="true"]{background:var(--text); color:var(--ground);}
+  .rb-count-row{display:flex; justify-content:space-between; font-size:13px; color:var(--text-2); margin:12px 0 2px;}
+  .rb-list{list-style:none; margin:0; padding:0;}
+  .rb-row{display:flex; align-items:center; gap:8px; min-height:58px; border-bottom:1px solid var(--rule);}
+  .rb-row-name{flex:1; min-width:0; font-size:16px; font-weight:600;}
+  .rb-sets{width:96px; min-height:44px; border-radius:12px; border:1px solid var(--text-3); background:none; color:var(--text);
+    font:inherit; font-size:15px; font-weight:600; text-align:center; font-variant-numeric:tabular-nums;}
+  .rb-sets[aria-invalid="true"]{border-color:var(--negative);}
+  .rb-icon-btn{display:grid; place-items:center; width:40px; height:44px; border:0; background:none; color:var(--text-2); cursor:pointer; font:inherit; font-size:20px;}
+  .rb-icon-btn svg{width:18px; height:18px;}
+  .rb-search{position:relative; margin:14px 0 4px;}
+  .rb-search svg{position:absolute; left:14px; top:50%; width:18px; height:18px; transform:translateY(-50%); color:var(--text-2); pointer-events:none;}
+  .rb-search input{width:100%; box-sizing:border-box; min-height:50px; padding:0 14px 0 42px; border-radius:14px; border:1.5px solid var(--text-3);
+    background:none; color:var(--text); font:inherit; font-size:17px;}
+  .rb-search input:focus{outline:none; border-color:var(--text);}
+  .rb-result, .rb-own{display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:6px 0; border:0; border-bottom:1px solid var(--rule);
+    background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+  .rb-result-text{flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;}
+  .rb-result-name{font-size:16px;}
+  .rb-result-name b{font-weight:700;}
+  .rb-result-meta{font-size:13px; color:var(--text-2);}
+  .rb-add{flex:0 0 auto; display:grid; place-items:center; width:32px; height:32px; border-radius:50%; border:1.5px solid var(--text); font-size:20px; line-height:1;}
+  .rb-own{font-size:14px; color:var(--text-2);}
+  .rb-own b{color:var(--text);}
+  .rb-eyebrow{font-size:13px; color:var(--text-2); margin-top:6px;}
+  .rb-name{width:100%; box-sizing:border-box; background:none; border:0; border-bottom:2px solid var(--text); color:var(--text); padding:2px 0 6px;
+    font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:44px !important; line-height:1.1;}
+  .rb-name:focus{outline:none;}
+  .rb-line{font-size:14px; color:var(--text-2); margin:10px 0 6px; font-variant-numeric:tabular-nums;}
+  .rb-days{list-style:none; margin:0; padding:0;}
+  .rb-sum-day{display:grid; grid-template-columns:40px 1fr auto; column-gap:12px; align-items:center; padding:14px 0; border-top:1px solid var(--rule);}
+  .rb-sum-title{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:26px; line-height:1.1; min-width:0;}
+  .rb-sum-count{font-family:var(--font-sans, inherit); font-stretch:100%; font-weight:400; font-size:13px; color:var(--text-2); margin-left:6px;}
+  .rb-edit{min-height:44px; padding:0 4px; border:0; background:none; color:var(--text); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; cursor:pointer;}
+  .rb-sum-names{grid-column:2 / 4; margin:4px 0 0; font-size:14px; line-height:1.45; color:var(--text-2);}
+  .rb-note{font-size:13px; line-height:1.5; color:var(--text-2); margin:14px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
+  .rb-note b{color:var(--text);}
+  .rb-delete{min-height:44px; padding:0; border:0; background:none; color:var(--negative); font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
+  .quick-start-or{font-size:13px; color:var(--text-2); margin:18px 0 0; padding-bottom:6px;}
+  .quick-start-own{display:flex; align-items:center; gap:10px; border-top:1px solid var(--rule);}
+  .quick-start-own-text{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;}
+  .quick-start-own-sub{font-family:var(--font-sans, inherit); font-stretch:100%; font-weight:400; font-size:13px; color:var(--text-2); line-height:1.35;}
   .custom-program-box{
     margin-top:14px; padding:14px; border-radius:var(--radius-md);
     background:var(--row-fill); border:1px solid var(--line-bright);
   }
-  .custom-program-row{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:8px 2px; font-size:13px; color:var(--text);
-  }
-  .custom-program-row + .custom-program-row{border-top:1px solid var(--line-bright);}
-  .custom-program-del{
-    background:var(--surface); box-shadow:var(--elev-1);
-    border:1px solid rgba(var(--plate-red-rgb),0.3); border-radius:var(--radius-sm);
-    color:var(--plate-red); font-size:12px; padding:5px 9px; cursor:pointer; font-family:var(--font-sans);
-  }
+  /* v3.745 (UX-74): .custom-program-row and .custom-program-del went with the
+     old list; the routine rows are .rb-routine-row. */
   /* v3.288: global search, beside the cog. v3.686 (UX-52): the header's three
      buttons are bare 44pt icons in the ink, as on Today's cover
      (.cover-icons > button): no fill, ring or shadow; one row, the cog at
@@ -5874,6 +5947,22 @@
   </div>
 </div>
 
+<!-- v3.745 (UX-74): the quick routine builder. One screen per day (a name,
+     a library search that adds in one tap, the day's list), then a summary
+     and Start. Opened from the quick start's "I have my own routine" and from
+     Settings' "Your own routines". Its draft lives in memory until Start. -->
+<div class="routine-builder" id="routineBuilder" role="dialog" aria-modal="true" aria-labelledby="rbBarTitle" hidden>
+  <div class="rb-frame">
+    <div class="rb-bar">
+      <button type="button" class="rb-back" id="rbBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5.5 8.5 12 15 18.5"/></svg>Back</button>
+      <div class="rb-bar-title" id="rbBarTitle">Day 1</div>
+      <span class="rb-bar-end" aria-hidden="true"></span>
+    </div>
+    <div class="rb-body" id="rbBody"></div>
+    <div class="rb-foot" id="rbFoot"></div>
+  </div>
+</div>
+
 <div class="pull-refresh-indicator" id="pullRefreshIndicator">
   <div class="pull-refresh-spinner" id="pullRefreshSpinner"><svg width="1em" height="1em" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path vector-effect="non-scaling-stroke" d="M12 5v14 M6.5 13.5 12 19l5.5-5.5"/></svg></div>
   <div class="pull-refresh-label" id="pullRefreshLabel">Pull to refresh</div>
@@ -6218,13 +6307,8 @@
           <label class="save-to-library-label"><input type="checkbox" id="customProgBlocksToggle"><span>Use Platestep's deloads and volume</span></label>
           <div class="history-hint field-note">Off: your sets and reps stay exactly as you wrote them, every week. On: every 5th week is a lighter deload, and sets build through each block. Switching starts the block again at week 1.</div>
         </div>
-        <label class="care-label" for="customProgName">Your own program</label>
-        <div class="history-hint field-note">An empty program with as many days as you want. Add exercises as usual; delete it any time.</div>
-        <input type="text" id="customProgName" class="care-input" placeholder="e.g. Off-season block" maxlength="40" autocomplete="off">
-        <label class="equip-sublabel" for="customProgDays">Training days per week</label>
-        <input type="number" id="customProgDays" class="care-input" value="4" min="1" max="7" inputmode="numeric">
-        <div id="customProgError" class="exedit-error"></div>
-        <button type="button" class="switch-profile-btn" id="customProgCreate">+ Create program</button>
+        <!-- v3.745 (UX-74): the empty-program form is replaced by the builder. -->
+        <div class="rb-routines-title" id="customProgTitle">Your own routines</div>
         <div id="customProgList"></div>
       </div>
     </div></div>
@@ -7952,7 +8036,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.744';
+const APP_VERSION = '3.745';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10041,6 +10125,10 @@ const WHATS_NEW = {
   '3.744': { headline: 'Groundwork for building your own routine', points: [
     'No visible change yet. When you build your own routine, each lift you add will start at 3×8-12, or 3×12-15 for single-joint lifts such as curls, raises and leg extensions.',
   ]},
+  '3.745': { headline: 'Build your own routine in a minute', points: [
+    'Bring your own routine: in Settings, "Build a new routine" takes one screen per day. Name the day, search the exercise library and tap + to add each lift at sensible sets, then Start. A new device asks too, under "I have my own routine".',
+    'Your routines are listed in Settings; tap one to edit its days or delete it.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11280,6 +11368,13 @@ function renderQuickStartStep(i){
     if(i + 1 < steps.length) renderQuickStartStep(i + 1);
     else finishQuickStart();
   }));
+  // v3.745 (UX-74, owner's choice 4 (a)): last under "Or", after the goals.
+  if(step.key === 'goal'){
+    box.insertAdjacentHTML('beforeend', `<div class="quick-start-or" aria-hidden="true">Or</div>`
+      + `<button type="button" class="user-pick-btn quick-start-own" id="quickStartOwn"><span class="quick-start-own-text"><span>I have my own routine</span>`
+      + `<span class="quick-start-own-sub">Build it in a minute, or bring it from Strong or Hevy</span></span>${RB_CHEVRON}</button>`);
+    document.getElementById('quickStartOwn').addEventListener('click', () => openRoutineBuilder('firstrun'));
+  }
   const first = box.querySelector('button');
   if(first) try{ first.focus({preventScroll: true}); }catch(e){}
 }
@@ -16902,19 +16997,22 @@ function newCustomProgramKey(){
 
 // Shape-identical to an authored program. Anything less would mean every
 // consumer needs to know which kind it is holding.
-function makeCustomProgram(name, dayCount){
+// v3.745 (UX-74): `days` (optional, [{sub}]) names each day; a day without
+// a name stays "Your session".
+function makeCustomProgram(name, dayCount, days){
   const label = String(name || '').trim().slice(0, 40);
   const n = Math.max(1, Math.min(CUSTOM_PROGRAM_MAX_DAYS, Number(dayCount) || 0));
-  const days = {};
+  const out = {};
   for(let i = 1; i <= n; i++){
     const plate = CUSTOM_PLATES[(i - 1) % CUSTOM_PLATES.length];
-    days['d' + i] = {
-      label: 'Day ' + i, sub: 'Your session', plate: plate.plate, plateNum: plate.plateNum,
+    const sub = days && days[i - 1] ? String(days[i - 1].sub || '').trim().slice(0, 30) : '';
+    out['d' + i] = {
+      label: 'Day ' + i, sub: sub || 'Your session', plate: plate.plate, plateNum: plate.plateNum,
       duration: '', exercises: [],
     };
   }
   // v3.704 (BL-88): runs as written; BL-89's switch turns blocks on.
-  return {label, short: 'Your own program · ' + n + ' day' + (n === 1 ? '' : 's'), days, custom: true, blocks: false};
+  return {label, short: 'Your own program · ' + n + ' day' + (n === 1 ? '' : 's'), days: out, custom: true, blocks: false};
 }
 
 function validateCustomProgramName(name, existingLabels){
@@ -16967,7 +17065,9 @@ async function loadAndInstallCustomPrograms(){
   installCustomPrograms(await readCustomPrograms());
 }
 
-async function createCustomProgram(name, dayCount){
+// v3.745 (UX-74): `days` (optional, [{sub, exercises:[{name, sets}]}]) names
+// the days and saves each day's list where the add form writes it.
+async function createCustomProgram(name, dayCount, days){
   const map = await readCustomPrograms();
   if(Object.keys(map).length >= CUSTOM_PROGRAM_MAX){
     return {ok:false, error:'You already have ' + CUSTOM_PROGRAM_MAX + ' of your own programs. Delete one to add another.'};
@@ -16977,10 +17077,16 @@ async function createCustomProgram(name, dayCount){
   if(!check.ok) return check;
 
   const key = newCustomProgramKey();
-  const def = makeCustomProgram(check.value, dayCount);
+  const def = makeCustomProgram(check.value, dayCount, days);
   map[key] = def;
   await writeCustomPrograms(map);
   installCustomPrograms(map);
+  if(Array.isArray(days)){
+    for(let i = 0; i < Object.keys(def.days).length; i++){
+      const list = days[i] && Array.isArray(days[i].exercises) ? days[i].exercises : [];
+      if(list.length) await saveCustomExercises(key, 'd' + (i + 1), list);
+    }
+  }
   exerciseLocationIndex = null; // v3.729 (BL-96)
   return {ok:true, key, def};
 }
@@ -17627,15 +17733,22 @@ function updateMasterclassLinkBtn(){
   };
 }
 
+// v3.745 (UX-74): one row per routine (it opens in the builder, where Delete
+// now lives), then "Build a new routine".
+const RB_CHEVRON = '<svg class="rb-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 5.5 15.5 12 9 18.5"/></svg>';
 function renderCustomProgramList(){
   const el = document.getElementById('customProgList');
   if(!el) return;
   const keys = Object.keys(programs).filter(isCustomProgramKey);
-  if(keys.length === 0){ el.innerHTML = ''; return; }
-  el.innerHTML = keys.map(k=>
-    `<div class="custom-program-row"><span>${escapeHtml(programs[k].label)} · ${Object.keys(programs[k].days).length} day${Object.keys(programs[k].days).length === 1 ? '' : 's'}</span>`
-    + `<button type="button" class="custom-program-del" data-prog-key="${escapeHtml(k)}">Delete</button></div>`
-  ).join('');
+  const full = keys.length >= CUSTOM_PROGRAM_MAX;
+  el.innerHTML = keys.map(k => {
+    const n = Object.keys(programs[k].days).length;
+    const meta = `${n} day${n === 1 ? '' : 's'}${k === activeProgram ? ' · in use' : ''}`;
+    return `<button type="button" class="rb-routine-row" data-prog-key="${escapeHtml(k)}"><span class="rb-routine-label">${escapeHtml(programs[k].label)}</span>`
+      + `<span class="rb-routine-meta">${meta}</span>${RB_CHEVRON}</button>`;
+  }).join('')
+    + `<button type="button" class="rb-routine-row" id="buildRoutineBtn"${full ? ' disabled' : ''}><span class="rb-routine-label">Build a new routine</span>`
+    + `${full ? `<span class="rb-routine-meta">${CUSTOM_PROGRAM_MAX} is the most</span>` : ''}${RB_CHEVRON}</button>`;
 }
 
 // v3.703 (BL-87): one way into a newly made program. The day order and the
@@ -17685,43 +17798,301 @@ function wireCustomProgramUI(){
     await setCustomProgramBlocks(activeProgram, blocksBox.checked);
     toggleCustomBlocksCard();
   });
-  const createBtn = document.getElementById('customProgCreate');
-  const nameEl = document.getElementById('customProgName');
-  const daysEl = document.getElementById('customProgDays');
-  const errEl = document.getElementById('customProgError');
   const listEl = document.getElementById('customProgList');
-  if(!createBtn || !nameEl || !daysEl || !errEl || !listEl) return;
+  if(!listEl) return;
+  // v3.745 (UX-74): delegated, as the rows are redrawn with the selector.
+  // A routine's row opens it in the builder (its summary); "Build a new
+  // routine" opens Day 1. Creating, editing and deleting happen there.
+  listEl.addEventListener('click', (e)=>{
+    const row = e.target.closest('.rb-routine-row');
+    if(!row || row.disabled) return;
+    openRoutineBuilder('settings', row.dataset.progKey || null);
+  });
+}
 
-  createBtn.addEventListener('click', async ()=>{
-    errEl.textContent = '';
-    const res = await createCustomProgram(nameEl.value, daysEl.value);
-    if(!res.ok){ errEl.textContent = res.error; return; }
-    nameEl.value = '';
-    // Switch straight into it. Creating a program and then having to find it
-    // in a dropdown is a step with no purpose.
-    await enterProgram(res.key);
-    await renderProgramSelector();
-    triggerCelebration('check', 'Program created', res.def.label + ' — add exercises to each day to fill it in.', false);
-    // v3.734 (UX-101): straight to adding Day 1's exercises, on Today.
+// ---- v3.745 (UX-74): the quick routine builder ------------------------------
+// From the quick start's "I have my own routine" or Settings' "Your own
+// routines". One screen per day: a name (chips or typed, written to the day's
+// `sub`), a library search through matchExerciseNames where one tap on a
+// result adds it at defaultSetsFor's sets (BL-98), and the day's list (sets
+// edited under BL-91's rule, ↑ to reorder, × to remove). Then a summary and
+// Start: createCustomProgram with the days, then enterProgram. Closing early
+// writes nothing: the draft lives here, in memory, until Start.
+const RB_DAY_NAMES = ['Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Full body'];
+const RB_CATEGORY_LABELS = {push: 'Push', pull: 'Pull', squat: 'Squat', hinge: 'Hinge', lunge: 'Lunge', oly: 'Olympic', shoulder: 'Shoulders',
+  arms: 'Arms', calf: 'Calves', 'isolation-leg': 'Legs', core: 'Core', cardio: 'Cardio', jump: 'Jumps', throw: 'Throws', punch: 'Striking', kick: 'Striking'};
+let routineDraft = null;   // {key, from, name, days:[{sub, exercises:[{name, sets, ...}]}]}
+let routineScreen = null;  // {view:'day'|'summary', day, fromSummary}
+
+function routineSetsCount(sets){ const n = parseInt(String(sets || ''), 10); return isNaN(n) ? 0 : n; }
+// "4 days · 24 exercises · 72 sets a week"
+function routineSummaryLine(days){
+  const ex = days.reduce((a, d) => a + d.exercises.length, 0);
+  const sets = days.reduce((a, d) => a + d.exercises.reduce((b, e) => b + routineSetsCount(e.sets), 0), 0);
+  return `${days.length} day${days.length === 1 ? '' : 's'} · ${ex} exercise${ex === 1 ? '' : 's'} · ${sets} set${sets === 1 ? '' : 's'} a week`;
+}
+function routineDefaultName(){
+  const labels = new Set(Object.keys(programs).map(k => String(programs[k].label).trim().toLowerCase()));
+  for(let i = 1; ; i++){ const n = i === 1 ? 'My routine' : `My routine ${i}`; if(!labels.has(n.toLowerCase())) return n; }
+}
+function routinePlate(i){ return CUSTOM_PLATES[i % CUSTOM_PLATES.length].plate; }
+
+async function openRoutineBuilder(from, key){
+  if(key && programs[key] && isCustomProgramKey(key)){
+    const ids = Object.keys(programs[key].days);
+    const days = [];
+    for(const id of ids){
+      const sub = programs[key].days[id].sub;
+      days.push({sub: sub === 'Your session' ? '' : (sub || ''), exercises: (await getCustomExercises(key, id)).map(e => ({...e}))});
+    }
+    routineDraft = {key, from, name: programs[key].label, days};
+    routineScreen = {view: 'summary', day: 0};
+  }else{
+    routineDraft = {key: null, from, name: routineDefaultName(), days: [{sub: '', exercises: []}]};
+    routineScreen = {view: 'day', day: 0};
+  }
+  document.getElementById('routineBuilder').hidden = false;
+  renderRoutineBuilder();
+}
+function closeRoutineBuilder(){
+  routineDraft = null; routineScreen = null;
+  const el = document.getElementById('routineBuilder');
+  el.hidden = true;
+  document.getElementById('rbBody').innerHTML = '';
+  document.getElementById('rbFoot').innerHTML = '';
+}
+function renderRoutineBuilder(){
+  if(!routineDraft) return;
+  if(routineScreen.view === 'summary') renderRoutineSummary();
+  else renderRoutineDay();
+}
+
+function renderRoutineDay(){
+  const i = routineScreen.day, day = routineDraft.days[i];
+  document.getElementById('rbBarTitle').textContent = `Day ${i + 1}`;
+  const name = day.sub;
+  document.getElementById('rbBody').innerHTML = `
+    <div class="rb-day-head"><span class="rb-num ${routinePlate(i)}" aria-hidden="true">${i + 1}</span>
+      <input type="text" class="rb-day-name" id="rbDayName" value="${escapeHtml(name)}" placeholder="Name this day" maxlength="30" autocomplete="off" aria-label="Day ${i + 1} name"></div>
+    <div class="rb-chips" role="group" aria-label="Name the day">${RB_DAY_NAMES.map(n =>
+      `<button type="button" class="rb-chip" data-sub="${escapeHtml(n)}" aria-pressed="${n === name ? 'true' : 'false'}">${escapeHtml(n)}</button>`).join('')}</div>
+    <div class="rb-count-row"><span>Exercises</span><span id="rbCount"></span></div>
+    <ul class="rb-list" id="rbList"></ul>
+    <div class="rb-search"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><line x1="13.2" y1="13.2" x2="17" y2="17"/></svg>
+      <input type="search" id="rbSearch" placeholder="Search exercises to add" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search exercises to add" aria-controls="rbResults"></div>
+    <div class="rb-results" id="rbResults" role="group" aria-label="Exercises to add"></div>`;
+  const last = routineDraft.days.length >= CUSTOM_PROGRAM_MAX_DAYS && i === routineDraft.days.length - 1;
+  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbFinish">Finish</button>`
+    + `<button type="button" class="save-btn" id="rbNext"${last ? ' disabled' : ''}>Next day</button>`;
+  renderRoutineList();
+  renderRoutineResults();
+  // The search takes the keyboard on each day, so the first pick is one tap.
+  try{ document.getElementById('rbSearch').focus({preventScroll: true}); }catch(e){}
+}
+function renderRoutineList(){
+  const list = routineDraft.days[routineScreen.day].exercises;
+  document.getElementById('rbCount').textContent = String(list.length);
+  document.getElementById('rbList').innerHTML = list.map((e, k) => `<li class="rb-row" data-k="${k}">
+      <span class="rb-row-name">${escapeHtml(e.name)}</span>
+      ${k > 0 ? `<button type="button" class="rb-icon-btn rb-up" data-k="${k}" aria-label="Move ${escapeHtml(e.name)} up">${icon('arrowUp')}</button>` : ''}
+      <input type="text" class="rb-sets" data-k="${k}" value="${escapeHtml(e.sets || '')}" inputmode="text" autocomplete="off" aria-label="${escapeHtml(e.name)} sets and reps">
+      <button type="button" class="rb-icon-btn rb-remove" data-k="${k}" aria-label="Remove ${escapeHtml(e.name)}">${icon('close')}</button></li>`).join('');
+}
+// The name with each typed word's start in bold, as the render shows "Lat Pulldown".
+function routineMatchHtml(name, q){
+  const words = q.toLowerCase().split(/[\s\-()\/,]+/).filter(Boolean);
+  return name.split(/([\s\-()\/,]+)/).map(part => {
+    const w = words.find(x => part.toLowerCase().startsWith(x));
+    return w ? `<b>${escapeHtml(part.slice(0, w.length))}</b>${escapeHtml(part.slice(w.length))}` : escapeHtml(part);
+  }).join('');
+}
+function renderRoutineResults(){
+  const box = document.getElementById('rbResults');
+  const q = document.getElementById('rbSearch').value.trim();
+  if(q.length < EXERCISE_SUGGEST_MIN_CHARS){ box.innerHTML = ''; return; }
+  const have = new Set(routineDraft.days[routineScreen.day].exercises.map(e => e.name));
+  const rows = matchExerciseNames(q, EXERCISE_SUGGEST_LIMIT).filter(n => !have.has(n)).map(n => {
+    const cat = exerciseInfo[n] && exerciseInfo[n].category;
+    const meta = [RB_CATEGORY_LABELS[cat] || (cat ? cat[0].toUpperCase() + cat.slice(1) : ''), defaultSetsFor(n)].filter(Boolean).join(' · ');
+    return `<button type="button" class="rb-result" data-name="${escapeHtml(n)}" aria-label="Add ${escapeHtml(n)}, ${escapeHtml(defaultSetsFor(n))}">`
+      + `<span class="rb-result-text"><span class="rb-result-name">${routineMatchHtml(n, q)}</span><span class="rb-result-meta">${escapeHtml(meta)}</span></span>`
+      + `<span class="rb-add" aria-hidden="true">+</span></button>`;
+  });
+  // BL-90's no-match rule: whatever is typed can be added as your own.
+  rows.push(`<button type="button" class="rb-own" data-name="${escapeHtml(q)}"><span>Not in the list? Add <b>“${escapeHtml(q)}”</b> as your own</span></button>`);
+  box.innerHTML = rows.join('');
+}
+function routineAddExercise(raw){
+  const name = canonicalExerciseName(raw);
+  if(!name) return;
+  const list = routineDraft.days[routineScreen.day].exercises;
+  if(!list.some(e => e.name === name)) list.push({name, sets: defaultSetsFor(name)});
+  const search = document.getElementById('rbSearch');
+  search.value = '';
+  renderRoutineList();
+  renderRoutineResults();
+  try{ search.focus({preventScroll: true}); }catch(e){}
+}
+function routineReadDayName(){
+  const el = document.getElementById('rbDayName');
+  if(el && routineDraft && routineScreen.view === 'day') routineDraft.days[routineScreen.day].sub = el.value.trim().slice(0, 30);
+}
+
+function renderRoutineSummary(){
+  const d = routineDraft, editing = !!d.key;
+  document.getElementById('rbBarTitle').textContent = `${d.days.length} day${d.days.length === 1 ? '' : 's'}`;
+  document.getElementById('rbBody').innerHTML = `
+    <div class="rb-eyebrow">Your routine</div>
+    <input type="text" class="rb-name" id="rbName" value="${escapeHtml(d.name)}" maxlength="40" autocomplete="off" aria-label="Routine name">
+    <div class="rb-line" id="rbLine">${escapeHtml(routineSummaryLine(d.days))}</div>
+    <ol class="rb-days">${d.days.map((day, i) => `<li class="rb-sum-day">
+        <span class="rb-num ${routinePlate(i)}" aria-hidden="true">${i + 1}</span>
+        <span class="rb-sum-title">${escapeHtml(day.sub || `Day ${i + 1}`)}<span class="rb-sum-count">${day.exercises.length} exercise${day.exercises.length === 1 ? '' : 's'}</span></span>
+        <button type="button" class="rb-edit" data-day="${i}" aria-label="Edit day ${i + 1}">Edit</button>
+        ${day.exercises.length ? `<p class="rb-sum-names">${escapeHtml(day.exercises.map(e => e.name).join(', '))}</p>` : ''}</li>`).join('')}</ol>
+    <p class="rb-note"><b>Your sets and reps stay as you wrote them.</b> ${escapeHtml(APP_NAME)} suggests each weight from what you lift, and you can change any of it later in Settings.</p>
+    <div class="exedit-error" id="rbError" role="alert"></div>
+    ${editing ? '<button type="button" class="rb-delete" id="rbDelete">Delete routine</button>' : ''}`;
+  const full = d.days.length >= CUSTOM_PROGRAM_MAX_DAYS;
+  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbAddDay"${full ? ' disabled' : ''}>Add a day</button>`
+    + `<button type="button" class="save-btn" id="rbStart">${editing ? 'Save' : 'Start'}</button>`;
+}
+
+// An edit keeps the routine's key, its switch and any other field; days past
+// the new count lose their lists, as deleting the routine does.
+async function updateCustomProgram(key, name, days){
+  const map = await readCustomPrograms();
+  if(!map[key] || !programs[key]) return {ok:false, error:'That routine is gone.'};
+  const labels = Object.keys(programs).filter(k => k !== key).map(k => programs[k].label);
+  const check = validateCustomProgramName(name, labels);
+  if(!check.ok) return check;
+  const fresh = makeCustomProgram(check.value, days.length, days);
+  const old = map[key].days || {};
+  const merged = {};
+  Object.keys(fresh.days).forEach(id => { merged[id] = old[id] ? {...old[id], sub: fresh.days[id].sub} : fresh.days[id]; });
+  const def = {...map[key], label: fresh.label, short: fresh.short, days: merged};
+  map[key] = def;
+  await writeCustomPrograms(map);
+  programs[key] = def;
+  for(let i = 0; i < days.length; i++) await saveCustomExercises(key, 'd' + (i + 1), days[i].exercises);
+  for(const id of Object.keys(old)) if(!merged[id]){ try{ await window.storage.delete(customExStorageKey(key, id)); }catch(e){} }
+  exerciseLocationIndex = null;
+  return {ok:true, key, def};
+}
+async function startRoutine(){
+  const d = routineDraft;
+  const err = document.getElementById('rbError');
+  const nameEl = document.getElementById('rbName');
+  if(nameEl) d.name = nameEl.value;
+  err.textContent = '';
+  const res = d.key ? await updateCustomProgram(d.key, d.name, d.days) : await createCustomProgram(d.name, d.days.length, d.days);
+  if(!res.ok){ err.textContent = res.error; return; }
+  const from = d.from;
+  if(!d.key || res.key === activeProgram) await enterProgram(res.key);
+  if(from === 'firstrun'){
+    // What finishQuickStart does for the days; the goal is left as Skip leaves it.
+    await saveDaysPerWeekPref(Object.keys(res.def.days).length);
+    closeQuickStart();
+  }
+  closeRoutineBuilder();
+  await renderProgramSelector();
+  if(from === 'settings'){
     const settingsClose = document.getElementById('settingsClose');
     if(settingsClose && document.querySelector('#settingsOverlay.active')) settingsClose.click();
+  }
+  if(!d.key){
     showView('today');
-    // After the focus trap has handed focus back to the cog (its observer runs
-    // on the close), as openDaySheet does.
-    setTimeout(openCustomExerciseForm, 0);
-  });
+    triggerCelebration('check', 'Routine ready', `${res.def.label}: Day 1 is up next.`, false);
+  }
+}
 
-  // Delegated: the rows are re-rendered whenever the selector is, so a handler
-  // bound to a button would be bound to a button that no longer exists.
-  listEl.addEventListener('click', async (e)=>{
-    const btn = e.target.closest('.custom-program-del');
-    if(!btn) return;
-    const key = btn.dataset.progKey;
-    const label = programs[key] ? programs[key].label : 'this program';
-    if(!confirm(`Delete "${label}"? Any exercises you added to its days go with it. Sets you have already logged are not deleted.`)) return;
-    await deleteCustomProgram(key);
-    await renderProgramSelector();
-    renderWorkout();
+function wireRoutineBuilder(){
+  const root = document.getElementById('routineBuilder');
+  if(!root) return;
+  root.addEventListener('click', async (e) => {
+    if(!routineDraft) return;
+    const t = e.target.closest('button');
+    if(!t || t.disabled) return;
+    const day = routineScreen.view === 'day' ? routineDraft.days[routineScreen.day] : null;
+    if(t.id === 'rbBack'){
+      routineReadDayName();
+      if(routineScreen.view === 'summary'){
+        if(routineDraft.key) return closeRoutineBuilder();
+        routineScreen = {view: 'day', day: routineDraft.days.length - 1};
+      }else if(routineScreen.fromSummary) routineScreen = {view: 'summary', day: 0};
+      else if(routineScreen.day > 0) routineScreen = {view: 'day', day: routineScreen.day - 1};
+      else return closeRoutineBuilder();
+      return renderRoutineBuilder();
+    }
+    if(t.classList.contains('rb-chip')){
+      day.sub = t.dataset.sub;
+      document.getElementById('rbDayName').value = day.sub;
+      root.querySelectorAll('.rb-chip').forEach(c => c.setAttribute('aria-pressed', c === t ? 'true' : 'false'));
+      return;
+    }
+    if(t.classList.contains('rb-result') || t.classList.contains('rb-own')) return routineAddExercise(t.dataset.name);
+    if(t.classList.contains('rb-remove')){ day.exercises.splice(Number(t.dataset.k), 1); renderRoutineList(); renderRoutineResults(); return; }
+    if(t.classList.contains('rb-up')){
+      const k = Number(t.dataset.k);
+      [day.exercises[k - 1], day.exercises[k]] = [day.exercises[k], day.exercises[k - 1]];
+      return renderRoutineList();
+    }
+    if(t.id === 'rbNext'){
+      routineReadDayName();
+      const next = routineScreen.day + 1;
+      if(next >= routineDraft.days.length) routineDraft.days.push({sub: '', exercises: []});
+      routineScreen = {view: 'day', day: next};
+      return renderRoutineBuilder();
+    }
+    if(t.id === 'rbFinish'){ routineReadDayName(); routineScreen = {view: 'summary', day: 0}; return renderRoutineBuilder(); }
+    if(t.classList.contains('rb-edit')){
+      const nameEl = document.getElementById('rbName');
+      if(nameEl) routineDraft.name = nameEl.value;
+      routineScreen = {view: 'day', day: Number(t.dataset.day), fromSummary: true};
+      return renderRoutineBuilder();
+    }
+    if(t.id === 'rbAddDay'){
+      const nameEl = document.getElementById('rbName');
+      if(nameEl) routineDraft.name = nameEl.value;
+      routineDraft.days.push({sub: '', exercises: []});
+      routineScreen = {view: 'day', day: routineDraft.days.length - 1, fromSummary: true};
+      return renderRoutineBuilder();
+    }
+    if(t.id === 'rbStart') return startRoutine();
+    if(t.id === 'rbDelete'){
+      const key = routineDraft.key, label = programs[key] ? programs[key].label : 'this routine';
+      if(!confirm(`Delete "${label}"? Any exercises you added to its days go with it. Sets you have already logged are not deleted.`)) return;
+      closeRoutineBuilder();
+      await deleteCustomProgram(key);
+      await renderProgramSelector();
+      renderWorkout();
+    }
+  });
+  root.addEventListener('input', (e) => {
+    if(!routineDraft) return;
+    if(e.target.id === 'rbSearch') renderRoutineResults();
+    else if(e.target.id === 'rbDayName'){
+      routineReadDayName();
+      const v = e.target.value.trim();
+      root.querySelectorAll('.rb-chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.sub === v ? 'true' : 'false'));
+    }else if(e.target.id === 'rbName') routineDraft.name = e.target.value;
+  });
+  // BL-91's rule: sets × reps or minutes; anything else goes back to what it was.
+  root.addEventListener('change', (e) => {
+    if(!routineDraft || !e.target.classList.contains('rb-sets')) return;
+    const ex = routineDraft.days[routineScreen.day].exercises[Number(e.target.dataset.k)];
+    const v = e.target.value.trim().replace(/^(\d+)\s*[xX]\s*/, '$1×');
+    if(hasNumericSetPrefix(v) || /^\d+(?:-\d+)?\s*min\b/i.test(v)){ ex.sets = v; e.target.value = v; e.target.removeAttribute('aria-invalid'); }
+    else{ e.target.value = ex.sets; e.target.setAttribute('aria-invalid', 'true'); }
+  });
+  // Enter in the search adds the first result, as a tap on it would.
+  root.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape'){ e.preventDefault(); document.getElementById('rbBack').click(); return; }
+    if(e.key === 'Enter' && e.target.id === 'rbSearch'){
+      e.preventDefault();
+      const first = document.querySelector('#rbResults .rb-result, #rbResults .rb-own');
+      if(first) first.click();
+    }
   });
 }
 
@@ -54495,6 +54866,7 @@ if(activeUserId){
 // guaranteed: this script is the last thing in the body.
 initScrollLock();
 wireCustomProgramUI();
+wireRoutineBuilder(); // v3.745 (UX-74)
 
 (function wireSettings(){
   const overlay = document.getElementById('settingsOverlay');

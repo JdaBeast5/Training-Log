@@ -6353,7 +6353,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - **Guards:** `test-quick-start.js` (the three questions and their routing are unchanged) and `test-tap-counts.js` (no existing count rises).
   - **Known limit:** the harness's `tday-firstrun` state times out on `Branch-1` (build-log 2026-11-26, UX-70), so the first-run render may need that fixed first. Flag it if so.
   - **Not a stored-data change:** it writes only `custom-programs` (the existing `sub` field) and `custom-ex:` lists, as today's form does.
-- **Status:** ready. Owner's answer (2026-11-30): "All recommended": default sets **(a)** through BL-98, and placement **(a)**, last under "Or", as rendered. Ready after BL-37 and BL-38, BL-87 to BL-92, BL-96 and BL-98. It builds to the renders in `tools/design/byo/renders/` once they're committed. Not a stored-data change. Roadmap slot 75d.
+- **Status:** done (v3.745, PR #362); 34 taps for a 4 × 6 routine. Flagged: the subtitle's "bring it from Strong or Hevy" waits on BL-93; a new custom lift's chips read "×8-12" (pre-existing). Was ready. Owner's answer (2026-11-30): "All recommended": default sets **(a)** through BL-98, and placement **(a)**, last under "Or", as rendered. Ready after BL-37 and BL-38, BL-87 to BL-92, BL-96 and BL-98. It builds to the renders in `tools/design/byo/renders/` once they're committed. Not a stored-data change. Roadmap slot 75d.
 
 ### BL-93: Turn my imported routine into a program
 - **Why:**

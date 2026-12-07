@@ -204,6 +204,10 @@ function buildStates(){
     states.push({ id: `banner-urgent-${theme}-402`, group: 'extra', view: 'today', theme, size: 402, motion: 'no-preference', banner: 'urgent',
       storage: { 'week-streak-last-celebrated': '8' } });
   }
+  // v3.745 (UX-74): the routine builder's Day 1, as the render's frame 2 shows it
+  // (Push named, three lifts picked, "lat" typed). A base without the builder
+  // shoots plain Today.
+  for(const w of [402, 904]) states.push({ id: `builder-day-${w}`, group: 'extra', view: 'today', theme: 'dark', size: w, motion: 'no-preference', builder: true });
   // The Reduce Motion pass: the states where motion matters most, with
   // prefers-reduced-motion: reduce emulated.
   states.push({ id: 'today-dark-402-rm', group: 'reduce', view: 'today', theme: 'dark', size: 402, motion: 'reduce' });
@@ -977,6 +981,22 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             return true;
           });
           if(opened) await page.waitForSelector('#finishSheet.active', { timeout: 10000 });
+        }
+        if(state.builder){
+          const opened = await page.evaluate(async () => {
+            if(typeof openRoutineBuilder !== 'function') return false;
+            await openRoutineBuilder('settings');
+            return true;
+          });
+          if(opened){
+            await page.click('#routineBuilder .rb-chip[data-sub="Push"]');
+            for(const q of ['bench', 'overhead', 'incline db press']){
+              await page.fill('#rbSearch', q);
+              await page.click('#rbResults .rb-result');
+            }
+            await page.fill('#rbSearch', 'lat');
+            await page.waitForTimeout(300);
+          }
         }
         // v3.652 (UX-17a): open the first exercise from its header, as a tap does.
         if(state.openFirst){
