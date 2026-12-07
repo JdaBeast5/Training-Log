@@ -40,14 +40,14 @@ test('computeTargets: male maintain profile matches the real function\'s current
   const [result] = runSandbox(targetsChunks, `
     __capture.push(computeTargets({gender:'male', weight:200, heightFt:6, heightIn:0, age:30, activity:1.375, goal:'maintain'}));
   `);
-  assert.deepStrictEqual(result, {cal:2620, pro:160, fat:79, carb:317, isFloored:false, tdee:2620});
+  assert.deepStrictEqual(result, {cal:2620, pro:160, fat:79, carb:317, isFloored:false, tdee:2620, formulaTdee:2620}); // 2026-12-07 (v3.757, BL-27): formulaTdee added
 });
 
 test('computeTargets: female lose profile matches the real function\'s current output exactly', (assert)=>{
   const [result] = runSandbox(targetsChunks, `
     __capture.push(computeTargets({gender:'female', weight:140, heightFt:5, heightIn:5, age:28, activity:1.2, goal:'lose'}));
   `);
-  assert.deepStrictEqual(result, {cal:1229, pro:140, fat:37, carb:84, isFloored:false, tdee:1639});
+  assert.deepStrictEqual(result, {cal:1229, pro:140, fat:37, carb:84, isFloored:false, tdee:1639, formulaTdee:1639}); // 2026-12-07 (v3.757, BL-27): formulaTdee added
 });
 
 test('after consolidation: neither function hardcodes the 0.453592 literal, both reference LB_PER_KG', (assert)=>{

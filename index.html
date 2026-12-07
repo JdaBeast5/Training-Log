@@ -8029,6 +8029,7 @@ function bootMark(name){
      custom-foods                        -> [{name,cal,pro,fat,carb}, ...] (personal "My Foods" library)
      easier-day                          -> "YYYY-MM-DD", the day "Make today easier" was tapped (v3.641, BL-32; caps that day's RPE target at 8)
      saved-meals                         -> [{name, items:[food-log entry minus time/source, ...]}, ...] (v3.636, BL-28)
+     nutrition-target-override           -> {tdee, date}: the maintenance the weekly check-in's Update set (v3.757, BL-27)
      day-order:{program}                 -> [dayId, dayId, ...]
      active-program                      -> "strength" | "bodybuilding" | ... | "medical" (see medical-style above)
      injury-log                          -> [{date,exercise,sensation,region,pain,note}, ...]
@@ -8101,7 +8102,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.756';
+const APP_VERSION = '3.757';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10228,6 +10229,9 @@ const WHATS_NEW = {
   ]},
   '3.756': { headline: 'Fewer sets in a new lifter\'s first weeks', points: [
     'If you are new to strength training, your first five weeks skip the extra set a muscle-gain goal adds to each exercise. The program\'s own sets, and its build-up weeks, are unchanged.',
+  ]},
+  '3.757': { headline: 'A weekly calorie check-in', points: [
+    'On Mondays, once you have three weeks of food and weigh-ins, Today can offer to update your calorie target to what your own logs show you burn. It changes only when you tap Update, and Undo puts it back.',
   ]},
 };
 
@@ -16913,12 +16917,12 @@ async function renderTodayInsights(){
   const el = document.getElementById('todayInsightsList');
   if(!card || !el) return;
 
-  const [cycle, staleRegion, weighIn, waterPace, sessionHeadsUp, deficit, pregnancyHeat, backup, readiness, stackNudge, weeklyRecap, yearRecap, earlyDeload, installHint] = await Promise.all([
+  const [cycle, staleRegion, weighIn, waterPace, sessionHeadsUp, deficit, pregnancyHeat, backup, readiness, stackNudge, weeklyRecap, yearRecap, earlyDeload, installHint, calorieCheckin] = await Promise.all([
     getCycleInsight(),
     getStaleRestingRegionInsight(), getWeighInReminderInsight(), getWaterPaceInsight(), getSessionHeadsUpInsight(),
     getDeficitGuardrailInsight(), getPregnancyHeatInsight(), getBackupReminderInsight(),
     getReadinessInsight(), getFoundationalStackNudgeInsight(), getWeeklyRecapInsight(), getYearRecapInsight(),
-    getEarlyDeloadInsight(), getInstallHintInsight(),
+    getEarlyDeloadInsight(), getInstallHintInsight(), getCalorieCheckinInsight().catch(()=>null),
   ]);
 
   // deficit sits second: under the session heads-up (which is about the next
@@ -16952,8 +16956,10 @@ async function renderTodayInsights(){
   // today", and it is the one row here that acts on the answer.
   // installHint (v3.628) sits just above backup: both are about keeping the
   // log safe, neither about today's training.
-  const rows = {pregnancyHeat, readiness, earlyDeload, sessionHeadsUp, weeklyRecap, deficit, yearRecap, cycle, stackNudge, staleRegion, weighIn, waterPace, installHint, backup};
-  const order = ['pregnancyHeat', 'readiness', 'earlyDeload', 'sessionHeadsUp', 'weeklyRecap', 'deficit', 'yearRecap', 'cycle', 'stackNudge', 'staleRegion', 'weighIn', 'waterPace', 'installHint', 'backup'];
+  // calorieCheckin (v3.757, BL-27; Mondays) sits under deficit: both are about
+  // what to eat, and deficit is the safety one.
+  const rows = {pregnancyHeat, readiness, earlyDeload, sessionHeadsUp, weeklyRecap, deficit, calorieCheckin, yearRecap, cycle, stackNudge, staleRegion, weighIn, waterPace, installHint, backup};
+  const order = ['pregnancyHeat', 'readiness', 'earlyDeload', 'sessionHeadsUp', 'weeklyRecap', 'deficit', 'calorieCheckin', 'yearRecap', 'cycle', 'stackNudge', 'staleRegion', 'weighIn', 'waterPace', 'installHint', 'backup'];
   const hidden = await getHiddenPriorities();
   const items = order.filter(id => rows[id] && !hidden.includes(id));
   if(items.length === 0){
@@ -16973,6 +16979,7 @@ async function renderTodayInsights(){
     lead.innerHTML = rows[safetyId || items[0]];
     lead.querySelectorAll('[data-install-hint-hide]').forEach(b => b.remove()); // its Hide button isn't part of the line
     lead.querySelectorAll('.easier-actions').forEach(b => b.remove()); // v3.641 (BL-32): nor are Make today easier / Undo
+    lead.querySelectorAll('.calorie-checkin-actions').forEach(b => b.remove()); // v3.757 (BL-27): nor are Update / Not now
     summaryText.textContent = `${items.length} note${items.length === 1 ? '' : 's'} · ${lead.textContent.replace(/\s+/g, ' ').trim()}`;
   }
   const prioritiesWrap = document.getElementById('prioritiesWrap'), prioritiesBtn = document.getElementById('prioritiesSummary');
@@ -17023,6 +17030,25 @@ async function renderTodayInsights(){
       try{ await window.storage.delete(key); }catch(err){}
       await renderTodayInsights();
     });
+  });
+  // v3.757 (BL-27): the calorie check-in. Update stores the maintenance (with
+  // Undo, which puts back what was there); Not now writes nothing.
+  const checkinAccept = el.querySelector('[data-calorie-checkin-accept]');
+  if(checkinAccept) checkinAccept.addEventListener('click', async (e)=>{
+    e.stopPropagation();
+    const prev = nutritionTargetOverride;
+    await setNutritionTargetOverride({tdee: Number(checkinAccept.dataset.calorieCheckinAccept), date: getTodayKey()});
+    await renderTodayInsights();
+    showUndoToast('Calorie target updated', async ()=>{
+      await setNutritionTargetOverride(prev);
+      await renderTodayInsights();
+    });
+  });
+  const checkinDecline = el.querySelector('[data-calorie-checkin-decline]');
+  if(checkinDecline) checkinDecline.addEventListener('click', async (e)=>{
+    e.stopPropagation();
+    calorieCheckinDeclinedOn = getTodayKey();
+    await renderTodayInsights();
   });
   // The install hint's Hide is for good, not for today (with Undo).
   const installHide = el.querySelector('[data-install-hint-hide]');
@@ -38363,6 +38389,11 @@ let profileBodySaved = false;
 // v3.626 (BIZ-01): this boot found no saved profile (a brand-new one, after the
 // picker's reload). Set by loadProfile; the quick start reads it.
 let profileWasFresh = false;
+// v3.757 (BL-27): the maintenance the weekly calorie check-in set on Update
+// ({tdee, date} under nutrition-target-override), or null for the formula's.
+// Loaded by loadProfile; computeTargets reads it.
+const NUTRITION_TARGET_OVERRIDE_KEY = 'nutrition-target-override';
+let nutritionTargetOverride = null;
 async function loadProfile(){
   // v3.624 (BIZ-02): a brand-new profile (the read worked and found nothing saved)
   // takes the name typed at "Who's training?", written once through saveProfile,
@@ -38391,6 +38422,12 @@ async function loadProfile(){
   try{
     const flag = await window.storage.get('profile-body-saved');
     profileBodySaved = !!(flag && flag.value);
+  }catch(e){}
+  nutritionTargetOverride = null;
+  try{
+    const ov = await window.storage.get(NUTRITION_TARGET_OVERRIDE_KEY);
+    const v = ov && ov.value ? JSON.parse(ov.value) : null;
+    if(v && Number(v.tdee) > 0) nutritionTargetOverride = v;
   }catch(e){}
 }
 
@@ -38994,7 +39031,11 @@ document.getElementById('weightUnitSelect').addEventListener('change', async (e)
   }
 });
 
-function computeTargets(p){
+// v3.757 (BL-27): override is {tdee} (the check-in's maintenance) or null;
+// left out, it is the stored one (nutritionTargetOverride). The goal's
+// adjustment, the caps and the floor then apply to it as to the formula's.
+function computeTargets(p, override){
+  if(override === undefined) override = typeof nutritionTargetOverride !== 'undefined' ? nutritionTargetOverride : null;
   const heightCm = ((Number(p.heightFt)||0)*12 + (Number(p.heightIn)||0)) * 2.54;
   const weightKg = (Number(p.weight)||150) * LB_PER_KG;
   const age = Number(p.age) || 30;
@@ -39004,7 +39045,8 @@ function computeTargets(p){
   else if(p.gender === 'female') bmr = 10*weightKg + 6.25*heightCm - 5*age - 161;
   else bmr = 10*weightKg + 6.25*heightCm - 5*age - 78; // neutral midpoint
 
-  const tdee = bmr * (Number(p.activity) || 1.375);
+  const formulaTdee = bmr * (Number(p.activity) || 1.375);
+  const tdee = (override && Number(override.tdee) > 0) ? Number(override.tdee) : formulaTdee;
 
   // Calorie adjustments grounded in current body-recomposition and lean-bulk
   // research rather than one blended number for two genuinely different
@@ -39113,7 +39155,7 @@ function computeTargets(p){
   // tdee is returned so callers can compare *actual logged intake* against
   // maintenance, not just against the adjusted target. Nothing downstream
   // needs to change — this is an added key on an existing object.
-  return {cal, pro, fat, carb, isFloored, tdee: Math.round(tdee)};
+  return {cal, pro, fat, carb, isFloored, tdee: Math.round(tdee), formulaTdee: Math.round(formulaTdee)};
 }
 
 // Scores every program 0-100 for a given goal. Used to sort the program
@@ -47527,11 +47569,53 @@ function renderExpenditureLine(foodDays, weightEntries){
   if(r.reason){ el.textContent = r.reason; return; }
   const n = (v)=> Math.round(v).toLocaleString('en-US');
   const round10 = (v)=> Math.round(v / 10) * 10;
-  const formula = computeTargets(userProfile).tdee;
+  const formula = computeTargets(userProfile).formulaTdee;
   const label = isPlaceholderBody() ? 'formula, on placeholder details' : 'formula';
   const pace = toDisplayWeight(Math.abs(r.lbPerWeek));
   const paceText = `${r.lbPerWeek < 0 ? '−' : r.lbPerWeek > 0 ? '+' : ''}${trimUnitNum(pace) || '0'} ${weightUnit}/wk`;
   el.textContent = `From your logs: about ${n(round10(r.kcal))} cal/day (${label}: ${n(formula)}). Intake ${n(r.intake)} avg, trend ${paceText}. Counts each lb as about 3,500 cal.`;
+}
+
+// v3.757 (BL-27): the weekly calorie check-in. On Mondays, when BL-17's
+// estimate is valid, spans at least 21 days (owner D5: three weeks of data)
+// and differs from the maintenance the target is built on by 100 cal or more,
+// Today offers "Update your calorie target to X?". Update stores the estimate
+// (to the nearest 10) as the maintenance (nutrition-target-override), so the
+// goal's adjustment, caps and floor still apply, and so does the deficit
+// guardrail. Not now writes nothing; the note stays away for the rest of today.
+const CALORIE_CHECKIN_MIN_DAYS = 21;
+const CALORIE_CHECKIN_MIN_GAP = 100;
+function calorieCheckinOffer(est, currentTdee, todayKey){
+  if(parseDateKey(todayKey).getDay() !== 1) return null;
+  if(!est || est.reason || !(est.kcal > 0) || !(est.days >= CALORIE_CHECKIN_MIN_DAYS)) return null;
+  if(Math.abs(est.kcal - currentTdee) < CALORIE_CHECKIN_MIN_GAP) return null;
+  return Math.round(est.kcal / 10) * 10;
+}
+let calorieCheckinDeclinedOn = null;
+async function getCalorieCheckinInsight(){
+  const today = getTodayKey();
+  if(calorieCheckinDeclinedOn === today || parseDateKey(today).getDay() !== 1) return null;
+  const [foodDays, weightEntries] = await Promise.all([fetchFoodDays(), fetchAllWeightEntries()]);
+  const est = estimateExpenditure(foodDays, weightEntries, today);
+  const offer = calorieCheckinOffer(est, targets.tdee, today);
+  if(offer == null) return null;
+  const next = computeTargets(userProfile, {tdee: offer});
+  if(next.cal === targets.cal) return null;
+  const n = (v)=> Math.round(v).toLocaleString('en-US');
+  return `<b>Update your calorie target to ${n(next.cal)}?</b> Your last ${est.days} days of food and weigh-ins put your maintenance at about ${n(offer)} cal a day. Your target is built on ${n(targets.tdee)}.`
+    + `<span class="year-recap-actions calorie-checkin-actions"><button type="button" class="year-recap-btn" data-calorie-checkin-accept="${offer}">Update</button>`
+    + `<button type="button" class="year-recap-btn" data-calorie-checkin-decline>Not now</button></span>`;
+}
+async function setNutritionTargetOverride(value){
+  try{
+    if(value) await window.storage.set(NUTRITION_TARGET_OVERRIDE_KEY, JSON.stringify(value));
+    else await window.storage.delete(NUTRITION_TARGET_OVERRIDE_KEY);
+  }catch(e){ return; }
+  nutritionTargetOverride = value || null;
+  targets = computeTargets(userProfile);
+  applyTargetsToUI();
+  renderProfileSummary();
+  loadFoodLog();
 }
 
 // Renders a list of pre-built HTML item strings into a container, showing only
