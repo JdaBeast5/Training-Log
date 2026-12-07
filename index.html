@@ -8151,7 +8151,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.774';
+const APP_VERSION = '3.775';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10330,6 +10330,10 @@ const WHATS_NEW = {
   ]},
   '3.774': { headline: 'Field hints match the app', points: [
     'The grey example text inside fields (Coach\'s form feedback, Care, Food and the rest) is now the same muted grey in the app\'s font everywhere. On iPhone it was a bright grey that looked like text already typed in.',
+  ]},
+  '3.775': { headline: 'More home ladders', points: [
+    'Bodyweight and Calisthenics swaps now include table rows (knees bent, straight, feet raised) and a towel door row, the split squat, single-leg glute bridge and RDL, the sliding leg curl and the diamond push-up, each with cues. They sit on ladders, so Today names the next step when you are ready.',
+    'The Nordic curl starts lighter on the home programs: 2 sets of 3-5 for its first 4 weeks, then your usual sets.',
   ]},
 };
 
@@ -15935,9 +15939,12 @@ const EXERCISE_SUBS = {
 // is unchanged.
 const HOME_SWAP_PROGRAMS = ['bodyweight', 'calisthenics'];
 const HOME_POOL_EXTRAS = ['Wall Push-up', 'Push-up (partial range)', 'Sit-to-Stand', 'Scapular Retraction', 'Bird Dog',
-  'Clamshell', 'Single-Leg Calf Raise']; // v3.739 (BL-112): the home body-goal rows' floor moves
+  'Clamshell', 'Single-Leg Calf Raise', // v3.739 (BL-112): the home body-goal rows' floor moves
+  // v3.775 (BL-118): the new home rungs
+  'Table Row (knees bent)', 'Table Row', 'Table Row (feet raised)', 'Towel Door Row', 'Split Squat', 'Single-Leg Glute Bridge',
+  'Single-Leg RDL', 'Sliding Leg Curl', 'Diamond Push-up'];
 const HOME_EXERCISE_SUBS_SHARED = {
-  'Push-up': ['Decline Push-up', 'Wall Push-up'],
+  'Push-up': ['Decline Push-up', 'Wall Push-up', 'Diamond Push-up'], // v3.775 (BL-118): + Diamond
   'Pike Push-up': ['Push-up', 'Decline Push-up'],
   'Pull-ups (or assisted)': ['Chin-up', 'Inverted Row'],
   'Chin-up': ['Pull-ups (or assisted)', 'Inverted Row'],
@@ -15945,6 +15952,10 @@ const HOME_EXERCISE_SUBS_SHARED = {
   'Glute Bridge': ['Superman Hold', 'Bird Dog'],
   'Nordic Curl': ['Glute Bridge'],
   'Bodyweight Squat': ['Sit-to-Stand', 'Bulgarian Split Squat'],
+  // v3.775 (BL-118): no table? the towel row; the diamond push-up for the triceps slot.
+  'Table Row': ['Towel Door Row'],
+  'Towel Door Row': ['Table Row'],
+  'Diamond Push-up': ['Push-up'],
 };
 const HOME_EXERCISE_SUBS = {
   bodyweight: {...HOME_EXERCISE_SUBS_SHARED, 'Triceps Dip': ['Decline Push-up', 'Push-up']},
@@ -15983,8 +15994,27 @@ const PROGRESSION_LADDERS = [
   ['Negative Pull-up', 'Pull-ups (or assisted)'],
   ['Tuck Front Lever', 'Advanced Tuck Front Lever', 'Straddle Front Lever', 'Front Lever Hold'],
   ['Tuck L-sit Hold', 'L-sit Hold'],
-  ['Box Pistol Squat', 'Pistol Squat'],
+  // v3.775 (BL-118): the home rebuild's ladders. The pistol ladder grows down
+  // to the squat; the row, hinge and hamstring ladders are new.
+  ['Bodyweight Squat', 'Split Squat', 'Bulgarian Split Squat', 'Box Pistol Squat', 'Pistol Squat'],
+  ['Table Row (knees bent)', 'Table Row', 'Table Row (feet raised)'],
+  ['Glute Bridge', 'Single-Leg Glute Bridge', 'Single-Leg RDL'],
+  ['Sliding Leg Curl', 'Nordic Curl'],
 ];
+// v3.775 (BL-118): a rung's first weeks at a lighter dose, from its own
+// history (render-time; nothing stored). Nordic Curl: 2×3-5 for 4 weeks from
+// the first logged Nordic set (Petersen et al. 2011 start at 2×5, once a week;
+// held at a lower volume, Cuthbert et al. 2020), then the row's own
+// prescription. On the home programs, where the ladders lead to it.
+const LADDER_INTRO_DOSES = {'Nordic Curl': {sets: '2×3-5', days: 28}};
+function ladderIntroSets(ex, log, program, today){
+  const dose = ex && LADDER_INTRO_DOSES[ex.name];
+  if(!dose || !HOME_SWAP_PROGRAMS.includes(program) || ex.isCustom) return null;
+  const dates = (log || []).filter(e => e && e.date && e.date !== today && Array.isArray(e.sets) && e.sets.some(st => st && st.reps != null && st.reps !== '')).map(e => e.date).sort();
+  if(!dates.length) return dose.sets;
+  const days = Math.round((new Date(today + 'T00:00:00') - new Date(dates[0] + 'T00:00:00')) / 86400000);
+  return days < dose.days ? dose.sets : null;
+}
 function ladderOf(name){ return PROGRESSION_LADDERS.find(l => l.includes(name)) || null; }
 // The one list of what a slot may be swapped to: its swaps (BL-111's home
 // lists on Bodyweight and Calisthenics), then its ladder's other rungs not
@@ -33410,6 +33440,8 @@ async function renderWorkout(){
   const logs = await Promise.all(renderExercises.map((ex,i)=> getExLog(activeDay, slotIdOf(ex, i), subVariantOf(ex)))); // v3.561 (BL-72)
   // v3.535 (BL-51): what suggestions read; today's sets still come from logs[i].
   const ownLogs = logs.map((log, i)=> entriesForExercise(log, renderExercises[i] && renderExercises[i].name));
+  // v3.775 (BL-118): a rung's lighter first weeks (Nordic Curl), from its own history.
+  renderExercises.forEach((ex, i)=> { const intro = ladderIntroSets(ex, ownLogs[i], activeProgram, selectedLogDate); if(intro) renderExercises[i] = {...ex, sets: intro, introDose: true}; });
   // v3.767 (BL-45): on Athletic days, the ground contacts logged so far today
   // (display only), on the day's first jump row.
   let groundContacts = null, firstJumpRow = -1;
@@ -51965,6 +51997,7 @@ const EXERCISE_REGION_OVERRIDE = {
   'Neck Bridges':        ['Neck','Upper Back'],
   '4-Way Neck Isometric (hand or band)': ['Neck'], // v3.564 (BL-35): `core`, but it loads the neck
   'Wall Squat (isometric)': ['Knee','Hip'], // v3.759 (BL-40): `core` (a hold), but it loads the knees
+  'Sliding Leg Curl': ['Knee','Hip'], // v3.775 (BL-118): as Nordic Curl, its ladder's top
   'Hangboard Max Hang':  ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Hangboard Repeaters': ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Lock-off Hold':       ['Hands/Fingers','Elbow/Wrist','Shoulder'],
@@ -52065,6 +52098,7 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Hanging Leg Raise': SUB_LYING_RAISE, 'Toes-to-Bar': SUB_LYING_RAISE,
   'Sled Push': null, 'Sled Pull': null, 'Wall Balls': null,
   'Leg Curl': null, 'Nordic Curl': null, 'Tibialis Raise': null, 'Seated Leg Curl': null, // v3.710 (BL-37)
+  'Sliding Leg Curl': null, // v3.775 (BL-118): as Nordic Curl
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps

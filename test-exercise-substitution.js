@@ -339,7 +339,7 @@ test('BL-111 criterion 1 (sweep): on Bodyweight and Calisthenics, every option t
 test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and Wall Push-up, not Bench Press; Pull-ups (or assisted) never lists Lat Pulldown', async (assert)=>{
   const p = picker('bodyweight');
   // 2026-12-07 (v3.766, BL-44): then the push-up ladder's other rungs, easiest first (its amended criterion 5).
-  assert.deepStrictEqual(await p.options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Decline Push-up', 'Wall Push-up', 'Knee Push-up', 'Incline Push-up']);
+  assert.deepStrictEqual(await p.options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Decline Push-up', 'Wall Push-up', 'Diamond Push-up', 'Knee Push-up', 'Incline Push-up']); // v3.775 (BL-118): + Diamond Push-up
   const pull = await p.options({name: 'Pull-ups (or assisted)', sets: '3×AMRAP'});
   assert.ok(!pull.includes('Lat Pulldown'), pull.join(', '));
   // 2026-12-07 (v3.766, BL-44): then the pull-up ladder's easier rung.
