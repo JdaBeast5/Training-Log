@@ -37,6 +37,7 @@ function page(open){
   w.matchMedia = q => { w.__queries.push(q); return w.__mq; };
   w.eval(`${extractConst(src, 'OPEN_POSTURE_QUERY')}
     function arrangeLearnForPosture(){}
+    function arrangeFoodForPosture(){} // 2026-12-07 (v3.761, UX-86): Food's pages, in the same block
     ${extractFunction(src, 'syncOpenPostureClass')}
     window.__sync = syncOpenPostureClass; window.__Q = OPEN_POSTURE_QUERY;
     ${DEFERRED}`);
