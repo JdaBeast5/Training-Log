@@ -30,7 +30,7 @@ const TABLES = [
   extractConst(src, 'exerciseInfo'), extractConst(src, 'programs'), extractConst(src, 'MEDICAL_STYLES'), extractConst(src, 'COMBAT_STYLES'),
   extractConst(src, 'CYCLING_STYLES'), extractConst(src, 'WATERSPORTS_STYLES'), extractConst(src, 'YOGA_STYLES'),
   extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), extractConst(src, 'EXERCISE_MOVE'), extractConst(src, 'MOVEMENT_ICONS'),
-  extractConst(src, 'EXERCISE_SUBS'), extractConst(src, 'SUBSTITUTION_MAP'), extractConst(src, 'REGION_RELIEF'), extractConst(src, 'PROGRESSION_LADDERS'), /* 2026-12-07 (v3.766, BL-44) */
+  extractConst(src, 'EXERCISE_SUBS'), extractConst(src, 'SUBSTITUTION_MAP'), extractConst(src, 'REGION_RELIEF'), extractConst(src, 'PROGRESSION_LADDERS'), /* 2026-12-07 (v3.766, BL-44) */ extractConst(src, 'HOME_EXERCISE_SUBS_SHARED'), /* 2026-12-07 (v3.775, BL-118) */
   ...SUB_CONSTS, extractConst(src, 'EXERCISE_SUBSTITUTE_OVERRIDE'), extractConst(src, 'MUSCLE_GROUP_MAP'),
   // Every slot name, walked over the real programs, every *_STYLES table and every variant day (as test-concise-cues does).
   `function slotNames(){
@@ -89,6 +89,7 @@ test('criterion 4: no exerciseInfo key is unreferenced by slots, EXERCISE_SUBS, 
     for(const v of Object.values(SUBSTITUTION_MAP)) (v.alts || []).forEach(x => ref.add(x));
     for(const v of Object.values(REGION_RELIEF)) v.forEach(x => ref.add(x));
     for(const l of PROGRESSION_LADDERS) l.forEach(x => ref.add(x)); // 2026-12-07 (v3.766, BL-44): a ladder's rungs are reached through Swap
+    for(const [k, v] of Object.entries(HOME_EXERCISE_SUBS_SHARED)){ ref.add(k); v.forEach(x => ref.add(x)); } // 2026-12-07 (v3.775, BL-118): so are the home lists (Towel Door Row, Diamond Push-up)
     __capture.push({unref: Object.keys(exerciseInfo).filter(k => !ref.has(k)), orphans: ${JSON.stringify(ORPHANS)}.filter(k => k in exerciseInfo), size: ref.size});`);
   assert.ok(r.size > 300, 'anchor: the reference set is real');
   assert.deepStrictEqual(r.unref, []);

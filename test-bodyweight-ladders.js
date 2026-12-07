@@ -98,7 +98,8 @@ test('criterion 5 (amended): Bodyweight d1 Push-up\'s picker: Default, Decline a
         'openExerciseSubModal'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } })]);
   await w.openExerciseSubModal(0, {name: 'Push-up', sets: '3×10'});
   const rows = [...w.document.querySelectorAll('.sub-option')].map(el => [el.dataset.name, [...el.querySelectorAll('.sub-option-default-tag')].map(t => t.textContent).join(',')]);
-  assert.deepStrictEqual(rows, [['Push-up', 'Default'], ['Decline Push-up', 'Harder'], ['Wall Push-up', 'Easier'], ['Knee Push-up', 'Easier'], ['Incline Push-up', 'Easier']]);
+  // v3.775 (BL-118): Diamond Push-up joins Push-up's home list (a listed alternative, not a rung: no tag).
+  assert.deepStrictEqual(rows, [['Push-up', 'Default'], ['Decline Push-up', 'Harder'], ['Wall Push-up', 'Easier'], ['Diamond Push-up', ''], ['Knee Push-up', 'Easier'], ['Incline Push-up', 'Easier']]);
   w.document.querySelector('.sub-option[data-name="Knee Push-up"]').click();
   await new Promise(r => setTimeout(r, 30));
   assert.deepStrictEqual(w.eval('JSON.stringify(__writes)'), JSON.stringify([['exercise-sub:bodyweight:d1:0', 'Knee Push-up']]));
@@ -127,6 +128,92 @@ test('criterion 7: three listedSubsFor call sites (apply, picker, swap control);
   const rw = extractFunction(src, 'renderWorkout').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   assert.match(rw, /const hasSubs = !!listedSubsFor\(subBaseName, activeProgram\);/);
   assert.strictEqual((rw.match(/\bladderStep\(/g) || []).length, 1);
+});
+
+// v3.775 (BL-118): the home rebuild's ladders (row, legs, hinge, hamstrings),
+// Towel Door Row and Diamond Push-up as listed alternatives, the Nordic's
+// lighter first 4 weeks, nine library entries, and BL-111's pools. Real:
+// listedSubsFor / homeSwapPool over the real programs, openExerciseSubModal's
+// picker, ladderStep, ladderIntroSets, regionsForExercise with the real
+// library. Sabotage: drop the Nordic dose (ladderIntroSets returns null), and
+// criterion 3 fails.
+const NEW118 = {'Table Row (knees bent)': 'Inverted Row', 'Table Row': 'Inverted Row', 'Table Row (feet raised)': 'Inverted Row', 'Towel Door Row': 'Inverted Row',
+  'Split Squat': 'Bulgarian Split Squat', 'Single-Leg Glute Bridge': 'Glute Bridge', 'Single-Leg RDL': 'Glute Bridge', 'Sliding Leg Curl': 'Nordic Curl', 'Diamond Push-up': 'Push-up'};
+async function pickerRows(name){
+  const { window: w } = runJsdom(extractElementById(src, 'subModalOverlay'), `
+    var activeProgram = 'bodyweight', activeDay = 'd1', activeMartialArt = 'boxing', activeCyclingStyle = 'road', activeWatersportsStyle = 'surfing', activeMedicalStyle = 'diabetes';
+    var subModalCurrentIdx = null; var __store = {};
+    window.storage = {get: async (k) => (k in __store ? {value: __store[k]} : null), set: async () => {}, delete: async () => {}};
+    function icon(){ return ''; } function escapeHtml(t){ return String(t); } function closeExerciseSubModal(){} function renderWorkout(){}
+    function entriesForExercise(l){ return l; } function formatLastLoggedSummary(){ return ''; }`,
+    [...LIST, ...exKeyChunks(src, {consts: false}), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
+      ...['isCustomProgramKey', 'slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners',
+        'openExerciseSubModal'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } })]);
+  await w.openExerciseSubModal(0, {name, sets: '3×10'});
+  return [...w.document.querySelectorAll('.sub-option')].map(el => [el.dataset.name, [...el.querySelectorAll('.sub-option-default-tag')].map(t => t.textContent).join(',')]);
+}
+
+test('BL-118 criterion 1: on Bodyweight, Glute Bridge\'s picker tags both single-leg rungs Harder; Table Row\'s lists knees-bent Easier, feet-raised Harder, and Towel Door Row', async (assert)=>{
+  const gb = await pickerRows('Glute Bridge');
+  assert.deepStrictEqual(gb.filter(r => /Single-Leg/.test(r[0])), [['Single-Leg Glute Bridge', 'Harder'], ['Single-Leg RDL', 'Harder']]);
+  const tr = await pickerRows('Table Row');
+  assert.deepStrictEqual(tr.find(r => r[0] === 'Table Row (knees bent)'), ['Table Row (knees bent)', 'Easier']);
+  assert.deepStrictEqual(tr.find(r => r[0] === 'Table Row (feet raised)'), ['Table Row (feet raised)', 'Harder']);
+  assert.ok(tr.some(r => r[0] === 'Towel Door Row'), JSON.stringify(tr));
+  const [r] = runSandbox(LIST, `__capture.push({tr: listedSubsFor('Table Row', 'bodyweight'), push: listedSubsFor('Push-up', 'bodyweight'), legs: listedSubsFor('Bodyweight Squat', 'calisthenics')});`);
+  assert.deepStrictEqual(r.tr, ['Towel Door Row', 'Table Row (knees bent)', 'Table Row (feet raised)']);
+  assert.ok(r.push.includes('Diamond Push-up'), 'Diamond Push-up is listed for Push-up');
+  assert.ok(['Split Squat', 'Box Pistol Squat', 'Pistol Squat'].every(n => r.legs.includes(n)), 'the legs ladder: ' + r.legs);
+});
+
+test('BL-118 criterion 2: Table Row 3×6-15, two sessions with every set at 15: up to Table Row (feet raised)', (assert)=>{
+  const [r] = runSandbox(STEP, `const s = ${sessions.toString()};
+    __capture.push([ladderStep({name: 'Table Row', sets: '3×6-15', noWeight: true}, s([15, 15, 15], [15, 15, 15]), 'bodyweight'),
+      ladderStep({name: 'Table Row', sets: '3×6-15', noWeight: true}, s([15, 15, 12], [15, 15, 15]), 'bodyweight')]);`);
+  assert.deepStrictEqual(r[0], {dir: 'up', to: 'Table Row (feet raised)'});
+  assert.strictEqual(r[1], null, 'not every set at 15');
+});
+
+test('BL-118 criterion 3: a Nordic Curl row whose first logged Nordic set is 10 days old renders 2×3-5; at 29 days, its own 3×5-8; home programs only', (assert)=>{
+  const [r] = runSandbox([extractConst(src, 'HOME_SWAP_PROGRAMS'), extractConst(src, 'LADDER_INTRO_DOSES'), extractFunction(src, 'ladderIntroSets')], `
+    const nordic = {name: 'Nordic Curl', sets: '3×5-8', noWeight: true};
+    const at = d => [{date: d, sets: [{reps: 4}, {reps: 4}]}, {date: '2026-12-05', sets: [{reps: 5}]}];
+    __capture.push({ten: ladderIntroSets(nordic, at('2026-11-27'), 'bodyweight', '2026-12-07'), twentyNine: ladderIntroSets(nordic, at('2026-11-08'), 'bodyweight', '2026-12-07'),
+      none: ladderIntroSets(nordic, [], 'calisthenics', '2026-12-07'), todayOnly: ladderIntroSets(nordic, [{date: '2026-12-07', sets: [{reps: 3}]}], 'bodyweight', '2026-12-07'),
+      strength: ladderIntroSets(nordic, [], 'strength', '2026-12-07'), squat: ladderIntroSets({name: 'Bodyweight Squat', sets: '3×15'}, [], 'bodyweight', '2026-12-07'),
+      emptySets: ladderIntroSets(nordic, [{date: '2026-10-01', sets: [{reps: ''}]}], 'bodyweight', '2026-12-07')});`);
+  assert.strictEqual(r.ten, '2×3-5');
+  assert.strictEqual(r.twentyNine, null, 'null: the row keeps its own 3×5-8');
+  assert.strictEqual(r.none, '2×3-5', 'no Nordic logged yet: the lighter start');
+  assert.strictEqual(r.todayOnly, '2×3-5', 'today\'s own sets do not start the clock');
+  assert.strictEqual(r.emptySets, '2×3-5', 'a session with no reps is not a logged set');
+  assert.strictEqual(r.strength, null, 'other programs keep their prescription');
+  assert.strictEqual(r.squat, null);
+  const rw = extractFunction(src, 'renderWorkout').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  assert.strictEqual((rw.match(/\bladderIntroSets\(/g) || []).length, 1, 'anchor: one call, in renderWorkout');
+  assert.match(rw, /const intro = ladderIntroSets\(ex, ownLogs\[i\], activeProgram, selectedLogDate\); if\(intro\) renderExercises\[i\] = \{\.\.\.ex, sets: intro/);
+});
+
+test('BL-118 criterion 4: each new name has its base\'s category, 3 cues of 24 words or fewer, a video search, and its base\'s regions', (assert)=>{
+  const [r] = runSandbox([extractConst(src, 'exerciseInfo'), extractConst(src, 'EXERCISE_REGION_OVERRIDE'), extractConst(src, 'CATEGORY_TO_REGIONS'), extractFunction(src, 'regionsForExercise')],
+    `const bases = ${JSON.stringify(NEW118)};
+    __capture.push(Object.entries(bases).map(([n, b]) => ({n, has: !!exerciseInfo[n], cat: exerciseInfo[n] && exerciseInfo[n].category, baseCat: exerciseInfo[b].category,
+      cues: (exerciseInfo[n] && exerciseInfo[n].cues || []).map(c => c.trim().split(/\\s+/).length), video: !!(exerciseInfo[n] && exerciseInfo[n].videoQuery),
+      regions: JSON.stringify(regionsForExercise(n, exerciseInfo[n] && exerciseInfo[n].category)), baseRegions: JSON.stringify(regionsForExercise(b, exerciseInfo[b].category)),
+      firstCue: exerciseInfo[n] && exerciseInfo[n].cues[0]})));`);
+  assert.strictEqual(r.length, 9);
+  for(const e of r){
+    assert.ok(e.has && e.video, e.n);
+    assert.strictEqual(e.cat, e.baseCat, e.n + ': category');
+    assert.ok(e.cues.length === 3 && e.cues.every(w => w <= 24), e.n + ': cues ' + e.cues);
+    assert.strictEqual(e.regions, e.baseRegions, e.n + ': regions');
+    if(/^Table Row/.test(e.n)) assert.match(e.firstCue, /sturdy table.*lifts or rocks/, e.n + ': the table check comes first');
+  }
+});
+
+test('BL-118 criterion 5: BL-111\'s pools include every new rung, on both home programs', (assert)=>{
+  const [r] = runSandbox(LIST, `__capture.push(${JSON.stringify(Object.keys(NEW118))}.filter(n => !homeSwapPool('bodyweight').has(n) || !homeSwapPool('calisthenics').has(n)));`);
+  assert.deepStrictEqual(r, []);
 });
 
 run();
