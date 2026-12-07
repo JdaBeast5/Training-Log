@@ -8113,7 +8113,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.764';
+const APP_VERSION = '3.765';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10266,6 +10266,9 @@ const WHATS_NEW = {
   ]},
   '3.764': { headline: 'Powerlifting: peak for a meet', points: [
     'Add your meet date on the Powerlifting card. From two weeks out the plan cuts sets and makes the single heavier, then lighter openers the last week, then rest days before the meet.',
+  ]},  '3.765': { headline: 'Olympic lifting by percentage', points: [
+    'Snatch, clean & jerk, the power variants and the pulls now suggest a weight band from your best snatch or clean & jerk in the last 12 weeks, rising week by week; week 4 adds up to 3 heavy singles.',
+    'Misses count: two at one weight suggests dropping back, and three in a session says finish the lift and move on.',
   ]},
 };
 
@@ -31117,6 +31120,89 @@ function signalSessionsFor(log, ex, program){
   return buildPastSessions(isTopSingleRow(ex, program) ? stripTopSingles(log) : log);
 }
 
+// v3.765 (BL-42): Olympic lifting by percentage of your best lift. Each listed
+// lift reads a reference (the snatch, or the clean & jerk) and a kind; the
+// rest keep today's double progression. Bands are % of the reference by cycle
+// week, and on a deload (Prilepin's zones for the competition lifts; pulls
+// above the lift's max, Suchomel et al. 2015, under its 120%).
+const OLY_BAND_LIFTS = {
+  'Snatch': {ref: 'Snatch', kind: 'comp'}, 'Clean & Jerk': {ref: 'Clean & Jerk', kind: 'comp'},
+  'Power Snatch': {ref: 'Snatch', kind: 'power'}, 'Power Clean': {ref: 'Clean & Jerk', kind: 'power'},
+  'Snatch Pull': {ref: 'Snatch', kind: 'pull'}, 'Clean Pull': {ref: 'Clean & Jerk', kind: 'pull'},
+};
+const OLY_BANDS = {
+  comp: {1: [70, 75], 2: [75, 80], 3: [80, 85], 4: [85, 90], deload: [60, 70]},
+  power: {1: [55, 60], 2: [60, 65], 3: [65, 70], 4: [70, 75], deload: [50, 60]},
+  pull: {1: [90, 95], 2: [95, 100], 3: [100, 105], 4: [105, 110], deload: [80, 90]},
+};
+const OLY_WEEK4_SINGLES = [90, 95]; // up to 3 singles after week 4's doubles, comp lifts only
+const OLY_REFERENCE_DAYS = 84;
+// The heaviest made lift (reps >= 1; a 0-rep set is a miss, BL-77) in the 84
+// days before today, in lb; null when there is none.
+function olyReferenceMax(entries, todayIso){
+  const from = dateKeyMinusDays(todayIso, OLY_REFERENCE_DAYS);
+  let best = null;
+  for(const e of entries || []){
+    if(!e || !e.date || e.date < from || e.date >= todayIso) continue;
+    for(const st of e.sets || []){
+      const w = Number(st && st.weight), r = Number(st && st.reps);
+      if(st && st.weight != null && st.reps != null && r >= 1 && w > 0 && (best == null || w > best)) best = w;
+    }
+  }
+  return best;
+}
+// {lo, hi, pct} in display units: lo snapped up, hi snapped down (crossed:
+// both the snapped midpoint). null for an unlisted lift or no reference.
+function olyBandRange(name, pct, refLb){
+  const lo0 = toDisplayWeight(refLb * pct[0] / 100), hi0 = toDisplayWeight(refLb * pct[1] / 100);
+  let lo = snapToLoadable(lo0, name, 'up'), hi = snapToLoadable(hi0, name, 'down');
+  if(lo > hi){ lo = hi = snapToLoadable((lo0 + hi0) / 2, name, 'nearest'); }
+  return {lo, hi, pct};
+}
+function olyBandFor(name, week, inDeload, refLb){
+  const lift = OLY_BAND_LIFTS[name];
+  if(!lift || refLb == null) return null;
+  const table = OLY_BANDS[lift.kind];
+  return olyBandRange(name, inDeload ? table.deload : (table[cycleWeekOf(week)] || table[1]), refLb);
+}
+// Misses in a set: the target (the top rep within the prescribed sets, 1
+// beyond them: week 4's singles) less the reps made.
+function olyMissesIn(st, setIdx, setsStr){
+  const target = setIdx < parseSetCount(setsStr) ? parseTopRep(setsStr) : 1;
+  return target == null ? 0 : Math.max(0, target - (Number(st.reps) || 0));
+}
+// Today's sets so far, in order ({weight, reps, setIdx}, display units).
+function olyMissAdvice(doneSets, setsStr, exName){
+  const sets = doneSets || [];
+  const total = sets.reduce((n, st) => n + olyMissesIn(st, st.setIdx, setsStr), 0);
+  if(total >= 3) return {type: 'stop', why: 'Three misses today: finish this lift and move on.'};
+  const last = sets[sets.length - 1];
+  if(!last) return null;
+  const atLast = sets.filter(st => Number(st.weight) === Number(last.weight)).reduce((n, st) => n + olyMissesIn(st, st.setIdx, setsStr), 0);
+  if(atLast >= 2){
+    const w = Number(last.weight), step = (typeof smallestLoadStep === 'function' && smallestLoadStep(exName || 'Snatch')) || (weightUnit === 'kg' ? 2.5 : 5);
+    const to = snapToLoadable(w - Math.max(w * 0.05, step), exName || 'Snatch', 'down');
+    return {type: 'drop', weight: to, why: `Two misses at ${trimUnitNum(w)} ${weightUnit}: drop to ${trimUnitNum(to)} ${weightUnit} and make clean reps before going back up.`};
+  }
+  return null;
+}
+// The badge: the band and what it is a percentage of; last session's misses.
+function olyBadgeHtml(oly){
+  const b = oly.band, wk = oly.inDeload ? 'deload week' : `week ${cycleWeekOf(oly.week)}`;
+  const ref = OLY_BAND_LIFTS[oly.name].ref.toLowerCase();
+  let html = `Technique lift: ${wk}, ${b.pct[0]}–${b.pct[1]}% of your best ${ref} (${trimUnitNum(toDisplayWeight(oly.refLb))} ${weightUnit}): ${trimUnitNum(b.lo)}–${trimUnitNum(b.hi)} ${weightUnit}. Every rep fast; a slow or pressed-out rep counts as a miss.`;
+  if(oly.singles) html += ` After the doubles, up to 3 singles at ${trimUnitNum(oly.singles.lo)}–${trimUnitNum(oly.singles.hi)} ${weightUnit}, stopping at the first miss.`;
+  if(oly.lastMisses) html += ` Last session: ${oly.lastMisses.count} miss${oly.lastMisses.count === 1 ? '' : 'es'} at ${trimUnitNum(toDisplayWeight(oly.lastMisses.weight))} ${weightUnit}.`;
+  return `<div class="progress-badge">${html}</div>`;
+}
+// Last session's misses, counted the same way ({count, weight}: the heaviest missed weight, lb).
+function olySessionMisses(entry, setsStr){
+  if(!entry || !entry.sets) return null;
+  let count = 0, weight = null;
+  entry.sets.forEach((st, k) => { if(!st || st.reps == null) return; const m = olyMissesIn(st, k, setsStr); if(m){ count += m; if(weight == null || Number(st.weight) > weight) weight = Number(st.weight); } });
+  return count ? {count, weight} : null;
+}
+
 // v3.519 (BL-02, audit SAF-2): the ONE place a target RPE is decided. The
 // badge, the suggested weight and the Settings note all ask this, so they
 // can't disagree.
@@ -31830,6 +31916,13 @@ function topSingleBadgeHtml(ex, ctx){
 }
 function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx, sourceNote, prior}){
   const note = sourceNote || '';
+  // v3.765 (BL-42): an Olympic lift: its band, or with no reference yet today's
+  // badge plus how the reference gets set.
+  if(rpeCtx && rpeCtx.oly){
+    if(rpeCtx.oly.band) return {direction: 'band', html: olyBadgeHtml(rpeCtx.oly)};
+    const base = buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx: null, sourceNote, prior});
+    return {direction: base.direction, html: base.html + `<div class="progress-hint">Week 4's heavy singles set your reference.</div>`};
+  }
 
   // RPE mode owns the badge as well as the placeholder — see computeSuggestedSet.
   // v3.519 (BL-02): the target comes from rpeTargetFor, so clinical caps and
@@ -32023,6 +32116,9 @@ function isStepUp(suggested, basisWeightLb){
 }
 
 function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, priorTop, rpeCtx, prior){
+  // v3.765 (BL-42): an Olympic lift with a band starts at the band's low end,
+  // in both load modes (and with no set of its own yet: the band is enough).
+  if(rpeCtx && rpeCtx.band && ex) return {weight: rpeCtx.band.lo, reps: parseBottomRep(ex.sets) || parseTopRep(ex.sets), reason: 'band'};
   if(!priorSet || priorSet.weight == null) return null;
 
   // RPE-target mode short-circuits the whole double-progression chain below.
@@ -32963,7 +33059,9 @@ async function renderWorkout(){
   // and session-length trimming caps the result. Ordering it last instead
   // would let a hypertrophy bump silently undo a deload.
   let firstSetDate = null;
-  if(userProfile.experience === 'new'){ try{ firstSetDate = earliestTrainingDate(await readExCorpus()); }catch(e){} }
+  let workoutCorpusRead = null; // v3.765: one corpus read per render, shared (BL-116, BL-42)
+  const workoutCorpus = async ()=> workoutCorpusRead || (workoutCorpusRead = await readExCorpus());
+  if(userProfile.experience === 'new'){ try{ firstSetDate = earliestTrainingDate(await workoutCorpus()); }catch(e){} }
   if(!newLifterSkipsGoalVolume(userProfile.experience, firstSetDate, getTodayKey()))
     fullExercises = applyGoalVolume(fullExercises, userProfile.goal, activeProgram);
 
@@ -32989,6 +33087,9 @@ async function renderWorkout(){
   // v3.764 (BL-41 part 2): inside a Powerlifting meet's window the peak
   // replaces the deload and accumulation (no second cut, no added sets).
   const peakPhase = activeProgram === 'powerlifting' ? peakPhaseFor(plMeetDate, selectedLogDate) : null;
+  // v3.765 (BL-42): Olympic lifting reads each lift's reference from the whole history, once.
+  let olyLogs = null;
+  if(activeProgram === 'oly'){ try{ olyLogs = new Map(groupCorpusByExercise(await workoutCorpus()).map(g => [g.name, g.log])); }catch(e){ olyLogs = new Map(); } }
   const meetDaysOut = peakPhase ? Math.round((new Date(plMeetDate + 'T00:00:00') - new Date(selectedLogDate + 'T00:00:00')) / 86400000) : null;
   if(peakPhase){
     fullExercises = applyPeakVolume(fullExercises, peakPhase);
@@ -33161,6 +33262,16 @@ async function renderWorkout(){
       const singleRpe = topSingleRow ? singleRpeFor(peakPhase, inDeloadWeek && !peakPhase) : null;
       const topSingle = topSingleRow && singleRpe != null;
       if(topSingle) topSingleAttr = ' data-top-single="1"';
+      // v3.765 (BL-42): an Olympic lift's band, from its reference lift's best in 84 days.
+      const olyLift = olyLogs && !ex.isCustom && !ex.__isSubbed ? OLY_BAND_LIFTS[ex.name] : null;
+      if(olyLift){
+        const refLb = olyReferenceMax(olyLogs.get(canonicalExName(olyLift.ref)) || [], selectedLogDate);
+        const band = olyBandFor(ex.name, mesoWeek, inDeloadWeek, refLb);
+        const singles = band && olyLift.kind === 'comp' && !inDeloadWeek && cycleWeekOf(mesoWeek) === 4 ? olyBandRange(ex.name, OLY_WEEK4_SINGLES, refLb) : null;
+        rpeCtx.oly = {name: ex.name, band, refLb, week: mesoWeek, inDeload: inDeloadWeek, singles, lastMisses: olySessionMisses(ownPrior, ex.sets)};
+        if(band) rpeCtx.band = band;
+        topSingleAttr += ' data-oly-band="1"';
+      }
       const ownPriorSingle = ownPrior && ownPrior.sets && ownPrior.sets.length >= 2 && ownPrior.sets[0] && Number(ownPrior.sets[0].reps) === 1 ? ownPrior.sets[0].weight : null;
       const todaySingle = todayEntry && todayEntry.sets && todayEntry.sets[0] && Number(todayEntry.sets[0].reps) === 1 ? todayEntry.sets[0].weight : null;
       const meetRest = peakPhase === 'rest' && !ex.noWeight; // v3.764: rest days before the meet: no load suggested
@@ -33364,6 +33475,7 @@ async function renderWorkout(){
         // actually done, and a suggestion has no business overwriting the
         // display of a fact.
         const suggested = savedSet || meetRest ? null : topSingle ? topSingleSuggestion(setIdx, tsCtx) // v3.763 (BL-41); v3.764 meet rest
+          : rpeCtx.oly && rpeCtx.oly.singles && setIdx >= parseSetCount(ex.sets) ? {weight: rpeCtx.oly.singles.lo, reps: 1, reason: 'band'} // v3.765 (BL-42): week 4's singles
           : computeSuggestedSet(placeholderSet, signal, inDeloadWeek, exCategory, ex, priorTop, rpeCtx, prior);
         // v3.656 (UX-62): with no history, the weight typed on the cover stays the ghost, so the cover keeps showing it.
         const typedLb = coverWarmupBasis.get(coverBasisKey(i, ex.name));
@@ -33387,6 +33499,9 @@ async function renderWorkout(){
           ? (suggested.reason === 'increase' ? 'increase'
             : suggested.reason === 'decrease' ? 'reduction'
             : suggested.reason === 'rpe' ? `load for RPE ${suggested.targetRpe} target`
+            : suggested.reason === 'top-single' ? 'top single' // v3.765: BL-41's reasons and BL-42's band named
+            : suggested.reason === 'backoff' ? 'back-off weight'
+            : suggested.reason === 'band' ? 'weight in today\'s band'
             : 'deload weight')
           : '';
         const sugAria = suggested
@@ -36650,7 +36765,9 @@ function setChipValues(row, prev){
   // decrease / deload / an RPE-derived load (all of which read as "down").
   const w = el('weight');
   const suggested = !done && !!(w && w.classList.contains('ex-input-suggested'));
-  const trend = !suggested ? '' : w.classList.contains('ex-suggested-increase') ? 'up' : w.classList.contains('ex-suggested-rpe') ? '' : 'down';
+  // v3.765: a top single and a band are targets, not a step down (as rpe).
+  const trend = !suggested ? '' : w.classList.contains('ex-suggested-increase') ? 'up'
+    : ['rpe', 'top-single', 'band'].some(k => w.classList.contains('ex-suggested-' + k)) ? '' : 'down';
   return {done, suggested, trend, weight:pick('weight'), distance:pick('distance'), reps:pick('reps'), rpe: done && el('rpe') ? el('rpe').value : ''};
 }
 
@@ -36736,7 +36853,7 @@ function renderSetChips(blockEl, glowRow){
   const isPair = blockEl.classList.contains('superset-pair');
   const boxes = [...blockEl.querySelectorAll('.exercise input[type=checkbox]')];
   const tickedEx = new Set(boxes.filter(c => c.checked).map(c => c.dataset.idx));
-  const readyFor = {}, prevFor = {};
+  const readyFor = {}, prevFor = {}, doneFor = {}; // doneFor: v3.765 (BL-42), today's sets per exercise
   // The prescribed rep range per exercise ("4×6-8" -> "6-8"), from its header.
   const rangeFor = {};
   blockEl.querySelectorAll('.exercise').forEach(h => {
@@ -36756,10 +36873,15 @@ function renderSetChips(blockEl, glowRow){
     if(!v.done && prevV && prevV.done && prevV.weight && rangeFor[ex] != null){
       const presc = (blockEl.querySelector(`.exercise input[type=checkbox][data-idx="${ex}"]`) || {closest:()=>null}).closest('.exercise');
       const sets = presc && presc.querySelector('.ex-sets > span') ? presc.querySelector('.ex-sets > span').textContent : '';
-      const rec = recommendNextSet(prevV, sets, setSheetWeightStep(row), inDeload, presc && presc.dataset.topSingle ? {backoffPct: TOP_SINGLE_BACKOFF, prevWasSingle: Number(row.dataset.setIdx) === 1} : undefined); // v3.763 (BL-41)
+      // v3.765 (BL-42): on an Olympic lift, today's misses decide first.
+      const exName = presc && presc.querySelector('.ex-name') ? (presc.querySelector('.ex-name').firstChild || {}).textContent : '';
+      const miss = presc && presc.dataset.olyBand ? olyMissAdvice(doneFor[ex] || [], sets, (exName || '').trim()) : null;
+      if(miss){ if(miss.weight != null){ v.weight = trimUnitNum(miss.weight); v.trend = 'down'; } v.why = miss.why; v.suggested = true; }
+      const rec = miss ? null : recommendNextSet(prevV, sets, setSheetWeightStep(row), inDeload, presc && presc.dataset.topSingle ? {backoffPct: TOP_SINGLE_BACKOFF, prevWasSingle: Number(row.dataset.setIdx) === 1} : undefined); // v3.763 (BL-41)
       if(rec){ v.weight = rec.weight; v.reps = rec.reps; v.trend = rec.dir; v.why = rec.why; v.suggested = true; }
     }
     prevFor[ex] = v;
+    if(v.done) (doneFor[ex] = doneFor[ex] || []).push({weight: v.weight, reps: v.reps, setIdx: Number(row.dataset.setIdx)}); // v3.765 (BL-42)
     let state = 'pending';
     if(v.done) state = 'done';
     else if(!tickedEx.has(ex) && !readyFor[ex]){ readyFor[ex] = true; state = 'ready'; }
