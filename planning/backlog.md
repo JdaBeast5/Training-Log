@@ -7108,7 +7108,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Risk:**
   - Old Tabata entries hold "8" per row (the misread). They stay as logged; new entries hold "20" (seconds). History shows both as logged.
   - **No stored-data change** (same key, same entry shape).
-- **Status:** ready (after BL-99 and UX-95). **Slot 75l**.
+- **Status:** done (v3.753, PR #370); was ready (after BL-99 and UX-95). **Slot 75l**.
 
 ### BL-106: Rehab, prenatal, postpartum and Senior sequences run in rounds, with no added rounds — **clinician review**
 - **Why:** the auditor's list. The breath and pelvic-floor work (postpartum d1) and the balance sets (Senior d2, d6) are taught as a sequence repeated, not one drill's sets then the next. BL-102's cap keeps these at the written rounds.
