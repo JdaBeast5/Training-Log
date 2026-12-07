@@ -2082,3 +2082,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **Next:** 75a13 BL-117 (the drop's cue states the drop it suggests).
 - v3.743 (BL-117, PR #360, on #359): dropSetCue(name, n, from, to) states the real drop to 5%; coverDropOffer gains `from` (in memory).
 - **Next:** 75c BL-98 (default sets know compound from single-joint); 75b BL-97 shipped in v3.730.
+- v3.744 (BL-98, PR #361): `SINGLE_JOINT_EXERCISES` (22 names) and `defaultSetsFor(name)` beside COMPOUND_CATEGORIES; nothing reads it until UX-74.
+- **Next:** 75d UX-74 (the routine builder); check its "ready after" list and the renders in tools/design/byo/renders/ first.
