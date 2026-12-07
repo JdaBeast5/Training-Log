@@ -6774,7 +6774,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** new `test-posture-no-motion.js`. Sabotage: never remove the class, and criterion 1 must fail.
 - **Files:** `index.html` (the posture listener, the CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
-- **Status:** ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
+- **Status:** done (v3.762, PR #379); was ready (after BL-38) *(build-automator, 2026-11-30: was plain `ready`. The roadmap puts it after the launch gate, but the loop only skips what a status tells it to. BL-52 is held and BL-37/BL-38 wait on it, so a plain `ready` here would be built in the next batch, ahead of the gate.)*
 
 ### UX-88: Unfolded History: a compact month with its sessions under it (F15)
 - **Why:** on the History screenshot, the month alone fills the left page: the cells scale to the pane's width, at 128 pt per row.

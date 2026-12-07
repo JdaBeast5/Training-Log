@@ -2106,3 +2106,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.759 BL-40 (PR #376, on #375):** SCHEMA_VERSION 15; wallSquatMovePending, finishWallSquatMove, HYPERTENSION_OLD_LAYOUT_V15, MIGRATION_BACKUP_V15_KEY; relocateStampedEntries scope.style. BL-119's migration becomes v16.
 - **v3.760 UX-85 (PR #377, on #376):** postureFieldState, capturePostureState, restorePostureState, wirePostureStateKeep (its MQL first in creation order).
 - **v3.761 UX-86 (PR #378, on #377):** FOOD_ADD_IDS, arrangeFoodForPosture, #foodAddLabel id, #foodAddPane.
+- **v3.762 UX-87 (PR #379, on #378):** html.posture-snap rule (top level); added in wirePostureStateKeep's change handler.
