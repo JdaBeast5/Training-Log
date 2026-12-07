@@ -155,7 +155,8 @@ test('criterion 1: logging Lateral Raise\'s last set on the cover shows "Drop se
   assert.strictEqual(ui.logOnCover('45', '12'), true, 'anchor: the cover logged set 3');
   await ui.flush();
   assert.ok(ui.window.__sets.some(s => s[0] === 0 && s[1] === 2 && s[3] === '12'), 'anchor: set 3 saved');
-  assert.strictEqual(ui.line(), 'Drop set · 30 lb | Lateral Raise · 25% lighter, no rest · Stop 0–2 reps short');
+  // 2026-12-07 (v3.743, BL-117): the cue states the real drop, 45 → 30 is 33%, to the nearest 5% (was the fixed "25% lighter").
+  assert.strictEqual(ui.line(), 'Drop set · 30 lb | Lateral Raise · 35% lighter, no rest · Stop 0–2 reps short');
   assert.strictEqual(ui.state().endsAt, null, 'restTimerEndsAt stays null');
   assert.deepStrictEqual(ui.rests(), []);
   assert.strictEqual(ui.window.document.querySelectorAll('#upNext .cover-drop:not([hidden])').length, 1, 'one .cover-drop, shown');
