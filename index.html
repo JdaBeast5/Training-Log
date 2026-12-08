@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.785';
+const APP_VERSION = '3.786';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10368,6 +10368,9 @@ const WHATS_NEW = {
   ]},
   '3.785': { headline: 'Grappling drills get their own category', points: [
     'Grappling drills have their own category: they flag the joints grappling loads (knees, hips, shoulders, elbows, neck), rest like drills, and count as Combat, not Core, in past weeks too.',
+  ]},
+  '3.786': { headline: 'Wall sits count as a hold', points: [
+    'Wall Sit is filed as a hold, like the wall squat: it rests like one and counts as Core, not quad volume, in past weeks too. It still flags a resting knee or hip.',
   ]},
 };
 
@@ -15757,6 +15760,7 @@ const EXERCISE_MOVE = {
   'Chin-up':'pulldownPullup', 'Inverted Row':'row',
   'Bodyweight Squat':'squat', 'Jump Squat':'jump',
   'Wall Squat (isometric)':'squat', // v3.759 (BL-40)
+  'Wall Sit':'squat', // v3.786 (BL-124): keeps its squat icon now it is `core`
   'Glute Bridge':'hinge',
   'Mountain Climbers':'corePlank', 'Hollow Body Hold':'corePlank', 'Bicycle Crunch':'coreCrunch',
   'Jump Rope — Basic Bounce':'cardio', 'Jump Rope — Alternate Foot Step':'cardio', 'Jump Rope — Speed Singles':'cardio',
@@ -52095,6 +52099,7 @@ const EXERCISE_REGION_OVERRIDE = {
   'Neck Bridges':        ['Neck','Upper Back'],
   '4-Way Neck Isometric (hand or band)': ['Neck'], // v3.564 (BL-35): `core`, but it loads the neck
   'Wall Squat (isometric)': ['Knee','Hip'], // v3.759 (BL-40): `core` (a hold), but it loads the knees
+  'Wall Sit': ['Knee','Hip'], // v3.786 (BL-124): the same hold, now `core`
   'Sliding Leg Curl': ['Knee','Hip'], // v3.775 (BL-118): as Nordic Curl, its ladder's top
   // v3.782 (BL-121, exercise-auditor): `core` holds and Triceps Dip flag the joints they load, not only the lower back.
   'Chaturanga': ['Shoulder','Elbow/Wrist','Chest'], // v3.782 (BL-121)
@@ -52202,6 +52207,7 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Hangboard Max Hang': SUB_FEET_ON_HANG, 'Hangboard Repeaters': SUB_FEET_ON_HANG, 'Lock-off Hold': SUB_FEET_ON_HANG,
   'Neck Bridges': SUB_NECK_ISO,
   'Wall Squat (isometric)': null, // v3.759 (BL-40): no single swap fits a resting knee or hip; the row is still flagged
+  'Wall Sit': null, // v3.786 (BL-124): as Wall Squat (isometric)
   '4-Way Neck Isometric (hand or band)': {name:'Chin Tucks', why:'gentle neck work with no resistance', for:['Neck']}, // v3.564 (BL-35)
   "Farmer's Carry": [SUB_VEST_CARRY, SUB_BIRD_DOG], 'Farmers Carry (Heavy)': [SUB_VEST_CARRY, SUB_BIRD_DOG], 'Suitcase Carry': [SUB_VEST_CARRY, SUB_BIRD_DOG],
   'Hanging Leg Raise': SUB_LYING_RAISE, 'Toes-to-Bar': SUB_LYING_RAISE,
