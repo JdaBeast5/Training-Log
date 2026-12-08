@@ -74,7 +74,7 @@ test('criterion 1 (sweep): every body goal × Bodyweight and Calisthenics × eve
 test('criterion 2: "Lean & Athletic" on Bodyweight\'s pull day: no Lat Pulldown and no Lateral Raise; the V-Taper is Pike Push-up and Inverted Row (Pull-ups on Calisthenics)', (assert)=>{
   const w = page();
   const goal = 'Lean & Athletic (Men\\\'s Physique style)';
-  const r = json(w, `(() => { const pull = ${DAYS}('bodyweight').find(([, d]) => d.exercises.some(e => /Pull-ups|Chin-up|Inverted Row/.test(e.name)));
+  const r = json(w, `(() => { const pull = ${DAYS}('bodyweight').find(([, d]) => d.exercises.some(e => /Pull-ups|Chin-up|Inverted Row|Table Row|Towel Door Row/.test(e.name))); // 2026-12-08 (v3.788, BL-126): no Bodyweight day has a bar pull now; its pulls are table rows
     const cal = ${DAYS}('calisthenics').find(([, d]) => !d.exercises.some(e => /Pike Push-up|Pull-ups/.test(e.name)));
     return {id: pull[0], rows: getBodyGoalFocusExercises('${goal}', 'bodyweight', pull[1]).map(e => e.name),
       all: ${DAYS}('bodyweight').flatMap(([, d]) => getBodyGoalFocusExercises('${goal}', 'bodyweight', d).map(e => e.name)),

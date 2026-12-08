@@ -286,3 +286,4 @@ Pre-D1 update, 2026-11-07 (no run, no branch, so no row):
 | 2026-12-08 | v3.785 | BL-123 | #406 | 13 grappling drills core -> new grapple across every table; RIR none; 60 s drill/rounds rest; Combat. UX-107's count 80 -> 75. |
 | 2026-12-08 | v3.786 | BL-124 | #407 | Wall Sit squat -> core with Wall Squat's region, substitute and icon entries. |
 | 2026-12-08 | v3.787 | BL-125 | #408 | Sprawl Drills kick -> grapple (owner re-decided BL-59). |
+| 2026-12-08 | v3.788 | BL-126 | #409 | Bodyweight 7-day = 6-day + easy Day 7; HOME_POOL_EXTRAS +11 (pools unchanged); schema 17 move with backup, verified in a real browser. Flag: HOME_EXERCISE_SUBS.bodyweight['Triceps Dip'] unused. |

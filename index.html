@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.787';
+const APP_VERSION = '3.788';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -8166,7 +8166,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 16; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 17; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -10375,6 +10375,10 @@ const WHATS_NEW = {
   '3.787': { headline: 'Sprawls are grappling', points: [
     'Sprawl drills now sit with the other grappling drills: Learn calls them Grappling, and Care flags the hips, knees and shoulders they load.',
   ]},
+  '3.788': { headline: 'Bodyweight\'s 7-day plan, rebuilt', points: [
+    'Bodyweight at 7 days a week is now the 6-day plan plus an easy walk-and-mobility day, so it needs no pull-up bar and trains every pattern twice a week.',
+    'Your history moved with your exercises; moves no longer in the plan (pull-ups, chin-ups, dips, burpees) keep theirs in History and Progress.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -10480,6 +10484,7 @@ let upperDetailMovePending = false; // v3.711 (BL-38): set by runMigrations, cle
 let accessoryAppendsMovePending = false; // v3.758 (BL-39): set by runMigrations, cleared by finishAccessoryAppendsMove
 let wallSquatMovePending = false; // v3.759 (BL-40): set by runMigrations, cleared by finishWallSquatMove
 let bodyweightRebuildMovePending = false; // v3.778 (BL-119): set by runMigrations, cleared by finishBodyweightRebuildMove
+let bodyweight7MovePending = false; // v3.788 (BL-126): set by runMigrations, cleared by finishBodyweight7Move
 // The stamp a launch may write: held below each move still to run, so the
 // next launch retries it (v9: 8, v11: 10, v12: 11).
 function heldSchemaStamp(){
@@ -10490,6 +10495,7 @@ function heldSchemaStamp(){
   if(accessoryAppendsMovePending) return Math.min(SCHEMA_VERSION, 13);
   if(wallSquatMovePending) return Math.min(SCHEMA_VERSION, 14);
   if(bodyweightRebuildMovePending) return Math.min(SCHEMA_VERSION, 15);
+  if(bodyweight7MovePending) return Math.min(SCHEMA_VERSION, 16);
   return SCHEMA_VERSION;
 }
 async function runMigrations(){
@@ -10833,6 +10839,9 @@ async function runMigrations(){
   // days, upper/lower at 4+); the same relocation over its default and 1-, 2-, 3-,
   // 4- and 6-day keys, after the v15 move (finishBodyweightRebuildMove), backup first.
   if(version < 16) bodyweightRebuildMovePending = true;
+  // v17 (v3.788, BL-126, owner 2026-12-08): Bodyweight's 7-day plan becomes the 6-day plan plus an
+  // easy day; the same relocation over its v7 keys, after the v16 move (finishBodyweight7Move), backup first.
+  if(version < 17) bodyweight7MovePending = true;
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -10991,6 +11000,23 @@ async function finishBodyweightRebuildMove(){
   try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
 }
 const MIGRATION_BACKUP_V16_KEY = 'migration-backup-v16';
+// v3.788 (BL-126, owner 2026-12-08): the v17 move, after the v16 move, over Bodyweight's
+// 7-day keys (ex:bodyweight:v7:...). Name-stamped entries move to the slot that now holds
+// their exercise; unstamped entries and exercises no longer written stay. Backup first.
+async function finishBodyweight7Move(){
+  if(!bodyweight7MovePending || bodyweightRebuildMovePending || wallSquatMovePending || accessoryAppendsMovePending || upperDetailMovePending || lowVariantsMovePending || variantKeysMovePending || trailingSlotsMovePending) return;
+  let ok = false;
+  try{ ok = await relocateStampedEntries([{program: 'bodyweight', variant: 7, days: ((PROGRAM_DAY_COUNT_VARIANTS.bodyweight || {})[7] || {}).days || {},
+    oldLayout: BODYWEIGHT_OLD_LAYOUTS_V17[7]}], MIGRATION_BACKUP_V17_KEY); }catch(e){ ok = false; }
+  if(!ok) return; // the backup couldn't be written: nothing moved; retried next launch
+  bodyweight7MovePending = false;
+  try{ await window.storage.set('meta:schemaVersion', String(heldSchemaStamp())); }catch(e){}
+}
+const MIGRATION_BACKUP_V17_KEY = 'migration-backup-v17';
+// Bodyweight's 7-day training days before v3.788 (frozen: the table holds the rebuild).
+const BODYWEIGHT_OLD_LAYOUTS_V17 = {
+  7: {d1: ['Push-up', 'Pike Push-up', 'Decline Push-up', 'Triceps Dip', 'Plank'], d2: ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row', 'Superman Hold'], d4: ['Bodyweight Squat', 'Bulgarian Split Squat', 'Glute Bridge', 'Nordic Curl', 'Calf Raise'], d5: ['Burpees', 'Mountain Climbers', 'Jump Squat', 'Push-up to Plank'], d6: ['Hollow Body Hold', 'Plank', 'Bicycle Crunch', 'Cat-Cow Mobility'], d7: ['Decline Push-up', 'Chin-up', 'Bulgarian Split Squat', 'Nordic Curl']},
+};
 // Bodyweight's training days before v3.778 (frozen: the tables hold the rebuild).
 const BODYWEIGHT_OLD_LAYOUTS_V16 = {
   default: {d1: ['Push-up', 'Pike Push-up', 'Decline Push-up', 'Triceps Dip', 'Plank'], d2: ['Pull-ups (or assisted)', 'Chin-up', 'Inverted Row', 'Superman Hold'], d4: ['Bodyweight Squat', 'Bulgarian Split Squat', 'Glute Bridge', 'Nordic Curl', 'Calf Raise'], d5: ['Burpees', 'Mountain Climbers', 'Jump Squat', 'Push-up to Plank'], d6: ['Hollow Body Hold', 'Plank', 'Bicycle Crunch', 'Cat-Cow Mobility']},
@@ -16005,7 +16031,11 @@ const HOME_POOL_EXTRAS = ['Wall Push-up', 'Push-up (partial range)', 'Sit-to-Sta
   'Clamshell', 'Single-Leg Calf Raise', // v3.739 (BL-112): the home body-goal rows' floor moves
   // v3.775 (BL-118): the new home rungs
   'Table Row (knees bent)', 'Table Row', 'Table Row (feet raised)', 'Towel Door Row', 'Split Squat', 'Single-Leg Glute Bridge',
-  'Single-Leg RDL', 'Sliding Leg Curl', 'Diamond Push-up'];
+  'Single-Leg RDL', 'Sliding Leg Curl', 'Diamond Push-up',
+  // v3.788 (BL-126): the 11 names only the old 7-day Bodyweight plan brought into the pools, so both home
+  // pools keep exactly their members (Calisthenics' Dip keeps Triceps Dip, Muscle-up keeps Chin-up).
+  'Bicycle Crunch', 'Burpees', 'Calf Raise', 'Chin-up', 'Decline Push-up', 'Inverted Row', 'Jump Squat', 'Mountain Climbers',
+  'Pull-ups (or assisted)', 'Push-up to Plank', 'Triceps Dip'];
 const HOME_EXERCISE_SUBS_SHARED = {
   'Push-up': ['Decline Push-up', 'Wall Push-up', 'Diamond Push-up'], // v3.775 (BL-118): + Diamond
   'Pike Push-up': ['Push-up', 'Decline Push-up'],
@@ -21313,59 +21343,65 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     7: {
       short: 'The 6-day plan, plus one deliberately easy recovery day',
       overview: 'The 6-day plan unchanged, with the rest slot turned into light mobility. Even training daily, one day should load nothing near failure.',
+      // v3.788 (BL-126, owner 2026-12-08): the rebuilt 6-day plan (BL-119) plus an easy walk-and-mobility
+      // Day 7, as every other program's 7-day plan; it was the old Push / Pull / Legs layout.
       days: {
-        d1: { label:'Day 1', sub:'Push', plate:'p-red', plateNum:'25', duration:'~35 min',
+        d1: { label:'Day 1', sub:'Upper A', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
-            {name:'Push-up', sets:'4×AMRAP', noWeight:true},
-            {name:'Pike Push-up', sets:'3×10-12', noWeight:true},
-            {name:'Decline Push-up', sets:'3×12-15', noWeight:true},
-            {name:'Triceps Dip', sets:'3×12-15', noWeight:true},
-            {name:'Plank', sets:'3×45s', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'3×6-15', noWeight:true},
+            {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
           ]
         },
-        d2: { label:'Day 2', sub:'Pull', plate:'p-blue', plateNum:'20', duration:'~35 min',
+        d2: { label:'Day 2', sub:'Lower A', plate:'p-blue', plateNum:'20', duration:'~35 min',
           exercises:[
-            {name:'Pull-ups (or assisted)', sets:'4×AMRAP', noWeight:true},
-            {name:'Chin-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Inverted Row', sets:'3×12-15', noWeight:true},
-            {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+            {name:'Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Glute Bridge', sets:'3×6-15', noWeight:true},
+            {name:'Bodyweight Squat', sets:'3×6-15', noWeight:true},
+            {name:'Sliding Leg Curl', sets:'3×6-15', noWeight:true},
+            {name:'Plank', sets:'3×20-45s', noWeight:true},
           ]
         },
-        d3: { label:'Day 3', sub:'Mobility & Easy Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
-          note:'20-30 minutes of easy walking or cycling plus loose mobility, at conversational pace. Nothing is loaded near failure.' },
-        d4: { label:'Day 4', sub:'Legs', plate:'p-yellow', plateNum:'15', duration:'~35 min',
+        d3: { label:'Day 3', sub:'Core & Mobility', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
-            {name:'Bodyweight Squat', sets:'4×20-25', noWeight:true},
-            {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-            {name:'Glute Bridge', sets:'3×15-20', noWeight:true},
-            {name:'Nordic Curl', sets:'3×5-8', noWeight:true},
-            {name:'Calf Raise', sets:'3×20-25', noWeight:true},
-          ]
-        },
-        d5: { label:'Day 5', sub:'Full Body Conditioning', plate:'p-green', plateNum:'10', duration:'~35 min',
-          exercises:[
-            {name:'Burpees', sets:'4×30-45s', noWeight:true},
-            {name:'Mountain Climbers', sets:'4×30s', noWeight:true},
-            {name:'Jump Squat', sets:'3×6-8', noWeight:true},
-            {name:'Push-up to Plank', sets:'3×10', noWeight:true},
-          ]
-        },
-        d6: { label:'Day 6', sub:'Core & Mobility', plate:'p-off', plateNum:'5', duration:'~30 min',
-          exercises:[
-            {name:'Hollow Body Hold', sets:'3×20-30s', noWeight:true},
-            {name:'Plank', sets:'3×45-60s', noWeight:true},
-            {name:'Bicycle Crunch', sets:'3×15/side', noWeight:true},
+            {name:'Hollow Body Hold', sets:'2×20-45s', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
+            {name:'Bird Dog', sets:'2×6-15/side', noWeight:true},
             {name:'Cat-Cow Mobility', sets:'2×10', noWeight:true},
+            {name:'Deep Squat Hold', sets:'2×20-45s', noWeight:true},
           ]
         },
-        d7: { label:'Day 7', sub:'Unilateral & Isometric Progressions', plate:'p-off', plateNum:'5', duration:'~35 min',
+        d4: { label:'Day 4', sub:'Upper B', plate:'p-green', plateNum:'10', duration:'~35 min',
           exercises:[
-            {name:'Decline Push-up', sets:'3×12-15', noWeight:true},
-            {name:'Chin-up', sets:'3×AMRAP', noWeight:true},
-            {name:'Bulgarian Split Squat', sets:'3×12-15/leg', noWeight:true},
-            {name:'Nordic Curl', sets:'3×5-8', noWeight:true},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Push-up', sets:'3×6-15', noWeight:true},
+            {name:'Towel Door Row', sets:'3×6-15', noWeight:true},
+            {name:'Superman Hold', sets:'2×20-45s', noWeight:true},
           ]
         },
+        d5: { label:'Day 5', sub:'Lower B', plate:'p-off', plateNum:'5', duration:'~35 min',
+          exercises:[
+            {name:'Bulgarian Split Squat', sets:'3×6-15/leg', noWeight:true},
+            {name:'Single-Leg Glute Bridge', sets:'3×6-15/leg', noWeight:true},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Single-Leg Calf Raise', sets:'3×6-15/leg', noWeight:true},
+            {name:'Side Plank', sets:'2×20-45s/side', noWeight:true},
+          ]
+        },
+        d6: { label:'Day 6', sub:'Low-Impact Full Body', plate:'p-off', plateNum:'5', duration:'~25 min',
+          exercises:[
+            {name:'Bodyweight Squat', sets:'2×6-15', noWeight:true},
+            {name:'Incline Push-up', sets:'2×6-15', noWeight:true},
+            {name:'Table Row (knees bent)', sets:'2×6-15', noWeight:true},
+            {name:'Glute Bridge', sets:'2×6-15', noWeight:true},
+            {name:'Bird Dog', sets:'2×6-15/side', noWeight:true},
+          ]
+        },
+        d7: { label:'Day 7', sub:'Mobility & Easy Cardio', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+          note:'20-30 minutes of easy walking or cycling plus loose mobility, at conversational pace. Nothing is loaded near failure.' },
       }
     },
   },
@@ -56571,6 +56607,7 @@ if(activeUserId){
     await finishAccessoryAppendsMove(); // v3.758 (BL-39): after the v13 move
     await finishWallSquatMove(); // v3.759 (BL-40): after the v14 move
     await finishBodyweightRebuildMove(); // v3.778 (BL-119): after the v15 move
+    await finishBodyweight7Move(); // v3.788 (BL-126): after the v16 move
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior

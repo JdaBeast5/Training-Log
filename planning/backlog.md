@@ -7912,7 +7912,7 @@ Each is split so the owner can answer it alone.
 - **Risk:** high: it touches 7-day Bodyweight users' history keys. The backup-first move and the stamp retry are BL-37's and BL-119's, already proven. **Export a backup before merging.**
   - **Edge case 2 (audit G):** Plank, Bulgarian Split Squat and Nordic Curl each merge two old slots into one. If both old days were logged on the same calendar date, the second entry counts as "already there" and is removed from its source. It's recoverable only from `migration-backup-v17`. That's rare: two training days on one date.
 - **Sources:** [PET11] (the Nordic dose, unchanged from BL-119); the audit's F and G.
-- **Status:** needs-owner. **Stored-data change:** the builder stops and asks for the owner's confirmation in the builder session. **The owner sends:** "I confirm the 7-day Bodyweight rebuild as written: the 7-day plan becomes the 6-day plan plus an easy walk-and-mobility day; a schema 17 migration, with a backup first, moves each name-stamped `v7` entry to the slot that now holds its exercise and leaves everything else where it is; I've exported a backup."
+- **Status:** done (v3.788, PR #409; owner confirmed 2026-12-08, "Ok back up is good, let's do it"); was needs-owner. **Stored-data change:** the builder stops and asks for the owner's confirmation in the builder session. **The owner sends:** "I confirm the 7-day Bodyweight rebuild as written: the 7-day plan becomes the 6-day plan plus an easy walk-and-mobility day; a schema 17 migration, with a backup first, moves each name-stamped `v7` entry to the slot that now holds its exercise and leaves everything else where it is; I've exported a backup."
 
 ---
 
