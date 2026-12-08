@@ -1,5 +1,13 @@
 # Backlog
 
+**The warm-up leads the cover (2026-12-08, against v3.790, `origin/Branch-1` 9b2766a).** The owner's phone screenshot: "135 ×5" over an empty bar during a warm-up. **Owner, 2026-12-08: "Go with your recommendations".** Three `ready` items in a new section before "Tooling and docs":
+- **The next builds, at roadmap 75a20–75a22:**
+  - BL-127, the ~40% step hidden when it's under 20 lb over the bar;
+  - UX-108, option D: the numeral, plates, fields and button show the warm-up step, with a ladder ending at the working set; it supersedes UX-62's C+ and UX-102's label;
+  - UX-109, Log clears the tab bar on short screens such as the Duo's front screen.
+- **Stored data:** none of them is a stored-data change.
+- **Amended:** UX-62 and UX-102 each get a dated note.
+
 **Pre-launch fixes, home programs and soft-launch decisions (2026-12-06, against v3.729, `origin/Branch-1` b2be434).** The regression tester's pass on v3.728, the exercise-auditor's home-program audit (tier (b)) and the marketing-manager's `soft-launch.md` §8. **Owner, 2026-12-06: "All recommended".** There are 21 new items in a new section before "Tooling and docs": "Pre-launch fixes, home programs and the testers' findings".
 - **A, urgent, at roadmap 75a1–75a7, ahead of BL-97 (the next build):** UX-99 (the Undo toast covers Skip rest and Log), UX-100 (unfolded, the rail covers Settings, Search and Coach; a v3.726 regression), BL-108 ("Reps left" rates the set just logged), UX-101 (a new program opens on adding exercises), BL-109 ("8×2min rounds" logs minutes), BL-110 (a bodyweight row logs its written reps in one tap) and UX-102 ("Working set" over the numeral while a warm-up is next, matching UX-62's C+).
 - **C, the home quick fixes, at 75a8–75a11:** BL-111 (swaps stay home), BL-112 (body-goal focus rows stay home), BL-113 (the quick start's home list) and BL-114 (the equipment on the cards).
@@ -5587,7 +5595,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-cover-warmup.js`. Sabotage: render the line with the pref off, and criterion 5 must fail.
 - **Files:** `index.html` (cover markup 6625–6677; `renderUpNext` 34429; the warm-up helpers 34934 and 35047; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, `tools/visual/harness.js`.
 - **Risk:** low. The working path is untouched.
-- **Status:** done (v3.656, PR #253, 2026-11-25). Owner's addition (2026-11-25): a lift with no history builds its ramp from the weight typed on the cover (chooseRampBasis's last source, in memory, `data-ramp-from`).
+- **Status:** done (v3.656, PR #253, 2026-11-25). Owner's addition (2026-11-25): a lift with no history builds its ramp from the weight typed on the cover (chooseRampBasis's last source, in memory, `data-ramp-from`). **Superseded 2026-12-08 by UX-108** (owner "Go with your recommendations": the warm-up step leads the cover, option D).
 
 ### UX-63: Supersets: alternate on the cover, and name the next station
 - **Why:**
@@ -7396,7 +7404,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-cover-warmup.js`. Sabotage: drop the `_warm` branch, and criterion 1 fails.
 - **Files:** `index.html` (`renderUpNext` near 34626; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-cover-first-time.js` (the "Target" label), `test-cover-warmup.js`.
-- **Status:** done (v3.737, PR #354); was ready. Roadmap slot 75a7 (owner "All recommended", 2026-12-06; recorded as "match C+": the numeral stays the working set).
+- **Status:** done (v3.737, PR #354); was ready. Roadmap slot 75a7 (owner "All recommended", 2026-12-06; recorded as "match C+": the numeral stays the working set). **Superseded 2026-12-08 by UX-108** (owner "Go with your recommendations": the warm-up step leads the cover, option D).
 
 ### BL-111: Home programs swap to home exercises (home audit, quick fix 1)
 - **Why (exercise-auditor, home audit, tier (b) approved 2026-12-06):** on Bodyweight and Calisthenics the swap picker offers gym equipment, because `EXERCISE_SUBS` (index.html:15351) is one list for every program:
@@ -7915,6 +7923,102 @@ Each is split so the owner can answer it alone.
 - **Status:** done (v3.788, PR #409; owner confirmed 2026-12-08, "Ok back up is good, let's do it"); was needs-owner. **Stored-data change:** the builder stops and asks for the owner's confirmation in the builder session. **The owner sends:** "I confirm the 7-day Bodyweight rebuild as written: the 7-day plan becomes the 6-day plan plus an easy walk-and-mobility day; a schema 17 migration, with a backup first, moves each name-stamped `v7` entry to the slot that now holds its exercise and leaves everything else where it is; I've exported a backup."
 
 ---
+
+## The warm-up leads the cover (design-engineer with the exercise-auditor, 2026-12-08, against v3.790)
+
+**Where this comes from.** On 2026-12-08 the owner sent a phone screenshot of Squat set 1 with the ramp pending. The numeral read "Working set 135 lb ×5" over an empty bar captioned "Warm-up 1 of 4 · 45 lb bar", the fields held 135 and 5, and the Log row was cut off by the tab bar. He asked: "When the warm up shows, the bar is cleared of the weight, what do we do?"
+- **The team's finding:** the biggest number and the plates disagree, so the screen invites loading the working weight early, and the 135/5 fields invite logging a warm-up as working set 1. That is UX-62's C+ (owner 2026-11-24) as built, plus UX-102's label.
+- **Renders** (real v3.790 markup, the harness's `tday-warmup` state): options A (as is), B (the warm-up leads), C (a second stack, rejected) and D (B plus a ramp ladder).
+- **Owner, 2026-12-08: "Go with your recommendations":**
+  - D, which supersedes UX-62's C+ and UX-102's label;
+  - the warm-up trim;
+  - the short-screen Log fix.
+- **Line numbers** are `index.html` at v3.790, `origin/Branch-1` 9b2766a. Every build re-greps them.
+- **Stored data:** none of these is a stored-data change.
+
+### UX-108: While a warm-up is next, the cover is the warm-up step (option D)
+- **Why (owner's screenshot, 2026-12-08):**
+  - At the rack the only question is what to load now (exercise-auditor). The cover answers it twice and disagrees with itself: the numeral and fields show the working set, and the plates show the step.
+  - The drop offer already takes over the cover with its own primary action (`is-drop-offer` hides Log). The superset "Then" line is a read-only next-up line. D matches both.
+- **Change:** applies while `pendingWarmupChip(block)` (32737) returns a step, i.e. while `card._warm` is set in `renderCoverWarmup` (36757).
+  1. **The ladder.** It replaces `#upNextTargetLabel` (6184; UX-102's "Working set") with one line, e.g. `45 › 75 › 110 › 145 › 182.5×5`:
+     - each visible ramp step's weight, in order;
+     - done steps dimmed and struck through;
+     - the current step ringed;
+     - the working set last, in full ink, as `weight×reps`.
+
+     It's named for VoiceOver, e.g. "Warm-up 1 of 4, then working set 182.5 pounds for 5".
+  2. **The step everywhere else.**
+     - The numeral and the ×reps show the step (45 ×8; for a range like 8-10, the low end).
+     - The plate stack and its caption keep showing the step, as today. The caption drops the "Warm-up n of N ·" prefix, because the ladder says it.
+     - The cover's lb/Reps fields show the step's values.
+     - Typing in them edits that step's warm-up row (`.warmup-weight` / `.warmup-reps` in the strip, the same inputs `renderCoverWarmup` reads), never the working set row.
+     - RPE is hidden.
+  3. **The primary button** (`#upNextLog`, 6226):
+     - It reads **"Warm-up done"** and clicks the step's real chip (the handler `#coverWarmupDone` uses today, with its Undo).
+     - It never reaches `commitSet` or `saveExSet` for the working row.
+     - `#coverWarmupDone` is hidden, because the button replaces it.
+  4. **The warm-up line** (`#coverWarmup`):
+     - It reads "Warm-ups don't count toward your sets", with **Skip warm-up** (the existing Skip, `_skipAll`).
+     - The set label (`Set 1 of 5`) reads "Warm-up 1 of 4".
+  5. **After the last step, or Skip,** the cover redraws to the working set, exactly as v3.790 shows it with no ramp: numeral, fields, "Log set", and UX-70's label rule.
+- **Acceptance criteria** (jsdom, real `renderUpNext` / `renderCoverWarmup` / the chip handler, the harness's warm-up fixture: Bench not started, ramp on, working 182.5×5):
+  1. The numeral reads 45 and ×8; the ladder's last item reads 182.5×5; `#upNextLog` reads "Warm-up done"; the set label reads "Warm-up 1 of 4"; the lb field reads 45.
+  2. One click on `#upNextLog` ticks step 1 through the real chip (its Undo toast shows). Every working set row's inputs and checkbox are byte-identical before and after. The cover then shows step 2, and the ladder strikes 45.
+  3. Typing 50 into the cover's lb field during step 1 sets step 1's `.warmup-weight` to 50 and leaves the working set row's weight unchanged.
+  4. After the last step, or after Skip warm-up, the numeral reads 182.5, `#upNextLog` reads "Log set", and the set label reads "Set 1 of 7".
+  5. With the ramp off (`warmupSetsEnabled` false), or on a lift with no ramp, the cover's DOM is identical to v3.790's for the same fixture.
+  6. `#upNextLog` and Skip warm-up are each at least 44 × 44 pt. The ladder has an accessible name. `test-tap-target-hit-areas.js` stays green.
+  7. **Sabotage:** route the button to `commitSet`, and criterion 2 fails. Drop the field rerouting, and criterion 3 fails.
+- **Visual check:** a harness contact sheet of `tday-warmup-*` light and dark at 402×874, at 320×568, and unfolded (`--duo`) in the PR.
+- **Test plan:**
+  - Rewrite `test-cover-warmup.js` criteria 1–2 (UX-62's C+ caption) and the UX-102 test, each with a dated note: "superseded by UX-108, owner 2026-12-08".
+  - Run `test-gym-warmup-chips.js`, `test-tap-counts.js` and `test-cover-first-time.js` unchanged.
+  - Run all suites and `check.sh`.
+- **Files:** `index.html` (`renderUpNext` near 36720, `renderCoverWarmup`, the cover markup near 6184–6226, the CSS near 1126; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** medium. It touches the Log path, and criterion 2 is the guard. Revert is clean, because nothing is stored.
+- **`WHATS_NEW`:** 'Warm-ups lead Today: the big number, the bar and the button all show the warm-up you're on, with your working set at the end of the line.'
+- **Status:** ready. Owner 2026-12-08, "Go with your recommendations" (option D; supersedes UX-62's C+ and UX-102's label). Roadmap slot 75a21, after BL-127.
+
+### BL-127: No warm-up step that's barely heavier than the bar
+- **Why (exercise-auditor, 2026-12-08):** for a 135 Squat, `buildWarmupRamp` (32900) gives 45×8, 55×5, 80×3, 110×2. The ~40% step snaps to 55, only 10 lb over the bar. That is a rounding artefact, not a warm-up step, and four steps is too many at 135. Standard coaching under about 155 is the bar, one or two jumps, then work.
+- **Change:** in `buildWarmupRamp` only, the ~40% step is **hidden by rule** when its weight is less than 20 lb (9 kg in kg mode) above the bar.
+  - **Positions stay stable.** It's hidden after `indexRampSteps`, the same way `visibleRampSteps` hides a step the lifter skipped, so each step's `idx`, and with it every saved `entry.warmups[idx]`, stays where it is. **Don't** add the rule to `pruneRampSteps`. That would renumber the steps after it and move saved warm-up values onto the wrong step (see the comment at `indexRampSteps`).
+  - `buildGenericWarmupRamp` (dumbbell, machine) is unchanged.
+- **Acceptance criteria** (real `buildWarmupRamp` and the rendered ramp rows):
+  1. At 135 lb with a 45 bar, the visible steps are 45×8-10, 80×3 and 110×2, and the hidden ~40% step keeps `idx` 1.
+  2. At 225 lb, all four steps show (~40% is 90, 45 over the bar).
+  3. An entry saved with `warmups[2]` = 80×3 under the old ramp still shows 80×3 on the ~60% row.
+  4. kg mode: at 60 kg with a 20 kg bar, ~40% (25 kg) is hidden.
+  5. **Sabotage:** move the rule into `pruneRampSteps`, and criterion 3 fails.
+- **Test plan:** extend the warm-up ramp suite (find it with `grep -l buildWarmupRamp test-*.js`). Run all suites and `check.sh`.
+- **Files:** `index.html` (`buildWarmupRamp` / where the ramp is indexed and filtered; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Display only, nothing stored.
+- **`WHATS_NEW`:** 'Lighter lifts get a shorter warm-up: no step that is barely heavier than the bar.'
+- **Status:** ready. Owner 2026-12-08, "Go with your recommendations". Roadmap slot 75a20 (first, so UX-108's ladder is built on the trimmed ramp).
+
+### UX-109: Log stays above the tab bar on short screens, warm-up and fields included
+- **Why (design-engineer, from the owner's screenshot, 2026-12-08):** this is a layout bug, not a scroll position.
+  - The screenshot is 466×678 CSS px: the Duo's front screen.
+  - At scroll 0, with the cover's fields open and a warm-up pending, Log spans y 556–612 and the tab bar starts at 589.
+  - UX-67 keeps Log on the first screen, but its short-screen rule (`@media (max-height: 700px)`, index.html:1125) only moves `.cover-chips` and `.cover-caution` under the band. The fields and the warm-up line still push Log down.
+  - With the fields closed, Log fits (477–533). At 402×874 it fits either way.
+- **Change:**
+  - In the same media query, the cover's fields wrap (`.cover-fields-wrap`) and the warm-up line (`.cover-warmup`) also take `order:3`, so they sit under the Log band.
+  - If Log still doesn't clear the tab bar at 466×678, the numeral steps down to UX-73's narrow size inside that query only. The PR says whether it had to.
+  - No markup or handler changes.
+- **Acceptance criteria** (Playwright, real app; the harness's states):
+  1. At 466×678, scroll 0, the fields open and a warm-up pending: `#upNextLog`'s bottom is at or above the tab bar's top, and `elementFromPoint` at Log's centre is Log.
+  2. The same at 320×568, and at 466×678 with the fields closed.
+  3. Above 700 px tall, the cover's order is unchanged from v3.790.
+- **Test plan:**
+  - Add the three states to the visual harness's layout checks (or a new `test-cover-short-screen.js` using the same Playwright pattern as the existing layout checks).
+  - **Sabotage:** remove the new `order:3`, and criterion 1 fails.
+  - Run all suites and `check.sh`.
+- **Files:** `index.html` (CSS near 1125; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low.
+- **`WHATS_NEW`:** 'On shorter screens, Log set stays clear of the tab bar.'
+- **Status:** ready. Owner 2026-12-08, "Go with your recommendations". Roadmap slot 75a22. It's independent of UX-108, but builds after it so its checks cover the new warm-up cover.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
