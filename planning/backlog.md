@@ -8048,7 +8048,7 @@ Each is split so the owner can answer it alone.
 - **Files:** `index.html` (the open-posture CSS near 5625–5900, the five tabs' markup at 6148, 6713, 7269, 7342 and 7429, `scrollAppToTop`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** medium. It's layout only, nothing stored, and the folded phone layout is guarded by criterion 4.
 - **`WHATS_NEW`:** 'Unfolded, each page scrolls on its own: swipe one while the other is still moving.'
-- **Status:** ready. Owner 2026-12-08, reported on the Duo; he retests on device. Roadmap slot 75a23.
+- **Status:** done (v3.794, PR #420). Went the fallback way: nodes moved into `.split-secondary` at posture change (static markup would have reordered Today, Care and Coach, whose right-page cards partly precede `.split-primary`). Owner retests on the Duo. Flagged: Learn keeps the nested scrollers; global search misses two Learn cards unfolded (older); the two Playwright suites share setup code.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
