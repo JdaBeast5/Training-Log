@@ -59,6 +59,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Count:** net **+21 ready** (13 now; BL-112 after BL-111; BL-116 after BL-86; BL-118 after BL-44; BL-119 after BL-118 and the owner's builder-session confirmation; 5 after the launch builds).
   - **Timing:** 13 builds sit ahead of BL-97 now. At the recent pace (about 8 a day while usage lasts and merges are same-day) that's about two days. The rebuild sits behind the rest of Phase 3, so the soft launch's first weeks run on today's Bodyweight with the quick fixes. Pulling BL-44, BL-118 and BL-119 forward to 75a14–75a16 is the owner's call (not re-decided here).
 
+- **The warm-up leads the cover (2026-12-08, against v3.790; owner "Go with your recommendations"; specs in `backlog.md` → "The warm-up leads the cover"):** 4 items, the next builds.
+  - BL-127 at 75a20, UX-108 at 75a21 and UX-109 at 75a22, after BL-117 (75a13). Every item ahead of them is built.
+  - UX-110 (the Duo's two pages scroll independently) at 75a23. It was the owner's report the same day.
+  - UX-108 supersedes UX-62's C+ and UX-102's label.
+  - **Count:** net **+4 ready**. None is a stored-data change.
+
 - **Category audit (2026-12-07, against v3.781; specs in `backlog.md` → "Category audit and 7-day Bodyweight"):** 7 items. No existing slot moved.
   - **Ready:** BL-121 (region overrides, safety) at 97f and UX-107 (Learn's label) at 97g. The auditor asked for BL-121 to go first among these. Pulling it ahead of the launch builds is the owner's call (not re-decided here).
   - **Needs the owner:** BL-122, BL-123, BL-124 and BL-125 (read-time muscle-group totals, BL-125 also re-opens BL-59), and BL-126 (stored data, schema 17).
@@ -274,6 +280,11 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 75a11. **BL-114:** Calisthenics says it needs a pull-up bar plus dip bars or rings; Bodyweight says what it needs *(ready)*
    - 75a12. **BL-115:** with no RPE entered, the reps hold too (owner's ruling 2026-12-06; the between-session rule unchanged) *(ready; not a stored-data change)*
    - 75a13. **BL-117:** the drop's cue states the drop it suggests ("40% lighter", not "25%") *(ready; one line, so slotted early)*
+   - *The warm-up leads the cover (2026-12-08, against v3.790; owner "Go with your recommendations"; specs in `backlog.md` → "The warm-up leads the cover"). On his phone, "135 ×5" over an empty bar read as a contradiction during warm-ups. These are the next builds.*
+   - 75a20. **BL-127:** no warm-up step that's barely heavier than the bar (the ~40% step is hidden under 20 lb over the bar; positions stay stable) *(ready)*
+   - 75a21. **UX-108:** while a warm-up is next, the cover is the warm-up step: numeral, plates, fields and "Warm-up done", with a ladder ending at the working set (option D) *(ready, after BL-127; supersedes UX-62's C+)*
+   - 75a22. **UX-109:** Log stays above the tab bar on short screens, with the fields and warm-up line below the band *(ready)*
+   - 75a23. **UX-110:** unfolded, the two pages are sibling scrollers, so each one scrolls on its own while the other is still moving (the owner's Duo report, 2026-12-08) *(ready; the owner retests on device)*
    - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here *(ready; owner picked (a) on 2026-11-30, amending D6)*
    - 75c. **BL-98:** default sets know compound from single-joint *(ready; owner picked (a) on 2026-11-30)*
    - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) *(ready; owner picked (a) for both choices on 2026-11-30)*
