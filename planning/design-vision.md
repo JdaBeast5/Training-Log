@@ -426,3 +426,36 @@ Also answered the same day: the foldable fixes go ahead of the held migrations (
 - The keyboard's height unfolded (F21).
 - Screen Wake Lock in a home-screen app (F20).
 - The feel of the rail under the thumb, propped and in hand.
+
+## 11. The rest band reads as a timer (2026-12-08, against v3.794)
+
+**Where this comes from.** The owner sent two phone screenshots of Today resting, on two different days: "is the color difference at the top on purpose or what am I missing? Seems to be on multiple days." He chose to keep a countdown band but make it read as one (his option 2; "leave it" and "remove it" were rejected).
+
+**Why v3.794's band doesn't read as a timer** (`.cover-drain`, UX-08 v3.597, index.html:890):
+- **Where it sits.** It runs along the cover's top edge, under the status bar and above the date row, about 180 px from the numeral it measures. Nothing ties the two together.
+- **What it looks like.** It's 10 px of the day's bright ink with no track behind it. At 2:30 of 4:00 it is a red block across 62% of the top edge. With no empty part and no end, it reads as a two-tone header, not as "this much is left".
+- **The vocabulary is already taken.** A stripe along the cover's top is Quiet's decoration (`box-shadow:inset 0 6px 0 var(--spot)`), and the finish flood has the same stripe. So the app has taught that a top stripe is ornament.
+- **The colour is weak too.** The day's bright ink against its own deep ink is 2.1:1 (blue) to 2.9:1 (green). Against any light track, bright blue is 1.03:1: the edge would be a hue change only.
+
+**The options** (renders: `tools/design/rest-band/renders/`, contact sheet `contact-sheet.png`, by `tools/design/rest-band/render.js` on the real v3.794 app at 402×874, red and blue, dark and light; the harness's rest state, 2:30 of 4:00):
+- **A, the track under the numeral (recommended).**
+  - What it is: a 12 px rounded track the width of the text column, 14 px under "2:30 of 4:00". The empty track is the numeral's ink at 22% (12% on Quiet). The fill is the numeral's ink at full strength (white on the deep field, the text ink on Quiet), shrinking from the right.
+  - Why it works: it reads as a progress bar by convention, and it sits on the number it measures. The fill holds 4.4:1 (yellow) to 6.9:1 (red) against the track, and more on Quiet, so its edge is a light/dark edge for every ink and every eye.
+  - What it costs: the real `#coverDrain` moves into the track, so `syncCoverRest` keeps writing it unchanged; the change is a markup move and CSS only. It adds 26 px above the steppers; Log and the rest buttons stay on the first screen at 402×874 and unfolded.
+- **B, the fuse.** A full-bleed 40 px band between the lift and "Rest", edge to edge like the cover. The fill drains to the left with "2:30 left" riding its end, stepping outside the fill when it's too short. It's the loudest and the most literal, but:
+  - it says the time twice, 60 px apart;
+  - it pushes the action band down about 66 px: on the blue day the +30 s and Skip row slips under the tab bar at 402×874;
+  - it needs JS (a CSS variable and a label written every second).
+- **C, the ticks.** One segment per 30 s of the rest (8 for 4:00; one a minute past 10 minutes), under the numeral, the current one part-filled. Tapping +30 s visibly adds a segment, which is nice. But:
+  - the segment count changes mid-rest;
+  - eight boxes add another grid on top of the stepper grid and the set chips;
+  - it needs JS to build the segments.
+- **Rejected inside A: the day's bright ink as the fill.** Rendered (`Aspot-blue-dark.png`). It reads on red, but on blue the fill and the track differ by hue alone (1.03:1).
+
+**Recommendation: A.** It is the smallest change that fixes the reading. The bar sits under the number it measures, and the empty track says "this is the whole rest". It works for colour-blind eyes and on Quiet, and it keeps UX-08's motion and its Reduce Motion rule unchanged.
+- **Motion:** the fill's `transform:scaleX` runs linearly over 1 s per tick (composite-only). Under Reduce Motion it steps once a second with no transition. Both rules are as v3.597.
+- **Quiet:** the top stripe stays as Quiet's decoration, now no longer confused with the band.
+- **Unfolded:** the track spans the cover block's text column (344 px on the Duo's left page; `A-duo-red-*.png`).
+- **Accessibility:** nothing is tappable. The band stays `aria-hidden`; `role="timer"` on the numeral is the source of truth for VoiceOver.
+
+**Owner decision needed:** pick A, B or C (UX-112, `needs-owner`). UX-112 specifies A and notes what changes for B or C.
