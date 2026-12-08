@@ -21,10 +21,10 @@ const sandbox = body => runSandbox(CHUNKS, body)[0];
 const MOVED = {
   shoulder: ['Band External Rotation', 'Scapular Retraction', 'Band Pull-Apart'],
   core: ['Deep Squat Hold', 'Chair Pose', 'Horse Stance Hold (Mabu)', 'Bow Stance Transitions (Gong Bu)', 'Chaturanga', 'Wall Slides', 'Shoulder CARs', 'Band Dislocates', 'Wall Sit' /* 2026-12-08 (v3.786, BL-124): was squat */],
-  kick: ['Sprawl Drills'],
+  // 2026-12-08 (v3.787, BL-125): the owner re-decided BL-59: Sprawl Drills move from kick to grapple (takedown defence).
   calf: ['Calf Raise', 'Standing Calf Raise', 'Eccentric Heel Drop', 'Single-Leg Calf Raise'],
   'isolation-leg': ['Leg Extension'],
-  grapple: ['Hip Escape (Shrimping)', 'Bridge & Roll (Upa Escape)', 'Technical Stand-up', 'Guard Retention Drill', 'Knee Slice Pass', 'Torreando Pass', 'Combat Base Drill', 'Double Leg Takedown', 'Single Leg Takedown', 'Rear Naked Choke Drill', 'Armbar from Guard Drill', 'Mount Control & Maintenance', 'Positional Sparring (Guard Retention)'], // 2026-12-08 (v3.785, BL-123): were core
+  grapple: ['Hip Escape (Shrimping)', 'Bridge & Roll (Upa Escape)', 'Technical Stand-up', 'Guard Retention Drill', 'Knee Slice Pass', 'Torreando Pass', 'Combat Base Drill', 'Double Leg Takedown', 'Single Leg Takedown', 'Rear Naked Choke Drill', 'Armbar from Guard Drill', 'Mount Control & Maintenance', 'Positional Sparring (Guard Retention)', 'Sprawl Drills' /* v3.787 (BL-125) */], // 2026-12-08 (v3.785, BL-123): were core
 };
 
 test('the D-8 and M-8 tables: every named exercise has its new category', (assert)=>{
@@ -156,6 +156,21 @@ test('BL-124: Wall Sit is core, flags knee and hip, has no swap, rests 45 s as m
   const [icons] = runSandbox([extractConst(src, 'EXERCISE_MOVE'), extractConst(src, 'MOVEMENT_ICONS'), extractConst(src, 'CAT_TO_ICON'), extractConst(src, 'CATEGORY_ICONS'), extractFunction(src, 'getExerciseIcon')],
     `__capture.push(getExerciseIcon('Wall Sit', 'core') === getExerciseIcon('Wall Squat (isometric)', 'core') && !!getExerciseIcon('Wall Sit', 'core'));`);
   assert.strictEqual(icons, true);
+});
+
+// v3.787 (BL-125, owner yes 2026-12-08): Sprawl Drills are grapple, still
+// Combat, still 60 s rounds, reading "Grappling". Sabotage: revert to kick.
+test('BL-125: Sprawl Drills are grapple, Combat, 60 s rounds, labelled Grappling', (assert)=>{
+  const fs = require('fs'), path = require('path');
+  const r = sandbox(`__capture.push({cat: exerciseInfo['Sprawl Drills'].category, group: MUSCLE_GROUP_MAP[exerciseInfo['Sprawl Drills'].category]});`);
+  assert.deepStrictEqual(r, {cat: 'grapple', group: 'Combat'});
+  const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
+  const [sec] = runSandbox([INFO, ...['WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT'].map(c => extractConst(src, c)),
+    ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'parseSetCount', 'getDefaultRestSeconds'].map(f => extractFunction(src, f))],
+    `__capture.push(getDefaultRestSeconds({name: 'Sprawl Drills', sets: '5×2min rounds', noWeight: true}));`);
+  assert.strictEqual(sec, 60);
+  const [label] = runSandbox([extractConst(src, 'RB_CATEGORY_LABELS'), extractFunction(src, 'exerciseCategoryLabel')], `__capture.push(exerciseCategoryLabel('grapple', 'Sprawl Drills'));`);
+  assert.strictEqual(label, 'Grappling');
 });
 
 run();
