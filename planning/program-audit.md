@@ -775,3 +775,170 @@ The companion test line above makes them easy to add later. A sweep ("every `EXE
 **New source keys:**
 - [JUK98]: Juker D, McGill S, Kropf P, Steffen T. 1998, "Quantitative intramuscular myoelectric activity of lumbar portions of psoas and the abdominal wall during a wide variety of tasks", Med Sci Sports Exerc 30(2):301-310.
 - [AXM97]: Axler CT, McGill SM. 1997, "Low back loads over a variety of abdominal exercises: searching for the safest abdominal challenge", Med Sci Sports Exerc 29(6):804-811. From the abstract and secondary summaries (McGill 1998 review, PubMed 9672547). The exact leg-raise compression figures weren't checked against the full text, so don't quote numbers from it.
+
+## Care swap library entries (2026-12-08)
+The owner asked for this on 2026-12-08. It was written against origin/Branch-1 `0bcf8eb` (`APP_VERSION` 3.788). Line numbers are v3.788's; the builder re-greps them. Baseline before writing: `check.sh` passed and all 352 `test-*.js` suites passed. It follows the "Lying Leg Raise (floor) library entry (2026-12-08)" section (planning #411, build #412) and should be built after #412 (see "Order").
+
+**The gap.** I swept every swap name in `EXERCISE_SUBSTITUTE_OVERRIDE` (index.html:52243) and `SUBSTITUTION_MAP` (52201) against the real `exerciseInfo`. Five names have no entry. One is Lying Leg Raise (floor), which #411 covers; the other four are below.
+- Chin Tucks, the 4-Way Neck Isometric's swap, already has an entry (`content-exercises.js`:82), and so does every `SUBSTITUTION_MAP` alternative.
+- Without an entry, a swap shows no cues and no video link.
+- The add form and Learn search don't offer it either (`matchExerciseNames`, 52562).
+- A row typed under the name gets no Care caution at all: `renderWorkout` reads regions only when `exerciseInfo[ex.name]` exists (34000).
+
+The entries are what make these names real rows, so their regions matter from the same version.
+
+**How the category was chosen.** Two settled rules apply:
+- BL-60: a swap takes the category of the exercise it stands in for.
+- BL-59: holds, mobility and drills never taken near failure stay `core`.
+
+Where the two disagree (a dynamic base, a hold swap), the hold rule wins. That's how BL-124 settled Wall Sit: it is a BL-60 swap for `squat` work, and it's now `core` (owner yes 2026-12-08). Where the swap is the same kind of movement as its base, the base's category stands.
+
+### The four entries
+Each goes in `content-exercises.js` beside the base named, with the builder's `// v3.NNN (BL-nn)` trailing comment. Every cue is 24 words or fewer by `split(/\s+/)` (word counts in brackets). Each entry's last cue says what to do if it hurts.
+
+**1. Isometric Calf Hold (wall-supported).** `SUB_CALF_HOLD` (52229), for Eccentric Heel Drop, Calf Raise, Standing Calf Raise and Single-Leg Calf Raise; fit for a resting Ankle/Foot or Shins. It goes beside `'Single-Leg Calf Raise'` (294).
+```js
+  'Isometric Calf Hold (wall-supported)': {category:'core', videoQuery:'isometric calf raise hold wall supported achilles', cues:['On flat floor, not a step, face a wall with your hands on it; rise onto the balls of both feet, about halfway up.','Hold still for 30 to 45 seconds at a steady, moderate effort, then rest two minutes; three to five holds, never shaking or straining.','Mild discomfort up to 3/10 that settles by next morning is fine; sharp pain, or pain that builds during the hold, means stop.']},
+```
+- **Category `core`.**
+  - The bases are all `calf`, but they're dynamic. This is a static hold kept well short of failure, so BL-59's hold rule wins, as it did for Wall Sit.
+  - It also matches Heel Walk and Banded Dorsiflexion, the other BL-60 ankle swaps, which are `core` with an ankle override.
+  - As `calf`, it would take a 5 lb load step and count as Calves hypertrophy sets.
+- **Cues (24, 24, 23).** The swap is offered when the ankle or shin rests. Its reason is "keeps the tendon loaded without movement", so the cues keep the load on the tendon and take everything else away:
+  - **Flat floor, not a step.** A step lets the heel drop into loaded dorsiflexion. That's the Eccentric Heel Drop's job, and it compresses the Achilles insertion.
+  - **Both feet,** so each side takes half.
+  - **Mid-range, still, and at moderate effort,** with no shaking.
+  - **The dose** (30–45 s holds, 2 min rest, 3–5 holds) is the published isometric protocol: 5 × 45 s with 2 min rest [RIO15][ONE19]. It's at a gentler effort than the protocol's 70% MVC.
+  - **No claim of pain relief.** O'Neill et al. found heavy holds gave no acute pain relief in Achilles tendinopathy [ONE19], so the cue claims none. It keeps the tendon loaded, nothing more.
+  - **The pain rule** is Care's house wording (3/10, settled by next morning). It's stricter than the pain-monitoring model [SIL07], which allows up to 5/10.
+
+**2. Feet-on Hang (open hand).** `SUB_FEET_ON_HANG` (52230), for Hangboard Max Hang, Hangboard Repeaters and Lock-off Hold; fit for a resting Hands/Fingers only. It goes beside `'Lock-off Hold'` (136).
+```js
+  'Feet-on Hang (open hand)': {category:'pull', videoQuery:'feet on hangboard open hand hang finger rehab', cues:['Use a big edge or jug with all four fingers flat in an open hand; never crimp, which loads the finger pulleys hardest.','Keep your feet on a chair or the floor, carrying most of your weight; move weight onto your hands over weeks, not one session.','Hang about 10 seconds with your shoulders engaged; any sharp, pinching or lingering finger pain means stop and keep the fingers resting.']},
+```
+- **Category `pull`.** All three bases are `pull`, and they're hangs too (BL-59 left the hangboard holds `pull`). This is the same hang with the feet down, so BL-60's rule stands and the hold rule doesn't apply.
+- **Cues (23, 24, 22).** The swap rests the fingers, and the cues cut finger load two ways:
+  - **The grip:** an open hand on a big hold. The crimp loads the A2 pulley at about three times the fingertip force [SCH01].
+  - **The weight:** the feet carry most of it. Load moves back onto the hands over weeks.
+  - **"Shoulders engaged"** keeps the base entries' wording. The swap isn't offered for a resting shoulder: its `for` list is Hands/Fingers only.
+  - **"Sharp or pinching finger pain means stop"** is the house wording, from Hangboard Max Hang's third cue.
+  - **The 10 s hang** is practice convention, not trial evidence. It's deliberately short.
+
+**3. Neck Isometric (hand resistance).** `SUB_NECK_ISO` (52231), for Neck Bridges; fit for a resting Neck or Upper Back. It goes beside `'4-Way Neck Isometric (hand or band)'` (390).
+```js
+  'Neck Isometric (hand resistance)': {category:'core', videoQuery:'neck isometric hand resistance exercise', cues:['Sit tall, chin slightly tucked; press your head into your palm front, back, then each side, without letting it move.','Start gently, about a quarter of your strongest push, for 10 to 15 seconds each way; build toward half over the weeks.','Keep your shoulders down and relaxed, and breathe. Stop if it hurts; tingling, numbness or pain spreading into an arm needs a doctor.']},
+```
+- **Category `core`.** The base, Neck Bridges, is `core`, and this is a hold, so both rules agree. It also matches its twin, 4-Way Neck Isometric (hand or band).
+- **Cues (20, 22, 23).**
+  - **The dose starts lower than the twin's.** This swap is offered when the neck itself is resting, so it starts at about 25% effort and builds toward 50%. The twin uses 50%, as does Neck Bridges' own coach cue (15 s at 50%).
+  - **"Shoulders down and relaxed"** keeps the upper traps and upper back out of it; Upper Back is on its `for` list.
+  - **The pain cue names the radicular red flags:** tingling, numbness, or pain spreading into an arm. Those need assessment, not exercise [BLA17].
+  - **The evidence is modest.** Strengthening exercise for neck pain has moderate-quality support at best [GRO15], so the cues stay gentle and claim nothing more.
+
+**4. Vest or Backpack Walk (hands free).** `SUB_VEST_CARRY` (52238), for Farmer's Carry, Farmers Carry (Heavy) and Suitcase Carry; fit for a resting Hands/Fingers or Elbow/Wrist. BL-75 dropped it for a resting shoulder. It goes beside `'Farmer\'s Carry'` (221).
+```js
+  'Vest or Backpack Walk (hands free)': {category:'core', videoQuery:'weighted vest walking posture technique', cues:['Wear a vest, or a backpack with its hip belt fastened, snug and high, so the weight rides on your torso and hips.','Keep your hands empty and your arms swinging loosely; don\'t hold the straps, since gripping is exactly what this swap removes.','Start light, about 10% of your bodyweight, and walk tall and braced; if your back or shoulders ache, take weight out or stop.']},
+```
+- **Category `core`.** All three carries are `core`, and this is a loaded walk, not a hold, so BL-60's rule applies directly.
+- **Cues (23, 21, 23).**
+  - **The hip belt** takes load off the shoulders [KNA04]. That matters because BL-75 found the straps press on the shoulders.
+  - **Hands empty, and don't hold the straps.** Holding the straps is a common habit, and it would bring the grip back.
+  - **10% of bodyweight** is a starting point from rucking practice, not trial evidence. A percentage needs no unit conversion.
+  - **The pain cue** covers the two areas the walk still loads: the lower back and the shoulders.
+
+### Companion lines
+All four need a region override; three get an icon. An `EXERCISE_REGION_OVERRIDE` entry replaces the category's regions, and an overridden name never falls back to the category swap. So each override below comes with its own `EXERCISE_SUBSTITUTE_OVERRIDE` entry. ("BL-04 criterion 4" in `test-region-override.js` requires the same keys in both maps.) Without overrides, all four flag the wrong area:
+
+| Name | Category regions today | Should flag |
+|---|---|---|
+| Isometric Calf Hold | `core` → Lower Back | Ankle/Foot, Shins (as Heel Walk) |
+| Feet-on Hang | `pull` → Shoulder, Elbow/Wrist, Upper Back | Hands/Fingers, Elbow/Wrist, Shoulder (as the hangboard moves) |
+| Neck Isometric | `core` → Lower Back | Neck (as 4-Way Neck Isometric) |
+| Vest Walk | `core` → Lower Back | Shoulder, Lower Back |
+
+Two of these misses matter most. Without its override, the feet-on hang would miss the fingers, which are the whole reason it exists. The vest walk would miss the shoulder that BL-75 ruled it out for.
+
+`EXERCISE_REGION_OVERRIDE` (index.html, after `'Toes-to-Bar'`, 52174):
+```js
+  // v3.NNN (BL-nn): Care's own swaps flag what they still load, like the moves they stand in for.
+  'Isometric Calf Hold (wall-supported)': ['Ankle/Foot','Shins'], // `core` (a hold), as Heel Walk
+  'Feet-on Hang (open hand)': ['Hands/Fingers','Elbow/Wrist','Shoulder'], // as the hangboard moves
+  'Neck Isometric (hand resistance)': ['Neck'], // as 4-Way Neck Isometric (hand or band)
+  'Vest or Backpack Walk (hands free)': ['Shoulder','Lower Back'], // no grip; the straps press on the shoulders (BL-75)
+```
+`EXERCISE_SUBSTITUTE_OVERRIDE` (after `'Triceps Dip'`, 52261):
+```js
+  // v3.NNN (BL-nn): the swaps' own rows. The calf hold and feet-on hang are already the gentler option.
+  'Isometric Calf Hold (wall-supported)': null, 'Feet-on Hang (open hand)': null, // v3.NNN (BL-nn)
+  'Neck Isometric (hand resistance)': {name:'Chin Tucks', why:'gentle neck work with no resistance', for:['Neck']}, // v3.NNN (BL-nn): as 4-Way Neck Isometric
+  'Vest or Backpack Walk (hands free)': SUB_BIRD_DOG, // v3.NNN (BL-nn): Bird Dog for a resting lower back; none for a resting shoulder
+```
+- **The Chin Tucks swap is written inline,** as 4-Way's is. Don't make it a new `SUB_*` constant. `test-category-corrections.js` (lines 100, 126 and 148) and `test-neck-isometric-swap.js` (line 118) load a fixed list of `SUB_*` names, so a new constant referenced from the map would throw there. `SUB_BIRD_DOG` is already on all those lists.
+- **Verified** on a patched copy of v3.788, with the real `regionsForExercise` and `suggestSubstitute`:
+  - the calf hold and the feet-on hang get no swap for any area they flag;
+  - on the neck isometric, a resting Neck gets Chin Tucks;
+  - on the vest walk, a resting Lower Back gets Bird Dog, and a resting Shoulder (alone or with the lower back) gets none.
+- **The swap rows are flagged on the area they were offered for.** Each shows "consider skipping or lightening". That's deliberate, and it matches Wall Sit (BL-124) and Heel Walk: they still load that area. The gentler "keep it light" relief caution belongs only to Care's `REGION_RELIEF` moves. Adding these four there would change Care's own lists, which is a separate decision.
+
+`EXERCISE_MOVE` entries are recommended, not required. No test requires them: criterion 1 of `test-exercise-library-coverage.js` sweeps slot names only.
+- `'Isometric Calf Hold (wall-supported)':'squat'`, beside `'Single-Leg Calf Raise':'squat'` (15859). All four calf bases use `squat`; without the entry, the `core` fallback icon shows.
+- `'Feet-on Hang (open hand)':'pulldownPullup'`, beside `'Lock-off Hold':'pulldownPullup'` (15768). The figure hangs from a bar. Without the entry, `pull` falls back to the barbell.
+- `'Neck Isometric (hand resistance)':'mobility'`, beside `'4-Way Neck Isometric (hand or band)':'mobility'` (15852). This one changes behaviour, as it does for its twin: the row reads "Mobility" (`exerciseCategoryLabel`, 18504) and rests 45 s (`restUnitKind`). Both suit gentle 15-second holds.
+- `'Vest or Backpack Walk (hands free)':'cardio'`, beside `'Walking':'cardio'` (15754). This changes only the icon. It's deliberately not the carries' `carry` icon, which draws weights in the hands: the very thing this swap removes.
+
+### Test changes the build needs
+I checked these on a patched copy of v3.788. With the entries and companion lines in, exactly four suites fail:
+- `test-concise-cues.js`;
+- `test-exercise-library-coverage.js`;
+- `test-region-override.js`;
+- `test-safety-cues.js`.
+
+With the edits below, all 352 pass.
+1. **`test-concise-cues.js`** (lines 57–59): 357 → 361 exercises and 1081 → 1093 cues, with a dated note. If #412 lands first, re-pin from its numbers (+4 exercises, +12 cues).
+2. **`test-exercise-library-coverage.js`** criterion 4 (lines 82–98): the four keys are referenced only through `EXERCISE_SUBSTITUTE_OVERRIDE`. Add the line #411 specified, unless #412 already added it:
+   ```js
+       for(const v of Object.values(EXERCISE_SUBSTITUTE_OVERRIDE)) [].concat(v || []).forEach(o => ref.add(o.name)); // 2026-12-08: Care's own swaps are reachable
+   ```
+3. **`test-region-override.js`:**
+   - Criterion 5 (line 68): the key count goes 39 → 43; extend the message.
+   - "BL-71 criterion 4" (the `ADDED` object, about line 229): add `'Neck Isometric (hand resistance)@Neck': 'Chin Tucks'` and `'Vest or Backpack Walk (hands free)@Lower Back': 'Bird Dog'`. `lists` stays the three carries, because the vest walk's entry is a single swap, not a list.
+4. **`test-safety-cues.js`** (the `added` list, about line 120): add the four names, with a dated comment.
+5. **The build's own test,** new or as a block in `test-region-override.js`. It uses the real `exerciseInfo`, `regionsForExercise` and `suggestSubstitute`:
+   - **Each of the four:** the category above, 3 cues of 24 words or fewer, a `videoQuery`, and one cue matching `/stop/i`.
+   - **Regions:** `regionsForExercise` deep-equals the table above, for each name with its own category.
+   - **Swaps:** `suggestSubstitute` returns
+     - `null` for the calf hold on `['Ankle/Foot']`;
+     - `null` for the feet-on hang on `['Hands/Fingers']`;
+     - Chin Tucks for the neck isometric on `['Neck']`;
+     - Bird Dog for the vest walk on `['Lower Back']`;
+     - `null` for the vest walk on `['Shoulder']`.
+   - **Content guards:**
+     - the feet-on hang matches `/open hand/` and `/never crimp/`;
+     - the vest walk matches `/hip belt/` and `/don't hold the straps/`;
+     - the calf hold matches `/not a step/`;
+     - the neck isometric matches `/tingling|numbness/`.
+   - **The sweep:** every name in `EXERCISE_SUBSTITUTE_OVERRIDE` (lists flattened, `null`s skipped) and every `SUBSTITUTION_MAP` alternative has an `exerciseInfo` entry. It passes only once Lying Leg Raise (floor) exists too, so this build goes after #412.
+   - **Sabotage:** delete the feet-on hang's region override, and both the regions check and BL-04's same-keys check fail. Delete any one entry, and the sweep fails.
+
+**Order.** Build after #412 (Lying Leg Raise (floor)). That build adds the library-coverage line, and the sweep above needs its entry. If this one is built first, it adds the line itself and leaves the sweep for #412.
+
+**Scope and data.** This is content and lookup tables only: no stored data changes and no migration.
+- Care's suggestion text is unchanged: the same names and the same reasons.
+- No program slot names these exercises, so no Muscle-group totals move.
+- History logged under any of these names (only possible by typing them by hand) is untouched. Those rows now get cues and a caution.
+
+It's ready to build. No owner decision is needed beyond the request itself.
+
+**Flagged, not part of this item:**
+- **A near-duplicate.** "Neck Isometric (hand resistance)" and "4-Way Neck Isometric (hand or band)" are the same exercise, and both will now show in Learn and search. The alternative is to point `SUB_NECK_ISO.name` at the existing 4-Way entry and not add this one. That would change a suggestion the user sees, and the frozen v3.524 snapshot in `test-region-override.js` (`Neck Bridges@Neck`, `@Upper Back`). So it's the owner's call; the entry above is the conservative route.
+- **Hangboard icons.** `EXERCISE_MOVE` gives Hangboard Max Hang and Hangboard Repeaters `corePlank` (15768), which draws a plank, not a hang. `pulldownPullup`, which Lock-off Hold has, fits.
+- **Routine builder defaults.** `defaultSetsFor` (BL-98) gives every hold 3×8-12 in the routine builder. That covers Wall Sit, the hangboard moves and now these four. A timed default for holds would be its own item.
+
+**New source keys:**
+- [RIO15]: Rio E, Kidgell D, Purdam C, et al. 2015, "Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy", Br J Sports Med 49(19):1277-1283 (5 × 45 s at 70% MVC, 2 min rest).
+- [ONE19]: O'Neill S, Radia J, Bird K, et al. 2019, "Acute sensory and motor response to 45-s heavy isometric holds for the plantar flexors in patients with Achilles tendinopathy", Knee Surg Sports Traumatol Arthrosc 27(9):2765-2773. The same protocol at the Achilles gave no acute pain relief. https://pmc.ncbi.nlm.nih.gov/articles/PMC6706360/
+- [SIL07]: Silbernagel KG, Thomeé R, Eriksson BI, Karlsson J. 2007, "Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy", Am J Sports Med 35(6):897-906. Checked against the abstract and secondary summaries only.
+- [SCH01]: Schweizer A. 2001, "Biomechanical properties of the crimp grip position in rock climbers", J Biomech 34(2):217-223. In the crimp, the A2 pulley took about 3 times the fingertip force (in vivo, 16 fingers). https://pubmed.ncbi.nlm.nih.gov/11165286/
+- [KNA04]: Knapik JJ, Reynolds KL, Harman E. 2004, "Soldier load carriage: historical, physiological, biomechanical, and medical aspects", Mil Med 169(1):45-56. Use hip belts where possible, to reduce pressure on the shoulders. https://pubmed.ncbi.nlm.nih.gov/14964502/
+- [GRO15]: Gross A, Kay TM, Paquin JP, et al. 2015, "Exercises for mechanical neck disorders", Cochrane Database Syst Rev CD004250. Strengthening has moderate-quality evidence at best, and none of the evidence is high-quality. https://www.cochrane.org/CD004250
+- [BLA17]: Blanpied PR, Gross AR, Elliott JM, et al. 2017, "Neck Pain: Revision 2017", J Orthop Sports Phys Ther 47(7):A1-A83, the neck-pain clinical practice guideline. Radiating arm pain is its own category, and it needs assessment. Cited for the guideline's structure only; no figure is quoted from it, and it wasn't re-checked online this session.
