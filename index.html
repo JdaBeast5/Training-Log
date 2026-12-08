@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.789';
+const APP_VERSION = '3.790';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10381,6 +10381,9 @@ const WHATS_NEW = {
   ]},
   '3.789': { headline: 'Cues for the floor leg raise', points: [
     'Lying Leg Raise (floor), the swap Care suggests for hanging raises and L-sits, now has its own cues and form video in the library.',
+  ]},
+  '3.790': { headline: 'Every Care swap has its cues', points: [
+    'The calf hold, feet-on hang, neck isometric and vest walk that Care suggests now have their own cues and form video, and flag the joints they still load.',
   ]},
 };
 
@@ -15805,6 +15808,8 @@ const EXERCISE_MOVE = {
   'Barbell Row':'row', 'Cable Row':'row', 'Seated Cable Row':'row',
   'Lat Pulldown':'pulldownPullup', 'Pull-ups (or assisted)':'pulldownPullup', 'Toes-to-Bar':'pulldownPullup', 'Hanging Leg Raise':'pulldownPullup',
   'Lying Leg Raise (floor)':'coreCrunch', // v3.789: the floor icon, not the hanging one
+  'Isometric Calf Hold (wall-supported)':'squat', 'Feet-on Hang (open hand)':'pulldownPullup', // v3.790: Care's swaps, as their bases
+  'Neck Isometric (hand resistance)':'mobility', 'Vest or Backpack Walk (hands free)':'cardio', // v3.790 (a walk: not carry, whose icon holds weights)
   'Squat':'squat', 'Back Squat':'squat', 'Front Squat':'squat', 'Overhead Squat':'squat', 'Leg Press':'squat',
   'Leg Extension':'squat', 'Leg Curl':'squat', 'Seated Leg Curl':'squat' /* v3.710 (BL-37) */, 'Calf Raise':'squat', 'Standing Calf Raise':'squat', 'Jerk Dip Squat':'squat',
   'Deadlift':'hinge', 'Romanian Deadlift':'hinge', 'Hip Thrust':'hinge', 'Snatch Pull':'hinge', 'Clean Pull':'hinge',
@@ -52152,6 +52157,11 @@ const EXERCISE_REGION_OVERRIDE = {
   'Deep Squat Hold': ['Knee','Hip'], 'Warrior II': ['Knee','Hip'], 'Partner Warrior II Flow (Mirrored)': ['Knee','Hip'], // v3.782 (BL-121)
   'Bow Stance Transitions (Gong Bu)': ['Knee','Hip'], // v3.782 (BL-121)
   'Triceps Dip': ['Shoulder','Elbow/Wrist'], // v3.782 (BL-121): stays `arms`; bench dips load the shoulder at end-range extension
+  // v3.790: Care's own swaps flag what they still load, like the moves they stand in for (exercise-auditor, #413).
+  'Isometric Calf Hold (wall-supported)': ['Ankle/Foot','Shins'], // `core` (a hold), as Heel Walk
+  'Feet-on Hang (open hand)': ['Hands/Fingers','Elbow/Wrist','Shoulder'], // as the hangboard moves
+  'Neck Isometric (hand resistance)': ['Neck'], // as 4-Way Neck Isometric (hand or band)
+  'Vest or Backpack Walk (hands free)': ['Shoulder','Lower Back'], // no grip; the straps press on the shoulders (BL-75)
   'Hangboard Max Hang':  ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Hangboard Repeaters': ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Lock-off Hold':       ['Hands/Fingers','Elbow/Wrist','Shoulder'],
@@ -52263,6 +52273,10 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Warrior II': null, 'Partner Warrior II Flow (Mirrored)': null, 'Bow Stance Transitions (Gong Bu)': null, // v3.782 (BL-121)
   'L-sit Hold': SUB_FLOOR_RAISE, 'Tuck L-sit Hold': SUB_FLOOR_RAISE, // v3.782 (BL-121)
   'Triceps Dip': {name:'Push-up (partial range)', why:'reduces end-range shoulder loading', for:['Shoulder']}, // v3.782 (BL-121)
+  // v3.790: the swaps' own rows. The calf hold and feet-on hang are already the gentler option.
+  'Isometric Calf Hold (wall-supported)': null, 'Feet-on Hang (open hand)': null, // v3.790
+  'Neck Isometric (hand resistance)': {name:'Chin Tucks', why:'gentle neck work with no resistance', for:['Neck']}, // v3.790: as 4-Way Neck Isometric
+  'Vest or Backpack Walk (hands free)': SUB_BIRD_DOG, // v3.790: Bird Dog for a resting lower back; none for a resting shoulder
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps

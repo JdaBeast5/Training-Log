@@ -50,4 +50,42 @@ test('Learn renders its cues and video link (real buildExerciseSearchResultHtml)
   assert.strictEqual(document.querySelector('#r .care-type-tag').textContent, 'Core');
 });
 
+// v3.790 (exercise-auditor, planning #413): Care's four other swaps get their
+// entries and companion lines, and every swap Care can name now has a library
+// entry (the sweep). Sabotage: drop the vest walk's entry, and the sweep fails.
+const FOUR = {
+  'Isometric Calf Hold (wall-supported)': {cat: 'core', regions: ['Ankle/Foot','Shins']},
+  'Feet-on Hang (open hand)': {cat: 'pull', regions: ['Hands/Fingers','Elbow/Wrist','Shoulder']},
+  'Neck Isometric (hand resistance)': {cat: 'core', regions: ['Neck']},
+  'Vest or Backpack Walk (hands free)': {cat: 'core', regions: ['Shoulder','Lower Back']},
+};
+const SWAPS = [extractConst(src, 'exerciseInfo'), extractConst(src, 'SUBSTITUTION_MAP'), ...[...src.matchAll(/^const (SUB_[A-Z_]+)\s+=/gm)].map(m => extractConst(src, m[1])),
+  extractConst(src, 'EXERCISE_SUBSTITUTE_OVERRIDE'), extractFunction(src, 'suggestSubstitute'),
+  extractConst(src, 'EXERCISE_REGION_OVERRIDE'), extractConst(src, 'CATEGORY_TO_REGIONS'), extractFunction(src, 'regionsForExercise')];
+test('v3.790: the four swaps have their category, 3 cues of 24 words or fewer, a video search and the joints they load', (assert)=>{
+  const [r] = runSandbox(SWAPS, `__capture.push(Object.fromEntries(${JSON.stringify(Object.keys(FOUR))}.map(n => [n, {info: exerciseInfo[n] || null, regions: regionsForExercise(n, (exerciseInfo[n] || {}).category)}])));`);
+  for(const [n, want] of Object.entries(FOUR)){
+    assert.ok(r[n].info, n);
+    assert.strictEqual(r[n].info.category, want.cat, n);
+    assert.strictEqual(r[n].info.cues.length, 3, n);
+    for(const c of r[n].info.cues) assert.ok(c.trim().split(/\s+/).length <= 24, n + ': ' + c);
+    assert.ok(r[n].info.videoQuery, n);
+    assert.deepStrictEqual(r[n].regions, want.regions, n);
+  }
+});
+test('v3.790: their own swaps: Bird Dog for the vest walk\'s lower back (none for its shoulder), Chin Tucks for the neck isometric, none for the calf hold and feet-on hang', (assert)=>{
+  const [r] = runSandbox(SWAPS, `const g = (n, hits) => (suggestSubstitute((exerciseInfo[n] || {}).category, n, hits) || {}).name || null;
+    __capture.push([g('Vest or Backpack Walk (hands free)', ['Lower Back']), g('Vest or Backpack Walk (hands free)', ['Shoulder']), g('Vest or Backpack Walk (hands free)', ['Shoulder','Lower Back']),
+      g('Neck Isometric (hand resistance)', ['Neck']), g('Isometric Calf Hold (wall-supported)', ['Ankle/Foot']), g('Feet-on Hang (open hand)', ['Hands/Fingers'])]);`);
+  assert.deepStrictEqual(r, ['Bird Dog', null, null, 'Chin Tucks', null, null]);
+});
+test('v3.790 sweep: every swap name Care can suggest (its own overrides and the category map) has a library entry', (assert)=>{
+  const [r] = runSandbox(SWAPS, `const names = new Set();
+    for(const v of Object.values(EXERCISE_SUBSTITUTE_OVERRIDE)) [].concat(v || []).forEach(o => names.add(o.name));
+    for(const v of Object.values(SUBSTITUTION_MAP)) (v.alts || []).forEach(n => names.add(n));
+    __capture.push({n: names.size, missing: [...names].filter(n => !exerciseInfo[n])});`);
+  assert.ok(r.n > 30, 'anchor: ' + r.n + ' swap names');
+  assert.deepStrictEqual(r.missing, []);
+});
+
 run();

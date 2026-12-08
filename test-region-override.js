@@ -65,7 +65,8 @@ test('criterion 5: every EXERCISE_REGION_OVERRIDE key is an exerciseInfo key, an
     regions: [...new Set(Object.values(EXERCISE_REGION_OVERRIDE).flat())]});`);
   // 2026-12-07 (v3.782, BL-121): 25 -> 38.
   // 2026-12-08 (v3.786, BL-124): 38 -> 39.
-  assert.strictEqual(r.keys.length, 39, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786)');
+  // 2026-12-08 (v3.790): 39 -> 43.
+  assert.strictEqual(r.keys.length, 43, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790)');
   assert.deepStrictEqual(r.missing, []);
   // The Care region picker's own option labels (the strings resting regions are stored as).
   const picker = indexOnly.slice(indexOnly.indexOf('<select id="careRegion"'), indexOnly.indexOf('</select>', indexOnly.indexOf('<select id="careRegion"')));
@@ -233,7 +234,9 @@ test('BL-71 criterion 4: every non-carry override returns exactly what v3.524 di
   const ADDED = {'4-Way Neck Isometric (hand or band)@Neck': 'Chin Tucks', 'Single-Leg Calf Raise@Shins': 'Isometric Calf Hold (wall-supported)', 'Single-Leg Calf Raise@Ankle/Foot': 'Isometric Calf Hold (wall-supported)',
     // v3.782 (BL-121): the L-sits' floor raise, for a resting shoulder or elbow/wrist; Triceps Dip's partial push-up for a resting shoulder.
     'L-sit Hold@Shoulder': 'Lying Leg Raise (floor)', 'L-sit Hold@Elbow/Wrist': 'Lying Leg Raise (floor)',
-    'Tuck L-sit Hold@Shoulder': 'Lying Leg Raise (floor)', 'Tuck L-sit Hold@Elbow/Wrist': 'Lying Leg Raise (floor)', 'Triceps Dip@Shoulder': 'Push-up (partial range)'};
+    'Tuck L-sit Hold@Shoulder': 'Lying Leg Raise (floor)', 'Tuck L-sit Hold@Elbow/Wrist': 'Lying Leg Raise (floor)', 'Triceps Dip@Shoulder': 'Push-up (partial range)',
+    // v3.790: the neck isometric's Chin Tucks; the vest walk's Bird Dog for a resting lower back.
+    'Neck Isometric (hand resistance)@Neck': 'Chin Tucks', 'Vest or Backpack Walk (hands free)@Lower Back': 'Bird Dog'};
   assert.deepStrictEqual(r.out, {...V3524_SNAPSHOT, ...ADDED});
   assert.deepStrictEqual(r.lists, ["Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry'], 'only the carries use a list');
 });
