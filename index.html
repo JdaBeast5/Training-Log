@@ -1060,7 +1060,7 @@
   .cover-of{font-size:var(--meta-on-spot); font-weight:600; white-space:nowrap;}
   /* v3.669 (UX-70): "Target" over a numeral that is the prescription, not a set to log. */
   .cover-target-label{display:block; margin-top:10px; font-size:var(--meta-on-spot); font-weight:600;} /* the .cover-of style; no forced caps (test-label-floor) */
-  .cover-target-label[hidden], .cover.is-rest .cover-target-label, .cover.is-done .cover-target-label{display:none;}
+  .cover-target-label[hidden], .cover.is-rest .cover-target-label, .cover.is-done .cover-target-label, .cover.is-resting .cover-target-label{display:none;} /* v3.796 (UX-111): resting, the numeral it names is hidden */
   .cover-rx, .cover-hint, .cover-why, .cover-caution{font-size:var(--meta-on-spot); line-height:1.35;}
   .cover-rx{margin-top:2px;}
   /* v3.657 (UX-63, owner C 2026-11-24): in a superset, the other lift's next set, so you can set up the next station. */
@@ -8198,7 +8198,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.795';
+const APP_VERSION = '3.796';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10444,6 +10444,9 @@ const WHATS_NEW = {
   ]},
   '3.795': { headline: 'No thin warm-up steps', points: [
     'The lightest lifts lose the warm-up step that was barely heavier than the bar too.',
+  ]},
+  '3.796': { headline: 'A cleaner rest screen', points: [
+    'The rest screen no longer shows a stray "Target" label.',
   ]},
 };
 
