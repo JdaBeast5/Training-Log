@@ -2120,3 +2120,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.773 UX-106 (PR #390, on #389):** three Food rules to var(--text); the CSSOM scan in test-rgba-blue-yellow-consolidation lists the shared blue rules by name.
 - **v3.775 BL-118 (PR #394):** PROGRESSION_LADDERS +3 ladders and the longer legs ladder; LADDER_INTRO_DOSES / ladderIntroSets (renderWorkout, home programs); 9 library entries. Owner decisions open: Nordic window by sessions vs weeks.
 - **v3.778 BL-119 (PR #397):** programs.bodyweight + variants 1-4, 6; BODYWEIGHT_OLD_LAYOUTS_V16, finishBodyweightRebuildMove, MIGRATION_BACKUP_V16_KEY, legacySlotOwners for the default's changed slots. Owner said 'Go'; asked to export a backup before merging.
+- **v3.782 BL-121 (PR #403, on #402):** EXERCISE_REGION_OVERRIDE and EXERCISE_SUBSTITUTE_OVERRIDE +13; SUB_FLOOR_RAISE.
+- **v3.783 UX-107 (PR #404, on #403):** exerciseCategoryLabel(cat, name) reads CARE_TYPE_TAG for core mobility moves.

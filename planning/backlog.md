@@ -7709,7 +7709,7 @@ Each is split so the owner can answer it alone.
   - **Guards:** `test-region-override.js` (all of it, including BL-71's carries and BL-04 criterion 6), `test-category-corrections.js` criterion 3, `test-care-mark-resting-confirmation.js`, `test-resting-region-since-tracking.js`.
   - **Flagged, not fixed:** `Lying Leg Raise (floor)` has no `exerciseInfo` entry. That's already true of `SUB_LYING_RAISE`, so a swapped-in row shows no cues. It's a separate content item if wanted.
 - **Sources:** [MCK21]; BL-40 and BL-35 (precedent).
-- **Status:** ready. Roadmap slot 97f. No stored data; no owner question (audit H: "safety-relevant and should go first").
+- **Status:** done (v3.782, PR #403); was ready. Roadmap slot 97f. No stored data; no owner question (audit H: "safety-relevant and should go first").
 
 ### UX-107: Learn labels stretches, rehab moves and mobility as Care does
 - **Why (exercise-auditor, audit D):** `exerciseCategoryLabel` (index.html:18452) prints "Core" for every `core` entry. Learn's library therefore tags 99 stretches, rehab moves, yoga poses and Tai Chi forms "Core": Pigeon Pose, Quad Set, Downward Dog, the wrist stretches. Care already tags the same cards "Stretch", "Strengthen" or "Mobility" (`CARE_TYPE_TAG`, 52361, read by `buildCareItemHtml`). It's the same exercise with two different words for it.
@@ -7733,7 +7733,7 @@ Each is split so the owner can answer it alone.
 - **Risk:** copy only.
   - **Guards:** `test-label-fixes.js`, `test-routine-builder.js`, `test-clinical-ack.js`, `test-learn-2-0.js`, `test-concise-learn.js`.
   - `typeof EXERCISE_MOVE` and `typeof CARE_TYPE_TAG` guards keep the label working in sandboxes that don't load them.
-- **Status:** ready. Roadmap slot 97g. Display only; no owner question (audit H).
+- **Status:** done (v3.783, PR #404); was ready. Roadmap slot 97g. Display only; no owner question (audit H).
 
 ### BL-122: Dip (Bar/Ring) is a press (`arms` → `push`) — **changes past muscle-group totals**
 - **Why (exercise-auditor, audit B #1):** dips are a multi-joint press (pecs, front delts, triceps), loaded and taken near failure, in Calisthenics d1 at every day count. As `arms` (content-exercises.js:162), the app treats them as an isolation lift:
