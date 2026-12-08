@@ -62,6 +62,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 - **The warm-up leads the cover (2026-12-08, against v3.790; owner "Go with your recommendations"; specs in `backlog.md` → "The warm-up leads the cover"):** 4 items, the next builds.
   - BL-127 at 75a20, UX-108 at 75a21 and UX-109 at 75a22, after BL-117 (75a13). Every item ahead of them is built.
   - UX-110 (the Duo's two pages scroll independently) at 75a23. It was the owner's report the same day.
+  - UX-112 (the rest band reads as a timer) at 75a24, `needs-owner` until he picks option A, B or C (the owner's screenshots, 2026-12-08). UX-111 (no "Target" label on the rest screen), the builder's item, is the same screen's other fix.
   - UX-108 supersedes UX-62's C+ and UX-102's label.
   - **Count:** net **+4 ready**. None is a stored-data change.
 
@@ -285,6 +286,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 75a21. **UX-108:** while a warm-up is next, the cover is the warm-up step: numeral, plates, fields and "Warm-up done", with a ladder ending at the working set (option D) *(ready, after BL-127; supersedes UX-62's C+)*
    - 75a22. **UX-109:** Log stays above the tab bar on short screens, with the fields and warm-up line below the band *(ready)*
    - 75a23. **UX-110:** unfolded, the two pages are sibling scrollers, so each one scrolls on its own while the other is still moving (the owner's Duo report, 2026-12-08) *(ready; the owner retests on device)*
+   - 75a24. **UX-112:** the rest band reads as a timer: a track under the rest numeral that empties as rest runs out, in the numeral's ink (option A), replacing the bright band along the cover's top (the owner's screenshots, 2026-12-08; `design-vision.md` §11) *(needs-owner: he picks A, B or C)*
    - 75b. **BL-97:** imported Strong/Hevy weights seed Day 1 until the first set is logged here *(ready; owner picked (a) on 2026-11-30, amending D6)*
    - 75c. **BL-98:** default sets know compound from single-joint *(ready; owner picked (a) on 2026-11-30)*
    - 75d. **UX-74:** "I have my own routine" in first run, a quick routine builder, and Settings' "Your own routines" (≤ 40 taps for a 4 × 6 routine; extends `createCustomProgram`) *(ready; owner picked (a) for both choices on 2026-11-30)*

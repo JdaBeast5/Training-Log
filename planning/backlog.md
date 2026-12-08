@@ -1,5 +1,7 @@
 # Backlog
 
+**The rest band reads as a timer (2026-12-08, against v3.794, `origin/Branch-1` d92b9f6).** The owner's screenshots: the bright band at the top of the rest cover didn't read as time running out. He chose to keep a countdown band that reads as one. One item, UX-112 (`needs-owner`: he picks option A, B or C; A is recommended), in a new section before "Tooling and docs". Renders are in `tools/design/rest-band/renders/`. It isn't a stored-data change.
+
 **The warm-up leads the cover (2026-12-08, against v3.790, `origin/Branch-1` 9b2766a).** The owner's phone screenshot: "135 ×5" over an empty bar during a warm-up. **Owner, 2026-12-08: "Go with your recommendations".** Three `ready` items, plus UX-110 (the owner's Duo scrolling report, same day), in a new section before "Tooling and docs":
 - **The next builds, at roadmap 75a20–75a22:**
   - BL-127, the ~40% step hidden when it's under 20 lb over the bar;
@@ -8076,6 +8078,47 @@ Each is split so the owner can answer it alone.
 - **Risk:** medium. It's layout only, nothing stored, and the folded phone layout is guarded by criterion 4.
 - **`WHATS_NEW`:** 'Unfolded, each page scrolls on its own: swipe one while the other is still moving.'
 - **Status:** done (v3.794, PR #420). Went the fallback way: nodes moved into `.split-secondary` at posture change (static markup would have reordered Today, Care and Coach, whose right-page cards partly precede `.split-primary`). Owner retests on the Duo. Flagged: Learn keeps the nested scrollers; global search misses two Learn cards unfolded (older); the two Playwright suites share setup code.
+
+## The rest band reads as a timer (design-engineer, 2026-12-08, against v3.794)
+
+The owner's two phone screenshots of Today resting: "is the color difference at the top on purpose or what am I missing? Seems to be on multiple days." He chose option 2: keep a countdown band, but make it read as a timer. The analysis and three options (A, B, C) are in `design-vision.md` §11; renders are in `tools/design/rest-band/renders/`. UX-111 (the stray "Target" label on the same screen) is the builder's separate item.
+
+### UX-112: The rest band is a track under the numeral (option A)
+- **Why (owner's screenshots, 2026-12-08):** the rest band didn't read as a timer.
+  - `.cover-drain` (UX-08, v3.597; index.html:890 and the markup at 6199) is 10 px of the day's bright ink along the cover's top edge, about 180 px above the numeral it measures.
+  - It has no track behind it, so at 2:30 of 4:00 it's a coloured block across 62% of the top edge.
+  - Quiet's cover and the finish flood use a top stripe as decoration, so the app has taught that a top stripe is ornament.
+  - The bright ink against its deep ink is 2.1–2.9:1; against a light track, blue is 1.03:1 (a hue edge only).
+- **Change (option A, recommended; the owner picks):**
+  - **Markup:** `#coverDrain` moves from the top of `#upNext` into a new `<div class="cover-rest-track" aria-hidden="true">`, placed directly after `.cover-rest-time` inside `#coverRest`. `#coverRest` is `display:contents` while resting, so the track is a flex item right under the numeral (order 0, above the action band); it hides with `#coverRest`. The id, `aria-hidden`, and every listener stay.
+  - **CSS** (near 866–913):
+    - `.cover` gets `--rest-track:color-mix(in srgb, var(--on-rest) 22%, transparent)`, with an `rgba(255,255,255,.22)` fallback declared first. `body.cover-quiet .cover` sets it to 12%.
+    - `.cover-rest-track{position:relative; height:12px; margin-top:14px; border-radius:6px; background:var(--rest-track); overflow:hidden;}`.
+    - `.cover-drain` becomes `position:absolute; inset:0; background:var(--on-rest);`. It keeps `transform-origin:left center`, `transform:scaleX(0)`, `transition:transform 1s linear`, `pointer-events:none`, and the Reduce Motion rule (913) unchanged. The fill is the numeral's ink, not `--spot`.
+    - `.cover:not(.is-resting) .cover-drain{display:none;}` stays (harmless) or goes with the move. The PR says which.
+  - **JS:** none. `syncCoverRest` (index.html:37036) is unchanged and keeps writing `scaleX(left/total)` to `#coverDrain`. Only its comment ("a band along the top") is updated.
+  - **If the owner picks B or C instead:** B is a full-bleed 40 px band before `.cover-rest-label`, with "M:SS left" at the fill's end. It needs a `--rest-left` variable written by `syncCoverRest` and a short/long label class, and the action band must still clear the tab bar (it doesn't at 402×874 on the blue day as rendered). C is one segment per 30 s (60 s past 10 min), built and filled by `syncCoverRest`. The acceptance criteria below change accordingly.
+- **Acceptance criteria:**
+  - **jsdom** (`test-rest-cover.js`, the real cover markup, the real `syncCoverRest` / `restRemainingSeconds`):
+    1. `#coverDrain`'s parent is `.cover-rest-track`, whose previous element sibling is `.cover-rest-time`, inside `#coverRest`. No `.cover-drain` is a direct child of `#upNext`.
+    2. Resting with 150 s left of 240, `#coverDrain.style.transform` is `scaleX(0.6250)`. Not resting, `#coverRest` is hidden, so the track is too.
+    3. The existing UX-08 assertions still hold: the transition is cleared under Reduce Motion, `scaleX(1.0000)` at the start, `scaleX(0.5…)` halfway, and the stylesheet's `transition:transform 1s linear` and Reduce Motion rule.
+    4. The stylesheet's `.cover-drain` background is `var(--on-rest)`, not `var(--spot…)`.
+  - **Playwright** (the real app, the harness's `tday-rest` state, 2:30 of 4:00):
+    5. At 402×874, the track's top is 8–24 px below the rest numeral's bottom. Its width equals the numeral's container width (±1 px). The fill's rendered width ÷ the track's is 0.625 (±0.01).
+    6. The computed fill colour against the composited track colour holds ≥ 3:1 on red, blue, green and yellow days and on Quiet, dark and light.
+    7. `#coverRestAdd` and `#coverRestSkip` are fully above the tab bar at 402×874, and at 466×678 (UX-109's short-screen check, with `elementFromPoint` at their centres).
+    8. Unfolded (the harness's Duo state), the track lies inside the cover block's padding box.
+  - **Sabotage:** move `#coverDrain` back to the top of `#upNext`, and criteria 1 and 5 fail. Set the fill to `var(--spot)`, and criteria 4 and 6 fail (blue: 1.03:1).
+- **Test plan:**
+  - Extend `test-rest-cover.js` (criteria 1–4). Its header comment ("a band along the top") gets a dated note.
+  - Add criteria 5–8 as a Playwright suite (e.g. `test-rest-track-layout.js`, the pattern of `test-cover-short-screen.js`).
+  - Run all suites and `check.sh`.
+- **Visual check:** a harness contact sheet (`node tools/visual/harness.js --base <commit> --today`, plus `--duo`): `tday-rest-*` light and dark, the Duo rest states, and `rest-dark-402-rm` (Reduce Motion). The mock-ups to match are `tools/design/rest-band/renders/A-*.png`.
+- **Files:** `index.html` (the cover CSS near 866–913, the markup at 6199 and 6238, the `syncCoverRest` comment; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** low. It's a markup move and CSS, with no handler, storage or stored-data change.
+- **`WHATS_NEW`:** 'Rest now shows a bar under the time that empties as your rest runs out.'
+- **Status:** needs-owner (the owner picks A, B or C; the design-engineer recommends A). Line numbers are `index.html` at v3.794, `origin/Branch-1` d92b9f6; the build re-greps them.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
