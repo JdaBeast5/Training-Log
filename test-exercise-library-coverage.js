@@ -93,6 +93,8 @@ test('criterion 4: no exerciseInfo key is unreferenced by slots, EXERCISE_SUBS, 
     // 2026-12-08 (v3.788, BL-126): Push-up to Plank was written only in Bodyweight's old 7-day plan. Its library entry stays,
     // for the history logged under it (History and Progress read its cues); it is reachable from no slot or swap now.
     ref.add('Push-up to Plank');
+    // 2026-12-08 (v3.789): Care's own swaps (EXERCISE_SUBSTITUTE_OVERRIDE) are reachable too: Lying Leg Raise (floor) now has an entry.
+    for(const v of Object.values(EXERCISE_SUBSTITUTE_OVERRIDE)) [].concat(v || []).forEach(o => ref.add(o.name));
     __capture.push({unref: Object.keys(exerciseInfo).filter(k => !ref.has(k)), orphans: ${JSON.stringify(ORPHANS)}.filter(k => k in exerciseInfo), size: ref.size});`);
   assert.ok(r.size > 300, 'anchor: the reference set is real');
   assert.deepStrictEqual(r.unref, []);
