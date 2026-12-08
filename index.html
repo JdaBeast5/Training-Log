@@ -5633,6 +5633,10 @@
      foldable half-open like a book), at any width. Still at least 560 tall
      (the short-landscape gym rail it once had to avoid went in v3.654).
      Safari doesn't know the feature, so for it that alternative is false. */
+  /* v3.794 (UX-110): a split tab's right page, gathered into one element only
+     while unfolded (arrangeSplitsForPosture); folded it holds nothing, and as
+     display:contents it would not change the phone layout if it did. */
+  .split-secondary{ display:contents; }
   @media (min-width:760px) and (min-height:560px), (horizontal-viewport-segments: 2) and (min-height:560px){
     :root{
       --wrap-max:1080px; --pane-gap:24px;
@@ -5665,6 +5669,10 @@
     }
     .posture-split > *{ grid-column:2; }
     .posture-split > .split-primary{ grid-column:1; grid-row:1 / -1; }
+    /* v3.794 (UX-110): the right page, a column of its own (so the cards'
+       `order`, e.g. the exercise you are on first, still applies). */
+    .posture-split > .split-secondary{ grid-column:2; grid-row:1 / -1; display:flex; flex-direction:column; min-width:0; }
+    .posture-split > .split-secondary > *{ flex:none; }
     /* TWO PANES THAT SCROLL ON THEIR OWN (v3.509, owner on the Duo: "I want
        the two sides to be able to be scrolled through separately on each
        tab, right now they move together"). While a split tab is showing, the
@@ -5672,6 +5680,10 @@
        date bar stay put, and the tab fills the rest. The tab scrolls itself,
        which moves the right pane; the left pane (.split-primary) is pinned to
        its top and scrolls inside itself. Nothing moves in the DOM.
+       v3.794 (UX-110): on the five split tabs this is superseded below: the
+       right pane is .split-secondary (arrangeSplitsForPosture moves the tab's
+       other nodes into it), a sibling scroller, and the tab doesn't scroll.
+       Learn keeps this arrangement.
        - The tab is a size container, so the left pane can be measured from
          its height (cqh), ending 12px above the tab bar that floats over it.
        - The tab reaches out over the page gutters and pads back in, so card
@@ -5716,6 +5728,24 @@
        reaches 12px into the gutter (padding puts its content back) so the
        "now" rule beside the cover's exercise row isn't cut off. */
     :root body .posture-split > .split-primary.today-session-pane{margin-left:-12px; padding-left:12px;}
+    /* v3.794 (UX-110, owner on the Duo: "I want to move left and right
+       independently without having to wait for the first side to stop").
+       The two pages were nested scrollers (the left one inside the tab, which
+       scrolled the right one), so WebKit handed a swipe on one page to the
+       other while it still glided. Now they are siblings: the tab doesn't
+       scroll, and the right page (.split-secondary) scrolls itself, as the
+       left one does. It reaches 12px into the gap and over the right gutter
+       (padding puts its content back), so card shadows aren't clipped; the
+       coach button's room is its last row. Learn (no .split-secondary) keeps
+       the tab as its scroller. */
+    :root body .wrap > .posture-split:has(> .split-secondary){ overflow:hidden; }
+    :root body .wrap > .posture-split:has(> .split-secondary)::after{ content:none; }
+    :root body .posture-split > .split-secondary{
+      height:100cqh; box-sizing:border-box;
+      overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain;
+      margin:0 calc(-1 * var(--gutter-r)) 0 -12px; padding:0 var(--gutter-r) 0 12px;
+    }
+    :root body .posture-split > .split-secondary::after{ content:''; flex:none; height:calc(var(--above-bar) + 40px); }
     /* v3.723 (UX-82): the page's gutters are the open ones, so the left page
        starts after the rail. (Replaces UX-77's right-anchored header rule:
        the header's buttons are in the rail now.) */
@@ -8168,7 +8198,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.793';
+const APP_VERSION = '3.794';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10408,6 +10438,9 @@ const WHATS_NEW = {
   ]},
   '3.793': { headline: 'Log set stays in reach', points: [
     'On shorter screens, Log set stays clear of the tab bar.',
+  ]},
+  '3.794': { headline: 'Each page scrolls on its own', points: [
+    'Unfolded, each page scrolls on its own: swipe one while the other is still moving.',
   ]},
 };
 
@@ -18129,13 +18162,52 @@ function arrangeFoodForPosture(){
       pane.id = 'foodAddPane';
       pane.className = 'card food-add-pane';
       const primary = view.querySelector(':scope > .split-primary');
-      if(primary) primary.after(pane); else view.insertBefore(pane, view.firstChild);
+      const secondary = view.querySelector(':scope > .split-secondary'); // v3.794 (UX-110): the right page's first thing
+      if(secondary) secondary.prepend(pane);
+      else if(primary) primary.after(pane); else view.insertBefore(pane, view.firstChild);
     }
     nodes.forEach(n => { if(!n._home){ n._home = document.createComment('home:' + n.id); n.before(n._home); } pane.appendChild(n); });
   } else if(pane){
     nodes.forEach(n => { if(n._home) n._home.after(n); });
     pane.remove();
   }
+}
+// v3.794 (UX-110): unfolded, a split tab's two pages scroll as siblings. Every
+// node of the tab but its .split-primary (cards, and the marker comments other
+// code keeps there, such as the cover's home) moves, in order, into one
+// .split-secondary: the right page, its own scroller. Folded, the nodes go back
+// in the order they have THEN (so a card its owner moved while unfolded, like
+// the profile card between its slots, keeps that place): everything up to the
+// last node that stood before .split-primary goes before it again, the rest
+// after it, and the element goes. Moved, never rebuilt: listeners move with the
+// nodes, as Food's and Learn's do. The footer is syncAppFooter's (it ends the
+// right page).
+const SPLIT_VIEW_IDS = ['todayView', 'logView', 'historyView', 'careView', 'coachView'];
+function arrangeSplitsForPosture(){
+  const open = isOpenPosture();
+  for(const id of SPLIT_VIEW_IDS){
+    const view = document.getElementById(id);
+    const primary = view && view.querySelector(':scope > .split-primary');
+    if(!primary) continue;
+    let secondary = view.querySelector(':scope > .split-secondary');
+    if(open){
+      if(!secondary){ secondary = document.createElement('div'); secondary.className = 'split-secondary'; view.appendChild(secondary); }
+      let before = true;
+      for(const node of [...view.childNodes]){
+        if(node === primary){ before = false; continue; }
+        if(node === secondary || node.id === 'appFooter') continue;
+        node._splitBefore = before;
+        secondary.appendChild(node);
+      }
+    } else if(secondary){
+      const nodes = [...secondary.childNodes];
+      let last = -1;
+      nodes.forEach((n, k) => { if(n._splitBefore) last = k; });
+      nodes.forEach((n, k) => { if(k <= last) primary.before(n); else view.insertBefore(n, secondary); });
+      secondary.remove();
+    }
+  }
+  if(typeof syncAppFooter === 'function') syncAppFooter();
 }
 // v3.726 (UX-79): the marker the open screen's one-row chrome keys on
 // (body.open-posture), set from the same query on every posture change.
@@ -18147,11 +18219,12 @@ function syncOpenPostureClass(){
 setTimeout(()=>{
   syncOpenPostureClass();
   arrangeLearnForPosture();
+  arrangeSplitsForPosture(); // v3.794 (UX-110), before Food's: its pane goes first in the right page
   arrangeFoodForPosture(); // v3.761 (UX-86)
   if(window.matchMedia){
     const learnMq = window.matchMedia(OPEN_POSTURE_QUERY);
-    if(learnMq.addEventListener){ learnMq.addEventListener('change', syncOpenPostureClass); learnMq.addEventListener('change', arrangeLearnForPosture); learnMq.addEventListener('change', arrangeFoodForPosture); }
-    else if(learnMq.addListener){ learnMq.addListener(syncOpenPostureClass); learnMq.addListener(arrangeLearnForPosture); learnMq.addListener(arrangeFoodForPosture); }
+    if(learnMq.addEventListener){ learnMq.addEventListener('change', syncOpenPostureClass); learnMq.addEventListener('change', arrangeLearnForPosture); learnMq.addEventListener('change', arrangeSplitsForPosture); learnMq.addEventListener('change', arrangeFoodForPosture); }
+    else if(learnMq.addListener){ learnMq.addListener(syncOpenPostureClass); learnMq.addListener(arrangeLearnForPosture); learnMq.addListener(arrangeSplitsForPosture); learnMq.addListener(arrangeFoodForPosture); }
   }
 }, 0);
 
@@ -47756,11 +47829,13 @@ function findPostureAnchor(root, lineY){
 
 // v3.509: the scrolls that move the app's content: the page's, and on an open
 // foldable a split tab's and its left pane's ([OPEN POSTURE], TWO PANES THAT
-// SCROLL ON THEIR OWN). Not a card's sideways rail.
+// SCROLL ON THEIR OWN), and since v3.794 (UX-110) its right page's
+// (.split-secondary). Not a card's sideways rail.
 function isAppScroll(target){
   return target === document || target === document.documentElement || target === document.body
     || !!(target && target.classList && (target.classList.contains('posture-split')
-      || (target.classList.contains('split-primary') && target.parentElement && target.parentElement.classList.contains('posture-split'))));
+      || ((target.classList.contains('split-primary') || target.classList.contains('split-secondary')) // v3.794 (UX-110)
+        && target.parentElement && target.parentElement.classList.contains('posture-split'))));
 }
 // The nearest of those that actually scrolls el; the page when nothing does.
 function appScrollerOf(el){
@@ -47997,7 +48072,7 @@ function showView(key, opts){
 // html{scroll-behavior:smooth}.
 function scrollAppToTop(behavior){
   const opts = {top:0, left:0, behavior};
-  for(const el of [window, ...document.querySelectorAll('.posture-split, .posture-split > .split-primary')]){
+  for(const el of [window, ...document.querySelectorAll('.posture-split, .posture-split > .split-primary, .posture-split > .split-secondary')]){ // v3.794 (UX-110)
     try{ el.scrollTo(opts); }catch(e){ try{ el.scrollTo(0, 0); }catch(e2){} }
   }
 }
@@ -55252,7 +55327,8 @@ function showCreaseGuide(){
   const half = window.innerWidth / 2;
   const split = document.querySelector('.wrap > .posture-split:not([style*="none"])') || document.querySelector('.posture-split');
   const primary = split && split.querySelector(':scope > .split-primary');
-  const other = split && [...split.children].find(c => !c.classList.contains('split-primary'));
+  const sec = split && split.querySelector(':scope > .split-secondary'); // v3.794 (UX-110): the right page's first card
+  const other = split && [...(sec || split).children].find(c => !c.classList.contains('split-primary') && c.getClientRects().length);
   const leftEdge = primary ? primary.getBoundingClientRect().right : half;
   const rightEdge = other ? other.getBoundingClientRect().left : half;
   const guide = document.createElement('div');
@@ -56679,7 +56755,9 @@ function syncAppFooter(){
   const view = typeof isOpenPosture === 'function' && isOpenPosture()
     ? [...document.querySelectorAll('.wrap > .posture-split')].find(v => v.style.display !== 'none' && !v.classList.contains('view-exit'))
     : null;
-  if(view){ if(view.lastElementChild !== footer) view.appendChild(footer); }
+  // v3.794 (UX-110): the right page is the tab's .split-secondary where there is one.
+  const host = view && (view.querySelector(':scope > .split-secondary') || view);
+  if(host){ if(host.lastElementChild !== footer) host.appendChild(footer); }
   else if(footer.previousSibling !== footer._home) footer._home.after(footer);
 }
 (function watchAppFooterPosture(){
@@ -57032,7 +57110,8 @@ function collectSearchSections(){
   Object.keys(SEARCH_TAB_LABELS).forEach(tab=>{
     const view = document.getElementById(tab + 'View');
     if(!view) return;
-    [...view.querySelectorAll(':scope > .card')].forEach((card, i)=>{
+    // v3.794 (UX-110): unfolded, a split tab's right-page cards are in its .split-secondary.
+    [...view.querySelectorAll(':scope > .card, :scope > .split-secondary > .card')].forEach((card, i)=>{
       const titleEl = card.querySelector('.card-title');
       if(!titleEl) return;
       // Hidden right now means unreachable right now. Autohide, the condition

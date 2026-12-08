@@ -110,9 +110,12 @@ test('UX-84 criterion 1: in the open block the .app-footer rule sets no height, 
   // jsdom garbles env() in the CSSOM, so the sums are read in the source (comments out).
   const block = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
   const sums = block.match(/100cqh[^;]*/g) || [];  // every 100cqh is in the open block (the tab is its size container)
-  assert.strictEqual(sums.length, 5, 'the five pane sums (the left pane and Coach, then both again under the header, and the cover)');
+  // 2026-12-08 (v3.794, UX-110): + the right page's own height (100cqh, no footer term), so 5 -> 6.
+  assert.strictEqual(sums.length, 6, 'the six pane sums (the left pane and Coach, then both again under the header, the cover, and the right page)');
+  assert.ok(sums.includes('100cqh'), 'the right page is the tab\'s height, nothing added');
   for(const s of sums){
     assert.doesNotMatch(s, /safe-area-inset-bottom/, s);
+    if(s === '100cqh') continue; // the right page: its last row is the coach button's room (UX-110)
     assert.match(s, /var\(--above-bar\) - 12px/, s);
   }
 });
