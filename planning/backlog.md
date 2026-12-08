@@ -7996,7 +7996,7 @@ Each is split so the owner can answer it alone.
 - **Files:** `index.html` (`buildWarmupRamp` / where the ramp is indexed and filtered; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Display only, nothing stored.
 - **`WHATS_NEW`:** 'Lighter lifts get a shorter warm-up: no step that is barely heavier than the bar.'
-- **Status:** ready. Owner 2026-12-08, "Go with your recommendations". Roadmap slot 75a20 (first, so UX-108's ladder is built on the trimmed ramp).
+- **Status:** done (v3.791, PR #417). Review fixes in the same version: Restore doesn't count a skipped step the rule hides; Skip records the rule-hidden step (the strip's `data-rule-hidden`). Flagged: ~60% can be 10 lb over the bar at 95 lb (~40% pruned); 9 kg acts as 10 kg.
 
 ### UX-109: Log stays above the tab bar on short screens, warm-up and fields included
 - **Why (design-engineer, from the owner's screenshot, 2026-12-08):** this is a layout bug, not a scroll position.
