@@ -1613,7 +1613,7 @@ The builder's "Flagged, not fixed" notes on PR #63 (BL-01, v3.518), as small ite
 - **Test plan:** as above.
 - **Files:** `test-exercise-substitution.js` only. No `index.html` or `sw.js` change and no version bump, so it runs **outside the build loop** (like TOOL-01): any planning or tooling PR may carry it.
 - **Risk:** none to the app.
-- **Status:** ready (outside the loop)
+- **Status:** done (test only, no version; PR claude/planning-bl-67-jump-guard, 2026-12-08). At v3.790: 0 of 182 EXERCISE_SUBS pairs and 0 of the picker's listed pairs (`listedSubsFor`: home lists and ladder rungs, which `applyExerciseSubs` accepts since v3.766) cross the jump category. The builder added the listed-pairs case for that reason. Sabotage: `'Box Jump': ['Back Squat']` planted in `index.html`'s table fails both cases; a planted pair in the test is a standing case.
 
 ## Added from the exercise-consistency audit (2026-11-08)
 

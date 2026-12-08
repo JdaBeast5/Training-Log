@@ -82,7 +82,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 - **TOOL-01, the visual harness.** Built by the design-engineer and merged by the owner **before slot 11**. **Done** (`tools/visual/` is on `Branch-1`).
 - **The mock-up re-renders** (summit R1, design-engineer B4), before slot 39.
 - **DOC-01:** PRODUCT.md takes the chosen name, once the owner decides it.
-- **BL-67:** a test-only guard that no exercise substitute crosses the jump category (PR #63 flag; added 2026-11-08). Any planning or tooling PR may carry it.
+- **BL-67:** a test-only guard that no exercise substitute crosses the jump category (PR #63 flag; added 2026-11-08). Any planning or tooling PR may carry it. **Done 2026-12-08** (test only).
 
 ### Phase 0: Safety (9 builds, plus 2 if D4 is approved, plus 1 if approved)
 1. BL-01: program gate on goal volume and block accumulation. The allowlist is named, and the test covers every other built-in program and variant. **Done (v3.518, PR #63).**
