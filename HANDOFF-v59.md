@@ -2122,3 +2122,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.778 BL-119 (PR #397):** programs.bodyweight + variants 1-4, 6; BODYWEIGHT_OLD_LAYOUTS_V16, finishBodyweightRebuildMove, MIGRATION_BACKUP_V16_KEY, legacySlotOwners for the default's changed slots. Owner said 'Go'; asked to export a backup before merging.
 - **v3.782 BL-121 (PR #403, on #402):** EXERCISE_REGION_OVERRIDE and EXERCISE_SUBSTITUTE_OVERRIDE +13; SUB_FLOOR_RAISE.
 - **v3.783 UX-107 (PR #404, on #403):** exerciseCategoryLabel(cat, name) reads CARE_TYPE_TAG for core mobility moves.
+- **v3.784–v3.787 BL-122–125 (PRs #405–#408, stacked on #404):** Dip push; `grapple` category (13 drills + Sprawl); Wall Sit core. Owner said 'Go' to the recommended answers. BL-126 (7-day Bodyweight, schema 17) still needs the confirmation sentence and a backup.

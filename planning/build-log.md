@@ -282,3 +282,7 @@ Pre-D1 update, 2026-11-07 (no run, no branch, so no row):
 | 2026-12-07 | v3.778 | BL-119 | #397 | Bodyweight rebuilt (full body 1-3 days, upper/lower 4+, home equipment only); schema 16 move with backup. 7-day unchanged (flagged); RIR label from category tiers (flagged). |
 | 2026-12-08 | v3.782 | BL-121 | #403 | 13 core holds and Triceps Dip flag the joints they load (region + substitute overrides; SUB_FLOOR_RAISE). Owner pulled it forward. Flag: Lying Leg Raise (floor) has no library entry. |
 | 2026-12-08 | v3.783 | UX-107 | #404 | Learn labels core mobility moves as Care does (12 Stretch, 12 Strengthen, 80 Mobility). |
+| 2026-12-08 | v3.784 | BL-122 | #405 | Dip (Bar/Ring) arms -> push (shoulder flag, 150 s compound, Chest & Shoulders). Dip kept out of BL-59's MOVED list (its no-accumulation check). |
+| 2026-12-08 | v3.785 | BL-123 | #406 | 13 grappling drills core -> new grapple across every table; RIR none; 60 s drill/rounds rest; Combat. UX-107's count 80 -> 75. |
+| 2026-12-08 | v3.786 | BL-124 | #407 | Wall Sit squat -> core with Wall Squat's region, substitute and icon entries. |
+| 2026-12-08 | v3.787 | BL-125 | #408 | Sprawl Drills kick -> grapple (owner re-decided BL-59). |
