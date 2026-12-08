@@ -331,4 +331,33 @@ test('UX-33: the pill\'s +15s and × are in the ink (no green or red), 44 pt, an
   // 2026-11-24 (v3.654, UX-17c): "gym mode keeps its green +15s" retired with Gym mode's CSS.
 });
 
+// v3.796 (UX-111, owner's screenshot 2026-12-08): resting with the next set
+// unfilled, "Target" stood over "Rest". The label names the numeral the next
+// set would log, which rest hides, so the label goes too. Real cover markup
+// and the real stylesheet (getComputedStyle). Sabotage: drop the new
+// selector, and the first case fails.
+const UX111 = (() => {
+  const css = [...fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  return cls => {
+    const w = new JSDOM(`<style>${css}</style>${extractElementById(readIndexSource(), 'upNext').replace(' hidden>', '>')}`).window;
+    const card = w.document.getElementById('upNext');
+    card.className = 'cover ' + cls;
+    const label = w.document.getElementById('upNextTargetLabel');
+    label.hidden = false; label.textContent = 'Target';
+    w.document.getElementById('coverRest').hidden = !/is-resting/.test(cls);
+    return { w, display: el => w.getComputedStyle(w.document.getElementById(el)).display };
+  };
+})();
+test('UX-111 criterion 1: resting, the "Target" label is not shown; the rest label and time are', (assert)=>{
+  const r = UX111('is-resting');
+  assert.strictEqual(r.display('upNextTargetLabel'), 'none');
+  assert.notStrictEqual(r.display('coverRest'), 'none', 'anchor: the rest block shows');
+  assert.notStrictEqual(r.w.getComputedStyle(r.w.document.querySelector('.cover-rest-label')).display, 'none');
+});
+test('UX-111 criterion 2: not resting, the label shows as UX-70 has it; a rest day and a finished session still hide it', (assert)=>{
+  assert.notStrictEqual(UX111('').display('upNextTargetLabel'), 'none');
+  assert.strictEqual(UX111('is-rest').display('upNextTargetLabel'), 'none');
+  assert.strictEqual(UX111('is-done').display('upNextTargetLabel'), 'none');
+});
+
 run();
