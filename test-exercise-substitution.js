@@ -386,4 +386,39 @@ test('BL-111 criterion 5: suggestSubstitute: a pull on Bodyweight is Scapular Re
   for(const a of calls) assert.match(a, /,\s*activeProgram\s*$/);
 });
 
+// BL-67 (BL-01 follow-up, test only): applyGoalVolume's jump rule reads the
+// AUTHORED name's category, because goal volume runs before applyExerciseSubs.
+// So no swap may cross the jump boundary: a jump swapped into a squat slot
+// would take a goal set, and a squat swapped into a jump slot would lose one.
+// Checked over EXERCISE_SUBS (the spec) and over every list applyExerciseSubs
+// accepts since v3.766 (listedSubsFor: home lists and ladder rungs), with the
+// real exerciseInfo. Sabotage: add 'Box Jump': ['Back Squat'] to the extracted
+// table, and the first case fails naming that pair.
+const JUMP_FIX = 'drop the pair, or move applyGoalVolume\'s jump check after substitution (ex.__originalName tells the two apart)';
+function jumpCrossings(extra = ''){
+  return runSandbox([extractConst(src, 'exerciseInfo'), extractConst(src, 'programs'), ...staticChunks, extra], `
+    const J = n => (exerciseInfo[n] || {}).category === 'jump';
+    const subs = {pairs: 0, cross: []}, listed = {pairs: 0, cross: []};
+    for(const [o, alts] of Object.entries(EXERCISE_SUBS)) for(const a of alts){ subs.pairs++; if(J(o) !== J(a)) subs.cross.push(o + ' -> ' + a); }
+    for(const p of ['strength', ...Object.keys(HOME_EXERCISE_SUBS)]) for(const n of Object.keys(exerciseInfo)) for(const a of (listedSubsFor(n, p) || [])){
+      listed.pairs++; if(J(n) !== J(a)) listed.cross.push(p + ': ' + n + ' -> ' + a);
+    }
+    __capture.push({subs, listed, jumps: Object.values(exerciseInfo).filter(i => i.category === 'jump').length});`)[0];
+}
+test('BL-67: no EXERCISE_SUBS pair crosses the jump category', (assert)=>{
+  const r = jumpCrossings();
+  assert.ok(r.subs.pairs >= 1, 'anchor: compared ' + r.subs.pairs + ' pairs');
+  assert.ok(r.jumps >= 1, 'anchor: ' + r.jumps + ' jump exercises in the library');
+  assert.deepStrictEqual(r.subs.cross, [], 'these swaps cross the jump category: ' + JUMP_FIX);
+});
+test('BL-67: no list the picker offers (home lists, ladder rungs) crosses the jump category', (assert)=>{
+  const r = jumpCrossings();
+  assert.ok(r.listed.pairs > r.subs.pairs, 'anchor: compared ' + r.listed.pairs + ' listed pairs');
+  assert.deepStrictEqual(r.listed.cross, [], 'these swaps cross the jump category: ' + JUMP_FIX);
+});
+test('BL-67 sabotage anchor: a planted Box Jump -> Back Squat pair is caught and named', (assert)=>{
+  const r = jumpCrossings("EXERCISE_SUBS['Box Jump'] = ['Back Squat'];");
+  assert.deepStrictEqual(r.subs.cross, ['Box Jump -> Back Squat']);
+});
+
 run();
