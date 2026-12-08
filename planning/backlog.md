@@ -7949,7 +7949,7 @@ Each is split so the owner can answer it alone.
 - **Files:** `index.html` (`buildWarmupRamp`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-warmup-ramp-and-plates.js`.
 - **Risk:** low. Display only, nothing stored.
 - **`WHATS_NEW`:** 'The lightest lifts lose the warm-up step that was barely heavier than the bar too.'
-- **Status:** ready. Owner 2026-12-08, "Go with your recommendation".
+- **Status:** done (v3.795, PR #421). Review fixes in the same version: the top step after the bar always shows (a 65 lb bar at 95 lb); a rule-hidden step with a logged value or tick shows (`keepLoggedRampSteps`). Skip still records rule-hidden steps (Skip is for the day).
 
 ### UX-108: While a warm-up is next, the cover is the warm-up step (option D)
 - **Why (owner's screenshot, 2026-12-08):**
