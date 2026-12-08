@@ -1122,9 +1122,11 @@
   .cover.is-resting .cover-rest-btn{min-height:56px;}
   /* On a short screen the cover outgrows it whatever the order, so the chips
      go back under the band: Log stays on the first screen (320 × 568). */
-  @media (max-height: 700px){ .cover-chips, .cover-caution{order:3;} }
+  /* v3.793 (UX-109): the fields and the warm-up line go under it too, or they
+     push Log under the tab bar (the Duo's front screen, 466 × 678). */
+  @media (max-height: 700px){ .cover-chips, .cover-caution, .cover-fields-wrap, .cover-warmup{order:3;} }
   /* v3.656 (UX-62, owner C+ 2026-11-24): the warm-up step, one line above Log
-     in the cover's ink. Done ticks it (the chip's own handler, with Undo);
+     in the cover's ink (under it on a screen 700 px tall or less: v3.793, UX-109). Done ticks it (the chip's own handler, with Undo);
      Skip hides the ramp for today. The big number and Log stay the working set. */
   .cover-warmup{display:flex; align-items:center; gap:8px; margin-top:14px;}
   .cover-warmup[hidden], .cover.is-resting .cover-warmup{display:none;}
@@ -8166,7 +8168,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.792';
+const APP_VERSION = '3.793';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10403,6 +10405,9 @@ const WHATS_NEW = {
   ]},
   '3.792': { headline: 'Warm-ups lead Today', points: [
     'Warm-ups lead Today: the big number, the bar and the button all show the warm-up you\'re on, with your working set at the end of the line.',
+  ]},
+  '3.793': { headline: 'Log set stays in reach', points: [
+    'On shorter screens, Log set stays clear of the tab bar.',
   ]},
 };
 
