@@ -7937,6 +7937,20 @@ Each is split so the owner can answer it alone.
 - **Line numbers** are `index.html` at v3.790, `origin/Branch-1` 9b2766a. Every build re-greps them.
 - **Stored data:** none of these is a stored-data change.
 
+### BL-128: No warm-up step barely heavier than the bar, at any percentage (BL-127 follow-up)
+- **Why (builder flag on PR #417, 2026-12-08):** BL-127 hides only the ~40% step. At 95 lb, ~40% is already pruned (it would be under the bar), and ~60% snaps to 55, 10 lb over the bar, so the ramp still reads 45, 55, 75.
+- **Owner, 2026-12-08:** "Go with your recommendation". The recommendation: any step after the bar that is less than 20 lb (9 kg) over it is hidden by the same rule. Steps ascend, so only the bottom steps can match, and at the 95 lb minimum the ~80% step is still 30 lb over, so the bar never stands alone.
+- **Change:** in `buildWarmupRamp`, BL-127's rule applies to every step but the bar, not just `~40%`. Same marking (`ruleHidden`), same positions (hidden after `indexRampSteps`).
+- **Acceptance criteria:**
+  1. At 95 lb on a 45 bar, the rows are 45×8 and 75×2; the hidden ~60% keeps its idx.
+  2. 135 lb and 225 lb are unchanged from v3.794 (45/80/110, and all four).
+  3. kg: at 43 kg on a 20 kg bar, ~60% (25 kg) is hidden and ~80% (35 kg) shows.
+  4. **Sabotage:** limit the rule to `~40%` again, and criterion 1 fails.
+- **Files:** `index.html` (`buildWarmupRamp`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-warmup-ramp-and-plates.js`.
+- **Risk:** low. Display only, nothing stored.
+- **`WHATS_NEW`:** 'The lightest lifts lose the warm-up step that was barely heavier than the bar too.'
+- **Status:** ready. Owner 2026-12-08, "Go with your recommendation".
+
 ### UX-108: While a warm-up is next, the cover is the warm-up step (option D)
 - **Why (owner's screenshot, 2026-12-08):**
   - At the rack the only question is what to load now (exercise-auditor). The cover answers it twice and disagrees with itself: the numeral and fields show the working set, and the plates show the step.
