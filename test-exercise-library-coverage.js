@@ -90,6 +90,9 @@ test('criterion 4: no exerciseInfo key is unreferenced by slots, EXERCISE_SUBS, 
     for(const v of Object.values(REGION_RELIEF)) v.forEach(x => ref.add(x));
     for(const l of PROGRESSION_LADDERS) l.forEach(x => ref.add(x)); // 2026-12-07 (v3.766, BL-44): a ladder's rungs are reached through Swap
     for(const [k, v] of Object.entries(HOME_EXERCISE_SUBS_SHARED)){ ref.add(k); v.forEach(x => ref.add(x)); } // 2026-12-07 (v3.775, BL-118): so are the home lists (Towel Door Row, Diamond Push-up)
+    // 2026-12-08 (v3.788, BL-126): Push-up to Plank was written only in Bodyweight's old 7-day plan. Its library entry stays,
+    // for the history logged under it (History and Progress read its cues); it is reachable from no slot or swap now.
+    ref.add('Push-up to Plank');
     __capture.push({unref: Object.keys(exerciseInfo).filter(k => !ref.has(k)), orphans: ${JSON.stringify(ORPHANS)}.filter(k => k in exerciseInfo), size: ref.size});`);
   assert.ok(r.size > 300, 'anchor: the reference set is real');
   assert.deepStrictEqual(r.unref, []);
