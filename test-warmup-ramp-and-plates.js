@@ -147,12 +147,13 @@ test('kg mode: buildGenericWarmupRamp rounds to 2.5 kg increments, not the lb 5 
 // visibleRampSteps and buildWarmupRampRowsHtml (the rendered rows).
 // Sabotage: move the rule into pruneRampSteps, and criterion 3 fails (the
 // ~60% row reads the ~40% step's saved 55).
-const BL127 = [...chunks, extractFunction(src, 'escapeHtml'), extractFunction(src, 'warmupRepsValue'), extractFunction(src, 'buildWarmupRampRowsHtml')];
+const BL127 = [...chunks, extractFunction(src, 'escapeHtml'), extractFunction(src, 'warmupRepsValue'), extractFunction(src, 'buildWarmupRampRowsHtml'), extractFunction(src, 'keepLoggedRampSteps') /* v3.795 (BL-128) */];
 function bl127(workingLb, saved, setup = ''){
   const { runJsdom } = require('./testHelpers.js');
   const { window, document } = runJsdom('<div id="r"></div>', "var weightUnit = 'lb'; var equipmentProfile = null;", [...BL127, setup]);
   const ramp = window.eval(`indexRampSteps(buildWarmupRamp(${workingLb}, 'Back Squat'))`);
-  document.getElementById('r').innerHTML = window.eval(`buildWarmupRampRowsHtml(visibleRampSteps(indexRampSteps(buildWarmupRamp(${workingLb}, 'Back Squat')), []), ${JSON.stringify(saved || [])})`);
+  // As renderWorkout does since v3.795 (BL-128): a logged step the rule hides shows after all.
+  document.getElementById('r').innerHTML = window.eval(`buildWarmupRampRowsHtml(visibleRampSteps(indexRampSteps(keepLoggedRampSteps(buildWarmupRamp(${workingLb}, 'Back Squat'), ${JSON.stringify(saved || [])})), []), ${JSON.stringify(saved || [])})`);
   const rows = [...document.querySelectorAll('#r .warmup-set-row')].map(r => ({label: r.dataset.stepLabel, idx: +r.dataset.stepIdx,
     w: r.querySelector('.warmup-weight').value, reps: r.querySelector('.warmup-reps').value}));
   return {ramp, rows};
@@ -180,7 +181,9 @@ test('BL-127 criterion 3: an entry saved under the old ramp (warmups[2] = 80x3) 
   assert.ok(sixty, 'anchor: a ~60% row');
   assert.strictEqual(sixty.idx, 2);
   assert.strictEqual(sixty.w + 'x' + sixty.reps, '80x3');
-  assert.ok(!rows.some(r => r.w === '55'), 'the hidden step\'s saved 55 shows on no row');
+  // 2026-12-08 (v3.795, BL-128): a logged step the rule hides shows after all, so its
+  // saved 55 is back, on its own ~40% row only (never on ~60%'s).
+  assert.deepStrictEqual(rows.filter(r => r.w === '55').map(r => r.label + '@' + r.idx), ['~40%@1']);
 });
 test('BL-127 criterion 4: kg mode, 60 kg on a 20 kg bar: ~40% (25 kg, 5 over) is hidden; 100 kg keeps its ~40% (40, 20 over)', (assert)=>{
   const setup = "weightUnit = 'kg';";
@@ -204,6 +207,52 @@ test('BL-127: buildGenericWarmupRamp is unchanged (no step is rule-hidden); one 
   assert.ok(!/ruleHidden/.test(extractFunction(src, 'pruneRampSteps')), 'not in pruneRampSteps');
 });
 
+// v3.795 (BL-128, owner "Go with your recommendation"): BL-127's rule applies
+// to every step after the bar, not just ~40%. At 95 lb ~40% is already pruned
+// (under the bar) and ~60% snapped to 55, 10 over the bar. Sabotage: limit the
+// rule to ~40% again, and the 95 lb case fails.
+test('BL-128 criterion 1: at 95 lb on a 45 bar the rows are 45x8 and 75x2; the hidden ~60% (55) keeps its idx', (assert)=>{
+  const {ramp, rows} = bl127(95);
+  assert.deepStrictEqual(rows.map(r => r.w + 'x' + r.reps), ['45x8', '75x2']);
+  const sixty = ramp.find(s => s.label === '~60%');
+  assert.ok(sixty, 'anchor: ~60% is computed');
+  assert.strictEqual(sixty.weight, 55);
+  assert.strictEqual(sixty.ruleHidden, true);
+  assert.deepStrictEqual(rows.map(r => r.idx), [0, sixty.idx + 1], 'the ~80% row keeps the idx after the hidden step');
+  assert.ok(rows.length >= 2, 'something after the bar always shows');
+});
+test('BL-128 criterion 2: 135 lb and 225 lb are as before (45/80/110; all four)', (assert)=>{
+  assert.deepStrictEqual(bl127(135).rows.map(r => r.w), ['45', '80', '110']);
+  assert.deepStrictEqual(bl127(225).rows.map(r => r.w), ['45', '90', '135', '180']);
+});
+test('BL-128 criterion 3: kg, 43 kg on a 20 kg bar: ~60% (25 kg, 5 over) is hidden, ~80% (35 kg) shows', (assert)=>{
+  const r = bl127(43 / 0.453592, [], "weightUnit = 'kg';");
+  assert.strictEqual(r.ramp[0].weight, 20, 'anchor: a 20 kg bar');
+  const sixty = r.ramp.find(s => s.label === '~60%');
+  assert.strictEqual(sixty.weight, 25);
+  assert.strictEqual(sixty.ruleHidden, true);
+  assert.deepStrictEqual(r.rows.map(x => x.w), ['20', '35']);
+});
+
+test('BL-128 review: a 65 lb bar at 95 lb keeps its one step after the bar (75, 10 over): the bar is never the whole ramp', (assert)=>{
+  const r = bl127(95, [], "equipmentProfile = { lb: { bar: 65, plates: [45,35,25,10,5,2.5] } };");
+  assert.strictEqual(r.ramp[0].weight, 65, 'anchor: a 65 lb bar');
+  assert.ok(r.rows.length >= 2, 'a step after the bar: ' + r.rows.map(x => x.w).join(', '));
+  assert.strictEqual(r.rows[r.rows.length - 1].w, '75');
+});
+test('BL-128 review: a step logged before the rule hid it still shows, with its logged values (95 lb, ~60% 55x3 done)', (assert)=>{
+  const saved = [{weight: 45, reps: 8, done: true}, {weight: 55, reps: 3, done: true}];
+  const r = bl127(95, saved);
+  assert.deepStrictEqual(r.rows.map(x => x.w + 'x' + x.reps), ['45x8', '55x3', '75x2']);
+  assert.deepStrictEqual(bl127(95, [{weight: 45, reps: 8, done: true}]).rows.map(x => x.w), ['45', '75'], 'anchor: not logged, still hidden');
+});
+
+test('BL-128 review anchor: renderWorkout keeps logged steps (one real call, comments stripped) and builds the visible rows from them', (assert)=>{
+  const rw = extractFunction(src, 'renderWorkout').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  assert.strictEqual((rw.match(/\bkeepLoggedRampSteps\(ramp, saved\)/g) || []).length, 1);
+  assert.match(rw, /visibleRampSteps\(indexRampSteps\(shownRamp\), skipped\)/);
+});
+
 // v3.791 (BL-127) review fixes, each run from renderWorkout's / the strip
 // wiring's own statements (anchored: exactly one slice each).
 //  - "Restore N hidden steps" doesn't count a skipped label the rule also
@@ -225,7 +274,8 @@ test('BL-127 review: Restore counts only steps that can come back; the strip nam
   const strip = (workingLb, skipped) => {
     const { window, document } = require('./testHelpers.js').runJsdom('<div id="r"></div>', "var weightUnit = 'lb'; var equipmentProfile = null;", [...BL127,
       `function run(){ const ramp = buildWarmupRamp(${workingLb}, 'Back Squat'); const skipped = ${JSON.stringify(skipped)};
-        const visibleSteps = visibleRampSteps(indexRampSteps(ramp), skipped); const warmupSetsEnabled = true, isFallback = false;
+        const shownRamp = keepLoggedRampSteps(ramp, []); /* v3.795 (BL-128): renderWorkout's line before the slice */
+        const visibleSteps = visibleRampSteps(indexRampSteps(shownRamp), skipped); const warmupSetsEnabled = true, isFallback = false;
         const rampBasis = {from: 'logged'}; const rampRows = ''; const ex = {name: 'Back Squat'}, priorSourceLabel = '';
         function buildWarmupNudgeHtml(){ return 'nudge'; } let warmupHtml = '';
         ${text}
