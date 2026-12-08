@@ -7765,7 +7765,7 @@ Each is split so the owner can answer it alone.
 - **Files:** `content-exercises.js` (162), `index.html` (`APP_VERSION`; `WHATS_NEW`: "Dips now count as chest and shoulder work and rest like a press; past weeks' muscle totals are counted the same way."), `sw.js`, the tests.
 - **Risk:** low in code, visible in history: the Arms and Chest & Shoulders weekly totals of past weeks shift for anyone who logged dips. **Guards:** `test-category-corrections.js` criterion 4 (table sweep), `test-exercise-substitution.js`, `test-noweight-consistency.js`, `test-safety-cues.js`, `test-rir-target-label.js`, `test-rest-units.js`.
 - **Sources:** [MCK21].
-- **Status:** needs-owner. **Question:** "Move Dip (Bar/Ring) from Arms to Push, so it rests and reads like a press and flags a resting shoulder, knowing that past weeks' Arms and Chest & Shoulders set totals are recounted that way?" Recommendation: yes.
+- **Status:** done (v3.784, PR #405; owner yes 2026-12-08, "Go" on the recommended answers); was needs-owner. **Question:** "Move Dip (Bar/Ring) from Arms to Push, so it rests and reads like a press and flags a resting shoulder, knowing that past weeks' Arms and Chest & Shoulders set totals are recounted that way?" Recommendation: yes.
 
 ### BL-123: Grappling drills get their own `grapple` category — **new category; changes past muscle-group totals**
 - **Why (exercise-auditor, audit B #2–14 and C1):** 13 partner technique drills are filed `core`, so Learn calls them "Core" and Care flags only Lower Back:
@@ -7813,7 +7813,7 @@ Each is split so the owner can answer it alone.
   - **Guards:** the criterion-4 sweep, `test-rest-units.js`, `test-rest-tier-parsing.js`, `test-rir-target-label.js`, `test-session-time-estimate.js` (Grappling's time estimate changes; re-pin it with a note if pinned), `test-year-recap.js`.
   - **History:** past Core totals shift for anyone who logged these drills.
 - **Sources:** [BJJ24], [CMP11], [PRAC].
-- **Status:** needs-owner. **Question:** "Give the 13 grappling drills their own Grappling category, so they flag knees, shoulders, elbows and neck, rest 60 s and count as Combat instead of Core, knowing past weeks' Core totals drop by those drill sets?" Recommendation: yes.
+- **Status:** done (v3.785, PR #406; owner yes 2026-12-08, "Go" on the recommended answers); was needs-owner. **Question:** "Give the 13 grappling drills their own Grappling category, so they flag knees, shoulders, elbows and neck, rest 60 s and count as Combat instead of Core, knowing past weeks' Core totals drop by those drill sets?" Recommendation: yes.
 
 ### BL-124: Wall Sit is a hold (`squat` → `core`) — **changes past muscle-group totals**
 - **Why (exercise-auditor, audit B #16):** Wall Sit is the same isometric hold as Wall Squat (isometric), which BL-40 filed `core` under BL-59's hold rule. As `squat`, Wall Sit:
@@ -7847,7 +7847,7 @@ Each is split so the owner can answer it alone.
 - **Test plan:** extend `test-category-corrections.js` (`MOVED.core` gains Wall Sit) and `test-region-override.js` (the count). **Sabotage:** drop the region override, and criterion 2 fails (`['Lower Back']`).
 - **Files:** `content-exercises.js`, `index.html` (`EXERCISE_REGION_OVERRIDE`, `EXERCISE_SUBSTITUTE_OVERRIDE`, `EXERCISE_MOVE`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** low. Only Hypertension users who picked the Wall Sit swap (`exercise-sub:medical:hypertension:d5:3`) see a different rest. **Guards:** `test-region-override.js`, `test-medical-progression-notes.js`, `test-safety-cues.js`.
-- **Status:** needs-owner. **Question:** "File Wall Sit as a hold (Core), like Wall Squat, so it stops counting as quad volume and resting like a squat, knowing past weeks' Quads and Core totals are recounted that way?" Recommendation: yes.
+- **Status:** done (v3.786, PR #407; owner yes 2026-12-08, "Go" on the recommended answers); was needs-owner. **Question:** "File Wall Sit as a hold (Core), like Wall Squat, so it stops counting as quad volume and resting like a squat, knowing past weeks' Quads and Core totals are recounted that way?" Recommendation: yes.
 
 ### BL-125: Sprawl Drills move from Striking to Grappling (`kick` → `grapple`) — **re-opens BL-59**
 - **Why (exercise-auditor, audit B #15):** Sprawl Drills are takedown defence. BL-59 filed them `kick` because no grappling category existed, so Learn labels them "Striking". They're in Grappling and MMA.
@@ -7864,7 +7864,7 @@ Each is split so the owner can answer it alone.
 - **Test plan:** `test-category-corrections.js`: `MOVED.kick` → `MOVED.grapple` for Sprawl, with a dated note that the owner re-decided BL-59. The group pin (Combat) stays. **Sabotage:** revert the category, and criterion 1 fails.
 - **Files:** `content-exercises.js`, `index.html` (`APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Combat totals are unchanged. A resting ankle stops flagging sprawls; the audit accepts that, since a sprawl loads hips and shoulders more than the ankle.
-- **Status:** needs-owner (after BL-123). **Question:** "Move Sprawl Drills from Striking to the new Grappling category, re-opening BL-59's choice, or keep it under Striking?" Recommendation: move it; keeping `kick` is a fine answer too.
+- **Status:** done (v3.787, PR #408; owner yes 2026-12-08, "Go" on the recommended answers); was needs-owner (after BL-123). **Question:** "Move Sprawl Drills from Striking to the new Grappling category, re-opening BL-59's choice, or keep it under Striking?" Recommendation: move it; keeping `kick` is a fine answer too.
 
 ### BL-126: The 7-day Bodyweight plan is the 6-day plan plus an easy walk-and-mobility day — **stored-data change**
 - **Why (exercise-auditor, audit F; BL-119's own flag):** BL-119 rebuilt Bodyweight's default and its 1–4 and 6-day plans, but left the 7-day plan on the old Push / Pull / Legs layout. That layout has Pull-ups and Chin-ups (a bar), Triceps Dip on a chair, and each muscle once a week. The app's rule for every other program's 7-day plan is "n=7 shares n=6's training days, and the extra slot is a light rest-tagged day" (`test-configurable-training-days.js` 105–112). The variant's own `short` and `overview` already describe exactly that, so today they're untrue.
