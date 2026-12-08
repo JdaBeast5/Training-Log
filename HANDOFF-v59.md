@@ -2123,3 +2123,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.782 BL-121 (PR #403, on #402):** EXERCISE_REGION_OVERRIDE and EXERCISE_SUBSTITUTE_OVERRIDE +13; SUB_FLOOR_RAISE.
 - **v3.783 UX-107 (PR #404, on #403):** exerciseCategoryLabel(cat, name) reads CARE_TYPE_TAG for core mobility moves.
 - **v3.784–v3.787 BL-122–125 (PRs #405–#408, stacked on #404):** Dip push; `grapple` category (13 drills + Sprawl); Wall Sit core. Owner said 'Go' to the recommended answers. BL-126 (7-day Bodyweight, schema 17) still needs the confirmation sentence and a backup.
+- **v3.788 BL-126 (PR #409, on #408):** bodyweight[7] = [6] + Mobility & Easy Cardio d7; BODYWEIGHT_OLD_LAYOUTS_V17, finishBodyweight7Move, MIGRATION_BACKUP_V17_KEY, bodyweight7MovePending; SCHEMA_VERSION 17.
