@@ -64,7 +64,8 @@ test('criterion 5: every EXERCISE_REGION_OVERRIDE key is an exerciseInfo key, an
   const r = sbx(`__capture.push({keys: Object.keys(EXERCISE_REGION_OVERRIDE), missing: Object.keys(EXERCISE_REGION_OVERRIDE).filter(k => !exerciseInfo[k]),
     regions: [...new Set(Object.values(EXERCISE_REGION_OVERRIDE).flat())]});`);
   // 2026-12-07 (v3.782, BL-121): 25 -> 38.
-  assert.strictEqual(r.keys.length, 38, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782)');
+  // 2026-12-08 (v3.786, BL-124): 38 -> 39.
+  assert.strictEqual(r.keys.length, 39, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786)');
   assert.deepStrictEqual(r.missing, []);
   // The Care region picker's own option labels (the strings resting regions are stored as).
   const picker = indexOnly.slice(indexOnly.indexOf('<select id="careRegion"'), indexOnly.indexOf('</select>', indexOnly.indexOf('<select id="careRegion"')));

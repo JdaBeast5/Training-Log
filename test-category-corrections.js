@@ -20,7 +20,7 @@ const sandbox = body => runSandbox(CHUNKS, body)[0];
 
 const MOVED = {
   shoulder: ['Band External Rotation', 'Scapular Retraction', 'Band Pull-Apart'],
-  core: ['Deep Squat Hold', 'Chair Pose', 'Horse Stance Hold (Mabu)', 'Bow Stance Transitions (Gong Bu)', 'Chaturanga', 'Wall Slides', 'Shoulder CARs', 'Band Dislocates'],
+  core: ['Deep Squat Hold', 'Chair Pose', 'Horse Stance Hold (Mabu)', 'Bow Stance Transitions (Gong Bu)', 'Chaturanga', 'Wall Slides', 'Shoulder CARs', 'Band Dislocates', 'Wall Sit' /* 2026-12-08 (v3.786, BL-124): was squat */],
   kick: ['Sprawl Drills'],
   calf: ['Calf Raise', 'Standing Calf Raise', 'Eccentric Heel Drop', 'Single-Leg Calf Raise'],
   'isolation-leg': ['Leg Extension'],
@@ -133,6 +133,29 @@ test('BL-123: grapple flags the grappling joints, swaps to Bird Dog, has no RIR,
   const [labels] = runSandbox([INFO, extractConst(src, 'RB_CATEGORY_LABELS'), extractConst(src, 'EXERCISE_MOVE'), extractConst(src, 'CARE_TYPE_TAG'), extractFunction(src, 'exerciseCategoryLabel')],
     `__capture.push([exerciseCategoryLabel('grapple'), exerciseCategoryLabel('grapple', 'Hip Escape (Shrimping)')]);`);
   assert.deepStrictEqual(labels, ['Grappling', 'Grappling'], 'not "Mobility" (UX-107 reads only core)');
+});
+
+// v3.786 (BL-124, owner yes 2026-12-08): Wall Sit is a hold (`core`), with
+// Wall Squat (isometric)'s region, substitute and icon entries. Sabotage: drop
+// its region override, and it flags ['Lower Back'].
+test('BL-124: Wall Sit is core, flags knee and hip, has no swap, rests 45 s as mobility, is not warm-up eligible, keeps the squat icon, and is still the squat swap', (assert)=>{
+  const fs = require('fs'), path = require('path');
+  const r = sandbox(`__capture.push({cat: exerciseInfo['Wall Sit'].category, regions: regionsForExercise('Wall Sit', exerciseInfo['Wall Sit'].category),
+    warm: WARMUP_ELIGIBLE_CATEGORIES.includes(exerciseInfo['Wall Sit'].category)});`);
+  assert.strictEqual(r.cat, 'core');
+  assert.deepStrictEqual(r.regions, ['Knee', 'Hip']);
+  assert.strictEqual(r.warm, false);
+  const [sub] = runSandbox([extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE','EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
+    extractFunction(src, 'suggestSubstitute')], `__capture.push([suggestSubstitute('core', 'Wall Sit', ['Knee']), suggestSubstitute('squat', 'Back Squat', ['Knee']).name]);`);
+  assert.deepStrictEqual(sub, [null, 'Wall Sit']);
+  const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
+  const [sec] = runSandbox([INFO, ...['WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT'].map(c => extractConst(src, c)), extractConst(src, 'EXERCISE_MOVE'),
+    ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'parseSetCount', 'getDefaultRestSeconds'].map(f => extractFunction(src, f))],
+    `__capture.push(getDefaultRestSeconds({name: 'Wall Sit', sets: '3×30s', noWeight: true}));`);
+  assert.strictEqual(sec, 45);
+  const [icons] = runSandbox([extractConst(src, 'EXERCISE_MOVE'), extractConst(src, 'MOVEMENT_ICONS'), extractConst(src, 'CAT_TO_ICON'), extractConst(src, 'CATEGORY_ICONS'), extractFunction(src, 'getExerciseIcon')],
+    `__capture.push(getExerciseIcon('Wall Sit', 'core') === getExerciseIcon('Wall Squat (isometric)', 'core') && !!getExerciseIcon('Wall Sit', 'core'));`);
+  assert.strictEqual(icons, true);
 });
 
 run();
