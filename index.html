@@ -1128,10 +1128,19 @@
      Skip hides the ramp for today. The big number and Log stay the working set. */
   .cover-warmup{display:flex; align-items:center; gap:8px; margin-top:14px;}
   .cover-warmup[hidden], .cover.is-resting .cover-warmup{display:none;}
-  .cover-warmup-step{flex:1 1 auto; min-width:0; font-family:var(--font-display); font-size:24px; font-weight:700; line-height:1.1;}
-  .cover-warmup-step small{display:block; font-family:var(--font-sans); font-size:var(--meta-on-spot); font-weight:600;}
+  .cover-warmup-note{flex:1 1 auto; min-width:0; font-size:var(--meta-on-spot); font-weight:600;} /* v3.792 (UX-108) */
   .cover-warmup button{flex:0 0 auto; min-width:44px; min-height:44px; padding:0 14px; border-radius:var(--r-control); background:none; color:inherit; font:inherit; font-size:16px; font-weight:600; cursor:pointer; border:0;}
-  .cover-warmup .cover-warmup-done{border:1.5px solid currentColor;}
+  .cover-warmup .cover-warmup-skip{border:1.5px solid currentColor;} /* v3.792 (UX-108): Skip warm-up is the line's one action */
+  /* v3.792 (UX-108): while a warm-up step is next, the label over the numeral is the ramp's ladder
+     ("45 › 75 › 110 › 145 › 182.5×5"): done steps dimmed and struck, the step ringed, the working set
+     last in full ink. RPE is the working set's, so it is hidden. */
+  .cover-target-label.is-ladder{display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font-variant-numeric:tabular-nums;}
+  .cover-ladder-step{opacity:0.7;}
+  .cover-ladder-step.is-done{opacity:0.45; text-decoration:line-through;}
+  .cover-ladder-step.is-now{opacity:1; padding:0 7px; border-radius:999px; box-shadow:0 0 0 1.5px currentColor inset;}
+  .cover-ladder-work{opacity:1; font-weight:700;}
+  .cover-ladder-sep{opacity:0.45;}
+  .cover.is-warmup .up-next-field[data-field="rpe"]{display:none;}
   /* v3.658 (UX-64): a drop set offered after a lift's last set, one line above
      Log (renderCoverDrop). It stands in for the warm-up line while it shows. */
   .cover-drop{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:14px;}
@@ -6216,11 +6225,15 @@
       <button type="button" class="cover-drop-log" id="coverDropLog">Log drop</button>
       <button type="button" class="cover-drop-skip" id="coverDropSkip">Not now</button>
     </div>
-    <!-- v3.656 (UX-62): the warm-up step still to do, when this lift has one (renderCoverWarmup). -->
+    <!-- v3.656 (UX-62): the warm-up step still to do, when this lift has one (renderCoverWarmup).
+         v3.792 (UX-108, owner D 2026-12-08): the cover IS the step (numeral, plates, fields, and
+         "Warm-up done" on the primary button), so this line only says warm-ups don't count, with
+         Skip warm-up. Done is hidden, as the spec has it: the primary button replaces it
+         (its listener stays, so a stale tap still finds the step). -->
     <div class="cover-warmup" id="coverWarmup" hidden>
-      <span class="cover-warmup-step"><small id="coverWarmupOf"></small><span id="coverWarmupStep"></span></span>
-      <button type="button" class="cover-warmup-done" id="coverWarmupDone">Done</button>
-      <button type="button" class="cover-warmup-skip" id="coverWarmupSkip" aria-label="Skip the warm-up">Skip</button>
+      <span class="cover-warmup-note" id="coverWarmupNote">Warm-ups don't count toward your sets</span>
+      <button type="button" class="cover-warmup-done" id="coverWarmupDone" hidden>Done</button>
+      <button type="button" class="cover-warmup-skip" id="coverWarmupSkip">Skip warm-up</button>
     </div>
     <div class="cover-log">
       <button type="button" class="save-btn cover-go" id="upNextLog">Log set</button>
@@ -8153,7 +8166,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.791';
+const APP_VERSION = '3.792';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10387,6 +10400,9 @@ const WHATS_NEW = {
   ]},
   '3.791': { headline: 'Shorter warm-ups for lighter lifts', points: [
     'Lighter lifts get a shorter warm-up: no step that is barely heavier than the bar.',
+  ]},
+  '3.792': { headline: 'Warm-ups lead Today', points: [
+    'Warm-ups lead Today: the big number, the bar and the button all show the warm-up you\'re on, with your working set at the end of the line.',
   ]},
 };
 
@@ -36531,14 +36547,31 @@ function renderUpNext(){
   // v3.672 (BL-84, B5): the same set redrawn (a warm-up's Done re-renders the
   // list) keeps what the lifter typed on the cover, as an open exercise's
   // logger does (its rowKey guard); another set, day or date fills afresh.
-  const coverKey = `${list.dataset.workout || ''}|${n.row.dataset.exIdx}:${n.row.dataset.setIdx}`;
-  const typed = card.dataset.rowKey === coverKey ? readSetLogger(card) : null;
-  fillSetLogger(card, n, chip, target);
-  if(typed) for(const f of ['weight', 'distance', 'reps', 'rpe']){
-    const input = card.querySelector(`.up-next-field[data-field="${f}"] input`);
-    if(typed[f] !== '' && !input.closest('.up-next-field').hidden) input.value = typed[f];
+  // v3.792 (UX-108): while a warm-up step is next, the fields hold that step, so
+  // the key names the step too (a step's typed values never refill the working
+  // set). Working values typed before the ramp appeared (the no-history ramp is
+  // built from the typed weight) are held for after the warm-up.
+  const baseKey = `${list.dataset.workout || ''}|${n.row.dataset.exIdx}:${n.row.dataset.setIdx}`;
+  const warmNext = pendingWarmupChip(block);
+  const coverKey = baseKey + (warmNext ? `|w${warmNext.dataset.stepIdx}` : '');
+  if(card._heldWork && card._heldWork.key !== baseKey) card._heldWork = null;
+  if(warmNext && card.dataset.rowKey === baseKey){
+    // Only what was typed (it differs from what the app filled), so a later
+    // suggestion for this set still shows. A field still focused stops here:
+    // from now on the fields are the step's.
+    const now = readSetLogger(card), filled = card._filled || {};
+    card._heldWork = {key: baseKey, values: Object.fromEntries(Object.entries(now).map(([f, v]) => [f, v !== filled[f] ? v : '']))};
+    if(card.contains(document.activeElement)) document.activeElement.blur();
   }
-  else card._filled = readSetLogger(card); // v3.733 (BL-108): the fields as the app filled them
+  // During a warm-up the fields are the step's (renderCoverWarmup fills them
+  // from its row), so what was typed there never lands on the working set.
+  const typed = card.dataset.rowKey === coverKey && !warmNext ? readSetLogger(card) : null;
+  fillSetLogger(card, n, chip, target);
+  if(!typed) card._filled = readSetLogger(card); // v3.733 (BL-108): the fields as the app filled them
+  for(const kept of [card._heldWork && card._heldWork.values, typed]) if(kept) for(const f of ['weight', 'distance', 'reps', 'rpe']){
+    const input = card.querySelector(`.up-next-field[data-field="${f}"] input`);
+    if(kept[f] !== '' && !input.closest('.up-next-field').hidden) input.value = kept[f];
+  }
   // v3.671 (UX-72): a bodyweight lift's weight is what's added ("BW", "BW +25").
   card._bw = !!n.row.querySelector('.ex-weight') && isBodyweightLoadable(n.name.trim());
   if(card._bw) card.querySelector('.up-next-field[data-field="weight"] small').textContent = 'Added weight';
@@ -36730,20 +36763,33 @@ function renderCoverNumeral(card){
   // v3.669 (UX-70): nothing to log yet (no reps): the numeral is the target, the
   // range read as one ("12–15"), labelled so; Log says what it will open.
   const isTarget = !v.reps;
-  const reps = v.reps || (card._range || '').replace(/(\d)\s*-\s*(\d)/, '$1–$2');
+  // v3.792 (UX-108): a warm-up step's reps are its own; the working range never stands in.
+  const reps = v.reps || (card._warm ? '' : (card._range || '').replace(/(\d)\s*-\s*(\d)/, '$1–$2'));
   const label = document.getElementById('upNextTargetLabel');
   const live = !card.classList.contains('is-done') && !!card._row;
-  // v3.737 (UX-102, matching UX-62's C+): while a warm-up step is next, the
-  // numeral is still the working set (Log writes it) and the line above Log is
-  // the warm-up's, so the label says which: "Working set".
-  const working = live && !!card._warm;
+  // v3.792 (UX-108, owner D 2026-12-08; supersedes UX-102's "Working set"):
+  // while a warm-up step is next, the numeral and fields are the step and the
+  // label is the ramp's ladder, ending at the working set.
+  const warm = live && card._warm ? card._warm : null;
   if(label){
-    label.textContent = working ? 'Working set' : 'Target';
-    label.hidden = !(working || (live && isTarget && reps));
+    if(warm){
+      label.innerHTML = coverLadderHtml(warm, v.weight);
+      label.classList.add('is-ladder');
+      label.setAttribute('role', 'img');
+      label.setAttribute('aria-label', coverLadderName(warm));
+      label.hidden = false;
+    }else{
+      label.classList.remove('is-ladder');
+      label.removeAttribute('role');
+      label.removeAttribute('aria-label');
+      label.textContent = 'Target';
+      label.hidden = !(live && isTarget && reps);
+    }
   }
   // v3.670 (UX-71): a timed set names its time ("Log 45 s", "Log 20 min").
   const timed = repsTile === 'sec' || repsTile === 'min';
-  if(live) document.getElementById('upNextLog').textContent = !isTarget ? (timed && !(hasWeight && v.weight) ? `Log ${v.reps} ${repsUnit}` : 'Log set')
+  if(warm) document.getElementById('upNextLog').textContent = 'Warm-up done'; // v3.792 (UX-108): it ticks the step (logUpNext)
+  else if(live) document.getElementById('upNextLog').textContent = !isTarget ? (timed && !(hasWeight && v.weight) ? `Log ${v.reps} ${repsUnit}` : 'Log set')
     : hasWeight && !v.weight && !bw ? 'Enter weight' : timed ? 'Enter time' : 'Enter reps';
   const el = document.getElementById('upNextNumeral');
   const [w, u, x] = el.children;
@@ -36755,35 +36801,70 @@ function renderCoverNumeral(card){
   const len = w.textContent.length;
   el.classList.toggle('is-m', len >= 4 && len <= 5);
   el.classList.toggle('is-s', len >= 6);
-  el.setAttribute('aria-label', (label && !label.hidden ? label.textContent + ': ' : '') + (bw && v.reps ? `Bodyweight${added > 0 ? ` plus ${trimUnitNum(added)} ${unit}` : ''} for ${reps} reps` : hasWeight && v.weight ? `${v.weight} ${unit}${reps ? ' for ' + reps + ' reps' : ''}` : (reps ? `${reps} ${repsUnit}` : '')));
+  el.setAttribute('aria-label', (warm ? warm.of + ': ' : label && !label.hidden ? label.textContent + ': ' : '') + (bw && v.reps ? `Bodyweight${added > 0 ? ` plus ${trimUnitNum(added)} ${unit}` : ''} for ${reps} reps` : hasWeight && v.weight ? `${v.weight} ${unit}${reps ? ' for ' + reps + ' reps' : ''}` : (reps ? `${reps} ${repsUnit}` : '')));
   // v3.656 (UX-62, C+): while a warm-up step is next, the plate stack is that step's load.
-  // (The open-screen pane's stack keeps showing the working set.)
-  if(card._warm) renderCoverBar(card, card._warm.weight, card._warm.of);
-  else renderCoverBar(card, hasWeight ? v.weight : '');
+  // (The open-screen pane's stack keeps showing the working set.) v3.792 (UX-108):
+  // the step is in the fields, and the caption drops "Warm-up n of N" (the ladder says it).
+  renderCoverBar(card, hasWeight ? v.weight : '');
+}
+
+// v3.792 (UX-108): the ramp's ladder over the numeral, 45, 75, 110, 145, then
+// 182.5×5, with drawn chevrons between: each visible step's weight (the step on the cover from its field,
+// as typed), then the working set as weight×reps.
+function coverLadderHtml(warm, nowWeight){
+  const sep = `<span class="cover-ladder-sep" aria-hidden="true">${icon('chevron')}</span>`; // the drawn chevron (test-glyphs: no glyph)
+  const steps = warm.steps.map(st => `<span class="cover-ladder-step${st.now ? ' is-now' : st.done ? ' is-done' : ''}">${escapeHtml(String(st.now ? nowWeight : st.weight))}</span>`);
+  const w = warm.work;
+  const work = `<span class="cover-ladder-work">${escapeHtml([w.weight, w.reps].filter(Boolean).join('×'))}</span>`;
+  return steps.concat(work).join(sep);
+}
+function coverLadderName(warm){
+  const w = warm.work, unit = weightUnit === 'kg' ? 'kilograms' : 'pounds';
+  const work = w.weight && w.reps ? `${w.weight} ${unit} for ${w.reps}` : w.weight ? `${w.weight} ${unit}` : w.reps ? `${w.reps} reps` : '';
+  return warm.of + (work ? `, then working set ${work}` : '');
 }
 
 // v3.656 (UX-62, owner C+ 2026-11-24): the warm-up step still to do on the
-// cover's lift, as one line above Log: "Warm-up 1 of 4" over "45×8", Done and
-// Skip. Done is the step's own chip (its handler saves and offers Undo); Skip
-// is the ramp's own skip-all. Nothing shows with the ramp off (it is then the
-// advice line, with no chips) or on a lift without one.
-
+// cover's lift. Nothing shows with the ramp off (it is then the advice line,
+// with no chips) or on a lift without one.
+// v3.792 (UX-108, owner D 2026-12-08; supersedes C+): the cover IS the step.
+// The set label reads "Warm-up 1 of 4"; the fields hold the step's weight and
+// reps (typing edits the step's own row, coverWarmupField); the numeral, plates
+// and ladder follow (renderCoverNumeral); the primary button reads "Warm-up
+// done" and ticks the step's real chip (logUpNext). The line under it says
+// warm-ups don't count, with Skip warm-up (the ramp's own skip-all). The working
+// set, as renderUpNext filled it, ends the ladder. Called after fillSetLogger.
 function renderCoverWarmup(card, block){
   const line = document.getElementById('coverWarmup');
   if(!line) return;
   const warm = pendingWarmupChip(block);
   card._warm = null;
+  card.classList.toggle('is-warmup', !!warm);
   if(!warm){ line.hidden = true; return; }
   const chips = [...block.querySelectorAll(':scope > .warmup-chips .set-chip')];
-  const of = `Warm-up ${chips.indexOf(warm) + 1} of ${chips.length}`;
-  const row = block.querySelector(`.warmup-strip .warmup-set-row[data-step-idx="${warm.dataset.stepIdx}"]`);
-  const w = row && row.querySelector('.warmup-weight'), r = row && row.querySelector('.warmup-reps');
-  const wv = w ? w.value : '', rv = r ? r.value : '';
-  card._warm = {weight: wv, of};
-  document.getElementById('coverWarmupOf').textContent = of;
-  document.getElementById('coverWarmupStep').textContent = warm.textContent;
-  document.getElementById('coverWarmupDone').setAttribute('aria-label', `Mark warm-up ${[wv && `${wv} ${weightUnit}`, rv && `${rv} reps`].filter(Boolean).join(' × ') || warm.textContent} done`);
+  const rowOf = c => block.querySelector(`.warmup-strip .warmup-set-row[data-step-idx="${c.dataset.stepIdx}"]`);
+  const val = (r, sel) => { const el = r && r.querySelector(sel); return el ? el.value : ''; };
+  const row = rowOf(warm);
+  const work = readSetLogger(card);
+  card._warm = {row, of: `Warm-up ${chips.indexOf(warm) + 1} of ${chips.length}`, work: {weight: work.weight, reps: work.reps},
+    steps: chips.map(c => ({weight: val(rowOf(c), '.warmup-weight'), now: c === warm, done: c.classList.contains('is-done')}))};
+  document.getElementById('upNextWeight').value = val(row, '.warmup-weight');
+  document.getElementById('upNextReps').value = val(row, '.warmup-reps');
+  document.getElementById('upNextLabel').textContent = card._warm.of;
   line.hidden = false;
+}
+
+// v3.792 (UX-108): a cover field typed while a warm-up step is next writes the
+// step's own row (the inputs renderCoverWarmup reads), never the working set.
+// `save` fires the row's change, so wireSetsBlock's handler stores it.
+function coverWarmupField(card, input, save){
+  const row = card && card._warm && card._warm.row;
+  const sel = input.id === 'upNextWeight' ? '.warmup-weight' : input.id === 'upNextReps' ? '.warmup-reps' : null;
+  const target = row && sel && row.querySelector(sel);
+  if(!target) return false;
+  target.value = input.value;
+  if(save) target.dispatchEvent(new Event('change', {bubbles: true}));
+  return true;
 }
 
 // v3.658 (UX-64, owner C 2026-11-24): a drop set offered on the cover right
@@ -37105,6 +37186,10 @@ function readSetLogger(panel){
 // rest of the entry is in — the same order a person filling the row ends on.
 function logUpNext(){
   { const c = document.getElementById('upNext'); if(c && c._interval && typeof intervalPrimary === 'function') return intervalPrimary(); } // v3.749 (UX-95)
+  // v3.792 (UX-108): while a warm-up step is next, the button is "Warm-up done":
+  // it ticks the step's real chip (its handler saves it and offers Undo) and
+  // never reaches commitSet.
+  { const c = document.getElementById('upNext'); if(c && c._warm){ const warm = pendingWarmupChip(coverWarmupBlock()); if(warm) warm.click(); return !!warm; } }
   const list = document.getElementById('exerciseList');
   const n = list ? findNextSetRow(list) : {row:null};
   // v3.664 (BL-81): no next set and something logged: the button is Finish
@@ -37852,7 +37937,12 @@ document.getElementById('upNextLog').addEventListener('click', logUpNext);
 document.getElementById('upNextLogRound').addEventListener('click', logCoverRound); // v3.748 (UX-94)
 document.getElementById('upNextSkip').addEventListener('click', intervalSkip); // v3.749 (UX-95)
 document.getElementById('upNextAdjust').addEventListener('click', ()=> setCoverAdjust(document.getElementById('upNextAdjust').getAttribute('aria-expanded') !== 'true'));
-document.getElementById('upNextFields').addEventListener('input', ()=> renderCoverNumeral(document.getElementById('upNext')));
+document.getElementById('upNextFields').addEventListener('input', (e)=>{
+  const card = document.getElementById('upNext');
+  if(card._warm) coverWarmupField(card, e.target, false); // v3.792 (UX-108): a warm-up step's field edits that step
+  renderCoverNumeral(card);
+});
+document.getElementById('upNextFields').addEventListener('change', (e)=>{ const card = document.getElementById('upNext'); if(card._warm) coverWarmupField(card, e.target, true); }); // v3.792 (UX-108): and stores it
 // v3.656 (UX-62): the cover's warm-up line. Done and Skip find the step and
 // the ramp afresh at the tap (the list re-renders under them).
 function coverWarmupBlock(){
@@ -37909,12 +37999,14 @@ new MutationObserver(checkCoverDropStillValid).observe(document.getElementById('
 // Only a lift renderWorkout stamped as wanting a ramp with nothing to build it
 // from (data-ramp-from="none"), or one already built from the typed weight
 // ("cover", so a corrected weight rebuilds it). The cover's fields are kept
-// through the re-render, so nothing typed is lost.
+// through the re-render, so nothing typed is lost. v3.792 (UX-108): once the
+// ramp is up, the cover is its first step and its fields edit the step, so a
+// corrected working weight is typed after Skip warm-up (or the last step).
 document.getElementById('upNextWeight').addEventListener('change', async (e)=>{
   const card = document.getElementById('upNext');
   const row = card && card._row;
   const block = row && row.closest('.exercise-block');
-  if(!warmupSetsEnabled || !block) return;
+  if(!warmupSetsEnabled || !block || card._warm) return; // v3.792 (UX-108): a warm-up step's weight is not the basis
   if(block.dataset.rampFrom !== 'none' && block.dataset.rampFrom !== 'cover') return;
   if([...block.querySelectorAll('.sets-block .set-row[data-set-idx] .ex-reps')].some(r => r.value !== '')) return; // under way
   const w = parseFloat(e.target.value);
@@ -37925,7 +38017,9 @@ document.getElementById('upNextWeight').addEventListener('change', async (e)=>{
   coverWarmupBasis.set(key, lb);
   const kept = readSetLogger(card);
   await renderWorkout();
-  for(const f of ['weight', 'distance', 'reps', 'rpe']){
+  // v3.792 (UX-108): with the ramp now built, the cover is its first step and
+  // renderUpNext holds what was typed for the working set (_heldWork).
+  if(!card._warm) for(const f of ['weight', 'distance', 'reps', 'rpe']){
     const input = document.getElementById('upNext' + f[0].toUpperCase() + f.slice(1));
     if(input && kept[f] != null && kept[f] !== '') input.value = kept[f];
   }
