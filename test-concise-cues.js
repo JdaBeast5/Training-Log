@@ -53,10 +53,11 @@ function cues(){
 // 2026-12-07 (v3.759, BL-40): +1 Wall Squat (isometric) with 3 cues (338 -> 339, 1024 -> 1027).
 // 2026-12-07 (v3.766, BL-44): +9 ladder rungs with 3 cues each (339 -> 348, 1027 -> 1054).
 // 2026-12-07 (v3.775, BL-118): +9 home rungs with 3 cues each (348 -> 357, 1054 -> 1081).
-test('REAL data: no cue was dropped — 357 exercises, 1081 cues', (assert)=>{
+// 2026-12-08 (v3.789): + Lying Leg Raise (floor), Care's swap, 3 cues (357 -> 358, 1081 -> 1084).
+test('REAL data: no cue was dropped — 358 exercises, 1084 cues', (assert)=>{
   const c = cues();
-  assert.strictEqual(Object.keys(c).length, 357);
-  assert.strictEqual(Object.values(c).flat().length, 1081);
+  assert.strictEqual(Object.keys(c).length, 358);
+  assert.strictEqual(Object.values(c).flat().length, 1084);
 });
 
 test('REAL data: cues over 24 words are down to ' + OVER_24_LEFT, (assert)=>{
