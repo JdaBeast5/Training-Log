@@ -7951,6 +7951,19 @@ Each is split so the owner can answer it alone.
 - **`WHATS_NEW`:** 'The lightest lifts lose the warm-up step that was barely heavier than the bar too.'
 - **Status:** done (v3.795, PR #421). Review fixes in the same version: the top step after the bar always shows (a 65 lb bar at 95 lb); a rule-hidden step with a logged value or tick shows (`keepLoggedRampSteps`). Skip still records rule-hidden steps (Skip is for the day).
 
+### UX-111: The "Target" label stays off the rest screen
+- **Why (owner's screenshot, 2026-12-08):** resting after Bulgarian Split Squat set 1 (no weight filled yet), the cover read "Target" over "Rest" over 3:45. `#upNextTargetLabel` (UX-70) labels the numeral the next set would log; while resting that numeral is hidden (`.cover.is-resting .cover-numeral:not(.cover-rest-time)`), but the label's hide rule (index.html:1063) covers only `.is-rest` (a rest day) and `.is-done`. With the set filled (the Bench screenshot), the label was already hidden by UX-70's own rule, so it only showed on unfilled sets.
+- **Owner, 2026-12-08:** option 2 ("fix the label, and make the band read as a timer"; the band is the design-engineer's proposal, a separate item).
+- **Change:** CSS only: `.cover.is-resting .cover-target-label` joins the hide rule.
+- **Acceptance criteria** (jsdom, the real cover markup and the real stylesheet):
+  1. Resting with the label shown ("Target"), its computed display is none; the rest label and time still show.
+  2. Not resting, the same label shows (UX-70 unchanged); on a rest day and a finished session it stays hidden as before.
+  3. **Sabotage:** drop the new selector, and criterion 1 fails.
+- **Files:** `index.html` (the rule near 1063; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-rest-cover.js`.
+- **Risk:** none. Display only.
+- **`WHATS_NEW`:** 'The rest screen no longer shows a stray "Target" label.'
+- **Status:** ready. Owner 2026-12-08, option 2.
+
 ### UX-108: While a warm-up is next, the cover is the warm-up step (option D)
 - **Why (owner's screenshot, 2026-12-08):**
   - At the rack the only question is what to load now (exercise-auditor). The cover answers it twice and disagrees with itself: the numeral and fields show the working set, and the plates show the step.
