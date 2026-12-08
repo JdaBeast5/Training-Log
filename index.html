@@ -8198,7 +8198,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.794';
+const APP_VERSION = '3.795';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10441,6 +10441,9 @@ const WHATS_NEW = {
   ]},
   '3.794': { headline: 'Each page scrolls on its own', points: [
     'Unfolded, each page scrolls on its own: swipe one while the other is still moving.',
+  ]},
+  '3.795': { headline: 'No thin warm-up steps', points: [
+    'The lightest lifts lose the warm-up step that was barely heavier than the bar too.',
   ]},
 };
 
@@ -32984,6 +32987,18 @@ function indexRampSteps(ramp){
 // Deliberately NOT stored as "the ramp I want" — that would freeze the numbers
 // and the ramp would stop tracking the working weight it exists to be a
 // fraction of.
+// v3.795 (BL-128): a rule-hidden step (buildWarmupRamp's ruleHidden) that holds
+// a logged value or a tick in today's saved warm-ups (entry.warmups, by its
+// position in the ramp) shows after all: a step logged before the rule hid it,
+// or before the basis moved, never vanishes.
+function keepLoggedRampSteps(ramp, saved){
+  const rows = Array.isArray(saved) ? saved : [];
+  return ramp.map((st, i)=>{
+    const s = rows[i];
+    const logged = !!s && (s.done || (s.weight != null && s.weight !== ''));
+    return st.ruleHidden && logged ? Object.assign({}, st, {ruleHidden: false}) : st;
+  });
+}
 function visibleRampSteps(indexed, skipped){
   const hide = new Set(Array.isArray(skipped) ? skipped : []);
   return indexed.filter(s=> !hide.has(s.label) && !s.ruleHidden); // v3.791 (BL-127): ruleHidden, from buildWarmupRamp
@@ -33012,8 +33027,15 @@ function buildWarmupRamp(workingWeightLb, exName){
   // MARKED here and hidden by visibleRampSteps after indexRampSteps, so every
   // later step keeps its idx and its saved entry.warmups[idx]. Not in
   // pruneRampSteps: dropping it there would renumber the steps after it.
+  // v3.795 (BL-128): any step after the bar, not just ~40% (at 95 lb ~40% is
+  // pruned and ~60% snaps to 55). Steps ascend, so only the bottom ones match,
+  // but the top step after the bar always shows, so a heavier bar (65 lb at
+  // 95: only ~80% is left, 10 over) is never the whole ramp.
   const minGap = weightUnit === 'kg' ? 9 : 20;
-  return steps.map(st=> st.label === '~40%' && st.weight - bar < minGap ? Object.assign({}, st, {ruleHidden: true}) : st);
+  const marked = steps.map(st=> st.label !== 'Bar only' && st.weight - bar < minGap ? Object.assign({}, st, {ruleHidden: true}) : st);
+  const top = marked.length - 1;
+  if(top > 0 && marked[top].ruleHidden) marked[top] = Object.assign({}, marked[top], {ruleHidden: false});
+  return marked;
 }
 
 // Same ramping principle as buildWarmupRamp, for dumbbell/machine/cable
@@ -33941,7 +33963,10 @@ async function renderWorkout(){
           // Index against the FULL ramp first, then drop the hidden ones. The
           // surviving steps keep the index their saved values are stored under.
           const skipped = (todayEntry && Array.isArray(todayEntry.warmupsSkipped)) ? todayEntry.warmupsSkipped : [];
-          const visibleSteps = visibleRampSteps(indexRampSteps(ramp), skipped);
+          // v3.795 (BL-128): a step the rule hides stays shown once it holds a
+          // logged value or a tick (keepLoggedRampSteps), so nothing logged vanishes.
+          const shownRamp = keepLoggedRampSteps(ramp, saved);
+          const visibleSteps = visibleRampSteps(indexRampSteps(shownRamp), skipped);
           const rampRows = warmupSetsEnabled
             ? buildWarmupRampRowsHtml(visibleSteps, saved)
             : visibleSteps.map(step=> `<div class="warmup-row"><span>${step.label} — ${step.weight} ${weightUnit} × ${step.reps}</span></div>`).join('');
@@ -33953,7 +33978,7 @@ async function renderWorkout(){
           // v3.791 (BL-127): a step the rule hides (ruleHidden) can't be restored,
           // so a skipped label that is also rule-hidden isn't counted here; Skip
           // reads the rule-hidden labels from the strip's data-rule-hidden.
-          const ruleHiddenLabels = ramp.filter(st=> st.ruleHidden).map(st=> st.label);
+          const ruleHiddenLabels = shownRamp.filter(st=> st.ruleHidden).map(st=> st.label);
           const hiddenCount = skipped.filter(l=> !ruleHiddenLabels.includes(l)).length;
           const restoreHtml = hiddenCount
             ? `<button type="button" class="warmup-restore-btn">Restore ${hiddenCount} hidden step${hiddenCount===1?'':'s'}</button>`
@@ -39205,7 +39230,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       let snapshot = null;
       try{ const item = await window.storage.get(key); snapshot = (item && item.value) ? item.value : null; }catch(e){}
       // v3.791 (BL-127): plus the rule-hidden steps, so a later, heavier basis
-      // that shows ~40% again doesn't bring back a warm-up you skipped.
+      // that shows a rule-hidden step again doesn't bring back a warm-up you skipped.
       const labels = [...warmupStrip.querySelectorAll('.warmup-set-row')].map(r=> r.dataset.stepLabel)
         .concat((warmupStrip.dataset.ruleHidden || '').split('|')).filter(Boolean);
       const log = await getExLog(activeDay, slot, subVariant);
