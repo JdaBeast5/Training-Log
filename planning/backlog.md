@@ -7979,7 +7979,7 @@ Each is split so the owner can answer it alone.
 - **Files:** `index.html` (`renderUpNext` near 36720, `renderCoverWarmup`, the cover markup near 6184–6226, the CSS near 1126; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** medium. It touches the Log path, and criterion 2 is the guard. Revert is clean, because nothing is stored.
 - **`WHATS_NEW`:** 'Warm-ups lead Today: the big number, the bar and the button all show the warm-up you're on, with your working set at the end of the line.'
-- **Status:** ready. Owner 2026-12-08, "Go with your recommendations" (option D; supersedes UX-62's C+ and UX-102's label). Roadmap slot 75a21, after BL-127.
+- **Status:** done (v3.792, PR #418). Review fixes in the same version (ladder keeps the working set; only typed working values held; a focused field let go; no range for a step's reps). Flagged: the harness's toast `warmup-done` state should tap `#upNextLog`; a no-history lift's working weight is corrected after Skip warm-up; the plate-stack caption argument is unused.
 
 ### BL-127: No warm-up step that's barely heavier than the bar
 - **Why (exercise-auditor, 2026-12-08):** for a 135 Squat, `buildWarmupRamp` (32900) gives 45×8, 55×5, 80×3, 110×2. The ~40% step snaps to 55, only 10 lb over the bar. That is a rounding artefact, not a warm-up step, and four steps is too many at 135. Standard coaching under about 155 is the bar, one or two jumps, then work.

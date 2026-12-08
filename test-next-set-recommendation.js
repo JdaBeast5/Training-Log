@@ -71,7 +71,8 @@ test('REAL invocation: the set sheet and Up next show the same call the chip car
     "var weightUnit = 'lb', activeProgram = 'p', exerciseDetailPinned = true; function icon(){ return ''; } function renderCoverBar(){}"
       + " function renderExerciseDetailBar(){}", // 2026-11-22 (v3.622, UX-14): the open-screen pane's stack (test-open-screen-2-0.js)
     [extractFunction(src, 'findNextSetRow'), extractFunction(src, 'numericPlaceholder'), extractFunction(src, 'renderUpNext'), extractFunction(src, 'setCoverThen'), extractFunction(src, 'supersetThenLine') /* v3.657 (UX-63) */, extractFunction(src, 'syncStickyDayTitle'), /* 2026-11-17 (v3.605, UX-24): renderUpNext writes the sticky header's set line */ extractFunction(src, 'fillSetLogger'), ...['getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable'].map(n => extractFunction(src, n)) /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, // v3.376: shared with the exercise logger
-     ...['readSetLogger', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'escapeHtml'].map(n => extractFunction(src, n)),
+     // 2026-12-08 (v3.792, UX-108): renderUpNext asks pendingWarmupChip before filling (the cover key names a warm-up step).
+     ...['readSetLogger', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'escapeHtml', 'pendingWarmupChip', 'renderCoverWarmup'].map(n => extractFunction(src, n)),
      `document.querySelector('.set-chip')._values = ${JSON.stringify(values)}; renderUpNext();`]).window;
   assert.strictEqual(card.document.getElementById('upNextWhy').textContent, 'Go up 5 — 8 reps at RPE 7 last set');
   assert.strictEqual(card.document.getElementById('upNextWhy').hidden, false);
