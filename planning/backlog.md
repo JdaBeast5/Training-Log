@@ -5737,7 +5737,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-pr-moment-once.js`; `test-moments.js` must pass unchanged. Sabotage: call the PR branch on every field change again, and criterion 2 must fail (3 calls).
 - **Files:** `index.html` (`saveNow` 35399–35440, `triggerCelebration` 31811, `renderSetChips` 34020, `renderCoverChips` 33788; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Re-pin with a dated note any suite that expected a banner per PR set (the ten `triggerCelebration` suites listed in UX-30 stub it; read them first).
 - **Risk:** medium: the PR moment changes. The PR itself, its storage and the timeline are untouched (`reconstructAllPRs`, `test-pr-timeline.js`). Mark UX-09b's criterion 4 as moved here when this ships.
-- **Status:** shipped in v3.665 (PR #264), awaiting the owner's merge. (Batch 1, owner yes 2026-11-24.) UX-09b's criterion 4 (one celebration per PR) is covered here.
+- **Status:** done (v3.665, PR #264, merged 2026-11-25; status tidied 2026-12-08). (Batch 1, owner yes 2026-11-24.) UX-09b's criterion 4 (one celebration per PR) is covered here.
 
 ### BL-83: No invented RPE: one-tap Log saves only an RPE the lifter entered, and no RPE never raises the weight (Friction #1) — **stored-data change**
 - **Why (the tester's evidence):**
@@ -5780,7 +5780,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Files:** `index.html` (`fillSetLogger` 33816, `recommendNextSet` 33984, `renderCoverSteppers` 33735; `APP_VERSION`; `WHATS_NEW`, written for the lifter: "Log set no longer fills in an RPE for you. Add how hard a set felt (Reps left, or RPE) and the app can raise the weight for the next set."), `sw.js`, the new test, the re-pin.
 - **Risk:** medium. What is stored changes (fewer RPEs), and lifters who never enter RPE progress more slowly mid-session, by design. MKT-23's cheer ("only when `computeSuggestedSet` really raised the weight") reads between-session raises and is unaffected. The readiness card's RPE average (`READINESS_RPE_HIGH`) sees fewer values; it already handles missing RPE.
 - **Between sessions (owner, 2026-11-25, "Your recommendations please"):** the documented double-progression rule stays as it is. With no RPE entered, a lift still goes up after two sessions in a row with every set at the top of the range.
-- **Status:** shipped in v3.666 (PR #265, stacked on #264), awaiting the owner's merge. **Stored-data change, confirmed by the owner in the builder session (2026-11-25):** "I confirm BL-83 as written: if I don't enter an RPE, Log set stores none and the weight doesn't go up for the next set; if I enter one, the weight can go up whenever it justifies it, with no limit per session; existing RPEs stay as they are, and the between-session rule stays as documented." That also answers the question above: the between-session rule stays as documented (no change to `analyzeProgressionSignal`'s no-RPE path or branch 4).
+- **Status:** done (v3.666, PR #265, stacked on #264, merged 2026-11-25; status tidied 2026-12-08). **Stored-data change, confirmed by the owner in the builder session (2026-11-25):** "I confirm BL-83 as written: if I don't enter an RPE, Log set stores none and the weight doesn't go up for the next set; if I enter one, the weight can go up whenever it justifies it, with no limit per session; existing RPEs stay as they are, and the between-session rule stays as documented." That also answers the question above: the between-session rule stays as documented (no change to `analyzeProgressionSignal`'s no-RPE path or branch 4).
 - **Amended (owner, 2026-12-06, "All recommended"):** criterion 4's "unchanged 'aim for N reps' call below the top" no longer holds with no RPE entered: BL-115 makes the reps hold too. The between-session rule stays as documented.
 
 ### UX-66: A cover chip opens the set sheet; only "Log set" commits (Friction #2)
@@ -5794,7 +5794,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-cover-chip-sheet.js`. Sabotage: restore `real.click()`, and criterion 1 must fail.
 - **Files:** `index.html` (34604; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Long-press on a cover chip already opened the sheet; now a tap does too.
-- **Status:** shipped in v3.667 (PR #266), awaiting the owner's merge. (Batch 2.)
+- **Status:** done (v3.667, PR #266, merged 2026-11-25; status tidied 2026-12-08). (Batch 2.)
 
 ### UX-67: Log stays in one place: the cover's action row pinned to a bottom band (Friction #4)
 - **Why:** "Log set" moved **278 px** during a session, and its centre was in the top half of the screen in **23 of 39** logging moments. Its height depends on what sits above it: the hint, the cheer, the superset line, the numeral's size, the plate stack, the warm-up and drop lines (cover markup 5821–5883). During rest, +30 s and Skip rest (5852–5854) sit somewhere else again.
@@ -5812,7 +5812,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** CSSOM test of the band rules (new `test-cover-band.js`) plus the harness positions as PR evidence (contact sheet required). Sabotage: remove `margin-top:auto`, and criterion 1's spread returns.
 - **Files:** `index.html` (cover CSS near 1080, markup 5821–5883; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium: the cover's look changes on every screen. Guards: `test-today-cover.js`, `test-rest-cover*.js`, `test-cover-warmup.js`, `test-cover-drop-offer.js`, `test-plate-stack.js`.
-- **Status:** shipped in v3.675 (PR #274), awaiting the owner's merge. Owner's answer (2026-11-25): **A**, Log pinned in a bottom band of the cover.
+- **Status:** done (v3.675, PR #274, merged 2026-11-26; status tidied 2026-12-08). Owner's answer (2026-11-25): **A**, Log pinned in a bottom band of the cover.
 
 ### UX-68: The drop offer: accessories only, and its held rest releases by itself (amends UX-64)
 - **Why:**
@@ -5831,7 +5831,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** extend `test-cover-drop-offer.js`. Sabotage: drop the isolation check, and criterion 1 must fail on Bench.
 - **Files:** `index.html` (`noteSetForCoverDrop` 33676, `endCoverDrop`, `persistRestTimer` 32877, `restoreRestTimer` 32884; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium (the rest start). Guards: `test-cover-drop-offer.js`, `test-rest-timer*.js`, `test-backdating-rest-timer-suppression.js`.
-- **Status:** shipped in v3.668 (PR #267), awaiting the owner's merge. (Batch 2.)
+- **Status:** done (v3.668, PR #267, merged 2026-11-25; status tidied 2026-12-08). (Batch 2.)
 
 ### UX-69: Which lift the cover shows while a drop is on offer
 - **Why:** with UX-64's option C (the owner's pick, 2026-11-24) the cover moves to the next lift and the drop line sits above that lift's Log: "Drop set · 35 lb · Lateral Raise" over "Cable Fly · Set 1 of 3". The tester read it as the next lift's drop (Friction #5, `s1-*-17-drop-offer-lat.png`) and in one run logged Cable Fly's set while meaning the drop. This revisits a recorded owner pick, so it's his call.
@@ -5844,7 +5844,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** extend `test-cover-drop-offer.js`. Sabotage: render the next lift during the offer, and the criterion must fail.
 - **Files:** `index.html` (`renderUpNext` 33493, `renderCoverDrop` 33652; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test; harness contact sheet.
 - **Risk:** low to medium.
-- **Status:** shipped in v3.676 (PR #275), awaiting the owner's merge. Owner's answer (2026-11-25): **B**, the cover stays on the finished lift while its drop is offered (at most 20 s). Builds after UX-68.
+- **Status:** done (v3.676, PR #275, merged 2026-11-26; status tidied 2026-12-08). Owner's answer (2026-11-25): **B**, the cover stays on the finished lift while its drop is offered (at most 20 s). Builds after UX-68.
 
 ### UX-70: A first-time lift says what Log will do (Friction #6 and #7)
 - **Why:**
@@ -5862,7 +5862,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-cover-first-time.js`. Sabotage: keep "Log set" unconditionally, and criterion 1 must fail.
 - **Files:** `index.html` (`renderUpNext`, `renderCoverNumeral` 33595, `logUpNext`, `renderCoverSteppers`, `stepCoverField`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-today-cover.js`, `test-tap-counts.js`, `test-first-set-hint*.js`.
-- **Status:** shipped in v3.669 (PR #268), awaiting the owner's merge. (Batch 2.) The label is sentence case, not small caps (test-label-floor forbids forced uppercase).
+- **Status:** done (v3.669, PR #268, merged 2026-11-25; status tidied 2026-12-08). (Batch 2.) The label is sentence case, not small caps (test-label-floor forbids forced uppercase).
 
 ### UX-71: Timed and cardio rows log with one tap (B8)
 - **Why (B8):**
@@ -5877,7 +5877,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-cover-timed-rows.js`. Sabotage: restore `${target} reps`, and the label criterion must fail.
 - **Files:** `index.html` (`renderUpNext` 33568, `fillSetLogger`, `renderCoverNumeral`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-cardio-distance-gate.js`, `test-today-cover.js`, `test-tap-counts.js`.
-- **Status:** shipped in v3.670 (PR #269), awaiting the owner's merge. (Batch 2.)
+- **Status:** done (v3.670, PR #269, merged 2026-11-26; status tidied 2026-12-08). (Batch 2.)
 
 ### UX-72: Bodyweight and AMRAP sets read as what they are (Friction #9)
 - **Why:** Pull-ups (or assisted), 4×AMRAP, has a weight field for added load; the cover showed **"0 lb ×11"**, the weight tile "lb", the rest stepper "0 lb", and the prescription **"4×AMRAP reps"**.
@@ -5888,7 +5888,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-cover-bodyweight.js`. Sabotage: print the weight unconditionally, and the "BW" criterion must fail.
 - **Files:** `index.html` (`renderCoverNumeral` 33595, `renderUpNext`, `renderCoverSteppers`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-noweight-consistency.js`, `test-today-cover.js`.
-- **Status:** shipped in v3.671 (PR #270), awaiting the owner's merge. (Batch 2.)
+- **Status:** done (v3.671, PR #270, merged 2026-11-26; status tidied 2026-12-08). (Batch 2.)
 
 ### BL-84: Editing a set never acts like logging one (B5, B6, Clear set)
 - **Why:**
@@ -5908,7 +5908,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-edit-not-log.js`. Sabotage: drop the `was` check, and criterion 2 must fail.
 - **Files:** `index.html` (`renderUpNext` 33493, `saveNow` 35399, `commitSet` 34164, Clear 34460, `startRestTimer` 33072; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** medium (rest start). Guards: `test-cover-drop-offer.js`, `test-backdating-rest-timer-suppression.js`, `test-superset-rest-timer-suppression.js`, `test-cover-warmup.js`.
-- **Status:** shipped in v3.672 (PR #271), awaiting the owner's merge. (Batch 2.)
+- **Status:** done (v3.672, PR #271, merged 2026-11-26; status tidied 2026-12-08). (Batch 2.)
 
 ### BL-85: The numbers on the drop and the finish sheet add up (B7, lift count)
 - **Why:**
@@ -5921,7 +5921,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** extend `test-drop-set-suggestion.js` and `test-finish-sheet.js`. Sabotage: restore `scale()` in the drop branch, and the 45 → 30 case must fail.
 - **Files:** `index.html` (30109, 31854; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** low. Guards: `test-drop-set-suggestion.js`, `test-cover-drop-offer.js` (its "35 lb" example re-pins to the new figure with a dated note), `test-bib-card.js`, `test-session-share.js`.
-- **Status:** shipped in v3.673 (PR #272), awaiting the owner's merge. (Batch 2.)
+- **Status:** done (v3.673, PR #272, merged 2026-11-26; status tidied 2026-12-08). (Batch 2.)
 
 ### UX-73: "Rest of session", the adjust panel closes after Log, and the cover fits 320 px (Friction #10, #11, B9)
 - **Why:**
@@ -5939,7 +5939,7 @@ The owner saw the `--tabs` before-sheets (TOOL-02, PR #237) and the list of left
 - **Test plan:** new `test-cover-small-fixes.js`. Sabotage: remove the close call, and criterion 2 must fail.
 - **Files:** `index.html` (5925, 1080–1084, `logUpNext` 33847; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Guards: `test-today-then.js` (re-pin the header text with a dated note), `test-today-cover.js`.
-- **Status:** shipped in v3.674 (PR #273), awaiting the owner's merge. (Batch 2.)
+- **Status:** done (v3.674, PR #273, merged 2026-11-26; status tidied 2026-12-08). (Batch 2.)
 
 ### BL-86: A beginner's first program fits a beginner (Friction #12)
 - **Why (S2, the first-run beginner):**
@@ -6135,7 +6135,7 @@ BL-96 reads keys through `exKeyForLocation`, which BL-52 changes, so BL-96 comes
   - **Guards:** the suites that drive `renderTabs` (`test-a11y-keyboard-focus.js`, `test-day-sheet.js`, `test-today-relocations.js`, `test-superset-field-chaining.js`, `test-sheet-focus-and-figures.js`, `test-share-card-privacy.js`) must stay green unchanged.
   - **Tap counts:** creating a program takes no extra tap.
   - Not a stored-data change.
-- **Status:** shipped in v3.703 (PR #304), awaiting merge. Reproduced on Branch-1 in Chromium (a 7-day profile, create a 4-day program: `renderTabs` throws on `d.label`, `dayOrder` still 7 ids); fixed on the branch. **Flagged:** the selector's `onchange` still runs its own copy of the steps (left as specified).
+- **Status:** done (v3.703, PR #304, merged 2026-11-30; status tidied 2026-12-08). Reproduced on Branch-1 in Chromium (a 7-day profile, create a 4-day program: `renderTabs` throws on `d.label`, `dayOrder` still 7 ids); fixed on the branch. **Flagged:** the selector's `onchange` still runs its own copy of the steps (left as specified).
 
 ### BL-88: Your own program runs as written: no goal volume, block or scheduled deload unless you switch them on
 - **Why (exercise-auditor, verified at v3.701):**
@@ -7014,7 +7014,7 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Test plan:** extend `test-rest-units.js` with a `BL-99` block (criteria 1–5, plus the sweep).
 - **Files:** `index.html` (`restUnitKind` 30263, `REST_BY_UNIT` 30289, `REST_TIER_TIPS` 33292, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-rest-units.js`. Re-pin check: `test-rest-tier-parsing.js` and `test-session-time-estimate.js` extract these functions; the session estimate for Jump Rope d5 drops by about 10 minutes (8 × 80 s), so any day-total fixture on that day re-pins with a `(BL-99)` note.
 - **Risk:** low. One number changes (the Tabata's rest) and about 400 labels. The rest pill's ring colour reads the label (`startRestTimer` 33609–33611) only for the strength and endurance labels, so no colour changes. Guarded by `test-rest-units.js`, `test-rest-tier-parsing.js` and `test-rest-cover.js`.
-- **Status:** shipped in v3.713 (PR #325), awaiting merge.
+- **Status:** done (v3.713, PR #325, merged 2026-11-30; status tidied 2026-12-08).
   - **Built:** `cardioRestKind(ex)` is the cardio fallback, at both of `restUnitKind`'s `null` returns.
   - **Sweep:** 4,318 rows. 407 cardio rows read "Hypertrophy" before (402 plus the 5 Tabata rows), now 0. Only the 5 Tabata rows change seconds (to 10).
   - **Criterion 5, read narrowly:** the three new labels have tips. The 12 earlier `REST_BY_UNIT` labels have none, and the endurance labels' tip key ('Endurance range · high reps') matches neither label `getRestReasonLabel` returns, so those show no tip. Flagged, not changed: new tip copy is its own item.
