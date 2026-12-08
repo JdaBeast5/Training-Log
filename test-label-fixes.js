@@ -97,4 +97,36 @@ test('the header sub line has no leading, trailing or doubled "·" with any part
   assert.strictEqual(sub({...full, goal: ''}), `5'10" · 180 lb`);
 });
 
+// v3.783 (UX-107, the exercise-auditor's category audit): with the name, a
+// `core` move whose EXERCISE_MOVE is 'mobility' reads as Care tags it
+// (CARE_TYPE_TAG), "Mobility" when untagged; every other label is unchanged.
+// Real exerciseCategoryLabel and buildExerciseSearchResultHtml over the real
+// library, EXERCISE_MOVE and CARE_TYPE_TAG. Sabotage: drop the name from
+// buildExerciseSearchResultHtml's call, and criterion 1 reads "Core".
+const UX107 = [extractConst(src, 'exerciseInfo'), extractConst(src, 'RB_CATEGORY_LABELS'), extractConst(src, 'EXERCISE_MOVE'), extractConst(src, 'CARE_TYPE_TAG'),
+  ...['escapeHtml', 'exerciseCategoryLabel', 'buildExerciseSearchResultHtml'].map(f => extractFunction(src, f))];
+test('UX-107 criteria 1, 2 and 4: Learn\'s tag reads Stretch, Strengthen or Mobility for core mobility moves; everything else is unchanged', (assert)=>{
+  const { window, document } = runJsdom('<div id="r"></div>', 'function getExerciseIcon(){ return "<svg></svg>"; } function formVideoAllowed(){ return true; } var activeProgram = "strength";', UX107);
+  const tag = n => { document.getElementById('r').innerHTML = window.buildExerciseSearchResultHtml(n); return document.querySelector('#r summary .care-type-tag').textContent; };
+  assert.strictEqual(tag('Pigeon Pose'), 'Stretch');
+  for(const n of ['Quad Set', 'Tibialis Raise']) assert.strictEqual(tag(n), 'Strengthen', n);
+  for(const n of ['Downward Dog', 'Cat-Cow Mobility']) assert.strictEqual(tag(n), 'Mobility', n);
+  for(const n of ['Plank', 'Bird Dog', 'Chair Pose', 'Deep Squat Hold', 'Chaturanga']) assert.strictEqual(tag(n), 'Core', n);
+  assert.strictEqual(tag('Bench Press'), 'Push');
+  assert.strictEqual(tag('Leg Extension'), 'Leg isolation');
+  assert.strictEqual(window.exerciseCategoryLabel('core'), 'Core', 'no name: as before');
+});
+test('UX-107 criterion 3: over the whole library, the core mobility moves split 12 Stretch, 12 Strengthen, 80 Mobility', (assert)=>{
+  const [r] = runSandbox(UX107, `const c = {};
+    for(const [n, info] of Object.entries(exerciseInfo)) if(info.category === 'core' && EXERCISE_MOVE[n] === 'mobility'){ const l = exerciseCategoryLabel('core', n); c[l] = (c[l] || 0) + 1; }
+    __capture.push(c);`);
+  assert.deepStrictEqual(r, {Stretch: 12, Strengthen: 12, Mobility: 80}, '80 includes 5 grappling drills until BL-123');
+});
+test('UX-107 criterion 5: both callers pass the name (real calls, comments stripped)', (assert)=>{
+  const strip = t => t.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  const calls = strip(src).match(/\bexerciseCategoryLabel\(([^)]*)\)/g).filter(c => !/^exerciseCategoryLabel\(cat, name\)$/.test(c));
+  assert.strictEqual(calls.length, 2, calls.join(' | '));
+  assert.ok(calls.every(c => /,\s*\w+\)$/.test(c)), calls.join(' | '));
+});
+
 run();

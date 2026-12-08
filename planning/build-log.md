@@ -280,3 +280,5 @@ Pre-D1 update, 2026-11-07 (no run, no branch, so no row):
 | 2026-12-07 | v3.773 | UX-106 | #390 | Food's last blue (.sleep-avg, multiplied .frr-total, .ai-key-change-btn) to the ink; Care had none. Flag: shared checkbox accent, .ex-details summary, .ex-icon. |
 | 2026-12-07 | v3.775 | BL-118 | #394 | Home ladders (row, legs, hinge, hamstrings), Towel Door Row and Diamond Push-up listed, the Nordic's lighter first 4 weeks on home programs; cues by the exercise-auditor (#392). |
 | 2026-12-07 | v3.778 | BL-119 | #397 | Bodyweight rebuilt (full body 1-3 days, upper/lower 4+, home equipment only); schema 16 move with backup. 7-day unchanged (flagged); RIR label from category tiers (flagged). |
+| 2026-12-08 | v3.782 | BL-121 | #403 | 13 core holds and Triceps Dip flag the joints they load (region + substitute overrides; SUB_FLOOR_RAISE). Owner pulled it forward. Flag: Lying Leg Raise (floor) has no library entry. |
+| 2026-12-08 | v3.783 | UX-107 | #404 | Learn labels core mobility moves as Care does (12 Stretch, 12 Strengthen, 80 Mobility). |

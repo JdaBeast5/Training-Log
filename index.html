@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.782';
+const APP_VERSION = '3.783';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10359,6 +10359,9 @@ const WHATS_NEW = {
   ]},
   '3.782': { headline: 'Care flags the joints a hold loads', points: [
     'Care now flags yoga, Tai Chi and L-sit holds when the shoulder, wrist, knee or hip they load is resting (and bench dips for a resting shoulder). Holds that don\'t load the lower back are no longer flagged for it.',
+  ]},
+  '3.783': { headline: 'Learn names stretches as Care does', points: [
+    'Learn\'s exercise search now labels stretches, rehab moves and mobility work "Stretch", "Strengthen" or "Mobility", matching Care, instead of "Core".',
   ]},
 };
 
@@ -18452,7 +18455,13 @@ const RB_CATEGORY_LABELS = {push: 'Push', pull: 'Pull', squat: 'Squat', hinge: '
 // v3.771 (UX-105): one label for an exercise's category key, for the routine
 // builder's rows and Learn's search results (which printed the raw key,
 // "isolation-leg"). A key with no label is capitalised.
-function exerciseCategoryLabel(cat){
+// v3.783 (UX-107): with the name, a `core` mobility move reads as Care tags it
+// ("Stretch", "Strengthen" or "Mobility"), not "Core".
+function exerciseCategoryLabel(cat, name){
+  if(cat === 'core' && name && typeof EXERCISE_MOVE !== 'undefined' && EXERCISE_MOVE[name] === 'mobility'){
+    const tag = typeof CARE_TYPE_TAG !== 'undefined' ? CARE_TYPE_TAG[name] : null;
+    return tag ? tag[0].toUpperCase() + tag.slice(1) : 'Mobility';
+  }
   return RB_CATEGORY_LABELS[cat] || (cat ? cat[0].toUpperCase() + cat.slice(1) : '');
 }
 let routineDraft = null;   // {key, from, name, days:[{sub, exercises:[{name, sets, ...}]}]}
@@ -18548,7 +18557,7 @@ function renderRoutineResults(){
   const have = new Set(routineDraft.days[routineScreen.day].exercises.map(e => e.name));
   const rows = matchExerciseNames(q, EXERCISE_SUGGEST_LIMIT).filter(n => !have.has(n)).map(n => {
     const cat = exerciseInfo[n] && exerciseInfo[n].category;
-    const meta = [exerciseCategoryLabel(cat), defaultSetsFor(n)].filter(Boolean).join(' · ');
+    const meta = [exerciseCategoryLabel(cat, n), defaultSetsFor(n)].filter(Boolean).join(' · ');
     return `<button type="button" class="rb-result" data-name="${escapeHtml(n)}" aria-label="Add ${escapeHtml(n)}, ${escapeHtml(defaultSetsFor(n))}">`
       + `<span class="rb-result-text"><span class="rb-result-name">${routineMatchHtml(n, q)}</span><span class="rb-result-meta">${escapeHtml(meta)}</span></span>`
       + `<span class="rb-add" aria-hidden="true">+</span></button>`;
@@ -52432,7 +52441,7 @@ function buildExerciseSearchResultHtml(name){
   const cuesHtml = info.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join('');
   return `
     <details class="ex-details care-details">
-      <summary><span class="care-type-tag mobility">${escapeHtml(typeof exerciseCategoryLabel === 'function' ? exerciseCategoryLabel(info.category) : info.category)}</span> ${escapeHtml(name)}</summary>
+      <summary><span class="care-type-tag mobility">${escapeHtml(typeof exerciseCategoryLabel === 'function' ? exerciseCategoryLabel(info.category, name) : info.category)}</span> ${escapeHtml(name)}</summary>
       <div class="ex-detail-body">
         <div class="ex-icon">${iconSvg}</div>
         <div class="ex-detail-content">
