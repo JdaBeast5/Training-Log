@@ -99,4 +99,15 @@ test('BL-99 criterion 5: each new label has its tip', (assert)=>{
   assert.match(r['Tabata · 10 s between rounds'], /Tabata 1996/);
 });
 
+// v3.785 (BL-123): grappling drills reset briefly: rep drills 60 s "Technique
+// drill", timed rounds 60 s "Rounds". Sabotage: drop the restUnitKind rule,
+// and the takedown rests 240 s and the stand-up 90 s.
+test('BL-123: a takedown 5×5 and a stand-up 3×6/side rest 60 s as a technique drill; positional sparring rounds 60 s as rounds', (assert)=>{
+  const r = runSandbox(CHUNKS, `__capture.push([{name: 'Double Leg Takedown', sets: '5×5', noWeight: true}, {name: 'Technical Stand-up', sets: '3×6/side', noWeight: true},
+    {name: 'Positional Sparring (Guard Retention)', sets: '6×3min rounds', noWeight: true}].map(ex => ({sec: getDefaultRestSeconds(ex), label: getRestReasonLabel(ex)})));`)[0];
+  assert.deepStrictEqual(r[0], {sec: 60, label: 'Technique drill · short reset'});
+  assert.strictEqual(r[1].sec, 60);
+  assert.deepStrictEqual(r[2], {sec: 60, label: 'Rounds · short reset'});
+});
+
 run();
