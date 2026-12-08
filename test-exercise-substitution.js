@@ -368,7 +368,7 @@ test('BL-111 criterion 4: a stored "Lat Pulldown" on Bodyweight\'s pull slot sti
 
 test('BL-111 criterion 5: suggestSubstitute: a pull on Bodyweight is Scapular Retraction, on strength Chest-Supported Row; both call sites pass activeProgram', (assert)=>{
   const [home, gym, cal] = runSandbox([extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'),
-    ...['SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE'].filter(n => src.includes('const ' + n + ' ')).map(n => extractConst(src, n)),
+    ...['SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE' /* v3.782 (BL-121) */].filter(n => src.includes('const ' + n + ' ')).map(n => extractConst(src, n)),
     ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'SUBSTITUTION_MAP', 'EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
     extractFunction(src, 'homeSwapPool'), extractFunction(src, 'suggestSubstitute')], `
     __capture.push(suggestSubstitute('pull', 'Inverted Row', ['Lower Back'], 'bodyweight'));

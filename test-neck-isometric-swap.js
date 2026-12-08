@@ -116,7 +116,7 @@ test('criterion 4: parseExKey names the plain key Neck Bridges and the :sub: key
 
 test('review fix: the replaced exercise flags a resting neck in Care (region override), and Care offers Chin Tucks, one of its Neck relief moves', (assert)=>{
   const [r] = runSandbox([extractConst(src, 'EXERCISE_REGION_OVERRIDE'), extractConst(src, 'SUB_CALF_HOLD'), extractConst(src, 'SUB_FEET_ON_HANG'), extractConst(src, 'SUB_NECK_ISO'),
-    extractConst(src, 'SUB_VEST_CARRY'), extractConst(src, 'SUB_BIRD_DOG'), extractConst(src, 'SUB_LYING_RAISE'), extractConst(src, 'EXERCISE_SUBSTITUTE_OVERRIDE')],
+    extractConst(src, 'SUB_VEST_CARRY'), extractConst(src, 'SUB_BIRD_DOG'), extractConst(src, 'SUB_LYING_RAISE'), extractConst(src, 'SUB_FLOOR_RAISE') /* v3.782 (BL-121) */, extractConst(src, 'EXERCISE_SUBSTITUTE_OVERRIDE')],
     `__capture.push({region: EXERCISE_REGION_OVERRIDE[${JSON.stringify(NEW)}], sub: EXERCISE_SUBSTITUTE_OVERRIDE[${JSON.stringify(NEW)}]});`);
   assert.deepStrictEqual([r.region, r.sub.name, r.sub.for], [['Neck'], 'Chin Tucks', ['Neck']]);
 });

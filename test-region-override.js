@@ -17,7 +17,7 @@ const { test, run } = makeRunner('test-region-override.js');
 
 const chunks = [
   extractConst(src, 'SUBSTITUTION_MAP'),
-  ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE'].map(n => extractConst(src, n)),
+  ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE' /* v3.782 (BL-121) */].map(n => extractConst(src, n)),
   extractConst(src, 'EXERCISE_SUBSTITUTE_OVERRIDE'),
   extractFunction(src, 'suggestSubstitute'),
   extractConst(src, 'REGION_RELIEF'),
@@ -63,7 +63,8 @@ test('criterion 4: Bench Press returns exactly CATEGORY_TO_REGIONS.push; an unkn
 test('criterion 5: every EXERCISE_REGION_OVERRIDE key is an exerciseInfo key, and every region is a real Care region', (assert)=>{
   const r = sbx(`__capture.push({keys: Object.keys(EXERCISE_REGION_OVERRIDE), missing: Object.keys(EXERCISE_REGION_OVERRIDE).filter(k => !exerciseInfo[k]),
     regions: [...new Set(Object.values(EXERCISE_REGION_OVERRIDE).flat())]});`);
-  assert.strictEqual(r.keys.length, 25, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775)');
+  // 2026-12-07 (v3.782, BL-121): 25 -> 38.
+  assert.strictEqual(r.keys.length, 38, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782)');
   assert.deepStrictEqual(r.missing, []);
   // The Care region picker's own option labels (the strings resting regions are stored as).
   const picker = indexOnly.slice(indexOnly.indexOf('<select id="careRegion"'), indexOnly.indexOf('</select>', indexOnly.indexOf('<select id="careRegion"')));
@@ -228,7 +229,10 @@ test('BL-71 criterion 4: every non-carry override returns exactly what v3.524 di
     __capture.push({out, lists: Object.entries(EXERCISE_SUBSTITUTE_OVERRIDE).filter(([, v]) => Array.isArray(v)).map(([k]) => k).sort()});`);
   // v3.564 (BL-35) adds one override, outside the v3.524 snapshot: the neck isometric → Chin Tucks for a resting neck.
   // v3.570 (BL-60): Single-Leg Calf Raise swaps like Calf Raise.
-  const ADDED = {'4-Way Neck Isometric (hand or band)@Neck': 'Chin Tucks', 'Single-Leg Calf Raise@Shins': 'Isometric Calf Hold (wall-supported)', 'Single-Leg Calf Raise@Ankle/Foot': 'Isometric Calf Hold (wall-supported)'};
+  const ADDED = {'4-Way Neck Isometric (hand or band)@Neck': 'Chin Tucks', 'Single-Leg Calf Raise@Shins': 'Isometric Calf Hold (wall-supported)', 'Single-Leg Calf Raise@Ankle/Foot': 'Isometric Calf Hold (wall-supported)',
+    // v3.782 (BL-121): the L-sits' floor raise, for a resting shoulder or elbow/wrist; Triceps Dip's partial push-up for a resting shoulder.
+    'L-sit Hold@Shoulder': 'Lying Leg Raise (floor)', 'L-sit Hold@Elbow/Wrist': 'Lying Leg Raise (floor)',
+    'Tuck L-sit Hold@Shoulder': 'Lying Leg Raise (floor)', 'Tuck L-sit Hold@Elbow/Wrist': 'Lying Leg Raise (floor)', 'Triceps Dip@Shoulder': 'Push-up (partial range)'};
   assert.deepStrictEqual(r.out, {...V3524_SNAPSHOT, ...ADDED});
   assert.deepStrictEqual(r.lists, ["Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry'], 'only the carries use a list');
 });
@@ -238,6 +242,42 @@ test('BL-71 review: the caution escapes the swap name and reason; Bird Dog reall
   assert.ok(/Try <b>\$\{escapeHtml\(sub\.name\)\}<\/b> instead — \$\{escapeHtml\(sub\.why\)\}/.test(rw), 'swap name and reason are escaped');
   const r = sbx(`__capture.push(REGION_RELIEF['Lower Back'].includes(SUB_BIRD_DOG.name));`);
   assert.strictEqual(r, true);
+});
+
+// v3.782 (BL-121, the exercise-auditor's category audit): BL-59's `core` holds
+// and Triceps Dip flag the joints they load. Real regionsForExercise and
+// suggestSubstitute over the real maps and library. Sabotage: delete Warrior
+// II's region override, and criteria 1 and 3 fail; delete only its substitute
+// entry, and BL-04 criterion 4 (same keys) fails.
+const BL121 = {
+  'Chaturanga': ['Shoulder','Elbow/Wrist','Chest'],
+  'Downward Dog': ['Shoulder','Elbow/Wrist'], 'Double Downward Dog (Stacked)': ['Shoulder','Elbow/Wrist'],
+  'L-sit Hold': ['Shoulder','Elbow/Wrist','Lower Back'], 'Tuck L-sit Hold': ['Shoulder','Elbow/Wrist','Lower Back'],
+  'Chair Pose': ['Knee','Hip'], 'Partner Chair Pose (Back-to-Back)': ['Knee','Hip'], 'Horse Stance Hold (Mabu)': ['Knee','Hip'], 'Deep Squat Hold': ['Knee','Hip'],
+  'Warrior II': ['Knee','Hip'], 'Partner Warrior II Flow (Mirrored)': ['Knee','Hip'], 'Bow Stance Transitions (Gong Bu)': ['Knee','Hip'],
+  'Triceps Dip': ['Shoulder','Elbow/Wrist'],
+};
+test('BL-121 criterion 1: each of the 13 names flags exactly the joints it loads', (assert)=>{
+  for(const [n, want] of Object.entries(BL121)){
+    assert.ok(sbx(`__capture.push(!!exerciseInfo[${JSON.stringify(n)}]);`), 'anchor: a real library name: ' + n);
+    assert.deepStrictEqual(regionsOf(n), want, n);
+  }
+});
+test('BL-121 criterion 2: the swaps (none for the yoga and Tai Chi holds, the floor raise for the L-sits unless the lower back rests, the partial push-up for a dip\'s shoulder)', (assert)=>{
+  const sub = (cat, n, hits) => sbx(`__capture.push(suggestSubstitute(${JSON.stringify(cat)}, ${JSON.stringify(n)}, ${JSON.stringify(hits)}));`);
+  assert.strictEqual(sub('core', 'Chaturanga', ['Shoulder']), null);
+  assert.strictEqual(sub('core', 'Deep Squat Hold', ['Knee']), null, 'Bird Dog, the category swap, is gone');
+  assert.strictEqual((sub('core', 'L-sit Hold', ['Shoulder']) || {}).name, 'Lying Leg Raise (floor)');
+  assert.strictEqual(sub('core', 'L-sit Hold', ['Lower Back']), null);
+  assert.strictEqual((sub('arms', 'Triceps Dip', ['Shoulder']) || {}).name, 'Push-up (partial range)');
+  assert.strictEqual(sub('arms', 'Triceps Dip', ['Elbow/Wrist']), null);
+});
+test('BL-121 criteria 3 and 5: Warrior II no longer flags the lower back, the L-sit still does; Plank, its swap and Triceps Dip\'s category are unchanged', (assert)=>{
+  assert.ok(!regionsOf('Warrior II').includes('Lower Back'));
+  assert.ok(regionsOf('L-sit Hold').includes('Lower Back'));
+  assert.deepStrictEqual(regionsOf('Plank'), ['Lower Back']);
+  assert.strictEqual(sbx(`__capture.push(suggestSubstitute('core', 'Plank', ['Lower Back']).name);`), 'Bird Dog');
+  assert.strictEqual(sbx(`__capture.push(exerciseInfo['Triceps Dip'].category);`), 'arms');
 });
 
 run();

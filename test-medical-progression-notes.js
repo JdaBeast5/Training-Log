@@ -92,7 +92,7 @@ test('criterion 3: buildDetailsHtml renders 3 cues, one with "no breath-holding"
   assert.ok(cues.some(c => /no breath-holding/.test(c)), cues.join(' | '));
   assert.ok(cues.every(c => c.trim().split(/\s+/).length <= 24), 'each cue 24 words or fewer');
   const [r] = runSandbox([...['exerciseInfo', 'EXERCISE_MOVE', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE', 'SUBSTITUTION_MAP'].map(c => extractConst(src, c)),
-    "const SUB_CALF_HOLD = {}, SUB_FEET_ON_HANG = {}, SUB_NECK_ISO = {}, SUB_VEST_CARRY = {}, SUB_BIRD_DOG = {}, SUB_LYING_RAISE = {};",
+    "const SUB_CALF_HOLD = {}, SUB_FEET_ON_HANG = {}, SUB_NECK_ISO = {}, SUB_VEST_CARRY = {}, SUB_BIRD_DOG = {}, SUB_LYING_RAISE = {}, SUB_FLOOR_RAISE = {}; /* v3.782 (BL-121) */",
     extractConst(src, 'EXERCISE_SUBSTITUTE_OVERRIDE'), extractFunction(src, 'regionsForExercise'), extractFunction(src, 'suggestSubstitute')],
     `const cat = exerciseInfo[${JSON.stringify(WS)}].category; const regions = regionsForExercise(${JSON.stringify(WS)}, cat);
      __capture.push({cat, move: EXERCISE_MOVE[${JSON.stringify(WS)}], regions, knee: regions.includes('Knee'), sub: suggestSubstitute(cat, ${JSON.stringify(WS)}, ['Knee'], 'medical')});`);
