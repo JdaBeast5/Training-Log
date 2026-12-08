@@ -7962,7 +7962,7 @@ Each is split so the owner can answer it alone.
 - **Files:** `index.html` (the rule near 1063; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-rest-cover.js`.
 - **Risk:** none. Display only.
 - **`WHATS_NEW`:** 'The rest screen no longer shows a stray "Target" label.'
-- **Status:** ready. Owner 2026-12-08, option 2.
+- **Status:** done (v3.796, PR #422).
 
 ### UX-108: While a warm-up is next, the cover is the warm-up step (option D)
 - **Why (owner's screenshot, 2026-12-08):**
