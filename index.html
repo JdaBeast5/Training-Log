@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.790';
+const APP_VERSION = '3.791';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10384,6 +10384,9 @@ const WHATS_NEW = {
   ]},
   '3.790': { headline: 'Every Care swap has its cues', points: [
     'The calf hold, feet-on hang, neck isometric and vest walk that Care suggests now have their own cues and form video, and flag the joints they still load.',
+  ]},
+  '3.791': { headline: 'Shorter warm-ups for lighter lifts', points: [
+    'Lighter lifts get a shorter warm-up: no step that is barely heavier than the bar.',
   ]},
 };
 
@@ -32889,7 +32892,7 @@ function indexRampSteps(ramp){
 // fraction of.
 function visibleRampSteps(indexed, skipped){
   const hide = new Set(Array.isArray(skipped) ? skipped : []);
-  return indexed.filter(s=> !hide.has(s.label));
+  return indexed.filter(s=> !hide.has(s.label) && !s.ruleHidden); // v3.791 (BL-127): ruleHidden, from buildWarmupRamp
 }
 
 // `short` is what the ROW shows and `label` is what the read-only box, the
@@ -32904,12 +32907,19 @@ function buildWarmupRamp(workingWeightLb, exName){
   // "Bar only — 45", by a feature whose first step is the bar.
   const bar = getEquipment().bar;
   const snap = (w)=> snapRampWeight(w, exName);
-  return pruneRampSteps([
+  const steps = pruneRampSteps([
     {label:'Bar only', short:'Bar', weight: bar, reps:'8-10'},
     {label:'~40%', short:'40%', weight: snap(displayWorking*0.4), reps:5},
     {label:'~60%', short:'60%', weight: snap(displayWorking*0.6), reps:3},
     {label:'~80%', short:'80%', weight: snap(displayWorking*0.8), reps:2},
   ], displayWorking);
+  // v3.791 (BL-127): a ~40% step less than 20 lb (9 kg) over the bar is a
+  // rounding artefact (135 lb: 55, 10 over the bar), not a warm-up step. It is
+  // MARKED here and hidden by visibleRampSteps after indexRampSteps, so every
+  // later step keeps its idx and its saved entry.warmups[idx]. Not in
+  // pruneRampSteps: dropping it there would renumber the steps after it.
+  const minGap = weightUnit === 'kg' ? 9 : 20;
+  return steps.map(st=> st.label === '~40%' && st.weight - bar < minGap ? Object.assign({}, st, {ruleHidden: true}) : st);
 }
 
 // Same ramping principle as buildWarmupRamp, for dumbbell/machine/cable
@@ -33846,7 +33856,11 @@ async function renderWorkout(){
           // Shown whenever anything is hidden, including when EVERYTHING is —
           // which is the case where there would otherwise be nothing left on
           // screen to act on.
-          const hiddenCount = skipped.length;
+          // v3.791 (BL-127): a step the rule hides (ruleHidden) can't be restored,
+          // so a skipped label that is also rule-hidden isn't counted here; Skip
+          // reads the rule-hidden labels from the strip's data-rule-hidden.
+          const ruleHiddenLabels = ramp.filter(st=> st.ruleHidden).map(st=> st.label);
+          const hiddenCount = skipped.filter(l=> !ruleHiddenLabels.includes(l)).length;
           const restoreHtml = hiddenCount
             ? `<button type="button" class="warmup-restore-btn">Restore ${hiddenCount} hidden step${hiddenCount===1?'':'s'}</button>`
             : '';
@@ -33884,7 +33898,7 @@ async function renderWorkout(){
           warmupHtml = !ramp.length
             ? buildWarmupNudgeHtml('light')
             : warmupSetsEnabled
-              ? `<div class="warmup-strip"><div class="warmup-title">${rampTitle}</div>${rampNote}${rampRows}${restoreHtml}</div>`
+              ? `<div class="warmup-strip"${ruleHiddenLabels.length ? ` data-rule-hidden="${escapeHtml(ruleHiddenLabels.join('|'))}"` : ''}><div class="warmup-title">${rampTitle}</div>${rampNote}${rampRows}${restoreHtml}</div>`
               : `<div class="warmup-box"><div class="warmup-title">${rampTitle}</div>${rampNote}${rampRows}${restoreHtml}</div>`;
         } else {
           // Eligible, loaded, and still no numbers. Two ways to get here and
@@ -39018,7 +39032,10 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       const key = exKey(activeProgram, activeDay, slot, subVariant);
       let snapshot = null;
       try{ const item = await window.storage.get(key); snapshot = (item && item.value) ? item.value : null; }catch(e){}
-      const labels = [...warmupStrip.querySelectorAll('.warmup-set-row')].map(r=> r.dataset.stepLabel).filter(Boolean);
+      // v3.791 (BL-127): plus the rule-hidden steps, so a later, heavier basis
+      // that shows ~40% again doesn't bring back a warm-up you skipped.
+      const labels = [...warmupStrip.querySelectorAll('.warmup-set-row')].map(r=> r.dataset.stepLabel)
+        .concat((warmupStrip.dataset.ruleHidden || '').split('|')).filter(Boolean);
       const log = await getExLog(activeDay, slot, subVariant);
       const entry = log.find(e=> e.date === selectedLogDate);
       const already = (entry && Array.isArray(entry.warmupsSkipped)) ? entry.warmupsSkipped : [];
