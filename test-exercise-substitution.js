@@ -199,7 +199,9 @@ const CROSS_ALLOWED = ['Close-Grip Bench Press -> Dip (Bar/Ring)', 'Dip (Bar/Rin
   'Overhead Squat -> Front Squat', 'Power Clean -> Front Squat',
   // 2026-11-16 (v3.583, BL-59, D-8): Band Dislocates moves to `core` (the audit's table), so its
   // swaps with the shoulder moves cross groups now. The pairing itself is flagged for the auditor.
-  'Band Dislocates -> Face Pull', 'Face Pull -> Band Dislocates', 'Rear Delt Fly -> Band Dislocates'];
+  'Band Dislocates -> Face Pull', 'Face Pull -> Band Dislocates', 'Rear Delt Fly -> Band Dislocates',
+  // 2026-12-08 (v3.784, BL-122): Dip (Bar/Ring) moves to `push` (Chest & Shoulders), so its swaps with Triceps Dip (arms) cross groups.
+  'Dip (Bar/Ring) -> Triceps Dip', 'Triceps Dip -> Dip (Bar/Ring)'];
 
 test('BL-60 criterion 1: every EXERCISE_SUBS target shares its original\'s muscle group, except the named allowlist (the sweep prints any other pair)', (assert)=>{
   const [r] = runSandbox(BL60, `

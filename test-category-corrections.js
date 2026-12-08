@@ -80,4 +80,35 @@ test('criterion 5: getLoadIncrement(\'calf\') is 5, and Chaturanga steps like co
   assert.strictEqual(r.chat, 2.5);
 });
 
+// v3.784 (BL-122, the exercise-auditor's category audit, owner yes 2026-12-08):
+// Dip (Bar/Ring) is a press. Real tables and functions: MUSCLE_GROUP_MAP,
+// regionsForExercise, suggestSubstitute (home pool), getDefaultRestSeconds /
+// getRestReasonLabel and targetRirLabel. Sabotage: revert the category to
+// arms, and criteria 1-4 fail. (Dip is not added to MOVED: those are BL-59's moves to
+// isolation or hold categories, and criterion 2 there asserts none takes an
+// accumulation set; a press rightly can.)
+test('BL-122: Dip (Bar/Ring) is push: Chest & Shoulders, flags the shoulder, swaps to a partial push-up on Calisthenics, rests 150 s as a compound, 1-3 RIR', (assert)=>{
+  const fs = require('fs'), path = require('path');
+  const r = sandbox(`__capture.push({cat: exerciseInfo['Dip (Bar/Ring)'].category, group: MUSCLE_GROUP_MAP[exerciseInfo['Dip (Bar/Ring)'].category],
+    regions: regionsForExercise('Dip (Bar/Ring)', exerciseInfo['Dip (Bar/Ring)'].category), compound: COMPOUND_CATEGORIES.has('push'), tdip: exerciseInfo['Triceps Dip'].category});`);
+  assert.strictEqual(r.cat, 'push');
+  assert.strictEqual(r.group, 'Chest & Shoulders');
+  assert.deepStrictEqual(r.regions, ['Shoulder', 'Elbow/Wrist', 'Chest']);
+  assert.strictEqual(r.compound, true, 'anchor');
+  assert.strictEqual(r.tdip, 'arms', 'Triceps Dip stays arms');
+  const SUB = [extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE','EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
+    extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(n => extractConst(src, n)), 'var _homeSwapPools = null;',
+    extractFunction(src, 'homeSwapPool'), extractFunction(src, 'suggestSubstitute')];
+  const [sub] = runSandbox(SUB, `__capture.push(suggestSubstitute('push', 'Dip (Bar/Ring)', ['Shoulder'], 'calisthenics'));`);
+  assert.strictEqual((sub || {}).name, 'Push-up (partial range)');
+  const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
+  const [rest] = runSandbox([INFO, ...['WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT', 'COMPOUND_CATEGORIES', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES', 'RIR_NO_LABEL_CATEGORIES'].map(c => extractConst(src, c)),
+    /^const RIR_NO_LABEL_NAME = .*$/m.exec(src)[0],
+    ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'parseSetCount', 'getDefaultRestSeconds', 'getRestReasonLabel', 'targetRirLabel'].map(f => extractFunction(src, f))],
+    `const ex = {name: 'Dip (Bar/Ring)', sets: '4×8-12'}; __capture.push({sec: getDefaultRestSeconds(ex), label: getRestReasonLabel(ex), rir: targetRirLabel(ex, 'calisthenics', false)});`);
+  assert.strictEqual(rest.sec, 150);
+  assert.match(rest.label, /compound/);
+  assert.match(JSON.stringify(rest.rir), /1–3 RIR/);
+});
+
 run();
