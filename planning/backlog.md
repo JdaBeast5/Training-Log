@@ -1,10 +1,11 @@
 # Backlog
 
-**The warm-up leads the cover (2026-12-08, against v3.790, `origin/Branch-1` 9b2766a).** The owner's phone screenshot: "135 ×5" over an empty bar during a warm-up. **Owner, 2026-12-08: "Go with your recommendations".** Three `ready` items in a new section before "Tooling and docs":
+**The warm-up leads the cover (2026-12-08, against v3.790, `origin/Branch-1` 9b2766a).** The owner's phone screenshot: "135 ×5" over an empty bar during a warm-up. **Owner, 2026-12-08: "Go with your recommendations".** Three `ready` items, plus UX-110 (the owner's Duo scrolling report, same day), in a new section before "Tooling and docs":
 - **The next builds, at roadmap 75a20–75a22:**
   - BL-127, the ~40% step hidden when it's under 20 lb over the bar;
   - UX-108, option D: the numeral, plates, fields and button show the warm-up step, with a ladder ending at the working set; it supersedes UX-62's C+ and UX-102's label;
   - UX-109, Log clears the tab bar on short screens such as the Duo's front screen.
+- **Also, at 75a23:** UX-110, unfolded, the two pages scroll independently at the same time. The owner reported on the Duo that a swipe on one page moves the other while it's still gliding. The pages are nested scrollers; the change makes them siblings.
 - **Stored data:** none of them is a stored-data change.
 - **Amended:** UX-62 and UX-102 each get a dated note.
 
@@ -8019,6 +8020,35 @@ Each is split so the owner can answer it alone.
 - **Risk:** low.
 - **`WHATS_NEW`:** 'On shorter screens, Log set stays clear of the tab bar.'
 - **Status:** ready. Owner 2026-12-08, "Go with your recommendations". Roadmap slot 75a22. It's independent of UX-108, but builds after it so its checks cover the new warm-up cover.
+
+### UX-110: Unfolded, the two pages scroll independently, at the same time
+- **Why (owner on the Duo, 2026-12-08):** "when one side moves, the other can't move independently… if one side moves and you try to move the other, the first side moves in the direction the second one was supposed to move… I want to move left and right independently without having to wait for the first side to stop."
+- **Cause (v3.790, index.html:5657–5700, "TWO PANES THAT SCROLL ON THEIR OWN", v3.509):** the two pages are **nested** scrollers, not siblings.
+  - The right page is the tab itself (`.posture-split`, `overflow-y:auto`).
+  - The left page (`.split-primary`) is a sticky child *inside* it with its own `overflow-y:auto`.
+  - So every touch on the left page is also a touch inside the right page's scroller. While one is still gliding, WebKit keeps the gesture latched to the scroller that's already moving, and hands the new swipe to its ancestor. That's the reported behaviour: the first page moves in the second swipe's direction.
+  - It applies to all five split tabs: Today, Food (`#logView`), History, Care and Coach.
+- **Change: make the pages siblings.** In the open posture only:
+  1. The tab (`.posture-split`) stops scrolling (`overflow:hidden`) and lays out two columns of the full pane height.
+  2. The right page's content sits in one element of its own, `.split-secondary`, with `overflow-y:auto; overscroll-behavior:contain`.
+  3. The left page keeps its own `overflow-y:auto; overscroll-behavior:contain`, no longer inside another scroller. `position:sticky` is no longer needed.
+  4. **The wrapper.** Recommended: a static `<div class="split-secondary">` in each of the five tabs' markup around the right-page children, `display:contents` when folded, so the phone layout and its selectors are unchanged.
+     - Re-grep the selectors that assume the right-page items are the tab's children: `.posture-split > *` (5655), the `::after` spacer (5684), `scrollAppToTop` (47884), the Diagnostics readout (55138) and Food's `#foodAddPane` (18107, which inserts after `.split-primary`).
+     - If static markup can't keep them working, the fallback is to wrap the nodes at posture change the way Food's `foodAddPane` already moves nodes (18103), with comment anchors to put them back. The PR says which way it went.
+  5. Pull-to-refresh, the footer (UX-84) ending the right page, UX-80's "Log set on screen", the rail, the sheets docking to the right page and the coach composer all stay as they are.
+- **Acceptance criteria** (Playwright, real app, at the Duo's unfolded viewport and at 1024×768, every split tab):
+  1. Neither page's scroll container contains the other. `.split-primary` and `.split-secondary` are each scrollable (`scrollHeight > clientHeight` with the harness's long fixture), and the tab itself isn't (`overflow` hidden).
+  2. A touch swipe (CDP `Input.dispatchTouchEvent`) on the left page changes only its `scrollTop`; a swipe on the right page changes only the right's.
+  3. **Two swipes at once:** a swipe started on the right page while the left page is still scrolling (a programmatic smooth scroll in progress) leaves the left page's direction and target unchanged.
+  4. Folded (402×874), each tab's DOM order, computed layout and scroll container are identical to v3.790's. The harness's phone sheets don't change.
+  5. `test-duo-open-posture-layout.js`, `test-duo-open-posture-log-split.js`, `test-open-header.js`, `test-food-open-pages.js`, `test-pull-to-refresh.js` and `test-cover-band.js` pass, re-pinned only where they named the old scroller, with a dated note.
+  6. **Sabotage:** make `.posture-split` scroll again, and criteria 1 and 2 fail.
+- **Device check:** Chromium can't reproduce WebKit's gesture latching, so criteria 2–3 prove the structure, not the feel. The owner retests on the Duo after merge: fling one side, then swipe the other while it glides.
+- **Visual check:** a harness contact sheet of the five split tabs unfolded (`--duo`), light and dark, and Today folded.
+- **Files:** `index.html` (the open-posture CSS near 5625–5900, the five tabs' markup at 6148, 6713, 7269, 7342 and 7429, `scrollAppToTop`; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** medium. It's layout only, nothing stored, and the folded phone layout is guarded by criterion 4.
+- **`WHATS_NEW`:** 'Unfolded, each page scrolls on its own: swipe one while the other is still moving.'
+- **Status:** ready. Owner 2026-12-08, reported on the Duo; he retests on device. Roadmap slot 75a23.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
