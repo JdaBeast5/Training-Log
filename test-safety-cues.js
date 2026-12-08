@@ -120,7 +120,9 @@ test('BL-06 criterion 2: no other exercise\'s cue count changed (snapshot from v
     // 2026-12-07 (v3.775, BL-118): the nine home rungs, 3 cues each.
     'Table Row (knees bent)', 'Table Row', 'Table Row (feet raised)', 'Towel Door Row', 'Split Squat', 'Single-Leg Glute Bridge', 'Single-Leg RDL', 'Sliding Leg Curl', 'Diamond Push-up',
     // 2026-12-08 (v3.789): Care's floor leg raise, 3 cues.
-    'Lying Leg Raise (floor)'];
+    'Lying Leg Raise (floor)',
+    // 2026-12-08 (v3.790): Care's four other swaps, 3 cues each.
+    'Isometric Calf Hold (wall-supported)', 'Feet-on Hang (open hand)', 'Neck Isometric (hand resistance)', 'Vest or Backpack Walk (hands free)'];
   // v3.642 (BL-58): 6 cycling entries no slot or swap table reached were removed.
   const removed = ['Warm-up Spin', 'Easy Ride (Zone 2)', 'Threshold Intervals', 'Hill Repeats', 'Long Ride', 'Technical Descent Drills'];
   const changed = Object.keys(now).filter(k => !added.includes(k) && now[k] !== before(k) + (edited[k] || 0));
