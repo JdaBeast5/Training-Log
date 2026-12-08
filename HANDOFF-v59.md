@@ -2124,3 +2124,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.783 UX-107 (PR #404, on #403):** exerciseCategoryLabel(cat, name) reads CARE_TYPE_TAG for core mobility moves.
 - **v3.784–v3.787 BL-122–125 (PRs #405–#408, stacked on #404):** Dip push; `grapple` category (13 drills + Sprawl); Wall Sit core. Owner said 'Go' to the recommended answers. BL-126 (7-day Bodyweight, schema 17) still needs the confirmation sentence and a backup.
 - **v3.788 BL-126 (PR #409, on #408):** bodyweight[7] = [6] + Mobility & Easy Cardio d7; BODYWEIGHT_OLD_LAYOUTS_V17, finishBodyweight7Move, MIGRATION_BACKUP_V17_KEY, bodyweight7MovePending; SCHEMA_VERSION 17.
+- **v3.789 (PR #412, merged):** 'Lying Leg Raise (floor)' entry, Care's swap for the L-sit hold.
+- **v3.790 (PR #414):** entries for Care's four other swaps; test-care-swap-library.js sweeps every name in EXERCISE_SUBSTITUTE_OVERRIDE and SUBSTITUTION_MAP alts. Flags open: the neck isometric duplicate; hangboard moves use the corePlank icon; the routine builder's 3x8-12 default for holds; Care's swap only names an exercise (the row isn't swapped).
