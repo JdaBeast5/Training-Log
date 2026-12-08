@@ -10,7 +10,7 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 
 const { test, run } = makeRunner('test-category-corrections.js');
 const src = readIndexSource();
-const TABLES = ['CAT_TO_ICON', 'CATEGORY_MET', 'CATEGORY_LOAD_INCREMENT', 'CATEGORY_TO_REGIONS', 'SUBSTITUTION_MAP', 'MUSCLE_GROUP_MAP'];
+const TABLES = ['CAT_TO_ICON', 'CATEGORY_MET', 'CATEGORY_LOAD_INCREMENT', 'CATEGORY_TO_REGIONS', 'SUBSTITUTION_MAP', 'MUSCLE_GROUP_MAP', 'RB_CATEGORY_LABELS' /* 2026-12-08 (v3.785, BL-123): the label too */];
 const CHUNKS = [extractConst(src, 'exerciseInfo'), ...TABLES.map(t => extractConst(src, t)),
   extractConst(src, 'EXERCISE_REGION_OVERRIDE'), extractFunction(src, 'regionsForExercise'), extractFunction(src, 'getLoadIncrement'), extractConst(src, 'LOAD_INCREMENT_SCALE'),
   extractConst(src, 'COMPOUND_CATEGORIES'), extractConst(src, 'WARMUP_ELIGIBLE_CATEGORIES'), extractConst(src, 'ACCUMULATION_ADDS'), extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'),
@@ -24,6 +24,7 @@ const MOVED = {
   kick: ['Sprawl Drills'],
   calf: ['Calf Raise', 'Standing Calf Raise', 'Eccentric Heel Drop', 'Single-Leg Calf Raise'],
   'isolation-leg': ['Leg Extension'],
+  grapple: ['Hip Escape (Shrimping)', 'Bridge & Roll (Upa Escape)', 'Technical Stand-up', 'Guard Retention Drill', 'Knee Slice Pass', 'Torreando Pass', 'Combat Base Drill', 'Double Leg Takedown', 'Single Leg Takedown', 'Rear Naked Choke Drill', 'Armbar from Guard Drill', 'Mount Control & Maintenance', 'Positional Sparring (Guard Retention)'], // 2026-12-08 (v3.785, BL-123): were core
 };
 
 test('the D-8 and M-8 tables: every named exercise has its new category', (assert)=>{
@@ -109,6 +110,29 @@ test('BL-122: Dip (Bar/Ring) is push: Chest & Shoulders, flags the shoulder, swa
   assert.strictEqual(rest.sec, 150);
   assert.match(rest.label, /compound/);
   assert.match(JSON.stringify(rest.rir), /1–3 RIR/);
+});
+
+// v3.785 (BL-123, owner yes 2026-12-08): the 13 grappling drills get `grapple`.
+// Real tables (the criterion-4 sweep above now covers RB_CATEGORY_LABELS),
+// regionsForExercise, suggestSubstitute, targetRirLabel and the labels.
+// Sabotage: drop 'grapple' from RIR_NO_LABEL_CATEGORIES, and the RIR check fails.
+test('BL-123: grapple flags the grappling joints, swaps to Bird Dog, has no RIR, counts as Combat, is neither compound nor warm-up eligible, and reads Grappling', (assert)=>{
+  const fs = require('fs'), path = require('path');
+  const r = sandbox(`__capture.push({regions: regionsForExercise('Double Leg Takedown', exerciseInfo['Double Leg Takedown'].category), group: MUSCLE_GROUP_MAP.grapple,
+    compound: COMPOUND_CATEGORIES.has('grapple'), warm: WARMUP_ELIGIBLE_CATEGORIES.includes('grapple')});`);
+  for(const j of ['Knee', 'Shoulder', 'Neck']) assert.ok(r.regions.includes(j), j);
+  assert.strictEqual(r.group, 'Combat');
+  assert.strictEqual(r.compound, false); assert.strictEqual(r.warm, false);
+  const [sub] = runSandbox([extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE','EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
+    extractFunction(src, 'suggestSubstitute')], `__capture.push(suggestSubstitute('grapple', 'Hip Escape (Shrimping)', ['Knee']));`);
+  assert.strictEqual((sub || {}).name, 'Bird Dog');
+  const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
+  const [rir] = runSandbox([INFO, ...['COMPOUND_CATEGORIES', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES', 'RIR_NO_LABEL_CATEGORIES'].map(c => extractConst(src, c)), /^const RIR_NO_LABEL_NAME = .*$/m.exec(src)[0],
+    ...['getRepRangeTier', 'targetRirLabel'].map(f => extractFunction(src, f))], `__capture.push(targetRirLabel({name: 'Double Leg Takedown', sets: '5×5', noWeight: true}, 'grappling', false));`);
+  assert.strictEqual(rir, null);
+  const [labels] = runSandbox([INFO, extractConst(src, 'RB_CATEGORY_LABELS'), extractConst(src, 'EXERCISE_MOVE'), extractConst(src, 'CARE_TYPE_TAG'), extractFunction(src, 'exerciseCategoryLabel')],
+    `__capture.push([exerciseCategoryLabel('grapple'), exerciseCategoryLabel('grapple', 'Hip Escape (Shrimping)')]);`);
+  assert.deepStrictEqual(labels, ['Grappling', 'Grappling'], 'not "Mobility" (UX-107 reads only core)');
 });
 
 run();
