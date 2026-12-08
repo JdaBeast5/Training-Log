@@ -724,6 +724,58 @@ These come from BL-59's settled `core` holds, which flag only Lower Back. The es
 - [BJJ24]: an integrative systematic review of jiu-jitsu injuries, Rev Bras Ortop 2024 (7 studies, 2,847 practitioners): knee most affected, then chest and ribs, then shoulder. A 2021 survey of 1,140 athletes (Orthop J Sports Med, doi 10.1177/23259671211062568): knee 27.1%, elbow prominent. https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11193589/
 - [CMP11]: Ainsworth et al. 2011, Compendium of Physical Activities, MSSE 43(8):1575-1581: wrestling 6.0 MET.
 
+## Lying Leg Raise (floor) library entry (2026-12-08)
+The owner asked for this on 2026-12-08. It was written against origin/Branch-1 `9228e10` (`APP_VERSION` 3.788). Line numbers are `index.html` at v3.788; the builder re-greps them. Baseline before writing: all 352 `test-*.js` suites passed.
+
+**The gap.** Care offers "Lying Leg Raise (floor)" twice: `SUB_LYING_RAISE` (index.html:52240, for Hanging Leg Raise and Toes-to-Bar, fit for a resting Hands/Fingers, Elbow/Wrist or Shoulder) and `SUB_FLOOR_RAISE` (52242, for L-sit Hold and Tuck L-sit Hold, fit for a resting Shoulder or Elbow/Wrist, and deliberately not for a resting Lower Back). The name has no `exerciseInfo` entry, so it shows no cues and no video link wherever it appears (`buildDetailsHtml`, 33162, returns nothing without one).
+
+**The entry.** It goes in `content-exercises.js`, beside `'Hanging Leg Raise'` (line 257). The builder adds the usual `// v3.NNN (BL-nn)` trailing comment. Each cue is 23 words, counted with `split(/\s+/)`, the same count the tests use.
+
+```js
+  'Lying Leg Raise (floor)': {category:'core', videoQuery:'lying leg raise lower back flat technique', cues:['Lie on your back, arms relaxed at your sides; don\'t press through your hands, so your shoulders, wrists and grip get a rest.','Press your lower back flat into the floor; lower your legs only as far as it stays flat, and stop if it aches.','Raise your legs by curling your pelvis up, then lower over about three seconds; bend your knees if your back starts to arch.']},
+```
+
+**Category: `core`.** It follows the rule BL-60 set for swap entries ("categories match the exercise they stand in for"). All four exercises it stands in for are `core` in `content-exercises.js`: Hanging Leg Raise (257), Toes-to-Bar (229), L-sit Hold (166) and Tuck L-sit Hold (184). It also fits BL-59's settled rule. The settled bases agree, so no judgement call was needed.
+
+**Why each cue says what it says:**
+1. **Arms at the sides, no pressing through the hands.** Both swaps exist to rest the hands, wrists, elbows or shoulders (their `why`: "no hanging on your grip or shoulders", "no weight on your hands or shoulders"). Many demo videos put the hands under the glutes or grip a bench or post behind the head. Both load the wrists or shoulders, so the cue rules them out by name.
+2. **Lower back flat, and range set by it.** A straight-leg raise drives the psoas hard, and the psoas pulls on the lumbar spine. McGill's lab recorded its highest psoas activity during leg raises and resisted hip flexion (Juker et al. 1998, MSSE 30(2):301-310). It also found that leg raises carry a high spinal-compression cost for the abdominal work they give (Axler & McGill 1997, MSSE 29(6):804-811). That is why `SUB_FLOOR_RAISE` isn't offered for a resting lower back. For everyone else, the cue keeps the low back pressed flat, ties the range to it, and says to stop if it aches.
+3. **Curl the pelvis, slow lowering, bend the knees.** "Curling the pelvis" matches Hanging Leg Raise's second cue, so the swap trains the same lower-ab action as its base and doesn't just swing the legs. The 3-second lowering matches the house wording in Sliding Leg Curl. Bending the knees shortens the lever. It's the regression for anyone whose back lifts before the legs reach the floor.
+
+**Regions: no entry needed.** `regionsForExercise` (52179) gives a `core` name with no override `CATEGORY_TO_REGIONS.core`, which is `['Lower Back']` (52125). That is what it should flag. It's the one area the base raises still load once the hang or support is gone (their overrides list Lower Back too). It's also the region `SUB_FLOOR_RAISE` leaves off its `for` list on purpose. Don't add an `EXERCISE_REGION_OVERRIDE` entry: it would replace the category's regions, and it would then need its own `EXERCISE_SUBSTITUTE_OVERRIDE` entry (an override never falls back to the category swap). Without one, a resting lower back on this row gets `SUBSTITUTION_MAP.core`'s Bird Dog / Pelvic Tilt / Cat-Cow, which is the right advice. This is unlike BL-118, where Sliding Leg Curl needed Nordic Curl's `['Knee','Hip']`, because there the category's regions were wrong.
+
+**Move icon: one `EXERCISE_MOVE` entry (recommended, not required).**
+- `'Lying Leg Raise (floor)':'coreCrunch'`, beside `'Hanging Leg Raise':'pulldownPullup'` (index.html:15803).
+- This deliberately does not copy the base. The bases' `pulldownPullup` icon draws a figure hanging from a bar, which is the very thing this swap removes. `coreCrunch` (15238) draws a figure on a floor line and is the icon the supine leg-lift family already uses: Boat Pose, The Hundred, Roll-Up, Double Leg Stretch and Teaser (Prep).
+- Without the entry, `getExerciseIcon` (33151) falls back to the generic `core` figure, which is acceptable but less specific. No test requires the entry: criterion 1 of `test-exercise-library-coverage.js` sweeps slot names only, and this name is in no slot.
+- Don't use `mobility`. It would relabel the row "Mobility" (`exerciseCategoryLabel`, 18505) and give it mobility rest (32210).
+
+**Companion test change: needed, or the suite goes red.** `test-exercise-library-coverage.js` criterion 4 ("no exerciseInfo key is unreferenced", lines 82-98) builds its reference set from slots, `EXERCISE_SUBS`, `SUBSTITUTION_MAP`, `REGION_RELIEF`, the ladders and the home lists. It doesn't read `EXERCISE_SUBSTITUTE_OVERRIDE`, so the new key would count as unreferenced and fail. The fix is one line in that test, with a dated comment. The sandbox already loads `EXERCISE_SUBSTITUTE_OVERRIDE` (line 34) and the `SUB_*` constants.
+```js
+    for(const v of Object.values(EXERCISE_SUBSTITUTE_OVERRIDE)) [].concat(v || []).forEach(o => ref.add(o.name)); // 2026-12-08: Care's own swaps are reachable
+```
+The build's own test should check the real `exerciseInfo['Lying Leg Raise (floor)']`:
+- category `core`, 3 cues, each 24 words or fewer;
+- a cue mentioning the lower back;
+- no cue telling the lifter to push, press or grip with the hands. Match on "hands under", "grip" and "press through your hands" outside a "don't";
+- `regionsForExercise('Lying Leg Raise (floor)','core')` deep-equals `['Lower Back']`.
+
+Sabotage: delete the entry, or set its category to `squat`, and the test must fail.
+
+**Scope and data.** This is content only: no stored data changes and no migration. History logged under any name is untouched, and Muscle-group totals don't move, because the name was never in a slot. It's ready: no owner decision is needed beyond the request itself.
+
+**Flagged, not part of this item.** Four other Care swap names have the same gap: no `exerciseInfo` entry, so no cues and no video.
+- Isometric Calf Hold (wall-supported), `SUB_CALF_HOLD`;
+- Feet-on Hang (open hand), `SUB_FEET_ON_HANG`;
+- Neck Isometric (hand resistance), `SUB_NECK_ISO`;
+- Vest or Backpack Walk (hands free), `SUB_VEST_CARRY`.
+
+The companion test line above makes them easy to add later. A sweep ("every `EXERCISE_SUBSTITUTE_OVERRIDE` name has an `exerciseInfo` entry") would then pass only when all five exist, so it belongs with whichever item writes the other four.
+
+**New source keys:**
+- [JUK98]: Juker D, McGill S, Kropf P, Steffen T. 1998, "Quantitative intramuscular myoelectric activity of lumbar portions of psoas and the abdominal wall during a wide variety of tasks", Med Sci Sports Exerc 30(2):301-310.
+- [AXM97]: Axler CT, McGill SM. 1997, "Low back loads over a variety of abdominal exercises: searching for the safest abdominal challenge", Med Sci Sports Exerc 29(6):804-811. From the abstract and secondary summaries (McGill 1998 review, PubMed 9672547). The exact leg-raise compression figures weren't checked against the full text, so don't quote numbers from it.
+
 ## Care swap library entries (2026-12-08)
 The owner asked for this on 2026-12-08. It was written against origin/Branch-1 `0bcf8eb` (`APP_VERSION` 3.788). Line numbers are v3.788's; the builder re-greps them. Baseline before writing: `check.sh` passed and all 352 `test-*.js` suites passed. It follows the "Lying Leg Raise (floor) library entry (2026-12-08)" section (planning #411, build #412) and should be built after #412 (see "Order").
 

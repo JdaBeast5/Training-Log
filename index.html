@@ -8153,7 +8153,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.788';
+const APP_VERSION = '3.789';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10378,6 +10378,9 @@ const WHATS_NEW = {
   '3.788': { headline: 'Bodyweight\'s 7-day plan, rebuilt', points: [
     'Bodyweight at 7 days a week is now the 6-day plan plus an easy walk-and-mobility day, so it needs no pull-up bar and trains every pattern twice a week.',
     'Your history moved with your exercises; moves no longer in the plan (pull-ups, chin-ups, dips, burpees) keep theirs in History and Progress.',
+  ]},
+  '3.789': { headline: 'Cues for the floor leg raise', points: [
+    'Lying Leg Raise (floor), the swap Care suggests for hanging raises and L-sits, now has its own cues and form video in the library.',
   ]},
 };
 
@@ -15801,6 +15804,7 @@ const EXERCISE_MOVE = {
   'Overhead Press':'overheadPress', 'DB Shoulder Press':'overheadPress', 'Push Press':'overheadPress',
   'Barbell Row':'row', 'Cable Row':'row', 'Seated Cable Row':'row',
   'Lat Pulldown':'pulldownPullup', 'Pull-ups (or assisted)':'pulldownPullup', 'Toes-to-Bar':'pulldownPullup', 'Hanging Leg Raise':'pulldownPullup',
+  'Lying Leg Raise (floor)':'coreCrunch', // v3.789: the floor icon, not the hanging one
   'Squat':'squat', 'Back Squat':'squat', 'Front Squat':'squat', 'Overhead Squat':'squat', 'Leg Press':'squat',
   'Leg Extension':'squat', 'Leg Curl':'squat', 'Seated Leg Curl':'squat' /* v3.710 (BL-37) */, 'Calf Raise':'squat', 'Standing Calf Raise':'squat', 'Jerk Dip Squat':'squat',
   'Deadlift':'hinge', 'Romanian Deadlift':'hinge', 'Hip Thrust':'hinge', 'Snatch Pull':'hinge', 'Clean Pull':'hinge',
