@@ -8019,7 +8019,7 @@ Each is split so the owner can answer it alone.
 - **Files:** `index.html` (CSS near 1125; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low.
 - **`WHATS_NEW`:** 'On shorter screens, Log set stays clear of the tab bar.'
-- **Status:** ready. Owner 2026-12-08, "Go with your recommendations". Roadmap slot 75a22. It's independent of UX-108, but builds after it so its checks cover the new warm-up cover.
+- **Status:** done (v3.793, PR #419). The numeral did not need to step down. Flagged: on short screens the opened fields sit under the band (partly under the tab bar); Skip warm-up at 320×568 is half under the tab bar until scrolled.
 
 ### UX-110: Unfolded, the two pages scroll independently, at the same time
 - **Why (owner on the Duo, 2026-12-08):** "when one side moves, the other can't move independently… if one side moves and you try to move the other, the first side moves in the direction the second one was supposed to move… I want to move left and right independently without having to wait for the first side to stop."
