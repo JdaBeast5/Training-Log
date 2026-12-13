@@ -8190,7 +8190,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Test plan:** a new `test-profile-form-layout.js` (Playwright, like the existing layout checks). Sabotage: drop the select rule, and criterion 1 fails. Contact sheet in the PR.
 - **Files:** `index.html` (the profile card's CSS near its markup at 6528; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** visual only.
-- **Status:** ready. Roadmap slot 97i.
+- **Status:** done (v3.801, PR #432, 2026-12-13). Also: the Height/Weight boxes may shrink, and under 360px the form stacks (at 320 Height ran into Weight); a focused select takes the ink border. Flagged: Goal weight and My equipment sit in half-width rows with an empty right column. Was: ready. Roadmap slot 97i.
 
 ### UX-115: The health-condition checkboxes are real checkboxes
 - **Why (design-engineer, 2026-12-13; owner "Do the little fixes you noticed"):** in Settings' health conditions (`before-*-402-3-cond.png`), each condition's checkbox renders as a tiny dot at the row's top left, so it's unclear what's selected or where to tap.
