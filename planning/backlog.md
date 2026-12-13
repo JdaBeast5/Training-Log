@@ -5,6 +5,7 @@
 **Clinical fixes and bring your own routine, part 2 (2026-12-13, against v3.798).**
 - **The clinical fixes, at 97k1–97k9:** BL-129 to BL-137, the nine issues the clinical-review draft found. The owner chose "Fix first, then send" and approved all the wording. The review document is regenerated after they merge, then sent.
 - **Your own routine, part 2, at 97k10–97k23:** weekdays, the week view, a richer day editor, paste, upload, photo and PDF, and editing after starting. These are BL-138 to BL-142, UX-116 to UX-121, and the library and import fixes BL-143 to BL-145. Owner: both schedules, every upload type, before launch, and the four answers in the section.
+- **Hybrid Movement, at 97k24–97k31:** a free kettlebell, full-range and athleticism program, BL-146 to BL-153. Owner: the name, the kit, the Jefferson Curl swap, free, the owned-bells setting, the quick-start answer, and founding members keep every built-in.
 - **Stored data the owner confirms in the builder session:**
   - BL-134: one key, `senior-ack`;
   - BL-138: the `schedule` field plus the `schedule-pick:` key;
@@ -8883,6 +8884,257 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   1. "4×400m" labels its field "m", and "1×5km" "km".
   2. Every other existing prescription returns the same unit as v3.798 (a snapshot over all programs).
 - **Status:** ready. **Slot 97k23.**
+
+## Hybrid Movement: kettlebells, full range and athleticism (exercise-auditor, 2026-12-13, against v3.798)
+
+**Owner's picks (2026-12-13):** name Hybrid Movement; one or two kettlebells and a plate, no bar needed (swaps for a bar, rings or dumbbells); keep the Jefferson Curl with an automatic swap; **free**; the owned-bells setting yes; the quick-start answer yes; founding members keep every built-in, including ones added after Plus launches. Plan: `planning/specs/hybrid-movement-program.md`; evidence: `planning/specs/hybrid-movement-research.md`; fit: `planning/specs/hybrid-movement-fit-check.md`. The plan is our own; no coach's program, names or wording is used in the app.
+
+
+**Numbering.** Drafted as BL-129 to BL-134 and renumbered to BL-146 to BL-153, because the clinical fixes and part 2 of your own routine took BL-129 to BL-145.
+
+**Order (slots 97k24–97k31, after part 2 of your own routine):** BL-146, BL-148, BL-149, BL-153, BL-150, BL-151, BL-152 v2, then BL-147 once the owner confirms its stored-data change in the builder session. Each item is one PR, stacked in order:
+
+```
+BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts) → BL-151 (equipment swaps) → BL-152 (routing) → BL-153 (Jefferson Curl swap) ; BIZ-34 note (free)
+```
+
+**Effort** is in builder slots (one slot ≈ one PR in one builder run): S = under half a slot, M = one slot, L = more than one slot.
+
+**Stored data.**
+- **None of these items migrates stored data.** The new program key means new `ex:hybrid:*` history keys, and no existing key moves.
+- **One item would add a field:** BL-146's optional owned-bells setting is split out as BL-147. The owner said yes (2026-12-13); it's a stored-data change, so the owner confirms it in the builder session.
+- **Two follow-ups in `program.md` §9 would change past muscle-group totals:** Plyo Push-up's category, and the osteoporosis render-time swap. Both are flagged, not specced here.
+
+---
+
+### BL-146: Kettlebells load in bell sizes (the engine, before any kettlebell content) — S/M
+- **Why:**
+  - The app models barbells and dumbbells only. `snapToLoadable` leaves any other kit alone, `getLoadIncrement` floors at 5 lb, and the warm-up ramp suggests percentages.
+  - So a kettlebell row in a custom routine is told "+5 lb next time" and offered 5 lb set-sheet steps and a warm-up ramp, none of which a kettlebell owner can load. That's the BL-24 and BL-127 class of "a suggestion you can't load is worse than none" (the comment above `BARBELL_STANDARDS`).
+  - Bells come in fixed sizes: 4 kg steps from 8 kg in metric sets, and 5 lb steps to 50 lb, then 53/62/70 in US sets [PRAC].
+- **Change:**
+  1. Add `isKettlebellExercise(name)`, true for `/\bkettlebell\b/i`, next to `isDumbbellExercise`.
+  2. Add `KETTLEBELL_SIZES = {kg:[4,6,8,10,12,14,16,18,20,22,24,28,32,36,40,44,48], lb:[10,15,20,25,30,35,40,45,50,53,62,70,80,88,97,106]}` beside `DUMBBELL_DEFAULTS`.
+  3. Change `snapToLoadable` for kettlebell rows: snap to the nearest size in the lifter's unit, honouring `direction`. "up" takes the next size above; "down" the next below.
+  4. Change `loadStepFor` for kettlebell rows: the set sheet's −/+ moves one size (consolidated into `snapToLoadable`'s list, with no second table).
+  5. Change `analyzeProgressionSignal` and `computeSuggestedSet` for kettlebell rows:
+     - **Increase:** "next time" names the next size up ("Every set hit 12 at 16 kg: move up to the 20 kg bell and start at the bottom of the range"). No e1RM scaling: ballistic and kettlebell rows skip `stepE1rm`, as Olympic lifts already ignore it.
+     - **Decrease:** names the next size down.
+     - **The ghost weight agrees with the badge** (the existing invariant).
+  6. Skip the warm-up ramp on kettlebell rows. `WARMUP_ELIGIBLE` stays as it is; the ramp builder returns no steps for `isKettlebellExercise`, as BL-127 returns none below the bar.
+  7. **Inert:** no built-in program has a kettlebell row until BL-149. Custom routines with "Kettlebell …" names get the fix at once.
+- **Acceptance criteria** (real functions, kg and lb):
+  1. `snapToLoadable(17,'Kettlebell Row','up')` is 20 (kg); `('down')` is 16; `(14,'Kettlebell Row','nearest')` is 14.
+  2. In lb: `snapToLoadable(52,'Kettlebell Swing','up')` is 53; `('down')` is 50.
+  3. `analyzeProgressionSignal` with two sessions of 4×12 at 16 kg on a "4×6-12/side" row returns `increase`, and its message names 20 kg. `computeSuggestedSet`'s ghost is 20.
+  4. Two sessions under the floor at 20 kg returns `decrease`, naming 16 kg.
+  5. `loadStepFor('Kettlebell Row')` at 16 kg moves to 20 and 12 (not ±5).
+  6. The warm-up ramp for `Kettlebell Swing` at 24 kg has 0 steps. For `Squat` at 225 lb it's unchanged (snapshot).
+  7. **Unchanged elsewhere:** barbell, dumbbell, machine and bodyweight suggestions on the existing fixtures are byte-identical (`test-next-set-recommendation.js`, `test-warmup-ramp-and-plates.js` and `test-rpe-safety-caps.js` pass unedited).
+  8. **Sabotage:** drop the kettlebell branch in `snapToLoadable`, and criteria 1 and 3 fail ("+5 lb").
+- **Test plan:** new `test-kettlebell-load.js`, with the real functions extracted. Stubs are `weightUnit` and `equipmentProfile` only.
+- **Files:** `index.html` (`isDumbbellExercise` area near the `[EQUIPMENT PROFILE]` section; `snapToLoadable`; `loadStepFor`; `analyzeProgressionSignal`; `computeSuggestedSet`; the warm-up ramp builder; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:**
+  - Low. A new branch for names containing "kettlebell", and no built-in row has one yet.
+  - **No stored-data change.**
+  - Re-run every suite that extracts `snapToLoadable`, `analyzeProgressionSignal` or `computeSuggestedSet` (grep the names).
+- **What's New:** "Kettlebells now step in real bell sizes: progress suggestions and the set sheet move to the next bell, not +5 lb, and kettlebell lifts skip the barbell-style warm-up ramp."
+- **Status:** ready. **Slot 97k24.**
+
+#### BL-147: Which bells do you own? (Settings → Equipment) — S — **stored-data change, owner confirms in the builder session**
+- **Why:** with one 16 kg bell, "move up to 20 kg" is advice you can't follow. That's when the plan's fallback applies ("add a set, then slow the lowering, then the harder variation").
+- **Change:**
+  - add owned-bell chips under the existing plates and dumbbell picker (the plate-chip pattern);
+  - store them as an **optional new field** `bells: [...]` inside the existing `equipment-profile` JSON;
+  - when the next size isn't owned, BL-146's increase message switches to the fallback words.
+- **Stored data:** an additive optional field in an existing key. Old backups import unchanged (the field is missing, so the standard ladder applies), and nothing is migrated. It still changes what's stored, so the owner confirms first.
+- **Acceptance criteria:**
+  - with `bells:[16]`, an increase at 16 kg reads "add a set (up to 5)…" and the ghost stays 16;
+  - with no `bells`, the output equals BL-146's;
+  - a backup with and without the field round-trips (`test-import-backup-full-replace.js`).
+- **Status:** ready, after BL-146. The owner said yes (2026-12-13). **Stored-data change: the owner confirms it in the builder session** before it's built. **Slot 97k31.**
+
+---
+
+### BL-148: The kettlebell and loaded-mobility library: 17 entries — M
+- **Why:**
+  - The library has no kettlebell exercise at all (0 hits in `content-exercises.js` and `index.html`).
+  - The owner asked for a hybrid program built on kettlebells, plates, loaded mobility and stability work (2026-12-13). Its evidence is in `research.md`.
+  - Entries ship before the program, so they're usable in custom routines and Learn at once, and so the program PR stays content-only.
+- **Change:** as `program.md` §8, exactly:
+  1. Add 17 `exerciseInfo` entries to `content-exercises.js`, each with a category, `videoQuery` and 3 cues of 24 words or fewer. Cossack Squat and Jefferson Curl get `technique: true`, so the app never pushes their load.
+  2. `EXERCISE_MOVE`: one icon each, from `MOVEMENT_ICONS`. Cossack, Jefferson and Turkish Get-up use `mobility`, which gives them the 45 s mobility rest through `restUnitKind`'s existing rule.
+  3. `EXERCISE_MUSCLES`: the 12 hypertrophy-relevant rows in the §8 table.
+  4. `EXERCISE_SUBS`: a pair for each new name from the same `MUSCLE_GROUP_MAP` group. That pair also keeps each name referenced (no orphan) before BL-149.
+  5. `EXERCISE_REGION_OVERRIDE` and `EXERCISE_SUBSTITUTE_OVERRIDE`: the 7 rows in §7's table, each pair kept together.
+  6. `RIR_NO_LABEL_NAME` gains `|Cossack Squat|Jefferson Curl`. Loaded mobility shows no reps-in-reserve label; the regex already does this for CARs, stretches and breathing.
+- **Acceptance criteria** (real tables, real renderers):
+  1. `buildDetailsHtml` renders 3 cues for each of the 17, each of 24 words or fewer. Jefferson Curl's first cue starts "Prerequisite:".
+  2. `regionsForExercise('Kettlebell Swing', 'oly')` returns exactly Lower Back, Hip, Hands/Fingers. Turkish Get-up returns 4 regions, Lateral Bound 4 (including Hip), and Bottoms-Up Kettlebell Carry 3.
+  3. With Lower Back resting, Kettlebell Swing's row is flagged and offers no category swap. Bottoms-Up Kettlebell Carry follows the carries' BL-71 rule.
+  4. `targetRirLabel` is `null` for Cossack Squat "2×5/side" and Jefferson Curl "2×6-8". It's "3+ RIR · fast" for Kettlebell Swing "5×10", and "1–3 RIR" for Goblet Squat "4×6-12".
+  5. `getDefaultRestSeconds`: Swing "5×10" gives 150, Cossack 45, Turkish Get-up "3×1/side" 45, Lateral Bound "3×4/side" 90, Goblet Squat "4×6-12" 150.
+  6. `analyzeProgressionSignal` never returns `increase` for Cossack Squat or Jefferson Curl (two sessions at the top, RPE 6). Goblet Squat does (the control).
+  7. **The existing guards pass, re-pinned only where they count the library:**
+     - `test-exercise-library-coverage.js` (no orphans; every `EXERCISE_SUBS` pair is in the same group);
+     - `test-exercise-substitution.js` ("exactly 2 alternates");
+     - `test-region-override.js` (the both-directions check);
+     - `test-concise-cues.js` (counts 362 → 379 entries, 1096 → 1147 cues).
+  8. **Sabotage:** remove `technique` from Jefferson Curl, and criterion 6 fails. Drop the Swing override, and criterion 2 reads Shoulder, Lower Back, Knee.
+- **Test plan:** new `test-kettlebell-library.js`, with the region, RIR, rest and progression calls on the real extracted functions. Plus the re-pins above, each with its reason in a dated comment (the file's convention).
+- **Files:** `content-exercises.js`; `index.html` (`EXERCISE_MOVE`, `EXERCISE_MUSCLES`, `EXERCISE_SUBS`, `EXERCISE_REGION_OVERRIDE`, `EXERCISE_SUBSTITUTE_OVERRIDE`, `RIR_NO_LABEL_NAME`, `APP_VERSION`, `WHATS_NEW`); `sw.js`; the tests above.
+- **Risk:**
+  - Low. New names only; no existing program row changes.
+  - **No stored-data change.**
+  - The one shared edit is `RIR_NO_LABEL_NAME`. It's exact names, so no existing row loses its label (the test asserts Goblet Squat and every existing `lunge`/`hinge` slot keep theirs).
+- **What's New:** "17 new exercises in Learn and the routine builder: kettlebell swings, cleans, presses, rows, get-ups and carries, plus Cossack squats, Jefferson curls, deep split squats, deficit push-ups and Copenhagen planks, each with how-to cues and injury flags."
+- **Status:** ready, after BL-146. **Slot 97k25.**
+
+---
+
+### BL-149: The Hybrid Movement program (4-day default) — L
+- **Why:**
+  - Owner request (2026-12-13): athleticism and full range first, physique not left out, on kettlebells and plates, not machines.
+  - The fit check (`fit-check.md`) found no existing program or variant that does this without moving someone's history.
+- **Change** (`program.md` §3 and §8):
+  1. Add `programs.hybrid` as written in §3. The rows go in that order and never move after this ships.
+  2. Add `USER_TEXT.hybrid` (basis and limits, §7). The text names studies, never coaches or brands.
+  3. Add `PROGRAM_SOURCES.hybrid` (`content-citations.js`).
+  4. Add the program's other text: `TIPS_BY_PROGRAM.hybrid`, `DEFAULT_INSIGHTS_BY_PROGRAM.hybrid`, `COACH_PERSONAS.hybrid` and `whyMap.hybrid`.
+  5. Add `PROGRAM_FIT_SCORES.hybrid`: lose 78, gain 60, recomp 72, leanbulk 72, maintain 64, performance 84.
+  6. Add `'hybrid'` to `HIGH_INTENSITY_PROGRAMS` and to `PROGRAM_MASTERCLASS` (the calisthenics card).
+  7. **Not** added to `VOLUME_MODIFIER_PROGRAMS`, `FOCUS_ELIGIBLE_PROGRAMS`, `QUICK_START_HOME_PROGRAMS` or `DAYS_PER_WEEK_PROGRAMS` (that's BL-150).
+- **Acceptance criteria** (real tables and real functions):
+  1. Every `programs.hybrid` row name has an `exerciseInfo` entry and a move icon (`test-exercise-library-coverage.js`'s full-slot sweep reaches it).
+  2. **Volume**, computed from the real table with `parseSetCount`: knee-dominant 10, hip-dominant 13, push 13 and pull 11 direct sets a week, using the §3.1 row lists. Each pattern is on 2 or more days.
+  3. **Rounds:** each finisher resolves through the real `exerciseGroups` to `kind:'circuit'` with `roundRest` 60. `groupProgression` on two at-the-top sessions suggests one more round, capped at the written rounds + 2.
+  4. **Supersets:** every `superTag` is followed by a non-`superTag` row (`test-superset-all-programs-coverage.js`, its program count re-pinned).
+  5. **Jumps:** every `jump` row has a top rep of 8 or less (`test-plyo-prescriptions.js`, its Jump Squat and Single-Leg Bound slot anchors unchanged).
+  6. **Deload:** in week 5, the real `applyDeloadVolumeReduction` turns Swing 5×10 into 3×10, Goblet 4×6-12 into 2×6-12, and a 3-round finisher into 2 rounds.
+  7. **Recommendations unchanged:** for each of the 6 goals × 3 trend states (none, thriving, overreaching), the real `recommendProgram` top key and the picker's top 5 from the real `scoreAllPrograms` are identical with and without `hybrid` in the tables.
+  8. **Quick start unchanged:** every answer path in `test-quick-start.js` routes as before. A beginner never gets `hybrid` (it's in `HIGH_INTENSITY_PROGRAMS`).
+  9. **No stored data touched:** logging a set on `hybrid` d1 writes `ex:hybrid:d1:<idx>`. No key under any other program is read-modified-written (a `window.storage.set` spy).
+  10. **Sabotage:** move Goblet Squat below the finisher, and criterion 2's power-before-strength order check fails (the test asserts the order: prep, then jump or ballistic or skill, then strength). Raise maintain to 72, and criterion 7 fails.
+- **Test plan:** new `test-hybrid-program.js`. Harness: a `--today` contact sheet of d1 and d2, dark and light, including the finisher's round cover (UX-94), in the PR.
+- **Files:** `index.html` (`programs`; `USER_TEXT`; `TIPS_BY_PROGRAM`; `DEFAULT_INSIGHTS_BY_PROGRAM`; `PROGRAM_FIT_SCORES`; `HIGH_INTENSITY_PROGRAMS`; `PROGRAM_MASTERCLASS`; `COACH_PERSONAS`; `recommendProgram`'s `whyMap`; `APP_VERSION`; `WHATS_NEW`), `content-citations.js`, `sw.js`, the test.
+- **Re-pins** (counts of programs):
+  - `test-superset-all-programs-coverage.js` ("ALL 25 programs");
+  - `test-citation-audit.js` (entry count);
+  - any suite that hashes the whole `programs` table: `test-volume-modifier-gate.js` and `test-low-day-variants.js` hash per program. Check that they don't hash the full object; if one does, re-pin with "hybrid added" and assert the other programs' hashes are unchanged.
+- **Risk:**
+  - Medium: a lot of content.
+  - **No stored-data change; new key only.**
+  - The row order is the one thing that can't be fixed later without a migration, so it's reviewed against §3 before merge.
+- **What's New:** "New program: Hybrid Movement. Kettlebell, calisthenics and full-range strength on one or two kettlebells and a plate. Every session opens with jumps, swings or a bodyweight skill, trains through a full range, loads your end range for mobility, and ends with a short finisher in rounds."
+- **Status:** ready, after BL-148. Name: **Hybrid Movement** (owner, 2026-12-13). **Slot 97k26.**
+
+---
+
+### BL-150: Hybrid Movement at 1-7 days a week — M
+- **Why:** every program in `DAYS_PER_WEEK_PROGRAMS` has a real plan at every count, and the owner asked for 3, 4 and 5 days.
+- **Change:**
+  - Add `PROGRAM_DAY_COUNT_VARIANTS.hybrid` for 1, 2, 3, 5, 6 and 7, as `program.md` §4, written out in full (no shared references).
+  - Add `'hybrid'` to `DAYS_PER_WEEK_PROGRAMS`, which gives it a `DAYS_PER_WEEK_ORIGINAL` snapshot.
+  - Test tables: `PROGRAMS_TO_CHECK` and `OMITTED_DEFAULT_COUNT.hybrid = 4` in `test-configurable-training-days.js`.
+- **Acceptance criteria:**
+  1. Every count resolves to d1..d7. The training-day count equals n, except that 7 has 6 training days with the same `sub`s as 6.
+  2. All 7 overviews are distinct.
+  3. **3 days:** each pattern is trained 3×, with 9-13 direct sets a week. At 5-7 days, pattern sets equal the 4-day plan's (the added days carry none).
+  4. **History:** a set logged on the 3-day d1 writes `ex:hybrid:v3:d1:<idx>` (BL-52's variant segment). The default (4-day) keys have no `v` segment.
+  5. No day at any count has two swing rows on consecutive training days, except the 4/5-day d4→d5 pair (heavy 5×10, then the 3×15 finisher). This is asserted, so a later edit can't stack a third.
+  6. **Sabotage:** copy 6's overview into 7, and criterion 2 fails.
+- **Test plan:** extend `test-configurable-training-days.js` (the program list), plus the count and adjacency checks in `test-hybrid-program.js`.
+- **Files:** `index.html` (`PROGRAM_DAY_COUNT_VARIANTS`, `DAYS_PER_WEEK_PROGRAMS`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:**
+  - Low.
+  - **No stored-data change.** The variant keys are new, under a new program.
+- **What's New:** "Hybrid Movement now fits 1 to 7 days a week: full-body sessions at 1-3 days, upper/lower at 4, and a skill-and-engine day at 5 and up."
+- **Status:** ready, after BL-149. **Slot 97k28.**
+
+---
+
+### BL-151: Hybrid Movement's equipment swaps (bar or rings, two bells, dumbbells) — M
+- **Why:** the written plan is the minimal kit (one or two bells, a plate, a chair). The app has no equipment switch, but it already narrows swaps per program (BL-111's home pools). Using the same mechanism gives the tiers without a new layer.
+- **Change:**
+  - Add `'hybrid'` to `HOME_SWAP_PROGRAMS`. Its pool is the names in its days and variants, plus the tier names: Pull-ups (or assisted), Negative Pull-up, Chin-up, Inverted Row, Dip (Bar/Ring), Hanging Leg Raise, Front Squat, DB Shoulder Press, Chest-Supported Row, DB Curl, Power Clean and Double Kettlebell Front Squat.
+  - `homeSwapPool` builds it beside the two existing pools.
+  - Add `HOME_EXERCISE_SUBS.hybrid`:
+    - Table Row → Pull-ups (or assisted), Inverted Row;
+    - Kettlebell Row → Chin-up, Chest-Supported Row;
+    - Pike Push-up → Dip (Bar/Ring), Elevated Pike Push-up;
+    - Tuck L-sit Hold → Hanging Leg Raise;
+    - Goblet Squat → Double Kettlebell Front Squat, Front Squat;
+    - Kettlebell Overhead Press → DB Shoulder Press;
+    - Kettlebell Curl → DB Curl;
+    - Kettlebell Clean → Power Clean;
+    - Farmer's Carry → Suitcase Carry (one bell).
+  - The pull-up ladder (Negative Pull-up) applies once Pull-ups is swapped in (BL-44).
+- **Acceptance criteria:**
+  1. The real `swapOptionsFor('Table Row','hybrid')` lists Pull-ups (or assisted) and Inverted Row. On `'bodyweight'` it's unchanged (Towel Door Row).
+  2. A stored Pull-ups (or assisted) on the hybrid Table Row slot applies through the real `applyExerciseSubs`, under the `:sub:` key.
+  3. No hybrid swap list contains a name outside the hybrid pool.
+  4. The Bodyweight and Calisthenics pools are byte-identical before and after (`test-free-list-guard.js` and the BL-111 suite pass unedited).
+  5. **Sabotage:** leave `'hybrid'` out of `HOME_SWAP_PROGRAMS`, and criterion 1 shows the library-wide list instead.
+- **Test plan:** extend the BL-111 home-swap suite with a hybrid block.
+- **Files:** `index.html` (`HOME_SWAP_PROGRAMS`, `HOME_POOL_EXTRAS` or a hybrid extras list, `homeSwapPool`, `HOME_EXERCISE_SUBS`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:**
+  - Low.
+  - **No stored-data change.** Swaps write the existing `subSelectionKey`.
+- **What's New:** "Hybrid Movement's swap button now offers the right upgrade for your kit: pull-ups or ring rows with a bar, a double-kettlebell squat with two bells, or dumbbell versions at the gym."
+- **Status:** ready, after BL-149 (can go before or after BL-150). **Slot 97k29.**
+
+---
+
+### BL-152: Routing: recommendations and the quick start — S (v1) / S (v2)
+- **v1 (in BL-149, no separate PR):**
+  - the fit scores are set so hybrid never leads a goal or enters the top 5 (BL-149 criterion 7);
+  - it isn't a quick-start destination;
+  - it's found in the picker under "Show more programs", by search, and from the program card.
+- **v2 (owner said yes, 2026-12-13; a first-run UX change, contact sheet required):**
+  - add a third answer to "Where do you train?": "At home with a kettlebell or dumbbells";
+  - for experienced lifters (1-3 or 3+ years) with that answer, route to `hybrid` when its score is the best among {hybrid, bodyweight, calisthenics, jumprope, mobility};
+  - beginners still get Bodyweight (BL-86).
+- **v2 acceptance criteria:**
+  - `quickStartProgram` with `{where:'kettlebell', experience:'1to3', goal:'performance'}` returns `hybrid`;
+  - with `experience:'new'` it returns `bodyweight`;
+  - the existing gym and home answers are unchanged (`test-quick-start.js` passes unedited, with a new case added).
+- **v2 risk:**
+  - The quick start is the first screen a stranger sees, so a contact sheet is required.
+  - Hybrid Movement is free (owner, 2026-12-13), so BIZ-34's rule about library programs in the quick start doesn't touch it.
+- **Status:** v1 is part of BL-149; v2 is ready, after BL-151. Hybrid Movement is free (see the BIZ-34 note), so the paywall question above no longer applies. **Slot 97k30.**
+
+---
+
+### BL-153: Jefferson Curl swaps itself out for osteoporosis or a resting lower back — S
+- **Owner's pick (2026-12-13):** keep the Jefferson Curl, with an automatic swap.
+- **Change:**
+  - when `userProfile.conditions` includes osteoporosis, Hybrid Movement shows Single-Leg RDL in place of Jefferson Curl. It's read at render time, nothing is stored, and the logged history stays under the name the user actually did;
+  - when Lower Back is a resting region, Jefferson Curl gets an `EXERCISE_SUBSTITUTE_OVERRIDE` entry to a substitute with no loaded forward bend (the exercise-auditor picks it from the existing substitutes), as `test-region-override.js` criterion BL-04-4 requires.
+- **Acceptance criteria:**
+  - with osteoporosis in the profile, the Hybrid day that holds Jefferson Curl renders Single-Leg RDL, and without it renders Jefferson Curl;
+  - with Lower Back resting, the row shows the swap; with no region resting, it doesn't;
+  - **sabotage:** remove the condition check, and the first criterion fails.
+- **Clinician:** this is a new safety behaviour. It goes on the reviewing clinician's list when the review document is regenerated.
+- **Status:** ready, after BL-149. **Slot 97k27.**
+
+### BIZ-34 note: Hybrid Movement is free — S (a line in BIZ-34's list and its guard)
+- **Owner's pick (2026-12-13): free**, not Platestep Plus. The draft recommended Plus (`fit-check.md` §4); the owner chose free.
+- **Change when BIZ-34 builds:**
+  - BIZ-34's free list gains `hybrid`, and `test-free-list-guard.js`'s free-forever list gains it too.
+  - The published "three starter programs" wording in `planning/trial-paywall-2026-12.md` §0 and §1, and any count BIZ-34's criteria name, are edited to match. The library count stays at 20.
+- **Founding members (owner, 2026-12-13):** anyone with a set logged before `PLUS_LAUNCH_DATE` keeps every built-in program free, **including built-in programs added after Plus launches.** BIZ-34's grandfathering rule and its test say so.
+- **No stored-data change.**
+
+---
+
+### What's New (one entry per PR, in each item above). The headline for BL-149's version:
+- `headline: 'New program: Hybrid Movement'`
+- `points:`
+  - "Kettlebell, calisthenics and full-range strength on one or two kettlebells and a plate; a pull-up bar helps."
+  - "Each session: jumps, swings or a bodyweight skill first, then full-range strength, loaded mobility, and a short finisher in rounds."
+  - "Find it under Training program. Pick 1 to 7 days a week once the next update lands."
+
+  Drop the last point if BL-150 ships in the same release.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
