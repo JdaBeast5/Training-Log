@@ -237,10 +237,12 @@ test('REAL CASCADE: .rt-adjust and .rt-adjust:active (blue) resolve to the exact
   assert.match(resolvedActive, /background:rgba\(91,124,255,0\.2\);/, 'resolved :active background must byte-match the original literal');
 });
 
-test('REAL CASCADE: .equip-plate.on background (blue) resolves to the exact pre-conversion literal', (assert)=>{
+// 2026-12-13 (v3.800, UX-113): the owned-plate chip takes UX-42's ink selection; no blue left to resolve.
+test('UX-113: .equip-plate.on is declared once and carries the ink, no blue', (assert)=>{
   assert.strictEqual(countRuleOpenings(src, '.equip-plate.on'), 1, '.equip-plate.on must be declared exactly once');
   const block = extractRuleBlock(src, '.equip-plate.on');
-  assert.match(resolveVars(block), /background:rgba\(91,124,255,0\.16\);/, 'resolved background must byte-match the original literal');
+  assert.match(block, /background:var\(--text\); border-color:var\(--text\); color:var\(--surface-1\);/);
+  assert.doesNotMatch(block, /plate-blue/);
 });
 
 // 2026-11-23 (v3.644, UX-37): the info banner went flat, so its blue tint rule is gone (test-app-banners.js).
@@ -321,6 +323,57 @@ test('UX-106: no Food- or Care-scoped rule sets a blue (CSSOM over the real view
   assert.deepStrictEqual(hits, [], 'Food/Care-scoped blue');
   // Care's items are built at run time; the checkbox rule reaches Food's static checkboxes.
   assert.ok(shared.some(r => /accent-color/.test(r)), 'anchor: the scan sees blue (the shared checkbox accent): ' + shared.join(' | '));
+});
+
+// v3.800 (UX-113, owner 2026-12-13: "remove the blue from the settings").
+// The same CSSOM scan as UX-106, over Settings: the overlay, the cards it
+// shows (program, profile, diagnostics, health import, AI), an owned-plate
+// chip and the masterclass button. Pseudo-elements are matched by their
+// element. The global native-control accent is blue, but it reaches no
+// visible control here: every checkbox is drawn with appearance:none (which
+// accent-color doesn't touch) and Settings has no radio, range or progress
+// (asserted below). Sabotage: restore .equip-plate.on's blue, and it fails.
+test('UX-113: no Settings-scoped rule sets a blue (CSSOM over the real overlay and cards)', (assert)=>{
+  const { JSDOM } = require('jsdom');
+  const css = src.slice(src.indexOf('<style>') + 7, src.indexOf('</style>'));
+  const ids = ['settingsOverlay', 'programCard', 'profileCard', 'diagCard', 'healthImportCard', 'aiSettingsCard'];
+  const body = ids.map(id => extractElementById(src, id)).join('');
+  const dom = new JSDOM(`<!doctype html><html><head><style>${css}</style></head><body>${body}</body></html>`);
+  const doc = dom.window.document;
+  doc.getElementById('equipPlates').innerHTML = '<button type="button" class="equip-plate on" data-plate="45" aria-pressed="true">45</button>';
+  const roots = ids.map(id => doc.getElementById(id));
+  const hue = hex => { const n = hex.length === 4 ? hex.slice(1).split('').map(c => parseInt(c + c, 16)) : [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    const [r, g, b] = n.map(x => x / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if(d < 0.08) return null;
+    let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; return h < 0 ? h + 360 : h; };
+  const rgbHue = (r, g, b) => hue('#' + [r, g, b].map(x => Number(x).toString(16).padStart(2, '0')).join(''));
+  const isBlue = v => /var\(--plate-blue(-rgb)?\)/.test(v)
+    || (v.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).some(h => { const x = hue(h); return x != null && x >= 190 && x <= 250; })
+    || (v.match(/rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+/g) || []).some(c => { const [r, g, b] = c.match(/\d+/g); const x = rgbHue(r, g, b); return x != null && x >= 190 && x <= 250; });
+  const GLOBAL_ACCENT = 'input[type=checkbox], input[type=radio], input[type=range], progress';
+  const hits = [], accent = [];
+  let scanned = 0;
+  const walk = list => { for(const ru of list){
+    if(ru.cssRules && !ru.style){ walk(ru.cssRules); continue; }
+    if(!ru.style || !ru.selectorText) continue;
+    scanned++;
+    const props = [];
+    for(let i = 0; i < ru.style.length; i++){ const p = ru.style[i]; if(!p.startsWith('--') && /color|background|border|outline|shadow|fill|stroke/.test(p) && isBlue(ru.style.getPropertyValue(p))) props.push(p); }
+    if(!props.length) continue;
+    let reaches = false;
+    // A pseudo-element (the select's ::after chevron) is matched by its element.
+    for(const raw of ru.selectorText.split(',')){ const sel = raw.replace(/::?(after|before|placeholder|marker)\b/g, '').trim() || '*'; try{ if(roots.some(v => v.matches(sel) || v.querySelector(sel))) reaches = true; }catch(e){} }
+    if(!reaches) continue;
+    (ru.selectorText.replace(/"/g, '') === GLOBAL_ACCENT ? accent : hits).push(`${ru.selectorText} { ${props.join(', ')} }`);
+  } };
+  walk(doc.styleSheets[0].cssRules);
+  assert.ok(scanned > 1000, 'anchor: the real stylesheet parsed (' + scanned + ' rules)');
+  assert.ok(doc.querySelector('#settingsOverlay') && doc.querySelector('.equip-plate.on') && doc.querySelector('#viewMasterclassBtn'), 'anchor: the real overlay and cards');
+  assert.deepStrictEqual(hits, [], 'Settings-scoped blue');
+  // The shared accent is seen (anchor), and it can't show: checkboxes are appearance:none, and nothing else takes it.
+  assert.strictEqual(accent.length, 1, 'anchor: the scan sees the shared blue accent');
+  assert.ok(doc.querySelector('#settingsOverlay input[type=checkbox], #profileCard input[type=checkbox]'), 'anchor: Settings has checkboxes');
+  assert.match(src, /\n  input\[type=checkbox\]\{\s*-webkit-appearance:none; appearance:none;/, 'the base checkbox rule draws its own box');
+  assert.strictEqual(roots.reduce((n, r) => n + r.querySelectorAll('input[type=radio], input[type=range], progress').length, 0), 0, 'no control that would draw the accent');
 });
 
 run();

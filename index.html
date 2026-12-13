@@ -3941,14 +3941,15 @@
   .program-select-wrap::after{
     /* v3.421: a drawn chevron (was the '▾' glyph), same 1.6px line as ICONS.chevron. */
     content:''; position:absolute; right:16px; top:50%; width:6px; height:6px; transform:translateY(-70%) rotate(45deg);
-    border-right:1.6px solid var(--plate-blue); border-bottom:1.6px solid var(--plate-blue); pointer-events:none;
+    border-right:1.6px solid var(--text-muted); border-bottom:1.6px solid var(--text-muted); pointer-events:none; /* v3.800 (UX-113): was --plate-blue */
   }
   .program-select-desc{
     font-size:12px; color:var(--text-muted); margin:0 0 12px; line-height:1.45;
   }
   .masterclass-link-btn{
     width:100%; margin:2px 0 4px; padding:10px; background:var(--glass-fill); border:1px solid var(--glass-hair);
-    border-radius:var(--radius-md); color:var(--plate-blue); font-size:12.5px; font-weight:600; cursor:pointer;
+    /* v3.800 (UX-113): the ink (was --plate-blue) */
+    border-radius:var(--radius-md); color:var(--text); font-size:12.5px; font-weight:600; cursor:pointer;
     font-family:var(--font-sans); letter-spacing:-0.005em; display:flex; align-items:center; justify-content:center; gap:6px;
     transition:border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
@@ -4270,10 +4271,10 @@
     font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12.5px; font-weight:600;
     padding:7px 12px; border-radius:var(--radius-sm); cursor:pointer;
     background:var(--glass-fill); color:var(--text-muted); border:1px solid var(--glass-hair);
-    transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-spring);
+    transition:background 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-spring); /* v3.800 (UX-113): background too, so the ink fill and its label change together */
   }
   .equip-plate:active{transform:scale(0.94);}
-  .equip-plate.on{background:rgba(var(--plate-blue-rgb),0.16); border-color:var(--plate-blue); color:var(--text);}
+  .equip-plate.on{background:var(--text); border-color:var(--text); color:var(--surface-1);} /* v3.800 (UX-113): UX-42's ink selection (was a blue tint and border) */
   .equip-preview{
     font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11.5px;
     color:var(--text-muted); margin-top:9px; line-height:1.6;
@@ -8239,7 +8240,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.799';
+const APP_VERSION = '3.800';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10497,6 +10498,9 @@ const WHATS_NEW = {
   ]},
   '3.799': { headline: 'Learn fills both pages', points: [
     'Unfolded, an exercise you tap in Learn opens on the right page, starting with today\'s first lift.',
+  ]},
+  '3.800': { headline: 'Settings in ink', points: [
+    'The plates you own in Settings are marked in ink, not blue, like every other selection in the app.',
   ]},
 };
 
