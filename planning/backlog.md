@@ -8118,7 +8118,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (the cover CSS near 866–913, the markup at 6199 and 6238, the `syncCoverRest` comment; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** low. It's a markup move and CSS, with no handler, storage or stored-data change.
 - **`WHATS_NEW`:** 'Rest now shows a bar under the time that empties as your rest runs out.'
-- **Status:** needs-owner (the owner picks A, B or C; the design-engineer recommends A). Line numbers are `index.html` at v3.794, `origin/Branch-1` d92b9f6; the build re-greps them.
+- **Status:** done (v3.797, PR #424). Owner picked **A** (2026-12-13). Also: on short screens the steppers follow +30 s / Skip rest while resting (criterion 7; they were already under the tab bar at 466×678). Line numbers are `index.html` at v3.794, `origin/Branch-1` d92b9f6; the build re-greps them.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
