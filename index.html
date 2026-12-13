@@ -866,6 +866,7 @@
   .cover{
     --cover:var(--spot); --on-cover:var(--on-spot); --cover-figure:var(--on-cover); --cover-action:#0C0C0D; --on-cover-action:#FFFFFF;
     --rest-field:var(--spot-deep, var(--surface-2)); --on-rest:#FFFFFF; --spot-ink:var(--on-spot); /* v3.597 (UX-08): rest */
+    --rest-track:rgba(var(--surface-white-rgb),.22); --rest-track:color-mix(in srgb, var(--on-rest) 22%, transparent); /* v3.797 (UX-112): the rest track, the numeral's ink at 22% */
     position:relative;
     --meta-on-spot:15px;
     margin:0 calc(var(--gutter-r) * -1) 18px calc(var(--gutter-l) * -1);
@@ -878,7 +879,7 @@
      finds a full field of red too much. The surface and ink of every other
      card; the day's colour stays in the numeral (large text, >= 3:1) and a
      stripe along the top. After the day-ink rules, at their specificity. */
-  body.cover-quiet .cover{--cover:var(--surface-1); --on-cover:var(--text); --cover-figure:var(--spot); --cover-action:var(--text); --on-cover-action:var(--ground); box-shadow:inset 0 6px 0 var(--spot, var(--rule)); --rest-field:var(--surface-1); --on-rest:var(--text);}
+  body.cover-quiet .cover{--cover:var(--surface-1); --on-cover:var(--text); --cover-figure:var(--spot); --cover-action:var(--text); --on-cover-action:var(--ground); box-shadow:inset 0 6px 0 var(--spot, var(--rule)); --rest-field:var(--surface-1); --on-rest:var(--text); --rest-track:color-mix(in srgb, var(--on-rest) 12%, transparent);}
   body.cover-quiet.day-yellow .cover{--cover-figure:var(--quiet-figure-yellow);} /* v3.600 (UX-19) */
   /* v3.597 (UX-08): rest. The field turns to the day's deep ink with white
      text (4.5:1 or more on every deep ink); the bright ink is a band along
@@ -887,8 +888,15 @@
   body.day-green .cover, body.day-green .finish-flood{--spot-ink:var(--block-on-green);}
   body.day-yellow .cover, body.day-yellow .finish-flood{--spot-ink:var(--block-on-yellow);}
   .cover.is-resting{background:var(--rest-field); color:var(--on-rest);}
-  .cover-drain{position:absolute; top:0; left:0; right:0; height:10px; background:var(--spot, var(--text)); transform-origin:left center; transform:scaleX(0); transition:transform 1s linear; pointer-events:none;}
-  .cover:not(.is-resting) .cover-drain{display:none;}
+  /* v3.797 (UX-112, owner A 2026-12-13): the rest band was a stripe along the
+     cover's top edge, far from the time it measures, with nothing behind it,
+     so it read as decoration. It is a track right under the rest numeral now:
+     the time left lit in the numeral's own ink (white on the colour cover,
+     the text colour on Quiet) over the same ink at 22% (12% on Quiet), 3:1 or
+     more on every day. The track lives in #coverRest, so it shows only while
+     resting; syncCoverRest still writes scaleX(left / total) to #coverDrain. */
+  .cover-rest-track{position:relative; height:12px; margin-top:14px; border-radius:6px; background:var(--rest-track); overflow:hidden;}
+  .cover-drain{position:absolute; inset:0; background:var(--on-rest); transform-origin:left center; transform:scaleX(0); transition:transform 1s linear; pointer-events:none;}
   .cover.is-resting .cover-numeral:not(.cover-rest-time), .cover.is-resting .cover-bar, .cover.is-resting .cover-hint, .cover.is-resting .cover-adjust, .cover.is-resting .cover-fields-wrap{display:none;}
   body:not(.cover-quiet) .cover.is-resting .cover-go{background:var(--spot); color:var(--spot-ink);}
   .cover.is-resting .cover-log{grid-template-columns:1fr;}
@@ -1125,6 +1133,10 @@
   /* v3.793 (UX-109): the fields and the warm-up line go under it too, or they
      push Log under the tab bar (the Duo's front screen, 466 × 678). */
   @media (max-height: 700px){ .cover-chips, .cover-caution, .cover-fields-wrap, .cover-warmup{order:3;} }
+  /* v3.797 (UX-112): resting on a short screen, the next set's steppers come
+     after +30 s / Skip rest (as UX-80 does unfolded), so the rest controls stay
+     clear of the tab bar; the steppers are a short scroll below. */
+  @media (max-height: 700px){ .cover.is-resting .cover-steppers{order:4;} }
   /* v3.656 (UX-62, owner C+ 2026-11-24): the warm-up step, one line above Log
      in the cover's ink (under it on a screen 700 px tall or less: v3.793, UX-109). Done ticks it (the chip's own handler, with Undo);
      Skip hides the ramp for today. The big number and Log stay the working set. */
@@ -6196,7 +6208,6 @@
        no reps yet, and logging goes through commitSet into THAT row, so
        saving, PRs, the rest timer, Undo and auto-check run as for a chip. -->
   <section class="cover" id="upNext" aria-labelledby="upNextLift" hidden>
-    <div class="cover-drain" id="coverDrain" aria-hidden="true"></div>
     <!-- v3.601 (UX-20): on Today the cover starts at the top of the screen.
          Its first row takes the date controls (#logDateBar) and the Search,
          coach and Settings buttons, and the program line carries the streak
@@ -6236,6 +6247,8 @@
     <div class="cover-rest" id="coverRest" hidden>
       <div class="cover-rest-label">Rest</div>
       <div class="cover-numeral cover-rest-time" role="timer" aria-live="off"><span class="cover-w" id="coverRestTime">0:00</span><span class="cover-u" id="coverRestOf"></span></div>
+      <!-- v3.797 (UX-112): the time left as a bar under the time (was a band along the cover's top edge). -->
+      <div class="cover-rest-track" aria-hidden="true"><div class="cover-drain" id="coverDrain" aria-hidden="true"></div></div>
       <div class="cover-rest-actions">
         <button type="button" class="cover-rest-btn" id="coverRestAdd" aria-label="Add 30 seconds to rest">+30 s</button>
         <button type="button" class="cover-rest-btn" id="coverRestSkip">Skip rest</button>
@@ -8198,7 +8211,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.796';
+const APP_VERSION = '3.797';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10447,6 +10460,9 @@ const WHATS_NEW = {
   ]},
   '3.796': { headline: 'A cleaner rest screen', points: [
     'The rest screen no longer shows a stray "Target" label.',
+  ]},
+  '3.797': { headline: 'Rest you can read at a glance', points: [
+    'Rest now shows a bar under the time that empties as your rest runs out.',
   ]},
 };
 
@@ -37057,8 +37073,9 @@ function holdRestForDrop(setRow, seconds, label){
 
 // v3.597 (UX-08): rest takes over the cover. It follows the rest timer (a
 // watcher on the timer's own text and class, below), so startRestTimer and
-// its callers are unchanged. The bright layer is a band along the top that
-// shrinks with the time left (scaleX, linear; static under Reduce Motion);
+// its callers are unchanged. The time left is a bar under the rest numeral
+// (v3.797, UX-112: it was a band along the top) that shrinks with the time
+// left (scaleX, linear; static under Reduce Motion);
 // the text sits on the deep ink, where white holds 4.5:1 for every day.
 function syncCoverRest(){
   const card = document.getElementById('upNext');

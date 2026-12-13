@@ -12,6 +12,8 @@
 // text colour holds 4.5:1 on both layers, so the text sits on the deep ink
 // (white, 4.5:1 or more on every deep ink) and the bright ink is a band along
 // the top that shrinks with the time left (scaleX, linear).
+// 2026-12-13 (v3.797, UX-112, owner A): the band is a track under the rest
+// numeral now, lit in the numeral's own ink (the UX-112 cases below).
 //
 // Real invocation: the real cover and rest timer markup; the real
 // startRestTimer, adjustRestTimer, restRemainingSeconds, formatTimer, the
@@ -183,6 +185,37 @@ test('the drain: a full band at the start, about half way at half time', async (
   ui.window.eval('restTimerEndsAt = Date.now() + 60000;'); // half of the 120 s left
   ui.window.syncCoverRest();
   assert.match(ui.$('coverDrain').style.transform, /^scaleX\(0\.5/);
+});
+
+// v3.797 (UX-112, owner A 2026-12-13): the drain is a track under the rest
+// numeral, lit in the numeral's ink. Sabotage: put #coverDrain back at the top
+// of #upNext, and criterion 1 fails; fill it with var(--spot), and criterion 4 fails.
+test('UX-112 criterion 1: #coverDrain sits in .cover-rest-track, right after the rest numeral, inside #coverRest; none is a direct child of the cover', (assert)=>{
+  const ui = mount();
+  const track = ui.$('coverDrain').parentElement;
+  assert.ok(track.classList.contains('cover-rest-track'));
+  assert.ok(track.previousElementSibling.classList.contains('cover-rest-time'));
+  assert.strictEqual(track.closest('#coverRest'), ui.$('coverRest'));
+  assert.strictEqual(ui.doc.querySelectorAll('#upNext > .cover-drain').length, 0);
+  assert.strictEqual(ui.doc.querySelectorAll('.cover-drain').length, 1, 'anchor: one drain');
+});
+test('UX-112 criterion 2: 150 s left of 240 fills 0.625 of the track; not resting, the track hides with the rest block', async (assert)=>{
+  const ui = mount();
+  assert.strictEqual(ui.$('coverRest').hidden, true, 'not resting: the rest block (and its track) hidden');
+  ui.window.startRestTimer(240); await ui.tick();
+  ui.window.eval('restTimerEndsAt = Date.now() + 150000;');
+  ui.window.syncCoverRest();
+  assert.strictEqual(ui.$('coverDrain').style.transform, 'scaleX(0.6250)');
+  assert.strictEqual(ui.$('coverRest').hidden, false);
+});
+test('UX-112 criterion 4: the fill is the numeral\'s ink (var(--on-rest)), not the spot; the track is that ink at 22% (12% on Quiet)', (assert)=>{
+  const CSS = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const drain = CSS.match(/\.cover-drain\{([^}]*)\}/)[1];
+  assert.match(drain, /background:var\(--on-rest\)/);
+  assert.doesNotMatch(drain, /--spot/);
+  assert.match(CSS, /--rest-track:color-mix\(in srgb, var\(--on-rest\) 22%, transparent\)/);
+  assert.match(CSS, /body\.cover-quiet \.cover\{[^}]*--rest-track:color-mix\(in srgb, var\(--on-rest\) 12%, transparent\)/);
+  assert.match(CSS, /\.cover-rest-track\{[^}]*background:var\(--rest-track\)/);
 });
 
 // ---- Contrast: the rest field and its Log button, every ink, both themes ----
