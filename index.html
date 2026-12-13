@@ -785,7 +785,7 @@
      pending (faint ghost of the suggestion). */
   .set-chips{display:flex; flex-wrap:wrap; gap:6px; padding:0 0 14px;}
   .set-chips[hidden]{display:none;}
-  .exercise-detail-card[hidden], .history-day-card[hidden]{display:none;}
+  .exercise-detail-card[hidden], .history-day-card[hidden], .learn-exercise-card[hidden]{display:none;}
   .history-day-card{display:none;} /* v3.500: shown only by the open-posture layout */ /* v3.499: phones, and until there is an exercise to show */
   .set-chip{
     flex:1 0 auto; min-width:56px; max-width:132px; min-height:44px; padding:0 8px; border-radius:14px; white-space:nowrap;
@@ -5792,7 +5792,7 @@
     /* v3.646 (MKT-21): the unfolded footer is one line, so only the stamp shows. */
     :root body:has(.wrap > .posture-split:not([style*="none"])) .app-footer .app-footer-slogan{display:none;}
     /* v3.499: the exercise you are on heads the right column. */
-    .exercise-detail-card, .history-day-card{ order:-1; }
+    .exercise-detail-card, .history-day-card, .learn-exercise-card{ order:-1; } /* v3.799 (UX-89): and Learn's exercise */
     .history-day-card:not([hidden]){ display:block; }
     #historyHeatmapGrid .calendar-cell.is-shown{ box-shadow:inset 0 0 0 2px var(--plate-blue); }
     /* v3.798 (UX-88): the left page is the month with its sessions under it.
@@ -5808,6 +5808,8 @@
       color:var(--text); font:inherit; font-size:14px; text-align:left; cursor:pointer;
     }
     .history-month-row.is-shown{color:var(--plate-blue); font-weight:600;}
+    /* v3.799 (UX-89): the exercise on Learn's right page, marked in the list. */
+    #learnNavPane details.ex-details.is-shown > summary{color:var(--plate-blue); font-weight:600;}
     /* ANALYSIS AS A DASHBOARD (v3.502): two charts to a row, one each side of
        the fold, so sleep sits beside training load instead of a screen away.
        Group headers, hints, the jump rail and Print span both columns; every
@@ -7577,6 +7579,16 @@
       <div id="recentlyTrainedList"></div>
     </div>
 
+    <!-- v3.799 (UX-89): unfolded, the exercise you chose (or today's first
+         lift) on the right page (showLearnExercise). Hidden on a phone, where
+         a row opens in place. Before the index card, so the fold's
+         appendChild(index) keeps the phone order. -->
+    <div class="card learn-exercise-card" id="learnExerciseCard" hidden>
+      <div class="card-title"><span id="learnExerciseTitle" aria-live="polite">Exercise Library</span></div>
+      <div class="history-hint">Cues and a form video. Choose another exercise on the left to see it here.</div>
+      <div id="learnExerciseBody"></div>
+    </div>
+
     <div class="card" id="strengthTechniquesCard" style="display:none">
       <div class="card-title"><span class="card-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="4" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/><line x1="5.8" y1="10" x2="14.2" y2="10"/><line x1="7" y1="8" x2="7" y2="12"/><line x1="13" y1="8" x2="13" y2="12"/></svg></span>Strength Training Fundamentals</div>
       <div class="history-hint">The squat, hinge, press and pull, phase by phase.</div>
@@ -8227,7 +8239,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.798';
+const APP_VERSION = '3.799';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10482,6 +10494,9 @@ const WHATS_NEW = {
   ]},
   '3.798': { headline: 'Your month, sessions and all', points: [
     'Unfolded, History lists the month\'s sessions under the calendar. Tap one to open it beside it.',
+  ]},
+  '3.799': { headline: 'Learn fills both pages', points: [
+    'Unfolded, an exercise you tap in Learn opens on the right page, starting with today\'s first lift.',
   ]},
 };
 
@@ -18184,6 +18199,7 @@ function arrangeLearnForPosture(){
     view.appendChild(index);
     pane.remove();
   }
+  if(typeof renderLearnExercisePane === 'function') renderLearnExercisePane(); // v3.799 (UX-89)
 }
 // v3.761 (UX-86): unfolded, adding is the task, so it gets a page. The "Add
 // a food" group (its label, the search field, the recents row, the USDA slot,
@@ -18474,11 +18490,78 @@ async function renderRecentlyTrained(){
   const htmls = names.map(buildExerciseSearchResultHtml).filter(Boolean).slice(0, RECENT_TRAINED_LIMIT);
   if(htmls.length === 0){
     card.style.display = 'none';
+    listEl.innerHTML = ''; // v3.799 (UX-89): no stale row to default to
+    if(typeof renderLearnExercisePane === 'function') renderLearnExercisePane(); // v3.799 (UX-89)
     return;
   }
   card.style.display = '';
   listEl.innerHTML = htmls.join('');
+  if(typeof renderLearnExercisePane === 'function') renderLearnExercisePane(); // v3.799 (UX-89)
 }
+
+// v3.799 (UX-89): unfolded, Learn's right page shows one exercise, as Today's
+// (#exerciseDetailCard) and History's (#historyDayCard) do: the row you tap in
+// the library or Recently Trained, else today's first lift, else the first
+// Recently Trained lift. Its cues and video link are the row's own
+// (buildExerciseSearchResultHtml's .ex-detail-body), not a second template.
+// The choice lives in memory only (a fold is a resize). Folded, nothing here
+// runs: the card stays hidden and a row opens in place.
+let learnExerciseName = null;
+function showLearnExercise(name){
+  const card = document.getElementById('learnExerciseCard');
+  if(!card || !isOpenPosture() || !name || !exerciseInfo[name]) return false;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = buildExerciseSearchResultHtml(name);
+  const body = tpl.content.querySelector('.ex-detail-body');
+  // Only a new name is written: the title is a live region, and Learn
+  // re-renders on every visit.
+  const title = document.getElementById('learnExerciseTitle');
+  if(title.textContent !== name) title.textContent = name;
+  const out = document.getElementById('learnExerciseBody');
+  out.innerHTML = '';
+  if(body) out.appendChild(body);
+  card.hidden = false;
+  card.dataset.name = name;
+  markLearnExerciseRows();
+  return true;
+}
+function markLearnExerciseRows(){
+  const card = document.getElementById('learnExerciseCard');
+  const name = card && !card.hidden ? card.dataset.name : null;
+  document.querySelectorAll('#exerciseSearchResults details[data-ex-name], #recentlyTrainedList details[data-ex-name]')
+    .forEach(d => d.classList.toggle('is-shown', !!name && d.dataset.exName === name));
+}
+function renderLearnExercisePane(){
+  const card = document.getElementById('learnExerciseCard');
+  if(!card) return;
+  if(!isOpenPosture()){ card.hidden = true; return; }
+  // A row opened in place while folded would repeat the right page.
+  document.querySelectorAll('#exerciseSearchResults details.ex-details[open], #recentlyTrainedList details.ex-details[open]').forEach(d => { d.open = false; });
+  // Today's first lift from the DOM: the index map outlives the day it was filled on.
+  const first = document.querySelector('#exerciseList [data-ex-idx]');
+  const today = first && typeof exerciseDetailByIdx !== 'undefined' ? exerciseDetailByIdx[first.dataset.exIdx] : null;
+  const recent = document.querySelector('#recentlyTrainedList details[data-ex-name]');
+  for(const name of [learnExerciseName, today && today.name, recent && recent.dataset.exName]){
+    if(showLearnExercise(name)) return;
+  }
+  const title = document.getElementById('learnExerciseTitle');
+  if(title.textContent !== 'Exercise Library') title.textContent = 'Exercise Library';
+  document.getElementById('learnExerciseBody').innerHTML = '';
+  card.hidden = false;
+  delete card.dataset.name;
+  markLearnExerciseRows();
+}
+function onLearnExerciseClick(e){
+  const summary = e.target.closest && e.target.closest('summary');
+  const details = summary && summary.parentElement;
+  if(!details || !details.matches('details.ex-details[data-ex-name]')) return;
+  if(!details.closest('#exerciseSearchResults, #recentlyTrainedList')) return;
+  if(showLearnExercise(details.dataset.exName)){
+    e.preventDefault();
+    learnExerciseName = details.dataset.exName;
+  }
+}
+document.getElementById('learnView').addEventListener('click', onLearnExerciseClick);
 
 const PROGRAM_MASTERCLASS = {
   bodybuilding: {cardId:'posingCard', label:'Posing Practice'},
@@ -52811,7 +52894,7 @@ function buildExerciseSearchResultHtml(name){
   const query = encodeURIComponent(info.videoQuery || `${name} proper form`);
   const cuesHtml = info.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join('');
   return `
-    <details class="ex-details care-details">
+    <details class="ex-details care-details" data-ex-name="${escapeHtml(name)}">
       <summary><span class="care-type-tag mobility">${escapeHtml(typeof exerciseCategoryLabel === 'function' ? exerciseCategoryLabel(info.category, name) : info.category)}</span> ${escapeHtml(name)}</summary>
       <div class="ex-detail-body">
         <div class="ex-icon">${iconSvg}</div>
@@ -52979,6 +53062,7 @@ function renderExerciseSearchResults(query){
   const moreNote = matches.length > EXERCISE_SEARCH_RESULT_LIMIT
     ? `<div class="history-hint">Showing first ${EXERCISE_SEARCH_RESULT_LIMIT} of ${matches.length} matches — try a more specific search.</div>` : '';
   el.innerHTML = shown.map(buildExerciseSearchResultHtml).join('') + moreNote;
+  if(typeof markLearnExerciseRows === 'function') markLearnExerciseRows(); // v3.799 (UX-89)
 }
 // Same treatment as the food search, for the same reason and at the same
 // interval: every keystroke filtered all 313 exercises, sorted the matches and
@@ -57455,6 +57539,7 @@ document.addEventListener('click', (e)=>{
   const details = summary.parentElement;
   if(!details || details.tagName !== 'DETAILS' || !details.matches(SMOOTH_DETAILS_SELECTOR)) return;
   if(details.dataset.animating === '1') return;
+  if(e.defaultPrevented) return; // v3.799 (UX-89): already handled (unfolded Learn shows the row on the right page)
   e.preventDefault();
   animateDetailsToggle(details, summary);
 });
