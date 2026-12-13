@@ -2393,6 +2393,18 @@
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16' fill='none' stroke='%238B929B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6l3-3 3 3M2 10l3 3 3-3'/%3E%3C/svg%3E");
     background-repeat:no-repeat; background-position:right center; background-size:9px 14px;
   }
+  /* v3.801 (UX-114): the picker-row look above is for Settings' own rows. The
+     profile form inside Settings is a form: its selects are boxed fields like
+     its inputs (the shared field box: 1px --text-3, --r-control, 48px, 12/14px
+     padding), left-aligned under their labels, with the up/down mark inside. */
+  .settings-panel-body .settings-group #profileCard select{
+    width:100%; max-width:none; min-height:48px; padding:12px 34px 12px 14px;
+    border:1px solid var(--text-3); border-radius:var(--r-control);
+    color:var(--text); text-align:left; text-align-last:left; background-position:right 14px center;
+  }
+  /* The weight unit sits beside the Weight box, as ft and in sit beside Height. */
+  .settings-panel-body .settings-group #profileCard #weightUnitSelect{padding-right:22px; background-position:right 8px center;}
+  .settings-panel-body .settings-group #profileCard select:focus, .settings-panel-body .settings-group #profileCard select:focus-visible{border-color:var(--text);} /* the field box's focus, which the rule above outranks */
   /* The rest-alert action reads as a blue action row, not a boxed button. */
   #settingsNotifyRow > .care-label{margin:0; font-size:15px; color:var(--text);}
   .settings-group #settingsNotifyBtn{width:100%; min-height:44px; margin:0; padding:0; background:none; border:0; box-shadow:none; color:var(--text); text-align:left; font-size:15px; font-weight:400;}
@@ -2783,6 +2795,11 @@
   #programExpandWrap > div{ padding-top:14px; }
   .nutrition-header:active{transform:scale(0.98);}
   .profile-row-2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  /* v3.801 (UX-114): the days picker and its long hint take the full width, so the two columns end level. */
+  #profileCard .profile-row-2 > #prefDaysPerWeek{grid-column:1 / -1;}
+  /* v3.801 (UX-114): under 360px two columns can't hold Height's two boxes
+     (each under 44px, too narrow for "11"), so the form stacks. */
+  @media (max-width:359px){ #profileCard .profile-row-2{grid-template-columns:1fr;} }
   .height-inputs{display:flex; align-items:center; gap:6px;}
   .height-unit{font-size:12px; color:var(--text-muted);}
   .program-rec-banner{margin:0 0 18px; padding:14px 16px; background:var(--surface-2); border:0; border-left:4px solid var(--positive); color:var(--text); box-shadow:none; border-radius:var(--radius-lg); font-size:13px; line-height:1.5;}
@@ -6575,17 +6592,17 @@
         <div>
           <label class="care-label">Height</label>
           <div class="height-inputs">
-            <input type="number" inputmode="decimal" id="pfHeightFt" class="care-input" placeholder="5" style="width:70px;" aria-label="Height, feet">
+            <input type="number" inputmode="decimal" id="pfHeightFt" class="care-input" placeholder="5" style="flex:0 1 70px; min-width:0;" aria-label="Height, feet">
             <span class="height-unit">ft</span>
-            <input type="number" inputmode="decimal" id="pfHeightIn" class="care-input" placeholder="8" style="width:70px;" aria-label="Height, inches">
+            <input type="number" inputmode="decimal" id="pfHeightIn" class="care-input" placeholder="8" style="flex:0 1 70px; min-width:0;" aria-label="Height, inches">
             <span class="height-unit">in</span>
           </div>
         </div>
         <div>
           <label class="care-label">Weight (<span id="pfWeightUnitLabel">lb</span>)</label>
           <div style="display:flex; gap:6px;">
-            <input type="number" inputmode="decimal" step="0.1" id="pfWeight" class="care-input" placeholder="160" style="flex:1;" aria-label="Body weight">
-            <select id="weightUnitSelect" class="care-input" style="flex:0 0 68px; padding-left:8px;" aria-label="Weight unit">
+            <input type="number" inputmode="decimal" step="0.1" id="pfWeight" class="care-input" placeholder="160" style="flex:1; min-width:0;" aria-label="Body weight">
+            <select id="weightUnitSelect" class="care-input" style="flex:0 1 68px; min-width:56px; padding-left:8px;" aria-label="Weight unit">
               <option value="lb">lb</option>
               <option value="kg">kg</option>
             </select>
@@ -8240,7 +8257,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.800';
+const APP_VERSION = '3.801';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10501,6 +10518,9 @@ const WHATS_NEW = {
   ]},
   '3.800': { headline: 'Settings in ink', points: [
     'The plates you own in Settings are marked in ink, not blue, like every other selection in the app.',
+  ]},
+  '3.801': { headline: 'A tidier profile', points: [
+    'Your Profile\'s pickers are boxed fields like the rest of the form, and the training-days hint runs full width.',
   ]},
 };
 
