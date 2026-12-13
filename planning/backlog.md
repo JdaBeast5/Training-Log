@@ -8160,7 +8160,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Test plan:** extend `test-rgba-blue-yellow-consolidation.js`. Sabotage: restore `.equip-plate.on`'s blue, and it fails.
 - **Files:** `index.html` (CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Contact sheet in the PR.
 - **Risk:** visual only. Guards: `test-light-mode.js`, `test-design-tokens-v2.js`.
-- **Status:** ready. Owner 2026-12-13, "remove the blue from the settings". Roadmap slot 97h.
+- **Status:** done (v3.800, PR #431, 2026-12-13): items 2-4 shipped; item 1 (Settings accent-color) not shipped, because every checkbox is appearance:none and Settings has no radio/range/progress, so it would be dead CSS (the test asserts both). The chevron change shows on Care's category picker (hidden in Settings). Flagged: UX-106's scan never matched ::after rules. Was: ready. Owner 2026-12-13, "remove the blue from the settings". Roadmap slot 97h.
 
 ### UX-114: Settings' profile form lines up
 - **Why (design-engineer, Settings scan, 2026-12-13; owner "Do the little fixes you noticed"):** at 402 (`settings-before-after.png`, and the scan's `before-*-402-2-profileCard.png`), "Your Profile" is a two-column grid whose cells don't match:
