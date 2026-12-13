@@ -59,6 +59,11 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Count:** net **+21 ready** (13 now; BL-112 after BL-111; BL-116 after BL-86; BL-118 after BL-44; BL-119 after BL-118 and the owner's builder-session confirmation; 5 after the launch builds).
   - **Timing:** 13 builds sit ahead of BL-97 now. At the recent pace (about 8 a day while usage lasts and merges are same-day) that's about two days. The rebuild sits behind the rest of Phase 3, so the soft launch's first weeks run on today's Bodyweight with the quick fixes. Pulling BL-44, BL-118 and BL-119 forward to 75a14–75a16 is the owner's call (not re-decided here).
 
+- **Share cards and Settings (2026-12-13, against v3.797; specs in `backlog.md` → "Share cards to pick from, and Settings without blue"):** 10 items at 97h–97q.
+  - **Ready:** UX-113, UX-114, UX-115 and MKT-24.
+  - **`needs-owner`:** MKT-25 to MKT-30, the picker and its five styles, until the owner confirms the plan.
+  - **Count:** net **+4 ready**, 6 needs-owner.
+
 - **The warm-up leads the cover (2026-12-08, against v3.790; owner "Go with your recommendations"; specs in `backlog.md` → "The warm-up leads the cover"):** 4 items, the next builds.
   - BL-127 at 75a20, UX-108 at 75a21 and UX-109 at 75a22, after BL-117 (75a13). Every item ahead of them is built.
   - UX-110 (the Duo's two pages scroll independently) at 75a23. It was the owner's report the same day.
@@ -451,6 +456,17 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - *The category audit (exercise-auditor, 2026-12-07; specs in `backlog.md` → "Category audit and 7-day Bodyweight").*
    - 97f. **BL-121:** the core holds (Chaturanga, Downward Dog, the L-sits, the chair, horse, bow, deep-squat and Warrior II holds) and Triceps Dip flag the joints they load, with matching swap entries *(ready; safety)*
    - 97g. **UX-107:** Learn labels `core` mobility moves "Mobility", "Stretch" or "Strengthen", as Care does *(ready; display only)*
+   - *Share cards to pick from, and Settings without blue (2026-12-13, against v3.797; the owner's message; specs in `backlog.md` → "Share cards to pick from, and Settings without blue"; renders in `tools/design/share/renders/`).*
+   - 97h. **UX-113:** Settings loses its last blue (the checkboxes' accent, the owned plates, the masterclass link, a chevron) *(ready)*
+   - 97i. **UX-114:** Settings' profile form lines up: boxed selects, the unit beside Weight, training days full width *(ready)*
+   - 97j. **UX-115:** the health-condition checkboxes are visible and the whole row is the tap target *(ready, after UX-113)*
+   - 97k. **MKT-24:** share cards draw in the app's narrow display face on iPhone ("Archivo Display" at 68%) *(ready)*
+   - 97l. **MKT-25:** a swipeable set of card styles to pick from before sharing, remembering the last one *(needs-owner)*
+   - 97m. **MKT-26:** style A, the poster (Today's cover as a story; the default) *(needs-owner)*
+   - 97n. **MKT-27:** style B, the plates *(needs-owner)*
+   - 97o. **MKT-28:** style C, steps from the lead lift's history *(needs-owner)*
+   - 97p. **MKT-29:** style D, the receipt *(needs-owner)*
+   - 97q. **MKT-30:** the bib, for running and cardio days *(needs-owner)*
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)*
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
