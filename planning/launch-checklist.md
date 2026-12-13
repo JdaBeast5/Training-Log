@@ -240,6 +240,12 @@ Nothing public may still say "the whole app is free" at launch.
 7. The store frames follow the 8-frame order (§1e; `store/screenshots.md` §2).
 8. Testers' words are used publicly only with their written yes, marked as a friend's.
 
+**Updated decisions (owner, 2026-12-13):**
+9. **The soft launch starts Mon 21 Dec and runs three weeks, to Sun 10 Jan.** It replaces the 14 Dec start above. The tester guide and invite messages are ready, and the owner sends them. Testers' names stay off the repo.
+10. **support@ stays free forwarding** for now (unchanged from 3).
+11. **The parent LLC's name is "JdaBeast Ventures LLC"**, replacing Ironwright/Plumbstone in O-1 and O-2. The owner checks the name on Sunbiz himself, because Sunbiz blocks automated lookups. The trademark process starts after the LLC exists. **O-1 done (owner, 2026-12-13):** Sunbiz shows no entity named "JdaBeast" or "JdaBeast Ventures", and no fictitious name "Platestep". Next: O-2 (file the LLC), then O-3 (EIN).
+12. **The clinician's review:** the medical and Senior programs wait for the orthopedic clinician's sign-off, with **no BIZ-36 fallback**. The clinical fixes BL-129 to BL-137 ship first, then the review document is regenerated and sent. A second reviewer (a physician, plus a pelvic-health physiotherapist or OB) is sought for Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs. The clinicians' names stay off the repo.
+
 The costs come from the plan's sources. "Not costed" means the plan has no figure.
 
 | ☐ | # | Task | Cost | By when | Unblocks |

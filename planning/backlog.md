@@ -6,6 +6,7 @@
 - **The clinical fixes, at 97k1–97k9:** BL-129 to BL-137, the nine issues the clinical-review draft found. The owner chose "Fix first, then send" and approved all the wording. The review document is regenerated after they merge, then sent.
 - **Your own routine, part 2, at 97k10–97k23:** weekdays, the week view, a richer day editor, paste, upload, photo and PDF, and editing after starting. These are BL-138 to BL-142, UX-116 to UX-121, and the library and import fixes BL-143 to BL-145. Owner: both schedules, every upload type, before launch, and the four answers in the section.
 - **Hybrid Movement, at 97k24–97k31:** a free kettlebell, full-range and athleticism program, BL-146 to BL-153. Owner: the name, the kit, the Jefferson Curl swap, free, the owned-bells setting, the quick-start answer, and founding members keep every built-in.
+- **Small safety fixes, at 97k32–97k34:** Handstand Hold flags the wrist, no harder-variation suggestion in a deload week, and Plyo Push-up is refiled as explosive. BL-154 to BL-156. Owner: yes to all three, with Plyo Push-up now.
 - **Stored data the owner confirms in the builder session:**
   - BL-134: one key, `senior-ack`;
   - BL-138: the `schedule` field plus the `schedule-pick:` key;
@@ -9135,6 +9136,46 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - "Find it under Training program. Pick 1 to 7 days a week once the next update lands."
 
   Drop the last point if BL-150 ships in the same release.
+
+## Small safety and progression fixes found while planning Hybrid Movement (2026-12-13, against v3.799)
+
+**Owner's picks (2026-12-13):** the wrist flag yes, deload-aware ladders yes, Plyo Push-up refiled now. Slots 97k32–97k34, after Hybrid Movement. None changes stored data. BL-156 changes how past Plyo Push-up sets are grouped in Progress, which is a display change, not a migration.
+
+### BL-154: Handstand Hold flags the wrist, not only the shoulder — S
+- **Why:** Handstand Hold (wall) is category `shoulder`, so a resting Elbow/Wrist never warns on it, but handstands load the wrist hardest.
+- **Change:** `EXERCISE_REGION_OVERRIDE['Handstand Hold (wall)'] = ['Shoulder','Elbow/Wrist']`, with a matching `EXERCISE_SUBSTITUTE_OVERRIDE` entry. It's `null` unless the exercise-auditor names an existing substitute with no wrist load. `test-region-override.js` criterion BL-04-4 requires the pair.
+- **Acceptance criteria:**
+  - with Elbow/Wrist resting, a Handstand Hold row is flagged; with only Knee resting, it isn't;
+  - Shoulder resting still flags it;
+  - **sabotage:** drop the override, and the first criterion fails.
+- **Status:** ready. **Slot 97k32.**
+
+### BL-155: No "try the harder variation" in a deload week — S
+- **Why:** `ladderStep` can suggest the next rung during the lighter deload week. That works against the deload's intent.
+- **Change:** when the current week is a deload week (the same rule `isDeloadWeek` uses), `ladderStep` returns no `up` step. `down` steps still show. `isDeloadWeek` is async, so pass the week's deload state in from the caller rather than awaiting inside `ladderStep`.
+- **Acceptance criteria:**
+  - two sessions at the top of the range in a normal week give `{dir:'up'}`, and the same log in a deload week gives `null`;
+  - a `down` signal is unchanged in a deload week;
+  - this affects Bodyweight, Calisthenics and Hybrid Movement; Medical and Senior already return `null`;
+  - **sabotage:** remove the deload check, and the second case fails.
+- **Status:** ready. **Slot 97k33.**
+
+### BL-156: Plyo Push-up is filed as a throw (explosive), not a push — S
+- **Why:** as `push` it gets "1–3 RIR" and strength-length rest (240 s at 3×5), where explosive work gets "3+ RIR · fast". `throw` is the explosive upper-body category Med Ball Chest Pass already uses.
+- **Change:**
+  - `content-exercises.js`: `'Plyo Push-up'` category `push` → `throw`;
+  - an `EXERCISE_REGION_OVERRIDE` of `['Shoulder','Elbow/Wrist']`, because `throw` alone flags only Shoulder and a push-up loads the wrists. Pair it with a substitute entry of Push-up (it already sits in Plyo Push-up's swap list);
+  - its movement pattern (`horizontalPress`) and swap list stay as they are.
+- **Owner's note:** past Plyo Push-up sets move from the push group to the throws / power group in Progress's muscle-group totals. Nothing stored changes, so this needs no backup, but the What's New entry says so.
+- **Acceptance criteria:**
+  - `targetRirLabel` for Plyo Push-up "3×8" reads "3+ RIR · fast";
+  - its rest is the throw tier, not the strength tier;
+  - a resting Elbow/Wrist flags it;
+  - Athletic's and any other program's Plyo Push-up rows render unchanged apart from these;
+  - re-pin any test that counted it as `push`, each with a dated comment and its reason;
+  - Hybrid Movement (BL-149) may then write it as 3×8, as Athletic does, instead of the 3×6 workaround;
+  - **sabotage:** revert the category, and the first criterion fails.
+- **Status:** ready. **Slot 97k34.** If BL-149 has already shipped with 3×6, leave it at 3×6; the exercise-auditor decides later.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
