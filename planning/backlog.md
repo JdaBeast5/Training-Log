@@ -2,6 +2,11 @@
 
 **The rest band reads as a timer (2026-12-08, against v3.794, `origin/Branch-1` d92b9f6).** The owner's screenshots: the bright band at the top of the rest cover didn't read as time running out. He chose to keep a countdown band that reads as one. One item, UX-112 (`needs-owner`: he picks option A, B or C; A is recommended), in a new section before "Tooling and docs". Renders are in `tools/design/rest-band/renders/`. It isn't a stored-data change.
 
+**Share cards to pick from, and Settings without blue (2026-12-13, against v3.797).** The owner's shared bib looked like "the old font", and he asked for other styles, a Spotify-style picker, the bib kept for runs, the blue out of Settings and "the little fixes".
+- **Ready:** UX-113 (Settings' blue), UX-114 (the profile form's grid), UX-115 (the condition checkboxes) and MKT-24 (the cards' display face on iPhone), at 97h–97k.
+- **`needs-owner` until he confirms the plan:** MKT-25 (the picker), MKT-26 (A, poster), MKT-27 (B, plates), MKT-28 (C, steps from lift history), MKT-29 (D, receipt) and MKT-30 (the bib for runs), at 97l–97q.
+- **Renders:** `tools/design/share/renders/`.
+
 **The warm-up leads the cover (2026-12-08, against v3.790, `origin/Branch-1` 9b2766a).** The owner's phone screenshot: "135 ×5" over an empty bar during a warm-up. **Owner, 2026-12-08: "Go with your recommendations".** Three `ready` items, plus UX-110 (the owner's Duo scrolling report, same day), in a new section before "Tooling and docs":
 - **The next builds, at roadmap 75a20–75a22:**
   - BL-127, the ~40% step hidden when it's under 20 lb over the bar;
@@ -8119,6 +8124,182 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Risk:** low. It's a markup move and CSS, with no handler, storage or stored-data change.
 - **`WHATS_NEW`:** 'Rest now shows a bar under the time that empties as your rest runs out.'
 - **Status:** done (v3.797, PR #424). Owner picked **A** (2026-12-13). Also: on short screens the steppers follow +30 s / Skip rest while resting (criterion 7; they were already under the tab bar at 466×678). Line numbers are `index.html` at v3.794, `origin/Branch-1` d92b9f6; the build re-greps them.
+
+## Share cards to pick from, and Settings without blue (design-engineer, 2026-12-13, against v3.797)
+
+**Where this comes from.** On 2026-12-13 the owner shared his session card (the bib, MKT-16) from his iPhone and said: "the font looks like the old font, and I don't know if a tracking app focusing on PlateStep should use a bib", and "Remove the blue out of the settings". The design-engineer rendered four card styles with his data and the app's real fonts (`tools/design/share/renders/`, contact sheet `contact-sheet.png`) and scanned Settings (`settings-before-after.png`).
+
+**Owner, 2026-12-13:**
+> "I like A and B the most, C has potential if it takes into consideration lift history for the steps and D is like 'I got receipts!' So I like them all. What if we do it like Spotify where it gives different options do shareable views, so the person can pick which one to share? We can even update the bib with the right fonts for the running workouts maybe? … Do the little fixes you noticed as well and remove the blue from the settings."
+
+- **Ready now:**
+  - UX-113, Settings loses its last blue;
+  - UX-114, the profile form's grid;
+  - UX-115, the condition checkboxes;
+  - MKT-24, the cards' display font.
+- **`needs-owner` until he says go:** the picker and its styles, MKT-25 to MKT-30. They're specced from his message with the design-engineer's recommendations, and he confirms the plan before the first one builds.
+- **Line numbers** are `index.html` at v3.797, `origin/Branch-1` 2ace31c+. Every build re-greps them.
+- **Stored data:** none, except MKT-25's remembered style, a `window.storage` preference.
+
+### UX-113: Settings loses its last blue
+- **Why (owner, 2026-12-13):** "Remove the blue out of the settings." UX-38..61 moved every tab to the day's ink, and UX-106 did Food and Care. Settings still shows `--plate-blue` (#5B7CFF dark, #3A57E0 light).
+- **Change:** four rules, each to the ink the other tabs use. The PR lists each one's before and after.
+  1. `accent-color:var(--plate-blue)` (index.html:521): scope `accent-color:var(--text)` to `#settingsOverlay` and `#profileCard`. This affects the native condition checkboxes; the custom switches don't show it.
+  2. `.equip-plate.on` (4276; rgba(91,124,255,.16) and a blue border): UX-42's ink selection, `background:var(--text); border-color:var(--text); color:var(--surface-1)`. This is the most visible blue.
+  3. `.masterclass-link-btn` (3951): `color:var(--text)`.
+  4. `.program-select-wrap::after` (3944, the chevron; it's hidden in Settings by 2410, but blue elsewhere): `var(--text-muted)`.
+- **Stays as it is:**
+  - the switches' green on-state (the iOS convention);
+  - the focus ring, already ink (349);
+  - a blue day's own ink;
+  - the 45 lb plate's blue in plate drawings;
+  - the red Delete.
+- **Acceptance criteria:**
+  - A CSSOM scan, like UX-106's, over `#settingsOverlay` plus `#profileCard`, the program, AI, diagnostics and health-import cards, an `.equip-plate.on` and `#viewMasterclassBtn` finds no rule setting `--plate-blue` or a literal of hue 190–250. Allowed: `--spot-blue` and `--deep-blue`.
+  - The harness's tabs-settings states, dark and light at 402 and `--duo`.
+- **Test plan:** extend `test-rgba-blue-yellow-consolidation.js`. Sabotage: restore `.equip-plate.on`'s blue, and it fails.
+- **Files:** `index.html` (CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test. Contact sheet in the PR.
+- **Risk:** visual only. Guards: `test-light-mode.js`, `test-design-tokens-v2.js`.
+- **Status:** ready. Owner 2026-12-13, "remove the blue from the settings". Roadmap slot 97h.
+
+### UX-114: Settings' profile form lines up
+- **Why (design-engineer, Settings scan, 2026-12-13; owner "Do the little fixes you noticed"):** at 402 (`settings-before-after.png`, and the scan's `before-*-402-2-profileCard.png`), "Your Profile" is a two-column grid whose cells don't match:
+  - **Gender** floats at the far right with no box, while Age beside it is a boxed field.
+  - The weight unit (`lb`) and **Training days per week** are bare, unboxed selects.
+  - The training-days hint is a 10-line column in the right half, which leaves a large gap under Goal weight on the left before "My equipment".
+- **Change:**
+  - Every select in `#profileCard` gets the same boxed field treatment as its inputs (the same height, radius, border and padding as `.profile-field input`), left-aligned under its label.
+  - The weight unit sits inside or beside the Weight box, the way `ft`/`in` sit beside Height.
+  - Training days per week takes the full width, with its hint under it at full width, so the two columns end level.
+  - No markup moves, other than a wrapper class if the grid needs one. No handler changes.
+- **Acceptance criteria** (Playwright, 402×874 and 320×568, light and dark, `--duo`):
+  1. Within `#profileCard`, every visible `input` and `select` has the same computed height (±1 px) and border.
+  2. Each field's left edge equals its label's left edge.
+  3. No row leaves a gap more than 24 px taller than its tallest cell.
+  4. Nothing scrolls sideways at 320.
+- **Test plan:** a new `test-profile-form-layout.js` (Playwright, like the existing layout checks). Sabotage: drop the select rule, and criterion 1 fails. Contact sheet in the PR.
+- **Files:** `index.html` (the profile card's CSS near its markup at 6528; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** visual only.
+- **Status:** ready. Roadmap slot 97i.
+
+### UX-115: The health-condition checkboxes are real checkboxes
+- **Why (design-engineer, 2026-12-13; owner "Do the little fixes you noticed"):** in Settings' health conditions (`before-*-402-3-cond.png`), each condition's checkbox renders as a tiny dot at the row's top left, so it's unclear what's selected or where to tap.
+- **Change:** the condition rows' checkbox draws at a visible size (20–24 px box, ink border, ink fill when checked, per UX-113's accent), vertically centred on the condition's title. The whole row is the tap target (a `<label>` or the existing row handler), at least 44 pt tall.
+- **Acceptance criteria** (Playwright, 402 light and dark, and `--duo`):
+  1. Each condition checkbox's rendered box is at least 20×20.
+  2. Its centre is within 4 px of the title line's centre.
+  3. A tap on the row's description text toggles it, and `elementFromPoint` at the row's centre resolves inside the row's label.
+  4. Checked and unchecked differ in computed fill.
+- **Test plan:** extend `test-profile-form-layout.js` (UX-114) or a new `test-condition-checkboxes.js`. Sabotage: restore the old size, and criterion 1 fails.
+- **Files:** `index.html` (CSS, and the row markup only if it isn't already a label), `sw.js`, the test.
+- **Risk:** low. Selecting a condition still runs its existing handler; `test-medical-*` suites guard it.
+- **Status:** ready, after UX-113 (they share the accent). Roadmap slot 97j.
+
+### MKT-24: Share cards draw in the app's display face on iPhone
+- **Why (owner, 2026-12-13: "the font looks like the old font"):**
+  - Every card's display text asks for `800 condensed ${px}px Archivo` (index.html:35248 in `drawBibCard`, 35427 in `drawStoryCard`).
+  - iOS canvas ignores the `condensed` keyword in the font shorthand, so it draws Archivo at normal width. His export's "9" is about 182×234 px, which matches normal width (186×232 in Chromium), not 68% (139).
+  - Even where the keyword works, it gives 75%, not the 68% the app uses (623, 1101).
+  - The preload and wait (35067, 35071) don't help, because the face loads; only the width is wrong.
+- **Change:**
+  - Register a second `@font-face` named **"Archivo Display"** from the same woff2 file, with `font-stretch:68%`, as a named face. No new file.
+  - `preloadShareCardFont` / `SHARE_CARD_DISPLAY_FONT` (35066) load it.
+  - Every card's `display()` helper draws `800 ${px}px "Archivo Display", Archivo, Geist, sans-serif`, with no width keyword.
+- **Acceptance criteria:**
+  1. On a recording stub context, no `ctx.font` set by any card layout contains `condensed`, and every display font names "Archivo Display" first.
+  2. In Playwright, the drawn "9" at the bib's size measures within 5% of the app's own 68% numeral width, not the normal width.
+  3. `test-share-card-format.js:228`, which pins the `condensed` shorthand, is updated with a dated note.
+  4. **Sabotage:** restore `condensed`, and criterion 1 fails.
+- **Device check:** Chromium can't show iOS canvas behaviour. The owner shares a card from his iPhone after merge and checks the numerals look like the Today screen's.
+- **Files:** `index.html` (`@font-face`, 35066–35071, the `display` helpers at 35248 and 35427; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-share-card-format.js`, `test-bib-card.js`.
+- **Risk:** low. If "Archivo Display" fails to load, the fallback is today's look.
+- **`WHATS_NEW`:** 'Share cards use the same tall, narrow numbers as Today.'
+- **Status:** ready. Owner 2026-12-13. Roadmap slot 97k. Every card style below builds on it.
+
+### MKT-25: Pick which card to share (a swipeable set of styles)
+- **Why (owner, 2026-12-13):** "like Spotify where it gives different options do shareable views, so the person can pick which one to share." People share what flatters their session. A picker lets a PR day lead with plates and a streak day with steps, while every card stays honest (MKT-02's no-body-data rule and MKT-16's no-total-load rule hold for every style).
+- **Change:**
+  - **The sheet.** Share on a finished session (MKT-04's button) opens a sheet with a horizontal, scroll-snapped strip of the eligible styles, rendered as real card previews.
+    - It has dots, the style's name under each preview, and one **Share** button that shares the card in view.
+    - It's a sheet like the others, using the existing sheet pattern and `makeSwipeable` only if the strip needs a gesture the scroll-snap doesn't give.
+  - **The styles** (each its own item below; this item ships the sheet with A only, then each later item adds one style to the strip):
+    - **A, Poster:** always eligible.
+    - **B, Plates:** when the lead lift is a barbell lift with plates.
+    - **C, Steps:** when the lead lift has at least 3 earlier sessions.
+    - **D, Receipt:** always eligible.
+    - **Bib:** on running and cardio days, and the only card those days had before.
+  - **Order:** A first, then the others in a fixed order. The last style shared opens first next time (`window.storage`, key `share-style`).
+  - **Previews** are drawn at reduced size from the same draw function, so what you see is what's shared. They're drawn lazily as they scroll into view, so the sheet opens fast.
+  - `navigator.share` still runs inside the tap's activation: the chosen card's blob is built when it comes into view, not on the tap.
+  - **Square** (1080×1080) stays available for each style, the way MKT-03 offers it today.
+- **Acceptance criteria:**
+  1. On a barbell PR session with 3+ earlier sessions of the lead lift, the strip holds A, B, C and D. On a running session it holds the Bib, A and D.
+  2. Share shares the style in view, by the blob's kind in the file name.
+  3. Reopening after sharing C opens on C.
+  4. With `navigator.share` stubbed, the call happens synchronously after the tap, with no await between the tap and `share`.
+  5. Each preview's pixels match its full-size card scaled down (Playwright, a 2% tolerance).
+- **Status:** `needs-owner` (the owner confirms the plan). Roadmap slot 97l, after MKT-24.
+
+### MKT-26: Style A, the poster (Today's cover as a story)
+- **What:** `tools/design/share/renders/A-poster-red.png`, `A-poster-yellow.png`, `A-poster-red-square.png`.
+  - The day's ink ground;
+  - "PLATESTEP · No. 9" and "POWERBUILDING · WK 1/5 · TUE, DEC 8";
+  - the lift name;
+  - a huge "205 lb ×5" in the display face;
+  - the loaded bar with "45 · 35 each side" and "45 lb bar";
+  - the progression line (or MKT-23's cheer when the weight went up);
+  - sets, lifts and min;
+  - the slogan.
+- **Change:** a `drawPosterCard` beside `drawBibCard`, reusing the bib's bar drawing and data (`card.bib`). It becomes the session card's default style.
+- **Acceptance criteria:**
+  1. The stub records POWERBUILDING, WK 1/5, the date, No. 9, Squat, 205, ×5, the note, 23, 7, 12 and `APP_SLOGAN`, and never "Training Log".
+  2. Only the footer row sits below y 1620.
+  3. A lift with no plates draws no bar.
+  4. MKT-17's milestone stamp sits top right, and MKT-18's photo option gets a scrim.
+- **Status:** `needs-owner` (with MKT-25). Roadmap slot 97m. It ships inside MKT-25's PR if the builder judges the sheet untestable without a style; the PR says so.
+
+### MKT-27: Style B, the plates
+- **What:** `B-plates-dark.png` and `B-plates-light.png`. The lead lift's plates are the hero, printed with their weights, beside "205 lb ×5" and "45 bar + 2 × (45 + 35)".
+- **Change:** `drawPlatesCard`, eligible on barbell lifts with at least one plate.
+- **Acceptance criteria:** the plates are drawn heaviest at the collar (MKT-16 criterion 4's maths), and the plate labels match `platesPerSide`.
+- **Status:** `needs-owner`. Roadmap slot 97n.
+
+### MKT-28: Style C, steps from your lift history
+- **What (owner: "C has potential if it takes into consideration lift history for the steps"):**
+  - Each step is one earlier session's **top set of the lead lift** (from `readExCorpus`), oldest to newest, up to 12 steps. Today's step is in the day's ink.
+  - Step heights scale by weight. A flat or lighter session draws a level or lower step, honestly.
+  - The headline is the lift and today's set ("Squat 205 ×5"), with the first-to-today change under it ("+20 lb since Oct 27") only when it's positive.
+  - The training-day number moves to the corner.
+  - The render shows the training-day version; the builder renders the lift-history version for the owner in the PR.
+- **Eligible:** the lead lift has at least 3 earlier sessions.
+- **Acceptance criteria:**
+  1. With a fixture of 6 Squat sessions (185, 185, 195, 190, 200, 205), six steps are drawn with heights in that order, the 190 step is lower than the 195 one, and "+20 lb" is shown.
+  2. With a negative change, no "+" text is drawn.
+  3. Only the lead lift's own entries count (BL-107's owner split).
+- **Status:** `needs-owner`. Roadmap slot 97o.
+
+### MKT-29: Style D, the receipt ("I got receipts")
+- **What:** `D-logbook-red.png`, turned into a receipt.
+  - A torn-paper slip on the day's ink: "PLATESTEP" over "RECEIPT · DAY No. 0009", the date and the program.
+  - Then **every lift** with its top set as a line item ("Squat ........ 205 × 5"), and a rule.
+  - Then SETS, LIFTS and MIN as the totals, a "No. 9" stamp, and the slogan as the footer.
+  - The text is set larger than the render, so it reads as a story thumbnail.
+- **Acceptance criteria:**
+  1. One line item per lift logged, in session order; more than 10 lifts collapse to "+ n more".
+  2. No total load, body data or price-like "$" anywhere.
+- **Status:** `needs-owner`. Roadmap slot 97p.
+
+### MKT-30: The bib, for running and cardio days
+- **What (owner: "We can even update the bib with the right fonts for the running workouts"):** the bib already reads as a race (MKT-16's own finding: "a stranger reads it as a running race"), so it moves to the days where that's true. It keeps MKT-24's font.
+  - The hero is the distance or time (the run's logged distance, else its minutes), with the pace when both are logged.
+  - The barbell is replaced by a simple route line.
+  - It's eligible when the session's lead exercise is a run or cardio row (MKT-05's/BL-99's cardio detection).
+  - On lifting days, the bib leaves the strip.
+- **Acceptance criteria:**
+  1. A 5 km run logged as 25 min draws "5 km", "25 min" and a pace of 5:00 /km, with no barbell.
+  2. A lifting day's strip has no Bib.
+  3. MKT-16's criteria 2, 3, 5 and 6 still hold.
+- **Status:** `needs-owner`. Roadmap slot 97q.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
