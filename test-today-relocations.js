@@ -144,7 +144,7 @@ test('UX-32: in Settings the program picker shows one arrow (the Settings mark),
   assert.strictEqual(cs.textAlign, 'left');
   assert.strictEqual(cs.color, 'var(--text)', 'the name in the ink');
   // On Today (where the card no longer lives) the chevron rule is untouched.
-  assert.ok(rules.some(r => r.selectorText === '.program-select-wrap::after' && /var\(--plate-blue\)/.test(r.style.cssText)), 'the base chevron rule still exists for other pickers');
+  assert.ok(rules.some(r => r.selectorText === '.program-select-wrap::after' && /var\(--text-muted\)/.test(r.style.cssText)), 'the base chevron rule still exists for other pickers (v3.800, UX-113: muted ink, was --plate-blue)');
 });
 
 run();

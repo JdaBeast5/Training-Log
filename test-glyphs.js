@@ -91,7 +91,7 @@ const CSS = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).joi
 test('REAL CSS (v3.421): Show more and the program picker draw their chevrons with a 1.6px border, not a character', (assert)=>{
   // jsdom has no pseudo-element computed style; read as declared.
   assert.match(CSS, /\.show-more-btn::after\{content:'';[^}]*border-right:1\.6px solid currentColor/);
-  assert.match(CSS, /\.program-select-wrap::after\{[^}]*content:'';[^}]*border-right:1\.6px solid var\(--plate-blue\)/);
+  assert.match(CSS, /\.program-select-wrap::after\{[^}]*content:'';[^}]*border-right:1\.6px solid var\(--text-muted\)/); // 2026-12-13 (v3.800, UX-113): was --plate-blue
   // A row chevron's svg is its whole box, so the row's align-items:center centres the line (the masterclass index sat high).
   const { window } = new JSDOM(`<style>${CSS}</style><span class="ex-chevron"><svg id="a"></svg></span><span class="chev"><svg id="b"></svg></span>`);
   for(const id of ['a', 'b']) assert.strictEqual(window.getComputedStyle(window.document.getElementById(id)).display, 'block', id);
