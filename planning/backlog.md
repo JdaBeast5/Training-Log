@@ -2,6 +2,15 @@
 
 **The rest band reads as a timer (2026-12-08, against v3.794, `origin/Branch-1` d92b9f6).** The owner's screenshots: the bright band at the top of the rest cover didn't read as time running out. He chose to keep a countdown band that reads as one. One item, UX-112 (`needs-owner`: he picks option A, B or C; A is recommended), in a new section before "Tooling and docs". Renders are in `tools/design/rest-band/renders/`. It isn't a stored-data change.
 
+**Clinical fixes and bring your own routine, part 2 (2026-12-13, against v3.798).**
+- **The clinical fixes, at 97k1–97k9:** BL-129 to BL-137, the nine issues the clinical-review draft found. The owner chose "Fix first, then send" and approved all the wording. The review document is regenerated after they merge, then sent.
+- **Your own routine, part 2, at 97k10–97k23:** weekdays, the week view, a richer day editor, paste, upload, photo and PDF, and editing after starting. These are BL-138 to BL-142, UX-116 to UX-121, and the library and import fixes BL-143 to BL-145. Owner: both schedules, every upload type, before launch, and the four answers in the section.
+- **Stored data the owner confirms in the builder session:**
+  - BL-134: one key, `senior-ack`;
+  - BL-138: the `schedule` field plus the `schedule-pick:` key;
+  - BL-139: the optional row fields.
+- **Order:** these come ahead of the share-card picker (97l–97q), because the clinician's review and the launch depend on them; the picker doesn't.
+
 **Share cards to pick from, and Settings without blue (2026-12-13, against v3.797).** The owner's shared bib looked like "the old font", and he asked for other styles, a Spotify-style picker, the bib kept for runs, the blue out of Settings and "the little fixes".
 - **Ready:** UX-113 (Settings' blue), UX-114 (the profile form's grid), UX-115 (the condition checkboxes) and MKT-24 (the cards' display face on iPhone), at 97h–97k.
 - **Ready (owner "Go on the picker", 2026-12-13):** MKT-25 (the picker), MKT-26 (A, poster), MKT-27 (B, plates), MKT-28 (C, steps from lift history), MKT-29 (D, receipt) and MKT-30 (the bib for runs), at 97l–97q.
@@ -8300,6 +8309,580 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   2. A lifting day's strip has no Bib.
   3. MKT-16's criteria 2, 3, 5 and 6 still hold.
 - **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97q.
+
+## Clinical fixes before the clinician's review (BL-129 to BL-137)
+
+> **Source.** These items come from the clinical-review document generated against v3.798 (origin/Branch-1, a6a92f2). The owner chose "Fix first, then send" on 2026-12-13, and asked that the clinician review every section. Line numbers are v3.798's; every build re-greps them.
+>
+> **Order.** Slots 97k1–97k9. BL-137 (the generator) can build at any point. The document is regenerated after BL-129 to BL-136 merge and is sent only then.
+>
+> **Scope of each item.** Each is a small, independent build, except BL-129, which groups everything that shares the rest-timer functions. Nothing here re-decides SAF-1, BL-02, BL-69 or BL-102. None of them adds, removes or reorders an exercise row, so no positional log key moves. Two items touch stored data or how it's shown, and are marked **stored-data** and needs-owner.
+>
+> **Owner wording.** Every user-facing sentence below is a draft, marked **owner wording**. The builder ships the owner's approved text word for word.
+
+---
+
+### BL-129: Clinical rest — a written rest wins, and clinical rows get clinical labels and timers
+- **Why (clinical-review generator, 2026-12-13):**
+  - **Hypertension.** Days 2, 5 and 6 prescribe `Wall Squat (isometric)` as `4×2 min (rest 1-2 min)`, the dose the isometric trials used [Edwards et al. 2023, BJSM]. The rest timer gives **45 s, "Mobility · easy pace"**. `restUnitKind` (32336) files a `core` row with `noWeight` as `mobility`. The written rest is ignored, and the app shortens the very rest the BP-lowering protocol specifies.
+  - **Hypertension Day 5's note** says "Rest 60-90 seconds between sets". That day's timers read 2 min 30 s (Glute Bridge), 45 s (Band External Rotation), 1 min 15 s (Standing Calf Raise) and 45 s (the wall squat). Only one of the four falls in range.
+  - **The labels on every clinical plan** come from the hypertrophy model: "Hypertrophy · compound" on Wall Push-up, Sit-to-Stand and Glute Bridge (2 min 30 s), and "Hypertrophy · isolation" on Senior's Farmer's Carry. A clinician reading "Hypertrophy" on a rehab or postpartum row will ask why. The labels are wrong for these plans even where the seconds are harmless.
+- **Change** (one code site: `getDefaultRestSeconds` 32397, `getRestReasonLabel` 32417, and `restUnitKind` 32336, which both read):
+  1. **A written rest wins, on every program.** It's a new helper, `writtenRestSeconds(sets)`. It reads `rest N min`, `rest N-M min`, `rest N s` or `rest N-M s` inside the prescription and returns the **upper bound** in seconds (`rest 1-2 min` → 120). Both functions check it first. Label: "Rest as written". Today only the three hypertension rows carry one, so no other program changes.
+  2. **The clinical rest policy (`medical` and `senior` only).** Both functions read `activeProgram`, typeof-guarded like `formVideoAllowed` (17893), so their call sites and signatures don't change.
+     - Rep work (any row `getRepRangeTier` reads): **90 s**, label "Steady pace · 60–90 s rest". That matches Hypertension Day 5's note and ACSM's 1–2 min for health-related resistance training [ACSM 2026 Position Stand].
+     - Holds, mobility, breathing and balance (today's `mobility` and `hold` kinds, and timed `core` rows): **60 s**, label "Easy reset · about 1 minute".
+     - Continuous cardio (walks): unchanged at 90 s, "Continuous cardio · move on when ready".
+     - Round groups (`rehab`, `circuit`) keep their authored `roundRest` and `itemRest`. Unchanged.
+     - The written rest (1) still wins over both.
+  3. Other programs: byte-identical numbers and labels.
+- **Proposed clinical fix:** 2 min between wall-squat holds, which is the conservative end of the trials' 1–2 min and leaves the most recovery between BP rises. Then 60–90 s across the clinical plans, with plain labels.
+- **Acceptance criteria** (the real `getDefaultRestSeconds`, `getRestReasonLabel` and `restUnitKind`, extracted):
+  1. `Wall Squat (isometric)`, `4×2 min (rest 1-2 min)`: 120 s, "Rest as written", on `medical`, and on `strength` too.
+  2. `medical`: Wall Push-up `2×10` → 90 s, "Steady pace · 60–90 s rest". Cat-Cow `2×10` → 60 s, "Easy reset · about 1 minute". Walking `20-25 min` → 90 s, continuous label. The same on `senior` for Sit-to-Stand and Single-Leg Balance.
+  3. No label on `medical` or `senior` contains "Hypertrophy", "Strength range" or "Endurance range". Checked over every row of every `MEDICAL_STYLES` day and `programs.senior`.
+  4. `strength`, `bodybuilding` and `yoga`: every existing row's seconds and label are identical to v3.798. This is a snapshot over all their days.
+  5. Round-group rests are unchanged: postpartum Day 1 is 30 s after each round, and Senior Day 2 is 60 s.
+  6. **Sabotage:** drop the written-rest check, and criterion 1 fails. Drop the program check, and criterion 4 fails.
+- **Test plan:** extend `test-rest-units.js` and `test-rest-tier-parsing.js`; add a clinical block. `test-rest-cover.js` and `test-superset-rest-timer-suppression.js` pass unedited.
+- **Files:** `index.html` (the three functions, `writtenRestSeconds`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** low. The timer's default only; nothing stored. The build checks whether a per-exercise rest the user adjusted overrides the default. If one does, it is untouched.
+- **Owner wording:** the three labels ("Rest as written", "Steady pace · 60–90 s rest", "Easy reset · about 1 minute") and `WHATS_NEW`: 'The medical and senior programs now rest 60–90 seconds between sets, and the hypertension wall squat rests as written.'
+- **Status:** ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k1.**
+
+### BL-130: The lighter week holds set counts on the medical and senior programs
+- **Why:**
+  - Every 5th trained week, `applyDeloadVolumeReduction` (30812) cuts set counts to about 55% on every program, clinical ones included.
+  - That halves protocol doses: the Alfredson heel drops (3×15 → 2×15), the hypertension wall squat (4×2 min → 2×2 min, below the trials' dose), and the balance and fall-prevention work on Senior and Osteoporosis (3 → 2 sets).
+  - A deload offloads fatigue built up by progressive overload. These plans never add volume on their own (SAF-1, BL-102), so there is nothing to offload, and cutting a fixed dose works against the protocol [Alfredson 1998; Edwards 2023].
+- **Change:**
+  - In `applyDeloadVolumeReduction`, return `exercises` unchanged when `program` is `medical` or `senior`. That generalises its existing `medical` exception for timed rows.
+  - Load suggestions in the lighter week are unchanged (RPE 6, `DELOAD_FACTOR`): only rows with a weight field have one, and a lighter load is still the conservative choice.
+- **Proposed clinical fix:** hold every protocol dose. The lighter week means lighter suggested loads only.
+- **Acceptance criteria** (the real function):
+  1. `medical` with the Achilles Day 1 rows: both `3×15/leg (…)` strings are unchanged. Hypertension Day 2's wall squat stays `4×2 min (rest 1-2 min)`. `senior` Day 2 stays at 3 and 2 sets.
+  2. `strength`: `3×8-12` → `2×8-12`, as in v3.798.
+  3. Every other program's output is identical to v3.798 over all their days.
+  4. **Sabotage:** remove the `senior` check, and criterion 1's Senior case fails.
+- **Test plan:** extend `test-deload-duration-cardio.js`; `test-manual-deload-override.js` passes unedited.
+- **Files:** `index.html` (`applyDeloadVolumeReduction`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Display of the day only, nothing stored. The week tag still reads "Week 5 of 5 · Deload", and the RIR label "3–4 RIR · deload". Both are true: loads still lighten.
+- **Owner wording:** `WHATS_NEW`: 'Medical and senior programs keep their full sets in the lighter week; only suggested weights ease off.'
+- **Status:** ready. **Slot 97k2.**
+
+### BL-131: Eccentric heel drops show no "stop 3–4 reps short" label
+- **Why:** the Achilles plan's `Eccentric Heel Drop` rows (`3×15/leg …`) show "3–4 RIR (Stop 3–4 reps short)". The protocol is a fixed 15 repetitions with discomfort expected [Alfredson 1998]. Stopping 3–4 short contradicts both the row and its own cue ("Some discomfort is expected, but not sharp or worsening pain"). The exercise appears only in the Achilles plan and Care's ankle relief list.
+- **Change:** add `Eccentric Heel Drop` to `RIR_NO_LABEL_NAME` (32275), the established home for rows where reps in reserve is the wrong cue (Scapular Retraction, BL-59). No new words: the cue already carries the pain rule.
+- **Proposed clinical fix:** no effort label. The protocol's own rule (full reps, discomfort acceptable, stop for sharp or worsening pain) is the cue the user reads.
+- **Acceptance criteria:**
+  1. `targetRirLabel({name:'Eccentric Heel Drop', sets:'3×15/leg (straight-knee, 3s eccentric lower)'}, 'medical')` is `null`, and `rirLabelHtml` is `''`.
+  2. `Calf Raise` `2×15` on `medical` still returns the clinical label.
+  3. **Sabotage:** remove the name, and criterion 1 fails.
+- **Test plan:** extend `test-rir-target-label.js`.
+- **Files:** `index.html` (`RIR_NO_LABEL_NAME`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** none. Display only.
+- **Owner wording:** `WHATS_NEW`: 'Achilles heel drops no longer tell you to stop short: the protocol is all 15, stopping for sharp pain.'
+- **Status:** ready. **Slot 97k3.**
+
+### BL-132: Shoulder rehab Day 1's Wall Slides stay below shoulder height
+- **Why:** Shoulder Day 1's note says "Everything here stays below shoulder height". Its Wall Slides (`2×10`) have the cue "Slide your arms overhead". The note and the cue contradict each other in the phase meant to calm irritated tissue.
+- **Change:**
+  - `MEDICAL_STYLES.rehabShoulder.days.d1`, Wall Slides only: `sets:'2×10'` → `sets:'2×10 (below shoulder height)'`.
+  - Same row, same index, same name. Day 4 (Phase 2) and General Day 1 are unchanged: neither carries the below-shoulder rule.
+- **Proposed clinical fix:** keep the exercise and cap its range in the prescription, so the note holds. Not chosen: swapping the exercise, which would change a row's name at an index that has logs.
+- **Acceptance criteria:**
+  1. The real `MEDICAL_STYLES` (extracted): Day 1's Wall Slides read `2×10 (below shoulder height)`.
+  2. `parseSetCount` is 2 and `parseTopRep` is 10, so logging and the round count are unchanged.
+  3. Day 4's and General Day 1's Wall Slides are unchanged.
+  4. **Sabotage:** revert the string, and criterion 1 fails.
+- **Test plan:** extend `test-medical-progression-notes.js`, or a new `test-clinical-content-fixes.js` shared by BL-132 and BL-133.
+- **Files:** `index.html` (that row, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. No stored-data change, provided a log entry stores no prescription string; the build greps the log writer to confirm.
+- **Owner wording:** "(below shoulder height)". `WHATS_NEW`: 'Shoulder rehab Day 1: wall slides now stop at shoulder height, as the day's note says.'
+- **Status:** ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k4.**
+
+### BL-133: Weight fields match the equipment — off on band and bodyweight moves, on for the shoulder cable row — **stored-data (display), needs-owner**
+- **Why:**
+  - Three band or bodyweight rows show a weight field, which invites a load number and lets the clinical load gate suggest "the smallest step":
+    - Bariatric Rebuilding Day 1, `Band Pull-Apart` `3×12`;
+    - Bariatric Rebuilding Day 4, `Scapular Retraction` `3×12`;
+    - Postpartum Day 4, `Band External Rotation` `2×12-15`.
+  - Every other program writes these rows as `noWeight:true`.
+  - Shoulder rehab Day 4's `Seated Cable Row` (`3×12`) is `noWeight:true`, so a loaded cable exercise can't record its load.
+- **Change** (content only, `MEDICAL_STYLES`):
+  - add `noWeight:true` to the three band and bodyweight rows;
+  - remove it from shoulder Day 4's Seated Cable Row.
+  - On a cable, the clinical load gate names no number. After two sessions at RPE 7 or easier it says "try the smallest step your machine allows" (BL-02, owner option (a)).
+- **Proposed clinical fix:** as above. The clinician is asked whether a Phase 2 shoulder row should carry a load prompt at all. If not, the row keeps its weight field to log the load, and a later item gates the prompt.
+- **Stored data:**
+  - **No write.** Weights already logged on the three band rows stay in the log, history and backups, but the row stops showing a weight field.
+  - Recommendation: keep the field on any of those rows whose own log already holds a weight. This mirrors `keepLoggedRampSteps` (BL-128).
+  - **Owner to choose:**
+    - (a) keep the field where weights are logged (recommended);
+    - (b) hide it regardless.
+- **Interaction:** `restUnitKind` treats `shoulder`-category rows with `noWeight` as mobility. Once BL-129 lands, clinical rows use BL-129's policy, so this change doesn't move their rest. Build BL-133 after BL-129.
+- **Acceptance criteria:**
+  1. The three rows have `noWeight:true`, and the rendered rows have no `.ex-weight` input. With option (a): a fixture log with a weight on Band Pull-Apart keeps the input.
+  2. Shoulder Day 4's Seated Cable Row renders an `.ex-weight` input. With two fixture sessions at RPE 7, `analyzeProgressionSignal` returns the clinical increase with `loadStep:null`.
+  3. No other row in `MEDICAL_STYLES` changes `noWeight` (snapshot).
+  4. **Sabotage:** drop the option (a) guard, and criterion 1's fixture fails.
+- **Test plan:** `test-clinical-content-fixes.js`; `test-rpe-safety-caps.js` passes unedited.
+- **Files:** `index.html` (the four rows; the guard if (a); `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low to medium (display of logged data). Positional keys are unchanged.
+- **Owner wording:** `WHATS_NEW`: 'Band moves in the bariatric and postpartum programs no longer ask for a weight, and shoulder rehab's cable row now does.'
+- **Status:** ready. Owner 2026-12-13: option (a), keep the field wherever a weight is already logged. Display only, no writes. **Slot 97k5.**
+
+### BL-134: Senior Strength & Balance gets its own one-time clearance note — **new storage key, needs-owner**
+- **Why:**
+  - BIZ-15's acknowledgement fires only for `activeProgram === 'medical'` (`maybeShowClinicalAck`, 17875).
+  - Senior's own caution box says "If you've had a fall or feel unsteady, get assessed before starting". The program targets the population that ACSM's pre-participation algorithm most often refers for clearance: sedentary, with known disease or symptoms [Riebe et al. 2015, MSSE].
+  - The clinician reviews Senior beside the medical plans, so one would expect the same gate.
+- **Proposed clinical fix:** yes. Show a Senior-specific one-time screen the first time Senior is chosen, and once for anyone already on it.
+- **Change:**
+  - `maybeShowClinicalAck` also fires for `senior`, with its own key `senior-ack` and its own title and body. The medical acknowledgement doesn't cover it, because the conditions differ.
+  - Shown when Senior is chosen (`saveActiveProgram`), including through quick start; the build confirms quick start passes through it.
+  - Shown once on the next open for anyone whose active program is already `senior`.
+  - "I understand" writes `senior-ack` = `'1'`.
+  - Same sheet markup (`#clinicalAckSheet`), with its text set per program. No new sheet.
+- **Stored data:** one new namespaced preference key, written on tap. No migration, no change to existing keys. Include it in backups as `clinical-ack` is.
+- **Acceptance criteria** (real `maybeShowClinicalAck`, `acknowledgeClinical`, stubbed `window.storage`):
+  1. `senior` with no `senior-ack`: the sheet is active and shows the Senior title and body. After the tap, `senior-ack` = `'1'` and it never shows again.
+  2. `senior` with only `clinical-ack` set: it still shows once.
+  3. `medical`: unchanged from v3.768 (`test-clinical-ack.js` unedited).
+  4. `strength`: never.
+  5. An existing Senior user on app open: shown once.
+  6. **Sabotage:** share the medical key, and criterion 2 fails.
+- **Test plan:** extend `test-clinical-ack.js`; `test-backup-excludes-keys.js` confirms the key is backed up.
+- **Files:** `index.html` (`maybeShowClinicalAck`, `acknowledgeClinical`, the open-time check, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** low. One extra screen, once.
+- **Owner wording** (draft):
+  - Title: "Check with your doctor first if anything applies".
+  - Body: "This plan is built for older adults, with balance and fall-prevention work. If you've had a fall, feel unsteady, or have a heart, lung, joint or bone condition, check with your doctor or physio before you start, and where they say something different, follow them."
+  - Button: "I understand".
+  - The clinician reviews this text in section 0.
+- **Status:** ready. Owner 2026-12-13: "yes", wording as written. **Stored data:** one new preference key (`senior-ack`), so the owner confirms it in the builder session before the build. **Slot 97k6.**
+
+### BL-135: Bariatric Early Day 6's Bird Dog and Dead Bug — held as written, asked explicitly in the review
+- **Why:**
+  - The bariatric guideline delays "abdominal exercises" 8–12 weeks after surgery [expert guidelines, Surg Obes Relat Dis 2024].
+  - Early Recovery covers roughly that window. Its Day 6 has `Bird Dog` `2×6/side (slow, no rush)` and `Dead Bug` `2×6/side (small range only)`, on the reading that the restriction targets planks and sit-ups, not low-load stability drills.
+  - The code comment at 13885 says this is unconfirmed and must not be resolved "from a desk".
+- **Proposed clinical fix:** **hold, and keep it pending review.**
+  - Removing the rows would change positional log keys (a stored-data change). Swapping their names would attach the old logs to a new exercise.
+  - Either change, made before the clinician answers, would be a desk decision the comment forbids.
+  - What changes now: the review document asks the question in plain words instead of leaving it to be spotted.
+- **Change now (generator only, via BL-137):** a "Question for the reviewing clinician" box under Early Recovery Day 6: "Bird Dog and Dead Bug are included in weeks 0–12 as low-load stability drills, on the reading that the 8–12 week delay covers planks and sit-ups. Should they stay, move to Rebuilding, or be replaced (and with what)?"
+- **Change later (only on the clinician's answer, as its own item):**
+  - *Keep:* delete the FLAGGED comment and record the clinician's yes.
+  - *Replace:* swap at the same indices (for example Diaphragmatic Breathing variations or Heel Slides, as the clinician names), with a `SCHEMA_VERSION` / `runMigrations()` step that relocates the old rows' logs (the pattern of BL-40's `relocateStampedEntries`, 10984). **Stored-data, needs-owner.**
+- **Acceptance criteria (now):** the generated document has the question box under §10 Day 6, and `MEDICAL_STYLES.bariatricEarly.days.d6` is byte-identical to v3.798.
+- **Test plan:** BL-137's generator test asserts the question appears.
+- **Files:** `tools/clinical/build-clinical-review.js` (the question table). No `index.html` change now.
+- **Risk:** none now.
+- **Status:** ready as a generator change inside BL-137. The app change is blocked on the clinician. **Slot 97x** (reserved for the follow-up).
+
+### BL-136: The pelvic-floor cue no longer says "like stopping urine"
+- **Why:**
+  - The `Pelvic Floor Connection Breath` cue 1 (content-exercises.js:140) reads "gently draw the pelvic floor up and in, like stopping urine".
+  - Pelvic-health guidance discourages using or practising mid-stream stopping, because it can disturb normal voiding. The standard cue is to lift as if holding in wind [NICE NG210, 2021, pelvic floor dysfunction; POGP patient guidance].
+  - The exercise appears in Prenatal Day 5 and Postpartum Day 1, which the clinician reviews.
+- **Proposed clinical fix:** replace the analogy and add the explicit "don't practise on the toilet" line.
+- **Change:** cue 1 becomes (**owner wording**): "Inhale and let your pelvic floor and belly soften; as you exhale, gently lift and squeeze the pelvic floor, as if holding in wind. Don't practise by stopping your urine flow." Cues 2 and 3 are unchanged.
+- **Acceptance criteria:**
+  1. The real `exerciseInfo['Pelvic Floor Connection Breath'].cues[0]` equals the approved text, and no cue in `exerciseInfo` matches `/stopping urine/i`.
+  2. `test-concise-cues.js` (length rule) and `test-safety-cues.js` (snapshot) pass once re-pinned for this one cue only.
+  3. **Sabotage:** restore the old cue, and criterion 1 fails.
+- **Test plan:** re-pin the one entry in `test-safety-cues.js`; extend `test-concise-cues.js` if it needs a new length allowance.
+- **Files:** `content-exercises.js`, `index.html` (`APP_VERSION`, `WHATS_NEW`), `sw.js`, the two tests.
+- **Risk:** none. Text only. `content-exercises.js` is cache-first (see `sw.js`), so the version bump must refresh it; the build checks it the way earlier cue changes did.
+- **Owner wording:** the cue above. `WHATS_NEW`: 'The pelvic floor breath now uses the cue pelvic health physios recommend.'
+- **Status:** ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k8.**
+
+### BL-137: The clinical-review generator lives in `tools/clinical/`
+- **Why:** the clinician's document must be regenerated after BL-129 to BL-136, and again whenever clinical text changes, without retyping anything. Today the generator sits in a session scratchpad.
+- **Change:**
+  1. Add three files: `tools/clinical/build-clinical-review.js` (the session's script), `tools/clinical/reference.docx` (pandoc's page styling: landscape Letter, 0.75 in margins, 11 pt body, 10 pt tables, table borders) and `tools/clinical/README.md` (the how-to below).
+  2. Defaults to change in the script:
+     - `--out` defaults to `tools/clinical/out/` (git-ignored), and `reference.docx` is read from the script's own folder rather than from `--out`.
+  3. Add BL-135's question box (a small `REVIEW_QUESTIONS` map keyed by `program.day`, rendered under that day's table).
+  4. Add a `--check` mode: no docx or pdf. It exits non-zero if any `MEDICAL_STYLES` key isn't placed in a Part, or a rest, effort or lighter-week call throws.
+  5. Add `tools/clinical/out/` to `.gitignore`. Nothing ships: `tools/` is dev tooling only (CLAUDE.md), and `sw.js` is unchanged.
+- **How-to (the README):**
+  - `node tools/clinical/build-clinical-review.js` from the repo root reads the working tree. `--ref origin/Branch-1` reads the live branch.
+  - It writes `clinical-review.md`, plus `.docx` (needs pandoc) and `.pdf` (needs LibreOffice).
+  - Send the docx and pdf. The cover records the version and commit the text was frozen at.
+  - After the clinician replies, his tracked changes become backlog items. Never paste them into `index.html` by hand.
+- **Acceptance criteria** (new `test-clinical-review-generator.js`, `--check` against the working tree):
+  1. The Markdown has one section per `MEDICAL_STYLES` key (13) plus Senior. Its exercise-row count equals the source's (228 at v3.798), counted from the real objects, not from the Markdown.
+  2. Every section has an approval table with "Outside my specialty", and the cover has the contents table with that column.
+  3. BL-135's question appears under §10 Day 6.
+  4. **Sabotage:** drop a key from the Parts list, and `--check` exits non-zero.
+- **Test plan:** the new suite runs in `--check` mode only (no pandoc needed), so `check.sh` and the full suite stay runnable anywhere.
+- **Files:** `tools/clinical/*` (3 files), `.gitignore`, the test. No `index.html` or `sw.js` change, so no version bump.
+- **Risk:** none to the app. The script `require`s `testHelpers.js` from the repo root, so it breaks if that file moves; the test catches that.
+- **Status:** ready. A planning-side item; the builder may take it any time. **Slot 97k9.**
+
+## Bring your own routine, part 2: your week and your document (design-engineer, 2026-12-13, against v3.798)
+
+**Where this comes from.** On 2026-12-13 the owner approved a bigger "bring your own routine". In his words: "build their own split throughout the whole week… allow them to upload, if they currently have somewhere that it's already written down, or a document… we can extract the information and set it up for them."
+
+**His picks:**
+1. **Schedules:** both. Set weekdays is the default; "In order, whenever I train" is the alternative.
+2. **Uploads:**
+   - paste text;
+   - .txt, .csv and .docx read on the device;
+   - photos and PDFs through Live Text copy and paste;
+   - an optional "Read it for me" on the lifter's own key. Hosted AI is a later Plus idea.
+3. **Timing:** before the 19 January launch.
+
+**Renders** (`tools/design/byo2/renders/`, rendered inside the real app at v3.798; 402×874 dark and light, plus the Duo at 951×669):
+- frame 1: the week;
+- frame 2: the day editor;
+- frame 3: import;
+- frame 4: the review;
+- frame 5: editing after starting;
+- frame 6: the Duo.
+
+**Owned elsewhere.** The per-exercise fields and the text grammar are the exercise-auditor's spec. The items below say "per the auditor's spec" wherever they depend on it.
+
+**Today's behaviour, re-read.** Today never picks a day by weekday. It restores the day last tapped (`active-day:<program>`, `loadActiveDayForCurrentProgram` 29627), and `d1` after creating a program or clearing the week.
+
+**Owner's answers, 2026-12-13** (to the design-engineer's questions):
+1. **A missed weekday:** Tuesday opens on Tuesday's workout, with a small "Do Monday's Push instead" link.
+2. **Copying a day:** the default is "The same workout" (one list, one history); "A separate copy" is the second choice.
+3. **The review screen:** Start stays off until every amber or red line has a choice, including "Keep as my own lift" in one tap.
+4. **The library first:** add the missing common lifts and fix the import bugs before the import ships (BL-143 to BL-145).
+5. **Coordinator defaults, not asked:**
+   - A new routine from first run starts with Mon, Wed and Fri as empty workouts.
+   - BL-94 is un-parked into BL-140.
+   - A routine made while on a medical or Senior program keeps that program active unless the lifter confirms the switch (auditor spec §4.1). Clinical caps don't carry over to the routine.
+
+**Specs:** `planning/specs/routine-import-spec.md` and `routine-parse-fixtures.json` (exercise-auditor, 37 samples, 156 rows, checked against the app's own parsers), and `planning/specs/routine-builder-code-plan.md` (design-engineer). Renders are in `tools/design/byo2/renders/`.
+
+**Renumbered:** the design-engineer's drafts said BL-129 to BL-133, which the clinical fixes had already taken, so they are BL-138 to BL-142 here.
+
+**Order (slots 97k10–97k23):** BL-138, UX-116, BL-139, UX-117, BL-143, BL-144, BL-140, UX-118, UX-120, then BL-141, UX-119, BL-142, UX-121 and BL-145, each independent. No item may raise a count in `test-tap-counts.js`.
+
+<!-- superseded order line kept below for reference -->
+**Order:** BL-138, UX-116, BL-139, UX-117, BL-140, UX-118, UX-120, then BL-141, UX-119, BL-142 and UX-121, each independent. No item may raise a count in `test-tap-counts.js`.
+
+### BL-138: Your week: a routine can run on set weekdays, and Today opens on today's workout — **stored-data change**
+- **Why:**
+  - The owner's pick 1. A split is written as "Mon Push, Tue Pull, Wed Rest". Today the lifter has to pick the day by hand every time (`saveActiveDay` 29623), and nothing in the app maps a weekday to a day.
+  - **Benchmark:** Hevy and Strong keep routines as a list with no calendar *(per `research.md`; check before quoting)*. A set week, with Today opening on it, is the one-better.
+- **Change:**
+  1. **The field.** The program object in `custom-programs` gains an optional `schedule: {mode:'weekdays'|'order', week:[dayId|null ×7]}`, Monday first.
+     - **Absent means `'order'`:** today's behaviour, so there's no migration and no `SCHEMA_VERSION` bump. That's BL-89's "absent field" precedent.
+     - `makeCustomProgram(name, dayCount, days, schedule)` writes it when given.
+     - When any weekday is `null`, it also writes one rest day, `{label:'Day n', sub:'Rest', rest:true, plate:'p-off', plateNum:'OFF', exercises:[]}`, and maps the null weekdays to that day's id in memory (`scheduledDayFor`). The stored `week` keeps `null`.
+  2. **The pick, `scheduledDayFor(def, dateKey)`** (pure): in `'weekdays'` mode it returns `week[(getDay()+6)%7]`, or the rest day's id for `null`. In `'order'` mode, or with no field, it returns `null`, which means "leave `activeDay` alone".
+  3. **Where it runs:**
+     - at boot, after `loadActiveDayForCurrentProgram` (56940);
+     - in `refreshOnResume` when the date changes;
+     - in `enterProgram`, replacing its fixed `'d1'` when a pick exists.
+     - **A hand pick wins for that date:** the tab or day sheet tap also writes `schedule-pick:<program>` = today (`window.storage`), and while it equals today the schedule doesn't override.
+  4. **Day ids never move.** `updateCustomProgram(key, name, days, schedule)` reads `days[i].id`:
+     - a kept id keeps its `custom-ex:` list;
+     - a new day takes the next unused `dN`;
+     - a dropped id's `custom-ex:` key is deleted, as now, and its `ex:` history is untouched.
+     - Today's positional save (`'d' + (i+1)`) is kept only for drafts without ids.
+  5. **`WHATS_NEW`:** "Your own routine can follow your week: set Monday to Push and Today opens on Push every Monday."
+- **Acceptance criteria** (real `makeCustomProgram`, `createCustomProgram`, `updateCustomProgram`, `scheduledDayFor`, `enterProgram`, `loadActiveDayForCurrentProgram` and `renderTabs`, over stubbed `window.storage` and a fixed clock):
+  1. **Creating it.** `createCustomProgram('PPL', 3, days, {mode:'weekdays', week:['d1','d2',null,'d3','d1','d2',null]})`:
+     - the stored program has that `schedule`;
+     - it has 4 day objects, and `d4.rest === true`;
+     - `custom-ex:` keys exist for d1 to d3 only.
+  2. **The pick.** With the clock on Thu 5 Nov 2026, `scheduledDayFor(def, '2026-11-05') === 'd3'`. On Wed 4 Nov it's `'d4'`, and the real `renderWorkout` takes the rest branch (`.rest-note` present).
+  3. **Boot.** Stored `active-day:<key>` = `d1` and the clock on Tuesday: after boot's day load, `activeDay === 'd2'`.
+  4. **A hand pick.** Tap the d3 tab on Tuesday: `activeDay === 'd3'`. Run the resume path again on the same day, and it's still `d3`. On Wednesday's resume, it's `d4`.
+  5. **In order.** With `mode:'order'`, or with no `schedule`, all of the above leave `activeDay` exactly as v3.798 does (`test-custom-program-create.js` and `test-routine-builder.js` pass unedited).
+  6. **Stable ids.** For a routine with d1 to d3 and logged `ex:` history on d2 and d3, `updateCustomProgram` with days `[{id:'d1'}, {id:'d3'}]`:
+     - keeps d3's `custom-ex:` list byte-identical;
+     - deletes d2's `custom-ex:` key;
+     - leaves every `ex:` key byte-identical.
+     - A new day added afterwards gets `d4`.
+  7. **Sabotage:**
+     - drop the `schedule-pick` check, and criterion 4's second step shows `d2`;
+     - restore positional saving, and criterion 6 moves d3's list to d2.
+- **Test plan:** a new `test-routine-schedule.js`.
+- **Files:** `index.html` (`makeCustomProgram` 17705, `createCustomProgram` 17773, `updateCustomProgram` 18798, `enterProgram` 18555, `saveActiveDay` 29623, `loadActiveDayForCurrentProgram` 29627, boot 56940, `refreshOnResume` about 56995; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** medium.
+  - Today's day choice is the most-used path. Every new step is skipped when no `schedule` is present, so every existing user is untouched.
+  - **Known limit, fixed in UX-121:** a workout on two weekdays shares one `weekProgress` done badge.
+- **Stored data:**
+  - the new `schedule` field and `rest:true` custom days in `custom-programs`;
+  - the new `schedule-pick:<program>` key in `window.storage`;
+  - no migration.
+- **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k10.**
+
+### UX-116: The week view: Mon to Sun, set weekdays or in order, copy a day
+- **Why:** frame 1. The week is the unit the owner described. The builder today starts at "Day 1" and has no week (`renderRoutineDay` 18705, `renderRoutineSummary` 18776).
+- **Change:**
+  1. **The week screen.** It replaces the summary as the builder's home (frame 1).
+     - **The header:** "Your routine", the name, and a two-part control: "Set weekdays" (the default for a new routine) and "In order, whenever I train". A one-line note says what each does.
+     - **Weekdays mode:** seven rows, Mon to Sun. Each shows its plate dot, the workout's name, and "6 exercises · 18 sets · ~55 min" or "Same as Monday". A rest row says "Rest · No session" and has an "Add" button.
+     - **Order mode:** numbered rows 1 to N, and the rest rows go.
+     - **The total:** "3 workouts · 5 training days · 86 sets a week".
+  2. **Each row's (⋯) opens a sheet** (frame 1's "Copy Push"):
+     - a 7-day picker, where the row's own day is disabled;
+     - "The same workout" (default) or "A separate copy" ("Push B");
+     - the primary button, which reads "Put Push on Thu, Fri".
+     - The same sheet also offers Rename, Make it a rest day and Remove.
+  3. **Tapping a row** opens that workout in the day editor (UX-74's day screen until UX-117).
+  4. **Start and Save** call `createCustomProgram` or `updateCustomProgram` with the `schedule` (BL-138). The draft stays in memory, and closing early writes nothing (UX-74's rule).
+  5. **First run:** after "I have my own routine", the week screen opens first, with Mon, Wed and Fri as empty workouts and the other days as rest. The lifter taps Mon to start.
+- **Acceptance criteria** (real builder functions over stubbed `window.storage`):
+  1. "Build a new routine" opens `.rb-week` with 7 rows, and "Set weekdays" has `aria-pressed="true"`.
+  2. **Copying.** Copy Mon (Push, 6 lifts) to Thu and Fri as "the same workout", then Start:
+     - `schedule.week[3] === schedule.week[4] === schedule.week[0]`;
+     - exactly one `custom-ex:` list holds the 6 lifts.
+  3. **A separate copy.** "A separate copy" to Thu stores a new day id with an identical list, named "Push B".
+  4. **Order mode.** Switching to "In order" and starting stores `mode:'order'`, and the rows read 1 to N.
+  5. **Closing early.** Closing at any point writes no `custom-programs` change and no `custom-ex:` key.
+  6. **Tap count.** A 3-workout PPL over 6 days (3 workouts of 6 lifts, copied once): ≤ 40 taps from "Build a new routine" to saved, recorded as `PARENT_TAPS.buildWeekPPL`. The existing `buildRoutine4x6` stays ≤ 40.
+  7. **Accessibility:** every row control is ≥ 44 px. The day picker buttons have accessible names ("Thursday, Legs"). The sheet is a `role="dialog"` with focus returned to the (⋯) on close.
+  8. **Sabotage:** make "the same workout" copy the list, and criterion 2 finds two lists.
+- **Test plan:** a new `test-routine-week.js`, the tap-count case, and harness states `builder-week-402` and `builder-week-duo`, with the contact sheet in the PR against frames 1 and 6.
+- **Files:** `index.html` (the builder at 18675–18840, its CSS at 2154–2228; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests, `tools/visual/harness.js`.
+- **Risk:** medium, because the builder's home changes. BL-138 holds the data. `test-routine-builder.js` criteria 7–8 (the summary) are re-pinned to the week, with a dated note.
+- **Stored data:** none beyond BL-138's.
+- **Status:** ready (after BL-138). **Slot 97k11.**
+
+### BL-139: Your own rows can set their rest, an RPE target and a note — **stored-data change**
+- **Why:** a written routine says "Bench 4×6-8, 3 min rest, RPE 8, pause on chest". Today a custom row holds only `{name, sets}`. Its rest comes from `getDefaultRestSeconds` and its RPE from `rpeTargetFor` (31809), so the lifter's own numbers are lost.
+- **Change** (field names, ranges and validation per the auditor's spec):
+  1. **Optional fields on `custom-ex:` entries:** rest seconds, an RPE target, a note, and BL-101's `group`/`superTag`.
+  2. **Rest.** `getDefaultRestSeconds(ex)` returns the row's own rest when it's set. The reason label says "Your rest".
+  3. **RPE.** The row's target replaces `rpeTargetFor` for that row only. A deload (BL-88's rules) still caps it.
+  4. **The note** shows under the lift's name on the cover and in the list, as built-in cues do.
+  5. **Absent fields mean v3.798's behaviour exactly.**
+- **Acceptance criteria:**
+  1. A row with the auditor's rest field set to 180 makes real `getDefaultRestSeconds` return 180. Without it, the result equals v3.798's for the same row.
+  2. The RPE target 8 on a row reaches the real cover target. In a manual deload, the deload's value wins.
+  3. The note renders in `#upNextLift`'s line.
+  4. A `group:{kind:'circuit', size:3, roundRest:60}` on a custom row renders BL-101's `.round-group`.
+  5. **Sabotage:** drop the override, and criterion 1 returns the default.
+- **Test plan:** a new `test-custom-row-fields.js`. `test-rest-*` and `test-round-groups.js` pass unedited.
+- **Files:** `index.html` (`getDefaultRestSeconds`, `getRestReasonLabel`, the RPE target path at 31804–31815, the cover's lift line; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low to medium. Every read is gated on the field being present.
+- **Stored data:** new optional fields on `custom-ex:` entries. No migration.
+- **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k12.**
+
+### UX-117: The day editor: each row has sets, reps, rest, RPE and a note, and rows can be grouped
+- **Why:** frame 2. The day screen's row is a name plus one "3×8-12" box (`renderRoutineList` 18727).
+- **Change:**
+  1. **A collapsed row** reads "Overhead Press ✓ Library · 3 × 8–10 · rest 2:00 · RPE 8". A lift with no library match reads "Your own" (BL-90's rule).
+  2. **Tapping it expands it** (the `expand-wrap` pattern). The expanded row has:
+     - four fields: Sets, Reps, Rest and RPE (optional, dashed when empty);
+     - a note;
+     - Move up, "Group with next" and Remove.
+  3. **Grouping.** "Group with next" makes a superset of two lifts, as `superTag`. Grouping a third makes a circuit, as BL-101's `group`. The group shows a left rule, its kind and its rest chip ("Rest 1:30 after both", "Rest 1:00 per round"), plus Ungroup.
+  4. **Defaults** come from BL-98, and an empty RPE stays empty.
+  5. Validation is per the auditor's spec. Sets keep BL-91's rule.
+- **Acceptance criteria:**
+  1. Expanding a row and setting rest 3:00, RPE 8 and a note saves those fields on Start (BL-139's names).
+  2. Grouping rows 3 and 4 stores `superTag` on row 3. Grouping row 5 after them stores a `group` of kind `circuit` with size 3, and the real `exerciseGroups` returns it.
+  3. Ungroup removes both fields.
+  4. A collapsed row's line matches the stored values.
+  5. **Tap counts:** `buildRoutine4x6` stays ≤ 40, because adding still takes one tap and expanding is optional.
+  6. **Sabotage:** store the group on the wrong row, and criterion 2's `exerciseGroups` is empty.
+- **Test plan:** extend `test-routine-builder.js` with a "UX-117" block. Harness `builder-day-402` is re-shot against frame 2.
+- **Files:** `index.html` (`renderRoutineList`, `renderRoutineDay`, the builder CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, the harness.
+- **Risk:** medium (it's a dense row). Every target is ≥ 44 px, with VoiceOver names such as "Bench Press, rest, 3 minutes".
+- **Stored data:** BL-139's fields only.
+- **Status:** ready (after BL-139). **Slot 97k13.**
+
+### BL-140: Read a written routine: text in, a draft out
+- **Why:** the owner's upload ask. BL-94 parked paste until it could share one parser with MKT-10. The owner's 2026-12-13 pick brings paste forward, so this **is** that one parser, and MKT-10 reuses it.
+- **Change:**
+  1. **A pure function, `parseRoutineText(text)`,** returns `{days:[{sub, weekday|null, exercises:[{name, sets, …fields, group, src, match:'exact'|'likely'|'none', candidates:[…]}]}], skipped:[{src, reason}], schedule}`. The grammar, the field parsing and what counts as "likely" are all per the auditor's spec.
+  2. **Matching** is through BL-90's `matchExerciseNames` and `canonicalExerciseName`, with no new matcher.
+  3. **Weekdays.** Headings that name weekdays ("Monday – Push") give a `schedule` with `mode:'weekdays'`. Otherwise the result is `'order'`.
+  4. It writes nothing.
+- **Acceptance criteria:** the auditor's fixture set (Notes style, spreadsheet CSV, a coach's PDF text, a superset line). Each expected draft deep-equals. A line with no lift is in `skipped`. Nothing touches storage (the `set` stub count is 0). **Sabotage:** per the auditor's spec.
+- **Test plan:** a new `test-routine-parse.js`, with fixtures in `tests/fixtures/routines/` (or inline).
+- **Files:** `index.html` (beside `matchExerciseNames`), `sw.js`, the test.
+- **Risk:** low (pure).
+- **Stored data:** none.
+- **Status:** ready. It un-parks BL-94 (owner approved paste, 2026-12-13); MKT-10 reuses this parser when it builds. **Slot 97k16.**
+
+### UX-118: Bring your routine: Paste, and a review where nothing saves until Start
+- **Why:** frames 3 and 4. A wrong match saved silently would corrupt history, so every line is shown before anything is saved.
+- **Change:**
+  1. **"Bring your routine"** (frame 3) opens from three places: the week screen's Import, "Your own routines" in Settings, and first run's "I have my own routine". It offers:
+     - Paste text (a text area with a Paste button);
+     - Upload a file (BL-141);
+     - Photo or PDF? (UX-119);
+     - Read it for me (BL-142, shown only with a saved key);
+     - From Strong or Hevy (BL-93's path).
+  2. **The review** (frame 4):
+     - **The header:** "4 workouts, 22 lifts", with counts for matched, to check, not found and skipped.
+     - **The schedule:** the detected schedule, which can be changed.
+     - **Each day:** a heading with a weekday menu.
+     - **Each line:** its source in mono and what it became.
+       - A matched line is linked.
+       - An amber line, "Which DB press?", offers candidate chips and Search.
+       - A red line, "Not in the library", offers the closest match, Search, or "Keep as my own".
+       - A skipped line has "Add it anyway".
+  3. **Start** is disabled ("Fix 3 lines to start") until every amber and red line has a choice. "Nothing is saved until you tap Start." "Edit days" opens the week view with the draft.
+  4. **Start** saves through UX-116's path.
+- **Acceptance criteria:**
+  1. Pasting the auditor's fixture renders one `.rv` per source line, with the counts shown.
+  2. Start is `disabled` while any `.rv.warn` or `.rv.bad` remains. Choosing a candidate clears it.
+  3. **Before Start,** `window.storage.set` has been called 0 times (stub count).
+  4. **After Start,** the stored program equals the draft. Chosen candidates are stored with library names, and "Keep as my own" names are stored as typed.
+  5. Back from the review writes nothing.
+  6. **Accessibility:** status is not colour alone. Each line has an icon and text ("To check", "Not found"), and the counts are a live region.
+  7. **Sabotage:** enable Start with an unresolved line, and criterion 2 fails.
+- **Test plan:** a new `test-routine-import-review.js` and harness states `import-402` and `review-402`.
+- **Files:** `index.html` (new screens in the builder, markup by `#routineBuilder` 6076; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, the harness.
+- **Risk:** medium (a new flow). It writes only through the existing create path.
+- **Stored data:** none new.
+- **Status:** ready (after BL-140 and UX-116). **Slot 97k17.**
+
+### BL-141: Upload a .txt, .csv or Word file, read on the phone
+- **Why:** the owner's pick 2: "a document… just upload that". No new library or runtime file (owner).
+- **Change:**
+  1. A file input (`accept=".txt,.csv,.docx,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document"`).
+  2. **`readRoutineFile(file)`:**
+     - `.txt` and `.csv` read through `file.text()`;
+     - `.docx` goes through `unzipEntry(buf, 'word/document.xml')`, about 60 lines that read the ZIP's central directory and inflate with `DecompressionStream('deflate-raw')`. Then `DOMParser` keeps each `w:p` as a line and each `w:tbl` row as a tab-joined line.
+  3. The text goes to BL-140's parser and UX-118's review.
+  4. **No support for `deflate-raw`** (iOS below 16.4) gives the message "Open it in Word or Pages, copy the text, and paste it here."
+  5. Files over 5 MB are refused.
+- **Acceptance criteria:**
+  1. A committed small .docx fixture (two days, one table) yields the expected lines, in Node's `DecompressionStream`.
+  2. A stored (uncompressed) entry also reads.
+  3. A non-ZIP file gives the message and parses nothing.
+  4. **Sabotage:** inflate with `'deflate'` (zlib), and criterion 1 throws.
+- **Test plan:** a new `test-routine-file.js` with a fixture .docx made by the test itself (zip written in-test) to avoid binary fixtures.
+- **Files:** `index.html`, `sw.js`, the test.
+- **Risk:** low. It reads only, and nothing leaves the device.
+- **Stored data:** none.
+- **Status:** ready. **Slot 97k19.**
+
+### UX-119: Photo or PDF? Copy its text with Live Text, then paste
+- **Why:** the owner's pick 2. iOS reads text in photos and PDFs on the phone (Live Text) with no key and nothing sent.
+- **Change:**
+  1. The "Photo or PDF?" row expands (frame 3) with three steps: open it in Photos or Files; tap the Live Text button or press and hold, then Select All; Copy.
+  2. A "Paste what I copied" button calls `navigator.clipboard.readText()` on the tap (iOS shows its Paste confirmation). If that's refused, it focuses the paste area.
+  3. It's shown on every platform. The wording names iPhone only when the user agent is iOS.
+- **Acceptance criteria:**
+  1. The row toggles `aria-expanded`.
+  2. With a `readText` stub resolving text, the review opens with it.
+  3. With a rejecting stub, `#importPaste` has focus and nothing is parsed.
+- **Test plan:** extend `test-routine-import-review.js`.
+- **Files:** `index.html`, `sw.js`, the test.
+- **Risk:** low.
+- **Stored data:** none.
+- **Status:** ready. **Slot 97k20.**
+
+### BL-142: "Read it for me": a photo or PDF read with your own key
+- **Why:** the owner's pick 2. It's optional and uses the lifter's own key, like Food's estimate (`callClaudeChat` with `AI_JSON_SCHEMAS.foodItems`, 44115).
+- **Change:**
+  1. Shown only when `getApiKey()` returns a key. The line reads "Sent to Anthropic with your key."
+  2. **Photos** go through `compressImageFile` (46535), then the existing `callClaudeVision(key, [b64], prompt, …, AI_JSON_SCHEMAS.routine)`.
+  3. **PDFs** (10 MB cap) go as `{type:'document', source:{type:'base64', media_type:'application/pdf', data}}` in a `messages` content array. `callClaudeChat` passes `messages` unchanged, so it needs **no change**. It gains only an optional timeout (90 s), because 45 s is fixed today. Alternatively, call `anthropicRequest` directly, as `callClaudeVision` does.
+  4. **The new `AI_JSON_SCHEMAS.routine`** mirrors BL-140's draft (no `match` or `candidates`). The reply's names are then run through `matchExerciseNames`, so the review's matched, amber and red states come from the app, never from the model.
+  5. The result opens UX-118's review. Nothing saves until Start.
+- **Acceptance criteria** (`fetch` stubbed at the network boundary, as `test-ai-cross-metric-effort-fix.js` does):
+  1. A PDF sends one `document` block with the right `media_type`, plus `output_config` carrying the routine schema.
+  2. A photo sends one `image` block.
+  3. A schema-shaped reply renders the review, with an unknown name shown red.
+  4. With no key, the row isn't in the DOM.
+  5. A 12 MB PDF is refused before any `fetch`.
+  6. **Sabotage:** trust the model's names without matching, and criterion 3's red line turns green.
+- **Test plan:** a new `test-routine-read-ai.js`.
+- **Files:** `index.html` (`AI_JSON_SCHEMAS`, `callClaudeChat` 50881 for the optional timeout, the import screen), `sw.js`, the test.
+- **Risk:** low to medium. The data leaves the device only on the lifter's tap, with their key, and the line says so.
+- **Unverified** against the live API until someone runs it with a real key (as CLAUDE.md notes for Cross-Metric).
+- **Stored data:** none.
+- **Status:** ready. **Slot 97k21.**
+
+### UX-120: Edit a routine after starting: the week view as the editor
+- **Why:** frame 5. Today "Your own routines › My routine" opens the summary (`openRoutineBuilder` 18675). There's no week, no way to switch the schedule, and nothing that says what an edit does to history.
+- **Change:**
+  1. **Two ways in:** the routine's row in Settings, and "Edit routine" at the foot of Today's day sheet (custom programs only).
+  2. **The screen** opens the week view (UX-116) with the eyebrow "In use since Mon 2 Nov · 14 sessions". The schedule can be switched.
+  3. **Order mode** marks "Done Mon" and "Next" from this week's dated `workout:` records, not `weekProgress`.
+  4. **The note:** "Changes start with your next session. What you've logged stays as it is…"
+  5. **Buttons:** Cancel and "Save changes" (draft in memory), and "Delete routine" (unchanged).
+  6. Removing a workout that has history asks "Remove Arms? Its history stays in Progress." Ids stay stable (BL-138).
+- **Acceptance criteria:**
+  1. Both ways in open `.rb-week` with the routine's schedule.
+  2. Cancel writes nothing.
+  3. Save with a lift removed from Push leaves every `ex:` key byte-identical.
+  4. Switching to order mode and saving stores `mode:'order'`, and Today's day is left as it was.
+  5. "Next" marks the first workout not logged this week.
+- **Test plan:** extend `test-routine-week.js`.
+- **Files:** `index.html` (the day sheet's foot, `openRoutineBuilder`, the week view), `sw.js`, the test.
+- **Risk:** low. It writes only through `updateCustomProgram`.
+- **Stored data:** none new.
+- **Status:** ready (after UX-116). **Slot 97k18.**
+
+### UX-121: The day rail and day sheet read your week
+- **Why:**
+  - In weekdays mode, the rail still shows workouts, not days.
+  - A workout used on two weekdays shares one done badge (`weekProgress[dayId]`), so Monday's Push shows as done on Friday (BL-138's known limit).
+- **Change:**
+  1. In weekdays mode, `renderTabs` labels each tab with its weekdays ("Mon · Fri"). The day sheet lists the week, Mon to Sun, with today marked.
+  2. A done mark is per weekday, derived from this week's dated `workout:` records.
+  3. Order mode and built-in programs are unchanged.
+- **Acceptance criteria:**
+  1. With Push on Mon and Fri and only Monday logged, on Friday the Push tab has no `.day-done-badge`, and the sheet's Mon row is done.
+  2. `test-day-sheet.js` and `test-a11y-keyboard-focus.js` pass unedited for built-in programs.
+- **Test plan:** a new `test-routine-week-rail.js`.
+- **Files:** `index.html` (`renderTabs` about 29790–29815, the day sheet), `sw.js`, the test.
+- **Risk:** medium (the rail is widely tested). It's gated on `schedule.mode === 'weekdays'`.
+- **Stored data:** none.
+- **Status:** ready (after BL-138). **Slot 97k22.**
+
+### BL-143: The library gains the common lifts imports keep hitting
+- **Why (exercise-auditor, routine-import spec §0, 2026-12-13):** about 18 lifts that real routines name constantly have no library entry, so a first paste shows 2–4 red rows:
+  - DB Bench Press, barbell Incline Bench, One-Arm DB Row;
+  - Walking/Reverse Lunge, Goblet Squat, Hack Squat;
+  - Kettlebell Swing, Shrug, Crunch, Preacher Curl, Pec Deck, Seated Calf Raise;
+  - Sumo and Stiff-Leg Deadlift, T-Bar Row, Dead Hang, steady Rowing.
+
+  Owner 2026-12-13: "add them first".
+- **Change:** one library entry each, in `content-exercises.js` / the exercise data, with the same fields as their neighbours:
+  - category;
+  - cues (2–3, the auditor's style);
+  - regions (for resting-area checks);
+  - substitutes;
+  - default sets (BL-98's compound or single-joint rule).
+
+  The exercise-auditor reviews the cues in the PR. No program uses them, so no positional log key moves.
+- **Acceptance criteria:**
+  1. Each name resolves exactly through `matchExerciseNames`, and the spec's compare-key collision test passes across the library.
+  2. Each has a category, at least 2 cues and a regions list.
+  3. The fixtures that name these lifts move from "unrecognised" to "matched".
+- **Test plan:** the library-shape suite plus the collision test (spec §3.1).
+- **Files:** `content-exercises.js` (or wherever the library entries live), `index.html` (`APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests.
+- **Risk:** low. Content only.
+- **Status:** ready. Owner 2026-12-13. **Slot 97k14.**
+
+### BL-144: Import aliases: "chin up" is a Chin-up, and "Lateral Raise (Dumbbell)" matches
+- **Why (exercise-auditor, spec §0):**
+  - BL-29's alias `'chin up' → 'Pull-ups (or assisted)'` contradicts the library's own Chin-up.
+  - `importEquipmentFits` treats any library name without a "DB" prefix as non-dumbbell, so Strong's "Lateral Raise (Dumbbell)" goes unmatched.
+- **Change:** the alias table becomes the spec's shared `sure` / `likely` / `related` table (§3.3), with `chin up`, `chinup` and `chins` → Chin-up. The equipment check accepts a dumbbell-only library lift with no "DB" prefix (Lateral Raise, among others).
+- **Acceptance criteria:**
+  1. A Strong row named "Chin Up" maps to Chin-up.
+  2. "Lateral Raise (Dumbbell)" maps to Lateral Raise.
+  3. "DB Bench Press" never maps to Bench Press.
+  4. Every alias target exists in the library (the alias-target test).
+- **Test plan:** extend the BL-29 import suite. **Sabotage:** restore the old chin-up alias, and criterion 1 fails.
+- **Risk:** low. It changes only how future imports match; logs already imported are untouched.
+- **Status:** ready. **Slot 97k15.**
+
+### BL-145: Distance rows say "m" or "km", not "reps"
+- **Why (exercise-auditor, spec §0):** "1×5km" and "4×400m" give `getSetFieldUnit` → `'reps'`, including on the built-in "4×400m" rows.
+- **Change:** `getSetFieldUnit` returns the distance unit when the prescription carries one. The logged value's meaning doesn't change, only the label.
+- **Acceptance criteria:**
+  1. "4×400m" labels its field "m", and "1×5km" "km".
+  2. Every other existing prescription returns the same unit as v3.798 (a snapshot over all programs).
+- **Status:** ready. **Slot 97k23.**
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 

@@ -59,6 +59,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Count:** net **+21 ready** (13 now; BL-112 after BL-111; BL-116 after BL-86; BL-118 after BL-44; BL-119 after BL-118 and the owner's builder-session confirmation; 5 after the launch builds).
   - **Timing:** 13 builds sit ahead of BL-97 now. At the recent pace (about 8 a day while usage lasts and merges are same-day) that's about two days. The rebuild sits behind the rest of Phase 3, so the soft launch's first weeks run on today's Bodyweight with the quick fixes. Pulling BL-44, BL-118 and BL-119 forward to 75a14–75a16 is the owner's call (not re-decided here).
 
+- **Clinical fixes and your own routine, part 2 (2026-12-13, against v3.798):** 23 items at 97k1–97k23, ahead of the share-card picker.
+  - **Clinical:** BL-129 to BL-137 (owner "Fix first, then send", wording approved).
+  - **Routine:** BL-138 to BL-145, UX-116 to UX-121.
+  - **Stored data, confirmed in the builder session:** BL-134, BL-138, BL-139.
+  - **Count:** net **+23 ready**.
+
 - **Share cards and Settings (2026-12-13, against v3.797; specs in `backlog.md` → "Share cards to pick from, and Settings without blue"):** 10 items at 97h–97q.
   - **Ready:** UX-113, UX-114, UX-115 and MKT-24.
   - **Ready (owner "Go on the picker", 2026-12-13):** MKT-25 to MKT-30, the picker and its five styles.
@@ -461,6 +467,31 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 97i. **UX-114:** Settings' profile form lines up: boxed selects, the unit beside Weight, training days full width *(ready)*
    - 97j. **UX-115:** the health-condition checkboxes are visible and the whole row is the tap target *(ready, after UX-113)*
    - 97k. **MKT-24:** share cards draw in the app's narrow display face on iPhone ("Archivo Display" at 68%) *(ready)*
+   - *Clinical fixes before the clinician's review (exercise-auditor, 2026-12-13; owner "Fix first, then send"; specs in `backlog.md` → "Clinical fixes before the clinician's review"). The review document is regenerated after BL-136 and sent only then.*
+   - 97k1. **BL-129:** Clinical rest — a written rest wins, and clinical rows get clinical labels and timers *(ready)*
+   - 97k2. **BL-130:** The lighter week holds set counts on the medical and senior programs *(ready)*
+   - 97k3. **BL-131:** Eccentric heel drops show no "stop 3–4 reps short" label *(ready)*
+   - 97k4. **BL-132:** Shoulder rehab Day 1's Wall Slides stay below shoulder height *(ready)*
+   - 97k5. **BL-133:** Weight fields match the equipment — off on band and bodyweight moves, on for the shoulder cable row *(ready)*
+   - 97k6. **BL-134:** Senior Strength & Balance gets its own one-time clearance note *(ready)*
+   - 97k7. **BL-135:** Bariatric Early Day 6's Bird Dog and Dead Bug — held as written, asked explicitly in the review *(ready as a generator change inside BL-137)*
+   - 97k8. **BL-136:** The pelvic-floor cue no longer says "like stopping urine" *(ready)*
+   - 97k9. **BL-137:** The clinical-review generator lives in `tools/clinical/` *(ready)*
+   - *Bring your own routine, part 2 (design-engineer with the exercise-auditor, 2026-12-13; owner: both schedules, every upload type, before launch; specs in `backlog.md` and `planning/specs/`; renders in `tools/design/byo2/renders/`).*
+   - 97k10. **BL-138:** Your week: a routine can run on set weekdays, and Today opens on today's workout *(ready; stored-data change, the owner confirms in the builder session)*
+   - 97k11. **UX-116:** The week view: Mon to Sun, set weekdays or in order, copy a day *(ready (after BL-138))*
+   - 97k12. **BL-139:** Your own rows can set their rest, an RPE target and a note *(ready; stored-data change, the owner confirms in the builder session)*
+   - 97k13. **UX-117:** The day editor: each row has sets, reps, rest, RPE and a note, and rows can be grouped *(ready (after BL-139))*
+   - 97k14. **BL-143:** The library gains the common lifts imports keep hitting *(ready)*
+   - 97k15. **BL-144:** Import aliases: "chin up" is a Chin-up, and "Lateral Raise (Dumbbell)" matches *(ready)*
+   - 97k16. **BL-140:** Read a written routine: text in, a draft out *(ready)*
+   - 97k17. **UX-118:** Bring your routine: Paste, and a review where nothing saves until Start *(ready (after BL-140 and UX-116))*
+   - 97k18. **UX-120:** Edit a routine after starting: the week view as the editor *(ready (after UX-116))*
+   - 97k19. **BL-141:** Upload a .txt, .csv or Word file, read on the phone *(ready)*
+   - 97k20. **UX-119:** Photo or PDF? Copy its text with Live Text, then paste *(ready)*
+   - 97k21. **BL-142:** "Read it for me": a photo or PDF read with your own key *(ready)*
+   - 97k22. **UX-121:** The day rail and day sheet read your week *(ready (after BL-138))*
+   - 97k23. **BL-145:** Distance rows say "m" or "km", not "reps" *(ready)*
    - 97l. **MKT-25:** a swipeable set of card styles to pick from before sharing, remembering the last one *(ready; owner "Go on the picker", 2026-12-13)*
    - 97m. **MKT-26:** style A, the poster (Today's cover as a story; the default) *(ready; owner "Go on the picker", 2026-12-13)*
    - 97n. **MKT-27:** style B, the plates *(ready; owner "Go on the picker", 2026-12-13)*

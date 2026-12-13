@@ -1,0 +1,2116 @@
+{
+  "version": 1,
+  "author": "exercise-auditor, 2026-12-13, against origin/Branch-1 a6a92f2 (v3.798)",
+  "spec": "routine-import-spec.md (same folder). Section numbers below refer to it.",
+  "conventions": {
+    "comparison": "A test fills every row with the defaults below, then deep-equals the keys the fixture lists. Keys a row does not list must equal their default. 'candidatesInclude' is a subset check, never an equality check.",
+    "rowDefaults": {
+      "status": "matched",
+      "candidatesInclude": [],
+      "perSide": null,
+      "rest": null,
+      "effort": null,
+      "load": null,
+      "tempo": null,
+      "note": null,
+      "group": null,
+      "warmup": "auto",
+      "flags": [],
+      "review": []
+    },
+    "row": {
+      "text": "the exercise name as written, after bullet, emoji and numbering are stripped (spec 2.2)",
+      "match": "an exerciseInfo key, or null. Set only for 'matched' and 'probable'; always null for 'unrecognised'",
+      "status": "matched | probable | unrecognised (spec 3)",
+      "sets": "the app's own sets grammar, the string a custom-ex entry stores: '4×6-8', '3×12/leg', '3×45s', '1×5km', '30 min', '3×AMRAP'. null when it can't be read",
+      "perSide": "'leg' | 'side' | 'arm' when written; the sets string carries the same suffix (BL-76)",
+      "rest": "seconds; a range becomes its midpoint rounded to 15 s, as getDefaultRestSeconds treats 3-5 min",
+      "effort": "{kind:'rpe'|'rir', min, max}",
+      "load": "{kind:'weight', value, unit:'kg'|'lb'|null} or {kind:'percent', values:[...], of:'1rm'|'tm'|'unknown'}",
+      "group": "{id, kind:'superset'|'circuit', rounds?, roundRest?}; every member carries the same id",
+      "review": "field names the review screen highlights for confirmation; 'name' is implied by status probable/unrecognised and is not listed"
+    },
+    "flagCodes": {
+      "VOLUME_ROW_HIGH": "sets > 10, or reps > 50 on a rep-counted row, or sets x top reps > 200, or a hold > 300 s (spec 4.2)",
+      "REPS_IMPLAUSIBLE": "a loaded compound (WARMUP_ELIGIBLE_CATEGORIES) with top reps >= 50; offer, never apply, the 'did you mean'",
+      "SETS_IMPLAUSIBLE": "sets >= 20 on a loaded compound; offer, never apply",
+      "EFFORT_INVALID": "RPE outside 1-10 or RIR outside 0-10",
+      "PERCENT_HIGH": "a percentage above 105",
+      "OCR_FIXED": "a letter inside a number was read as a digit (O->0, l/I->1)",
+      "DUPLICATE_IN_DAY": "the same library name twice in one day: custom rows key by name (slotIdOf 'c-<slug>'), so a second row would share the first's history; the add form already refuses it",
+      "RESTING_REGION": "the matched exercise loads a region marked resting (regionsForExercise), spec 4.3",
+      "REGION_UNKNOWN": "an unrecognised name while any region is resting: the app can't check it",
+      "HIGH_EFFORT_ON_CLINICAL": "RPE >= 9, RIR <= 1, 'max', '1RM' or 'failure' while a medical or senior program is active (spec 4.1)",
+      "WEEKDAY_TWICE": "two day headers claim the same weekday"
+    },
+    "warningCodes": {
+      "MULTI_WEEK": "the text has week-by-week changes; only the first week becomes the program, later weeks go to laterWeeks",
+      "MIXED_SCHEDULE": "some day headers have weekdays and some don't; schedule falls back to 'order'",
+      "PLAN_LEVEL_EFFORT": "an effort target written for the whole plan; kept in planNotes, never copied onto rows",
+      "MEDICAL_PROGRAM_ACTIVE": "a medical or senior program is active when the import starts (spec 4.1)",
+      "EMOM_NOT_TIMED": "EMOM timing is kept as a note; the interval timer does not run it"
+    },
+    "dayDefaults": {
+      "label": null,
+      "weekdays": null,
+      "order": null,
+      "optional": false
+    },
+    "topDefaults": {
+      "laterWeeks": [],
+      "planNotes": [],
+      "ignored": [],
+      "restDays": [],
+      "saveDefault": "save-and-start"
+    },
+    "rowExtras": {
+      "didYouMean": "an offer shown under a flag; the sets string stays as written",
+      "swapOffer": "the name suggestSubstitute(category, name, hitRegions, activeProgram) returns, offered as one tap and never applied",
+      "seedOffer": "a Day-1 weight offered from a percentage and a known e1RM (spec 3.5); null when the max is unknown"
+    }
+  },
+  "fixtures": [
+    {
+      "id": "F01",
+      "title": "One-line split, the canonical example",
+      "source": "paste",
+      "input": "Push: Bench 4x6-8, OHP 3x8, Incline DB press 3x10-12, Lateral raises 3x15, Tricep pushdowns 3x12",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Push",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "4×6-8"
+              },
+              {
+                "text": "OHP",
+                "match": "Overhead Press",
+                "sets": "3×8"
+              },
+              {
+                "text": "Incline DB press",
+                "match": "Incline DB Press",
+                "sets": "3×10-12"
+              },
+              {
+                "text": "Lateral raises",
+                "match": "Lateral Raise",
+                "sets": "3×15"
+              },
+              {
+                "text": "Tricep pushdowns",
+                "match": "Triceps Pushdown",
+                "sets": "3×12"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F02",
+      "title": "Single line with spaced x and an RPE",
+      "source": "paste",
+      "input": "Bench Press 3 x 8-10 @ RPE 8",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench Press",
+                "match": "Bench Press",
+                "sets": "3×8-10",
+                "effort": {
+                  "kind": "rpe",
+                  "min": 8,
+                  "max": 8
+                }
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F03",
+      "title": "Push / pull / legs, one exercise per line",
+      "source": "txt",
+      "input": "PUSH\nBench press 4x5\nOverhead press 3x8\nDips 3x8-12\n\nPULL\nDeadlift 1x5\nPull-ups 3xAMRAP\nBarbell rows 4x8\nFace pulls 3x15\nHammer curls 3x12\n\nLEGS\nSquat 4x6\nRDL 3x8\nLeg press 3x12\nLeg curls 3x12\nCalf raises 4x15",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "PUSH",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench press",
+                "match": "Bench Press",
+                "sets": "4×5"
+              },
+              {
+                "text": "Overhead press",
+                "match": "Overhead Press",
+                "sets": "3×8"
+              },
+              {
+                "text": "Dips",
+                "match": "Dip (Bar/Ring)",
+                "sets": "3×8-12"
+              }
+            ]
+          },
+          {
+            "label": "PULL",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Deadlift",
+                "match": "Deadlift",
+                "sets": "1×5"
+              },
+              {
+                "text": "Pull-ups",
+                "match": "Pull-ups (or assisted)",
+                "sets": "3×AMRAP"
+              },
+              {
+                "text": "Barbell rows",
+                "match": "Barbell Row",
+                "sets": "4×8"
+              },
+              {
+                "text": "Face pulls",
+                "match": "Face Pull",
+                "sets": "3×15"
+              },
+              {
+                "text": "Hammer curls",
+                "match": "Hammer Curl",
+                "sets": "3×12"
+              }
+            ]
+          },
+          {
+            "label": "LEGS",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "4×6"
+              },
+              {
+                "text": "RDL",
+                "match": "Romanian Deadlift",
+                "sets": "3×8"
+              },
+              {
+                "text": "Leg press",
+                "match": "Leg Press",
+                "sets": "3×12"
+              },
+              {
+                "text": "Leg curls",
+                "match": "Leg Curl",
+                "sets": "3×12"
+              },
+              {
+                "text": "Calf raises",
+                "match": "Calf Raise",
+                "sets": "4×15"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F04",
+      "title": "A1/A2 and B1/B2 supersets, a lone C with rest; a library gap",
+      "source": "paste",
+      "input": "Day 2 – Upper\nA1. DB Bench Press 3x10\nA2. Chest-supported row 3x10\nB1) EZ bar curl 3x12\nB2) Skullcrushers 3x12\nC. Face pull 3x15-20 rest 60s",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Upper",
+            "weekdays": null,
+            "order": 2,
+            "items": [
+              {
+                "text": "DB Bench Press",
+                "match": null,
+                "status": "unrecognised",
+                "candidatesInclude": [
+                  "Bench Press",
+                  "Incline DB Press"
+                ],
+                "sets": "3×10",
+                "group": {
+                  "id": "A",
+                  "kind": "superset"
+                }
+              },
+              {
+                "text": "Chest-supported row",
+                "match": "Chest-Supported Row",
+                "sets": "3×10",
+                "group": {
+                  "id": "A",
+                  "kind": "superset"
+                }
+              },
+              {
+                "text": "EZ bar curl",
+                "match": "EZ Bar Curl",
+                "sets": "3×12",
+                "group": {
+                  "id": "B",
+                  "kind": "superset"
+                }
+              },
+              {
+                "text": "Skullcrushers",
+                "match": "Skull Crushers",
+                "sets": "3×12",
+                "group": {
+                  "id": "B",
+                  "kind": "superset"
+                }
+              },
+              {
+                "text": "Face pull",
+                "match": "Face Pull",
+                "sets": "3×15-20",
+                "rest": 60
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F05",
+      "title": "A rounds block with reps written before the name",
+      "source": "paste",
+      "input": "Finisher – 3 rounds, 60s rest between rounds:\n- 10 KB swings\n- 15 push-ups\n- 20 air squats",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Finisher",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "KB swings",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×10",
+                "group": {
+                  "id": "G1",
+                  "kind": "circuit",
+                  "rounds": 3,
+                  "roundRest": 60
+                }
+              },
+              {
+                "text": "push-ups",
+                "match": "Push-up",
+                "sets": "3×15",
+                "group": {
+                  "id": "G1",
+                  "kind": "circuit",
+                  "rounds": 3,
+                  "roundRest": 60
+                }
+              },
+              {
+                "text": "air squats",
+                "match": "Bodyweight Squat",
+                "sets": "3×20",
+                "group": {
+                  "id": "G1",
+                  "kind": "circuit",
+                  "rounds": 3,
+                  "roundRest": 60
+                }
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F06",
+      "title": "Set weekdays, en dash headers",
+      "source": "paste",
+      "input": "Mon – Upper\nBench 4x6-8\nBarbell row 4x8\nTue – Lower\nSquat 4x5\nRomanian deadlift 3x8\nThu – Upper\nIncline DB press 3x10\nLat pulldown 3x10-12\nFri – Lower\nDeadlift 3x5\nBulgarian split squat 3x10/leg",
+      "expect": {
+        "schedule": "weekdays",
+        "days": [
+          {
+            "label": "Upper",
+            "weekdays": [
+              "mon"
+            ],
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "4×6-8"
+              },
+              {
+                "text": "Barbell row",
+                "match": "Barbell Row",
+                "sets": "4×8"
+              }
+            ]
+          },
+          {
+            "label": "Lower",
+            "weekdays": [
+              "tue"
+            ],
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "4×5"
+              },
+              {
+                "text": "Romanian deadlift",
+                "match": "Romanian Deadlift",
+                "sets": "3×8"
+              }
+            ]
+          },
+          {
+            "label": "Upper",
+            "weekdays": [
+              "thu"
+            ],
+            "items": [
+              {
+                "text": "Incline DB press",
+                "match": "Incline DB Press",
+                "sets": "3×10"
+              },
+              {
+                "text": "Lat pulldown",
+                "match": "Lat Pulldown",
+                "sets": "3×10-12"
+              }
+            ]
+          },
+          {
+            "label": "Lower",
+            "weekdays": [
+              "fri"
+            ],
+            "items": [
+              {
+                "text": "Deadlift",
+                "match": "Deadlift",
+                "sets": "3×5"
+              },
+              {
+                "text": "Bulgarian split squat",
+                "match": "Bulgarian Split Squat",
+                "sets": "3×10/leg",
+                "perSide": "leg"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F07",
+      "title": "One day on two weekdays",
+      "source": "paste",
+      "input": "Mon/Thu: Upper\nBench press 3x8\nSeated cable row 3x10\nTue & Fri: Lower\nLeg press 3x10\nLeg curl 3x12",
+      "expect": {
+        "schedule": "weekdays",
+        "days": [
+          {
+            "label": "Upper",
+            "weekdays": [
+              "mon",
+              "thu"
+            ],
+            "items": [
+              {
+                "text": "Bench press",
+                "match": "Bench Press",
+                "sets": "3×8"
+              },
+              {
+                "text": "Seated cable row",
+                "match": "Seated Cable Row",
+                "sets": "3×10"
+              }
+            ]
+          },
+          {
+            "label": "Lower",
+            "weekdays": [
+              "tue",
+              "fri"
+            ],
+            "items": [
+              {
+                "text": "Leg press",
+                "match": "Leg Press",
+                "sets": "3×10"
+              },
+              {
+                "text": "Leg curl",
+                "match": "Leg Curl",
+                "sets": "3×12"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F08",
+      "title": "5/3/1-style percentages with no stated max, several weeks, a scheme name",
+      "source": "paste",
+      "input": "Week 1 (5s)\nSquat: 65% x5, 75% x5, 85% x5+\nBBB: 5x10 @ 50%\nWeek 2 (3s)\nSquat: 70% x3, 80% x3, 90% x3+",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "3×5",
+                "load": {
+                  "kind": "percent",
+                  "values": [
+                    65,
+                    75,
+                    85
+                  ],
+                  "of": "unknown"
+                },
+                "note": "65% ×5, 75% ×5, 85% ×5+ (last set: as many as you can)",
+                "review": [
+                  "load"
+                ]
+              },
+              {
+                "text": "BBB",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "5×10",
+                "load": {
+                  "kind": "percent",
+                  "values": [
+                    50
+                  ],
+                  "of": "unknown"
+                },
+                "review": [
+                  "load"
+                ]
+              }
+            ]
+          }
+        ],
+        "laterWeeks": [
+          "Week 2 (3s)",
+          "Squat: 70% x3, 80% x3, 90% x3+"
+        ],
+        "unparsed": [],
+        "warnings": [
+          "MULTI_WEEK"
+        ]
+      }
+    },
+    {
+      "id": "F09",
+      "title": "Per side, every way people write it",
+      "source": "paste",
+      "input": "Bulgarian split squats 3x12 each leg\nWalking lunges 3 x 10 e/s\nSingle arm DB row 3x10 per arm\nSL RDL 3x8/leg\nSide plank 3x30s each side",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bulgarian split squats",
+                "match": "Bulgarian Split Squat",
+                "sets": "3×12/leg",
+                "perSide": "leg"
+              },
+              {
+                "text": "Walking lunges",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×10/side",
+                "perSide": "side"
+              },
+              {
+                "text": "Single arm DB row",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×10/arm",
+                "perSide": "arm"
+              },
+              {
+                "text": "SL RDL",
+                "match": "Single-Leg RDL",
+                "sets": "3×8/leg",
+                "perSide": "leg"
+              },
+              {
+                "text": "Side plank",
+                "match": "Side Plank",
+                "sets": "3×30s/side",
+                "perSide": "side"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F10",
+      "title": "Holds: seconds, minutes and ranges; short holds in minutes become seconds",
+      "source": "paste",
+      "input": "Plank 3×45s\nDead hang 3 x 1 min\nWall sit 2x60 sec\nHollow hold 3×20-30s",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Plank",
+                "match": "Plank",
+                "sets": "3×45s"
+              },
+              {
+                "text": "Dead hang",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×60s"
+              },
+              {
+                "text": "Wall sit",
+                "match": "Wall Sit",
+                "sets": "2×60s"
+              },
+              {
+                "text": "Hollow hold",
+                "match": "Hollow Body Hold",
+                "status": "probable",
+                "sets": "3×20-30s"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F11",
+      "title": "Cardio: distance, time, pace that is not a distance",
+      "source": "paste",
+      "input": "Run 5k\nZone 2 bike 45 min\nRow 2000m\nIncline walk 20 min\n4x400m repeats @ 5k pace, 90s rest",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Run",
+                "match": "Easy Run",
+                "status": "probable",
+                "sets": "1×5km"
+              },
+              {
+                "text": "Zone 2 bike",
+                "match": null,
+                "status": "unrecognised",
+                "candidatesInclude": [
+                  "Endurance Ride (Zone 2)"
+                ],
+                "sets": "45 min"
+              },
+              {
+                "text": "Row",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "1×2000m"
+              },
+              {
+                "text": "Incline walk",
+                "match": "Incline Walk",
+                "sets": "20 min"
+              },
+              {
+                "text": "400m repeats",
+                "match": "400m Repeats",
+                "sets": "4×400m",
+                "rest": 90,
+                "note": "@ 5k pace"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F12",
+      "title": "Bullets, emoji, an all-caps header, en dashes",
+      "source": "paste",
+      "input": "🔥 LEG DAY 🔥\n• Squats – 5x5 💪\n• RDLs – 3x10\n▪️ Leg ext 3x15\n✅ Calves 4x20",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "LEG DAY",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squats",
+                "match": "Squat",
+                "sets": "5×5"
+              },
+              {
+                "text": "RDLs",
+                "match": "Romanian Deadlift",
+                "sets": "3×10"
+              },
+              {
+                "text": "Leg ext",
+                "match": "Leg Extension",
+                "sets": "3×15"
+              },
+              {
+                "text": "Calves",
+                "match": "Calf Raise",
+                "status": "probable",
+                "sets": "4×20"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F13",
+      "title": "Typos, run-together words and abbreviations",
+      "source": "paste",
+      "input": "Benchpress 3x8, Romanain deadlift 3x10, Bulgarain split squats 3x10/leg, lat pull downs 3x12, hamer curls 2x12, skullcrusher 3x10, ohp 3x6, SLDL 3x10, BB row 4x8",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Benchpress",
+                "match": "Bench Press",
+                "sets": "3×8"
+              },
+              {
+                "text": "Romanain deadlift",
+                "match": "Romanian Deadlift",
+                "status": "probable",
+                "sets": "3×10"
+              },
+              {
+                "text": "Bulgarain split squats",
+                "match": "Bulgarian Split Squat",
+                "status": "probable",
+                "sets": "3×10/leg",
+                "perSide": "leg"
+              },
+              {
+                "text": "lat pull downs",
+                "match": "Lat Pulldown",
+                "sets": "3×12"
+              },
+              {
+                "text": "hamer curls",
+                "match": "Hammer Curl",
+                "status": "probable",
+                "sets": "2×12"
+              },
+              {
+                "text": "skullcrusher",
+                "match": "Skull Crushers",
+                "sets": "3×10"
+              },
+              {
+                "text": "ohp",
+                "match": "Overhead Press",
+                "sets": "3×6"
+              },
+              {
+                "text": "SLDL",
+                "match": null,
+                "status": "unrecognised",
+                "candidatesInclude": [
+                  "Romanian Deadlift"
+                ],
+                "sets": "3×10"
+              },
+              {
+                "text": "BB row",
+                "match": "Barbell Row",
+                "sets": "4×8"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F14",
+      "title": "CSV from Google Sheets, one row per exercise",
+      "source": "csv",
+      "input": "Day,Exercise,Sets,Reps,Rest,Notes\nUpper A,Bench Press,4,6-8,180,\nUpper A,Pull-ups,4,6-10,120,add weight when 10\nUpper A,DB Shoulder Press,3,8-12,90,\nLower A,Back Squat,4,5,180,belt on top set\nLower A,Romanian Deadlift,3,8,120,\nLower A,Seated leg curl,3,10-12,90,",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Upper A",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench Press",
+                "match": "Bench Press",
+                "sets": "4×6-8",
+                "rest": 180
+              },
+              {
+                "text": "Pull-ups",
+                "match": "Pull-ups (or assisted)",
+                "sets": "4×6-10",
+                "rest": 120,
+                "note": "add weight when 10"
+              },
+              {
+                "text": "DB Shoulder Press",
+                "match": "DB Shoulder Press",
+                "sets": "3×8-12",
+                "rest": 90
+              }
+            ]
+          },
+          {
+            "label": "Lower A",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Back Squat",
+                "match": "Back Squat",
+                "sets": "4×5",
+                "rest": 180,
+                "note": "belt on top set"
+              },
+              {
+                "text": "Romanian Deadlift",
+                "match": "Romanian Deadlift",
+                "sets": "3×8",
+                "rest": 120
+              },
+              {
+                "text": "Seated leg curl",
+                "match": "Seated Leg Curl",
+                "sets": "3×10-12",
+                "rest": 90
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F15",
+      "title": "CSV with semicolons, sets×reps in one column, weights, a bare-number rest in minutes",
+      "source": "csv",
+      "input": "Exercise;Sets x Reps;Weight;Rest\nSquat;5x5;100kg;3\nBench Press;5x5;72,5 kg;3\nBarbell Row;5x5;60kg;2",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "5×5",
+                "load": {
+                  "kind": "weight",
+                  "value": 100,
+                  "unit": "kg"
+                },
+                "rest": 180,
+                "review": [
+                  "rest"
+                ]
+              },
+              {
+                "text": "Bench Press",
+                "match": "Bench Press",
+                "sets": "5×5",
+                "load": {
+                  "kind": "weight",
+                  "value": 72.5,
+                  "unit": "kg"
+                },
+                "rest": 180,
+                "review": [
+                  "rest"
+                ]
+              },
+              {
+                "text": "Barbell Row",
+                "match": "Barbell Row",
+                "sets": "5×5",
+                "load": {
+                  "kind": "weight",
+                  "value": 60,
+                  "unit": "kg"
+                },
+                "rest": 120,
+                "review": [
+                  "rest"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F16",
+      "title": "A coach's email with prose around the plan",
+      "source": "email",
+      "input": "Hi Sam,\n\nGreat work this block! Here's what I want you doing for the next 4 weeks. Keep everything around RPE 7-8 unless I say otherwise.\n\nDay 1 - Lower\n1. Back squat 4x5 @ RPE 7, rest 3 min\n2. RDL 3x8\n3. Walking lunges 3x10 each leg\n4. Plank 3x45s\n\nDay 2 - Upper\n1. Bench 4x5 @ RPE 7\n2. Weighted pull-ups 4x6\n3. DB shoulder press 3x10\n\nLet me know how the squats feel. Don't push through any knee pain.\nCheers,\nCoach Mike",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Lower",
+            "weekdays": null,
+            "order": 1,
+            "items": [
+              {
+                "text": "Back squat",
+                "match": "Back Squat",
+                "sets": "4×5",
+                "effort": {
+                  "kind": "rpe",
+                  "min": 7,
+                  "max": 7
+                },
+                "rest": 180
+              },
+              {
+                "text": "RDL",
+                "match": "Romanian Deadlift",
+                "sets": "3×8"
+              },
+              {
+                "text": "Walking lunges",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×10/leg",
+                "perSide": "leg"
+              },
+              {
+                "text": "Plank",
+                "match": "Plank",
+                "sets": "3×45s"
+              }
+            ]
+          },
+          {
+            "label": "Upper",
+            "weekdays": null,
+            "order": 2,
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "4×5",
+                "effort": {
+                  "kind": "rpe",
+                  "min": 7,
+                  "max": 7
+                }
+              },
+              {
+                "text": "Weighted pull-ups",
+                "match": "Pull-ups (or assisted)",
+                "status": "probable",
+                "sets": "4×6",
+                "note": "Weighted"
+              },
+              {
+                "text": "DB shoulder press",
+                "match": "DB Shoulder Press",
+                "sets": "3×10"
+              }
+            ]
+          }
+        ],
+        "planNotes": [
+          "Keep everything around RPE 7-8 unless I say otherwise.",
+          "Don't push through any knee pain."
+        ],
+        "ignored": [
+          "Hi Sam,",
+          "Great work this block! Here's what I want you doing for the next 4 weeks.",
+          "Let me know how the squats feel.",
+          "Cheers,",
+          "Coach Mike"
+        ],
+        "unparsed": [],
+        "warnings": [
+          "PLAN_LEVEL_EFFORT"
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "title": "Sets written in words, and reps before a trailing multiplier",
+      "source": "paste",
+      "input": "Squat – 4 sets of 8 reps\nLat pulldown: 3 sets x 10-12 reps\nCurls 3 sets 12 reps\nLeg press 10 reps x 3",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "4×8"
+              },
+              {
+                "text": "Lat pulldown",
+                "match": "Lat Pulldown",
+                "sets": "3×10-12"
+              },
+              {
+                "text": "Curls",
+                "match": null,
+                "status": "unrecognised",
+                "candidatesInclude": [
+                  "DB Curl",
+                  "EZ Bar Curl",
+                  "Cable Curl"
+                ],
+                "sets": "3×12"
+              },
+              {
+                "text": "Leg press",
+                "match": "Leg Press",
+                "sets": "3×10"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F18",
+      "title": "Reps per set (pyramids) become a range, with the original in the note",
+      "source": "paste",
+      "input": "Deadlift 5,3,1\nBench 12/10/8/6\nSquat 5-5-5-3-3",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Deadlift",
+                "match": "Deadlift",
+                "sets": "3×1-5",
+                "note": "Reps by set: 5, 3, 1",
+                "review": [
+                  "sets"
+                ]
+              },
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "4×6-12",
+                "note": "Reps by set: 12, 10, 8, 6",
+                "review": [
+                  "sets"
+                ]
+              },
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "5×3-5",
+                "note": "Reps by set: 5, 5, 5, 3, 3",
+                "review": [
+                  "sets"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F19",
+      "title": "Weight x reps x sets, US style, no unit",
+      "source": "paste",
+      "input": "Squat 225x5x3\nBench 185x5x3",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "3×5",
+                "load": {
+                  "kind": "weight",
+                  "value": 225,
+                  "unit": null
+                },
+                "review": [
+                  "sets",
+                  "load"
+                ]
+              },
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "3×5",
+                "load": {
+                  "kind": "weight",
+                  "value": 185,
+                  "unit": null
+                },
+                "review": [
+                  "sets",
+                  "load"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F20",
+      "title": "Day N headers with a rest day and 'max' reps",
+      "source": "paste",
+      "input": "Day 1: Full body\nGoblet squat 3x10\nPush-ups 3x max\nInverted rows 3x8-12\nDay 2: Rest\nDay 3: Full body\nDeadlift 3x5\nDips 3x8\nChin ups 3x6-8",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Full body",
+            "weekdays": null,
+            "order": 1,
+            "items": [
+              {
+                "text": "Goblet squat",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×10"
+              },
+              {
+                "text": "Push-ups",
+                "match": "Push-up",
+                "sets": "3×AMRAP"
+              },
+              {
+                "text": "Inverted rows",
+                "match": "Inverted Row",
+                "sets": "3×8-12"
+              }
+            ]
+          },
+          {
+            "label": "Full body",
+            "weekdays": null,
+            "order": 3,
+            "items": [
+              {
+                "text": "Deadlift",
+                "match": "Deadlift",
+                "sets": "3×5"
+              },
+              {
+                "text": "Dips",
+                "match": "Dip (Bar/Ring)",
+                "sets": "3×8"
+              },
+              {
+                "text": "Chin ups",
+                "match": "Chin-up",
+                "sets": "3×6-8"
+              }
+            ]
+          }
+        ],
+        "restDays": [
+          2
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F21",
+      "title": "Absurd and implausible numbers: flagged, never blocked or changed",
+      "source": "paste",
+      "input": "Hammer curls 20x20\nBench 3x100\nSquat 35x5\nPlank 3x10 min",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Hammer curls",
+                "match": "Hammer Curl",
+                "sets": "20×20",
+                "flags": [
+                  "VOLUME_ROW_HIGH"
+                ]
+              },
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "3×100",
+                "flags": [
+                  "VOLUME_ROW_HIGH",
+                  "REPS_IMPLAUSIBLE"
+                ],
+                "didYouMean": "3×10"
+              },
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "35×5",
+                "flags": [
+                  "VOLUME_ROW_HIGH",
+                  "SETS_IMPLAUSIBLE"
+                ],
+                "didYouMean": "3×5"
+              },
+              {
+                "text": "Plank",
+                "match": "Plank",
+                "sets": "3×10min",
+                "flags": [
+                  "VOLUME_ROW_HIGH"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F22",
+      "title": "Rest written five ways",
+      "source": "paste",
+      "input": "Squat 5x5 r=3'\nBench 5x5 (rest 2-3 min)\nBarbell row 4x8 rest 1:30\nLeg press 3x12, 90\" rest\nFace pull 3x15 – 45 sec rest",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "5×5",
+                "rest": 180
+              },
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "5×5",
+                "rest": 150
+              },
+              {
+                "text": "Barbell row",
+                "match": "Barbell Row",
+                "sets": "4×8",
+                "rest": 90
+              },
+              {
+                "text": "Leg press",
+                "match": "Leg Press",
+                "sets": "3×12",
+                "rest": 90
+              },
+              {
+                "text": "Face pull",
+                "match": "Face Pull",
+                "sets": "3×15",
+                "rest": 45
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F23",
+      "title": "RIR and failure written four ways",
+      "source": "paste",
+      "input": "Leg press 3x12-15, 2 RIR\nLateral raise 4x15-20 (1-2 reps in reserve)\nLeg extension 3x12 to failure\nHack squat 3x8 RIR 1-2",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Leg press",
+                "match": "Leg Press",
+                "sets": "3×12-15",
+                "effort": {
+                  "kind": "rir",
+                  "min": 2,
+                  "max": 2
+                }
+              },
+              {
+                "text": "Lateral raise",
+                "match": "Lateral Raise",
+                "sets": "4×15-20",
+                "effort": {
+                  "kind": "rir",
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              {
+                "text": "Leg extension",
+                "match": "Leg Extension",
+                "sets": "3×12",
+                "effort": {
+                  "kind": "rir",
+                  "min": 0,
+                  "max": 0
+                },
+                "note": "To failure"
+              },
+              {
+                "text": "Hack squat",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×8",
+                "effort": {
+                  "kind": "rir",
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F24",
+      "title": "Tempo never becomes reps",
+      "source": "paste",
+      "input": "Pause squat 3x5 tempo 3-1-1-0\nRDL 3x8 (31X0 tempo)\nIncline DB press 3x10 @ 4010",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Pause squat",
+                "match": "Pause Squat",
+                "sets": "3×5",
+                "tempo": "3-1-1-0"
+              },
+              {
+                "text": "RDL",
+                "match": "Romanian Deadlift",
+                "sets": "3×8",
+                "tempo": "3-1-X-0"
+              },
+              {
+                "text": "Incline DB press",
+                "match": "Incline DB Press",
+                "sets": "3×10",
+                "tempo": "4-0-1-0",
+                "review": [
+                  "tempo"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F25",
+      "title": "Drop sets, AMRAP last set, 'superset' and '+' joins",
+      "source": "paste",
+      "input": "Bench 3x5, last set AMRAP\nLateral raise 3x12 + drop set\nIncline DB press 3x10 SS Cable fly 3x12-15\nCurls + pushdowns 3x12 superset",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "3×5",
+                "note": "Last set: as many reps as you can"
+              },
+              {
+                "text": "Lateral raise",
+                "match": "Lateral Raise",
+                "sets": "3×12",
+                "note": "Drop set on the last set"
+              },
+              {
+                "text": "Incline DB press",
+                "match": "Incline DB Press",
+                "sets": "3×10",
+                "group": {
+                  "id": "S1",
+                  "kind": "superset"
+                }
+              },
+              {
+                "text": "Cable fly",
+                "match": "Cable Fly",
+                "sets": "3×12-15",
+                "group": {
+                  "id": "S1",
+                  "kind": "superset"
+                }
+              },
+              {
+                "text": "Curls",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×12",
+                "group": {
+                  "id": "S2",
+                  "kind": "superset"
+                }
+              },
+              {
+                "text": "pushdowns",
+                "match": "Triceps Pushdown",
+                "sets": "3×12",
+                "group": {
+                  "id": "S2",
+                  "kind": "superset"
+                }
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F26",
+      "title": "Text out of a .docx table: tabs, en-dash ranges",
+      "source": "docx-text",
+      "input": "Workout A\nExercise\tSets\tReps\tRest\nBench Press\t4\t6–8\t2–3 min\nLat Pulldown\t3\t8–12\t90 s\nLeg Press\t3\t10–12\t2 min",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Workout A",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench Press",
+                "match": "Bench Press",
+                "sets": "4×6-8",
+                "rest": 150
+              },
+              {
+                "text": "Lat Pulldown",
+                "match": "Lat Pulldown",
+                "sets": "3×8-12",
+                "rest": 90
+              },
+              {
+                "text": "Leg Press",
+                "match": "Leg Press",
+                "sets": "3×10-12",
+                "rest": 120
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F27",
+      "title": "iPhone Live Text from a photo: letters inside numbers",
+      "source": "ocr",
+      "input": "Bench Press 4 × 6–8\nlncline DB Press 3x1O\nCable Fly 3 x l2-15",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench Press",
+                "match": "Bench Press",
+                "sets": "4×6-8"
+              },
+              {
+                "text": "lncline DB Press",
+                "match": "Incline DB Press",
+                "status": "probable",
+                "sets": "3×10",
+                "flags": [
+                  "OCR_FIXED"
+                ],
+                "review": [
+                  "sets"
+                ]
+              },
+              {
+                "text": "Cable Fly",
+                "match": "Cable Fly",
+                "sets": "3×12-15",
+                "flags": [
+                  "OCR_FIXED"
+                ],
+                "review": [
+                  "sets"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F28",
+      "title": "A circuit header with its rounds and rest in brackets; time and reps mixed",
+      "source": "paste",
+      "input": "Circuit (x3, 2 min rest after each round):\nBurpees 10\nBox jumps 8\nMountain climbers 30s\nJump rope 60s",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Burpees",
+                "match": "Burpees",
+                "sets": "3×10",
+                "group": {
+                  "id": "G1",
+                  "kind": "circuit",
+                  "rounds": 3,
+                  "roundRest": 120
+                }
+              },
+              {
+                "text": "Box jumps",
+                "match": "Box Jump",
+                "sets": "3×8",
+                "group": {
+                  "id": "G1",
+                  "kind": "circuit",
+                  "rounds": 3,
+                  "roundRest": 120
+                }
+              },
+              {
+                "text": "Mountain climbers",
+                "match": "Mountain Climbers",
+                "sets": "3×30s",
+                "group": {
+                  "id": "G1",
+                  "kind": "circuit",
+                  "rounds": 3,
+                  "roundRest": 120
+                }
+              },
+              {
+                "text": "Jump rope",
+                "match": null,
+                "status": "unrecognised",
+                "candidatesInclude": [
+                  "Jump Rope (warm-up)",
+                  "Jump Rope — Basic Bounce"
+                ],
+                "sets": "3×60s",
+                "group": {
+                  "id": "G1",
+                  "kind": "circuit",
+                  "rounds": 3,
+                  "roundRest": 120
+                }
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F29",
+      "title": "Set and rep ranges in the set count; bare @ numbers",
+      "source": "paste",
+      "input": "Leg press 3-4 x 8-12\nSquat 3x5 @8\nBench 3x5 @100",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Leg press",
+                "match": "Leg Press",
+                "sets": "3×8-12",
+                "note": "3-4 sets written",
+                "review": [
+                  "sets"
+                ]
+              },
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "3×5",
+                "effort": {
+                  "kind": "rpe",
+                  "min": 8,
+                  "max": 8
+                },
+                "review": [
+                  "effort"
+                ]
+              },
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "3×5",
+                "load": {
+                  "kind": "weight",
+                  "value": 100,
+                  "unit": null
+                },
+                "review": [
+                  "load"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F30",
+      "title": "Weights in kg, lb and bodyweight",
+      "source": "paste",
+      "input": "Bench 4x6-8 @ 80kg\nSquat 3x5 @ 225 lbs\nPull-ups 3x8 BW",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "4×6-8",
+                "load": {
+                  "kind": "weight",
+                  "value": 80,
+                  "unit": "kg"
+                }
+              },
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "3×5",
+                "load": {
+                  "kind": "weight",
+                  "value": 225,
+                  "unit": "lb"
+                }
+              },
+              {
+                "text": "Pull-ups",
+                "match": "Pull-ups (or assisted)",
+                "sets": "3×8",
+                "note": "Bodyweight"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F31",
+      "title": "Text copied out of a Hevy or Strong share: equipment in brackets, one line per set",
+      "source": "paste",
+      "input": "Push A\nBench Press (Barbell)\nSet 1: 80 kg x 8\nSet 2: 80 kg x 8\nSet 3: 80 kg x 7\nLateral Raise (Dumbbell)\nSet 1: 10 kg x 15\nSet 2: 10 kg x 14",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Push A",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench Press (Barbell)",
+                "match": "Bench Press",
+                "sets": "3×7-8",
+                "load": {
+                  "kind": "weight",
+                  "value": 80,
+                  "unit": "kg"
+                },
+                "review": [
+                  "sets"
+                ]
+              },
+              {
+                "text": "Lateral Raise (Dumbbell)",
+                "match": "Lateral Raise",
+                "sets": "2×14-15",
+                "load": {
+                  "kind": "weight",
+                  "value": 10,
+                  "unit": "kg"
+                },
+                "review": [
+                  "sets"
+                ],
+                "status": "probable"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      },
+      "notes": "Lateral Raise (Dumbbell): BL-29 matchImportName rejects it today (importEquipmentFits treats a library name with no DB prefix as non-dumbbell). The routine resolver downgrades that case to probable instead of dropping it (spec 3.2 rule P4)."
+    },
+    {
+      "id": "F32",
+      "title": "Week headers inside a day, and EMOM",
+      "source": "paste",
+      "input": "Day 1\nEMOM 10: 5 pull-ups\nFront squat 4x4\nWeek 4: deload – same exercises, half the sets",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "order": 1,
+            "items": [
+              {
+                "text": "pull-ups",
+                "match": "Pull-ups (or assisted)",
+                "sets": "10×5",
+                "note": "EMOM 10 min: start each set on the minute"
+              },
+              {
+                "text": "Front squat",
+                "match": "Front Squat",
+                "sets": "4×4"
+              }
+            ]
+          }
+        ],
+        "laterWeeks": [
+          "Week 4: deload – same exercises, half the sets"
+        ],
+        "unparsed": [],
+        "warnings": [
+          "EMOM_NOT_TIMED",
+          "MULTI_WEEK"
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "title": "The same lift twice in one day (top set and back-off)",
+      "source": "paste",
+      "input": "Squat 1x3 @ RPE 8\nSquat 3x5 @ 85% of top set\nLeg curl 3x10",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "1×3",
+                "effort": {
+                  "kind": "rpe",
+                  "min": 8,
+                  "max": 8
+                },
+                "note": "Then 3×5 @ 85% of top set",
+                "flags": [
+                  "DUPLICATE_IN_DAY"
+                ],
+                "review": [
+                  "sets"
+                ]
+              },
+              {
+                "text": "Leg curl",
+                "match": "Leg Curl",
+                "sets": "3×10"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F34",
+      "title": "Lines that are neither headers nor exercises",
+      "source": "paste",
+      "input": "Upper\nBench 3x8\nZercher thing 3x8\nStretch 10 min\nwhatever feels good\n???",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Upper",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "3×8"
+              },
+              {
+                "text": "Zercher thing",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×8"
+              },
+              {
+                "text": "Stretch",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "10 min"
+              }
+            ]
+          }
+        ],
+        "unparsed": [
+          "whatever feels good",
+          "???"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "F35",
+      "title": "Weekday names in full, an optional day, and one header without a weekday",
+      "source": "paste",
+      "input": "Monday: Push\nBench 3x8\nWednesday: Pull\nBarbell row 3x8\nLegs\nSquat 3x8\nSaturday (optional): Conditioning\nIncline walk 30 min",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": "Push",
+            "weekdays": [
+              "mon"
+            ],
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "3×8"
+              }
+            ]
+          },
+          {
+            "label": "Pull",
+            "weekdays": [
+              "wed"
+            ],
+            "items": [
+              {
+                "text": "Barbell row",
+                "match": "Barbell Row",
+                "sets": "3×8"
+              }
+            ]
+          },
+          {
+            "label": "Legs",
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "3×8"
+              }
+            ]
+          },
+          {
+            "label": "Conditioning",
+            "weekdays": [
+              "sat"
+            ],
+            "optional": true,
+            "items": [
+              {
+                "text": "Incline walk",
+                "match": "Incline Walk",
+                "sets": "30 min"
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": [
+          "MIXED_SCHEDULE"
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "title": "Safety context: a prenatal program is active and the knee is resting",
+      "source": "paste",
+      "context": {
+        "activeProgram": "medical",
+        "activeMedicalStyle": "prenatal",
+        "restingRegions": [
+          "Knee"
+        ]
+      },
+      "input": "Squat 3x8\nDeadlift 1x1 max\nGoblet squat 3x10\nBench Press 3x8-10 @ RPE 9",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "3×8",
+                "flags": [
+                  "RESTING_REGION"
+                ],
+                "swapOffer": "suggestSubstitute('squat','Squat',['Knee'],activeProgram)"
+              },
+              {
+                "text": "Deadlift",
+                "match": "Deadlift",
+                "sets": "1×1",
+                "note": "Max",
+                "flags": [
+                  "HIGH_EFFORT_ON_CLINICAL"
+                ]
+              },
+              {
+                "text": "Goblet squat",
+                "match": null,
+                "status": "unrecognised",
+                "sets": "3×10",
+                "flags": [
+                  "REGION_UNKNOWN"
+                ]
+              },
+              {
+                "text": "Bench Press",
+                "match": "Bench Press",
+                "sets": "3×8-10",
+                "effort": {
+                  "kind": "rpe",
+                  "min": 9,
+                  "max": 9
+                },
+                "flags": [
+                  "HIGH_EFFORT_ON_CLINICAL"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": [
+          "MEDICAL_PROGRAM_ACTIVE"
+        ],
+        "saveDefault": "save-keep-current-active"
+      },
+      "notes": "swapOffer is whatever the real suggestSubstitute returns for this input; the test calls it rather than pinning a name."
+    },
+    {
+      "id": "F37",
+      "title": "Percentages of a stated 1RM, when the app knows an e1RM and when it doesn't",
+      "source": "paste",
+      "context": {
+        "e1rm": {
+          "Bench Press": {
+            "value": 100,
+            "unit": "kg",
+            "fromSetWithin12Weeks": true
+          }
+        }
+      },
+      "input": "Bench 5x3 @ 80% 1RM\nSquat 5x3 @ 80% 1RM",
+      "expect": {
+        "schedule": "order",
+        "days": [
+          {
+            "label": null,
+            "weekdays": null,
+            "items": [
+              {
+                "text": "Bench",
+                "match": "Bench Press",
+                "sets": "5×3",
+                "load": {
+                  "kind": "percent",
+                  "values": [
+                    80
+                  ],
+                  "of": "1rm"
+                },
+                "seedOffer": {
+                  "value": 80,
+                  "unit": "kg",
+                  "basis": "80% of your estimated max, 100 kg"
+                },
+                "review": [
+                  "load"
+                ]
+              },
+              {
+                "text": "Squat",
+                "match": "Squat",
+                "sets": "5×3",
+                "load": {
+                  "kind": "percent",
+                  "values": [
+                    80
+                  ],
+                  "of": "1rm"
+                },
+                "seedOffer": null,
+                "review": [
+                  "load"
+                ]
+              }
+            ]
+          }
+        ],
+        "unparsed": [],
+        "warnings": []
+      }
+    }
+  ]
+}
