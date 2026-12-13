@@ -8204,7 +8204,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Test plan:** extend `test-profile-form-layout.js` (UX-114) or a new `test-condition-checkboxes.js`. Sabotage: restore the old size, and criterion 1 fails.
 - **Files:** `index.html` (CSS, and the row markup only if it isn't already a label), `sw.js`, the test.
 - **Risk:** low. Selecting a condition still runs its existing handler; `test-medical-*` suites guard it.
-- **Status:** ready, after UX-113 (they share the accent). Roadmap slot 97j.
+- **Status:** done (v3.802, PR #433, 2026-12-13): 22px box, --text-3 boundary, ink fill and --surface-1 tick when checked (not accent-color, which doesn't reach appearance:none). Was: ready, after UX-113 (they share the accent). Roadmap slot 97j.
 
 ### MKT-24: Share cards draw in the app's display face on iPhone
 - **Why (owner, 2026-12-13: "the font looks like the old font"):**
