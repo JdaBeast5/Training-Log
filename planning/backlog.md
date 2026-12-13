@@ -4,7 +4,7 @@
 
 **Share cards to pick from, and Settings without blue (2026-12-13, against v3.797).** The owner's shared bib looked like "the old font", and he asked for other styles, a Spotify-style picker, the bib kept for runs, the blue out of Settings and "the little fixes".
 - **Ready:** UX-113 (Settings' blue), UX-114 (the profile form's grid), UX-115 (the condition checkboxes) and MKT-24 (the cards' display face on iPhone), at 97h–97k.
-- **`needs-owner` until he confirms the plan:** MKT-25 (the picker), MKT-26 (A, poster), MKT-27 (B, plates), MKT-28 (C, steps from lift history), MKT-29 (D, receipt) and MKT-30 (the bib for runs), at 97l–97q.
+- **Ready (owner "Go on the picker", 2026-12-13):** MKT-25 (the picker), MKT-26 (A, poster), MKT-27 (B, plates), MKT-28 (C, steps from lift history), MKT-29 (D, receipt) and MKT-30 (the bib for runs), at 97l–97q.
 - **Renders:** `tools/design/share/renders/`.
 
 **The warm-up leads the cover (2026-12-08, against v3.790, `origin/Branch-1` 9b2766a).** The owner's phone screenshot: "135 ×5" over an empty bar during a warm-up. **Owner, 2026-12-08: "Go with your recommendations".** Three `ready` items, plus UX-110 (the owner's Duo scrolling report, same day), in a new section before "Tooling and docs":
@@ -2987,7 +2987,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:**
   - Once published, the free list can't shrink without breaking a promise. That's the point.
   - Coach features, if they ever exist, must stay additive (the coach pays; the client stays free).
-- **Status:** needs-owner. **Question:** "Adopt business.md §3.3 as the rule: everything on the phone free forever with no ads, and only new server-run extras (hosted AI, cloud sync) ever in a subscription; and keep on-device 'advanced analytics' free?" **Recommendation:** yes to all three. On-device charts cost nothing to run, and the paid apps' history limits are the complaint we win on.
+- **Status:** superseded (2026-12-13) by BIZ-27 (the frozen free floor plus Platestep Plus, owner 2026-11-23) and hybrid C (owner "C", 2026-11-30: some programs behind Plus after a 14-day trial). Was: needs-owner, asking whether everything on the phone stays free forever. No build.
 
 ### BIZ-13: Off-device backup or sync
 - **Why:**
@@ -8137,7 +8137,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   - UX-114, the profile form's grid;
   - UX-115, the condition checkboxes;
   - MKT-24, the cards' display font.
-- **`needs-owner` until he says go:** the picker and its styles, MKT-25 to MKT-30. They're specced from his message with the design-engineer's recommendations, and he confirms the plan before the first one builds.
+- **Owner, 2026-12-13: "Go on the picker":** MKT-25 to MKT-30 are `ready`.
 - **Line numbers** are `index.html` at v3.797, `origin/Branch-1` 2ace31c+. Every build re-greps them.
 - **Stored data:** none, except MKT-25's remembered style, a `window.storage` preference.
 
@@ -8238,7 +8238,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   3. Reopening after sharing C opens on C.
   4. With `navigator.share` stubbed, the call happens synchronously after the tap, with no await between the tap and `share`.
   5. Each preview's pixels match its full-size card scaled down (Playwright, a 2% tolerance).
-- **Status:** `needs-owner` (the owner confirms the plan). Roadmap slot 97l, after MKT-24.
+- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97l.
 
 ### MKT-26: Style A, the poster (Today's cover as a story)
 - **What:** `tools/design/share/renders/A-poster-red.png`, `A-poster-yellow.png`, `A-poster-red-square.png`.
@@ -8256,13 +8256,13 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   2. Only the footer row sits below y 1620.
   3. A lift with no plates draws no bar.
   4. MKT-17's milestone stamp sits top right, and MKT-18's photo option gets a scrim.
-- **Status:** `needs-owner` (with MKT-25). Roadmap slot 97m. It ships inside MKT-25's PR if the builder judges the sheet untestable without a style; the PR says so.
+- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97m.
 
 ### MKT-27: Style B, the plates
 - **What:** `B-plates-dark.png` and `B-plates-light.png`. The lead lift's plates are the hero, printed with their weights, beside "205 lb ×5" and "45 bar + 2 × (45 + 35)".
 - **Change:** `drawPlatesCard`, eligible on barbell lifts with at least one plate.
 - **Acceptance criteria:** the plates are drawn heaviest at the collar (MKT-16 criterion 4's maths), and the plate labels match `platesPerSide`.
-- **Status:** `needs-owner`. Roadmap slot 97n.
+- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97n.
 
 ### MKT-28: Style C, steps from your lift history
 - **What (owner: "C has potential if it takes into consideration lift history for the steps"):**
@@ -8276,7 +8276,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   1. With a fixture of 6 Squat sessions (185, 185, 195, 190, 200, 205), six steps are drawn with heights in that order, the 190 step is lower than the 195 one, and "+20 lb" is shown.
   2. With a negative change, no "+" text is drawn.
   3. Only the lead lift's own entries count (BL-107's owner split).
-- **Status:** `needs-owner`. Roadmap slot 97o.
+- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97o.
 
 ### MKT-29: Style D, the receipt ("I got receipts")
 - **What:** `D-logbook-red.png`, turned into a receipt.
@@ -8287,7 +8287,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Acceptance criteria:**
   1. One line item per lift logged, in session order; more than 10 lifts collapse to "+ n more".
   2. No total load, body data or price-like "$" anywhere.
-- **Status:** `needs-owner`. Roadmap slot 97p.
+- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97p.
 
 ### MKT-30: The bib, for running and cardio days
 - **What (owner: "We can even update the bib with the right fonts for the running workouts"):** the bib already reads as a race (MKT-16's own finding: "a stranger reads it as a running race"), so it moves to the days where that's true. It keeps MKT-24's font.
@@ -8299,7 +8299,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   1. A 5 km run logged as 25 min draws "5 km", "25 min" and a pace of 5:00 /km, with no barbell.
   2. A lifting day's strip has no Bib.
   3. MKT-16's criteria 2, 3, 5 and 6 still hold.
-- **Status:** `needs-owner`. Roadmap slot 97q.
+- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97q.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
