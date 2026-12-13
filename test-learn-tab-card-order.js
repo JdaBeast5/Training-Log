@@ -41,9 +41,10 @@ function cardOrder(document){
 
 const { test, run } = makeRunner('test-learn-tab-card-order.js');
 
-test('sabotage-relevant: #learnView really has 18 top-level cards — not a truncated extraction quietly passing on a partial fixture', (assert)=>{
+// 2026-12-13 (v3.799, UX-89): 18 -> 19, the open-screen exercise card (learnExerciseCard) after Recently Trained.
+test('sabotage-relevant: #learnView really has 19 top-level cards — not a truncated extraction quietly passing on a partial fixture', (assert)=>{
   const { document } = runJsdom(learnViewHtml, '', []);
-  assert.strictEqual(document.querySelectorAll('#learnView > .card').length, 18);
+  assert.strictEqual(document.querySelectorAll('#learnView > .card').length, 19);
 });
 
 test('REAL invocation: Exercise Library, Recently Trained, and every program-specific masterclass card render in their established relative order, with All Masterclasses moved to the END', (assert)=>{
@@ -51,6 +52,7 @@ test('REAL invocation: Exercise Library, Recently Trained, and every program-spe
   assert.deepStrictEqual(cardOrder(document), [
     'exerciseLibrary',
     'recentlyTrainedCard',
+    'learnExerciseCard',
     'strengthTechniquesCard',
     'runningTechniquesCard',
     'hyroxTechniquesCard',

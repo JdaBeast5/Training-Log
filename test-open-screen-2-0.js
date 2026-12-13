@@ -154,8 +154,8 @@ test('REAL invocation (v3.499): opening an exercise pins it; Up next no longer s
 
 test('REAL source (v3.499): the sheet and the pane share one builder; the card heads the right column only when open', (assert)=>{
   assert.match(extractFunction(src, 'openExerciseHistory'), /body\.innerHTML = await buildExerciseHistoryHtml\(exIdx, ex\);/);
-  assert.match(OPEN, /\.exercise-detail-card, \.history-day-card\{ order:-1; \}/); // v3.500 shares it
-  assert.match(src, /\.exercise-detail-card\[hidden\], \.history-day-card\[hidden\]\{display:none;\}/);
+  assert.match(OPEN, /\.exercise-detail-card, \.history-day-card, \.learn-exercise-card\{ order:-1; \}/); // v3.500 shares it; v3.799 (UX-89) Learn's card too
+  assert.match(src, /\.exercise-detail-card\[hidden\], \.history-day-card\[hidden\], \.learn-exercise-card\[hidden\]\{display:none;\}/); // v3.799 (UX-89)
   const today = runJsdom(extractElementById(src, 'todayView'), '', []).window.document;
   const card = today.getElementById('exerciseDetailCard');
   assert.strictEqual(card.parentElement.id, 'todayView', 'a direct child, so gym mode hides it with the other Today cards');
