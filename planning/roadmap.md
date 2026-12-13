@@ -61,8 +61,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
 
 - **Share cards and Settings (2026-12-13, against v3.797; specs in `backlog.md` → "Share cards to pick from, and Settings without blue"):** 10 items at 97h–97q.
   - **Ready:** UX-113, UX-114, UX-115 and MKT-24.
-  - **`needs-owner`:** MKT-25 to MKT-30, the picker and its five styles, until the owner confirms the plan.
-  - **Count:** net **+4 ready**, 6 needs-owner.
+  - **Ready (owner "Go on the picker", 2026-12-13):** MKT-25 to MKT-30, the picker and its five styles.
+  - **Count:** net **+10 ready**.
 
 - **The warm-up leads the cover (2026-12-08, against v3.790; owner "Go with your recommendations"; specs in `backlog.md` → "The warm-up leads the cover"):** 4 items, the next builds.
   - BL-127 at 75a20, UX-108 at 75a21 and UX-109 at 75a22, after BL-117 (75a13). Every item ahead of them is built.
@@ -461,12 +461,12 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 97i. **UX-114:** Settings' profile form lines up: boxed selects, the unit beside Weight, training days full width *(ready)*
    - 97j. **UX-115:** the health-condition checkboxes are visible and the whole row is the tap target *(ready, after UX-113)*
    - 97k. **MKT-24:** share cards draw in the app's narrow display face on iPhone ("Archivo Display" at 68%) *(ready)*
-   - 97l. **MKT-25:** a swipeable set of card styles to pick from before sharing, remembering the last one *(needs-owner)*
-   - 97m. **MKT-26:** style A, the poster (Today's cover as a story; the default) *(needs-owner)*
-   - 97n. **MKT-27:** style B, the plates *(needs-owner)*
-   - 97o. **MKT-28:** style C, steps from the lead lift's history *(needs-owner)*
-   - 97p. **MKT-29:** style D, the receipt *(needs-owner)*
-   - 97q. **MKT-30:** the bib, for running and cardio days *(needs-owner)*
+   - 97l. **MKT-25:** a swipeable set of card styles to pick from before sharing, remembering the last one *(ready; owner "Go on the picker", 2026-12-13)*
+   - 97m. **MKT-26:** style A, the poster (Today's cover as a story; the default) *(ready; owner "Go on the picker", 2026-12-13)*
+   - 97n. **MKT-27:** style B, the plates *(ready; owner "Go on the picker", 2026-12-13)*
+   - 97o. **MKT-28:** style C, steps from the lead lift's history *(ready; owner "Go on the picker", 2026-12-13)*
+   - 97p. **MKT-29:** style D, the receipt *(ready; owner "Go on the picker", 2026-12-13)*
+   - 97q. **MKT-30:** the bib, for running and cardio days *(ready; owner "Go on the picker", 2026-12-13)*
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)*
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
