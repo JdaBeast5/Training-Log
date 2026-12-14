@@ -8434,7 +8434,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Owner wording:** `WHATS_NEW`: 'Band moves in the bariatric and postpartum programs no longer ask for a weight, and shoulder rehab's cable row now does.'
 - **Status:** done (v3.810, PR #442, 2026-12-14). Option (a) via `keepLoggedWeight` on the three rows (any entry on the slot with a weight keeps the field). Review fix: Same as Last copies no weight into a weightless row. Flagged: the cable row now needs a weight to finish a set; WHATS_NEW says "band moves" though one row is bodyweight; computeProgramFitTrend ignores option (a). Was: ready. Owner 2026-12-13: option (a), keep the field wherever a weight is already logged. Display only, no writes. **Slot 97k5.**
 
-### BL-134: Senior Strength & Balance gets its own one-time clearance note — **new storage key, needs-owner**
+### BL-134: Senior Strength & Balance gets its own one-time clearance note — **done (v3.811, PR #443)**
 - **Why:**
   - BIZ-15's acknowledgement fires only for `activeProgram === 'medical'` (`maybeShowClinicalAck`, 17875).
   - Senior's own caution box says "If you've had a fall or feel unsteady, get assessed before starting". The program targets the population that ACSM's pre-participation algorithm most often refers for clearance: sedentary, with known disease or symptoms [Riebe et al. 2015, MSSE].
@@ -8462,7 +8462,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   - Body: "This plan is built for older adults, with balance and fall-prevention work. If you've had a fall, feel unsteady, or have a heart, lung, joint or bone condition, check with your doctor or physio before you start, and where they say something different, follow them."
   - Button: "I understand".
   - The clinician reviews this text in section 0.
-- **Status:** ready. Owner 2026-12-13: "yes", wording as written. **Stored data:** one new preference key (`senior-ack`), so the owner confirms it in the builder session before the build. **Slot 97k6.**
+- **Status:** ready. Owner 2026-12-13: "yes", wording as written. **Stored data:** one new preference key (`senior-ack`), so the owner confirms it in the builder session before the build. **Slot 97k6.** Owner confirmed in the builder session 2026-12-14 ("Go"). **done (v3.811, PR #443).**
 
 ### BL-135: Bariatric Early Day 6's Bird Dog and Dead Bug — held as written, asked explicitly in the review
 - **Why:**
