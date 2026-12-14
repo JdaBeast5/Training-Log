@@ -1057,6 +1057,14 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
               await page.fill('#rbSearch', q);
               await page.click('#rbResults .rb-result');
             }
+            // v3.818 (UX-117): the first row open with its own rest, RPE and note, rows 2-3 a superset.
+            if(await page.$('#rbList .rb-row-head')){
+              await page.click('#rbList .rb-group[data-k="1"]').catch(() => {});
+              await page.click('#rbList .rb-row-head[data-k="0"]');
+              for(const [cls, v] of [['rb-rest', '3:00'], ['rb-rpe', '8'], ['rb-note', 'Pause on chest']]){
+                await page.fill(`#rbList .${cls}[data-k="0"]`, v); await page.dispatchEvent(`#rbList .${cls}[data-k="0"]`, 'change');
+              }
+            }
             await page.fill('#rbSearch', 'lat');
             await page.waitForTimeout(300);
           }
