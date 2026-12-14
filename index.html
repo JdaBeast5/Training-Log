@@ -8419,7 +8419,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.825';
+const APP_VERSION = '3.826';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10760,6 +10760,9 @@ const WHATS_NEW = {
   '3.825': { headline: 'Your week, day by day', points: [
     'With a routine set to weekdays, its days are named by weekday ("Mon · Fri"), and the day list shows your week, Monday to Sunday, with today marked.',
     'A workout you do twice a week is marked done for the day you did it: Monday\'s Push no longer shows as done on Friday.',
+  ]},
+  '3.826': { headline: 'Safer Word file reading', points: [
+    'Upload a file stops reading a Word file that unpacks to more than 2 MB (a routine is a few KB) and asks you to paste its text instead, rather than freezing the app.',
   ]},
 };
 
@@ -19951,6 +19954,7 @@ function renderRoutineReview(){
 const RB_FILE_MAX = 5 * 1024 * 1024;
 const RB_FILE_ACCEPT = '.txt,.csv,.docx,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const RB_FILE_FALLBACK = 'Open it in Word or Pages, copy the text, and paste it here.';
+const RB_DOCX_INFLATE_MAX = 2 * 1024 * 1024; // v3.826: a routine's document.xml is kilobytes; past 2 MB it's not one (and parsing it would stall the phone)
 // One entry of a ZIP (Uint8Array) as text, or null (not a ZIP, no such entry, or no way to inflate it).
 async function unzipEntry(buf, entryPath){
   try{
@@ -19970,10 +19974,21 @@ async function unzipEntry(buf, entryPath){
       if(u32(local) !== 0x04034b50) return null;
       const start = local + 30 + u16(local + 26) + u16(local + 28);
       const data = buf.subarray(start, start + size);
-      if(method === 0) return dec.decode(data);
+      if(method === 0) return data.length > RB_DOCX_INFLATE_MAX ? null : dec.decode(data); // stored: the same cap
       if(method !== 8 || typeof DecompressionStream === 'undefined') return null;
-      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      return dec.decode(new Uint8Array(await new Response(stream).arrayBuffer()));
+      // v3.826: read chunk by chunk and stop past RB_DOCX_INFLATE_MAX. The 5 MB limit is on the
+      // compressed file, and a crafted one can inflate to gigabytes; the header's size isn't trusted.
+      const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      const stream = new TextDecoder('utf-8'); // decoded as it comes, so the bytes aren't held twice
+      let total = 0, text = '';
+      for(;;){
+        const {done, value} = await reader.read();
+        if(done) break;
+        total += value.length;
+        if(total > RB_DOCX_INFLATE_MAX){ try{ await reader.cancel(); }catch(e){} return null; } // the paste message, not a frozen tab
+        text += stream.decode(value, {stream: true});
+      }
+      return text + stream.decode();
     }
     return null;
   }catch(e){ return null; }
