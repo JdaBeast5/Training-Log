@@ -101,7 +101,7 @@ test('the import screen: "Upload a file" (the card\'s accept list) reads the fil
     ...['canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits', 'matchImportName', 'isBarbellExercise', 'regionsForExercise', 'suggestSubstitute', 'getRestingRegions',
       'routineRowState', 'routineReviewRows', 'routineReviewCounts', 'routineClinicalLabel', 'routineClinicalCheck', 'routineReviewFrom', 'routineReadPaste', 'routineExerciseFromRow',
       'routineDraftFromReview', 'routineRowRx', 'routineReviewRowHtml', 'routineSearchHtml', 'renderRoutineImport', 'renderRoutinePaste', 'renderRoutineReview', 'openRoutineImportFromWeek',
-      'openRoutineImport', 'routineReviewClick', 'routineSetReviewWeekday', 'startRoutineFromReview', 'unzipEntry', 'docxText', 'readRoutineFile', 'routineReadFile'].map(n => extractFunction(html, n)),
+      'openRoutineImport', 'routineIsIOS', 'routineLiveTextHelp', 'routinePasteCopied', 'routineReviewClick', 'routineSetReviewWeekday', 'startRoutineFromReview', 'unzipEntry', 'docxText', 'readRoutineFile', 'routineReadFile'].map(n => extractFunction(html, n)),
     html.slice(html.indexOf('// [ROUTINE TEXT PARSER]'), html.indexOf('// [/ROUTINE TEXT PARSER]'))].join('\n');
   const b = boot(SRC => SRC + '\n' + EXTRA);
   let writes = 0; const set = b.w.storage.set; b.w.storage.set = async (k, v) => { writes++; return set(k, v); };
@@ -140,6 +140,16 @@ test('review fixes: a UTF-16 .txt (with its byte-order mark) reads; a file the b
   assert.deepStrictEqual(await real.readRoutineFile(fileOf('plan.txt', u16)), {ok: true, text: 'Squat 3x5\nBench 3x8', source: 'txt'});
   const locked = {name: 'plan.docx', type: '', size: 10, arrayBuffer: async () => { throw new Error('NotReadableError'); }};
   assert.match((await real.readRoutineFile(locked)).error, /couldn't be opened here/);
+});
+
+
+test('review fixes (2): a two-line note keeps a row-per-lift table as rows; a text box\'s lines follow its paragraph; Windows-1252 CSV keeps its ×', async (assert)=>{
+  const rowsT = docOf(`<w:tbl><w:tr>${cell('Exercise')}${cell('Sets')}${cell('Notes')}</w:tr><w:tr>${cell('Squat')}${cell('3x5')}<w:tc>${p('Belt on')}${p('Pause')}</w:tc></w:tr><w:tr>${cell('Bench')}${cell('4x8')}${cell('')}</w:tr></w:tbl>`);
+  assert.deepStrictEqual(real.docxText(rowsT).split('\n'), ['Exercise\tSets\tNotes', 'Squat\t3x5\tBelt on Pause', 'Bench\t4x8\t']);
+  const box = docOf(`<w:p><w:r><w:t>Week 1</w:t></w:r><w:r><mc:AlternateContent><mc:Choice><w:drawing><w:txbxContent>${p('Bench 4x8')}${p('Row 3x10')}</w:txbxContent></w:drawing></mc:Choice><mc:Fallback><w:pict><w:txbxContent>${p('Bench 4x8')}</w:txbxContent></w:pict></mc:Fallback></mc:AlternateContent></w:r></w:p>`);
+  assert.deepStrictEqual(real.docxText(box).split('\n'), ['Week 1', 'Bench 4x8', 'Row 3x10']);
+  const cp1252 = new Uint8Array([...Buffer.from('Bench,4'), 0xD7, ...Buffer.from('8')]);
+  assert.deepStrictEqual(await real.readRoutineFile(fileOf('plan.csv', cp1252)), {ok: true, text: 'Bench,4×8', source: 'csv'});
 });
 
 run();

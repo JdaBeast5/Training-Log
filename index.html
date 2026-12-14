@@ -2323,6 +2323,12 @@
   .rb-src-text > span{display:block; font-size:13px; line-height:1.4; color:var(--text-2); margin-top:2px;}
   .rb-paste{display:block; box-sizing:border-box; width:100%; min-height:220px; margin:8px 0 10px; padding:12px; border:1px solid var(--rule-strong); border-radius:var(--radius-md); background:var(--surface-2); color:var(--text); font:inherit; font-size:16px; font-variant-numeric:tabular-nums; line-height:1.5; resize:vertical;}
   .rb-paste-btn{width:100%;}
+  #rbSrcPhoto[aria-expanded="true"] .rb-chev{transform:rotate(90deg);} /* v3.823 (UX-119) */
+  .rb-help{margin:0 0 10px 58px; padding:12px 14px; border-radius:14px; background:var(--surface-2); font-size:14px; line-height:1.45;}
+  .rb-help ol{margin:6px 0 0; padding-left:20px;} .rb-help li{margin:3px 0;}
+  .rb-lt{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:6px; border:1.5px solid currentColor; vertical-align:-6px;}
+  .rb-lt svg{width:14px; height:14px;}
+  .rb-help-btn{width:100%; margin-top:10px;}
   .rv-head{font-size:30px;}
   .rv-sum{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px;}
   .rv-pill{display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 10px; border-radius:9px; font-size:13px; font-weight:600; background:var(--surface-2);}
@@ -8400,7 +8406,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.822';
+const APP_VERSION = '3.823';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10731,6 +10737,9 @@ const WHATS_NEW = {
   ]},
   '3.822': { headline: 'Bring your routine from a file', points: [
     'Under Bring your routine, Upload a file reads a .txt, .csv or Word (.docx) file on your phone, nothing is sent, and shows every line for you to check before anything is saved.',
+  ]},
+  '3.823': { headline: 'A routine in a photo or a PDF', points: [
+    'Under Bring your routine, Photo or PDF? shows how to copy its text with Live Text, then Paste what I copied brings it in for you to check. Nothing is sent.',
   ]},
 };
 
@@ -19449,7 +19458,7 @@ function renderRoutineWeek(){
   document.getElementById('rbBarTitle').textContent = 'Your week';
   // v3.821 (UX-120): editing in order, this week's done workouts and the next one. The card reads dated
   // records, not weekProgress: those ticks last until "Clear the Week", so they can carry last week's days.
-  const nextUp = editing && !wk ? d.days.findIndex((_, i) => !routineDoneThisWeek(d, i)) : -1;
+  const nextUp = editing && !wk ? d.days.findIndex((x, i) => x.id && !routineDoneThisWeek(d, i)) : -1; // a workout added here isn't saved yet
   const row = (lead, i, w) => {
     const day = d.days[i], name = routineDayName(d, i);
     const first = !wk || d.week.indexOf(i) === w;
@@ -19685,6 +19694,8 @@ const RB_SVG = p => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" str
 const RB_IMPORT_ICON = {
   paste: RB_SVG('<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3.5h5v2.5h-5z"/><path d="M9 11h6M9 15h4"/>'),
   list: RB_SVG('<path d="M5 6h14M5 10h14M5 14h14M5 18h14M9 4v16"/>'),
+  photo: RB_SVG('<path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5L16 6.5h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/>'), // v3.823 (UX-119)
+  liveText: '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V4h3M14 4h3v3M17 13v3h-3M6 16H3v-3"/><line x1="7" y1="8.5" x2="13" y2="8.5"/><line x1="7" y1="11.5" x2="11" y2="11.5"/></svg>',
   file: RB_SVG('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>'), // v3.822 (BL-141)
   ok: RB_SVG('<circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16.5 9.5"/>'),
   warn: RB_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.01"/>'),
@@ -19844,6 +19855,8 @@ function renderRoutineImport(){
     <button type="button" class="rb-src" id="rbSrcPaste"><span class="rb-src-ic">${RB_IMPORT_ICON.paste}</span><span class="rb-src-text"><b>Paste text</b><span>From Notes, a message, an email or a spreadsheet</span></span>${RB_CHEVRON}</button>
     <button type="button" class="rb-src" id="rbSrcFile"><span class="rb-src-ic">${RB_IMPORT_ICON.file}</span><span class="rb-src-text"><b>Upload a file</b><span>.txt, .csv or Word (.docx). Read on this phone; nothing is sent.</span></span>${RB_CHEVRON}</button>
     <input type="file" id="rbFileInput" accept="${RB_FILE_ACCEPT}" hidden aria-label="Choose a routine file">
+    <button type="button" class="rb-src" id="rbSrcPhoto" aria-expanded="${routineImport.photoOpen ? 'true' : 'false'}" aria-controls="rbPhotoHelp"><span class="rb-src-ic">${RB_IMPORT_ICON.photo}</span><span class="rb-src-text"><b>Photo or PDF?</b><span>Copy its text with Live Text, then paste it here</span></span>${RB_CHEVRON}</button>
+    <div class="expand-wrap${routineImport.photoOpen ? ' open' : ''}" id="rbPhotoHelp"${routineImport.photoOpen ? '' : ' inert'}><div><div class="rb-help">${routineLiveTextHelp()}</div></div></div>
     ${routineImport.back !== 'close' ? '' : `<button type="button" class="rb-src" id="rbSrcExport"><span class="rb-src-ic">${RB_IMPORT_ICON.list}</span><span class="rb-src-text"><b>From Strong or Hevy</b><span>Your export file; the routine is built from your sessions</span></span>${RB_CHEVRON}</button>`}
     <div class="exedit-error" id="rbError" role="alert"></div>`;
   document.getElementById('rbFoot').innerHTML = '';
@@ -19950,14 +19963,16 @@ function docxText(xml){
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   const body = doc.getElementsByTagName('w:body')[0];
   if(!body) return '';
-  const runs = node => {
+  // A paragraph's text; a text box in it adds its own lines to `boxes` (they follow the paragraph).
+  const runs = (node, boxes) => {
     let t = '';
     for(const c of node.childNodes){
       if(c.nodeType !== 1 || DOCX_SKIP.has(c.tagName)) continue; // properties: a tab stop there is no tab
       if(c.tagName === 'w:t') t += c.textContent;
       else if(c.tagName === 'w:tab') t += '\t';
       else if(c.tagName === 'w:br' || c.tagName === 'w:cr') t += '\n';
-      else t += runs(c);
+      else if(c.tagName === 'w:txbxContent') blocks(c, boxes);
+      else t += runs(c, boxes);
     }
     return t;
   };
@@ -19966,7 +19981,7 @@ function docxText(xml){
   const blocks = (node, out) => {
     for(const c of node.childNodes){
       if(c.nodeType !== 1) continue;
-      if(c.tagName === 'w:p') out.push(...runs(c).split('\n'));
+      if(c.tagName === 'w:p'){ const boxes = []; out.push(...runs(c, boxes).split('\n'), ...boxes); }
       else if(c.tagName === 'w:tbl') out.push(...table(c));
       else if(DOCX_WRAPPERS.has(c.tagName)) blocks(c, out);
     }
@@ -19974,7 +19989,10 @@ function docxText(xml){
   };
   const table = tbl => {
     const rows = kids(tbl, 'w:tr').map(tr => kids(tr, 'w:tc').map(tc => blocks(tc, []).map(l => l.trim()).filter(Boolean)));
-    if(rows.every(r => r.every(cell => cell.length <= 1))) return rows.map(r => r.map(cell => cell[0] || '').join('\t'));
+    // Column by column only when most cells under the header hold several lines (a column per day);
+    // otherwise a cell's extra lines (a two-line note) join with spaces and rows stay rows.
+    const body = rows.slice(1).flat();
+    if(!body.length || body.filter(cell => cell.length > 1).length * 2 < body.length) return rows.map(r => r.map(cell => cell.join(' ')).join('\t'));
     const lines = [], cols = Math.max(0, ...rows.map(r => r.length));
     for(let k = 0; k < cols; k++){ rows.forEach(r => { if(r[k]) lines.push(...r[k]); }); lines.push(''); }
     return lines;
@@ -19995,8 +20013,11 @@ async function readRoutineFile(file){
     if(/\.(?:txt|csv)$/.test(name) || /^text\/(?:plain|csv)$/.test(type)){
       // UTF-8 unless a byte-order mark says UTF-16 (Excel's "Unicode Text", Notepad's "Unicode").
       const bytes = new Uint8Array(await file.arrayBuffer());
+      // Not valid UTF-8: Windows-1252 (Excel's CSV on Windows), so "4×8" keeps its ×.
       const enc = bytes[0] === 0xFF && bytes[1] === 0xFE ? 'utf-16le' : bytes[0] === 0xFE && bytes[1] === 0xFF ? 'utf-16be' : 'utf-8';
-      return {ok: true, text: new TextDecoder(enc).decode(bytes).replace(/^\uFEFF/, ''), source: /csv/.test(name + type) ? 'csv' : 'txt'};
+      let text;
+      try{ text = new TextDecoder(enc, {fatal: true}).decode(bytes); }catch(e){ text = new TextDecoder('windows-1252').decode(bytes); }
+      return {ok: true, text: text.replace(/^\uFEFF/, ''), source: /csv/.test(name + type) ? 'csv' : 'txt'};
     }
   }catch(e){ return {ok: false, error: "That file couldn't be opened here. If it's in iCloud, open it once so it downloads, or copy the text and paste it."}; }
   return {ok: false, error: "That kind of file can't be read here. Use a .txt, .csv or Word (.docx) file, or paste the text."};
@@ -20008,7 +20029,35 @@ async function routineReadFile(file){
   if(!routineImport || !routineScreen || routineScreen.view !== 'import') return; // left the screen while it read
   if(!res.ok){ const e2 = document.getElementById('rbError'); if(e2) e2.textContent = res.error; return; }
   routineImport.text = res.text;
+  routineImport.source = res.source; // kept for Read it after Back, until the text is edited
   await routineReadPaste(res.source);
+}
+
+// v3.823 (UX-119): Photo or PDF? iOS reads text in photos and PDFs on the
+// phone (Live Text), with no key and nothing sent: three steps, then "Paste what
+// I copied" reads the clipboard on that tap (iOS asks to allow it). Refused or
+// empty, the paste box opens with the focus, so a long-press Paste works.
+// The steps name iPhone only on iOS.
+function routineIsIOS(){
+  const n = typeof navigator !== 'undefined' ? navigator : {};
+  return /iPhone|iPad|iPod/.test(n.userAgent || '') || (n.platform === 'MacIntel' && n.maxTouchPoints > 1);
+}
+function routineLiveTextHelp(){
+  const ios = routineIsIOS();
+  return `<b>${ios ? 'On iPhone, in about 10 seconds' : 'In about 10 seconds'}</b><ol>
+    <li>${ios ? 'Open the photo in Photos, or the PDF in Files.' : 'Open the photo or PDF on this device.'}</li>
+    <li>${ios ? `Tap <span class="rb-lt" role="img" aria-label="Live Text">${RB_IMPORT_ICON.liveText}</span>, or press` : 'Press'} and hold the text, then <b>Select All</b>.</li>
+    <li><b>Copy</b>, come back here, and tap Paste what I copied.</li></ol>
+    <button type="button" class="save-btn rb-help-btn" id="rbPastePhoto">Paste what I copied</button>`;
+}
+async function routinePasteCopied(){
+  let text = '';
+  try{ text = await navigator.clipboard.readText(); }catch(e){ text = ''; }
+  if(!routineImport || !routineScreen || routineScreen.view !== 'import') return;
+  if(String(text || '').trim()){ routineImport.text = text; routineImport.source = 'ocr'; return routineReadPaste('ocr'); } // Live Text: OCR repair (§2.5)
+  routineScreen = {view: 'paste', day: 0};
+  renderRoutineBuilder();
+  const ta = document.getElementById('rbPasteText'); if(ta) try{ ta.focus({preventScroll: true}); }catch(e){}
 }
 
 function openRoutineImportFromWeek(){
@@ -20064,6 +20113,14 @@ async function startRoutineFromReview(){
   try{ await startRoutine(); }
   catch(e){ const err = document.getElementById('rbError'); if(err) err.textContent = "That didn't save. Try again in a moment."; }
   finally{ if(routineDraft && btn && btn.isConnected) btn.disabled = false; } // a save that failed can be tried again
+  // A name problem can't be fixed here (no name field): the draft goes to the week, with the message and the name.
+  const err = document.getElementById('rbError'), msg = err && err.textContent;
+  if(routineDraft && msg && routineDraft.name && typeof validateCustomProgramName === 'function'
+    && !validateCustomProgramName(routineDraft.name, Object.keys(programs).map(k => programs[k].label)).ok){
+    routineImport = null; routineScreen = {view: 'week', day: 0}; renderRoutineBuilder();
+    const e2 = document.getElementById('rbError'); if(e2) e2.textContent = msg;
+    const n = document.getElementById('rbName'); if(n) try{ n.focus({preventScroll: true}); n.select(); }catch(x){}
+  }
 }
 
 function wireRoutineBuilder(){
@@ -20122,6 +20179,15 @@ function wireRoutineBuilder(){
       return closeRoutineBuilder();
     }
     if(t.id === 'rbSrcPaste'){ routineScreen = {view: 'paste', day: 0}; renderRoutineBuilder(); const ta = document.getElementById('rbPasteText'); if(ta) try{ ta.focus({preventScroll: true}); }catch(err){} return; }
+    if(t.id === 'rbSrcPhoto'){ // v3.823 (UX-119)
+      routineImport.photoOpen = !routineImport.photoOpen;
+      t.setAttribute('aria-expanded', String(routineImport.photoOpen));
+      const help = document.getElementById('rbPhotoHelp');
+      help.classList.toggle('open', routineImport.photoOpen);
+      help.inert = !routineImport.photoOpen; // closed, its button can't be reached
+      return;
+    }
+    if(t.id === 'rbPastePhoto') return routinePasteCopied();
     if(t.id === 'rbSrcFile'){ const f = document.getElementById('rbFileInput'); if(f){ f.value = ''; f.click(); } return; } // v3.822 (BL-141)
     if(t.id === 'rbSrcExport'){ closeRoutineBuilder(); const f = document.getElementById('importOtherAppInput'); if(f) f.click(); return; }
     if(t.id === 'rbPasteClip'){
@@ -20132,7 +20198,7 @@ function wireRoutineBuilder(){
       }catch(err){ document.getElementById('rbError').textContent = "Paste didn't work here. Press and hold in the box, then tap Paste."; }
       return;
     }
-    if(t.id === 'rbRead') return routineReadPaste('paste');
+    if(t.id === 'rbRead') return routineReadPaste(routineImport.source || 'paste');
     if(t.id === 'rvEdit'){ routineDraft = routineDraftFromReview(routineImport.review, routineDraft.from, routineDraft.name); routineImport = null; routineScreen = {view: 'week', day: 0}; return renderRoutineBuilder(); }
     if(t.id === 'rvStart') return startRoutineFromReview();
     if(routineScreen.view === 'review' && routineReviewClick(t)) return;
@@ -20214,7 +20280,7 @@ function wireRoutineBuilder(){
   root.addEventListener('input', (e) => {
     if(!routineDraft) return;
     if(e.target.id === 'rbSearch') renderRoutineResults();
-    else if(e.target.id === 'rbPasteText'){ routineImport.text = e.target.value; const b = document.getElementById('rbRead'); if(b) b.disabled = !e.target.value.trim(); } // v3.820 (UX-118)
+    else if(e.target.id === 'rbPasteText'){ routineImport.text = e.target.value; routineImport.source = 'paste'; const b = document.getElementById('rbRead'); if(b) b.disabled = !e.target.value.trim(); } // v3.820 (UX-118)
     else if(e.target.classList.contains('rv-q')){
       const di = Number(e.target.dataset.d), k = Number(e.target.dataset.k), x = routineImport.review.days[di].rows[k];
       x.search = e.target.value;
