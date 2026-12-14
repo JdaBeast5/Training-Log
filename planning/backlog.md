@@ -8908,7 +8908,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Acceptance criteria:**
   1. "4×400m" labels its field "m", and "1×5km" "km".
   2. Every other existing prescription returns the same unit as v3.798 (a snapshot over all programs).
-- **Status:** ready. **Slot 97k23.**
+- **Status:** blocked, needs the owner or exercise-auditor (2026-12-14). Built on `claude/auto-bl-145` (v3.827, check.sh green, no PR). Its review found the card's premise ("only the label changes") doesn't hold for weighted carries (Farmers Carry (Heavy) 3×30m, Suitcase Carry): they have no distance field, so a field labelled "m" invites typing 30, stored as reps, which feeds e1RM, volume and PRs (80 lb × 30 → e1RM ≈ 160 lb). **Decision needed:** give those rows a distance field (and keep them out of e1RM, volume and PRs), or keep the "reps" label on weighted distance rows. Also open: "2m rest" read as metres, "5k"/"miles" spellings, and the cover's "30yd yd". **Slot 97k23.**
 
 ## Hybrid Movement: kettlebells, full range and athleticism (exercise-auditor, 2026-12-13, against v3.798)
 
