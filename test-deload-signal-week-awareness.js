@@ -22,7 +22,8 @@ const chunks = [
   extractConst(src, 'DELOAD_CYCLE_WEEKS'),
   extractConst(src, 'RPE_BY_CYCLE_WEEK'),
   `var loadSuggestionMode = 'progression'; var weightUnit = 'lb';
-   function fmtWeight(v){ return v + ' lb'; }`,
+   function fmtWeight(v){ return v + ' lb'; }
+   function rpeTargetForDay(){ return 6; } // v3.807 (BL-130): a stub collaborator for the rpeCtx cases (progression mode draws no RPE badge)`,
   extractFunction(src, 'buildProgressBadge'),
 ];
 
@@ -32,12 +33,12 @@ const DELOAD_SIGNAL = {
 };
 const INCREASE_SIGNAL = {type: 'increase', message: '⬆ Hit 8+ reps at 185 lb for 2 sessions straight — add 5 lb next time.'};
 
-function buildBadge(signal, inDeloadWeek){
+function buildBadge(signal, inDeloadWeek, rpeCtx = null){
   const [result] = runSandbox(chunks, `
     __capture.push(buildProgressBadge({
       ex: {name:'Bench Press', sets:'3x6-8'}, signal: ${JSON.stringify(signal)},
       inDeloadWeek: ${inDeloadWeek}, priorTop: {weight:185, reps:8}, topRep: 8,
-      rpeCtx: null, sourceNote: '',
+      rpeCtx: ${JSON.stringify(rpeCtx)}, sourceNote: '',
     }));
   `);
   return result;
@@ -66,6 +67,22 @@ test('regression guard: an increase signal OUTSIDE a deload week is also complet
   const badge = buildBadge(INCREASE_SIGNAL, false);
   assert.match(badge.html, /Hit 8\+ reps at 185 lb for 2 sessions straight/, 'a normal increase signal must render its own message unchanged');
   assert.strictEqual(badge.direction, 'up');
+});
+
+// v3.807 (BL-130): the medical and senior plans keep their full sets in the
+// lighter week, so none of the three deload notes says sets are reduced
+// there; elsewhere they still do. Sabotage: drop fullSets, and it fails.
+test('BL-130: on medical and senior the lighter-week notes never say sets are reduced; on strength they still do', (assert)=>{
+  for(const program of ['medical', 'senior']){
+    const ctx = {program};
+    for(const [sig, name] of [[INCREASE_SIGNAL, 'increase'], [DELOAD_SIGNAL, 'deload'], [null, 'hint']]){
+      const b = buildBadge(sig, true, ctx);
+      assert.ok(b && /Deload week/.test(b.html), `anchor: ${program} ${name} note: ` + (b && b.html));
+      assert.doesNotMatch(b.html, /already reduced|sets are already/, `${program} ${name}`);
+    }
+  }
+  for(const [sig, name] of [[INCREASE_SIGNAL, 'increase'], [DELOAD_SIGNAL, 'deload'], [null, 'hint']])
+    assert.match(buildBadge(sig, true, {program: 'strength'}).html, /already reduced/, 'strength ' + name);
 });
 
 run();
