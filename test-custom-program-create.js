@@ -37,12 +37,18 @@ const builder = html.match(/<div class="routine-builder" id="routineBuilder"[\s\
 if(!builder) throw new Error('#routineBuilder markup not found');
 const SRC = [
   ...['CUSTOM_PROGRAM_MAX', 'CUSTOM_PROGRAM_MAX_DAYS', 'CUSTOM_PROGRAM_KEY', 'CUSTOM_PROGRAM_PREFIX', 'CUSTOM_PLATES',
-    'RB_CHEVRON', 'RB_DAY_NAMES', 'ICONS'].map(n => extractConst(html, n)),
+    'RB_CHEVRON', 'RB_DAY_NAMES', 'ICONS',
+    // 2026-12-14 (v3.814, UX-116): the week view's constants.
+    'RB_WEEKDAYS', 'RB_NEW_WEEK', 'RB_MOON', 'plural'].map(n => extractConst(html, n)),
   ...['isCustomProgramKey', 'newCustomProgramKey', 'makeCustomProgram', 'validateCustomProgramName', 'readCustomPrograms',
     'writeCustomPrograms', 'installCustomPrograms', 'createCustomProgram', 'saveActiveProgram', 'loadDayOrder',
     'loadWeekProgress', 'renderTabs', 'enterProgram', 'wireCustomProgramUI', 'renderCustomProgramList', 'escapeHtml', 'icon',
-    'routineSetsCount', 'routineSummaryLine', 'routineDefaultName', 'routinePlate', 'openRoutineBuilder', 'closeRoutineBuilder',
-    'renderRoutineBuilder', 'renderRoutineDay', 'renderRoutineList', 'renderRoutineResults', 'routineReadDayName', 'renderRoutineSummary',
+    'routineSetsCount', 'routineDefaultName', 'routinePlate', 'openRoutineBuilder', 'closeRoutineBuilder',
+    'renderRoutineBuilder', 'renderRoutineDay', 'renderRoutineList', 'renderRoutineResults', 'routineReadDayName',
+    // 2026-12-14 (v3.814, UX-116): the week replaces the summary.
+    'routineDayName', 'routineDaySets', 'routineDayMeta', 'routineWeekLine', 'routinePruneWeek', 'routineDot', 'routineCanAddDay', 'routineAddDay',
+    'renderRoutineWeek', 'routineCopyName', 'renderRoutineSheet', 'openRoutineSheet', 'closeRoutineSheet', 'routinePut', 'routineRemoveDay', 'routinePlaceUnscheduled', 'routineOrphaned',
+    'cleanRoutineSchedule', 'customRestDay',
     'startRoutine', 'wireRoutineBuilder'].map(n => extractFunction(html, n)),
 ].join('\n');
 
@@ -68,7 +74,7 @@ function boot(){
     var activeDay = 'd5';
     var reorderMode = false;
     var weekProgress = { d5: true, d6: true };
-    var exerciseLocationIndex = null, routineDraft = null, routineScreen = null, APP_NAME = 'Platestep';
+    var exerciseLocationIndex = null, routineDraft = null, routineScreen = null, routineSheet = null, APP_NAME = 'Platestep';
     const EXERCISE_SUGGEST_MIN_CHARS = 2;
     async function saveCustomExercises(){} async function getCustomExercises(){ return []; } function closeQuickStart(){} async function saveDaysPerWeekPref(){}
     function getTodayKey(){ return '2026-11-30'; }
@@ -90,10 +96,15 @@ function boot(){
 }
 const settle = async w => { for(let i = 0; i < 20; i++) await new Promise(r => w.setTimeout(r, 0)); };
 // "Build a new routine", n days (Next day between them), Finish, the name, Start.
+// 2026-12-14 (v3.814, UX-116): the builder opens on the week (Mon, Wed, Fri); "In
+// order" makes the days plain Day 1..N, and row 1 opens Day 1. n >= 3 here
+// except the failed-name case, which only checks the error.
 async function build(w, name, n){
   const $ = id => w.document.getElementById(id);
   $('buildRoutineBtn').click();
   await settle(w);
+  w.document.querySelector('.rb-mode-btn[data-mode="order"]').click();
+  w.document.querySelector('.rb-wk-open[data-day="0"]').click();
   for(let i = 1; i < n; i++) $('rbNext').click();
   $('rbFinish').click();
   $('rbName').value = name;

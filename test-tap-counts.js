@@ -35,7 +35,10 @@ const PARENT_TAPS = {logRecentFood: 1, logReadySet: 1,
   changeProgram: 2,
   // 2026-12-07 (v3.745, UX-74): first run to a saved 4-day x 6-exercise routine. A new action; the ceiling is the
   // design-engineer's 40 (34 with the per-day autofocus). Before it: 113 taps, 48 typed fields and a relaunch.
-  buildRoutine4x6: 40};
+  buildRoutine4x6: 40,
+  // 2026-12-14 (v3.814, UX-116): a 3-workout PPL over 6 days (3 workouts of 6 lifts, each copied once as the same
+  // workout) from "Build a new routine" to saved. A new action; the spec's ceiling is 40. Measured: 36.
+  buildWeekPPL: 40};
 
 function statement(startText){
   const i = src.indexOf(startText);
@@ -220,6 +223,17 @@ test('UX-74: first run to a saved 4 × 6 routine (I have my own routine, a chip 
   assert.strictEqual(b.w.eval('activeProgram'), Object.keys(map)[0], 'anchor: and entered');
   for(let i = 1; i <= 4; i++) assert.strictEqual(JSON.parse(b.store.get(`custom-ex:${Object.keys(map)[0]}:d${i}`)).length, 6, 'anchor: 6 lifts on d' + i);
   assert.ok(b.taps() <= PARENT_TAPS.buildRoutine4x6, `taps ${b.taps()} > ${PARENT_TAPS.buildRoutine4x6}`);
+});
+
+test('UX-116: a 3-workout PPL over 6 days, each workout copied once, from "Build a new routine" to saved, takes at most 40 taps', async (assert)=>{
+  const { boot } = require('./test-routine-builder.js');
+  const { buildWeekPPL } = require('./test-routine-week.js');
+  const b = boot();
+  await buildWeekPPL(b);
+  const map = JSON.parse(b.store.get('custom-programs'));
+  assert.strictEqual(Object.keys(map).length, 1, 'anchor: the routine was saved');
+  assert.strictEqual(map[Object.keys(map)[0]].schedule.week.filter(Boolean).length, 6, 'anchor: six training days');
+  assert.ok(b.taps() <= PARENT_TAPS.buildWeekPPL, `taps ${b.taps()} > ${PARENT_TAPS.buildWeekPPL}`);
 });
 
 run();
