@@ -8670,7 +8670,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** new optional fields on `custom-ex:` entries. No migration.
 - **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k12.** Owner confirmed in the builder session 2026-12-14 ("Go"). **done (v3.815, PR #448).** Its user-facing What's New moves to UX-117 (nothing sets the fields until then).
 
-### UX-117: The day editor: each row has sets, reps, rest, RPE and a note, and rows can be grouped
+### UX-117: The day editor: each row has sets, reps, rest, RPE and a note, and rows can be grouped — **done (v3.818, PR #451)**
 - **Why:** frame 2. The day screen's row is a name plus one "3×8-12" box (`renderRoutineList` 18727).
 - **Change:**
   1. **A collapsed row** reads "Overhead Press ✓ Library · 3 × 8–10 · rest 2:00 · RPE 8". A lift with no library match reads "Your own" (BL-90's rule).
@@ -8692,7 +8692,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (`renderRoutineList`, `renderRoutineDay`, the builder CSS; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, the harness.
 - **Risk:** medium (it's a dense row). Every target is ≥ 44 px, with VoiceOver names such as "Bench Press, rest, 3 minutes".
 - **Stored data:** BL-139's fields only.
-- **Status:** ready (after BL-139). **Slot 97k13.**
+- **Status:** done (v3.818, PR #451). Sets × reps stays one field (BL-91's string), not two. Carries BL-139's What's New. **Slot 97k13.**
 
 ### BL-140: Read a written routine: text in, a draft out
 - **Why:** the owner's upload ask. BL-94 parked paste until it could share one parser with MKT-10. The owner's 2026-12-13 pick brings paste forward, so this **is** that one parser, and MKT-10 reuses it.

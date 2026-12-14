@@ -2212,8 +2212,26 @@
   .rb-chip[aria-pressed="true"]{background:var(--text); color:var(--ground);}
   .rb-count-row{display:flex; justify-content:space-between; font-size:13px; color:var(--text-2); margin:12px 0 2px;}
   .rb-list{list-style:none; margin:0; padding:0;}
-  .rb-row{display:flex; align-items:center; gap:8px; min-height:58px; border-bottom:1px solid var(--rule);}
-  .rb-row-name{flex:1; min-width:0; font-size:16px; font-weight:600;}
+  /* v3.818 (UX-117): a row is its header (name and the stored line) and, open, its fields. */
+  .rb-row{border-bottom:1px solid var(--rule);}
+  .rb-row-head{display:flex; flex-direction:column; align-items:flex-start; gap:2px; width:100%; min-height:58px; padding:8px 0; border:0; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+  .rb-row-name{font-size:16px; font-weight:600;}
+  .rb-row-meta{font-size:13px; color:var(--text-2); font-variant-numeric:tabular-nums;}
+  .rb-row-note{font-size:13px; color:var(--text-2); font-style:italic;}
+  .rb-row-more{display:flex; flex-direction:column; gap:10px; padding:2px 0 12px;}
+  .rb-fields{display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px;}
+  .rb-field{display:flex; flex-direction:column; gap:4px; font-size:12px; color:var(--text-2);}
+  .rb-field input{min-height:44px; box-sizing:border-box; width:100%; padding:0 10px; border-radius:12px; border:1px solid var(--text-3); background:none; color:var(--text); font:inherit; font-size:15px;}
+  .rb-field input:placeholder-shown{border-style:dashed;}
+  .rb-field input[aria-invalid="true"]{border-color:var(--negative);}
+  .rb-row-acts{display:flex; align-items:center; gap:6px;}
+  .rb-row-acts .rb-remove{margin-left:auto;}
+  .rb-act{min-height:44px; padding:0 12px; border-radius:12px; border:1px solid var(--text-3); background:none; color:var(--text); font:inherit; font-size:14px; font-weight:600; cursor:pointer;}
+  .rb-groupbox{border-left:3px solid var(--text); padding-left:10px; margin:6px 0; list-style:none;}
+  .rb-group-head{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding-top:6px;}
+  .rb-group-kind{font-size:13px; font-weight:700;}
+  .rb-group-rest{font-size:13px; color:var(--text-2); padding:2px 8px; border-radius:999px; background:var(--surface-2);}
+  .rb-group-head .rb-ungroup{margin-left:auto;}
   .rb-sets{width:96px; min-height:44px; border-radius:12px; border:1px solid var(--text-3); background:none; color:var(--text);
     font:inherit; font-size:15px; font-weight:600; text-align:center; font-variant-numeric:tabular-nums;}
   .rb-sets[aria-invalid="true"]{border-color:var(--negative);}
@@ -8334,7 +8352,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.817';
+const APP_VERSION = '3.818';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10647,6 +10665,10 @@ const WHATS_NEW = {
   ]},
   '3.817': { headline: 'Imports know more names', points: [
     'Bringing in history from Strong or Hevy now matches more of how people write lifts ("OHP", "RDL", "chin up"), and a dumbbell lateral raise lands on Lateral Raise.',
+  ]},
+  '3.818': { headline: 'Your rest, your effort, your notes', points: [
+    'In your own routine, tap a lift to set its own rest, an RPE target and a note like "pause on chest". The rest timer, the target and the note all follow it.',
+    'Group two lifts into a superset, or three or more into a circuit.',
   ]},
 };
 
@@ -19080,7 +19102,7 @@ async function openRoutineBuilder(from, key){
   renderRoutineBuilder();
 }
 function closeRoutineBuilder(){
-  routineDraft = null; routineScreen = null; routineSheet = null;
+  routineDraft = null; routineScreen = null; routineSheet = null; routineOpenRow = null;
   const sheet = document.getElementById('rbSheet');
   if(sheet){ sheet.hidden = true; sheet.innerHTML = ''; }
   const el = document.getElementById('routineBuilder');
@@ -19118,14 +19140,142 @@ function renderRoutineDay(){
   // The search takes the keyboard on each day, so the first pick is one tap.
   try{ document.getElementById('rbSearch').focus({preventScroll: true}); }catch(e){}
 }
+// v3.818 (UX-117): the day editor's rows (frame 2). A collapsed row reads
+// "Library · 3×8-12 · rest 3:00 · RPE 8" from the stored values (words, no ✓: the glyph rule); tapping it
+// opens (expand-wrap) its fields: Sets × reps (BL-91's rule), Rest, RPE and a
+// note (BL-139's fields), and Move up, Group with next and Remove. Groups are
+// spans: two rows are a superset (superTag on the first), three or more a
+// circuit (BL-101's group on the first), rewritten after every change.
+let routineOpenRow = null; // the open row's exercise object (one at a time)
+const RB_SUPERSET_TAG = 'Superset with next';
+function routineFmtRest(sec){ return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; }
+// "3 minutes", "45 seconds", "1 minute 30 seconds", for VoiceOver.
+function routineSpokenRest(sec){
+  const m = Math.floor(sec / 60), r = sec % 60;
+  return [m ? `${m} minute${m === 1 ? '' : 's'}` : '', r ? `${r} second${r === 1 ? '' : 's'}` : ''].filter(Boolean).join(' ');
+}
+// "3:00", "180", "180s", "2 min", "2.5 min" -> seconds (15-900); '' -> null; anything else -> undefined.
+function routineParseRest(v){
+  const t = String(v || '').trim().toLowerCase();
+  if(!t) return null;
+  let m, sec;
+  if((m = /^(\d{1,2}):([0-5]\d)$/.exec(t))) sec = Number(m[1]) * 60 + Number(m[2]);
+  else if((m = /^(\d+(?:\.\d+)?)\s*(?:m|min|mins|minutes?)$/.exec(t))) sec = Math.round(Number(m[1]) * 60);
+  else if((m = /^(\d+)\s*(?:s|sec|secs|seconds?)?$/.exec(t))) sec = Number(m[1]);
+  return sec >= 15 && sec <= 900 ? sec : undefined;
+}
+// "8", "7.5", "7-8" -> {kind:'rpe', min, max} (RPE 5-10); "2 RIR", "1-2 RIR" ->
+// {kind:'rir'} (0-5); '' -> null; else undefined.
+function routineParseRpe(v){
+  let t = String(v || '').trim().replace(/^rpe\s*/i, '').replace(/[–—]/g, '-');
+  if(!t) return null;
+  const rir = /\s*rir$/i.test(t);
+  t = t.replace(/\s*rir$/i, '');
+  const m = /^(\d+(?:\.5)?)(?:\s*-\s*(\d+(?:\.5)?))?$/.exec(t);
+  if(!m) return undefined;
+  const lo = Number(m[1]), hi = Number(m[2] || m[1]);
+  const [a, z] = rir ? [0, 5] : [5, 10];
+  return lo >= a && hi <= z && lo <= hi ? {kind: rir ? 'rir' : 'rpe', min: lo, max: hi} : undefined;
+}
+function routineEffortText(e){
+  if(!e) return '';
+  const span = e.max != null && e.max !== e.min ? `${e.min}-${e.max}` : `${e.min}`;
+  return e.kind === 'rir' ? `${span} RIR` : span;
+}
+// The list's groups as spans [{start, size, roundRest}], from the stored tags.
+// Any of BL-101's kinds (circuit, flow, interval, rehab) keeps its own group
+// object (its rests, work, rounds); only its size follows the edit.
+function routineSpans(list){
+  const spans = [];
+  for(let i = 0; i < list.length;){
+    const e = list[i], left = list.length - i;
+    const g = e.group && (typeof ROUND_GROUP_KINDS === 'undefined' || ROUND_GROUP_KINDS.has(e.group.kind)) ? e.group : null;
+    const size = Math.min(left, g ? Math.max(1, Number(g.size) || 1) : e.superTag ? 2 : 1);
+    if(g || size >= 2) spans.push({start: i, size, g: g ? {...g} : null});
+    i += size;
+  }
+  return spans;
+}
+function routineApplySpans(list, spans){
+  list.forEach(e => { delete e.superTag; delete e.group; });
+  spans.forEach(sp => {
+    const g = sp.g && !(sp.g.kind === 'circuit' && sp.size < 3) ? sp.g : null;
+    if(g && (sp.size >= 2 || g.kind === 'interval')) list[sp.start].group = {...g, size: sp.size};
+    else if(sp.size === 2) list[sp.start].superTag = RB_SUPERSET_TAG;
+    else if(sp.size >= 3) list[sp.start].group = {kind: 'circuit', size: sp.size, roundRest: 60};
+  });
+}
+function routineSpanOf(spans, k){ return spans.find(sp => k >= sp.start && k < sp.start + sp.size) || null; }
+// "Group with next": row k joins whatever row k+1 is in, or starts a superset with it.
+function routineGroupWithNext(list, k){
+  if(k + 1 >= list.length) return;
+  const spans = routineSpans(list);
+  const a = routineSpanOf(spans, k) || {start: k, size: 1}, b = routineSpanOf(spans, k + 1) || {start: k + 1, size: 1};
+  if(a === b) return; // already together: only a group's last row offers this
+  const g = a.g || b.g;
+  const merged = {start: a.start, size: a.size + b.size, g: g && g.kind === 'circuit' ? g : (a.size + b.size >= 3 ? {kind: 'circuit', roundRest: (g && g.roundRest) || 60} : g)};
+  routineApplySpans(list, spans.filter(sp => sp !== a && sp !== b).concat(merged).sort((x, y) => x.start - y.start));
+}
+function routineUngroup(list, start){ routineApplySpans(list, routineSpans(list).filter(sp => sp.start !== start)); }
+// Remove row k: its group shrinks (a pair loses its tag), later groups move up.
+function routineRemoveRow(list, k){
+  const spans = routineSpans(list).map(sp => sp.start + sp.size <= k ? sp : sp.start > k ? {...sp, start: sp.start - 1} : {...sp, size: sp.size - 1})
+    .filter(sp => sp.size >= 1 && !(sp.size === 1 && !(sp.g && sp.g.kind === 'interval')));
+  list.splice(k, 1);
+  routineApplySpans(list, spans);
+}
+// Move row k up one: any group either row is in is undone first.
+function routineMoveUp(list, k){
+  const spans = routineSpans(list).filter(sp => !routineSpanOf([sp], k) && !routineSpanOf([sp], k - 1));
+  [list[k - 1], list[k]] = [list[k], list[k - 1]];
+  routineApplySpans(list, spans);
+}
+// "Library · 3×8-12 · rest 3:00 · RPE 8": the stored values, as written.
+function routineRowLine(e){
+  const known = typeof exerciseInfo !== 'undefined' && exerciseInfo[e.name];
+  return [known ? 'Library' : 'Your own', e.sets || '', e.rest ? `rest ${routineFmtRest(e.rest)}` : '', e.effort ? (e.effort.kind === 'rir' ? routineEffortText(e.effort) : `RPE ${routineEffortText(e.effort)}`) : '']
+    .filter(Boolean).join(' · ');
+}
+function routineRowHtml(e, k, last){ // last: no "Group with next" (the list's last row, or not a group's last row)
+  const open = routineOpenRow === e, nm = escapeHtml(e.name);
+  return `<li class="rb-row${open ? ' is-open' : ''}" data-k="${k}">
+      <button type="button" class="rb-row-head" data-k="${k}" aria-expanded="${open}" aria-controls="rbRowMore${k}">
+        <span class="rb-row-name">${nm}</span><span class="rb-row-meta">${escapeHtml(routineRowLine(e))}</span>${e.note ? `<span class="rb-row-note">${escapeHtml(e.note)}</span>` : ''}</button>
+      <div class="expand-wrap${open ? ' open' : ''}" id="rbRowMore${k}"><div class="rb-row-more">
+        <div class="rb-fields">
+          <label class="rb-field"><span>Sets × reps</span><input type="text" class="rb-sets" data-k="${k}" value="${escapeHtml(e.sets || '')}" inputmode="text" autocomplete="off" aria-label="${nm} sets and reps"></label>
+          <label class="rb-field"><span>Rest</span><input type="text" class="rb-rest" data-k="${k}" value="${e.rest ? routineFmtRest(e.rest) : ''}" placeholder="2:00" inputmode="text" autocomplete="off" aria-label="${nm}, rest${e.rest ? `, ${routineSpokenRest(e.rest)}` : ''}"></label>
+          <label class="rb-field"><span>RPE</span><input type="text" class="rb-rpe" data-k="${k}" value="${escapeHtml(routineEffortText(e.effort))}" placeholder="–" inputmode="text" autocomplete="off" aria-label="${nm}, RPE target"></label>
+        </div>
+        <label class="rb-field rb-field-note"><span>Note</span><input type="text" class="rb-note" data-k="${k}" value="${escapeHtml(e.note || '')}" maxlength="140" placeholder="Pause on chest" autocomplete="off" aria-label="${nm}, note"></label>
+        <div class="rb-row-acts">
+          ${k > 0 ? `<button type="button" class="rb-icon-btn rb-up" data-k="${k}" aria-label="Move ${nm} up">${icon('arrowUp')}</button>` : ''}
+          ${last ? '' : `<button type="button" class="rb-act rb-group" data-k="${k}" aria-label="Group ${nm} with the next lift">Group with next</button>`}
+          <button type="button" class="rb-icon-btn rb-remove" data-k="${k}" aria-label="Remove ${nm}">${icon('close')}</button>
+        </div>
+      </div></div></li>`;
+}
 function renderRoutineList(){
   const list = routineDraft.days[routineScreen.day].exercises;
   document.getElementById('rbCount').textContent = String(list.length);
-  document.getElementById('rbList').innerHTML = list.map((e, k) => `<li class="rb-row" data-k="${k}">
-      <span class="rb-row-name">${escapeHtml(e.name)}</span>
-      ${k > 0 ? `<button type="button" class="rb-icon-btn rb-up" data-k="${k}" aria-label="Move ${escapeHtml(e.name)} up">${icon('arrowUp')}</button>` : ''}
-      <input type="text" class="rb-sets" data-k="${k}" value="${escapeHtml(e.sets || '')}" inputmode="text" autocomplete="off" aria-label="${escapeHtml(e.name)} sets and reps">
-      <button type="button" class="rb-icon-btn rb-remove" data-k="${k}" aria-label="Remove ${escapeHtml(e.name)}">${icon('close')}</button></li>`).join('');
+  const spans = routineSpans(list);
+  const html = [];
+  for(let k = 0; k < list.length;){
+    const sp = routineSpanOf(spans, k);
+    if(!sp){ html.push(routineRowHtml(list[k], k, k === list.length - 1)); k++; continue; }
+    const rows = [];
+    for(let j = sp.start; j < sp.start + sp.size; j++) rows.push(routineRowHtml(list[j], j, j === list.length - 1 || j < sp.start + sp.size - 1));
+    const lastEx = list[sp.start + sp.size - 1];
+    const pair = !sp.g;
+    const restSec = pair ? (typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(lastEx) : null) : (sp.g.roundRest || null);
+    const chip = restSec ? (pair ? `Rest ${routineFmtRest(restSec)} after both` : `Rest ${routineFmtRest(restSec)} per round`) : '';
+    const kindName = pair ? 'Superset' : `${sp.g.kind.charAt(0).toUpperCase() + sp.g.kind.slice(1)} · ${sp.size} lift${sp.size === 1 ? '' : 's'}`;
+    html.push(`<li class="rb-groupbox" data-start="${sp.start}"><div class="rb-group-head"><span class="rb-group-kind">${kindName}</span>`
+      + `${chip ? `<span class="rb-group-rest">${chip}</span>` : ''}<button type="button" class="rb-act rb-ungroup" data-start="${sp.start}">Ungroup</button></div>`
+      + `<ul class="rb-list rb-group-rows">${rows.join('')}</ul></li>`);
+    k = sp.start + sp.size;
+  }
+  document.getElementById('rbList').innerHTML = html.join('');
 }
 // The name with each typed word's start in bold, as the render shows "Lat Pulldown".
 function routineMatchHtml(name, q){
@@ -19479,12 +19629,18 @@ function wireRoutineBuilder(){
       return;
     }
     if(t.classList.contains('rb-result') || t.classList.contains('rb-own')) return routineAddExercise(t.dataset.name);
-    if(t.classList.contains('rb-remove')){ day.exercises.splice(Number(t.dataset.k), 1); renderRoutineList(); renderRoutineResults(); return; }
-    if(t.classList.contains('rb-up')){
-      const k = Number(t.dataset.k);
-      [day.exercises[k - 1], day.exercises[k]] = [day.exercises[k], day.exercises[k - 1]];
-      return renderRoutineList();
+    if(t.classList.contains('rb-remove')){ routineRemoveRow(day.exercises, Number(t.dataset.k)); renderRoutineList(); renderRoutineResults(); return; }
+    if(t.classList.contains('rb-up')){ routineMoveUp(day.exercises, Number(t.dataset.k)); return renderRoutineList(); }
+    // v3.818 (UX-117): open a row, group, ungroup.
+    if(t.classList.contains('rb-row-head')){
+      const e = day.exercises[Number(t.dataset.k)];
+      routineOpenRow = routineOpenRow === e ? null : e;
+      renderRoutineList();
+      const again = document.querySelector(`#rbList .rb-row-head[data-k="${t.dataset.k}"]`); if(again) again.focus();
+      return;
     }
+    if(t.classList.contains('rb-group')){ routineGroupWithNext(day.exercises, Number(t.dataset.k)); return renderRoutineList(); }
+    if(t.classList.contains('rb-ungroup')){ routineUngroup(day.exercises, Number(t.dataset.start)); return renderRoutineList(); }
     if(t.id === 'rbNext'){
       routineReadDayName();
       const next = routineScreen.day + 1;
@@ -19519,10 +19675,35 @@ function wireRoutineBuilder(){
   });
   // BL-91's rule: sets × reps or minutes; anything else goes back to what it was.
   root.addEventListener('change', (e) => {
-    if(!routineDraft || !e.target.classList.contains('rb-sets')) return;
+    if(!routineDraft) return;
+    // v3.818 (UX-117): Rest, RPE and the note (BL-139's fields). An empty field removes the field; anything unreadable goes back.
+    const cls = e.target.classList;
+    if(cls.contains('rb-rest') || cls.contains('rb-rpe') || cls.contains('rb-note')){
+      const ex = routineDraft.days[routineScreen.day].exercises[Number(e.target.dataset.k)];
+      if(cls.contains('rb-note')){ const v = e.target.value.trim().slice(0, 140); if(v) ex.note = v; else delete ex.note; }
+      else{
+        const isRest = cls.contains('rb-rest'), v = isRest ? routineParseRest(e.target.value) : routineParseRpe(e.target.value);
+        const field = isRest ? 'rest' : 'effort';
+        if(v === undefined){ e.target.setAttribute('aria-invalid', 'true'); e.target.value = isRest ? (ex.rest ? routineFmtRest(ex.rest) : '') : routineEffortText(ex.effort); return; }
+        e.target.removeAttribute('aria-invalid');
+        if(v === null) delete ex[field]; else ex[field] = v;
+      }
+      const head = document.querySelector(`#rbList .rb-row-head[data-k="${e.target.dataset.k}"]`);
+      if(head){
+        head.querySelector('.rb-row-meta').textContent = routineRowLine(ex);
+        let noteEl = head.querySelector('.rb-row-note');
+        if(ex.note && !noteEl){ noteEl = document.createElement('span'); noteEl.className = 'rb-row-note'; head.appendChild(noteEl); }
+        if(noteEl){ if(ex.note) noteEl.textContent = ex.note; else noteEl.remove(); }
+      }
+      return;
+    }
+    if(!cls.contains('rb-sets')) return;
     const ex = routineDraft.days[routineScreen.day].exercises[Number(e.target.dataset.k)];
     const v = e.target.value.trim().replace(/^(\d+)\s*[xX]\s*/, '$1×');
-    if(hasNumericSetPrefix(v) || /^\d+(?:-\d+)?\s*min\b/i.test(v)){ ex.sets = v; e.target.value = v; e.target.removeAttribute('aria-invalid'); }
+    if(hasNumericSetPrefix(v) || /^\d+(?:-\d+)?\s*min\b/i.test(v)){
+      ex.sets = v; e.target.value = v; e.target.removeAttribute('aria-invalid');
+      const meta = document.querySelector(`#rbList .rb-row-head[data-k="${e.target.dataset.k}"] .rb-row-meta`); if(meta) meta.textContent = routineRowLine(ex); // v3.818 (UX-117)
+    }
     else{ e.target.value = ex.sets; e.target.setAttribute('aria-invalid', 'true'); }
   });
   // Enter in the search adds the first result, as a tap on it would.

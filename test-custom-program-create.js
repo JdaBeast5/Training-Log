@@ -39,7 +39,7 @@ const SRC = [
   ...['CUSTOM_PROGRAM_MAX', 'CUSTOM_PROGRAM_MAX_DAYS', 'CUSTOM_PROGRAM_KEY', 'CUSTOM_PROGRAM_PREFIX', 'CUSTOM_PLATES',
     'RB_CHEVRON', 'RB_DAY_NAMES', 'ICONS',
     // 2026-12-14 (v3.814, UX-116): the week view's constants.
-    'RB_WEEKDAYS', 'RB_NEW_WEEK', 'RB_MOON', 'plural'].map(n => extractConst(html, n)),
+    'RB_WEEKDAYS', 'RB_NEW_WEEK', 'RB_MOON', 'plural', 'RB_SUPERSET_TAG'].map(n => extractConst(html, n)),
   ...['isCustomProgramKey', 'newCustomProgramKey', 'makeCustomProgram', 'validateCustomProgramName', 'readCustomPrograms',
     'writeCustomPrograms', 'installCustomPrograms', 'createCustomProgram', 'saveActiveProgram', 'loadDayOrder',
     'loadWeekProgress', 'renderTabs', 'enterProgram', 'wireCustomProgramUI', 'renderCustomProgramList', 'escapeHtml', 'icon',
@@ -48,6 +48,8 @@ const SRC = [
     // 2026-12-14 (v3.814, UX-116): the week replaces the summary.
     'routineDayName', 'routineDaySets', 'routineDayMeta', 'routineWeekLine', 'routinePruneWeek', 'routineDot', 'routineCanAddDay', 'routineAddDay',
     'renderRoutineWeek', 'routineCopyName', 'renderRoutineSheet', 'openRoutineSheet', 'closeRoutineSheet', 'routinePut', 'routineRemoveDay', 'routinePlaceUnscheduled', 'routineOrphaned',
+  // 2026-12-14 (v3.818, UX-117): the day editor's rows and groups.
+  'routineFmtRest', 'routineSpokenRest', 'routineParseRest', 'routineParseRpe', 'routineEffortText', 'routineSpans', 'routineApplySpans', 'routineSpanOf', 'routineGroupWithNext', 'routineUngroup', 'routineRemoveRow', 'routineMoveUp', 'routineRowLine', 'routineRowHtml',
     'cleanRoutineSchedule', 'customRestDay',
     'startRoutine', 'wireRoutineBuilder'].map(n => extractFunction(html, n)),
 ].join('\n');
@@ -74,7 +76,7 @@ function boot(){
     var activeDay = 'd5';
     var reorderMode = false;
     var weekProgress = { d5: true, d6: true };
-    var exerciseLocationIndex = null, routineDraft = null, routineScreen = null, routineSheet = null, APP_NAME = 'Platestep';
+    var exerciseLocationIndex = null, routineDraft = null, routineScreen = null, routineSheet = null, routineOpenRow = null, APP_NAME = 'Platestep';
     const EXERCISE_SUGGEST_MIN_CHARS = 2;
     async function saveCustomExercises(){} async function getCustomExercises(){ return []; } function closeQuickStart(){} async function saveDaysPerWeekPref(){}
     function getTodayKey(){ return '2026-11-30'; }

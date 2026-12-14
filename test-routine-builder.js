@@ -43,7 +43,7 @@ const CONSTS = ['RAW_PREFIX', 'CUSTOM_PROGRAM_MAX', 'CUSTOM_PROGRAM_MAX_DAYS', '
   'NEW_PROFILE_SESSION_KEY', 'SINGLE_JOINT_EXERCISES', 'EXERCISE_NAME_ALIASES', 'EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS', 'ICONS',
   'RB_CHEVRON', 'RB_DAY_NAMES', 'RB_CATEGORY_LABELS',
   // 2026-12-14 (v3.814, UX-116): the week view's constants.
-  'RB_WEEKDAYS', 'RB_NEW_WEEK', 'RB_MOON', 'plural'];
+  'RB_WEEKDAYS', 'RB_NEW_WEEK', 'RB_MOON', 'plural', 'RB_SUPERSET_TAG', 'ROUND_GROUP_KINDS'];
 const FNS = ['escapeHtml', 'exerciseCategoryLabel' /* v3.771 (UX-105): the result row's category */, 'icon', 'isCustomProgramKey', 'newCustomProgramKey', 'makeCustomProgram', 'validateCustomProgramName', 'readCustomPrograms',
   'writeCustomPrograms', 'installCustomPrograms', 'createCustomProgram', 'deleteCustomProgram', 'saveActiveProgram', 'loadDayOrder', 'loadWeekProgress',
   'renderTabs', 'enterProgram', 'saveDaysPerWeekPref', 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'exerciseNameIndex',
@@ -52,6 +52,8 @@ const FNS = ['escapeHtml', 'exerciseCategoryLabel' /* v3.771 (UX-105): the resul
   // 2026-12-14 (v3.814, UX-116): the week replaces the summary (routineSummaryLine is gone); BL-138's schedule helpers save it.
   'routineDayName', 'routineDaySets', 'routineDayMeta', 'routineWeekLine', 'routinePruneWeek', 'routineDot', 'routineCanAddDay', 'routineAddDay',
   'renderRoutineWeek', 'routineCopyName', 'renderRoutineSheet', 'openRoutineSheet', 'closeRoutineSheet', 'routinePut', 'routineRemoveDay', 'routinePlaceUnscheduled', 'routineOrphaned',
+  // 2026-12-14 (v3.818, UX-117): the day editor's rows and groups.
+  'routineFmtRest', 'routineSpokenRest', 'routineParseRest', 'routineParseRpe', 'routineEffortText', 'routineSpans', 'routineApplySpans', 'routineSpanOf', 'routineGroupWithNext', 'routineUngroup', 'routineRemoveRow', 'routineMoveUp', 'routineRowLine', 'routineRowHtml',
   'cleanRoutineSchedule', 'customRestDay',
   'openRoutineBuilder', 'closeRoutineBuilder', 'renderRoutineBuilder', 'renderRoutineDay', 'renderRoutineList', 'routineMatchHtml', 'renderRoutineResults',
   'routineAddExercise', 'routineReadDayName', 'updateCustomProgram', 'startRoutine', 'wireRoutineBuilder'];
@@ -77,7 +79,7 @@ function boot(patch){
     var programs = { strength: { label: 'Strength & Size', days: STRENGTH_DAYS } };
     var activeProgram = 'strength', dayDefs = programs.strength.days, dayOrder = Object.keys(dayDefs), activeDay = 'd5';
     var reorderMode = false, weekProgress = {}, daysPerWeekPref = null, exerciseLocationIndex = null, _exNameIndex = null, APP_NAME = 'Platestep';
-    var routineDraft = null, routineScreen = null, routineSheet = null, quickStartAnswers = null;
+    var routineDraft = null, routineScreen = null, routineSheet = null, routineOpenRow = null, quickStartAnswers = null;
     function getTodayKey(){ return '2026-12-07'; }
     function getDayPlateClass(){ return 'plate-blue'; } function dayGlyphSvg(){ return ''; } function saveActiveDay(){} function moveDay(){}
     function finishQuickStart(){ calls.push('finishQuickStart'); }
@@ -359,6 +361,122 @@ test('sabotage anchors: a result that opens its sets instead of adding pushes th
   await c.settle();
   c.w.eval('renderTabs()');
   assert.notStrictEqual(c.w.document.querySelectorAll('#tabs .tab').length, 5);
+});
+
+// ---- v3.818 (UX-117): the day editor's rows -----------------------------------
+// A collapsed row reads its stored values; tapping it opens Sets × reps, Rest,
+// RPE and a note (BL-139's fields), Move up, Group with next and Remove. Two
+// rows grouped are a superset (superTag on the first), three a circuit (BL-101's
+// group on the first). Sabotage: store the circuit on the wrong row, and the real
+// exerciseGroups finds no group (criterion 2).
+const { runSandbox } = require('./testHelpers.js');
+function realGroups(list){
+  const [r] = runSandbox([extractConst(html, 'ROUND_GROUP_KINDS'), extractFunction(html, 'parseSetCount'), extractFunction(html, 'exerciseGroups')],
+    `__capture.push(JSON.parse(JSON.stringify(exerciseGroups(${JSON.stringify(list)}))));`);
+  return r;
+}
+async function dayOfFive(b){
+  b.w.eval("openRoutineBuilder('settings')");
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]'));
+  for(const q of ['ben', 'ove', 'lat', 'tri', 'fac']){ b.type(q); b.tap(b.w.document.querySelector('#rbResults .rb-result')); }
+}
+const field = (b, cls, k, v) => { const el = b.w.document.querySelector(`#rbList .${cls}[data-k="${k}"]`); el.value = v; el.dispatchEvent(new b.w.Event('change', {bubbles: true})); return el; };
+
+test('UX-117 criteria 1 and 4: open a row, set rest 3:00, RPE 8 and a note; the collapsed line reads them; Start saves BL-139\'s fields', async (assert)=>{
+  const b = boot();
+  await dayOfFive(b);
+  const head = b.w.document.querySelector('#rbList .rb-row-head[data-k="0"]');
+  assert.strictEqual(head.getAttribute('aria-expanded'), 'false');
+  b.tap(head);
+  assert.strictEqual(b.w.document.querySelector('#rbList .rb-row-head[data-k="0"]').getAttribute('aria-expanded'), 'true');
+  assert.ok(b.w.document.querySelector('#rbRowMore0').classList.contains('open'), 'the expand-wrap opens');
+  field(b, 'rb-rest', 0, '3:00');
+  field(b, 'rb-rpe', 0, '8');
+  field(b, 'rb-note', 0, 'Pause on chest');
+  assert.strictEqual(field(b, 'rb-rest', 1, 'lots').getAttribute('aria-invalid'), 'true', 'an unreadable rest goes back');
+  b.w.eval('renderRoutineList()');
+  assert.strictEqual(b.w.document.querySelector('#rbList .rb-row-head[data-k="0"] .rb-row-meta').textContent, 'Library · 3×8-12 · rest 3:00 · RPE 8', 'criterion 4 (words, no ✓: the glyph rule)');
+  assert.strictEqual(b.w.document.querySelector('#rbList .rb-row-head[data-k="1"] .rb-row-meta').textContent, 'Library · 3×8-12', 'no stored rest or RPE: none shown');
+  b.tap(b.$('rbFinish')); b.tap(b.$('rbStart'));
+  await b.settle();
+  const key = b.w.eval('activeProgram');
+  const list = JSON.parse(b.store.get(`custom-ex:${key}:d1`));
+  assert.strictEqual(list[0].rest, 180);
+  assert.deepStrictEqual(list[0].effort, {kind: 'rpe', min: 8, max: 8});
+  assert.strictEqual(list[0].note, 'Pause on chest');
+  assert.ok(!('rest' in list[1]) && !('effort' in list[1]), 'nothing stored on an untouched row');
+});
+
+test('UX-117 criteria 2 and 3: rows 3+4 make a superset (superTag on 3); row 5 after them makes a circuit of 3 the real exerciseGroups returns; Ungroup clears both', async (assert)=>{
+  const b = boot();
+  await dayOfFive(b);
+  b.tap(b.w.document.querySelector('#rbList .rb-group[data-k="2"]'));
+  const list = () => b.json('routineDraft.days[0].exercises');
+  assert.strictEqual(list()[2].superTag, 'Superset with next');
+  assert.ok(!list()[3].superTag && !list()[2].group);
+  assert.match(b.w.document.querySelector('.rb-groupbox .rb-group-head').textContent, /^Superset/); // its rest chip reads getDefaultRestSeconds, not loaded here
+  b.tap(b.w.document.querySelector('#rbList .rb-group[data-k="3"]'));
+  assert.deepStrictEqual(list()[2].group, {kind: 'circuit', size: 3, roundRest: 60});
+  assert.ok(!list()[2].superTag, 'the pair\'s tag gives way to the circuit');
+  assert.match(b.w.document.querySelector('.rb-groupbox .rb-group-head').textContent, /Circuit · 3 lifts\s*Rest 1:00 per round/);
+  const g = realGroups(list());
+  assert.deepStrictEqual(g.map(x => [x.start, x.size, x.kind]), [[2, 3, 'circuit']], 'the real exerciseGroups returns it');
+  b.tap(b.w.document.querySelector('.rb-ungroup[data-start="2"]'));
+  assert.ok(list().every(e => !e.superTag && !e.group), 'Ungroup removes both fields');
+  assert.strictEqual(b.w.document.querySelectorAll('.rb-groupbox').length, 0);
+  // Sabotage anchor: the circuit stored on its second row instead finds no group.
+  const wrong = list(); wrong[3].group = {kind: 'circuit', size: 3, roundRest: 60};
+  assert.deepStrictEqual(realGroups(wrong).filter(x => x.start === 2), [], 'anchor: on the wrong row, exerciseGroups has no group at row 3');
+});
+
+test('UX-117: removing a grouped row shrinks its group; moving a row up undoes the groups it touches', async (assert)=>{
+  const b = boot();
+  await dayOfFive(b);
+  b.tap(b.w.document.querySelector('#rbList .rb-group[data-k="1"]'));
+  b.tap(b.w.document.querySelector('#rbList .rb-group[data-k="2"]')); // circuit 1-3
+  b.tap(b.w.document.querySelectorAll('#rbList .rb-remove')[2]);       // remove row 2
+  const list = () => b.json('routineDraft.days[0].exercises');
+  assert.strictEqual(list()[1].superTag, 'Superset with next', 'a circuit of 2 is a superset');
+  assert.ok(!list()[1].group);
+  b.tap(b.w.document.querySelector('#rbList .rb-up[data-k="1"]'));
+  assert.ok(list().every(e => !e.superTag && !e.group), 'moving undoes the pair');
+});
+
+test('UX-117 review: "Group with next" only on a group\'s last row; a circuit tag past the list\'s end renders; a flow group keeps its own settings', async (assert)=>{
+  const b = boot();
+  await dayOfFive(b);
+  b.tap(b.w.document.querySelector('#rbList .rb-group[data-k="0"]'));
+  assert.ok(!b.w.document.querySelector('#rbList .rb-group[data-k="0"]'), 'not on the pair\'s first row');
+  assert.ok(b.w.document.querySelector('#rbList .rb-group[data-k="1"]'), 'on its last row');
+  b.w.eval('routineGroupWithNext(routineDraft.days[0].exercises, 0); renderRoutineList()');
+  assert.strictEqual(b.json('routineDraft.days[0].exercises')[0].superTag, 'Superset with next', 'calling it on the first row changes nothing');
+  // A stored circuit of 3 on the last two rows (its tail deleted elsewhere) still renders.
+  b.w.eval('routineDraft.days[0].exercises.forEach(e => { delete e.superTag; delete e.group; }); routineDraft.days[0].exercises[3].group = {kind: "circuit", size: 3, roundRest: 60}; renderRoutineList()');
+  assert.strictEqual(b.w.document.querySelectorAll('#rbList .rb-row').length, 5, 'every row still renders');
+  // A flow group's own settings survive an unrelated edit.
+  b.w.eval('const l = routineDraft.days[0].exercises; l.forEach(e => { delete e.superTag; delete e.group; }); l[0].group = {kind: "flow", size: 2, roundRest: 90, itemRest: 15}; renderRoutineList()');
+  b.tap(b.w.document.querySelector('#rbList .rb-up[data-k="4"]'));
+  assert.deepStrictEqual(b.json('routineDraft.days[0].exercises')[0].group, {kind: 'flow', size: 2, roundRest: 90, itemRest: 15});
+  assert.match(b.w.document.querySelector('.rb-group-kind').textContent, /^Flow · 2 lifts/);
+});
+
+test('UX-117 review: an RIR target reads and edits as RIR; rest is spoken in words; the keypads can type ":" and "-"', async (assert)=>{
+  const b = boot();
+  assert.deepStrictEqual(b.json('routineParseRpe("1-2 RIR")'), {kind: 'rir', min: 1, max: 2});
+  assert.deepStrictEqual(b.json('routineParseRpe("7-8")'), {kind: 'rpe', min: 7, max: 8});
+  assert.strictEqual(b.w.eval('routineParseRpe("12")'), undefined);
+  assert.strictEqual(b.w.eval('routineRowLine({name: "Bench Press", sets: "3×5", effort: {kind: "rir", min: 2, max: 2}})'), 'Library · 3×5 · 2 RIR');
+  assert.deepStrictEqual([60, 45, 90, 180].map(x => b.w.eval(`routineSpokenRest(${x})`)), ['1 minute', '45 seconds', '1 minute 30 seconds', '3 minutes']);
+  await dayOfFive(b);
+  for(const cls of ['rb-rest', 'rb-rpe']) assert.strictEqual(b.w.document.querySelector(`#rbList .${cls}`).getAttribute('inputmode'), 'text', cls);
+});
+
+test('UX-117: every row control is at least 44 px (CSS)', (assert)=>{
+  const css = html.slice(html.indexOf('/* v3.818 (UX-117)'), html.indexOf('.rb-group-head .rb-ungroup'));
+  for(const sel of ['.rb-row-head{', '.rb-field input{', '.rb-act{']){
+    const rule = css.slice(css.indexOf(sel), css.indexOf('}', css.indexOf(sel)));
+    assert.ok(/min-height:(\d+)px/.test(rule) && Number(/min-height:(\d+)px/.exec(rule)[1]) >= 44, sel + rule);
+  }
 });
 
 // test-tap-counts.js drives the same first-run path for its buildRoutine4x6 case.
