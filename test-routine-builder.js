@@ -79,7 +79,7 @@ function boot(patch){
     var programs = { strength: { label: 'Strength & Size', days: STRENGTH_DAYS } };
     var activeProgram = 'strength', dayDefs = programs.strength.days, dayOrder = Object.keys(dayDefs), activeDay = 'd5';
     var reorderMode = false, weekProgress = {}, daysPerWeekPref = null, exerciseLocationIndex = null, _exNameIndex = null, APP_NAME = 'Platestep';
-    var routineDraft = null, routineScreen = null, routineSheet = null, routineOpenRow = null, quickStartAnswers = null;
+    var routineDraft = null, routineScreen = null, routineSheet = null, routineOpenRow = null, routineImport = null /* v3.820 (UX-118) */, quickStartAnswers = null;
     function getTodayKey(){ return '2026-12-07'; }
     function getDayPlateClass(){ return 'plate-blue'; } function dayGlyphSvg(){ return ''; } function saveActiveDay(){} function moveDay(){}
     function finishQuickStart(){ calls.push('finishQuickStart'); }
@@ -354,7 +354,10 @@ test('sabotage anchors: a result that opens its sets instead of adding pushes th
   b.tap(b.$('rbStart'));
   assert.ok(b.taps() > 40, 'the sabotaged path costs ' + b.taps());
   // (2) Without enterProgram the rail keeps the old program's 7 days.
-  const c = boot(src => src.replace("if(!d.key || res.key === activeProgram) await enterProgram(res.key);", ''));
+  // v3.820 (UX-118): the line also keeps a clinical program on (keepActive).
+  const enterLine = "if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key);";
+  assert.strictEqual(html.split(enterLine).length - 1, 1, 'anchor: one patch site');
+  const c = boot(src => src.replace(enterLine, ''));
   c.w.eval("openRoutineBuilder('settings')");
   await build4x6(c);
   c.tap(c.$('rbStart'));
