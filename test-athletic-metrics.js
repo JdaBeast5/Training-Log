@@ -74,7 +74,7 @@ test('criterion 4: countGroundContacts on the real Athletic d1 (47) and d4 (56, 
 test('criterion 5: distanceOf and computeWeeklyCardio are unchanged by Broad Jump sets carrying a jump', async (assert)=>{
   const corpus = j => [{exDef: {name: 'Easy Run', sets: '1×30 min'}, log: [{date: '2026-12-01', sets: [{reps: 1, distance: 5000}]}]},
     {exDef: {name: 'Broad Jump', sets: '3×5'}, log: [{date: '2026-12-01', sets: [{reps: 5, ...(j ? {jump: 245} : {})}, {reps: 5, ...(j ? {jump: 250} : {})}]}]}];
-  const fns = ['distanceOf', 'computeWeeklyCardio', 'mondayOf', 'durationMinutesOf', 'computePace', 'parseDateKey', 'dateKeyMinusDays', 'getTodayKey', 'getSetFieldUnit', 'metresPerDisplayUnit'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } });
+  const fns = ['distanceOf', 'computeWeeklyCardio', 'mondayOf', 'durationMinutesOf', 'computePace', 'parseDateKey', 'dateKeyMinusDays', 'getTodayKey', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */, 'metresPerDisplayUnit'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } });
   const run1 = async j => (await runSandboxAsync([extractConst(src, 'exerciseInfo'), 'var distanceUnit = "km";', extractConst(src, 'M_PER_KM'), extractConst(src, 'M_PER_MI'), ...fns, `async function readExCorpus(){ return ${JSON.stringify(corpus(j))}; }`],
     `__capture.push({d: distanceOf(${JSON.stringify(corpus(j)[1].log[0])}), w: await computeWeeklyCardio(4)});`))[0];
   const a = await run1(false), b = await run1(true);

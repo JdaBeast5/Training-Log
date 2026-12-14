@@ -8902,13 +8902,19 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Risk:** low. It changes only how future imports match; logs already imported are untouched.
 - **Status:** done (v3.817, PR #450). The builder search and BL-140's resolver still need to read EXERCISE_ALIASES (spec §3.3). Flagged: re-importing a file with chin-ups after v3.817 counts them twice (remedy: Remove imported history first). **Slot 97k15.**
 
-### BL-145: Distance rows say "m" or "km", not "reps"
+### BL-145: Distance rows say "m" or "km", not "reps" — **done (v3.827)**
 - **Why (exercise-auditor, spec §0):** "1×5km" and "4×400m" give `getSetFieldUnit` → `'reps'`, including on the built-in "4×400m" rows.
 - **Change:** `getSetFieldUnit` returns the distance unit when the prescription carries one. The logged value's meaning doesn't change, only the label.
 - **Acceptance criteria:**
   1. "4×400m" labels its field "m", and "1×5km" "km".
   2. Every other existing prescription returns the same unit as v3.798 (a snapshot over all programs).
-- **Status:** blocked, needs the owner or exercise-auditor (2026-12-14). Built on `claude/auto-bl-145` (v3.827, check.sh green, no PR). Its review found the card's premise ("only the label changes") doesn't hold for weighted carries (Farmers Carry (Heavy) 3×30m, Suitcase Carry): they have no distance field, so a field labelled "m" invites typing 30, stored as reps, which feeds e1RM, volume and PRs (80 lb × 30 → e1RM ≈ 160 lb). **Decision needed:** give those rows a distance field (and keep them out of e1RM, volume and PRs), or keep the "reps" label on weighted distance rows. Also open: "2m rest" read as metres, "5k"/"miles" spellings, and the cover's "30yd yd". **Slot 97k23.**
+- **Status:** done (v3.827, PR on #459). **Owner, 2026-12-14 (relayed by the coordinator, from AskUserQuestion): "Keep reps".** Unweighted distance rows say m/km; weighted rows (Farmer's Carry (Heavy), Suitcase Carry, any weighted distance row) keep the "reps" box unchanged, so nothing new is stored. A distance box for weighted carries is BL-157 (later). **Slot 97k23.**
+
+### BL-157: A distance box for weighted carries
+- **Why (owner, 2026-12-14, from BL-145):** a weighted carry ("Farmers Carry (Heavy) 3×30m") logs weight × "reps", so the distance has nowhere honest to go: typed as reps it would feed e1RM, volume and PRs.
+- **Change (to scope):** give weighted distance rows their own distance field, stored as `distance` like cardio rows, and keep carries out of e1RM, rep-volume and rep PRs (a carry PR is load × distance).
+- **Stored data:** a new use of the set's `distance` field on non-cardio rows. **Needs the owner's yes in the builder session**, plus the auditor's view on how a carry should count in volume.
+- **Status:** not ready (needs scoping and the owner's confirmation). Not slotted.
 
 ## Hybrid Movement: kettlebells, full range and athleticism (exercise-auditor, 2026-12-13, against v3.798)
 

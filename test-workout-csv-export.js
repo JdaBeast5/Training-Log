@@ -19,7 +19,7 @@ const { test, run } = makeRunner('test-workout-csv-export.js');
 
 const CHUNKS = [
   extractConst(src, 'programs'), extractConst(src, 'LB_PER_KG'), extractConst(src, 'M_PER_MI'), extractConst(src, 'M_PER_KM'),
-  ...['parseExKey', 'isLoggedSet', 'getSetFieldUnit', 'csvField', 'buildWorkoutCsv'].map(f => extractFunction(src, f)),
+  ...['parseExKey', 'isLoggedSet', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */, 'csvField', 'buildWorkoutCsv'].map(f => extractFunction(src, f)),
 ];
 
 // One vm context holding the real source; the functions are read off it.
