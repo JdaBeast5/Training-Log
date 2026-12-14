@@ -8350,7 +8350,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (the three functions, `writtenRestSeconds`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the tests.
 - **Risk:** low. The timer's default only; nothing stored. The build checks whether a per-exercise rest the user adjusted overrides the default. If one does, it is untouched.
 - **Owner wording:** the three labels ("Rest as written", "Steady pace · 60–90 s rest", "Easy reset · about 1 minute") and `WHATS_NEW`: 'The medical and senior programs now rest 60–90 seconds between sets, and the hypertension wall squat rests as written.'
-- **Status:** ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k1.**
+- **Status:** done (v3.806, PR #438, 2026-12-14). Review fix: the session estimate counts the written rest too; the clinical days' estimated lengths shorten. Flagged: breathing written as a breath count stays a 30 s flow (no clinical row today). Was: ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k1.**
 
 ### BL-130: The lighter week holds set counts on the medical and senior programs
 - **Why:**

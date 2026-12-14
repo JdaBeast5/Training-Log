@@ -8282,7 +8282,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.805';
+const APP_VERSION = '3.806';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10558,6 +10558,9 @@ const WHATS_NEW = {
   ]},
   '3.805': { headline: 'The last checks in ink', points: [
     'Ticked grocery items fill in ink, and the supplement frequency picker has the app\'s own arrow.',
+  ]},
+  '3.806': { headline: 'Clinical rest', points: [
+    'The medical and senior programs now rest 60–90 seconds between sets, and the hypertension wall squat rests as written.',
   ]},
 };
 
@@ -30185,7 +30188,10 @@ function parseEstimatedMinutes(ex, setCount){
     // across independent sources, not just a single estimate. Only
     // (rounds-1) rest periods apply; the transition-overhead constant
     // elsewhere already accounts for moving on after the final round.
-    return rounds*roundMin + Math.max(0, rounds-1)*1;
+    // v3.806 (BL-129): a rest written into the prescription is the one the timer
+    // gives ("4×2 min (rest 1-2 min)": 2 min), so the estimate counts it too.
+    const written = typeof writtenRestSeconds === 'function' ? writtenRestSeconds(setsStr) : null;
+    return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : 1);
   }
   const timeMatch = setsStr.match(/(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*min/);
   if(timeMatch){
@@ -32488,6 +32494,9 @@ function restUnitKind(ex){
   // v3.713 (BL-99): the Tabata protocol rests 10 s between its 20 s bouts
   // (Tabata et al. 1996), whatever its rounds are written as.
   if(/tabata/i.test(name)) return 'tabata';
+  // v3.806 (BL-129): a rest written into the prescription ("4×2 min (rest 1-2
+  // min)") wins on every program; getDefaultRestSeconds reads its seconds.
+  if(typeof writtenRestSeconds === 'function' && writtenRestSeconds(sets) != null) return 'written';
   const trailing = /^\d+(?:-\d+)?\s*(reps?|breaths?|min)[^×]*×\s*\d+\s*$/i.exec(sets);
   if(trailing) return /^reps?$/i.test(trailing[1]) ? 'multiplier' : 'flow';
   const swim = /\d+\s*×\s*(\d+)\s*m\b/i.exec(sets);
@@ -32519,6 +32528,32 @@ function cardioRestKind(ex){
   const tier = getRepRangeTier(sets);
   return (tier === 'hypertrophy' || tier == null) ? 'conditioning' : null;
 }
+// v3.806 (BL-129): the rest written into a prescription, upper bound in
+// seconds: "rest 1-2 min" -> 120, "rest 90 s" -> 90; null when none is written.
+function writtenRestSeconds(sets){
+  const m = /\brest:?\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*(minutes?|mins?|seconds?|secs?|s)\b/i.exec(sets || '');
+  if(!m) return null;
+  const hi = Number(m[2] || m[1]);
+  const sec = /^m/i.test(m[3]) ? Math.round(hi * 60) : Math.round(hi);
+  return sec > 0 ? sec : null; // "rest 0 s" is no rest written
+}
+// v3.806 (BL-129): the medical and senior programs rest by a clinical policy,
+// not the hypertrophy model: rep work 90 s ("Steady pace", Hypertension Day
+// 5's own 60-90 s and ACSM's 1-2 min for health-related resistance training);
+// mobility and max-hold rows, and other timed rows (holds, breathing and
+// balance written in s or min), 60 s. A written rest, continuous cardio and
+// every other unit kind (flows, intervals, rounds...) keep their own; round groups keep their
+// authored roundRest/itemRest (the timer reads those, not this). Other
+// programs pass through unchanged.
+function clinicalRestKind(ex, unitKind){
+  const prog = typeof activeProgram !== 'undefined' ? activeProgram : null;
+  if(prog !== 'medical' && prog !== 'senior') return unitKind;
+  if(unitKind === 'mobility' || unitKind === 'hold') return 'clinicalEasy';
+  if(unitKind) return unitKind;
+  const c = typeof prescriptionCount === 'function' ? prescriptionCount((ex && ex.sets) || '') : null;
+  if(c && c.unit && typeof NON_REP_UNITS !== 'undefined' && NON_REP_UNITS.test(c.unit)) return 'clinicalEasy';
+  return 'clinicalSteady';
+}
 const REST_BY_UNIT = {
   jumpRope: {sec: 45, label: 'Jump rope · short reset'},
   rounds: {sec: 60, label: 'Rounds · short reset'},
@@ -32536,11 +32571,16 @@ const REST_BY_UNIT = {
   continuous: {sec: 90, label: 'Continuous cardio · move on when ready'},
   conditioning: {sec: 90, label: 'Conditioning · partial recovery'},
   drill: {sec: 60, label: 'Technique drill · short reset'}, // v3.785 (BL-123)
+  written: {sec: null, label: 'Rest as written'}, // v3.806 (BL-129): seconds from writtenRestSeconds
+  clinicalSteady: {sec: 90, label: 'Steady pace · 60–90 s rest'}, // v3.806 (BL-129)
+  clinicalEasy: {sec: 60, label: 'Easy reset · about 1 minute'}, // v3.806 (BL-129)
 };
 
 function getDefaultRestSeconds(ex){
   // typeof-guarded (as BL-57), for suites that extract only this function.
-  const unitKind = typeof restUnitKind === 'function' ? restUnitKind(ex) : null;
+  let unitKind = typeof restUnitKind === 'function' ? restUnitKind(ex) : null;
+  if(typeof clinicalRestKind === 'function') unitKind = clinicalRestKind(ex, unitKind); // v3.806 (BL-129)
+  if(unitKind === 'written') return writtenRestSeconds(ex.sets);
   if(unitKind) return REST_BY_UNIT[unitKind].sec;
   const info = ex && exerciseInfo[ex.name];
   const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category);
@@ -32562,7 +32602,8 @@ function getRestReasonLabel(ex){
   const info = ex && exerciseInfo[ex.name];
   const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category);
   const tier = getRepRangeTier(ex && ex.sets);
-  const unitKind = typeof restUnitKind === 'function' ? restUnitKind(ex) : null;
+  let unitKind = typeof restUnitKind === 'function' ? restUnitKind(ex) : null;
+  if(typeof clinicalRestKind === 'function') unitKind = clinicalRestKind(ex, unitKind); // v3.806 (BL-129)
   if(unitKind) return REST_BY_UNIT[unitKind].label;
   if(tier === 'strength') return 'Strength range · low reps';
   if(tier === 'endurance') return (isCompound && info.category !== 'shoulder') ? 'Endurance range · compound' : 'Endurance range · isolation';
