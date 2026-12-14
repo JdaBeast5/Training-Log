@@ -970,6 +970,16 @@
   button.cover-day{display:flex; align-items:center; gap:6px; min-height:44px; margin:-6px 0; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer;}
   .cover-day-chev{width:22px; height:22px; flex:0 0 auto; margin-top:3px;}
   .day-sheet .tabs-header{padding-top:10px;}
+  /* v3.825 (UX-121): the week, Mon to Sun */
+  .day-sheet-week{list-style:none; margin:8px 0 4px; padding:0;}
+  .day-sheet-week[hidden]{display:none;}
+  .dsw-pick{display:grid; grid-template-columns:44px 1fr auto; align-items:center; gap:10px; width:100%; min-height:48px; padding:0 4px; border:0; border-bottom:1px solid var(--rule); background:none; color:var(--text); font:inherit; font-size:15px; text-align:left; cursor:pointer;}
+  .dsw-pick.is-rest{color:var(--text-2); cursor:default;}
+  .dsw-wd{font-weight:700; font-variant-numeric:tabular-nums;}
+  .dsw-state{font-size:13px; font-weight:600; color:var(--text-2);}
+  .dsw-row.is-done .dsw-state{color:var(--positive);}
+  .dsw-row.is-today .dsw-wd, .dsw-row.is-today .dsw-what{font-weight:800;}
+  .dsw-row.is-today .dsw-pick{background:var(--surface-2); border-radius:var(--radius-md);}
   .day-sheet-edit{display:block; width:100%; min-height:48px; margin:14px 0 4px; border:0; border-radius:var(--radius-md); background:var(--surface-2); color:var(--text); font:inherit; font-size:15px; font-weight:600; cursor:pointer;} /* v3.821 (UX-120) */
   .day-sheet-edit[hidden]{display:none;}
   /* v3.598 (UX-09a): the finish sheet. */
@@ -8146,6 +8156,8 @@
       <div class="sub-modal-title" id="daySheetTitle">Training day</div>
       <button class="sub-modal-close" id="daySheetClose">Done</button>
     </div>
+    <!-- v3.825 (UX-121): a routine set to weekdays lists its week, Mon to Sun, today marked -->
+    <ol class="day-sheet-week" id="daySheetWeek" hidden></ol>
     <div class="tabs-header">
       <div class="hint">Tap a day to view it</div>
       <button class="reorder-btn" id="reorderToggle">Reorder days</button>
@@ -8407,7 +8419,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.824';
+const APP_VERSION = '3.825';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10744,6 +10756,10 @@ const WHATS_NEW = {
   ]},
   '3.824': { headline: 'Read it for me, with your own key', points: [
     'If you have saved an API key, Bring your routine can send a photo or PDF of a routine to Claude to read. Every line still comes back for you to check, matched by the app, before anything is saved.',
+  ]},
+  '3.825': { headline: 'Your week, day by day', points: [
+    'With a routine set to weekdays, its days are named by weekday ("Mon · Fri"), and the day list shows your week, Monday to Sunday, with today marked.',
+    'A workout you do twice a week is marked done for the day you did it: Monday\'s Push no longer shows as done on Friday.',
   ]},
 };
 
@@ -20100,7 +20116,19 @@ function routineParsedFromAI(reply, ctx){
       return {text: name, match: res.match, status: res.status, candidatesInclude: res.candidates || [], sets: rx.sets, perSide: rx.perSide, rest: rx.rest,
         effort: rx.effort, load: rx.load, tempo: rx.tempo, note: notes.length ? notes.join('; ') : null, group: null, warmup: 'auto', flags: rx.flags.slice(), review: rx.review.slice()};
     });
-    if(items.length) out.days.push({label: String(d.label || '').trim() || null, weekdays: (d.weekdays || []).slice(), order: null, optional: false, items});
+    // §2.6, as the parser does: the same lift twice in a day is one row, the second a "Then …" note.
+    const kept = [];
+    items.forEach(r => {
+      const same = kept.find(k => (k.match && k.match === r.match) || (!k.match && !r.match && k.text.toLowerCase() === r.text.toLowerCase()));
+      if(!same) return kept.push(r);
+      same.note = (same.note ? same.note + '; ' : '') + 'Then ' + (r.sets || r.text);
+      if(!same.flags.includes('DUPLICATE_IN_DAY')) same.flags.push('DUPLICATE_IN_DAY');
+      if(!same.review.includes('sets')) same.review.push('sets');
+    });
+    if(!kept.length) return;
+    const day = {label: String(d.label || '').trim() || null, weekdays: (d.weekdays || []).slice(), order: null, optional: false, items: kept};
+    if(day.weekdays.some(w => out.days.some(o => o.weekdays.includes(w)))) day.flags = ['WEEKDAY_TWICE'];
+    out.days.push(day);
   });
   const withWd = out.days.filter(d => d.weekdays.length).length;
   if(out.days.length && withWd === out.days.length) out.schedule = 'weekdays';
@@ -20108,13 +20136,20 @@ function routineParsedFromAI(reply, ctx){
   rtApplySafety(out, ctx);
   return out;
 }
-// The same reply as plain lines, for the paste box after Back (to edit and read again).
+// The same reply as plain lines, for the paste box after Back (to edit and read again). Written
+// so the text parser keeps every lift: a lift with no sets gets the default the review would
+// show ("Leg Press 3×8-12"), and a "Week 1" in a label is left out (only week 1 is read).
 function routineTextFromAI(reply){
   const cap = w => w[0].toUpperCase() + w.slice(1);
   return (reply.days || []).map((d, i) => {
-    const label = String(d.label || '').replace(/:/g, ' ').trim();
+    const label = String(d.label || '').replace(/:/g, ' ').replace(/^\s*week\s*\d+\s*[-–,]?\s*/i, '').trim();
     const head = (d.weekdays || []).length ? `${d.weekdays.map(cap).join('/')}: ${label || 'Workout'}` : `${label || `Day ${i + 1}`}:`;
-    return [head, ...(d.items || []).filter(it => String(it.name || '').trim()).map(it => [String(it.name).trim(), it.sets || '', it.rest ? `rest ${it.rest}` : '', it.effort || ''].filter(Boolean).join(' '))].join('\n');
+    return [head, ...(d.items || []).filter(it => String(it.name || '').trim()).map(it => {
+      const name = String(it.name).trim();
+      // Sets the parser can't read ("AMRAP") would join the name; on Claude's own rows they're a note.
+      const sets = it.sets && rtHasPrescription(rtNormalize(it.sets, false).text) ? it.sets : defaultSetsFor(canonicalExerciseName(name) || name);
+      return [name, sets, it.rest ? `rest ${it.rest}` : '', it.effort || ''].filter(Boolean).join(' ');
+    })].join('\n');
   }).join('\n\n');
 }
 async function readRoutineWithAI(file, apiKey){
@@ -20133,7 +20168,7 @@ async function readRoutineWithAI(file, apiKey){
       ]}], 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine, 90000);
     }else{
       const b64 = await blobToBase64(await compressImageFile(file, 2000, 0.85));
-      raw = await callClaudeVision(apiKey, [b64], RB_AI_PROMPT, 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine);
+      raw = await callClaudeVision(apiKey, [b64], RB_AI_PROMPT, 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine, 90000);
     }
   }catch(e){ return {ok: false, error: (e && e.message) || "That didn't come back. Try again."}; }
   let reply;
@@ -20148,8 +20183,9 @@ async function routineReadAI(file){
   if(!apiKey){ if(err) err.textContent = 'Add your API key under AI Features Setup in Settings first.'; return; }
   if(status) status.textContent = 'Reading it… this can take a minute or two.';
   if(btn) btn.disabled = true;
+  const session = routineImport;
   const res = await readRoutineWithAI(file, apiKey);
-  if(!routineImport || !routineScreen || routineScreen.view !== 'import') return; // left the screen while it read
+  if(routineImport !== session || !routineScreen || routineScreen.view !== 'import') return; // left (or reopened) the screen while it read
   if(status) status.textContent = '';
   if(btn) btn.disabled = false;
   if(!res.ok){ if(err) err.textContent = res.error; return; }
@@ -31117,6 +31153,68 @@ async function loadWeekProgress(){
     const res = await window.storage.get(`week-progress:${activeProgram}`);
     if(res && res.value) weekProgress = JSON.parse(res.value);
   }catch(e){}
+  if(typeof loadScheduleWeekLogged === 'function') await loadScheduleWeekLogged(); // v3.825 (UX-121); the typeof keeps fixtures that load weekProgress alone as they were
+}
+// v3.825 (UX-121): a routine set to weekdays marks each weekday from this
+// week's dated workout: records (something ticked that day), not from
+// weekProgress, which has one badge per workout: Push on Mon and Fri showed
+// Monday's tick on Friday (BL-138's known limit). Order mode and built-in
+// programs keep weekProgress.
+let scheduleWeekLogged = {}; // {dayId: Set of this week's dates with something ticked}
+function scheduleWeekdays(){
+  const def = programs[activeProgram];
+  return def && def.schedule && def.schedule.mode === 'weekdays' && Array.isArray(def.schedule.week) ? def.schedule.week : null;
+}
+function scheduleTodayIndex(){ return (parseDateKey(getTodayKey()).getDay() + 6) % 7; }
+function scheduleWeekdayDate(w){ return dateKeyMinusDays(mondayOf(getTodayKey()), -w); }
+async function loadScheduleWeekLogged(){
+  scheduleWeekLogged = {};
+  if(!scheduleWeekdays()) return;
+  let keys = [];
+  try{ const res = await window.storage.list('workout:'); keys = (res && res.keys) || []; }catch(e){}
+  for(const k of keys){
+    const m = /^workout:(\d{4}-\d{2}-\d{2}):(.+):([^:]+)$/.exec(k);
+    if(!m || m[2] !== activeProgram || !isInCurrentCalendarWeek(m[1])) continue;
+    let v = null;
+    try{ const res = await window.storage.get(k); v = res && res.value ? JSON.parse(res.value) : null; }catch(e){}
+    if(v && typeof v === 'object' && Object.values(v).some(Boolean)) (scheduleWeekLogged[m[3]] = scheduleWeekLogged[m[3]] || new Set()).add(m[1]); // {index: ticked}: something ticked that day
+  }
+}
+// Done for the rail: this week's sessions are given to the workout's scheduled days in order,
+// each to the earliest day whose window holds it (from the day after the one before, up to the
+// day before the next, or today): Push on Mon and Fri with only a Tuesday session is Monday's
+// make-up, so Friday's Push is still to do; Legs on Thursday done on Tuesday is done.
+function scheduleDayDone(id, week){
+  const today = scheduleTodayIndex(), logged = scheduleWeekLogged[id];
+  if(!logged || !logged.size) return false;
+  const days = [...logged].map(d => (parseDateKey(d).getDay() + 6) % 7).filter(w => w <= today).sort((a, b) => a - b);
+  const passed = week.map((v, w) => v === id && w <= today ? w : -1).filter(w => w >= 0);
+  if(!passed.length) return days.length > 0;
+  let done = false;
+  passed.forEach((o, i) => {
+    const lo = i ? passed[i - 1] + 1 : 0, hi = i < passed.length - 1 ? passed[i + 1] - 1 : today;
+    const k = days.findIndex(w => w >= lo && w <= hi);
+    done = k >= 0;
+    if(done) days.splice(k, 1);
+  });
+  return done;
+}
+// The day sheet's week: Mon to Sun, each weekday's workout (or Rest), done from its own date, today marked.
+function renderDaySheetWeek(week){
+  const el = document.getElementById('daySheetWeek');
+  if(!el) return;
+  if(!week){ el.hidden = true; el.innerHTML = ''; return; }
+  const today = scheduleTodayIndex();
+  const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  el.innerHTML = names.map((n, w) => {
+    const id = week[w], d = id && dayDefs[id] && !dayDefs[id].rest ? dayDefs[id] : null;
+    const done = !!(d && scheduleWeekLogged[id] && scheduleWeekLogged[id].has(scheduleWeekdayDate(w)));
+    const what = d ? (d.sub || d.label) : 'Rest';
+    const cls = `dsw-row${done ? ' is-done' : ''}${w === today ? ' is-today' : ''}`;
+    const inner = `<span class="dsw-wd">${n.slice(0, 3)}</span><span class="dsw-what">${escapeHtml(what)}</span><span class="dsw-state">${done ? 'Done' : w === today ? 'Today' : ''}</span>`;
+    return `<li class="${cls}"${w === today ? ' aria-current="date"' : ''}>${d ? `<button type="button" class="dsw-pick" data-day-id="${escapeHtml(id)}" aria-label="${escapeHtml(`${n}, ${what}${done ? ', done' : ''}${w === today ? ', today' : ''}`)}">${inner}</button>` : `<span class="dsw-pick is-rest">${inner}</span>`}</li>`;
+  }).join('');
+  el.hidden = false;
 }
 
 async function saveWeekProgress(){
@@ -31308,9 +31406,14 @@ function renderTabs(){
   const restoreArrowIdx = (arrowParent && arrowParent.classList.contains('reorder-arrows'))
     ? [...arrowParent.children].indexOf(prevFocused) : -1;
   tabs.innerHTML = '';
+  // v3.825 (UX-121): weekdays mode reads the week (the typeof keeps rail-only fixtures for built-in programs as they were).
+  const week = typeof scheduleWeekdays === 'function' ? scheduleWeekdays() : null;
+  const isDone = id => week ? scheduleDayDone(id, week) : !!weekProgress[id];
   dayOrder.forEach((id, idx)=>{
     const d = dayDefs[id];
     if(!d) return; // v3.703 (BL-87): a stale order's day that this program doesn't have
+    const wds = week ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].filter((_, w) => week[w] === id) : [];
+    const label = wds.length ? wds.join(' · ') : week && d.rest ? 'Rest' : d.label; // the schedule's rest day (BL-138) is on no weekday
     const tab = document.createElement('div');
     tab.className = 'tab' + (id===activeDay ? ' active' : '');
     // The primary day navigation was a bare <div>: clickable, but invisible to
@@ -31322,13 +31425,13 @@ function renderTabs(){
     tab.dataset.dayId = id;   // the match key focus restore (above) looks the new tab up by
     tab.setAttribute('aria-controls', 'workoutCard');
     tab.setAttribute('aria-selected', id===activeDay ? 'true' : 'false');
-    tab.setAttribute('aria-label', `${d.label}${d.sub ? ' — ' + d.sub : ''}${(!d.rest && weekProgress[id]) ? ', completed' : ''}`);
+    tab.setAttribute('aria-label', `${label}${d.sub ? ' — ' + d.sub : ''}${(!d.rest && isDone(id)) ? ', completed' : ''}`);
     // Only the active tab is in the tab order; arrow keys move between them.
     // This is the standard roving-tabindex pattern — seven days in the tab
     // sequence would otherwise sit between the header and the workout itself.
     tab.tabIndex = (id===activeDay) ? 0 : -1;
-    const doneBadge = (!d.rest && weekProgress[id]) ? `<div class="day-done-badge">${icon('check', {size:'11px'})}</div>` : '';
-    tab.innerHTML = `<div class="plate-wrap"><div class="plate ${getDayPlateClass(id)}${d.plateNum==='OFF'?' plate-off':''}">${dayGlyphSvg(d.sub)}</div>${doneBadge}</div><div class="plate-label">${d.label}</div>`;
+    const doneBadge = (!d.rest && isDone(id)) ? `<div class="day-done-badge">${icon('check', {size:'11px'})}</div>` : '';
+    tab.innerHTML = `<div class="plate-wrap"><div class="plate ${getDayPlateClass(id)}${d.plateNum==='OFF'?' plate-off':''}">${dayGlyphSvg(d.sub)}</div>${doneBadge}</div><div class="plate-label">${label}</div>`;
     tab.onclick = ()=>{
       if(reorderMode) return;
       activeDay = id; renderTabs(); renderWorkout();
@@ -31365,6 +31468,7 @@ function renderTabs(){
     }
     tabs.appendChild(tab);
   });
+  if(typeof renderDaySheetWeek === 'function') renderDaySheetWeek(week); // v3.825 (UX-121): the sheet's Mon-Sun list
 
   if(restoreDayId){
     const newTab = tabs.querySelector(`.tab[data-day-id="${restoreDayId}"]`);
@@ -31428,6 +31532,14 @@ document.getElementById('recapDone').addEventListener('click', closeRecapSheet);
 document.getElementById('recapSheet').addEventListener('click', (e)=>{ if(e.target.id === 'recapSheet') closeRecapSheet(); });
 document.getElementById('daySheet').addEventListener('click', (e)=>{ if(e.target.id === 'daySheet') closeDaySheet(); });
 document.getElementById('tabs').addEventListener('click', chooseDayFromSheet);
+// v3.825 (UX-121): a weekday in the sheet's week opens its workout, as a tab does.
+document.getElementById('daySheetWeek').addEventListener('click', (e)=>{
+  const b = e.target.closest && e.target.closest('.dsw-pick[data-day-id]');
+  if(!b || !dayDefs[b.dataset.dayId]) return;
+  activeDay = b.dataset.dayId; renderTabs(); renderWorkout(); saveActiveDay();
+  if(typeof noteSchedulePick === 'function') noteSchedulePick();
+  closeDaySheet();
+});
 document.getElementById('tabs').addEventListener('keydown', chooseDayFromSheet);
 
 function moveDay(idx, dir){
@@ -36090,6 +36202,13 @@ async function renderWorkout(){
       // too, rather than leaving a stale "done" badge behind. Same
       // current-week gate as above, for the same reason.
       const dayNowComplete = renderExercises.every((ex,idx)=> !!completed[idx]);
+      // v3.825 (UX-121): a weekdays routine marks the date itself (anything ticked that day).
+      if(affectsCurrentWeekDisplay && scheduleWeekdays()){
+        const logged = scheduleWeekLogged[activeDay] || (scheduleWeekLogged[activeDay] = new Set());
+        const had = logged.has(selectedLogDate);
+        if(Object.values(completed).some(Boolean)) logged.add(selectedLogDate); else logged.delete(selectedLogDate); // completed is {index: ticked}
+        if(had !== logged.has(selectedLogDate)) renderTabs();
+      }
       if(affectsCurrentWeekDisplay){
         if(weekProgress[activeDay] !== dayNowComplete){
           weekProgress[activeDay] = dayNowComplete;
@@ -52313,7 +52432,8 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
   throw lastErr || new Error('Request failed.');
 }
 
-async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema){
+// v3.824 (BL-142): timeoutMs is optional (60 s); a whole routine's transcription takes longer.
+async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema, timeoutMs){
   const content = [
     ...imageBase64List.map(b64=>({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: b64 } })),
     { type:'text', text: promptText },
@@ -52330,7 +52450,7 @@ async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, 
     max_tokens: maxTokens || 3000,
     messages: [{ role:'user', content }],
     ...(aiOutputConfig(effort, schema) ? { output_config: aiOutputConfig(effort, schema) } : {}),
-  }), 60000);
+  }), timeoutMs || 60000);
 }
 
 

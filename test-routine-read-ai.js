@@ -147,15 +147,30 @@ test('review fixes: a lift with no sets stays a lift (not a day), "AMRAP" stays 
   assert.deepStrictEqual(r, [[['Leg Press', 'Leg Press', null, null], ['Pull-ups', 'Pull-ups (or assisted)', null, 'AMRAP; Strict']], [['Bench Press', 'Bench Press', '3×5', null]]]);
   assert.deepStrictEqual(b.w.eval('routineImport.review.warnings.slice()').length, 0, 'no MULTI_WEEK');
   b.tap(b.$('rbBack'));
-  assert.strictEqual(b.$('rbPasteText').value, 'Week 1 Day 1:\nLeg Press\nPull-ups AMRAP\n\nWeek 1 Day 2:\nBench Press 3x5', 'the transcript, to edit');
+  assert.strictEqual(b.$('rbPasteText').value, 'Day 1:\nLeg Press 3×8-12\nPull-ups 3×8-12\n\nDay 2:\nBench Press 3x5', 'the transcript, to edit: every lift has sets the parser reads');
   b.tap(b.$('rbRead')); await b.settle();
   assert.strictEqual(b.w.eval('routineImport.review.days[0].rows[1].r.note'), 'AMRAP; Strict', 'unedited: Claude\'s rows again');
+  // Edited, it's read as text, and keeps every lift.
+  b.tap(b.$('rbBack'));
+  const ta = b.$('rbPasteText'); ta.value = ta.value.replace('Bench Press 3x5', 'Bench Press 4x5'); ta.dispatchEvent(new b.w.Event('input', {bubbles: true}));
+  b.tap(b.$('rbRead')); await b.settle();
+  assert.deepStrictEqual(JSON.parse(b.w.eval('JSON.stringify(routineImport.review.days.map(d => d.rows.map(x => x.r.match)))')), [['Leg Press', 'Pull-ups (or assisted)'], ['Bench Press']]);
   // No key any more: it says so.
   const n = start();
   await openImport(n);
   n.store.delete('ai-api-key');
   await choose(n, file(n, 'plan.pdf', 'application/pdf'));
   assert.match(n.$('rbError').textContent, /Add your API key/);
+});
+
+test('review fixes (2): the same lift twice in a day is one row with a "Then" note; a weekday claimed twice is flagged; a photo waits 90 s', async (assert)=>{
+  const b = start();
+  const out = b.json(`routineParsedFromAI({days: [{label: 'A', weekdays: ['mon'], items: [{name: 'Squat', sets: '1x3', rest: null, effort: 'RPE 8', note: null}, {name: 'Squat', sets: '3x5', rest: null, effort: null, note: null}]}, {label: 'B', weekdays: ['mon'], items: [{name: 'Bench Press', sets: '3x5', rest: null, effort: null, note: null}]}], notLifts: []}, {})`);
+  assert.strictEqual(out.days[0].items.length, 1);
+  assert.strictEqual(out.days[0].items[0].note, 'Then 3×5');
+  assert.ok(out.days[0].items[0].flags.includes('DUPLICATE_IN_DAY'));
+  assert.deepStrictEqual(out.days[1].flags, ['WEEKDAY_TWICE']);
+  assert.match(extractFunction(html, 'readRoutineWithAI'), /AI_JSON_SCHEMAS\.routine, 90000\);\s*\n\s*\}else\{[\s\S]*callClaudeVision\([^)]*AI_JSON_SCHEMAS\.routine, 90000\)/);
 });
 
 test('one §4 pass: parseRoutineText and Claude\'s rows both run rtApplySafety (a clinical program flags high effort on either)', (assert)=>{

@@ -8822,7 +8822,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none new.
 - **Status:** done (v3.821, PR #454, on #453). History from dated workout: records with something ticked; an edit in order keeps Today's day. **Slot 97k18.**
 
-### UX-121: The day rail and day sheet read your week
+### UX-121: The day rail and day sheet read your week — **done (v3.825, PR #458)**
 - **Why:**
   - In weekdays mode, the rail still shows workouts, not days.
   - A workout used on two weekdays shares one done badge (`weekProgress[dayId]`), so Monday's Push shows as done on Friday (BL-138's known limit).
@@ -8837,7 +8837,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (`renderTabs` about 29790–29815, the day sheet), `sw.js`, the test.
 - **Risk:** medium (the rail is widely tested). It's gated on `schedule.mode === 'weekdays'`.
 - **Stored data:** none.
-- **Status:** ready (after BL-138). **Slot 97k22.**
+- **Status:** done (v3.825, PR #458, on #457). "Done" = something logged that day (as UX-120's sessions); sessions go to scheduled days in order. Flagged: week-checked ticks are shared across a workout's weekdays. **Slot 97k22.**
 
 ### UX-122: Supplements in ink (owner request)
 - **Why (owner, 2026-12-13):** "Are the supplements in the old font as well? Let's check and fix if needed." The font was the app's (Geist); the look was old: a ticked supplement filled green with a green ring, and the supplement database button was teal.

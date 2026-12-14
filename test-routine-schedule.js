@@ -170,7 +170,8 @@ test('anchor: the boot, resume, enter and tab paths each call the schedule once 
   assert.strictEqual((code.match(/await applyScheduledDay\(\);/g) || []).length, 2, 'boot and enterProgram');
   assert.strictEqual((code.match(/if\(scheduleResumeAllowed\(Date\.now\(\)\) && await applyScheduledDay\(\)\) renderTabs\(\);/g) || []).length, 1, 'resume, after a long time away');
   assert.strictEqual((code.match(/scheduleHiddenAt = Date\.now\(\);/g) || []).length, 1, 'the time away is noted when the app is hidden');
-  assert.strictEqual((code.match(/noteSchedulePick\(\);/g) || []).length, 1, 'the tab handler');
+  // v3.825 (UX-121): the day sheet's Mon-Sun list is a hand pick too.
+  assert.strictEqual((code.match(/noteSchedulePick\(\);/g) || []).length, 2, 'the tab handler and the sheet\'s week');
   const boot = code.indexOf('await loadActiveDayForCurrentProgram();\n    await applyScheduledDay();');
   assert.ok(boot > 0, 'boot runs it right after restoring the stored day');
 });
