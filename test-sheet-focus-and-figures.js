@@ -43,11 +43,11 @@ function mount(){
     window.scrollTo = ()=>{};
     async function buildExerciseHistoryHtml(){ return '<div class="exh-stats"><div><b>9</b><span>sessions</span></div></div>'; }
     function renderTabs(){ document.getElementById('tabs').innerHTML = '<button class="tab">Day 1</button><button class="tab active">Day 2</button>'; }
-    var reorderMode = false, coachChatHistory = [];
+    var reorderMode = false, coachChatHistory = [], activeProgram = 'strength'; // v3.821 (UX-120): openDaySheet shows Edit routine for a custom program
     function renderCoachChatLog(){} async function getApiKey(){ return 'k'; }
     function closeExerciseSubModal(){} function closeCalendarModal(){} function closeBarcodeScanner(){} function closeUserPicker(){} function closeExEdit(){}
     function closeGlobalSearch(){} function closeSettings(){} function closeWhatsNew(){} function closeNavMoreOverlay(){} function closeFinishSheet(){} function closeRecapSheet(){}`,
-    [...TRAP, extractFunction(src, 'openExerciseHistory'), extractFunction(src, 'closeExerciseHistory'), extractFunction(src, 'openDaySheet'), extractFunction(src, 'closeDaySheet'),
+    [...TRAP, extractFunction(src, 'openExerciseHistory'), extractFunction(src, 'closeExerciseHistory'), extractFunction(src, 'openDaySheet'), extractFunction(src, 'closeDaySheet'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'), extractFunction(src, 'isCustomProgramKey'),
      statement("document.getElementById('coachFab').addEventListener('click',"), 'initScrollLock();']);
   return window;
 }

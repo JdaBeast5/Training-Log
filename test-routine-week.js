@@ -279,5 +279,134 @@ test('anchor: the summary is gone; Start passes the week (real calls, not commen
   assert.strictEqual((code.match(/createCustomProgram\(d\.name, d\.days\.length, d\.days, sched\)/g) || []).length, 1);
 });
 
+// ---- v3.821 (UX-120): the week view as the editor of a routine in use.
+// Sabotage: let Cancel save (rbCancel -> startRoutine), and criterion 2 finds a write.
+async function savedPPL(b, mode){
+  await buildWeekPPL(b);
+  const {key} = saved(b);
+  if(mode === 'order'){
+    b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+    b.tap(q(b, '.rb-mode-btn[data-mode="order"]')); b.tap(b.$('rbStart')); await b.settle();
+  }
+  return key;
+}
+function countWrites(b){
+  let n = 0;
+  const set = b.w.storage.set, del = b.w.storage.delete;
+  b.w.storage.set = async (k, v) => { n++; return set(k, v); };
+  b.w.storage.delete = async k => { n++; return del(k); };
+  return () => n;
+}
+
+test('UX-120 criterion 1: the routine\'s Settings row opens .rb-week with its schedule, its history line, Cancel and Save changes', async (assert)=>{
+  const b = boot();
+  const key = await savedPPL(b);
+  b.store.set(`workout:2026-11-02:${key}:d1`, '{}'); b.store.set(`workout:2026-11-04:${key}:d2`, '{}'); b.store.set(`workout:2026-11-04:strength:d1`, '{}');
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  assert.ok(q(b, '.rb-week'));
+  assert.strictEqual(q(b, '.rb-mode-btn[data-mode="weekdays"]').getAttribute('aria-pressed'), 'true');
+  assert.deepStrictEqual(qa(b, '.rb-week-row').map(r => r.classList.contains('is-rest') ? 'rest' : 'work'), ['work', 'work', 'work', 'work', 'work', 'work', 'rest']);
+  assert.strictEqual(q(b, '.rb-eyebrow').textContent, 'In use since Mon, Nov 2 · 2 sessions', 'only this routine\'s records count');
+  assert.match(q(b, '.rb-note').textContent, /^Changes start with your next session\. What you've logged stays as it is\./);
+  assert.deepStrictEqual([b.$('rbCancel').textContent, b.$('rbStart').textContent], ['Cancel', 'Save changes']);
+  assert.ok(b.$('rbDelete'), 'Delete routine is unchanged');
+});
+
+test('UX-120 criterion 2: Cancel writes nothing, after edits', async (assert)=>{
+  const b = boot();
+  const key = await savedPPL(b);
+  const writes = countWrites(b);
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  b.tap(q(b, '.rb-mode-btn[data-mode="order"]'));
+  b.tap(q(b, '.rb-wk-more[data-day="0"]')); b.tap(b.$('rbSheetRemove'));
+  b.tap(b.$('rbCancel')); await b.settle();
+  assert.ok(b.$('routineBuilder').hidden);
+  assert.strictEqual(writes(), 0);
+});
+
+test('UX-120 criterion 3: Save with a lift removed from Push leaves every ex: key byte-identical', async (assert)=>{
+  const b = boot();
+  const key = await savedPPL(b);
+  const ex = {'ex:Bench Press': '[{"date":"2026-11-02","sets":[[100,5]]}]', 'ex:Overhead Press': '[{"date":"2026-11-02","sets":[[50,8]]}]'};
+  Object.entries(ex).forEach(([k, v]) => b.store.set(k, v));
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  b.tap(q(b, '.rb-wk-open[data-day="0"]'));
+  const before = JSON.parse(b.store.get(`custom-ex:${key}:d1`)).length;
+  b.tap(q(b, '#rbList .rb-remove[data-k="1"]'));
+  b.tap(b.$('rbFinish'));
+  b.tap(b.$('rbStart')); await b.settle();
+  assert.strictEqual(JSON.parse(b.store.get(`custom-ex:${key}:d1`)).length, before - 1, 'the lift went from Push');
+  for(const [k, v] of Object.entries(ex)) assert.strictEqual(b.store.get(k), v, k);
+  assert.deepStrictEqual([...b.store.keys()].filter(k => k.startsWith('ex:')).sort(), Object.keys(ex).sort());
+});
+
+test('UX-120 criterion 4: switching to order and saving stores mode:\'order\', and Today\'s day stays as it was', async (assert)=>{
+  const b = boot();
+  const key = await savedPPL(b);
+  b.w.eval('activeDay = "d2"');
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  b.tap(q(b, '.rb-mode-btn[data-mode="order"]'));
+  b.tap(b.$('rbStart')); await b.settle();
+  assert.strictEqual(saved(b).def.schedule.mode, 'order');
+  assert.strictEqual(b.w.eval('activeProgram'), key);
+  assert.strictEqual(b.w.eval('activeDay'), 'd2');
+});
+
+test('UX-120 criterion 5: in order, "Next" marks the first workout not logged this week; logged ones say "Done Mon"', async (assert)=>{
+  const b = boot();
+  const key = await savedPPL(b, 'order');
+  // getTodayKey() is Mon 2026-12-07 in boot(): d1 logged today, d2 last week (not this week).
+  b.store.set(`workout:2026-12-07:${key}:d1`, '{}'); b.store.set(`workout:2026-12-01:${key}:d2`, '{}');
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  const metas = qa(b, '.rb-wk-meta').map(e => e.textContent);
+  assert.strictEqual(metas[0], 'Done Mon');
+  assert.match(metas[1], / · Next$/);
+  assert.ok(!/Next/.test(metas.slice(2).join('|')), 'one Next');
+});
+
+test('UX-120: removing a workout with history asks "Its history stays in Progress"; one without history doesn\'t', async (assert)=>{
+  const b = boot();
+  const key = await savedPPL(b, 'order');
+  b.store.set(`workout:2026-12-07:${key}:d1`, '{}');
+  b.w.eval('window.__asked = []; confirm = m => { window.__asked.push(m); return false; };');
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  const name = q(b, '.rb-wk-title').textContent;
+  b.tap(q(b, '.rb-wk-more[data-day="0"]')); b.tap(b.$('rbSheetRemove'));
+  assert.deepStrictEqual(JSON.parse(b.w.eval('JSON.stringify(window.__asked)')), [`Remove ${name}? Its history stays in Progress.`]);
+  assert.strictEqual(qa(b, '.rb-week-row').length, 3, 'No keeps it');
+  b.tap(b.$('rbSheetCancel'));
+  b.tap(q(b, '.rb-wk-more[data-day="1"]')); b.tap(b.$('rbSheetRemove'));
+  assert.strictEqual(b.w.eval('window.__asked.length'), 1, 'no history, no question');
+  assert.strictEqual(qa(b, '.rb-week-row').length, 2);
+});
+
+test('UX-120 review: Cancel asks before dropping changes (not when nothing changed); a taken-back tick is no session; Today\'s scheduled day follows a weekdays save', async (assert)=>{
+  const b = boot();
+  const key = await savedPPL(b);
+  b.w.eval('window.__asked = []; confirm = m => { window.__asked.push(m); return false; };');
+  b.store.set(`workout:2026-12-07:${key}:d1`, '[false,false]');
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  assert.strictEqual(q(b, '.rb-eyebrow').textContent, 'No sessions yet', 'an all-false record is not a session');
+  b.tap(b.$('rbCancel')); await b.settle();
+  assert.ok(b.$('routineBuilder').hidden, 'unchanged: Cancel closes without asking');
+  assert.strictEqual(b.w.eval('window.__asked.length'), 0);
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${key}"]`)); await b.settle();
+  b.tap(q(b, '.rb-mode-btn[data-mode="order"]'));
+  b.tap(b.$('rbCancel'));
+  assert.ok(!b.$('routineBuilder').hidden, 'changed, and No: the editor stays');
+  assert.deepStrictEqual(JSON.parse(b.w.eval('JSON.stringify(window.__asked)')), ['Leave without saving? Your changes to this routine go.']);
+});
+
+test('UX-120 sabotage: a Cancel that saves fails criterion 2', async (assert)=>{
+  const line = "      return closeRoutineBuilder();\n    }";
+  assert.strictEqual(html.split(line).length - 1, 1, 'anchor: one patch site');
+  const b = boot(src => src.replace(line, "      return startRoutine();\n    }"));
+  await buildWeekPPL(b);
+  const writes = countWrites(b);
+  b.tap(q(b, `.rb-routine-row[data-prog-key="${saved(b).key}"]`)); await b.settle();
+  b.tap(b.$('rbCancel')); await b.settle();
+  assert.ok(writes() > 0);
+});
+
 module.exports = { buildWeekPPL };
 if(require.main === module) run();
