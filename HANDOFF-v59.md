@@ -2160,3 +2160,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.821 UX-120 (PR #454, on #453):** routineHistory/routineDoneThisWeek/routineInUseLine/routineDraftSnapshot; #daySheetEdit. Next: BL-141 (97k19, upload a file) on #454.
 - **v3.822 BL-141 (PR #455, on #454):** unzipEntry/docxText/readRoutineFile/routineReadFile; routineReadPaste(source). Next: UX-119 (97k20, the Live Text help) on #455.
 - **v3.823 UX-119 (PR #456, on #455):** routineImport.photoOpen/source. Stack waiting: #453 -> #454 -> #455 -> #456. Next: BL-142 (97k21, Read it for me: own API key; check it needs no owner OK first).
+- **v3.824 BL-142 (PR #457, on #456):** "Read it for me" is UNVERIFIED against the live API (no real key here). rtApplySafety is the parser's §4 pass, shared. Stack: #453 -> #454 -> #455 -> #456 -> #457. Next: UX-121 (97k22) on #457.
