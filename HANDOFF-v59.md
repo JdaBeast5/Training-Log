@@ -2141,3 +2141,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.803 UX-122 (PR #434, on #433):** supplements in ink (owner request). New backlog id UX-122 (UX-116 is the week view; don't confuse them).
 - **v3.804 MKT-24 (PR #436):** cards draw with "Archivo Display" (68% face). **Unverified on iPhone:** the owner shares a card after merge. Next: MKT-25 (the card picker).
 - **v3.805 UX-123 (PR #437, on #436):** grocery checks and the frequency picker in ink. Next: BL-129 (97k1, clinical rest).
+- **v3.806 BL-129 (PR #438):** clinical rest. The clinical-review document is regenerated after BL-129 to BL-136 merge. Next: BL-130 (97k2).
