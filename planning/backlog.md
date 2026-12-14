@@ -8908,9 +8908,9 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Acceptance criteria:**
   1. "4×400m" labels its field "m", and "1×5km" "km".
   2. Every other existing prescription returns the same unit as v3.798 (a snapshot over all programs).
-- **Status:** done (v3.827, PR on #459). **Owner, 2026-12-14 (relayed by the coordinator, from AskUserQuestion): "Keep reps".** Unweighted distance rows say m/km; weighted rows (Farmer's Carry (Heavy), Suitcase Carry, any weighted distance row) keep the "reps" box unchanged, so nothing new is stored. A distance box for weighted carries is BL-154 (later). **Slot 97k23.**
+- **Status:** done (v3.827, PR on #459). **Owner, 2026-12-14 (relayed by the coordinator, from AskUserQuestion): "Keep reps".** Unweighted distance rows say m/km; weighted rows (Farmer's Carry (Heavy), Suitcase Carry, any weighted distance row) keep the "reps" box unchanged, so nothing new is stored. A distance box for weighted carries is BL-157 (later). **Slot 97k23.**
 
-### BL-154: A distance box for weighted carries
+### BL-157: A distance box for weighted carries
 - **Why (owner, 2026-12-14, from BL-145):** a weighted carry ("Farmers Carry (Heavy) 3×30m") logs weight × "reps", so the distance has nowhere honest to go: typed as reps it would feed e1RM, volume and PRs.
 - **Change (to scope):** give weighted distance rows their own distance field, stored as `distance` like cardio rows, and keep carries out of e1RM, rep-volume and rep PRs (a carry PR is load × distance).
 - **Stored data:** a new use of the set's `distance` field on non-cardio rows. **Needs the owner's yes in the builder session**, plus the auditor's view on how a carry should count in volume.
