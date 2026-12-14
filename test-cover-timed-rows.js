@@ -25,7 +25,7 @@ const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRo
   'renderSetChips', 'renderAllSetChips', 'commitSet', 'renderExerciseLogger', 'renderWarmupChips',
   'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep', 'loadStepFor',
   'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle',
-  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'logUpNext', 'setCoverAdjust',
+  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.826 (BL-145) */, 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable' /* v3.670 (UX-71): fillSetLogger and renderUpNext read the set's unit */, 'readSetLogger', 'logUpNext', 'setCoverAdjust',
   'renderCoverSteppers', 'stepCoverField', 'setCoverRepsLeft', 'coverRatedRow' /* 2026-12-06 (v3.733, BL-108) */].map(n => extractFunction(src, n)).concat(['let lastLoggedSetRow = null;']);
 function statement(startText){
   const i = src.indexOf(startText);
@@ -157,7 +157,7 @@ test('v3.679: Plank 4×45s: the unlogged chips read "45 s"; a reps lift\'s still
 // branch from coverTimedValue and the rounds case fails.
 const span = t => { const d = new (require('jsdom').JSDOM)('').window.document.createElement('span'); d.textContent = t; return d; };
 const PURE = (() => { const vm = require('vm'); const c = {};
-  vm.runInNewContext(['getSetFieldUnit', 'parseSetCount', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */].map(n => extractFunction(src, n)).join('\n') + '\nthis.f = {getSetFieldUnit, parseSetCount, coverTimedValue};', c); return c.f; })();
+  vm.runInNewContext(['getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.826 (BL-145) */, 'parseSetCount', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */].map(n => extractFunction(src, n)).join('\n') + '\nthis.f = {getSetFieldUnit, parseSetCount, coverTimedValue};', c); return c.f; })();
 
 test('BL-100 criterion 1: the real coverTimedValue reads the dose, not the set count', (assert)=>{
   const cases = {'5 breaths ×3': '5', '6 breaths/side ×2': '6', '5 breaths/side': '5', '5 rounds': '1', '8 rounds': '1',

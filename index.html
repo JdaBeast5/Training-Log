@@ -8419,7 +8419,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.825';
+const APP_VERSION = '3.826';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10760,6 +10760,9 @@ const WHATS_NEW = {
   '3.825': { headline: 'Your week, day by day', points: [
     'With a routine set to weekdays, its days are named by weekday ("Mon · Fri"), and the day list shows your week, Monday to Sunday, with today marked.',
     'A workout you do twice a week is marked done for the day you did it: Monday\'s Push no longer shows as done on Friday.',
+  ]},
+  '3.826': { headline: 'Distances say metres', points: [
+    'A lift written in distance, like a 20 m sled push or a 40 m carry, now labels its field m (or km, mi, yd), not reps.',
   ]},
 };
 
@@ -31613,7 +31616,20 @@ function getSetFieldUnit(setsStr){
   if(/\d\s*s(?:ec)?\b/i.test(setsStr) && !/\breps?\b/i.test(setsStr)) return 'sec';
   // v3.715 (UX-93): "4×2min" counts minutes too (no word boundary before "min").
   if(/\d\s*(?:min|mins|minutes?|hours?|hrs?)\b|\b(?:min|hour|hr)\b/i.test(setsStr) && !/\breps?\b/i.test(setsStr)) return 'min';
+  // v3.826 (BL-145): a distance ("4×400m", "1×5km", "3×20yd") names its unit, not "reps".
+  // Only the label changes: what's logged is counted as a rep count was (setUnitCountsReps).
+  const dist = /\d\s*(km|mi|yd|m)\b/i.exec(setsStr);
+  if(dist && !/\breps?\b/i.test(setsStr)) return dist[1].toLowerCase();
   return 'reps';
+}
+function isDistanceUnit(unit){ return /^(?:m|km|mi|yd)$/.test(unit || ''); }
+// v3.826 (BL-145): a written distance is logged as a rep count was before it had its own label.
+function setUnitCountsReps(unit){ return unit === 'reps' || isDistanceUnit(unit); }
+// The reps field's label: a row with its own distance field (cardio, isDistanceExercise) keeps
+// "reps" there, so 400 isn't typed as a rep count; anywhere else a distance names its unit.
+function setFieldLabel(setsStr, hasDistanceField){
+  const u = getSetFieldUnit(setsStr);
+  return hasDistanceField && isDistanceUnit(u) ? 'reps' : u;
 }
 
 function parseSetCount(setsStr){
@@ -33996,7 +34012,7 @@ function loadStepFor(name){
 // mobility, AMRAP), speed or technique work, the clinical plans, or a deload.
 function dropSetEligible(ex, program, inDeload){
   if(!ex || ex.noWeight) return false;
-  if(isDistanceExercise(ex.name, ex.sets) || getSetFieldUnit(ex.sets) !== 'reps') return false;
+  if(isDistanceExercise(ex.name, ex.sets) || !setUnitCountsReps(getSetFieldUnit(ex.sets))) return false;
   const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[ex.name] : null;
   if(info && info.technique) return false;
   const t = targetRirLabel(ex, program, inDeload);
@@ -35856,7 +35872,7 @@ async function renderWorkout(){
         const repsPlaceholder = suggested && suggested.reps!=null
           ? suggested.reps
           : (repSug && repSug.value != null && !savedSet) ? repSug.value
-          : (placeholderSet && placeholderSet.reps!=null ? placeholderSet.reps : getSetFieldUnit(ex.sets));
+          : (placeholderSet && placeholderSet.reps!=null ? placeholderSet.reps : setFieldLabel(ex.sets, showDistance));
         const sugClass = suggested ? ` ex-input-suggested ex-suggested-${suggested.reason}` : '';
         // The aria-label carries the reason in words. A colour shift on ghost
         // text is invisible to a screen reader, and "62.5" read out with no
@@ -38281,7 +38297,7 @@ function logCoverRound(){
     const head = block.querySelector(`.exercise input[type=checkbox][data-idx="${r.dataset.exIdx}"]`);
     const target = head && head.closest('.exercise') && head.closest('.exercise').querySelector('.ex-sets > span');
     if(!target) return null;
-    if(coverSetUnit(target) !== 'reps') return {reps: String(coverTimedValue(target) || '')};
+    if(!setUnitCountsReps(coverSetUnit(target))) return {reps: String(coverTimedValue(target) || '')};
     const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*$/i.exec(target.textContent.split('×')[1] || '');
     return one && !r.querySelector('.ex-weight') ? {reps: one[1]} : null;
   };
@@ -38430,6 +38446,7 @@ function renderUpNext(){
   const coverHold = /×/.test(presc) ? holdTargetText(presc.split('×')[1]) : null;
   document.getElementById('upNextTarget').textContent = target
     ? (amrap ? `${amrap[1]} sets · as many reps as you can` : setUnit === 'reps' ? `${presc} reps`
+      : isDistanceUnit(setUnit) ? presc.replace(/\s*×\s*/, ' × ') // v3.826 (BL-145): "4 × 400m", not "4×400m reps"
       // v3.715 (UX-93): a hold ends in words ("3 × 20-30 s each side"); minutes read "1 min".
       : coverHold ? `${presc.split('×')[0].trim()} × ${coverHold.words}`
       : presc.replace(/\s*×\s*/, ' × ').replace(/(\d)\s*s(?:ec)?\b/i, '$1 s').replace(/(\d)\s*min\b/i, '$1 min'))
@@ -39045,11 +39062,11 @@ function fillSetLogger(panel, n, chip, target){
     // or the previous set's shows as ghost text (readSetLogger reads values
     // only), so Log set stores an RPE only when the lifter gave one.
     input.value = field === 'rpe' ? '' : chipV && chipV[field] != null && chipV[field] !== '' ? chipV[field] : carried;
-    if(field === 'reps' && input.value === '' && unit !== 'reps') input.value = coverTimedValue(target);
+    if(field === 'reps' && input.value === '' && !setUnitCountsReps(unit)) input.value = coverTimedValue(target);
     // v3.736 (BL-110): a row with nothing to load (no weight field, or a
     // bodyweight row) and one written rep count ("4×10", "3×15/side") logs
     // that count in one tap. A range, AMRAP or a weighted row keeps its prompt.
-    if(field === 'reps' && input.value === '' && unit === 'reps' && (!n.row.querySelector('.ex-weight') || n.row.dataset.bw === '1')){
+    if(field === 'reps' && input.value === '' && setUnitCountsReps(unit) && (!n.row.querySelector('.ex-weight') || n.row.dataset.bw === '1')){
       const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*$/i.exec(target ? (target.textContent.split('×')[1] || '') : '');
       if(one) input.value = one[1];
     }
@@ -39057,7 +39074,8 @@ function fillSetLogger(panel, n, chip, target){
     const range = target ? (target.textContent.split('×')[1] || '').trim() : '';
     input.placeholder = field === 'reps' && range ? range : field === 'rpe' ? carried : ''; // v3.292: no '–' filler — the label already names the tile
   }
-  panel.querySelector('.up-next-field[data-field="reps"] small').textContent = unit === 'sec' ? 'Sec' : unit === 'min' ? 'Min' : unit === 'breaths' ? 'Breaths' : unit === 'rounds' ? 'Rounds' : 'Reps'; // v3.714 (BL-100)
+  const distLabel = isDistanceUnit(unit) && !n.row.querySelector('.ex-distance') ? unit : null; // v3.826 (BL-145): a row with its own distance field keeps Reps
+  panel.querySelector('.up-next-field[data-field="reps"] small').textContent = distLabel || (unit === 'sec' ? 'Sec' : unit === 'min' ? 'Min' : unit === 'breaths' ? 'Breaths' : unit === 'rounds' ? 'Rounds' : 'Reps'); // v3.714 (BL-100)
   const w = n.row.querySelector('.ex-weight');
   if(w) panel.querySelector('.up-next-field[data-field="weight"] small').textContent = /^\d/.test(w.placeholder) ? weightUnit : w.placeholder;
 }
@@ -41133,7 +41151,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         <span class="ex-x">@</span>` : ''}
         ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight" aria-label="Set ${newIdx+1} weight in ${weightUnit}" placeholder="${weightUnit}" value="">
         <span class="ex-x">×</span>` : ''}
-        <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps" aria-label="Set ${newIdx+1} reps" placeholder="${getSetFieldUnit(ex.sets)}" value="">
+        <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps" aria-label="Set ${newIdx+1} reps" placeholder="${setFieldLabel(ex.sets, showDistance)}" value="">
         ${typeof measureFieldFor === 'function' && measureFieldFor(ex.name) ? `<input type="hidden" class="ex-${measureFieldFor(ex.name)}" value="">` : ''}
         <input type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="5" max="10" class="ex-input ex-rpe" aria-label="Set ${newIdx+1} RPE, 5 to 10" placeholder="RPE" value="">
         ${dropOk ? `<button type="button" class="set-drop-btn" aria-label="Add a drop set under set ${newIdx+1}"></button>` : ''}

@@ -71,7 +71,7 @@ const CLOSE = (()=>{ const a = "document.getElementById('restTimerClose').addEve
 // v3.676 (UX-69): realCover loads the real cover renderer over the stubs (declared later, so it wins).
 const COVER_FNS = ['renderUpNext', 'renderAllSetChips', 'renderSetChips', 'renderExerciseLogger', 'renderWarmupChips', 'renderCoverWarmup', 'pendingWarmupChip',
   'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle', 'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'fillSetLogger',
-  'getSetFieldUnit', 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable', 'readSetLogger', 'escapeHtml'];
+  'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.826 (BL-145) */, 'coverSetUnit', 'coverTimedValue', 'holdTargetText' /* v3.715 (UX-93) */, 'isBodyweightLoadable', 'readSetLogger', 'escapeHtml'];
 function setRow(exIdx, i, name, w, r, drop){
   return `<div class="set-row" data-set-idx="${i}" data-ex-idx="${exIdx}"><span class="set-row-owner">${name}</span>
     <input class="ex-input ex-weight" placeholder="lb" value="${w}"><input class="ex-input ex-reps" placeholder="reps" value="${r}"><input class="ex-input ex-rpe" value="">
