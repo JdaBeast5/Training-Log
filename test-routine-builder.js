@@ -176,7 +176,8 @@ test('criteria 2 and 3 (the 4 × 6 build, from first run): one new routine of 4 
       assert.strictEqual(e.sets, b.w.eval(`defaultSetsFor(${JSON.stringify(e.name)})`), e.name);
     }
   }
-  assert.ok(JSON.parse(b.store.get('custom-ex:' + key + ':d1')).some(e => e.sets === '3×12-15'), 'anchor: a single-joint lift took 3×12-15');
+  // 2026-12-14 (v3.816, BL-143): "inc" now finds Incline Bench Press first (was Incline DB Curl), so the anchor reads Pull day's curls.
+  assert.ok(JSON.parse(b.store.get('custom-ex:' + key + ':d2')).some(e => e.sets === '3×12-15'), 'anchor: a single-joint lift took 3×12-15');
   assert.strictEqual(b.w.eval('activeProgram'), key);
   assert.strictEqual(b.w.document.querySelectorAll('#tabs .tab').length, 5, '4 workouts and the rest day (v3.814)');
   assert.strictEqual(b.store.get('days-per-week-pref'), '4', 'the days, as finishQuickStart saves them');

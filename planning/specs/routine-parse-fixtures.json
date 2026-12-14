@@ -254,12 +254,8 @@
             "items": [
               {
                 "text": "DB Bench Press",
-                "match": null,
-                "status": "unrecognised",
-                "candidatesInclude": [
-                  "Bench Press",
-                  "Incline DB Press"
-                ],
+                "match": "DB Bench Press",
+                "status": "matched",
                 "sets": "3×10",
                 "group": {
                   "id": "A",
@@ -575,8 +571,8 @@
               },
               {
                 "text": "Walking lunges",
-                "match": null,
-                "status": "unrecognised",
+                "match": "Walking Lunge",
+                "status": "matched",
                 "sets": "3×10/side",
                 "perSide": "side"
               },
@@ -625,8 +621,8 @@
               },
               {
                 "text": "Dead hang",
-                "match": null,
-                "status": "unrecognised",
+                "match": "Dead Hang",
+                "status": "matched",
                 "sets": "3×60s"
               },
               {
@@ -966,8 +962,8 @@
               },
               {
                 "text": "Walking lunges",
-                "match": null,
-                "status": "unrecognised",
+                "match": "Walking Lunge",
+                "status": "matched",
                 "sets": "3×10/leg",
                 "perSide": "leg"
               },
@@ -1178,8 +1174,8 @@
             "items": [
               {
                 "text": "Goblet squat",
-                "match": null,
-                "status": "unrecognised",
+                "match": "Goblet Squat",
+                "status": "matched",
                 "sets": "3×10"
               },
               {
@@ -1373,8 +1369,8 @@
               },
               {
                 "text": "Hack squat",
-                "match": null,
-                "status": "unrecognised",
+                "match": "Hack Squat",
+                "status": "matched",
                 "sets": "3×8",
                 "effort": {
                   "kind": "rir",
@@ -2017,12 +2013,9 @@
               },
               {
                 "text": "Goblet squat",
-                "match": null,
-                "status": "unrecognised",
-                "sets": "3×10",
-                "flags": [
-                  "REGION_UNKNOWN"
-                ]
+                "match": "Goblet Squat",
+                "status": "matched",
+                "sets": "3×10"
               },
               {
                 "text": "Bench Press",
@@ -2112,5 +2105,8 @@
         "warnings": []
       }
     }
+  ],
+  "changes": [
+    "2026-12-14 (v3.816, BL-143): DB Bench Press, Walking lunges, Dead hang, Goblet squat and Hack squat now match library entries (7 rows); F36 loses REGION_UNKNOWN with it."
   ]
 }
