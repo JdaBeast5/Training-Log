@@ -8742,7 +8742,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none new.
 - **Status:** done (v3.820, PR #453). Probable lines need a tap (the card's rule, not §3.2's save-as-typed); no mono on source lines (UX-45); only Paste on the entry for now (BL-141, UX-119, BL-142 add their rows). **Slot 97k17.**
 
-### BL-141: Upload a .txt, .csv or Word file, read on the phone
+### BL-141: Upload a .txt, .csv or Word file, read on the phone — **done (v3.822, PR #455)**
 - **Why:** the owner's pick 2: "a document… just upload that". No new library or runtime file (owner).
 - **Change:**
   1. A file input (`accept=".txt,.csv,.docx,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document"`).
@@ -8761,7 +8761,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html`, `sw.js`, the test.
 - **Risk:** low. It reads only, and nothing leaves the device.
 - **Stored data:** none.
-- **Status:** ready. **Slot 97k19.**
+- **Status:** done (v3.822, PR #455, on #454). Soft breaks are lines; a column-per-day table reads by column; UTF-16 .txt by its BOM. **Slot 97k19.**
 
 ### UX-119: Photo or PDF? Copy its text with Live Text, then paste
 - **Why:** the owner's pick 2. iOS reads text in photos and PDFs on the phone (Live Text) with no key and nothing sent.
