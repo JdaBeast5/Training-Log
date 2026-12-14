@@ -1504,9 +1504,15 @@
   #todayInsightsCard #todayInsightsList .swipe-content{background:var(--ground);}
   .pf-conditions{ border:1px solid var(--line); border-radius:var(--radius-md); padding:12px; margin-bottom:12px; }
   .pf-conditions legend{ padding:0 6px; }
-  .pf-condition-row{ display:flex; align-items:flex-start; gap:9px; padding:7px 0; border-top:1px solid var(--line-soft); }
+  .pf-condition-row{ display:flex; align-items:flex-start; gap:12px; padding:10px 0; min-height:44px; box-sizing:border-box; border-top:1px solid var(--line-soft); cursor:pointer; }
   .pf-condition-row:first-child{ border-top:none; }
-  .pf-condition-row input{ margin-top:3px; flex-shrink:0; }
+  /* v3.802 (UX-115): a real 22px box (the base checkbox rule sets no size, so
+     these drew as a dot), its middle on the title line's middle (12.5px x 1.45
+     ≈ 18px line, so -2px; recheck if the title's size changes), in the field box's --text-3 boundary; checked, the
+     ink fill with a --surface-1 tick (UX-42's selection; UX-113: no accent). */
+  .pf-condition-row input[type=checkbox]{ width:22px; height:22px; margin-top:-2px; flex-shrink:0; border-color:var(--text-3); }
+  .pf-condition-row input[type=checkbox]:checked{ background:var(--text); border-color:var(--text); }
+  .pf-condition-row input[type=checkbox]:checked::after{ border-color:var(--surface-1); }
   .pf-condition-text{ font-size:12.5px; line-height:1.45; }
   .pf-condition-note{ color:var(--text-muted); font-size:11.5px; display:block; margin-top:2px; }
 
@@ -8257,7 +8263,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.801';
+const APP_VERSION = '3.802';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10521,6 +10527,9 @@ const WHATS_NEW = {
   ]},
   '3.801': { headline: 'A tidier profile', points: [
     'Your Profile\'s pickers are boxed fields like the rest of the form, and the training-days hint runs full width.',
+  ]},
+  '3.802': { headline: 'Checkboxes you can see', points: [
+    'The health conditions in Your Profile have real checkboxes, filled in ink when ticked.',
   ]},
 };
 
