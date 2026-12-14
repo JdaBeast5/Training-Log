@@ -8334,7 +8334,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.816';
+const APP_VERSION = '3.817';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10644,6 +10644,9 @@ const WHATS_NEW = {
   ]},
   '3.816': { headline: '18 more lifts in the library', points: [
     'DB Bench Press, Goblet Squat, Hack Squat, Kettlebell Swing, Preacher Curl, Sumo Deadlift and twelve more common lifts now have their own entries, cues and swaps, so your own routine finds them.',
+  ]},
+  '3.817': { headline: 'Imports know more names', points: [
+    'Bringing in history from Strong or Hevy now matches more of how people write lifts ("OHP", "RDL", "chin up"), and a dumbbell lateral raise lands on Lateral Raise.',
   ]},
 };
 
@@ -39468,6 +39471,7 @@ async function refreshSessionSummary(row, exIdx, ex){
 // deliberately left off this list rather than defaulting to "show it
 // everywhere."
 const BARBELL_EXERCISES = new Set([
+  'Sumo Deadlift','Stiff-Leg Deadlift','Incline Bench Press', // v3.817 (BL-144): BL-143's barbell lifts (the plate math and Strong's "(Barbell)")
   'Back Squat','Barbell Row','Bench Press','Clean & Jerk','Clean Pull','Close-Grip Bench Press',
   'Deadlift','Deficit Deadlift','EZ Bar Curl','Flat Bench Press','Front Squat','Good Morning',
   'Hip Thrust','Jerk Dip Squat','Overhead Press','Overhead Squat','Pause Squat','Power Clean',
@@ -49927,12 +49931,71 @@ function parseWorkoutExport(text){
 // A name from the other app → an exercise in this one, or null. Exact (any
 // case) first, then without the "(Barbell)" style equipment suffix both apps
 // use, with "(Dumbbell)" read as this app's "DB" prefix, then a few common names.
-const IMPORT_NAME_ALIASES = {
-  'bent over row': 'Barbell Row', 'barbell bent over row': 'Barbell Row', 'pendlay row': 'Barbell Row',
-  'pull up': 'Pull-ups (or assisted)', 'pull-up': 'Pull-ups (or assisted)', 'pull ups': 'Pull-ups (or assisted)', 'chin up': 'Pull-ups (or assisted)',
-  'bicep curl': 'DB Curl', 'biceps curl': 'DB Curl', 'shoulder press': 'Overhead Press', 'military press': 'Overhead Press',
-  'seated row': 'Seated Cable Row', 'lat pull down': 'Lat Pulldown', 'barbell squat': 'Squat', 'back squat': 'Squat',
-};
+// v3.817 (BL-144): one alias table (the exercise-auditor's spec §3.3), in place
+// of BL-29's IMPORT_NAME_ALIASES. phrase -> [library name(s), kind]:
+//   'sure': matched; 'likely': probable (a history import still takes it, as
+//   BL-29 did); 'related': a candidate to show, never matched.
+// "chin up" is the library's own Chin-up (BL-29 had it as Pull-ups). Entries the
+// spec listed as 'related' before BL-143 added the lift itself are now 'sure'.
+// Every name on the right is an exerciseInfo key (test-strong-hevy-import.js).
+const EXERCISE_ALIASES = (() => {
+  const t = {};
+  const add = (kind, to, phrases) => phrases.forEach(p => { t[p] = [to, kind]; });
+  add('sure', 'Overhead Press', ['ohp', 'military press']);
+  add('sure', 'Bench Press', ['bench', 'bp', 'flat bench']);
+  add('sure', 'Romanian Deadlift', ['rdl']);
+  add('sure', 'Single-Leg RDL', ['sl rdl', 'single leg rdl']);
+  add('sure', 'Bulgarian Split Squat', ['bss', 'rfess']);
+  add('sure', 'Deadlift', ['dl', 'deads']);
+  add('sure', 'Close-Grip Bench Press', ['cgbp', 'close grip bench']);
+  add('sure', 'Hanging Leg Raise', ['hlr']);
+  add('sure', 'Lateral Raise', ['lat raise', 'side raise', 'laterals', 'side laterals', 'db lateral raise']);
+  add('sure', 'Lat Pulldown', ['pulldown', 'lat pull down']);
+  add('sure', 'Pull-ups (or assisted)', ['pull up', 'pull-up', 'pullup', 'pull ups']);
+  add('sure', 'Chin-up', ['chin up', 'chinup', 'chins']);
+  add('sure', 'Push-up', ['push up', 'pushup', 'press up']);
+  add('sure', 'Skull Crushers', ['skull crusher', 'skull crushers', 'skulls', 'lying tricep extension']);
+  add('sure', 'Triceps Pushdown', ['pushdown', 'tricep pushdown']);
+  add('sure', 'Rope Pushdown', ['rope pushdown']);
+  add('sure', 'Bodyweight Squat', ['air squat', 'bodyweight squat']);
+  add('sure', 'Seated Cable Row', ['seated row', 'cable row']);
+  add('sure', "Farmer's Carry", ['farmers walk', 'farmer walk', 'farmers carry']);
+  add('sure', 'Ab Wheel Rollout', ['ab wheel', 'ab rollout']);
+  add('sure', 'Barbell Row', ['barbell bent over row', 'bb row', 'barbell row']);
+  add('sure', 'Back Squat', ['barbell squat', 'back squat']);
+  add('sure', 'Incline Walk', ['incline walk', 'treadmill incline walk']);
+  add('sure', 'Walking', ['walk']);
+  add('sure', 'Box Jump', ['box jumps']);
+  // BL-143's lifts (the spec had these as 'related' before they existed).
+  add('sure', 'Stiff-Leg Deadlift', ['sldl', 'stiff leg deadlift']);
+  add('sure', 'Incline Bench Press', ['incline bench']);
+  add('sure', 'DB Bench Press', ['db bench']);
+  add('sure', 'One-Arm DB Row', ['one arm row', 'one arm db row', 'single arm db row', 'single arm row', 'db row']);
+  add('sure', 'Kettlebell Swing', ['kb swing', 'kb swings', 'kettlebell swings']);
+  add('likely', 'Barbell Row', ['bent over row', 'pendlay row']);
+  add('likely', 'DB Curl', ['bicep curl', 'biceps curl']);
+  add('likely', 'Overhead Press', ['shoulder press']);
+  add('likely', 'Calf Raise', ['calves', 'calf']);
+  add('likely', 'Hammer Curl', ['hammers']);
+  add('likely', 'Easy Run', ['run', 'jog', 'easy run']);
+  add('likely', 'Long Run', ['long run']);
+  add('likely', 'Hollow Body Hold', ['hollow hold']);
+  add('likely', 'Cable Fly', ['cable crossover', 'cable flyes']);
+  add('likely', 'Rowing Machine', ['rower', 'erg']);
+  add('related', ['Rowing Machine', 'Barbell Row'], ['row']); // a bare "row" could be any row
+  add('related', ['Split Squat', 'Sandbag Lunges'], ['lunge']);
+  add('related', ['Endurance Ride (Zone 2)'], ['bike', 'zone 2 bike']);
+  return t;
+})();
+// The aliases an import may file a set under: 'sure' and 'likely' (as BL-29).
+function importAliasFor(phrase){
+  const a = Object.prototype.hasOwnProperty.call(EXERCISE_ALIASES, phrase) ? EXERCISE_ALIASES[phrase] : null;
+  return a && a[1] !== 'related' ? a[0] : null;
+}
+// v3.817 (BL-144): library lifts done with dumbbells whose names carry no "DB".
+const DUMBBELL_LIFTS = new Set(['Lateral Raise', 'Hammer Curl', 'Rear Delt Fly', 'Goblet Squat']);
+// ...and lifts done with either a bar or dumbbells under one library name.
+const BAR_OR_DB_LIFTS = new Set(['Shrug', 'Preacher Curl']);
 // The names the matcher knows: exerciseInfo, every program's exercises and the
 // person's custom exercises. Rebuilt before each review (refreshImportNameIndex),
 // so an exercise added since is matched.
@@ -49961,7 +50024,9 @@ async function refreshImportNameIndex(){
 function importEquipmentFits(target, equip){
   if(!equip) return true;
   const t = target.toLowerCase();
-  if(/^db /.test(t) || /dumbbell/.test(t)) return equip === 'dumbbell';
+  if(/\bdb\b/.test(t) || /dumbbell/.test(t)) return equip === 'dumbbell'; // v3.817 (BL-144): "DB" anywhere (One-Arm DB Row)
+  if(equip === 'dumbbell' && typeof DUMBBELL_LIFTS !== 'undefined' && DUMBBELL_LIFTS.has(target)) return true; // v3.817 (BL-144)
+  if(/^(?:dumbbell|barbell|ez bar)$/.test(equip) && typeof BAR_OR_DB_LIFTS !== 'undefined' && BAR_OR_DB_LIFTS.has(target)) return true;
   if(typeof isBarbellExercise === 'function' && isBarbellExercise(target)) return equip === 'barbell';
   return equip !== 'dumbbell' && equip !== 'barbell' && !/smith|trap/.test(equip);
 }
@@ -49977,7 +50042,11 @@ function matchImportName(raw){
   if(equip === 'dumbbell') candidates.push('db ' + base);
   if(equip === 'barbell') candidates.push('barbell ' + base);
   candidates.push(base);
-  if(IMPORT_NAME_ALIASES[base]) candidates.push(IMPORT_NAME_ALIASES[base].toLowerCase());
+  // v3.817 (BL-144): the shared table, for the equipment-prefixed form too ("Row (Dumbbell)" is "db row").
+  for(const phrase of [equip === 'dumbbell' ? 'db ' + base : null, equip === 'barbell' ? 'barbell ' + base : null, base]){
+    const alias = phrase && importAliasFor(phrase);
+    if(alias) candidates.push(alias.toLowerCase());
+  }
   for(const c of candidates){
     const hit = importNameIndex.get(c);
     if(hit && importEquipmentFits(hit, equip)) return canonicalExName(hit);

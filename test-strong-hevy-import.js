@@ -22,7 +22,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
+const { corpusOwnerChunks, readIndexSource, extractFunction, extractConst, makeRunner, runSandbox } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const { test, run } = makeRunner('test-strong-hevy-import.js');
@@ -57,7 +57,7 @@ function page(stored = {}){
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'), extractConst(src, 'programs'),
     extractConst(src, 'EXERCISE_CANONICAL'), extractFunction(src, 'canonicalExName'), extractConst(src, 'LB_PER_KG'),
     'let exCorpusCache = null; let exCorpusCacheGen = -1; let exCorpusInflight = null; let importNameIndex = null;',
-    extractConst(src, 'IMPORTED_PREFIX'), extractConst(src, 'IMPORT_MONTHS'), extractConst(src, 'IMPORT_NAME_ALIASES'), extractConst(src, 'importSlug'),
+    extractConst(src, 'IMPORTED_PREFIX'), extractConst(src, 'IMPORT_MONTHS'), extractConst(src, 'EXERCISE_ALIASES') /* 2026-12-14 (v3.817, BL-144): was IMPORT_NAME_ALIASES */, extractFunction(src, 'importAliasFor'), extractConst(src, 'DUMBBELL_LIFTS'), extractConst(src, 'BAR_OR_DB_LIFTS'), extractConst(src, 'importSlug'),
     extractConst(src, 'BARBELL_EXERCISES'), extractFunction(src, 'isBarbellExercise'),
     ...['parseExKey', 'normalizeExEntry', 'readExCorpus', 'parseCsvText', 'importDateKey', 'parseWorkoutExport',
         'buildImportNameIndex', 'refreshImportNameIndex', 'importEquipmentFits', 'matchImportName',
@@ -249,6 +249,43 @@ test('REAL source: only the PR and e1RM readers take the archive; the calendar, 
   assert.match(extractFunction(src, 'buildCrossMetricInsightsContext'), /\(await pcPRs\)\.filter\(p => !p\.imported\)/);
   assert.match(extractFunction(src, 'buildCoachChatContext'), /\(await pPRs\)\.filter\(p => !p\.imported\)/);
   assert.match(extractFunction(src, 'renderImportReview'), /importRunning\) return;\n\s*importRunning = true;/);
+});
+
+// v3.817 (BL-144): one alias table (spec §3.3). "chin up" is the library's
+// Chin-up; Strong's "Lateral Raise (Dumbbell)" lands on Lateral Raise; a
+// dumbbell press never files under the barbell Bench Press.
+// Sabotage: point "chin up" back at Pull-ups (or assisted), and criterion 1 fails.
+test('BL-144 criteria 1-3: Chin Up is Chin-up; Lateral Raise (Dumbbell) is Lateral Raise; DB Bench Press is never Bench Press', (assert)=>{
+  const w = page();
+  assert.strictEqual(w.api.matchImportName('Chin Up'), 'Chin-up');
+  assert.strictEqual(w.api.matchImportName('Chin Up (Bodyweight)'), 'Chin-up');
+  assert.strictEqual(w.api.matchImportName('Lateral Raise (Dumbbell)'), 'Lateral Raise');
+  assert.strictEqual(w.api.matchImportName('Lateral Raise (Barbell)'), null, 'the fix is for dumbbells only');
+  assert.strictEqual(w.api.matchImportName('DB Bench Press'), 'DB Bench Press');
+  assert.strictEqual(w.api.matchImportName('Bench Press (Dumbbell)'), 'DB Bench Press', 'Strong\'s dumbbell bench');
+  for(const n of ['DB Bench Press', 'Bench Press (Dumbbell)', 'db bench']) assert.notStrictEqual(w.api.matchImportName(n), 'Bench Press', n);
+  assert.strictEqual(w.api.matchImportName('Pull Up'), 'Pull-ups (or assisted)', 'BL-29\'s pull-up aliases are kept');
+  assert.strictEqual(w.api.matchImportName('Bicep Curl (Dumbbell)'), 'DB Curl', 'a likely alias still files a history import, as BL-29 did');
+  assert.strictEqual(w.api.matchImportName('Row'), null, 'a related alias is never matched');
+  assert.strictEqual(w.api.matchImportName('KB Swings'), 'Kettlebell Swing');
+  // Review fixes: Strong's names for BL-143's lifts, and the "(Dumbbell)" form of a db alias.
+  for(const [n, to] of [['Sumo Deadlift (Barbell)', 'Sumo Deadlift'], ['Incline Bench Press (Barbell)', 'Incline Bench Press'], ['Shrug (Barbell)', 'Shrug'],
+    ['Shrug (Dumbbell)', 'Shrug'], ['Preacher Curl (EZ Bar)', 'Preacher Curl'], ['Row (Dumbbell)', 'One-Arm DB Row'], ['Bench (Dumbbell)', 'DB Bench Press']]) assert.strictEqual(w.api.matchImportName(n), to, n);
+});
+
+test('BL-144 criterion 4: every alias target is an exerciseInfo key, every kind is known, and BL-29\'s phrases are all still there', (assert)=>{
+  const [r] = runSandbox([extractConst(src, 'exerciseInfo'), extractConst(src, 'EXERCISE_ALIASES')],
+    `__capture.push({names: Object.keys(exerciseInfo), aliases: EXERCISE_ALIASES});`);
+  const bad = [];
+  for(const [phrase, [to, kind]] of Object.entries(r.aliases)){
+    if(!['sure', 'likely', 'related'].includes(kind)) bad.push(phrase + ': kind ' + kind);
+    for(const n of [].concat(to)) if(!r.names.includes(n)) bad.push(phrase + ' -> ' + n);
+  }
+  assert.deepStrictEqual(bad, []);
+  assert.ok(Object.keys(r.aliases).length > 80, 'anchor: the whole table, ' + Object.keys(r.aliases).length + ' phrases');
+  for(const p of ['bent over row', 'barbell bent over row', 'pendlay row', 'pull up', 'pull-up', 'pull ups', 'chin up', 'bicep curl', 'biceps curl',
+    'shoulder press', 'military press', 'seated row', 'lat pull down', 'barbell squat', 'back squat']) assert.ok(r.aliases[p], 'BL-29 kept: ' + p);
+  assert.deepStrictEqual(r.aliases['chin up'], ['Chin-up', 'sure']);
 });
 
 run();
