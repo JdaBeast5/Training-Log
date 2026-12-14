@@ -32417,7 +32417,7 @@ function rpeTargetForDay(rpeCtx, inDeload){
   // v3.815 (BL-139): a row's own RPE (rpeCtx.rowRpe) replaces the week's, outside a deload.
   let t = rpeTargetFor(rpeCtx.week, inDeload, rpeCtx.program, rpeCtx.category);
   // Not where the app sets no RPE target (speed work), and never past the clinical cap.
-  if(t != null && rpeCtx.rowRpe != null && !inDeload) t = (rpeCtx.program === 'medical' || rpeCtx.program === 'senior') ? Math.min(rpeCtx.rowRpe, 7) : rpeCtx.rowRpe;
+  if(t != null && rpeCtx.rowRpe != null && !inDeload) t = (rpeCtx.program === 'medical' || rpeCtx.program === 'senior') ? Math.min(rpeCtx.rowRpe, t) : rpeCtx.rowRpe; // a clinical row can only lower its target
   return (t != null && rpeCtx.easier && t > EASIER_DAY_RPE) ? EASIER_DAY_RPE : t;
 }
 
@@ -32896,7 +32896,7 @@ function rowEffortTarget(ex){
   const e = ex && ex.effort;
   if(!e || (e.kind !== 'rpe' && e.kind !== 'rir')) return null;
   const blank = v => v == null || String(v).trim() === '';
-  if(blank(e.min) || (e.max !== undefined && blank(e.max))) return null; // an empty field is no target, never "0 RIR"
+  if(blank(e.min) || (typeof e.max === 'string' && blank(e.max))) return null; // an empty field is no target, never "0 RIR"; a null max means "same as min"
   const lo = Number(e.min), hi = Number(e.max != null ? e.max : e.min);
   const [a, z] = e.kind === 'rpe' ? [5, 10] : [0, 5];
   if(!(lo >= a && hi <= z && lo <= hi)) return null;
@@ -32912,9 +32912,12 @@ function rowEffortTarget(ex){
 // caps hold). targetRirLabel stays the program's band, which the drop set, the
 // cover's drop offer and the weekly volume check compare by identity.
 function effortLabelFor(ex, program, inDeload){
+  const band = targetRirLabel(ex, program, inDeload);
   const own = typeof rowEffortTarget === 'function' ? rowEffortTarget(ex) : null;
-  if(own && !inDeload && program !== 'medical' && program !== 'senior') return own;
-  return targetRirLabel(ex, program, inDeload);
+  // Only where the app shows an effort band of its own: not for speed work,
+  // cardio, core, timed holds or AMRAP, which deliberately show none.
+  if(own && band && band !== RIR_TARGETS.speed && !inDeload && program !== 'medical' && program !== 'senior') return own;
+  return band;
 }
 function targetRirLabel(ex, program, inDeload){
   const sets = ex && ex.sets;
@@ -32959,7 +32962,7 @@ function dropSetEligible(ex, program, inDeload){
 // hint and the cover's target line always agree; "RPE 8: " is dropped from them.
 function firstSetHint(ex, program, shown){
   if(!ex || ex.noWeight) return '';
-  const t = shown ? {words: String(shown).replace(/^RPE [^:]+:\s*/, '')} : targetRirLabel(ex, program);
+  const t = shown ? {words: String(shown).replace(/^(?:RPE [^:]+|Deload week):\s*/, '')} : targetRirLabel(ex, program);
   if(!t || !t.words) return '';
   return 'First time: pick a weight where you’d ' + t.words.charAt(0).toLowerCase() + t.words.slice(1);
 }
@@ -33074,6 +33077,8 @@ const REST_BY_UNIT = {
 // v3.815 (BL-139): a row's own rest (seconds, 15 to 900), written in the
 // routine builder or an import; absent means the evidence-based default.
 function rowRestSeconds(ex){
+  // Not on a clinical program: its rests follow BL-129, as its effort follows SAF-1.
+  if(typeof activeProgram !== 'undefined' && (activeProgram === 'medical' || activeProgram === 'senior')) return null;
   const r = ex && Number(ex.rest);
   return Number.isFinite(r) && r >= 15 && r <= 900 ? Math.round(r) : null;
 }
@@ -33173,7 +33178,7 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
   // v3.642 (BL-58): no RPE load target on technique work, as computeSuggestedSet.
   const techniqueWork = typeof exerciseInfo !== 'undefined' && !!exerciseInfo[ex.name] && !!exerciseInfo[ex.name].technique;
   const rpeTargetRpe = (rpeCtx && !techniqueWork) ? rpeTargetForDay(rpeCtx, inDeloadWeek) : null; // v3.641 (BL-32): capped on an easier day
-  const easierCapped = !!(rpeCtx && rpeCtx.easier && rpeTargetRpe === EASIER_DAY_RPE && rpeTargetFor(rpeCtx.week, inDeloadWeek, rpeCtx.program, rpeCtx.category) > EASIER_DAY_RPE);
+  const easierCapped = !!(rpeCtx && rpeCtx.easier && rpeTargetRpe === EASIER_DAY_RPE && rpeTargetForDay({...rpeCtx, easier: null}, inDeloadWeek) > EASIER_DAY_RPE); // v3.815 (BL-139): the row's own RPE counts
   const rpeBadgeTarget = (loadSuggestionMode === 'rpe' && rpeCtx && rpeCtx.e1rm != null && rpeTargetRpe != null)
     ? loadForRpeTarget(rpeCtx.e1rm, parseBottomRep(ex.sets), rpeTargetRpe)
     : null;
@@ -37359,7 +37364,7 @@ function renderUpNext(){
   // The prescription span only (.ex-sets also carries the calorie tag).
   const header = (block && block.querySelector(`.exercise input[type=checkbox][data-idx="${exIdx}"]`) || {closest:()=>null}).closest('.exercise');
   const target = (header && header.querySelector('.ex-sets > span')) || (owner && owner.querySelector('.ex-sets > span'));
-  const rowNote = (header && header.querySelector('.ex-row-note')) || (owner && owner.querySelector('.ex-row-note'));
+  const rowNote = header && header.querySelector('.ex-row-note'); // this lift's own header, never a partner's in a superset
   if(coverNote && rowNote){ coverNote.textContent = rowNote.textContent; coverNote.hidden = false; } // v3.815 (BL-139)
   // The effort in BL-10's words: the row's own label carries them (rirLabelHtml).
   const rir = target && target.parentElement.querySelector('.ex-rir');
