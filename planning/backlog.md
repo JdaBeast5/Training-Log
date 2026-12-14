@@ -8845,6 +8845,24 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Test:** `test-supplement-ink.js` (Playwright).
 - **Status:** done (v3.803, PR #434, 2026-12-14). Flagged: grocery checks are still green (`.grocery-item.done .grocery-check`); My Supplements' frequency select keeps the native arrow.
 
+### UX-123: Grocery checks and the supplement frequency picker in ink (owner, 2026-12-14) — S
+- **Why:** #434 (UX-122) flagged two leftovers of the old look:
+  - a checked grocery item still fills green (`.grocery-item.done .grocery-check`: `--spot-green` fill, `--plate-green` border);
+  - My Supplements' Daily / Twice daily / Weekly picker (`#mySupplementFrequencySelect`, a `.care-input`) shows the phone's native arrow.
+- **Change:**
+  - the checked grocery circle uses the ink selection of #433 and #434: `background` and `border` `var(--text)`, tick `var(--surface-1)`;
+  - the unchecked ring uses the field boxes' `--text-3`;
+  - the frequency picker gets the app's own up/down mark, as UX-114 drew it for the profile selects, with `appearance:none` and the field box;
+  - reuse UX-114's select rule or its mark where possible. Don't add a new one-off rule.
+- **Acceptance criteria:** Playwright at 402, dark and light. Check the computed colours and the visible text, not the source:
+  - a checked grocery item's circle has the ink fill and a `--surface-1` tick, with no green;
+  - the frequency picker has `appearance:none` and shows the app's mark;
+  - picking Weekly still saves `frequency:'weekly'` on a new supplement;
+  - nothing scrolls sideways;
+  - **sabotage:** restoring the green rule fails the test.
+- **Not stored data.** Grocery-list items and supplements save exactly as before.
+- **Status:** ready. **Slot 97k0**: after MKT-24 (97k), before the clinical fixes (97k1).
+
 ### BL-143: The library gains the common lifts imports keep hitting
 - **Why (exercise-auditor, routine-import spec §0, 2026-12-13):** about 18 lifts that real routines name constantly have no library entry, so a first paste shows 2–4 red rows:
   - DB Bench Press, barbell Incline Bench, One-Arm DB Row;
