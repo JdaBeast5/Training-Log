@@ -67,6 +67,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
 
 - **Hybrid Movement (2026-12-13, against v3.798):** 8 items at 97k24–97k31, after the routine and ahead of the share-card picker. BL-146 to BL-153: kettlebell sizes, 17 library entries, the program (free), the Jefferson Curl swap, 1 to 7 days, kit swaps, the quick-start answer, then the owned-bells setting (stored data, confirmed in the builder session). Count: net **+8 ready**.
 
+- **UX-123 (2026-12-14, against v3.803):** grocery checks and the supplement frequency picker in ink, at 97k0 (after MKT-24). Owner yes. Count: net **+1 ready**.
+
 - **Small safety fixes (2026-12-13, against v3.799):** BL-154 to BL-156 at 97k32–97k34: the Handstand Hold wrist flag, no ladder-up in deload weeks, Plyo Push-up as a throw. Count: net **+3 ready**.
 
 - **Share cards and Settings (2026-12-13, against v3.797; specs in `backlog.md` → "Share cards to pick from, and Settings without blue"):** 10 items at 97h–97q.
