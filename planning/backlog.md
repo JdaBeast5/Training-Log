@@ -8617,7 +8617,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   - no migration.
 - **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k10.** Owner confirmed in the builder session 2026-12-14 ("Go", with BL-139). **done (v3.813, PR #446).** Its What's New sentence ("set Monday to Push…") moves to UX-116, since no screen sets weekdays until then.
 
-### UX-116: The week view: Mon to Sun, set weekdays or in order, copy a day
+### UX-116: The week view: Mon to Sun, set weekdays or in order, copy a day — **done (v3.814, PR #447)**
 - **Why:** frame 1. The week is the unit the owner described. The builder today starts at "Day 1" and has no week (`renderRoutineDay` 18705, `renderRoutineSummary` 18776).
 - **Change:**
   1. **The week screen.** It replaces the summary as the builder's home (frame 1).
@@ -8648,7 +8648,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (the builder at 18675–18840, its CSS at 2154–2228; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the tests, `tools/visual/harness.js`.
 - **Risk:** medium, because the builder's home changes. BL-138 holds the data. `test-routine-builder.js` criteria 7–8 (the summary) are re-pinned to the week, with a dated note.
 - **Stored data:** none beyond BL-138's.
-- **Status:** ready (after BL-138). **Slot 97k11.**
+- **Status:** done (v3.814, PR #447). Carries BL-138's What's New sentence. **Slot 97k11.**
 
 ### BL-139: Your own rows can set their rest, an RPE target and a note — **stored-data change**
 - **Why:** a written routine says "Bench 4×6-8, 3 min rest, RPE 8, pause on chest". Today a custom row holds only `{name, sets}`. Its rest comes from `getDefaultRestSeconds` and its RPE from `rpeTargetFor` (31809), so the lifter's own numbers are lost.
