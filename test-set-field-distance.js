@@ -15,20 +15,21 @@ const { test, run } = makeRunner('test-set-field-distance.js');
 const src = readIndexSource();
 
 const fn = extractFunction(src, 'getSetFieldUnit');
-const BRANCH = "  const dist = /\\d\\s*(km|mi|yd|m)\\b/i.exec(setsStr);\n  if(dist && !/\\breps?\\b/i.test(setsStr)) return dist[1].toLowerCase();\n";
+const BRANCH = "  const dist = /(?:^|×)\\s*\\d+(?:[.,]\\d+)?\\s*(km|mi|yd|m)\\b/i.exec(setsStr); // after the × (or alone): \"2m rest\" isn't a distance\n  if(dist && !/\\breps?\\b/i.test(setsStr)) return dist[1].toLowerCase();\n";
 const HELPERS = ['isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel'].map(n => extractFunction(src, n));
 const vm = require('vm');
 const load = body => { const c = {}; vm.runInNewContext([body, ...HELPERS].join('\n') + '\nthis.f = {getSetFieldUnit, setFieldLabel, setUnitCountsReps};', c); return c.f; };
 const now = load(fn);
 
 test('criterion 1: "4×400m" labels its field m, "1×5km" km; yards and miles too; "20 min" stays minutes', (assert)=>{
-  assert.deepStrictEqual(['4×400m', '1×5km', '3×20yd', '2×1mi', '4×20 m', '20 min', '3×8-12', '4×10 reps × 20m'].map(now.getSetFieldUnit),
-    ['m', 'km', 'yd', 'mi', 'm', 'min', 'reps', 'reps']);
+  assert.deepStrictEqual(['4×400m', '1×5km', '3×20yd', '2×1mi', '4×20 m', '20m', '20 min', '3×8-12', '4×10 reps × 20m', '3×10, 2m rest'].map(now.getSetFieldUnit),
+    ['m', 'km', 'yd', 'mi', 'm', 'm', 'min', 'reps', 'reps', 'reps']);
 });
 
 test('a row with its own distance field keeps "reps" on its rep field; logic counts a distance as reps', (assert)=>{
   assert.strictEqual(now.setFieldLabel('4×400m', true), 'reps', 'cardio repeats: 400 belongs in the distance field');
-  assert.strictEqual(now.setFieldLabel('4×20m', false), 'm', 'a sled push: the field is the metres');
+  assert.strictEqual(now.setFieldLabel('4×20m', false, false), 'm', 'nothing else to log: the field is the metres');
+  assert.strictEqual(now.setFieldLabel('3×30m', false, true), 'reps', 'a weighted carry keeps reps (owner, 2026-12-14)');
   assert.strictEqual(now.setFieldLabel('3×45s', true), 'sec');
   assert.deepStrictEqual(['reps', 'm', 'km', 'sec', 'min', 'rounds'].map(now.setUnitCountsReps), [true, true, true, false, false, false]);
   // Every logic site reads the unit through setUnitCountsReps (real calls, not comments).

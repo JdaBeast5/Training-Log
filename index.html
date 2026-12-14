@@ -10765,7 +10765,7 @@ const WHATS_NEW = {
     'Upload a file stops reading a Word file that unpacks to more than 2 MB (a routine is a few KB) and asks you to paste its text instead, rather than freezing the app.',
   ]},
   '3.827': { headline: 'Distances say metres', points: [
-    'A lift written in distance, like a 20 m sled push or a 40 m carry, now labels its field m (or km, mi, yd), not reps.',
+    'An exercise written as a distance with nothing else to log, like 4 × 400 m, now labels its field m (or km, mi, yd), not reps. Weighted carries keep reps.',
   ]},
 };
 
@@ -31633,18 +31633,21 @@ function getSetFieldUnit(setsStr){
   if(/\d\s*(?:min|mins|minutes?|hours?|hrs?)\b|\b(?:min|hour|hr)\b/i.test(setsStr) && !/\breps?\b/i.test(setsStr)) return 'min';
   // v3.827 (BL-145): a distance ("4×400m", "1×5km", "3×20yd") names its unit, not "reps".
   // Only the label changes: what's logged is counted as a rep count was (setUnitCountsReps).
-  const dist = /\d\s*(km|mi|yd|m)\b/i.exec(setsStr);
+  const dist = /(?:^|×)\s*\d+(?:[.,]\d+)?\s*(km|mi|yd|m)\b/i.exec(setsStr); // after the × (or alone): "2m rest" isn't a distance
   if(dist && !/\breps?\b/i.test(setsStr)) return dist[1].toLowerCase();
   return 'reps';
 }
 function isDistanceUnit(unit){ return /^(?:m|km|mi|yd)$/.test(unit || ''); }
 // v3.827 (BL-145): a written distance is logged as a rep count was before it had its own label.
 function setUnitCountsReps(unit){ return unit === 'reps' || isDistanceUnit(unit); }
-// The reps field's label: a row with its own distance field (cardio, isDistanceExercise) keeps
-// "reps" there, so 400 isn't typed as a rep count; anywhere else a distance names its unit.
-function setFieldLabel(setsStr, hasDistanceField){
+// The reps field's label. A distance names its unit only on a row with nothing else to log: a
+// row with its own distance field (cardio, isDistanceExercise) keeps "reps", so 400 isn't typed
+// as a rep count, and so does a weighted row (owner, 2026-12-14: "Keep reps"), because what's
+// typed there is stored as reps and feeds e1RM, volume and PRs. A distance box for weighted
+// carries is its own later item.
+function setFieldLabel(setsStr, hasDistanceField, hasWeightField){
   const u = getSetFieldUnit(setsStr);
-  return hasDistanceField && isDistanceUnit(u) ? 'reps' : u;
+  return (hasDistanceField || hasWeightField) && isDistanceUnit(u) ? 'reps' : u;
 }
 
 function parseSetCount(setsStr){
@@ -35887,7 +35890,7 @@ async function renderWorkout(){
         const repsPlaceholder = suggested && suggested.reps!=null
           ? suggested.reps
           : (repSug && repSug.value != null && !savedSet) ? repSug.value
-          : (placeholderSet && placeholderSet.reps!=null ? placeholderSet.reps : setFieldLabel(ex.sets, showDistance));
+          : (placeholderSet && placeholderSet.reps!=null ? placeholderSet.reps : setFieldLabel(ex.sets, showDistance, showWeight));
         const sugClass = suggested ? ` ex-input-suggested ex-suggested-${suggested.reason}` : '';
         // The aria-label carries the reason in words. A colour shift on ghost
         // text is invisible to a screen reader, and "62.5" read out with no
@@ -38732,7 +38735,7 @@ function renderCoverNumeral(card){
   const added = bw ? parseFloat(v.weight) || 0 : 0;
   if(bw && v.reps){ w.textContent = 'BW'; u.textContent = added > 0 ? '+' + trimUnitNum(added) : ''; x.textContent = '×' + reps; }
   else if(hasWeight && v.weight && !bw){ w.textContent = v.weight; u.textContent = unit; x.textContent = reps ? '×' + reps : ''; }
-  else { w.textContent = reps; u.textContent = reps && !/^AMRAP$/i.test(reps) ? repsUnit : ''; x.textContent = ''; }
+  else { w.textContent = reps; u.textContent = reps && !/^AMRAP$/i.test(reps) && !(/^(?:m|km|mi|yd)$/.test(repsUnit) && /[a-z]$/i.test(reps)) ? repsUnit : ''; x.textContent = ''; } // v3.827 (BL-145): "400m", not "400m m"
   // v3.603 (UX-22): sized by its length, so "182.5 ×6" stays on one line.
   const len = w.textContent.length;
   el.classList.toggle('is-m', len >= 4 && len <= 5);
@@ -39089,7 +39092,7 @@ function fillSetLogger(panel, n, chip, target){
     const range = target ? (target.textContent.split('×')[1] || '').trim() : '';
     input.placeholder = field === 'reps' && range ? range : field === 'rpe' ? carried : ''; // v3.292: no '–' filler — the label already names the tile
   }
-  const distLabel = isDistanceUnit(unit) && !n.row.querySelector('.ex-distance') ? unit : null; // v3.827 (BL-145): a row with its own distance field keeps Reps
+  const distLabel = isDistanceUnit(unit) && !n.row.querySelector('.ex-distance') && !n.row.querySelector('.ex-weight') ? unit : null; // v3.827 (BL-145): a row with a distance or weight field keeps Reps (setFieldLabel)
   panel.querySelector('.up-next-field[data-field="reps"] small').textContent = distLabel || (unit === 'sec' ? 'Sec' : unit === 'min' ? 'Min' : unit === 'breaths' ? 'Breaths' : unit === 'rounds' ? 'Rounds' : 'Reps'); // v3.714 (BL-100)
   const w = n.row.querySelector('.ex-weight');
   if(w) panel.querySelector('.up-next-field[data-field="weight"] small').textContent = /^\d/.test(w.placeholder) ? weightUnit : w.placeholder;
@@ -41166,7 +41169,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         <span class="ex-x">@</span>` : ''}
         ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight" aria-label="Set ${newIdx+1} weight in ${weightUnit}" placeholder="${weightUnit}" value="">
         <span class="ex-x">×</span>` : ''}
-        <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps" aria-label="Set ${newIdx+1} reps" placeholder="${setFieldLabel(ex.sets, showDistance)}" value="">
+        <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps" aria-label="Set ${newIdx+1} reps" placeholder="${setFieldLabel(ex.sets, showDistance, showWeight)}" value="">
         ${typeof measureFieldFor === 'function' && measureFieldFor(ex.name) ? `<input type="hidden" class="ex-${measureFieldFor(ex.name)}" value="">` : ''}
         <input type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="5" max="10" class="ex-input ex-rpe" aria-label="Set ${newIdx+1} RPE, 5 to 10" placeholder="RPE" value="">
         ${dropOk ? `<button type="button" class="set-drop-btn" aria-label="Add a drop set under set ${newIdx+1}"></button>` : ''}
