@@ -60,6 +60,16 @@
     src:url(./fonts/archivo-latin-wdth-wght-v1.woff2) format('woff2');
     unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
   }
+  /* v3.804 (MKT-24, owner: "the font looks like the old font"): the same file
+     as a face fixed at the app's 68% width, for the share cards' canvas. iOS
+     canvas ignores the `condensed` keyword in ctx.font (and Safari has no
+     ctx.fontStretch), so cards drew Archivo at full width. A face whose only
+     stretch is 68% is drawn at 68% whatever width is asked for. No new file. */
+  @font-face{
+    font-family:'Archivo Display'; font-style:normal; font-weight:100 900; font-stretch:68%; font-display:swap;
+    src:url(./fonts/archivo-latin-wdth-wght-v1.woff2) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
   /* [STABILIZATION PHASE E] Checked: the ~384 rgba(...) literals scattered
      through this stylesheet, at first glance scattered hand-written alpha
      variants, are actually all alpha-blends of the SAME already-named base
@@ -8266,7 +8276,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.803';
+const APP_VERSION = '3.804';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10536,6 +10546,9 @@ const WHATS_NEW = {
   ]},
   '3.803': { headline: 'Supplements in ink', points: [
     'A ticked supplement fills in ink, like the condition boxes in Your Profile, and the database search buttons drop their teal.',
+  ]},
+  '3.804': { headline: 'Share cards, in Today\'s numbers', points: [
+    'Share cards use the same tall, narrow numbers as Today.',
   ]},
 };
 
@@ -35204,7 +35217,7 @@ const SHARE_CARD_INKS = {
   on: {red: '#FFFFFF', blue: '#FFFFFF', yellow: '#0C0C0D', green: '#0C0C0D', white: '#0C0C0D', off: '#FFFFFF'},
 };
 const SASH_ORDER = ['red', 'blue', 'yellow', 'green', 'white'];
-const SHARE_CARD_DISPLAY_FONT = '800 150px Archivo';
+const SHARE_CARD_DISPLAY_FONT = '800 150px "Archivo Display"'; // v3.804 (MKT-24): the 68% face
 function preloadShareCardFont(){
   try{ if(document.fonts && document.fonts.load) document.fonts.load(SHARE_CARD_DISPLAY_FONT).catch(()=>{}); }catch(e){}
 }
@@ -35386,7 +35399,7 @@ function drawBibCard(ctx, card, W, H){
   const ink = dayInk(card.dayId ?? activeDay, activeProgram);
   const spot = SHARE_CARD_INKS.spot[ink], on = SHARE_CARD_INKS.on[ink];
   const paper = '#FAFAF7', inkText = '#0C0C0D', mute = '#5C5C58';
-  const display = (px)=>{ ctx.font = `800 condensed ${px}px Archivo, Geist, sans-serif`; };
+  const display = (px)=>{ ctx.font = `800 ${px}px "Archivo Display", Geist, sans-serif`; }; // v3.804 (MKT-24): the 68% face by name, not `condensed`; no plain Archivo fallback, which would draw full width
   ctx.save();
   if(card.photo){
     // v3.618 (MKT-18): pinned on the person's own photo. The photo fills the
@@ -35555,17 +35568,17 @@ async function pinBibOnPhoto(card, file){
 
 // Story format (1080x1920, the default since v3.547): printed, not lit
 // (design-vision §3): a flat ground, the session day's spot ink as one field,
-// Archivo condensed for the headline and figures (Geist if it isn't loaded).
+// Archivo at 68% ("Archivo Display") for the headline and figures (Geist if it isn't loaded).
 function drawStoryCard(ctx, cardData, W, H){
   if(cardData.kind === 'session' && cardData.bib){ drawBibCard(ctx, cardData, W, H); return; } // v3.617 (MKT-16)
   const ink = dayInk(cardData.dayId ?? activeDay, activeProgram);
   const spot = SHARE_CARD_INKS.spot[ink], on = SHARE_CARD_INKS.on[ink];
   const hasStats = cardData.stats && cardData.stats.length;
   const X = 84, maxW = W - 2*X;
-  // The display face, condensed through its width axis. The stretch keyword
-  // goes in the font shorthand (Safari's canvas has no fontStretch property);
-  // every later ctx.font without one is back to normal width.
-  const display = (px)=>{ ctx.font = `800 condensed ${px}px Archivo, Geist, sans-serif`; };
+  // The display face at the app's 68% width: "Archivo Display" is a face
+  // whose only stretch is 68% (v3.804, MKT-24). iOS canvas ignored the
+  // `condensed` keyword this used, and Safari has no ctx.fontStretch.
+  const display = (px)=>{ ctx.font = `800 ${px}px "Archivo Display", Geist, sans-serif`; }; // v3.804 (MKT-24): the 68% face by name, not `condensed`; no plain Archivo fallback, which would draw full width
 
   ctx.fillStyle = SHARE_CARD_INKS.ground;
   ctx.fillRect(0, 0, W, H);

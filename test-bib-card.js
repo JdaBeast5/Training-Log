@@ -117,6 +117,9 @@ test('the bib: the day\'s ink as the ground, the number "47" as the big figure w
   assert.ok(txt.join(' ').includes('Hold until every set reaches the top of the range.'), 'its honest next-time line (wrapped)');
   const big = r.text.find(t => t.txt === '47');
   assert.match(big.font, /Archivo/, 'the display face');
+  // v3.804 (MKT-24): the 68% face by name; no `condensed` (iOS canvas ignores it).
+  assert.match(big.font, /^800 \d+px "Archivo Display", Geist, sans-serif$/);
+  assert.ok(!r.text.some(t => /condensed/.test(t.font)), 'no width keyword on the bib');
 });
 
 test('criterion 2: every fillText y is between 250 and 1620 (after the bib\'s tilt)', (assert)=>{

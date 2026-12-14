@@ -225,8 +225,21 @@ test('review fixes: a long stat value is cut to fit beside its label; a long det
   assert.ok(lines[0].y > head.y + 100 && lines.every((c, i) => i === 0 || c.y > lines[i - 1].y), 'top-anchored under the headline');
 });
 
-test('review fix: the display font is condensed in the font shorthand (Safari has no ctx.fontStretch)', (assert)=>{
-  assert.match(R.pr.story.text.find(c => c.txt === 'NEW PR').font, /^800 condensed \d+px Archivo, Geist/);
+// 2026-12-14 (v3.804, MKT-24, owner: "the font looks like the old font"): iOS
+// canvas ignores the `condensed` keyword, so the display face is named
+// instead: "Archivo Display", a face fixed at the app's 68% width. This was
+// the review fix that pinned `800 condensed ...px Archivo` (still no
+// ctx.fontStretch; the width now comes from the face).
+test('MKT-24: no card sets a `condensed` font; every display font names "Archivo Display" first', (assert)=>{
+  const fonts = [];
+  const walk = o => { if(!o || typeof o !== 'object') return; if(Array.isArray(o.text)) for(const t of o.text) fonts.push(t.font); for(const k of Object.keys(o)) if(k !== 'text') walk(o[k]); };
+  walk(R);
+  assert.ok(fonts.length >= 30, 'anchor: every layout recorded (' + fonts.length + ' text draws)');
+  assert.deepStrictEqual(fonts.filter(f => /condensed/.test(f)), [], 'no width keyword');
+  const display = fonts.filter(f => /Archivo/.test(f)); // review fix: no plain Archivo in the list (it would draw full width if the 68% face were late)
+  assert.ok(display.length >= 5, 'anchor: display text drawn: ' + display.length);
+  for(const f of display) assert.match(f, /^800 \d+px "Archivo Display", Geist, sans-serif$/);
+  assert.match(R.pr.story.text.find(c => c.txt === 'NEW PR').font, /^800 \d+px "Archivo Display"/);
   assert.match(R.pr.story.text.find(c => c.txt === 'PLATESTEP').font, /^600 42px Geist/);
 });
 
