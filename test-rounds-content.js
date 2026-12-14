@@ -157,7 +157,7 @@ test('BL-105 criteria 1-3: all 5 copies read 8×20s with the interval group; "8 
   const code = src.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
   assert.strictEqual((code.match(/\{name:'Jump Rope — Tabata Intervals', sets:'8×20s', noWeight:true, group:\{kind:'interval', size:1, work:20, roundRest:10, maxRounds:8\}\}/g) || []).length, 5);
   assert.strictEqual((code.match(/name:'Jump Rope — Tabata Intervals', sets:'8 rounds'/g) || []).length, 0);
-  const FN = ['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'getDefaultRestSeconds', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.826 (BL-145) */];
+  const FN = ['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'getDefaultRestSeconds', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */];
   const info = extractConst(require('fs').readFileSync(require('path').join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
   const r = runSandbox([...CHUNKS, info, ...['EXERCISE_MOVE', 'NON_REP_UNITS', 'REST_BY_UNIT'].map(c => extractConst(src, c)), ...FN.map(f => extractFunction(src, f))],
     `const d = programs.jumprope.days.d5.exercises, i = d.findIndex(e => e.name === 'Jump Rope — Tabata Intervals'), ex = d[i];

@@ -36,7 +36,7 @@ const ENGINE_FNS = ['cycleWeekOf', 'targetRpeForWeek', 'rpeTargetFor', 'rpeTarge
   'getEquipment', 'isBarbellExercise', 'isDumbbellExercise', 'toDisplayWeight', 'toCanonicalLb', 'trimUnitNum',
   'smallestLoadStep', 'capClinicalRpeLoad', 'loadStepFor', 'platesPerSide'];
 const ELIG_CONSTS = ['RIR_TARGETS', 'RIR_SPEED_CATEGORIES', 'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'COMPOUND_CATEGORIES', 'DISTANCE_EXERCISE_NAME_RE'];
-const ELIG_FNS = ['getRepRangeTier', 'targetRirLabel', 'dropSetEligible', 'isDistanceExercise', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.826 (BL-145) */];
+const ELIG_FNS = ['getRepRangeTier', 'targetRirLabel', 'dropSetEligible', 'isDistanceExercise', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */];
 const ENGINE = [
   "var loadSuggestionMode = 'auto'; var activeProgram = 'strength';",
   ...[...ENGINE_CONSTS, ...ELIG_CONSTS].map(n => extractConst(src, n)),

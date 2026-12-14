@@ -80,7 +80,7 @@ test('criterion 4: computeWeeklyCardio gives the same metres as before for Easy 
   ];
   const old = `function isDistanceExercise(n){ const i = exerciseInfo[n]; return !!i && i.category === 'cardio'; }`;
   const runWith = (pred) => runSandboxAsync([extractConst(src, 'exerciseInfo'), extractConst(src, 'DISTANCE_EXERCISE_NAME_RE'), pred,
-    "var distanceUnit = 'km', M_PER_KM = 1000, M_PER_MI = 1609.344;", ...['metresPerDisplayUnit', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.826 (BL-145) */, 'mondayOf', 'distanceOf', 'durationMinutesOf', 'computePace', 'computeWeeklyCardio'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } }),
+    "var distanceUnit = 'km', M_PER_KM = 1000, M_PER_MI = 1609.344;", ...['metresPerDisplayUnit', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */, 'mondayOf', 'distanceOf', 'durationMinutesOf', 'computePace', 'computeWeeklyCardio'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } }),
     `function getTodayKey(){ return '2026-11-09'; } async function readExCorpus(){ return ${JSON.stringify(corpus)}; }`],
     `__capture.push((await computeWeeklyCardio(2)).map(w => w.metres));`);
   const [now] = await runWith(extractFunction(src, 'isDistanceExercise'));
@@ -144,7 +144,7 @@ test('review fix: the weekly cardio trend still counts distances logged on cardi
   const corpus = [{exDef: {name: 'Sprint Intervals', sets: '8×20s'}, log: [{date: '2026-11-05', sets: [{distance: 1600, reps: 8}]}]}];
   const [m] = await runSandboxAsync([extractConst(src, 'exerciseInfo'), extractConst(src, 'DISTANCE_EXERCISE_NAME_RE'), extractFunction(src, 'isDistanceExercise'),
     "var distanceUnit = 'km', M_PER_KM = 1000, M_PER_MI = 1609.344;",
-    ...['metresPerDisplayUnit', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.826 (BL-145) */, 'mondayOf', 'distanceOf', 'durationMinutesOf', 'computePace', 'computeWeeklyCardio'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } }),
+    ...['metresPerDisplayUnit', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */, 'mondayOf', 'distanceOf', 'durationMinutesOf', 'computePace', 'computeWeeklyCardio'].map(f => { try{ return extractFunction(src, f); }catch(e){ return ''; } }),
     `function getTodayKey(){ return '2026-11-09'; } async function readExCorpus(){ return ${JSON.stringify(corpus)}; }`],
     `__capture.push((await computeWeeklyCardio(2)).reduce((a, w) => a + w.metres, 0));`);
   assert.strictEqual(m, 1600);

@@ -101,7 +101,7 @@ function globalsFor(){
     window.makeSwipeable = (el, onDelete)=>{ window.__deleters.push({el, onDelete}); };
     window.isBackdating = ()=> false;
     window.getSetFieldUnit = ()=> 'reps';
-    window.setFieldLabel = ()=> 'reps'; // v3.826 (BL-145): the add-set placeholder's label
+    window.setFieldLabel = ()=> 'reps'; // v3.827 (BL-145): the add-set placeholder's label
     window.showUndoToast = (msg, undoFn)=>{ window.__undoFn = undoFn; };
     window.storage = {
       get: async (k)=>{ if(!(k in window.__store)) throw new Error('not found'); return {key:k, value: window.__store[k]}; },

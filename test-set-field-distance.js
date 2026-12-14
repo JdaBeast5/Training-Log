@@ -1,5 +1,5 @@
 'use strict';
-// v3.826 (BL-145): distance rows say "m" or "km", not "reps". getSetFieldUnit
+// v3.827 (BL-145): distance rows say "m" or "km", not "reps". getSetFieldUnit
 // returns the written distance unit ("4×400m" -> m, "1×5km" -> km); a row with
 // its own distance field (cardio, isDistanceExercise) keeps "reps" as its rep
 // field's label (setFieldLabel); and every place that decided logic from the
