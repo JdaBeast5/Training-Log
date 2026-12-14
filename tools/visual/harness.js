@@ -217,6 +217,8 @@ function buildStates(){
   // v3.820 (UX-118): Bring your routine (frame 3), and its review (frame 4) with
   // a pasted PPL: matched, to check, not found and skipped lines. A base
   // without the import shoots plain Today.
+  // v3.821 (UX-120): the week as the editor of a routine in use (the PPL saved, then opened again from Settings).
+  states.push({ id: 'editor-week-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderWeek: 'edit' });
   states.push({ id: 'import-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'import' });
   states.push({ id: 'review-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'review' });
   // The Reduce Motion pass: the states where motion matters most, with
@@ -1092,6 +1094,11 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             await page.click('#routineBuilder .rb-wk-more[data-wd="2"]'); await page.click('#rbSheet .rb-pick-day[data-wd="5"]'); await page.click('#rbSheetPut');
             await page.click('#routineBuilder .rb-wk-more[data-wd="0"]'); await page.click('#rbSheet .rb-pick-day[data-wd="3"]'); await page.click('#rbSheetPut');
             await page.click('#routineBuilder .rb-wk-more[data-wd="4"]'); await page.click('#rbSheet .rb-pick-day[data-wd="1"]'); await page.click('#rbSheetPut');
+            if(state.builderWeek === 'edit'){
+              await page.click('#rbStart');
+              await page.waitForTimeout(600);
+              await page.evaluate(async () => { await openRoutineBuilder('settings', activeProgram); });
+            }
             if(state.builderWeek === 'sheet'){
               await page.click('#routineBuilder .rb-wk-more[data-wd="0"]');
               await page.click('#rbSheet .rb-pick-day[data-wd="6"]');

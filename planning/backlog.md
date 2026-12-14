@@ -8801,7 +8801,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none.
 - **Status:** ready. **Slot 97k21.**
 
-### UX-120: Edit a routine after starting: the week view as the editor
+### UX-120: Edit a routine after starting: the week view as the editor — **done (v3.821, PR #454)**
 - **Why:** frame 5. Today "Your own routines › My routine" opens the summary (`openRoutineBuilder` 18675). There's no week, no way to switch the schedule, and nothing that says what an edit does to history.
 - **Change:**
   1. **Two ways in:** the routine's row in Settings, and "Edit routine" at the foot of Today's day sheet (custom programs only).
@@ -8820,7 +8820,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (the day sheet's foot, `openRoutineBuilder`, the week view), `sw.js`, the test.
 - **Risk:** low. It writes only through `updateCustomProgram`.
 - **Stored data:** none new.
-- **Status:** ready (after UX-116). **Slot 97k18.**
+- **Status:** done (v3.821, PR #454, on #453). History from dated workout: records with something ticked; an edit in order keeps Today's day. **Slot 97k18.**
 
 ### UX-121: The day rail and day sheet read your week
 - **Why:**

@@ -41,11 +41,12 @@ const WIRING = [
   line("document.getElementById('tabs').addEventListener('click', chooseDayFromSheet);"),
   line("document.getElementById('tabs').addEventListener('keydown', chooseDayFromSheet);"),
   block("document.getElementById('reorderToggle').addEventListener('click',"),
+  line("document.getElementById('daySheetEdit').addEventListener('click',"), // v3.821 (UX-120)
 ];
 
 function mount(){
   const { window } = runJsdom(extractElementById(src, 'upNextDayBtn') + extractElementById(src, 'daySheet') + '<div id="workoutCard"></div>', `
-    var dayOrder = ['d1', 'd2', 'd3'], activeDay = 'd1', reorderMode = false, weekProgress = {};
+    var dayOrder = ['d1', 'd2', 'd3'], activeDay = 'd1', reorderMode = false, weekProgress = {}, activeProgram = 'strength'; // v3.821 (UX-120): Edit routine shows for a custom program only
     var dayDefs = {d1: {label: 'Day 1', sub: 'Upper'}, d2: {label: 'Day 2', sub: 'Lower'}, d3: {label: 'Day 3', sub: 'Rest', rest: true}};
     window.__workouts = 0; window.__saved = 0; window.__orderSaved = 0;
     function renderWorkout(){ window.__workouts++; }
@@ -54,9 +55,10 @@ function mount(){
     function getDayPlateClass(){ return 'p-red'; }
     function dayGlyphSvg(){ return ''; }
     function icon(){ return ''; }
+    window.__opened = []; function openRoutineBuilder(from, key){ window.__opened.push(from + ' ' + key); }
     function closeExerciseSubModal(){} function closeCalendarModal(){} function closeBarcodeScanner(){} function closeExerciseHistory(){}
     function closeExerciseEditor(){} function closeGlobalSearch(){} function closeWhatsNew(){} function closeNavMoreOverlay(){}`,
-    [...['renderTabs', 'moveDay', 'openDaySheet', 'closeDaySheet', 'chooseDayFromSheet', 'openOverlayEl', 'handleOverlayEscape'].map(f => extractFunction(src, f)),
+    [extractConst(src, 'CUSTOM_PROGRAM_PREFIX'), ...['isCustomProgramKey', 'renderTabs', 'moveDay', 'openDaySheet', 'closeDaySheet', 'chooseDayFromSheet', 'openOverlayEl', 'handleOverlayEscape'].map(f => extractFunction(src, f)),
      extractConst(src, 'SCROLL_LOCK_OVERLAYS'), extractConst(src, 'OVERLAY_CLOSERS'), ...WIRING,
      "document.addEventListener('keydown', handleOverlayEscape);",
      'window.__state = () => ({activeDay, reorderMode});']);
@@ -294,6 +296,24 @@ test('UX-26 criterion 4: each tab is at least 44 x 44 and keeps its accessible n
     assert.match(tab.getAttribute('aria-label'), /^Day \d — /, tab.dataset.dayId + ' is named');
   }
   assert.strictEqual(window.document.querySelector('[data-day-id="d2"]').getAttribute('aria-label'), 'Day 2 — Lower, completed');
+});
+
+
+test('UX-120: "Edit routine" shows under the days for your own routine only, and opens it in the week editor', async (assert)=>{
+  const { window } = mount();
+  const doc = window.document;
+  doc.getElementById('upNextDayBtn').click();
+  assert.ok(doc.getElementById('daySheetEdit').hidden, 'a built-in program has no editor');
+  doc.getElementById('daySheetClose').click();
+  window.eval('activeProgram = "custom:abc"');
+  doc.getElementById('upNextDayBtn').click();
+  const edit = doc.getElementById('daySheetEdit');
+  assert.ok(!edit.hidden);
+  assert.strictEqual(edit.textContent, 'Edit routine');
+  edit.click();
+  await new Promise(r => setTimeout(r, 0));
+  assert.deepStrictEqual(JSON.parse(window.eval('JSON.stringify(window.__opened)')), ['today custom:abc']);
+  assert.ok(!doc.getElementById('daySheet').classList.contains('active'), 'the sheet closes first');
 });
 
 run();

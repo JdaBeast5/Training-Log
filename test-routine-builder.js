@@ -56,7 +56,9 @@ const FNS = ['escapeHtml', 'exerciseCategoryLabel' /* v3.771 (UX-105): the resul
   'routineFmtRest', 'routineSpokenRest', 'routineParseRest', 'routineParseRpe', 'routineEffortText', 'routineSpans', 'routineApplySpans', 'routineSpanOf', 'routineGroupWithNext', 'routineUngroup', 'routineRemoveRow', 'routineMoveUp', 'routineRowLine', 'routineRowHtml',
   'cleanRoutineSchedule', 'customRestDay',
   'openRoutineBuilder', 'closeRoutineBuilder', 'renderRoutineBuilder', 'renderRoutineDay', 'renderRoutineList', 'routineMatchHtml', 'renderRoutineResults',
-  'routineAddExercise', 'routineReadDayName', 'updateCustomProgram', 'startRoutine', 'wireRoutineBuilder'];
+  'routineAddExercise', 'routineReadDayName', 'updateCustomProgram', 'startRoutine', 'wireRoutineBuilder',
+  // 2026-12-14 (v3.821, UX-120): the editor reads the routine's dated history.
+  'routineHistory', 'routineDoneThisWeek', 'routineInUseLine', 'routineDraftSnapshot', 'isInCurrentCalendarWeek', 'mondayOf', 'dateKeyMinusDays', 'parseDateKey', 'formatDate'];
 
 function boot(patch){
   let SRC = [content, ...CONSTS.map(n => extractConst(html, n)), ...FNS.map(n => extractFunction(html, n))].join('\n');
@@ -305,7 +307,7 @@ test('editing: change a day\'s sets (BL-91\'s rule), remove a lift, rename, Save
   b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]')); // 2026-12-14 (v3.814, UX-116): the week's row, not the summary's Edit
   b.tap(b.w.document.querySelectorAll('#rbList .rb-remove')[1]);
   b.tap(b.$('rbBack')); // back to the week
-  assert.strictEqual(b.$('rbStart').textContent, 'Save');
+  assert.strictEqual(b.$('rbStart').textContent, 'Save changes'); // v3.821 (UX-120): Cancel and Save changes
   b.tap(b.$('rbStart'));
   await b.settle();
   const map = JSON.parse(b.store.get('custom-programs'));
@@ -355,7 +357,7 @@ test('sabotage anchors: a result that opens its sets instead of adding pushes th
   assert.ok(b.taps() > 40, 'the sabotaged path costs ' + b.taps());
   // (2) Without enterProgram the rail keeps the old program's 7 days.
   // v3.820 (UX-118): the line also keeps a clinical program on (keepActive).
-  const enterLine = "if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key);";
+  const enterLine = "if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, d.key && d.mode === 'order' ? activeDay : null);"; // v3.821 (UX-120): an edit in order keeps Today's day
   assert.strictEqual(html.split(enterLine).length - 1, 1, 'anchor: one patch site');
   const c = boot(src => src.replace(enterLine, ''));
   c.w.eval("openRoutineBuilder('settings')");

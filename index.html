@@ -970,6 +970,8 @@
   button.cover-day{display:flex; align-items:center; gap:6px; min-height:44px; margin:-6px 0; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer;}
   .cover-day-chev{width:22px; height:22px; flex:0 0 auto; margin-top:3px;}
   .day-sheet .tabs-header{padding-top:10px;}
+  .day-sheet-edit{display:block; width:100%; min-height:48px; margin:14px 0 4px; border:0; border-radius:var(--radius-md); background:var(--surface-2); color:var(--text); font:inherit; font-size:15px; font-weight:600; cursor:pointer;} /* v3.821 (UX-120) */
+  .day-sheet-edit[hidden]{display:none;}
   /* v3.598 (UX-09a): the finish sheet. */
   .finish-day{font-family:var(--font-display); font-stretch:68%; font-size:30px; font-weight:800; line-height:1.05; margin-top:6px; color:var(--text);}
   .finish-number{font-size:14px; font-weight:600; color:var(--text-2); margin-top:4px; font-variant-numeric:tabular-nums;}
@@ -8142,6 +8144,8 @@
       <button class="reorder-btn" id="reorderToggle">Reorder days</button>
     </div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Training day"></div>
+    <!-- v3.821 (UX-120): your own routine opens in the week editor -->
+    <button type="button" class="day-sheet-edit" id="daySheetEdit" hidden>Edit routine</button>
   </div>
 </div>
 
@@ -8396,7 +8400,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.820';
+const APP_VERSION = '3.821';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10720,6 +10724,10 @@ const WHATS_NEW = {
   '3.820': { headline: 'Bring the routine you already have', points: [
     'Paste a routine from Notes, a message, an email or a spreadsheet, and every line is shown beside the lift it became before anything is saved.',
     'A line that needs you says so: pick the right lift, search, keep it as your own, or leave it out. Then Start.',
+  ]},
+  '3.821': { headline: 'Edit your routine from its week', points: [
+    'Your own routine opens on its week, from Settings or from "Edit routine" under Today\'s days. It says when you started it and how many sessions you have logged.',
+    'In order, it marks what you have done this week and what is next. Save changes, or Cancel to leave it as it was.',
   ]},
 };
 
@@ -18965,13 +18973,15 @@ function renderCustomProgramList(){
 // v3.703 (BL-87): one way into a newly made program. The day order and the
 // week's ticks are the new program's, as the selector's onchange loads them;
 // without loadDayOrder the rail kept the old program's day ids and threw.
-async function enterProgram(key){
+// v3.821 (UX-120): keepDay (an edit of the routine in use) stays on that day when it still exists.
+async function enterProgram(key, keepDay){
   activeProgram = key;
   dayDefs = programs[activeProgram].days;
-  activeDay = 'd1';
+  const kept = !!(keepDay && dayDefs[keepDay] && !dayDefs[keepDay].rest);
+  activeDay = kept ? keepDay : 'd1';
   await saveActiveProgram();
   await loadDayOrder();
-  if(typeof applyScheduledDay === 'function') await applyScheduledDay(); // v3.813 (BL-138): today's scheduled day, not Day 1
+  if(!kept && typeof applyScheduledDay === 'function') await applyScheduledDay(); // v3.813 (BL-138): today's scheduled day, not Day 1
   if(!dayDefs[activeDay]) activeDay = dayOrder[0]; // v3.813 (BL-138): an edited routine can have no d1
   await loadWeekProgress();
   renderTabs();
@@ -19128,6 +19138,34 @@ function routineDefaultName(base){
 }
 function routinePlate(i){ return CUSTOM_PLATES[i % CUSTOM_PLATES.length].plate; }
 
+// v3.821 (UX-120): a routine's history from its dated workout: records
+// (workout:<date>:<program>:<dayId>, BL-138's ids): the first date, the session
+// count, and each day id's dates. Read-only.
+async function routineHistory(key){
+  const out = {since: null, sessions: 0, days: {}};
+  let keys = [];
+  try{ const res = await window.storage.list('workout:'); keys = (res && res.keys) || []; }catch(e){}
+  for(const k of keys){
+    const m = /^workout:(\d{4}-\d{2}-\d{2}):(.+):([^:]+)$/.exec(typeof k === 'string' ? k : (k && k.key) || '');
+    if(!m || m[2] !== key) continue;
+    // A tick that was taken back leaves the key with nothing done: not a session.
+    let v = null;
+    try{ const res = await window.storage.get(m[0]); v = res && res.value ? JSON.parse(res.value) : null; }catch(e){}
+    if(!(Array.isArray(v) ? v.some(Boolean) : !!v)) continue;
+    out.sessions++;
+    if(!out.since || m[1] < out.since) out.since = m[1];
+    (out.days[m[3]] = out.days[m[3]] || []).push(m[1]);
+  }
+  return out;
+}
+// "Done Mon" for a workout logged this calendar week (its latest date), else null.
+function routineDoneThisWeek(d, i){
+  const id = d.days[i] && d.days[i].id, dates = id && d.history && d.history.days[id];
+  if(!dates) return null;
+  const week = dates.filter(isInCurrentCalendarWeek).sort();
+  return week.length ? `Done ${formatDate(parseDateKey(week[week.length - 1]), {weekday: 'short'})}` : null;
+}
+
 async function openRoutineBuilder(from, key){
   if(key && programs[key] && isCustomProgramKey(key)){
     const ids = Object.keys(programs[key].days);
@@ -19143,9 +19181,10 @@ async function openRoutineBuilder(from, key){
     const weekdays = !!(sched && sched.mode === 'weekdays' && Array.isArray(sched.week));
     const week = weekdays ? sched.week.map(id => id && at[id] !== undefined ? at[id] : null)
       : Array.from({length: 7}, (_, w) => w < days.length ? w : null);
-    routineDraft = {key, from, name: programs[key].label, days, mode: weekdays ? 'weekdays' : 'order', week};
+    routineDraft = {key, from, name: programs[key].label, days, mode: weekdays ? 'weekdays' : 'order', week, history: await routineHistory(key)}; // v3.821 (UX-120): history
     // A day on no weekday is never dropped by opening: it goes on a free day, or the routine opens in order.
     if(weekdays && !routinePlaceUnscheduled(routineDraft)) routineDraft.mode = 'order';
+    routineDraft.opened = routineDraftSnapshot(routineDraft); // v3.821 (UX-120): Cancel asks only when something changed
   }else{
     // v3.814 (UX-116): a new routine starts as a week: Mon, Wed and Fri.
     routineDraft = {key: null, from, name: routineDefaultName(), days: [0, 1, 2].map(() => ({sub: '', exercises: []})), mode: 'weekdays', week: RB_NEW_WEEK.slice()};
@@ -19396,13 +19435,23 @@ function routineAddDay(wd){
   }
   return i;
 }
+function routineDraftSnapshot(d){ return JSON.stringify([d.name, d.mode, d.week, d.days]); }
+// "In use since Mon, Nov 2 · 14 sessions" (v3.821, UX-120).
+function routineInUseLine(h){
+  if(!h || !h.sessions) return 'No sessions yet';
+  return `In use since ${formatDate(parseDateKey(h.since), {weekday: 'short', month: 'short', day: 'numeric'})} · ${plural(h.sessions, 'session')}`;
+}
 function renderRoutineWeek(){
   const d = routineDraft, editing = !!d.key, wk = d.mode === 'weekdays';
   document.getElementById('rbBarTitle').textContent = 'Your week';
+  // v3.821 (UX-120): editing in order, this week's done workouts and the next one. The card reads dated
+  // records, not weekProgress: those ticks last until "Clear the Week", so they can carry last week's days.
+  const nextUp = editing && !wk ? d.days.findIndex((_, i) => !routineDoneThisWeek(d, i)) : -1;
   const row = (lead, i, w) => {
     const day = d.days[i], name = routineDayName(d, i);
     const first = !wk || d.week.indexOf(i) === w;
-    const meta = first ? routineDayMeta(day) : `Same as ${RB_WEEKDAYS[d.week.indexOf(i)]}`;
+    const done = editing && !wk ? routineDoneThisWeek(d, i) : null;
+    const meta = done || (first ? routineDayMeta(day) : `Same as ${RB_WEEKDAYS[d.week.indexOf(i)]}`) + (i === nextUp ? ' · Next' : '');
     const where = wk ? RB_WEEKDAYS[w] : `Day ${i + 1}`;
     return `<li class="rb-week-row"><span class="rb-wd" aria-hidden="true">${lead}</span>`
       + `<button type="button" class="rb-wk-open" data-day="${i}" aria-label="${escapeHtml(`${where}, ${name}: ${meta}`)}">`
@@ -19421,7 +19470,7 @@ function renderRoutineWeek(){
       + `<button type="button" class="rb-wk-add" data-wd="${w}" aria-label="Add a workout on ${n}"${full ? ' disabled' : ''}>Add</button></li>`;
   }) : d.days.map((_, i) => row(String(i + 1), i, null));
   document.getElementById('rbBody').innerHTML = `
-    <div class="rb-eyebrow">Your routine</div>
+    <div class="rb-eyebrow">${escapeHtml(editing ? routineInUseLine(d.history) : 'Your routine')}</div>
     <input type="text" class="rb-name" id="rbName" value="${escapeHtml(d.name)}" maxlength="40" autocomplete="off" aria-label="Routine name">
     <div class="rb-mode" role="group" aria-label="When you train">
       <button type="button" class="rb-mode-btn" data-mode="weekdays" aria-pressed="${wk}">Set weekdays</button>
@@ -19429,12 +19478,14 @@ function renderRoutineWeek(){
     <p class="rb-mode-note">${wk ? 'Today opens on the day’s workout. Miss a day and the week carries on.' : 'Today opens on the next workout, whenever you train.'}</p>
     <ol class="rb-week${wk ? '' : ' is-order'}">${rows.join('')}</ol>
     <div class="rb-line" id="rbLine">${escapeHtml(routineWeekLine(d))}</div>
-    <p class="rb-note"><b>Your sets and reps stay as you wrote them.</b> ${escapeHtml(APP_NAME)} suggests each weight from what you lift, and you can change any of it later in Settings.</p>
+    ${editing ? `<button type="button" class="rb-import" id="rbAddDay"${routineCanAddDay() ? '' : ' disabled'}>Add a workout</button>
+    <p class="rb-note"><b>Changes start with your next session.</b> What you've logged stays as it is. A lift you keep keeps its history and its next weight; one you remove keeps its history in Progress.</p>`
+    : `<p class="rb-note"><b>Your sets and reps stay as you wrote them.</b> ${escapeHtml(APP_NAME)} suggests each weight from what you lift, and you can change any of it later in Settings.</p>`}
     ${!editing && d.days.every(x => !x.exercises.length) ? '<button type="button" class="rb-import" id="rbImport">Have it written down? Bring it in</button>' : ''}
     <div class="exedit-error" id="rbError" role="alert"></div>
     ${editing ? '<button type="button" class="rb-delete" id="rbDelete">Delete routine</button>' : ''}`;
-  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbAddDay"${routineCanAddDay() ? '' : ' disabled'}>Add a day</button>`
-    + `<button type="button" class="save-btn" id="rbStart">${editing ? 'Save' : 'Start'}</button>`;
+  document.getElementById('rbFoot').innerHTML = editing ? '<button type="button" class="rb-quiet" id="rbCancel">Cancel</button><button type="button" class="save-btn" id="rbStart">Save changes</button>' // v3.821 (UX-120)
+    : `<button type="button" class="rb-quiet" id="rbAddDay"${routineCanAddDay() ? '' : ' disabled'}>Add a day</button><button type="button" class="save-btn" id="rbStart">Start</button>`;
 }
 // The (⋯) sheet (frame 1's "Copy Push"): in weekdays mode a 7-day picker, the
 // same workout or a separate copy, and "Put Push on Thu, Fri"; in either
@@ -19550,6 +19601,8 @@ async function updateCustomProgram(key, name, days, schedule){
     for(const pre of ['ex:' + key + ':', 'week-checked:' + key + ':', 'custom-ex:' + key + ':']){
       try{ const res = await window.storage.list(pre); (res && res.keys || []).forEach(k => { const m = /^(d\d+)(?::|$)/.exec(k.slice(pre.length)); if(m) usedIds.push(m[1]); }); }catch(e){}
     }
+    // v3.821 (UX-120): and any dated session (workout:<date>:<key>:dN), which the editor reads as that day's history.
+    try{ const res = await window.storage.list('workout:'); (res && res.keys || []).forEach(k => { const i = k.lastIndexOf(':' + key + ':'); const m = i >= 0 && /^d\d+$/.exec(k.slice(i + key.length + 2)); if(m) usedIds.push(m[0]); }); }catch(e){}
     let next = Math.max(0, ...usedIds.map(idNum)) + 1;
     const ids = days.slice(0, n).map(d => (d && d.id && old[d.id] && !old[d.id].rest) ? d.id : 'd' + (next++));
     const merged = {};
@@ -19596,7 +19649,7 @@ async function startRoutine(){
   const res = d.key ? await updateCustomProgram(d.key, d.name, d.days, sched) : await createCustomProgram(d.name, d.days.length, d.days, sched);
   if(!res.ok){ err.textContent = res.error; return; }
   const from = d.from;
-  if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key); // v3.820 (UX-118): §4.1 keeps a clinical program on
+  if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, d.key && d.mode === 'order' ? activeDay : null); // v3.820 (UX-118): §4.1 keeps a clinical program on; v3.821 (UX-120): an edit in order keeps Today's day (with weekdays, today's slot decides)
   if(from === 'firstrun'){
     // What finishQuickStart does for the days; the goal is left as Skip leaves it.
     await saveDaysPerWeekPref(d.mode === 'weekdays' ? d.week.filter(v => v != null).length : d.days.length); // v3.814 (UX-116): training days, not workouts
@@ -19817,7 +19870,7 @@ function renderRoutineReview(){
     const n = d.rows.filter(x => !x.out).length, label = d.label || `Day ${di + 1}`;
     const sel = rv.mode === 'weekdays' ? `<select class="rv-wd" data-d="${di}" aria-label="${escapeHtml(`${label}: weekday`)}">`
       + (d.weekdays.length > 1 ? `<option value="" selected>${escapeHtml(d.weekdays.map(w => RB_WEEKDAYS[RB_WD_KEYS.indexOf(w)].slice(0, 3)).join(', '))}</option>` : '')
-      + (d.weekdays.length ? '' : '<option value="" selected>No day</option>')
+      + `<option value="none"${d.weekdays.length ? '' : ' selected'}>No day</option>`
       + RB_WD_KEYS.map((w, i) => `<option value="${w}"${d.weekdays.length === 1 && d.weekdays[0] === w ? ' selected' : ''}>${RB_WEEKDAYS[i].slice(0, 3)}</option>`).join('') + '</select>' : '';
     return `<div class="rv-day"><h3>${escapeHtml(label)}</h3><span class="rv-day-n">${plural(n, 'lift')}</span>${sel}</div>`
       + `<ul class="rv-list">${d.rows.map((x, k) => routineReviewRowHtml(x, di, k)).join('')}</ul>`;
@@ -19881,6 +19934,7 @@ function routineReviewClick(t){
 function routineSetReviewWeekday(di, w){
   const rv = routineImport.review;
   if(!w) return;
+  if(w === 'none'){ rv.days[di].weekdays = []; renderRoutineReview(); const el0 = document.querySelector(`.rv-wd[data-d="${di}"]`); if(el0) try{ el0.focus({preventScroll: true}); }catch(e){} return; }
   const old = rv.days[di].weekdays[0];
   rv.days.forEach((d, i) => { if(i !== di && d.weekdays.includes(w)){ d.weekdays = d.weekdays.filter(x => x !== w); if(!d.weekdays.length && old && old !== w) d.weekdays = [old]; } });
   rv.days[di].weekdays = [w];
@@ -19891,8 +19945,9 @@ async function startRoutineFromReview(){
   const btn = document.getElementById('rvStart');
   if(btn) btn.disabled = true; // one save per tap
   routineDraft = routineDraftFromReview(routineImport.review, routineDraft.from, routineDraft.name);
-  await startRoutine();
-  if(routineDraft && btn && btn.isConnected) btn.disabled = false; // a save that failed (its message is shown) can be tried again
+  try{ await startRoutine(); }
+  catch(e){ const err = document.getElementById('rbError'); if(err) err.textContent = "That didn't save. Try again in a moment."; }
+  finally{ if(routineDraft && btn && btn.isConnected) btn.disabled = false; } // a save that failed can be tried again
 }
 
 function wireRoutineBuilder(){
@@ -19923,7 +19978,11 @@ function wireRoutineBuilder(){
         if(routineOrphaned(d, [st.wd], null).length && !confirm(`${routineDayName(d, st.day)} is only on ${RB_WEEKDAYS[st.wd]}. Make it a rest day, and its exercises go?`)) return;
         d.week[st.wd] = null; routinePruneWeek(d); return closeRoutineSheet();
       }
-      if(t.id === 'rbSheetRemove'){ routineRemoveDay(st.day); return closeRoutineSheet(); }
+      if(t.id === 'rbSheetRemove'){
+        const d = routineDraft, id = d.days[st.day].id; // v3.821 (UX-120): a workout with history asks first
+        if(id && d.history && d.history.days[id] && !confirm(`Remove ${routineDayName(d, st.day)}? Its history stays in Progress.`)) return;
+        routineRemoveDay(st.day); return closeRoutineSheet();
+      }
       if(t.id === 'rbSheetRename'){
         routineSheet = null; renderRoutineSheet();
         routineScreen = {view: 'day', day: st.day}; renderRoutineBuilder();
@@ -19941,6 +20000,11 @@ function wireRoutineBuilder(){
       return renderRoutineBuilder();
     }
     if(t.id === 'rbImport'){ keepName(); return openRoutineImportFromWeek(); }
+    if(t.id === 'rbCancel'){ // v3.821 (UX-120): the draft is in memory; nothing was written
+      keepName();
+      if(routineDraft.opened && routineDraftSnapshot(routineDraft) !== routineDraft.opened && !confirm('Leave without saving? Your changes to this routine go.')) return;
+      return closeRoutineBuilder();
+    }
     if(t.id === 'rbSrcPaste'){ routineScreen = {view: 'paste', day: 0}; renderRoutineBuilder(); const ta = document.getElementById('rbPasteText'); if(ta) try{ ta.focus({preventScroll: true}); }catch(err){} return; }
     if(t.id === 'rbSrcExport'){ closeRoutineBuilder(); const f = document.getElementById('importOtherAppInput'); if(f) f.click(); return; }
     if(t.id === 'rbPasteClip'){
@@ -31030,6 +31094,8 @@ function openDaySheet(){
   const sheet = document.getElementById('daySheet');
   if(!sheet) return;
   renderTabs();
+  const edit = document.getElementById('daySheetEdit'); // v3.821 (UX-120)
+  if(edit) edit.hidden = !isCustomProgramKey(activeProgram);
   sheet.classList.add('active');
   // After the focus trap has taken the sheet (its observer runs first), put
   // focus on the day being shown, where the arrow keys move between days.
@@ -31060,6 +31126,7 @@ function chooseDayFromSheet(e){
 }
 document.getElementById('upNextDayBtn').addEventListener('click', openDaySheet);
 document.getElementById('daySheetClose').addEventListener('click', closeDaySheet);
+document.getElementById('daySheetEdit').addEventListener('click', async ()=>{ closeDaySheet(); await openRoutineBuilder('today', activeProgram); const b = document.getElementById('rbBack'); if(b) try{ b.focus({preventScroll:true}); }catch(e){} }); // v3.821 (UX-120): focus goes into the editor
 document.getElementById('finishClose').addEventListener('click', closeFinishSheet); // v3.598 (UX-09a)
 document.getElementById('finishDone').addEventListener('click', closeFinishSheet);
 document.getElementById('finishSheet').addEventListener('click', (e)=>{ if(e.target.id === 'finishSheet') closeFinishSheet(); });
