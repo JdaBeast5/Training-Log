@@ -2329,6 +2329,7 @@
   .rb-lt{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:6px; border:1.5px solid currentColor; vertical-align:-6px;}
   .rb-lt svg{width:14px; height:14px;}
   .rb-help-btn{width:100%; margin-top:10px;}
+  .rb-key{display:inline-block; font-size:11px; font-weight:700; letter-spacing:0.05em; padding:2px 6px; border-radius:5px; border:1px solid var(--text-3); margin-left:6px; vertical-align:2px;} /* v3.824 (BL-142) */
   .rv-head{font-size:30px;}
   .rv-sum{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px;}
   .rv-pill{display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 10px; border-radius:9px; font-size:13px; font-weight:600; background:var(--surface-2);}
@@ -8406,7 +8407,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.823';
+const APP_VERSION = '3.824';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10740,6 +10741,9 @@ const WHATS_NEW = {
   ]},
   '3.823': { headline: 'A routine in a photo or a PDF', points: [
     'Under Bring your routine, Photo or PDF? shows how to copy its text with Live Text, then Paste what I copied brings it in for you to check. Nothing is sent.',
+  ]},
+  '3.824': { headline: 'Read it for me, with your own key', points: [
+    'If you have saved an API key, Bring your routine can send a photo or PDF of a routine to Claude to read. Every line still comes back for you to check, matched by the app, before anything is saved.',
   ]},
 };
 
@@ -19695,6 +19699,7 @@ const RB_IMPORT_ICON = {
   paste: RB_SVG('<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3.5h5v2.5h-5z"/><path d="M9 11h6M9 15h4"/>'),
   list: RB_SVG('<path d="M5 6h14M5 10h14M5 14h14M5 18h14M9 4v16"/>'),
   photo: RB_SVG('<path d="M4 8.5a2 2 0 0 1 2-2h2l1.5-2h5L16 6.5h2a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.5" r="3.5"/>'), // v3.823 (UX-119)
+  spark: RB_SVG('<path d="M12 3.5l1.8 5.2 5.2 1.8-5.2 1.8L12 17.5l-1.8-5.2L5 10.5l5.2-1.8z"/>'), // v3.824 (BL-142)
   liveText: '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 7V4h3M14 4h3v3M17 13v3h-3M6 16H3v-3"/><line x1="7" y1="8.5" x2="13" y2="8.5"/><line x1="7" y1="11.5" x2="11" y2="11.5"/></svg>',
   file: RB_SVG('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>'), // v3.822 (BL-141)
   ok: RB_SVG('<circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16.5 9.5"/>'),
@@ -19735,7 +19740,9 @@ async function routineReadPaste(source){
   const text = routineImport.text;
   let resting = [];
   try{ resting = await getRestingRegions(); }catch(e){}
-  const parsed = parseRoutineText(text, {source: source || 'paste', context: {activeProgram, restingRegions: resting}}); // v3.822 (BL-141): a file says what it was
+  const context = {activeProgram, restingRegions: resting};
+  const parsed = source === 'ai' && routineImport.ai && routineImport.ai.text === text ? routineParsedFromAI(routineImport.ai.reply, context) // v3.824 (BL-142)
+    : parseRoutineText(text, {source: source === 'ai' ? 'paste' : source || 'paste', context}); // v3.822 (BL-141): a file says what it was
   routineImport.review = routineReviewFrom(parsed);
   routineImport.review.resting = resting;
   routineScreen = {view: 'review', day: 0};
@@ -19857,6 +19864,9 @@ function renderRoutineImport(){
     <input type="file" id="rbFileInput" accept="${RB_FILE_ACCEPT}" hidden aria-label="Choose a routine file">
     <button type="button" class="rb-src" id="rbSrcPhoto" aria-expanded="${routineImport.photoOpen ? 'true' : 'false'}" aria-controls="rbPhotoHelp"><span class="rb-src-ic">${RB_IMPORT_ICON.photo}</span><span class="rb-src-text"><b>Photo or PDF?</b><span>Copy its text with Live Text, then paste it here</span></span>${RB_CHEVRON}</button>
     <div class="expand-wrap${routineImport.photoOpen ? ' open' : ''}" id="rbPhotoHelp"${routineImport.photoOpen ? '' : ' inert'}><div><div class="rb-help">${routineLiveTextHelp()}</div></div></div>
+    ${routineImport.hasKey ? `<button type="button" class="rb-src" id="rbSrcAI"><span class="rb-src-ic">${RB_IMPORT_ICON.spark}</span><span class="rb-src-text"><b>Read it for me<span class="rb-key">Your key</span></b><span>A photo or PDF, read by Claude. Sent to Anthropic with your key.</span></span>${RB_CHEVRON}</button>
+    <input type="file" id="rbAiInput" accept="image/*,application/pdf" hidden aria-label="Choose a photo or PDF to read">
+    <p class="rb-mode-note" id="rbAiStatus" role="status" aria-live="polite"></p>` : ''}
     ${routineImport.back !== 'close' ? '' : `<button type="button" class="rb-src" id="rbSrcExport"><span class="rb-src-ic">${RB_IMPORT_ICON.list}</span><span class="rb-src-text"><b>From Strong or Hevy</b><span>Your export file; the routine is built from your sessions</span></span>${RB_CHEVRON}</button>`}
     <div class="exedit-error" id="rbError" role="alert"></div>`;
   document.getElementById('rbFoot').innerHTML = '';
@@ -20060,14 +20070,107 @@ async function routinePasteCopied(){
   const ta = document.getElementById('rbPasteText'); if(ta) try{ ta.focus({preventScroll: true}); }catch(e){}
 }
 
-function openRoutineImportFromWeek(){
-  routineImport = {back: 'week', text: '', review: null};
+// v3.824 (BL-142): "Read it for me". Shown only with a saved API key; the line
+// says the file goes to Anthropic with that key, and it goes only on the tap.
+// A photo is shrunk (compressImageFile) and sent through callClaudeVision; a PDF
+// (10 MB at most) goes as one document block through callClaudeChat, with 90 s.
+// The reply (AI_JSON_SCHEMAS.routine) becomes text lines for parseRoutineText,
+// so every name is matched by the app, never taken from the model.
+// Unverified against the live API until someone runs it with a real key.
+const RB_AI_PDF_MAX = 10 * 1024 * 1024;
+const RB_AI_PROMPT = 'This is a photo or PDF of a strength-training routine. Transcribe it as written, one entry per workout (day). '
+  + 'Keep each exercise name exactly as written: do not correct, expand or rename it. '
+  + 'sets: the sets and reps as written, such as "4x6-8", "3x30s" or "5x5"; null if none. rest: as written, such as "2 min" or "90s"; null if none. '
+  + 'effort: as written, such as "RPE 8" or "2 RIR"; null if none. note: anything else written for that exercise; null if none. '
+  + 'label: the workout\'s name as written ("Push", "Day 1"). weekdays: only the weekdays the routine names for that workout. '
+  + 'If it changes week by week, transcribe only week 1. notLifts: lines that are not exercises (warm-up prose, general notes).';
+// The reply as a draft in parseRoutineText's shape, built row by row: each name
+// through the app's own resolver (rtResolveName), each prescription through
+// rtPrescription, then the same §4 safety pass. Nothing is re-read as free text,
+// so a bare "Leg Press" stays a lift and "AMRAP" stays on its row.
+function routineParsedFromAI(reply, ctx){
+  const idx = rtIndex || rtBuildIndex();
+  const out = {schedule: 'order', days: [], unparsed: (reply.notLifts || []).map(x => String(x).trim()).filter(Boolean), warnings: [], laterWeeks: [], planNotes: [], ignored: [], restDays: [], saveDefault: null};
+  (reply.days || []).forEach(d => {
+    const items = (d.items || []).filter(it => String(it.name || '').trim()).map(it => {
+      const name = String(it.name).trim(), res = rtResolveName(name, idx);
+      const rx = rtPrescription(rtNormalize([it.sets, it.rest ? `rest ${it.rest}` : '', it.effort].filter(Boolean).join(' '), false).text, {}); // normalised first, as the parser does
+      const leftover = String(rx.name || '').trim(); // what the prescription reader couldn't place ("AMRAP", "10 reps") stays as a note
+      const notes = [...rx.notes, leftover, it.note ? String(it.note).trim() : ''].filter(Boolean);
+      return {text: name, match: res.match, status: res.status, candidatesInclude: res.candidates || [], sets: rx.sets, perSide: rx.perSide, rest: rx.rest,
+        effort: rx.effort, load: rx.load, tempo: rx.tempo, note: notes.length ? notes.join('; ') : null, group: null, warmup: 'auto', flags: rx.flags.slice(), review: rx.review.slice()};
+    });
+    if(items.length) out.days.push({label: String(d.label || '').trim() || null, weekdays: (d.weekdays || []).slice(), order: null, optional: false, items});
+  });
+  const withWd = out.days.filter(d => d.weekdays.length).length;
+  if(out.days.length && withWd === out.days.length) out.schedule = 'weekdays';
+  else if(withWd) out.warnings.push('MIXED_SCHEDULE');
+  rtApplySafety(out, ctx);
+  return out;
+}
+// The same reply as plain lines, for the paste box after Back (to edit and read again).
+function routineTextFromAI(reply){
+  const cap = w => w[0].toUpperCase() + w.slice(1);
+  return (reply.days || []).map((d, i) => {
+    const label = String(d.label || '').replace(/:/g, ' ').trim();
+    const head = (d.weekdays || []).length ? `${d.weekdays.map(cap).join('/')}: ${label || 'Workout'}` : `${label || `Day ${i + 1}`}:`;
+    return [head, ...(d.items || []).filter(it => String(it.name || '').trim()).map(it => [String(it.name).trim(), it.sets || '', it.rest ? `rest ${it.rest}` : '', it.effort || ''].filter(Boolean).join(' '))].join('\n');
+  }).join('\n\n');
+}
+async function readRoutineWithAI(file, apiKey){
+  if(!file) return {ok: false, error: 'No file was chosen.'};
+  const type = String(file.type || ''), name = String(file.name || '').toLowerCase();
+  const pdf = type === 'application/pdf' || /\.pdf$/.test(name);
+  if(pdf && file.size > RB_AI_PDF_MAX) return {ok: false, error: 'That PDF is over 10 MB. Send a photo of the page instead, or copy its text and paste it.'};
+  if(!pdf && !/^image\//.test(type)) return {ok: false, error: 'Choose a photo or a PDF.'};
+  let raw;
+  try{
+    if(pdf){
+      const data = await blobToBase64(file);
+      raw = await callClaudeChat(apiKey, 'You transcribe training routines exactly as written.', [{role: 'user', content: [
+        {type: 'document', source: {type: 'base64', media_type: 'application/pdf', data}},
+        {type: 'text', text: RB_AI_PROMPT},
+      ]}], 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine, 90000);
+    }else{
+      const b64 = await blobToBase64(await compressImageFile(file, 2000, 0.85));
+      raw = await callClaudeVision(apiKey, [b64], RB_AI_PROMPT, 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine);
+    }
+  }catch(e){ return {ok: false, error: (e && e.message) || "That didn't come back. Try again."}; }
+  let reply;
+  try{ reply = JSON.parse(raw); }catch(e){ return {ok: false, error: "The reply couldn't be read. Try again, or copy the text and paste it."}; }
+  if(!reply || !(reply.days || []).some(d => (d.items || []).some(it => String(it.name || '').trim()))) return {ok: false, error: 'No exercises were found in it. Try a clearer photo, or paste the text.'};
+  return {ok: true, reply, text: routineTextFromAI(reply)};
+}
+async function routineReadAI(file){
+  const err = document.getElementById('rbError'), status = document.getElementById('rbAiStatus'), btn = document.getElementById('rbSrcAI');
+  if(err) err.textContent = '';
+  const apiKey = await getApiKey();
+  if(!apiKey){ if(err) err.textContent = 'Add your API key under AI Features Setup in Settings first.'; return; }
+  if(status) status.textContent = 'Reading it… this can take a minute or two.';
+  if(btn) btn.disabled = true;
+  const res = await readRoutineWithAI(file, apiKey);
+  if(!routineImport || !routineScreen || routineScreen.view !== 'import') return; // left the screen while it read
+  if(status) status.textContent = '';
+  if(btn) btn.disabled = false;
+  if(!res.ok){ if(err) err.textContent = res.error; return; }
+  routineImport.text = res.text; // shown after Back; read again as Claude's rows until it's edited
+  routineImport.ai = {text: res.text, reply: res.reply};
+  routineImport.source = 'ai';
+  await routineReadPaste('ai');
+}
+
+async function openRoutineImportFromWeek(){
+  routineImport = {back: 'week', text: '', review: null, hasKey: false};
   routineScreen = {view: 'import', day: 0};
   renderRoutineBuilder();
+  // v3.824 (BL-142): Read it for me needs a key; the screen is already the import's while it's read.
+  const hasKey = !!(await getApiKey());
+  if(hasKey && routineImport && routineScreen && routineScreen.view === 'import'){ routineImport.hasKey = true; renderRoutineBuilder(); }
 }
 async function openRoutineImport(from){
+  const hasKey = !!(await getApiKey()); // v3.824 (BL-142): read first, so the week never shows in between
   await openRoutineBuilder(from);
-  routineImport = {back: 'close', text: '', review: null};
+  routineImport = {back: 'close', text: '', review: null, hasKey};
   routineScreen = {view: 'import', day: 0};
   renderRoutineBuilder();
 }
@@ -20188,12 +20291,13 @@ function wireRoutineBuilder(){
       return;
     }
     if(t.id === 'rbPastePhoto') return routinePasteCopied();
+    if(t.id === 'rbSrcAI'){ const f = document.getElementById('rbAiInput'); if(f){ f.value = ''; f.click(); } return; } // v3.824 (BL-142)
     if(t.id === 'rbSrcFile'){ const f = document.getElementById('rbFileInput'); if(f){ f.value = ''; f.click(); } return; } // v3.822 (BL-141)
     if(t.id === 'rbSrcExport'){ closeRoutineBuilder(); const f = document.getElementById('importOtherAppInput'); if(f) f.click(); return; }
     if(t.id === 'rbPasteClip'){
       try{
         const txt = await navigator.clipboard.readText();
-        routineImport.text = txt; const ta = document.getElementById('rbPasteText'); if(ta) ta.value = txt;
+        routineImport.text = txt; routineImport.source = 'paste'; const ta = document.getElementById('rbPasteText'); if(ta) ta.value = txt;
         document.getElementById('rbRead').disabled = !txt.trim();
       }catch(err){ document.getElementById('rbError').textContent = "Paste didn't work here. Press and hold in the box, then tap Paste."; }
       return;
@@ -20296,6 +20400,7 @@ function wireRoutineBuilder(){
   root.addEventListener('change', (e) => {
     if(!routineDraft) return;
     if(e.target.id === 'rbFileInput') return routineReadFile(e.target.files && e.target.files[0]); // v3.822 (BL-141)
+    if(e.target.id === 'rbAiInput') return routineReadAI(e.target.files && e.target.files[0]); // v3.824 (BL-142)
     if(e.target.classList.contains('rv-wd')) return routineSetReviewWeekday(Number(e.target.dataset.d), e.target.value); // v3.820 (UX-118)
     // v3.818 (UX-117): Rest, RPE and the note (BL-139's fields). An empty field removes the field; anything unreadable goes back.
     const cls = e.target.classList;
@@ -52062,6 +52167,32 @@ const AI_JSON_SCHEMAS = {
       note: { type: 'string' },
     },
   },
+  // v3.824 (BL-142): "Read it for me", a photo or PDF of a routine, transcribed
+  // as written. No match or candidates: the names go through the app's own
+  // parser and matcher (BL-140), so matched / to check / not found are the app's.
+  routine: {
+    type: 'object', additionalProperties: false, required: ['days', 'notLifts'],
+    properties: {
+      days: { type: 'array', items: {
+        type: 'object', additionalProperties: false, required: ['label', 'weekdays', 'items'],
+        properties: {
+          label: { type: 'string' },
+          weekdays: { type: 'array', items: { type: 'string', enum: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] } },
+          items: { type: 'array', items: {
+            type: 'object', additionalProperties: false, required: ['name', 'sets', 'rest', 'effort', 'note'],
+            properties: {
+              name: { type: 'string' },
+              sets: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+              rest: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+              effort: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+              note: { anyOf: [{ type: 'string' }, { type: 'null' }] },
+            },
+          }},
+        },
+      }},
+      notLifts: { type: 'array', items: { type: 'string' } },
+    },
+  },
 };
 function aiOutputConfig(effort, schema){
   const config = {};
@@ -52488,7 +52619,8 @@ function clinicalAiStyle(){
 // Until v3.363 this was gated to the default model because Claude Haiku 4.5
 // returned a 400 on output_config. Haiku 5.5 accepts effort (and needs it,
 // since it thinks by default), so the gate is gone.
-async function callClaudeChat(apiKey, systemPrompt, messages, maxTokens, model, effort, schema){
+// v3.824 (BL-142): timeoutMs is optional (45 s); a PDF read takes longer.
+async function callClaudeChat(apiKey, systemPrompt, messages, maxTokens, model, effort, schema, timeoutMs){
   const resolvedModel = model || AI_MODEL_DEFAULT;
   const payload = {
     model: resolvedModel,
@@ -52509,7 +52641,7 @@ async function callClaudeChat(apiKey, systemPrompt, messages, maxTokens, model, 
   if(outputConfig){
     payload.output_config = outputConfig;
   }
-  return anthropicRequest(apiKey, withRefusalFallback(payload), 45000);
+  return anthropicRequest(apiKey, withRefusalFallback(payload), timeoutMs || 45000);
 }
 
 
@@ -55029,7 +55161,15 @@ function parseRoutineText(text, options){
   if(headers.length && withWd === headers.length) out.schedule = 'weekdays';
   else if(withWd) warn('MIXED_SCHEDULE');
 
-  // §4: safety, by the context the caller passes.
+  rtApplySafety(out, ctx); // §4
+  if(!out.days.length && !out.unparsed.length) out.days = [];
+  return out;
+}
+// §4: safety, by the context the caller passes. Shared by parseRoutineText and
+// v3.824 (BL-142)'s rows read by Claude, so both get the same flags.
+function rtApplySafety(out, ctx){
+  ctx = ctx || {};
+  const warn = w => { if(!out.warnings.includes(w)) out.warnings.push(w); };
   const clinical = ctx.activeProgram === 'medical' || ctx.activeProgram === 'senior';
   if(clinical){ warn('MEDICAL_PROGRAM_ACTIVE'); out.saveDefault = 'save-keep-current-active'; }
   const resting = Array.isArray(ctx.restingRegions) ? ctx.restingRegions : [];
@@ -55069,8 +55209,6 @@ function parseRoutineText(text, options){
       }else r.seedOffer = null;
     }
   }));
-  if(!out.days.length && !out.unparsed.length) out.days = [];
-  return out;
 }
 // [/ROUTINE TEXT PARSER]
 // One character matches most of a 311-entry library and is never what someone

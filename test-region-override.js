@@ -88,7 +88,7 @@ test('criterion 6: one CATEGORY_TO_REGIONS[ read (in the helper); regionsForExer
   // v3.820 (UX-118): and the import review, for the lift picked there.
   assert.strictEqual(calls, 4);
   assert.strictEqual((stripLineComments(extractFunction(src, 'routineReviewRowHtml')).match(/\bregionsForExercise\s*\(\s*x\.pick\s*,\s*info\.category\s*\)/g) || []).length, 1, 'the review looks up by the picked name');
-  assert.strictEqual((stripLineComments(extractFunction(src, 'parseRoutineText')).match(/\bregionsForExercise\s*\(\s*r\.match\s*,\s*info\.category\s*\)/g) || []).length, 1, 'the parser looks up by the matched name');
+  assert.strictEqual((stripLineComments(extractFunction(src, 'rtApplySafety' /* v3.824 (BL-142): the parser's §4 pass, shared */)).match(/\bregionsForExercise\s*\(\s*r\.match\s*,\s*info\.category\s*\)/g) || []).length, 1, 'the parser looks up by the matched name');
   for(const fn of ['getSessionHeadsUpInsight', 'renderWorkout']){
     const body = stripLineComments(extractFunction(src, fn));
     assert.strictEqual((body.match(/\bregionsForExercise\s*\(\s*ex\.name\s*,\s*info\.category\s*\)/g) || []).length, 1, fn + ' looks up by the (substituted) exercise name');

@@ -220,6 +220,8 @@ function buildStates(){
   // v3.821 (UX-120): the week as the editor of a routine in use (the PPL saved, then opened again from Settings).
   states.push({ id: 'editor-week-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderWeek: 'edit' });
   states.push({ id: 'import-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'import' });
+  // v3.824 (BL-142): with a saved key, "Read it for me" joins the list (a placeholder key; nothing is sent).
+  states.push({ id: 'import-key-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'import', storage: { 'ai-api-key': 'sk-ant-placeholder' } });
   states.push({ id: 'review-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'review' });
   // The Reduce Motion pass: the states where motion matters most, with
   // prefers-reduced-motion: reduce emulated.
