@@ -8763,7 +8763,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none.
 - **Status:** done (v3.822, PR #455, on #454). Soft breaks are lines; a column-per-day table reads by column; UTF-16 .txt by its BOM. **Slot 97k19.**
 
-### UX-119: Photo or PDF? Copy its text with Live Text, then paste
+### UX-119: Photo or PDF? Copy its text with Live Text, then paste — **done (v3.823, PR #456)**
 - **Why:** the owner's pick 2. iOS reads text in photos and PDFs on the phone (Live Text) with no key and nothing sent.
 - **Change:**
   1. The "Photo or PDF?" row expands (frame 3) with three steps: open it in Photos or Files; tap the Live Text button or press and hold, then Select All; Copy.
@@ -8777,7 +8777,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html`, `sw.js`, the test.
 - **Risk:** low.
 - **Stored data:** none.
-- **Status:** ready. **Slot 97k20.**
+- **Status:** done (v3.823, PR #456, on #455). The card's `#importPaste` is `#rbPasteText`; the clipboard text is read as `ocr`. **Slot 97k20.**
 
 ### BL-142: "Read it for me": a photo or PDF read with your own key
 - **Why:** the owner's pick 2. It's optional and uses the lifter's own key, like Food's estimate (`callClaudeChat` with `AI_JSON_SCHEMAS.foodItems`, 44115).
