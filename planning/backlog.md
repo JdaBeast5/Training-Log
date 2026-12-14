@@ -8370,7 +8370,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (`applyDeloadVolumeReduction`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. Display of the day only, nothing stored. The week tag still reads "Week 5 of 5 · Deload", and the RIR label "3–4 RIR · deload". Both are true: loads still lighten.
 - **Owner wording:** `WHATS_NEW`: 'Medical and senior programs keep their full sets in the lighter week; only suggested weights ease off.'
-- **Status:** ready. **Slot 97k2.**
+- **Status:** done (v3.807, PR #439, 2026-12-14). Review fix: the lighter-week progress notes drop "sets are already reduced" on medical and senior. Flagged: legacy activeProgram values that are a medical style key (if any survive migration) would miss the check, as before. Was: ready. **Slot 97k2.**
 
 ### BL-131: Eccentric heel drops show no "stop 3–4 reps short" label
 - **Why:** the Achilles plan's `Eccentric Heel Drop` rows (`3×15/leg …`) show "3–4 RIR (Stop 3–4 reps short)". The protocol is a fixed 15 repetitions with discomfort expected [Alfredson 1998]. Stopping 3–4 short contradicts both the row and its own cue ("Some discomfort is expected, but not sharp or worsening pain"). The exercise appears only in the Achilles plan and Care's ankle relief list.
