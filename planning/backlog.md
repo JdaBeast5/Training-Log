@@ -8779,7 +8779,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none.
 - **Status:** done (v3.823, PR #456, on #455). The card's `#importPaste` is `#rbPasteText`; the clipboard text is read as `ocr`. **Slot 97k20.**
 
-### BL-142: "Read it for me": a photo or PDF read with your own key
+### BL-142: "Read it for me": a photo or PDF read with your own key — **done (v3.824, PR #457)**
 - **Why:** the owner's pick 2. It's optional and uses the lifter's own key, like Food's estimate (`callClaudeChat` with `AI_JSON_SCHEMAS.foodItems`, 44115).
 - **Change:**
   1. Shown only when `getApiKey()` returns a key. The line reads "Sent to Anthropic with your key."
@@ -8799,7 +8799,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Risk:** low to medium. The data leaves the device only on the lifter's tap, with their key, and the line says so.
 - **Unverified** against the live API until someone runs it with a real key (as CLAUDE.md notes for Cross-Metric).
 - **Stored data:** none.
-- **Status:** ready. **Slot 97k21.**
+- **Status:** done (v3.824, PR #457, on #456). The reply is built into the draft row by row (rtResolveName, rtPrescription, rtApplySafety), not re-read as text. Unverified against the live API. **Slot 97k21.**
 
 ### UX-120: Edit a routine after starting: the week view as the editor — **done (v3.821, PR #454)**
 - **Why:** frame 5. Today "Your own routines › My routine" opens the summary (`openRoutineBuilder` 18675). There's no week, no way to switch the schedule, and nothing that says what an edit does to history.

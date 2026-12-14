@@ -22,7 +22,7 @@ const DEP_C = ['EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'DUMBBELL_LIFTS', 'BAR_
   'WARMUP_ELIGIBLE_CATEGORIES', 'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE',
   'SUB_FLOOR_RAISE', 'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF',
   'RB_WD_KEYS', 'RB_SVG', 'RB_IMPORT_ICON', 'RB_ROW_STATUS', 'RB_FLAG_TEXT', 'RB_WARNING_TEXT', 'RB_FILE_ACCEPT' /* v3.822 (BL-141): the entry's file input */, 'DOCX_WRAPPERS', 'DOCX_SKIP'];
-const DEP_F = ['canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits', 'matchImportName', 'isBarbellExercise', 'regionsForExercise',
+const DEP_F = ['getApiKey' /* v3.824 (BL-142) */, 'canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits', 'matchImportName', 'isBarbellExercise', 'regionsForExercise',
   'suggestSubstitute', 'getRestingRegions',
   'routineRowState', 'routineReviewRows', 'routineReviewCounts', 'routineClinicalLabel', 'routineClinicalCheck', 'routineReviewFrom', 'routineReadPaste',
   'routineExerciseFromRow', 'routineDraftFromReview', 'routineRowRx', 'routineReviewRowHtml', 'routineSearchHtml', 'renderRoutineImport', 'renderRoutinePaste',
@@ -127,7 +127,7 @@ test('criterion 5: Back from the review, the paste and the entry writes nothing,
   assert.strictEqual(b.writes(), 0);
   // From the week: Back goes back to the week.
   b.tap(b.$('buildRoutineBtn'));
-  b.tap(b.$('rbImport'));
+  b.tap(b.$('rbImport')); await b.settle(); // v3.824: it reads the saved key first
   assert.strictEqual(b.$('rbBarTitle').textContent, 'Bring your routine');
   b.tap(b.$('rbBack'));
   assert.ok(q(b, '.rb-week'));
@@ -201,7 +201,7 @@ test('review fixes: the week\'s name is kept; a picked lift is checked against r
   const b = start(b => b.store.set('resting-regions', JSON.stringify(['Knee'])));
   b.tap(b.$('buildRoutineBtn'));
   const n = b.$('rbName'); n.value = 'Summer PPL'; n.dispatchEvent(new b.w.Event('input', {bubbles: true}));
-  b.tap(b.$('rbImport'));
+  b.tap(b.$('rbImport')); await b.settle(); // v3.824: it reads the saved key first
   assert.ok(!b.$('rbSrcExport'), 'from the week, no export path that would close the routine');
   b.tap(b.$('rbSrcPaste'));
   const ta = b.$('rbPasteText'); ta.value = 'Back Squat 3x5\nDips 3x8 +20kg\nPlank 3x30s @4\nMystery lift 3x10'; ta.dispatchEvent(new b.w.Event('input', {bubbles: true}));
@@ -292,7 +292,7 @@ test('review fixes: Back then Read it keeps Live Text\'s OCR reading (until the 
   c.w.eval("programs.taken = {label: 'PPL', days: {}}");
   c.tap(c.$('buildRoutineBtn'));
   const n = c.$('rbName'); n.value = 'PPL'; n.dispatchEvent(new c.w.Event('input', {bubbles: true}));
-  c.tap(c.$('rbImport')); c.tap(c.$('rbSrcPaste'));
+  c.tap(c.$('rbImport')); await c.settle(); c.tap(c.$('rbSrcPaste')); // v3.824: Bring it in reads the saved key first
   const t2 = c.$('rbPasteText'); t2.value = 'Squat 3x5'; t2.dispatchEvent(new c.w.Event('input', {bubbles: true}));
   c.tap(c.$('rbRead')); await c.settle();
   c.tap(c.$('rvStart')); await c.settle();
