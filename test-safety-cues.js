@@ -195,4 +195,22 @@ test('BL-25 criterion 2: none of the removed claims appears in any cue (Triceps 
   assert.ok(all.some(([n, cues]) => n === 'Triceps Dip' && cues.some(c => c.includes('about 90°'))), 'anchor: Triceps Dip keeps its own');
 });
 
+// v3.812 (BL-136): the pelvic-floor cue no longer says "like stopping urine".
+// Pelvic-health guidance discourages practising mid-stream stopping; the cue
+// is "as if holding in wind" plus "Don't practise by stopping your urine flow."
+// Sabotage: restore the old cue, and this fails.
+test('BL-136 criterion 1: Pelvic Floor Connection Breath renders the approved cue, and no cue anywhere says "stopping urine"', (assert)=>{
+  const items = renderCues('Pelvic Floor Connection Breath');
+  assert.strictEqual(items.length, 3, 'cues 2 and 3 kept');
+  assert.strictEqual(items[0], "Inhale and let your pelvic floor and belly soften; as you exhale, gently lift and squeeze the pelvic floor, as if holding in wind. Don't practise by stopping your urine flow.");
+  assert.match(items[1], /^Just as important: fully relax the pelvic floor between reps\./);
+  const [all] = runSandbox([extractConst(src, 'exerciseInfo')], `__capture.push(Object.values(exerciseInfo).flatMap(v => v.cues || []));`);
+  assert.ok(all.length > 1000, 'anchor: the whole library, ' + all.length + ' cues');
+  assert.deepStrictEqual(all.filter(c => /stopping urine/i.test(c)), []);
+  const warning = "Don't practise by stopping your urine flow.";
+  const urine = all.filter(c => /\bstop\w*\s+(?:your\s+)?urine/i.test(c));
+  assert.strictEqual(urine.length, 1, 'only one cue mentions stopping urine: ' + urine.join(' | '));
+  assert.ok(urine[0].endsWith(warning) && !/\bstop\w*\s+(?:your\s+)?urine/i.test(urine[0].slice(0, -warning.length)), 'and only as the warning');
+});
+
 run();

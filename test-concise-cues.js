@@ -61,8 +61,13 @@ test('REAL data: no cue was dropped — 362 exercises, 1096 cues', (assert)=>{
   assert.strictEqual(Object.values(c).flat().length, 1096);
 });
 
-test('REAL data: cues over 24 words are down to ' + OVER_24_LEFT, (assert)=>{
-  const over = Object.values(cues()).flat().filter(t => t.split(/\s+/).length > 24);
+// v3.812 (BL-136): the owner's approved pelvic-floor cue (31 words) keeps its
+// "Don't practise by stopping your urine flow." line; it is the one allowance, pinned to its text.
+const OVER_24_ALLOWED = new Set(["Inhale and let your pelvic floor and belly soften; as you exhale, gently lift and squeeze the pelvic floor, as if holding in wind. Don't practise by stopping your urine flow."]);
+test('REAL data: cues over 24 words are down to ' + OVER_24_LEFT + ' (plus ' + OVER_24_ALLOWED.size + ' pinned allowance)', (assert)=>{
+  const all = Object.values(cues()).flat();
+  for(const t of OVER_24_ALLOWED) assert.strictEqual(all.filter(c => c === t).length, 1, 'anchor: the allowed cue is in the data once');
+  const over = all.filter(t => t.split(/\s+/).length > 24 && !OVER_24_ALLOWED.has(t));
   assert.ok(over.length <= OVER_24_LEFT, `${over.length} cues still over 24 words`);
 });
 
