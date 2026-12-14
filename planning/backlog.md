@@ -8708,7 +8708,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none.
 - **Status:** done (v3.819, PR #452). The output follows the fixtures' shape (the auditor's spec), not the card's sketch. No UI: UX-118 builds the paste screen on it. It un-parks BL-94 (owner approved paste, 2026-12-13); MKT-10 reuses this parser when it builds. **Slot 97k16.**
 
-### UX-118: Bring your routine: Paste, and a review where nothing saves until Start
+### UX-118: Bring your routine: Paste, and a review where nothing saves until Start — **done (v3.820, PR #453)**
 - **Why:** frames 3 and 4. A wrong match saved silently would corrupt history, so every line is shown before anything is saved.
 - **Change:**
   1. **"Bring your routine"** (frame 3) opens from three places: the week screen's Import, "Your own routines" in Settings, and first run's "I have my own routine". It offers:
@@ -8740,7 +8740,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (new screens in the builder, markup by `#routineBuilder` 6076; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test, the harness.
 - **Risk:** medium (a new flow). It writes only through the existing create path.
 - **Stored data:** none new.
-- **Status:** ready (after BL-140 and UX-116). **Slot 97k17.**
+- **Status:** done (v3.820, PR #453). Probable lines need a tap (the card's rule, not §3.2's save-as-typed); no mono on source lines (UX-45); only Paste on the entry for now (BL-141, UX-119, BL-142 add their rows). **Slot 97k17.**
 
 ### BL-141: Upload a .txt, .csv or Word file, read on the phone
 - **Why:** the owner's pick 2: "a document… just upload that". No new library or runtime file (owner).

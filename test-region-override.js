@@ -85,7 +85,9 @@ test('criterion 6: one CATEGORY_TO_REGIONS[ read (in the helper); regionsForExer
   assert.strictEqual((stripLineComments(extractFunction(src, 'regionsForExercise')).match(/CATEGORY_TO_REGIONS\s*\[/g) || []).length, 1);
   const calls = (code.match(/\bregionsForExercise\s*\(/g) || []).length - (code.match(/function\s+regionsForExercise\s*\(/g) || []).length;
   // v3.819 (BL-140): the routine text parser is a third caller, for a pasted row's matched name.
-  assert.strictEqual(calls, 3);
+  // v3.820 (UX-118): and the import review, for the lift picked there.
+  assert.strictEqual(calls, 4);
+  assert.strictEqual((stripLineComments(extractFunction(src, 'routineReviewRowHtml')).match(/\bregionsForExercise\s*\(\s*x\.pick\s*,\s*info\.category\s*\)/g) || []).length, 1, 'the review looks up by the picked name');
   assert.strictEqual((stripLineComments(extractFunction(src, 'parseRoutineText')).match(/\bregionsForExercise\s*\(\s*r\.match\s*,\s*info\.category\s*\)/g) || []).length, 1, 'the parser looks up by the matched name');
   for(const fn of ['getSessionHeadsUpInsight', 'renderWorkout']){
     const body = stripLineComments(extractFunction(src, fn));
@@ -191,6 +193,11 @@ test('BL-04 criterion 5: both suggestSubstitute( call sites pass ex.name, with n
   assert.strictEqual(parser.length, 1);
   assert.deepStrictEqual(parser[0][1].split(',').map(x => x.trim()), ['info.category', 'r.match', 'hits', 'ctx.activeProgram']);
   calls.splice(calls.indexOf(parser[0]), 1);
+  // v3.820 (UX-118): the import review's (the lift picked there).
+  const picked = calls.filter(m => /x\.pick/.test(m[1]));
+  assert.strictEqual(picked.length, 1);
+  assert.deepStrictEqual(picked[0][1].split(',').map(x => x.trim()), ['info.category', 'x.pick', 'hits', 'activeProgram']);
+  calls.splice(calls.indexOf(picked[0]), 1);
   assert.strictEqual(calls.length, 2);
   const third = calls.map(m => m[1].split(',').map(x => x.trim()));
   for(const a of third) assert.strictEqual(a[1], 'ex.name');

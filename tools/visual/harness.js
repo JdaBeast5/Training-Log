@@ -214,6 +214,11 @@ function buildStates(){
   states.push({ id: 'builder-week-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderWeek: 'sheet' });
   states.push({ id: 'builder-week-duo', group: 'extra', view: 'today', theme: 'dark', size: 'duo', viewport: { width: DUO.width, height: DUO.height }, dpr: DUO.dpr,
     insets: DUO.insets, motion: 'no-preference', builderWeek: 'week' });
+  // v3.820 (UX-118): Bring your routine (frame 3), and its review (frame 4) with
+  // a pasted PPL: matched, to check, not found and skipped lines. A base
+  // without the import shoots plain Today.
+  states.push({ id: 'import-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'import' });
+  states.push({ id: 'review-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'review' });
   // The Reduce Motion pass: the states where motion matters most, with
   // prefers-reduced-motion: reduce emulated.
   states.push({ id: 'today-dark-402-rm', group: 'reduce', view: 'today', theme: 'dark', size: 402, motion: 'reduce' });
@@ -1093,6 +1098,19 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             }
             await page.waitForTimeout(300);
           }
+        }
+        if(state.builderImport){
+          const opened = await page.evaluate(async () => {
+            if(typeof openRoutineImport !== 'function') return false;
+            await openRoutineImport('settings');
+            return true;
+          });
+          if(opened && state.builderImport === 'review'){
+            await page.click('#rbSrcPaste');
+            await page.fill('#rbPasteText', 'Monday: Push\nBench 4x6-8 rest 3min\nOHP 3x8-10 @8\nDB press 3x10\nwhatever feels good\n\nTuesday: Pull\nHammer strength iso row 3x12\nPull ups 4x8\nHamer curls 3x12');
+            await page.click('#rbRead');
+          }
+          await page.waitForTimeout(300);
         }
         // v3.652 (UX-17a): open the first exercise from its header, as a tap does.
         if(state.openFirst){

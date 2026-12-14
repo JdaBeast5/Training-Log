@@ -2310,6 +2310,50 @@
   .rb-sheet-act{min-height:44px; padding:0; border:0; background:none; color:var(--text); font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
   .rb-sheet-act.is-danger{color:var(--negative);}
   .rb-sheet-act:disabled{opacity:0.45; cursor:default;}
+  /* v3.820 (UX-118): Bring your routine (frame 3) and the review (frame 4). */
+  .rb-import{display:block; width:100%; min-height:48px; margin:10px 0 0; border:1px dashed var(--rule-strong); border-radius:var(--radius-md); background:none; color:var(--text); font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
+  .rb-h-big{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:34px; line-height:1.05; margin:8px 0 6px;}
+  .rb-lede{font-size:15px; line-height:1.45; color:var(--text-2); margin:0 0 12px;}
+  .rb-src{display:grid; grid-template-columns:44px 1fr 16px; align-items:center; column-gap:14px; width:100%; min-height:72px; padding:8px 0; border:0; border-top:1px solid var(--rule); background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+  .rb-src-ic{width:44px; height:44px; border-radius:12px; background:var(--surface-2); display:grid; place-items:center;}
+  .rb-src-ic svg{width:22px; height:22px;}
+  .rb-src-text b{display:block; font-size:17px; font-weight:600;}
+  .rb-src-text > span{display:block; font-size:13px; line-height:1.4; color:var(--text-2); margin-top:2px;}
+  .rb-paste{display:block; box-sizing:border-box; width:100%; min-height:220px; margin:8px 0 10px; padding:12px; border:1px solid var(--rule-strong); border-radius:var(--radius-md); background:var(--surface-2); color:var(--text); font:inherit; font-size:16px; font-variant-numeric:tabular-nums; line-height:1.5; resize:vertical;}
+  .rb-paste-btn{width:100%;}
+  .rv-head{font-size:30px;}
+  .rv-sum{display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px;}
+  .rv-pill{display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:0 10px; border-radius:9px; font-size:13px; font-weight:600; background:var(--surface-2);}
+  .rv-pill i{width:8px; height:8px; border-radius:50%; background:var(--positive);}
+  .rv-pill.warn i{background:var(--warning);} .rv-pill.bad i{background:var(--negative);}
+  .rv-pill.skip{background:none; border:1px solid var(--rule-strong);}
+  .rv-warning{font-size:14px; line-height:1.45; margin:10px 0; padding:10px 12px; border-radius:12px; background:var(--surface-2);}
+  .rv-day{display:flex; align-items:baseline; gap:10px; padding:14px 0 4px; border-bottom:2px solid var(--text);}
+  .rv-day h3{margin:0; font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:24px;}
+  .rv-day-n{font-size:13px; color:var(--text-2);}
+  .rv-wd{margin-left:auto; min-height:44px; padding:0 10px; border-radius:9px; border:1px solid var(--text-3); background:var(--ground); color:var(--text); font:inherit; font-size:14px; font-weight:600;}
+  .rv-list{list-style:none; margin:0; padding:0;}
+  .rv{display:grid; grid-template-columns:18px 1fr; column-gap:10px; padding:9px 0; border-bottom:1px solid var(--rule);}
+  .rv-st svg{width:18px; height:18px; margin-top:2px; color:var(--positive);}
+  .rv-src{font-size:13px; font-variant-numeric:tabular-nums; color:var(--text-2); overflow-wrap:anywhere;}
+  .rv-to{font-size:15px; font-weight:600; margin-top:1px;}
+  .rv-to small{font-size:inherit; font-weight:400; color:var(--text-2); font-variant-numeric:tabular-nums;}
+  .rv.warn{background:color-mix(in srgb, var(--warning) 14%, transparent); border-radius:12px; border-bottom:0; margin:6px -10px; padding:10px; box-shadow:inset 4px 0 0 var(--warning);}
+  .rv.bad{background:color-mix(in srgb, var(--negative) 12%, transparent); border-radius:12px; border-bottom:0; margin:6px -10px; padding:10px; box-shadow:inset 4px 0 0 var(--negative);}
+  .rv.warn .rv-st svg{color:var(--warning);} .rv.bad .rv-st svg{color:var(--negative);} .rv.skip .rv-st svg{color:var(--text-3);}
+  .rv.skip .rv-main{opacity:0.75;}
+  .rv-cands{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .rv-cand{min-height:44px; padding:0 12px; border-radius:10px; border:1.5px solid var(--text-3); background:var(--ground); color:var(--text); font:inherit; font-size:14px; font-weight:600; cursor:pointer;}
+  .rv-cand.is-quiet{border-style:dashed; font-weight:500; color:var(--text-2);}
+  .rv-find{margin-top:8px;}
+  .rv-q{box-sizing:border-box; width:100%; min-height:44px; padding:0 12px; border-radius:10px; border:1px solid var(--rule-strong); background:var(--ground); color:var(--text); font:inherit; font-size:16px;}
+  .rv-none{font-size:13px; color:var(--text-2); align-self:center;}
+  .rv-link{min-height:44px; padding:0; border:0; background:none; color:var(--text); font:inherit; font-weight:600; text-decoration:underline; cursor:pointer;}
+  .rv-flag{font-size:13px; line-height:1.4; color:var(--text-2); margin:6px 0 0;}
+  .rv-footnote{grid-column:1 / -1; margin:2px 0 0; font-size:13px; color:var(--text-2); text-align:center;}
+  .rb-foot:empty{display:none;}
+  .rb-foot > .save-btn:only-child{grid-column:1 / -1;}
+  .rv-sr{position:absolute; width:1px; height:1px; margin:-1px; padding:0; border:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;}
   .ir-title{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:40px; line-height:1.05; margin:4px 0 10px;}
   .ir-lede{font-size:16px; line-height:1.45; color:var(--text); margin:0 0 12px;}
   .ir-day{display:grid; grid-template-columns:40px 1fr auto; column-gap:12px; align-items:center; width:100%; padding:14px 0; border:0; border-top:1px solid var(--rule);
@@ -8352,7 +8396,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.819';
+const APP_VERSION = '3.820';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10672,6 +10716,10 @@ const WHATS_NEW = {
   ]},
   '3.819': { headline: 'Groundwork for pasting in a routine', points: [
     'Behind the scenes: the app can now read a routine written out as text, such as a note, a spreadsheet or a coach\'s email, and turn it into days and lifts. Pasting one in comes in a later update.',
+  ]},
+  '3.820': { headline: 'Bring the routine you already have', points: [
+    'Paste a routine from Notes, a message, an email or a spreadsheet, and every line is shown beside the lift it became before anything is saved.',
+    'A line that needs you says so: pick the right lift, search, keep it as your own, or leave it out. Then Start.',
   ]},
 };
 
@@ -18909,7 +18957,9 @@ function renderCustomProgramList(){
       + `<span class="rb-routine-meta">${meta}</span>${RB_CHEVRON}</button>`;
   }).join('')
     + `<button type="button" class="rb-routine-row" id="buildRoutineBtn"${full ? ' disabled' : ''}><span class="rb-routine-label">Build a new routine</span>`
-    + `${full ? `<span class="rb-routine-meta">${CUSTOM_PROGRAM_MAX} is the most</span>` : ''}${RB_CHEVRON}</button>`;
+    + `${full ? `<span class="rb-routine-meta">${CUSTOM_PROGRAM_MAX} is the most</span>` : ''}${RB_CHEVRON}</button>`
+    + `<button type="button" class="rb-routine-row" id="importRoutineBtn"${full ? ' disabled' : ''}><span class="rb-routine-label">Bring your routine</span>` // v3.820 (UX-118)
+    + `<span class="rb-routine-meta">Paste it as written</span>${RB_CHEVRON}</button>`;
 }
 
 // v3.703 (BL-87): one way into a newly made program. The day order and the
@@ -18993,6 +19043,7 @@ function wireCustomProgramUI(){
   listEl.addEventListener('click', (e)=>{
     const row = e.target.closest('.rb-routine-row');
     if(!row || row.disabled) return;
+    if(row.id === 'importRoutineBtn') return openRoutineImport('settings'); // v3.820 (UX-118)
     openRoutineBuilder('settings', row.dataset.progKey || null);
   });
 }
@@ -19105,7 +19156,7 @@ async function openRoutineBuilder(from, key){
   renderRoutineBuilder();
 }
 function closeRoutineBuilder(){
-  routineDraft = null; routineScreen = null; routineSheet = null; routineOpenRow = null;
+  routineDraft = null; routineScreen = null; routineSheet = null; routineOpenRow = null; routineImport = null; // v3.820 (UX-118)
   const sheet = document.getElementById('rbSheet');
   if(sheet){ sheet.hidden = true; sheet.innerHTML = ''; }
   const el = document.getElementById('routineBuilder');
@@ -19116,6 +19167,9 @@ function closeRoutineBuilder(){
 function renderRoutineBuilder(){
   if(!routineDraft) return;
   if(routineScreen.view === 'week') renderRoutineWeek();
+  else if(routineScreen.view === 'import') renderRoutineImport(); // v3.820 (UX-118)
+  else if(routineScreen.view === 'paste') renderRoutinePaste();
+  else if(routineScreen.view === 'review') renderRoutineReview();
   else renderRoutineDay();
 }
 
@@ -19376,6 +19430,7 @@ function renderRoutineWeek(){
     <ol class="rb-week${wk ? '' : ' is-order'}">${rows.join('')}</ol>
     <div class="rb-line" id="rbLine">${escapeHtml(routineWeekLine(d))}</div>
     <p class="rb-note"><b>Your sets and reps stay as you wrote them.</b> ${escapeHtml(APP_NAME)} suggests each weight from what you lift, and you can change any of it later in Settings.</p>
+    ${!editing && d.days.every(x => !x.exercises.length) ? '<button type="button" class="rb-import" id="rbImport">Have it written down? Bring it in</button>' : ''}
     <div class="exedit-error" id="rbError" role="alert"></div>
     ${editing ? '<button type="button" class="rb-delete" id="rbDelete">Delete routine</button>' : ''}`;
   document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbAddDay"${routineCanAddDay() ? '' : ' disabled'}>Add a day</button>`
@@ -19541,7 +19596,7 @@ async function startRoutine(){
   const res = d.key ? await updateCustomProgram(d.key, d.name, d.days, sched) : await createCustomProgram(d.name, d.days.length, d.days, sched);
   if(!res.ok){ err.textContent = res.error; return; }
   const from = d.from;
-  if(!d.key || res.key === activeProgram) await enterProgram(res.key);
+  if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key); // v3.820 (UX-118): §4.1 keeps a clinical program on
   if(from === 'firstrun'){
     // What finishQuickStart does for the days; the goal is left as Skip leaves it.
     await saveDaysPerWeekPref(d.mode === 'weekdays' ? d.week.filter(v => v != null).length : d.days.length); // v3.814 (UX-116): training days, not workouts
@@ -19555,8 +19610,289 @@ async function startRoutine(){
   }
   if(!d.key){
     showView('today');
-    triggerCelebration('check', 'Routine ready', d.mode === 'weekdays' ? `${res.def.label}: Today follows your week.` : `${res.def.label}: Day 1 is up next.`, false); // v3.814 (UX-116)
+    if(d.keepActive) triggerCelebration('check', 'Routine saved', `${res.def.label} is saved. ${d.keepActive} stays on; switch in Settings when you're ready.`, false); // v3.820 (UX-118)
+    else triggerCelebration('check', 'Routine ready', d.mode === 'weekdays' ? `${res.def.label}: Today follows your week.` : `${res.def.label}: Day 1 is up next.`, false); // v3.814 (UX-116)
   }
+}
+
+// ---- v3.820 (UX-118): Bring your routine (frames 3 and 4) ------------------
+// From the week's "Bring it in" (a new, empty routine) or Settings' "Bring your
+// routine": paste the routine as written, BL-140's parseRoutineText reads it,
+// and the review shows every line beside what it became. Nothing is written
+// until Start, which saves through the week's own path (startRoutine). Every
+// amber (probable) and red (unrecognised) line needs a choice first: a
+// candidate, a search result, "Keep as my own" or "Leave it out" (the card's
+// rule; nothing is saved as a guess). "Edit days" hands the draft to the week.
+let routineImport = null; // {back:'week'|'close', text, review:{days:[{label, weekdays, rows:[{r, pick, own, out, search}]}], skipped:[{text, added}], mode, canWeekdays, warnings, planNotes, keep}}
+const RB_WD_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const RB_SVG = p => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const RB_IMPORT_ICON = {
+  paste: RB_SVG('<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3.5h5v2.5h-5z"/><path d="M9 11h6M9 15h4"/>'),
+  list: RB_SVG('<path d="M5 6h14M5 10h14M5 14h14M5 18h14M9 4v16"/>'),
+  ok: RB_SVG('<circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16.5 9.5"/>'),
+  warn: RB_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.01"/>'),
+  bad: RB_SVG('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'),
+  skip: RB_SVG('<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>'),
+};
+const RB_ROW_STATUS = {ok: 'Matched', warn: 'To check', bad: 'Not found', skip: 'Skipped'};
+function routineRowState(x){ return x.out ? 'skip' : (x.pick || x.own) ? 'ok' : x.r.status === 'probable' ? 'warn' : 'bad'; }
+function routineReviewRows(rv){ return rv.days.flatMap(d => d.rows); }
+function routineReviewCounts(rv){
+  const c = {ok: 0, warn: 0, bad: 0, skip: rv.skipped.filter(s => !s.added).length};
+  routineReviewRows(rv).forEach(x => { c[routineRowState(x)]++; });
+  return c;
+}
+// The program the import starts under, by name ("Prenatal"), when it's one §4.1 protects.
+function routineClinicalLabel(){
+  if(activeProgram === 'medical') return (MEDICAL_STYLES[activeMedicalStyle] || {}).label || (programs.medical || {}).label || 'your program';
+  if(activeProgram === 'senior') return (programs.senior || {}).label || 'your program';
+  return null;
+}
+function routineClinicalCheck(){
+  const s = activeProgram === 'medical' ? String(activeMedicalStyle || '') : '';
+  if(/^(?:prenatal|postpartum)/.test(s)) return 'Check it with your midwife or doctor.';
+  if(/^rehab/.test(s)) return 'Check it with your physio.';
+  if(/^bariatric/.test(s)) return 'Check it with your surgical team.';
+  if(s === 'hypertension') return 'Check it with your doctor, especially any max or to-failure work.';
+  return 'Check it with your doctor if anything in it is new to you.';
+}
+function routineReviewFrom(parsed){
+  const days = parsed.days.filter(d => d.items.length).map(d => ({label: d.label, weekdays: (d.weekdays || []).slice(),
+    rows: d.items.map(r => ({r, pick: r.status === 'matched' ? r.match : null, own: false, out: false, search: null}))}));
+  const canWeekdays = parsed.schedule === 'weekdays' && days.some(d => d.weekdays.length);
+  return {days, skipped: parsed.unparsed.map(text => ({text, added: false})), mode: canWeekdays ? 'weekdays' : 'order', canWeekdays,
+    warnings: parsed.warnings.slice(), planNotes: (parsed.planNotes || []).slice(), keep: parsed.saveDefault === 'save-keep-current-active' ? routineClinicalLabel() : null};
+}
+async function routineReadPaste(){
+  const text = routineImport.text;
+  let resting = [];
+  try{ resting = await getRestingRegions(); }catch(e){}
+  const parsed = parseRoutineText(text, {source: 'paste', context: {activeProgram, restingRegions: resting}});
+  routineImport.review = routineReviewFrom(parsed);
+  routineImport.review.resting = resting;
+  routineScreen = {view: 'review', day: 0};
+  renderRoutineBuilder();
+}
+// A reviewed row, as the builder stores it (BL-91's sets, BL-139's fields; out-of-range values are left off).
+function routineExerciseFromRow(x){
+  const r = x.r, name = x.own ? String(r.text).trim().slice(0, 60) : x.pick;
+  const sets = r.sets && (hasNumericSetPrefix(r.sets) || /^\d+(?:-\d+)?\s*min\b/i.test(r.sets)) ? r.sets : defaultSetsFor(name);
+  const e = {name, sets};
+  if(r.rest != null && r.rest >= 15 && r.rest <= 900) e.rest = r.rest;
+  const eff = r.effort ? routineParseRpe(routineEffortText(r.effort)) : null;
+  if(eff) e.effort = eff;
+  const load = !r.load ? '' : r.load.kind === 'weight' ? `${r.load.value}${r.load.unit ? ' ' + r.load.unit : ''}`
+    : /%/.test(r.note || '') ? '' : `${r.load.values.join('/')}% of ${r.load.of === 'tm' ? 'training max' : r.load.of === '1rm' ? '1RM' : 'max'}`;
+  const effortNote = r.effort && !eff && !(r.flags || []).includes('EFFORT_INVALID') ? (r.effort.kind === 'rir' ? routineEffortText(r.effort) : `RPE ${routineEffortText(r.effort)}`) : ''; // outside the editor's range: kept as written
+  const notes = [r.note, r.perSide ? `Each ${r.perSide}` : '', r.tempo ? `Tempo ${r.tempo}` : '', load && !(r.note || '').includes(`+${r.load.value}`) ? load : '', effortNote].filter(Boolean);
+  if(notes.length) e.note = notes.join('; ').slice(0, 140);
+  return e;
+}
+function routineDraftFromReview(rv, from, name){
+  const days = [], week = Array(7).fill(null);
+  rv.days.forEach(d => {
+    const rows = d.rows.filter(x => !x.out && (x.pick || x.own));
+    if(!rows.length || days.length >= CUSTOM_PROGRAM_MAX_DAYS) return;
+    const list = rows.map(routineExerciseFromRow), spans = [];
+    // Consecutive rows in one parsed group: a pair is a superset, three or more a circuit.
+    for(let k = 0; k < rows.length;){
+      const g = rows[k].r.group;
+      let n = 1;
+      if(g) while(k + n < rows.length && rows[k + n].r.group && rows[k + n].r.group.id === g.id) n++;
+      if(n >= 2) spans.push({start: k, size: n, g: n >= 3 ? {kind: 'circuit', roundRest: g.roundRest || 60} : null});
+      k += n;
+    }
+    routineApplySpans(list, spans);
+    const i = days.push({sub: String(d.label || '').slice(0, 30), exercises: list}) - 1;
+    if(rv.mode === 'weekdays') d.weekdays.forEach(w => { const at = RB_WD_KEYS.indexOf(w); if(at >= 0 && week[at] == null) week[at] = i; });
+  });
+  const draft = {key: null, from, name: name || routineDefaultName(), days, mode: rv.mode, week}; // a name typed on the week is kept
+  if(draft.mode === 'weekdays' && !routinePlaceUnscheduled(draft)) draft.mode = 'order';
+  if(draft.mode === 'order') draft.week = Array.from({length: 7}, (_, w) => w < days.length ? w : null);
+  if(rv.keep) draft.keepActive = rv.keep;
+  return draft;
+}
+function routineRowRx(r){
+  return [r.sets ? r.sets.replace(/-/g, '–') : '', r.rest ? `rest ${routineFmtRest(r.rest)}` : '',
+    r.effort ? (r.effort.kind === 'rir' ? routineEffortText(r.effort) : `RPE ${routineEffortText(r.effort)}`) : ''].filter(Boolean).join(' · ');
+}
+const RB_FLAG_TEXT = {
+  VOLUME_ROW_HIGH: "That's a lot for one exercise. Keep it if it's what you meant.",
+  REPS_IMPLAUSIBLE: 'That many reps looks like a typo.', SETS_IMPLAUSIBLE: 'That many sets looks like a typo.',
+  OCR_FIXED: 'Some numbers were read from a photo. Check them.',
+  DUPLICATE_IN_DAY: 'Written twice in this day: kept once, with the second as a note.',
+  RESTING_REGION: 'This works an area you are resting.',
+  REGION_UNKNOWN: `${APP_NAME} can't check this one against the areas you are resting.`,
+  HIGH_EFFORT_ON_CLINICAL: 'Your current program keeps effort lower than this.',
+  EFFORT_INVALID: "That effort can't be read, so it isn't kept.",
+  PERCENT_HIGH: 'Over 105% of a max. Check it.',
+};
+function routineReviewRowHtml(x, di, k){
+  const st = routineRowState(x), r = x.r, at = `data-d="${di}" data-k="${k}"`;
+  const name = x.own ? r.text : x.pick, rx = routineRowRx(r);
+  let to, extra = '';
+  if(st === 'ok') to = `${escapeHtml(name)}${x.own ? ' <small>· Your own</small>' : ''}${rx ? ` <small>· ${escapeHtml(rx)}</small>` : ''}`;
+  else if(st === 'skip') to = `Left out <small>· <button type="button" class="rv-link rv-back" ${at}>Put it back</button></small>`;
+  else{
+    const cands = [...new Set([r.status === 'probable' ? r.match : null].concat(r.candidatesInclude || []).filter(Boolean))].slice(0, 3); // three keep the line short; Search finds the rest
+    to = st === 'warn' ? `Did you mean ${escapeHtml(r.match)}?` : 'Not in the library';
+    extra = `<div class="rv-cands">${cands.map(c => `<button type="button" class="rv-cand" ${at} data-name="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}`
+      + `<button type="button" class="rv-cand is-quiet rv-search" ${at} aria-expanded="${x.search != null}">Search</button>`
+      + `<button type="button" class="rv-cand is-quiet rv-own" ${at}>Keep as my own</button>`
+      + `<button type="button" class="rv-cand is-quiet rv-out" ${at}>Leave it out</button></div>`
+      + (x.search != null ? `<div class="rv-find"><input type="search" class="rv-q" ${at} value="${escapeHtml(x.search)}" placeholder="Search the library" aria-label="${escapeHtml(`Search the library for ${r.text}`)}" autocomplete="off">`
+        + `<div class="rv-cands rv-results" id="rvResults-${di}-${k}">${routineSearchHtml(x, di, k)}</div></div>` : '');
+  }
+  if(st !== 'skip'){
+    // §4.3 for the lift chosen here, not the parser's guess: a pick is checked again, "my own" can't be.
+    const resting = (routineImport.review && routineImport.review.resting) || [];
+    let flags = (r.flags || []).filter(f => RB_FLAG_TEXT[f]), swap = null;
+    if(resting.length && (x.pick || x.own)){
+      flags = flags.filter(f => f !== 'RESTING_REGION' && f !== 'REGION_UNKNOWN');
+      const info = x.pick && exerciseInfo[x.pick];
+      const hits = info ? regionsForExercise(x.pick, info.category).filter(g => resting.includes(g)) : [];
+      if(!info) flags.push('REGION_UNKNOWN');
+      else if(hits.length){ flags.push('RESTING_REGION'); const sub = suggestSubstitute(info.category, x.pick, hits, activeProgram); swap = sub ? (sub.name || sub) : null; }
+    }
+    flags.forEach(f => {
+      let act = '';
+      if(f === 'RESTING_REGION' && swap) act = ` <button type="button" class="rv-link rv-cand-link" ${at} data-name="${escapeHtml(swap)}">Swap for ${escapeHtml(swap)}</button>`;
+      if((f === 'REPS_IMPLAUSIBLE' || f === 'SETS_IMPLAUSIBLE') && r.didYouMean && r.sets !== r.didYouMean) act = ` <button type="button" class="rv-link rv-dym" ${at}>Use ${escapeHtml(r.didYouMean)}</button>`;
+      extra += `<p class="rv-flag">${escapeHtml(RB_FLAG_TEXT[f])}${act}</p>`;
+    });
+    if(!r.sets) extra += `<p class="rv-flag">No sets written: ${escapeHtml(defaultSetsFor(name || r.text))} for now.</p>`;
+  }
+  return `<li class="rv${st === 'ok' ? '' : ' ' + st}"><span class="rv-st">${RB_IMPORT_ICON[st]}<span class="rv-sr">${RB_ROW_STATUS[st]}: </span></span>`
+    + `<div class="rv-main"><div class="rv-src">${escapeHtml(r.text + (rx && st !== 'ok' ? ' ' + rx : ''))}</div><div class="rv-to">${to}</div>${extra}</div></li>`;
+}
+function routineSearchHtml(x, di, k){
+  const q = String(x.search || '').trim();
+  if(q.length < 2) return '';
+  const found = matchExerciseNames(q, 6);
+  return found.length ? found.map(n => `<button type="button" class="rv-cand" data-d="${di}" data-k="${k}" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`).join('')
+    : '<span class="rv-none">Nothing in the library by that name.</span>';
+}
+const RB_WARNING_TEXT = {
+  MULTI_WEEK: 'It changes week by week. Week 1 becomes the routine; the later weeks are not kept.',
+  MIXED_SCHEDULE: "Some days name a weekday and some don't, so the workouts run in order.",
+  PLAN_LEVEL_EFFORT: 'An effort target for the whole plan stays a note; it is not put on every lift.',
+  EMOM_NOT_TIMED: "EMOM timing is kept as a note; the timer won't run it.",
+};
+function renderRoutineImport(){
+  // "From Strong or Hevy" closes the builder for the file picker, so it's offered only from Settings, never over a routine being built.
+  document.getElementById('rbBarTitle').textContent = 'Bring your routine';
+  document.getElementById('rbBody').innerHTML = `
+    <h2 class="rb-h-big">Where is it written down?</h2>
+    <p class="rb-lede">Bring it as it is. ${escapeHtml(APP_NAME)} reads it, matches each lift to the library, and shows you everything before anything is saved.</p>
+    <button type="button" class="rb-src" id="rbSrcPaste"><span class="rb-src-ic">${RB_IMPORT_ICON.paste}</span><span class="rb-src-text"><b>Paste text</b><span>From Notes, a message, an email or a spreadsheet</span></span>${RB_CHEVRON}</button>
+    ${routineImport.back !== 'close' ? '' : `<button type="button" class="rb-src" id="rbSrcExport"><span class="rb-src-ic">${RB_IMPORT_ICON.list}</span><span class="rb-src-text"><b>From Strong or Hevy</b><span>Your export file; the routine is built from your sessions</span></span>${RB_CHEVRON}</button>`}`;
+  document.getElementById('rbFoot').innerHTML = '';
+}
+function renderRoutinePaste(){
+  const text = routineImport.text;
+  document.getElementById('rbBarTitle').textContent = 'Paste text';
+  const canClip = typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.readText === 'function';
+  document.getElementById('rbBody').innerHTML = `
+    <label class="rb-eyebrow" for="rbPasteText">Your routine, as written</label>
+    <textarea class="rb-paste" id="rbPasteText" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Push&#10;Bench 4x6-8 rest 3min&#10;OHP 3x8-10 @8">${escapeHtml(text)}</textarea>
+    ${canClip ? '<button type="button" class="rb-quiet rb-paste-btn" id="rbPasteClip">Paste</button>' : ''}
+    <p class="rb-mode-note">One lift per line works best. A day's name on its own line ("Push", "Monday: Legs") starts a new workout.</p>
+    <div class="exedit-error" id="rbError" role="alert"></div>`;
+  document.getElementById('rbFoot').innerHTML = `<button type="button" class="save-btn" id="rbRead"${text.trim() ? '' : ' disabled'}>Read it</button>`;
+}
+function renderRoutineReview(){
+  const rv = routineImport.review, c = routineReviewCounts(rv);
+  const live = routineReviewRows(rv).filter(x => !x.out);
+  const workouts = rv.days.filter(d => d.rows.some(x => !x.out)).length;
+  const todo = c.warn + c.bad;
+  document.getElementById('rbBarTitle').textContent = 'Check it';
+  const wdLine = rv.days.flatMap(d => d.weekdays).filter((w, i, a) => a.indexOf(w) === i).sort((a, b) => RB_WD_KEYS.indexOf(a) - RB_WD_KEYS.indexOf(b))
+    .map(w => RB_WEEKDAYS[RB_WD_KEYS.indexOf(w)].slice(0, 3)).join(' ');
+  const warns = [];
+  if(rv.keep) warns.push(`You're on ${rv.keep}. A routine you add runs as written: ${rv.keep}'s limits on sets, effort and progression won't apply to it. ${routineClinicalCheck()} Start saves it and keeps ${rv.keep} on.`);
+  rv.warnings.forEach(w => { if(RB_WARNING_TEXT[w]) warns.push(RB_WARNING_TEXT[w]); });
+  rv.planNotes.forEach(n => warns.push(`Plan note: ${n}`));
+  if(workouts > CUSTOM_PROGRAM_MAX_DAYS) warns.push(`A routine holds ${CUSTOM_PROGRAM_MAX_DAYS} workouts. Only the first ${CUSTOM_PROGRAM_MAX_DAYS} are kept; leave some lines out to choose others.`);
+  const dayHtml = rv.days.map((d, di) => {
+    const n = d.rows.filter(x => !x.out).length, label = d.label || `Day ${di + 1}`;
+    const sel = rv.mode === 'weekdays' ? `<select class="rv-wd" data-d="${di}" aria-label="${escapeHtml(`${label}: weekday`)}">`
+      + (d.weekdays.length > 1 ? `<option value="" selected>${escapeHtml(d.weekdays.map(w => RB_WEEKDAYS[RB_WD_KEYS.indexOf(w)].slice(0, 3)).join(', '))}</option>` : '')
+      + (d.weekdays.length ? '' : '<option value="" selected>No day</option>')
+      + RB_WD_KEYS.map((w, i) => `<option value="${w}"${d.weekdays.length === 1 && d.weekdays[0] === w ? ' selected' : ''}>${RB_WEEKDAYS[i].slice(0, 3)}</option>`).join('') + '</select>' : '';
+    return `<div class="rv-day"><h3>${escapeHtml(label)}</h3><span class="rv-day-n">${plural(n, 'lift')}</span>${sel}</div>`
+      + `<ul class="rv-list">${d.rows.map((x, k) => routineReviewRowHtml(x, di, k)).join('')}</ul>`;
+  }).join('');
+  const skipHtml = rv.skipped.length ? `<div class="rv-day"><h3>Not lifts</h3></div><ul class="rv-list">${rv.skipped.map((s, i) => s.added ? ''
+    : `<li class="rv skip"><span class="rv-st">${RB_IMPORT_ICON.skip}<span class="rv-sr">${RB_ROW_STATUS.skip}: </span></span><div class="rv-main"><div class="rv-src">${escapeHtml(s.text)}</div>`
+      + `<div class="rv-to">Skipped: not a lift <small>· <button type="button" class="rv-link rv-add" data-i="${i}">Add it anyway</button></small></div></div></li>`).join('')}</ul>` : '';
+  document.getElementById('rbBody').innerHTML = `
+    <h2 class="rb-h-big rv-head">${escapeHtml(`${plural(workouts, 'workout')}, ${plural(live.length, 'lift')}`)}</h2>
+    <div class="rv-sum" id="rvSum" role="status" aria-live="polite">
+      <span class="rv-pill"><i aria-hidden="true"></i>${c.ok} matched</span><span class="rv-pill warn"><i aria-hidden="true"></i>${c.warn} to check</span>
+      <span class="rv-pill bad"><i aria-hidden="true"></i>${c.bad} not found</span><span class="rv-pill skip">${c.skip} skipped</span></div>
+    ${rv.canWeekdays ? `<div class="rb-mode" role="group" aria-label="When you train">
+      <button type="button" class="rb-mode-btn rv-mode" data-mode="weekdays" aria-pressed="${rv.mode === 'weekdays'}">${escapeHtml(wdLine)}, as written</button>
+      <button type="button" class="rb-mode-btn rv-mode" data-mode="order" aria-pressed="${rv.mode === 'order'}">In order</button></div>` : ''}
+    ${warns.map(w => `<p class="rv-warning">${escapeHtml(w)}</p>`).join('')}
+    ${dayHtml}${skipHtml}
+    <div class="exedit-error" id="rbError" role="alert"></div>`;
+  const blocked = todo > 0 || !live.length;
+  const label = todo ? `Fix ${plural(todo, 'line')} to start` : !live.length ? 'No lifts to start' : rv.keep ? `Save, keep ${rv.keep} on` : 'Start';
+  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rvEdit"${blocked ? ' disabled' : ''}>Edit days</button>`
+    + `<button type="button" class="save-btn" id="rvStart"${blocked ? ' disabled' : ''}>${escapeHtml(label)}</button>`
+    + '<p class="rv-footnote">Nothing is saved until you tap Start.</p>';
+}
+function openRoutineImportFromWeek(){
+  routineImport = {back: 'week', text: '', review: null};
+  routineScreen = {view: 'import', day: 0};
+  renderRoutineBuilder();
+}
+async function openRoutineImport(from){
+  await openRoutineBuilder(from);
+  routineImport = {back: 'close', text: '', review: null};
+  routineScreen = {view: 'import', day: 0};
+  renderRoutineBuilder();
+}
+// The review's taps. Returns true when it handled the button.
+function routineReviewClick(t){
+  const rv = routineImport && routineImport.review;
+  if(!rv) return false;
+  const x = t.dataset.d != null ? rv.days[Number(t.dataset.d)].rows[Number(t.dataset.k)] : null;
+  const refocus = sel => { renderRoutineReview(); const el = sel && document.querySelector(sel); if(el) try{ el.focus({preventScroll: true}); }catch(e){} };
+  const rowSel = x ? `[data-d="${t.dataset.d}"][data-k="${t.dataset.k}"]` : '';
+  if(t.classList.contains('rv-cand') && t.dataset.name || t.classList.contains('rv-cand-link')){ x.pick = t.dataset.name; x.own = false; x.search = null; refocus(`.rv-search${rowSel}, .rv-back${rowSel}`); return true; }
+  if(t.classList.contains('rv-search')){ x.search = x.search == null ? '' : null; refocus(x.search != null ? `.rv-q${rowSel}` : `.rv-search${rowSel}`); return true; }
+  if(t.classList.contains('rv-own')){ x.own = true; x.pick = null; x.search = null; refocus(null); return true; }
+  if(t.classList.contains('rv-out')){ x.out = true; x.search = null; refocus(`.rv-back${rowSel}`); return true; }
+  if(t.classList.contains('rv-back')){ x.out = false; refocus(`.rv-cand${rowSel}, .rv-search${rowSel}`); return true; }
+  if(t.classList.contains('rv-dym')){ x.r.sets = x.r.didYouMean; x.r.flags = x.r.flags.filter(f => !['REPS_IMPLAUSIBLE', 'SETS_IMPLAUSIBLE', 'VOLUME_ROW_HIGH'].includes(f)); refocus(null); return true; }
+  if(t.classList.contains('rv-add')){
+    const s = rv.skipped[Number(t.dataset.i)];
+    s.added = true;
+    if(!rv.days.length) rv.days.push({label: null, weekdays: [], rows: []});
+    rv.days[rv.days.length - 1].rows.push({r: {text: s.text, match: null, status: 'unrecognised', candidatesInclude: matchExerciseNames(s.text, 5), sets: null, perSide: null, rest: null,
+      effort: null, load: null, tempo: null, note: null, group: null, flags: [], review: []}, pick: null, own: false, out: false, search: null});
+    const last = rv.days.length - 1;
+    refocus(`.rv-search[data-d="${last}"][data-k="${rv.days[last].rows.length - 1}"]`); return true;
+  }
+  if(t.classList.contains('rv-mode')){ rv.mode = t.dataset.mode; refocus(`.rv-mode[data-mode="${rv.mode}"]`); return true; }
+  return false;
+}
+function routineSetReviewWeekday(di, w){
+  const rv = routineImport.review;
+  if(!w) return;
+  const old = rv.days[di].weekdays[0];
+  rv.days.forEach((d, i) => { if(i !== di && d.weekdays.includes(w)){ d.weekdays = d.weekdays.filter(x => x !== w); if(!d.weekdays.length && old && old !== w) d.weekdays = [old]; } });
+  rv.days[di].weekdays = [w];
+  renderRoutineReview();
+  const el = document.querySelector(`.rv-wd[data-d="${di}"]`); if(el) try{ el.focus({preventScroll: true}); }catch(e){}
+}
+async function startRoutineFromReview(){
+  const btn = document.getElementById('rvStart');
+  if(btn) btn.disabled = true; // one save per tap
+  routineDraft = routineDraftFromReview(routineImport.review, routineDraft.from, routineDraft.name);
+  await startRoutine();
+  if(routineDraft && btn && btn.isConnected) btn.disabled = false; // a save that failed (its message is shown) can be tried again
 }
 
 function wireRoutineBuilder(){
@@ -19596,6 +19932,29 @@ function wireRoutineBuilder(){
       }
       return;
     }
+    // v3.820 (UX-118): Bring your routine. Back goes paste <- review, import <- paste, then where it came from.
+    if(t.id === 'rbBack' && routineImport && ['import', 'paste', 'review'].includes(routineScreen.view)){
+      const v = routineScreen.view;
+      if(v === 'import' && routineImport.back === 'close') return closeRoutineBuilder();
+      if(v === 'import'){ routineImport = null; routineScreen = {view: 'week', day: 0}; }
+      else routineScreen = {view: v === 'review' ? 'paste' : 'import', day: 0};
+      return renderRoutineBuilder();
+    }
+    if(t.id === 'rbImport'){ keepName(); return openRoutineImportFromWeek(); }
+    if(t.id === 'rbSrcPaste'){ routineScreen = {view: 'paste', day: 0}; renderRoutineBuilder(); const ta = document.getElementById('rbPasteText'); if(ta) try{ ta.focus({preventScroll: true}); }catch(err){} return; }
+    if(t.id === 'rbSrcExport'){ closeRoutineBuilder(); const f = document.getElementById('importOtherAppInput'); if(f) f.click(); return; }
+    if(t.id === 'rbPasteClip'){
+      try{
+        const txt = await navigator.clipboard.readText();
+        routineImport.text = txt; const ta = document.getElementById('rbPasteText'); if(ta) ta.value = txt;
+        document.getElementById('rbRead').disabled = !txt.trim();
+      }catch(err){ document.getElementById('rbError').textContent = "Paste didn't work here. Press and hold in the box, then tap Paste."; }
+      return;
+    }
+    if(t.id === 'rbRead') return routineReadPaste();
+    if(t.id === 'rvEdit'){ routineDraft = routineDraftFromReview(routineImport.review, routineDraft.from, routineDraft.name); routineImport = null; routineScreen = {view: 'week', day: 0}; return renderRoutineBuilder(); }
+    if(t.id === 'rvStart') return startRoutineFromReview();
+    if(routineScreen.view === 'review' && routineReviewClick(t)) return;
     if(t.id === 'rbBack'){
       routineReadDayName();
       if(routineScreen.view === 'week') return closeRoutineBuilder();
@@ -19670,6 +20029,12 @@ function wireRoutineBuilder(){
   root.addEventListener('input', (e) => {
     if(!routineDraft) return;
     if(e.target.id === 'rbSearch') renderRoutineResults();
+    else if(e.target.id === 'rbPasteText'){ routineImport.text = e.target.value; const b = document.getElementById('rbRead'); if(b) b.disabled = !e.target.value.trim(); } // v3.820 (UX-118)
+    else if(e.target.classList.contains('rv-q')){
+      const di = Number(e.target.dataset.d), k = Number(e.target.dataset.k), x = routineImport.review.days[di].rows[k];
+      x.search = e.target.value;
+      const box = document.getElementById(`rvResults-${di}-${k}`); if(box) box.innerHTML = routineSearchHtml(x, di, k);
+    }
     else if(e.target.id === 'rbDayName'){
       routineReadDayName();
       const v = e.target.value.trim();
@@ -19679,6 +20044,7 @@ function wireRoutineBuilder(){
   // BL-91's rule: sets × reps or minutes; anything else goes back to what it was.
   root.addEventListener('change', (e) => {
     if(!routineDraft) return;
+    if(e.target.classList.contains('rv-wd')) return routineSetReviewWeekday(Number(e.target.dataset.d), e.target.value); // v3.820 (UX-118)
     // v3.818 (UX-117): Rest, RPE and the note (BL-139's fields). An empty field removes the field; anything unreadable goes back.
     const cls = e.target.classList;
     if(cls.contains('rb-rest') || cls.contains('rb-rpe') || cls.contains('rb-note')){
