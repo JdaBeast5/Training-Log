@@ -8401,7 +8401,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (that row, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. No stored-data change, provided a log entry stores no prescription string; the build greps the log writer to confirm.
 - **Owner wording:** "(below shoulder height)". `WHATS_NEW`: 'Shoulder rehab Day 1: wall slides now stop at shoulder height, as the day's note says.'
-- **Status:** ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k4.**
+- **Status:** done (v3.809, PR #441, 2026-12-14). No stored data moves (keys are program/day/index; entries hold no prescription). Was: ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k4.**
 
 ### BL-133: Weight fields match the equipment — off on band and bodyweight moves, on for the shoulder cable row — **stored-data (display), needs-owner**
 - **Why:**

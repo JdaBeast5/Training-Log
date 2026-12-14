@@ -2144,3 +2144,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.806 BL-129 (PR #438):** clinical rest. The clinical-review document is regenerated after BL-129 to BL-136 merge. Next: BL-130 (97k2).
 - **v3.807 BL-130 (PR #439):** clinical doses held in the lighter week. Next: BL-131 (97k3).
 - **v3.808 BL-131 (PR #440):** heel drops have no RIR label. Next: BL-132 (97k4).
+- **v3.809 BL-132 (PR #441):** Wall Slides capped below shoulder height. test-clinical-content-fixes.js is for BL-133 too. Next: BL-133 (97k5).

@@ -8282,7 +8282,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.808';
+const APP_VERSION = '3.809';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10567,6 +10567,9 @@ const WHATS_NEW = {
   ]},
   '3.808': { headline: 'Heel drops, as prescribed', points: [
     'Achilles heel drops no longer tell you to stop short: the protocol is all 15, stopping for sharp pain.',
+  ]},
+  '3.809': { headline: 'Shoulder rehab, below the line', points: [
+    'Shoulder rehab Day 1: wall slides now stop at shoulder height, as the day\'s note says.',
   ]},
 };
 
@@ -14229,7 +14232,7 @@ const MEDICAL_STYLES = {
         note:'Everything here stays below shoulder height. The goal right now is calming irritated tissue and restoring pain-free range of motion — not strength yet.',
         exercises:[
           {name:'Pendulum Swings', sets:'2×20 reps', noWeight:true},
-          {name:'Wall Slides', sets:'2×10', noWeight:true},
+          {name:'Wall Slides', sets:'2×10 (below shoulder height)', noWeight:true}, // v3.809 (BL-132): the day's note
           {name:'Scapular Retraction', sets:'3×12 (5s hold)', noWeight:true},
         ]
       },
