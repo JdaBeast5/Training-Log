@@ -55,10 +55,23 @@ test('criterion 1: every other MEDICAL_STYLES day, and these days\' other fields
       }
       else out[k + '/' + d] = day;
     }
+    // 2026-12-14 (v3.810, BL-133): four rows' noWeight changed (test-clinical-content-fixes.js);
+    // hashed as v3.758 had them, after asserting each reads its new form, so no other row may move.
+    const BL133 = [['bariatricRebuilding/d1', 'Band Pull-Apart', true], ['bariatricRebuilding/d4', 'Scapular Retraction', true],
+      ['postpartum/d4', 'Band External Rotation', true], ['rehabShoulder/d4', 'Seated Cable Row', false]];
+    out.__bl133 = BL133.map(([key, name, nowNoWeight]) => {
+      const day = out[key]; const ex = day.exercises.map(e => ({...e})); const i = ex.findIndex(e => e.name === name);
+      const ok = i >= 0 && !!ex[i].noWeight === nowNoWeight && (!nowNoWeight || ex[i].keepLoggedWeight === true);
+      if(nowNoWeight){ delete ex[i].noWeight; delete ex[i].keepLoggedWeight; } else ex[i] = {...ex[i], noWeight: true};
+      out[key] = {...day, exercises: ex};
+      return ok;
+    });
     for(const [k, st] of Object.entries(MEDICAL_STYLES)){ const {days, ...rest} = st; out[k + '/style'] = rest; }
     __capture.push(out);`);
   assert.strictEqual(r.__bl132, true, 'anchor: BL-132\'s one row found as it now reads');
   delete r.__bl132;
+  assert.deepStrictEqual(r.__bl133, [true, true, true, true], 'anchor: BL-133\'s four rows found as they now read');
+  delete r.__bl133;
   assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(r)).digest('hex'), 'a434105f466975d9efa77824b2ae065c8767a4f66ac816ddd522f3b76ffd1f85');
 });
 

@@ -2145,3 +2145,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.807 BL-130 (PR #439):** clinical doses held in the lighter week. Next: BL-131 (97k3).
 - **v3.808 BL-131 (PR #440):** heel drops have no RIR label. Next: BL-132 (97k4).
 - **v3.809 BL-132 (PR #441):** Wall Slides capped below shoulder height. test-clinical-content-fixes.js is for BL-133 too. Next: BL-133 (97k5).
+- **v3.810 BL-133 (PR #442):** weight fields match equipment; `keepLoggedWeight` is the option (a) flag. Next: BL-134 (97k6) needs the owner's own confirmation in this session (new `senior-ack` key).

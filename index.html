@@ -8282,7 +8282,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.809';
+const APP_VERSION = '3.810';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10570,6 +10570,9 @@ const WHATS_NEW = {
   ]},
   '3.809': { headline: 'Shoulder rehab, below the line', points: [
     'Shoulder rehab Day 1: wall slides now stop at shoulder height, as the day\'s note says.',
+  ]},
+  '3.810': { headline: 'Weight boxes that match the equipment', points: [
+    'Band moves in the bariatric and postpartum programs no longer ask for a weight, and shoulder rehab\'s cable row now does.',
   ]},
 };
 
@@ -14001,7 +14004,7 @@ const MEDICAL_STYLES = {
         note:'Start lighter than you think you need to — rebuilding strength after significant weight loss and time away from loaded training is its own process, even once you\'re fully cleared.',
         exercises:[
           {name:'Bodyweight Squat', sets:'3×10', noWeight:true},
-          {name:'Band Pull-Apart', sets:'3×12'},
+          {name:'Band Pull-Apart', sets:'3×12', noWeight:true, keepLoggedWeight:true}, // v3.810 (BL-133): a band move
           {name:'Wall Push-up', sets:'3×10', noWeight:true},
         ]
       },
@@ -14044,7 +14047,7 @@ const MEDICAL_STYLES = {
         // day with core work on the grounds that other programs have it.
         exercises:[
           {name:'Glute Bridge', sets:'3×12', noWeight:true},
-          {name:'Scapular Retraction', sets:'3×12'},
+          {name:'Scapular Retraction', sets:'3×12', noWeight:true, keepLoggedWeight:true}, // v3.810 (BL-133): a bodyweight squeeze
           {name:'Bodyweight Squat', sets:'3×12', noWeight:true},
           {name:'Wall Push-up', sets:'3×10', noWeight:true},
         ]
@@ -14141,7 +14144,7 @@ const MEDICAL_STYLES = {
           {name:'Wall Push-up', sets:'2×10-12', noWeight:true},
           {name:'Seated Cable Row', sets:'2×10-12'},
           {name:'Scapular Retraction', sets:'2×12-15', noWeight:true},
-          {name:'Band External Rotation', sets:'2×12-15'},
+          {name:'Band External Rotation', sets:'2×12-15', noWeight:true, keepLoggedWeight:true}, // v3.810 (BL-133): a band move
         ]},
       d5: { label:'Day 5', sub:'Lower Body + Core Progression', plate:'p-green', plateNum:'10', duration:'~30 min',
         exercises:[
@@ -14253,7 +14256,7 @@ const MEDICAL_STYLES = {
         note:'Rotator cuff work paired with scapular stabilization consistently outperforms rotator cuff work alone — that\'s exactly why both are in this program together, not as separate options.',
         exercises:[
           {name:'Band External Rotation', sets:'3×12', noWeight:true},
-          {name:'Seated Cable Row', sets:'3×12', noWeight:true},
+          {name:'Seated Cable Row', sets:'3×12'}, // v3.810 (BL-133): a loaded cable row logs its load
           {name:'Wall Slides', sets:'2×12', noWeight:true},
         ]
       },
@@ -33956,6 +33959,11 @@ async function renderWorkout(){
   const ownLogs = logs.map((log, i)=> entriesForExercise(log, renderExercises[i] && renderExercises[i].name));
   // v3.775 (BL-118): a rung's lighter first weeks (Nordic Curl), from its own history.
   renderExercises.forEach((ex, i)=> { const intro = ladderIntroSets(ex, ownLogs[i], activeProgram, selectedLogDate); if(intro) renderExercises[i] = {...ex, sets: intro, introDose: true}; });
+  // v3.810 (BL-133, owner option (a)): a row that stopped asking for a weight
+  // (keepLoggedWeight) keeps its weight field while its slot's log holds one
+  // (every entry, stamped or not), so logged weights are never hidden. Display
+  // only; nothing is written.
+  renderExercises.forEach((ex, i)=> { if(ex && ex.noWeight && ex.keepLoggedWeight && (logs[i] || []).some(e => (e.sets || []).some(st => st && st.weight != null))) renderExercises[i] = {...ex, noWeight: false}; });
   // v3.767 (BL-45): on Athletic days, the ground contacts logged so far today
   // (display only), on the day's first jump row.
   let groundContacts = null, firstJumpRow = -1;
@@ -39129,8 +39137,11 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         // A cardio set may carry only a distance, so distance joins the
         // "is there anything worth copying?" test — otherwise Same as Last
         // would skip every run and swim in the log.
-        if(s.weight==null && s.reps==null && s.distance==null) continue;
-        await saveExSet(activeDay, slot, setIdx, s.weight ?? '', s.reps ?? '', s.rpe ?? '', subVariant, s.distance ?? '', undefined, ex.name);
+        // v3.810 (BL-133): a row with no weight field copies no weight (a
+        // cross-program "last time" can carry one; it would be written blind).
+        const w = showWeight ? s.weight : null;
+        if(w==null && s.reps==null && s.distance==null) continue;
+        await saveExSet(activeDay, slot, setIdx, w ?? '', s.reps ?? '', s.rpe ?? '', subVariant, s.distance ?? '', undefined, ex.name);
       }
       renderWorkout();
     });

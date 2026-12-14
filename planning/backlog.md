@@ -8432,7 +8432,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (the four rows; the guard if (a); `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low to medium (display of logged data). Positional keys are unchanged.
 - **Owner wording:** `WHATS_NEW`: 'Band moves in the bariatric and postpartum programs no longer ask for a weight, and shoulder rehab's cable row now does.'
-- **Status:** ready. Owner 2026-12-13: option (a), keep the field wherever a weight is already logged. Display only, no writes. **Slot 97k5.**
+- **Status:** done (v3.810, PR #442, 2026-12-14). Option (a) via `keepLoggedWeight` on the three rows (any entry on the slot with a weight keeps the field). Review fix: Same as Last copies no weight into a weightless row. Flagged: the cable row now needs a weight to finish a set; WHATS_NEW says "band moves" though one row is bodyweight; computeProgramFitTrend ignores option (a). Was: ready. Owner 2026-12-13: option (a), keep the field wherever a weight is already logged. Display only, no writes. **Slot 97k5.**
 
 ### BL-134: Senior Strength & Balance gets its own one-time clearance note — **new storage key, needs-owner**
 - **Why:**
