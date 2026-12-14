@@ -41,14 +41,20 @@ if(!box || !tabsEl) throw new Error('real markup not found');
 
 const CONSTS = ['RAW_PREFIX', 'CUSTOM_PROGRAM_MAX', 'CUSTOM_PROGRAM_MAX_DAYS', 'CUSTOM_PROGRAM_KEY', 'CUSTOM_PROGRAM_PREFIX', 'CUSTOM_PLATES', 'GOAL_LABELS',
   'NEW_PROFILE_SESSION_KEY', 'SINGLE_JOINT_EXERCISES', 'EXERCISE_NAME_ALIASES', 'EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS', 'ICONS',
-  'RB_CHEVRON', 'RB_DAY_NAMES', 'RB_CATEGORY_LABELS'];
+  'RB_CHEVRON', 'RB_DAY_NAMES', 'RB_CATEGORY_LABELS',
+  // 2026-12-14 (v3.814, UX-116): the week view's constants.
+  'RB_WEEKDAYS', 'RB_NEW_WEEK', 'RB_MOON', 'plural'];
 const FNS = ['escapeHtml', 'exerciseCategoryLabel' /* v3.771 (UX-105): the result row's category */, 'icon', 'isCustomProgramKey', 'newCustomProgramKey', 'makeCustomProgram', 'validateCustomProgramName', 'readCustomPrograms',
   'writeCustomPrograms', 'installCustomPrograms', 'createCustomProgram', 'deleteCustomProgram', 'saveActiveProgram', 'loadDayOrder', 'loadWeekProgress',
   'renderTabs', 'enterProgram', 'saveDaysPerWeekPref', 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'exerciseNameIndex',
   'canonicalExerciseName', 'matchExerciseNames', 'defaultSetsFor', 'hasNumericSetPrefix', 'quickStartSteps', 'renderQuickStartStep', 'showQuickStart',
-  'closeQuickStart', 'renderCustomProgramList', 'wireCustomProgramUI', 'routineSetsCount', 'routineSummaryLine', 'routineDefaultName', 'routinePlate',
+  'closeQuickStart', 'renderCustomProgramList', 'wireCustomProgramUI', 'routineSetsCount', 'routineDefaultName', 'routinePlate',
+  // 2026-12-14 (v3.814, UX-116): the week replaces the summary (routineSummaryLine is gone); BL-138's schedule helpers save it.
+  'routineDayName', 'routineDaySets', 'routineDayMeta', 'routineWeekLine', 'routinePruneWeek', 'routineDot', 'routineCanAddDay', 'routineAddDay',
+  'renderRoutineWeek', 'routineCopyName', 'renderRoutineSheet', 'openRoutineSheet', 'closeRoutineSheet', 'routinePut', 'routineRemoveDay', 'routinePlaceUnscheduled', 'routineOrphaned',
+  'cleanRoutineSchedule', 'customRestDay',
   'openRoutineBuilder', 'closeRoutineBuilder', 'renderRoutineBuilder', 'renderRoutineDay', 'renderRoutineList', 'routineMatchHtml', 'renderRoutineResults',
-  'routineAddExercise', 'routineReadDayName', 'renderRoutineSummary', 'updateCustomProgram', 'startRoutine', 'wireRoutineBuilder'];
+  'routineAddExercise', 'routineReadDayName', 'updateCustomProgram', 'startRoutine', 'wireRoutineBuilder'];
 
 function boot(patch){
   let SRC = [content, ...CONSTS.map(n => extractConst(html, n)), ...FNS.map(n => extractFunction(html, n))].join('\n');
@@ -71,7 +77,7 @@ function boot(patch){
     var programs = { strength: { label: 'Strength & Size', days: STRENGTH_DAYS } };
     var activeProgram = 'strength', dayDefs = programs.strength.days, dayOrder = Object.keys(dayDefs), activeDay = 'd5';
     var reorderMode = false, weekProgress = {}, daysPerWeekPref = null, exerciseLocationIndex = null, _exNameIndex = null, APP_NAME = 'Platestep';
-    var routineDraft = null, routineScreen = null, quickStartAnswers = null;
+    var routineDraft = null, routineScreen = null, routineSheet = null, quickStartAnswers = null;
     function getTodayKey(){ return '2026-12-07'; }
     function getDayPlateClass(){ return 'plate-blue'; } function dayGlyphSvg(){ return ''; } function saveActiveDay(){} function moveDay(){}
     function finishQuickStart(){ calls.push('finishQuickStart'); }
@@ -102,7 +108,10 @@ const PLAN = [
   {chip: 'Legs', q: ['bac', 'rom', 'leg', 'sta', 'han', 'bul']},
   {chip: 'Upper', q: ['fla', 'che', 'db', 'cab', 'pul', 'cur']},
 ];
+// 2026-12-14 (v3.814, UX-116): the builder opens on the week; Monday's row opens
+// Day 1, and Next day goes on to Wed, Fri, then the next free weekday (Sat).
 async function build4x6(b, entry){
+  b.tap(b.w.document.querySelector('#routineBuilder .rb-wk-open[data-day="0"]'));
   for(let d = 0; d < PLAN.length; d++){
     b.tap(b.w.document.querySelector(`#routineBuilder .rb-chip[data-sub="${PLAN[d].chip}"]`));
     for(const q of PLAN[d].q){
@@ -118,7 +127,8 @@ async function build4x6(b, entry){
   }
 }
 
-test('criterion 1 (the entry): quick-start step 1 ends with "Or" and "I have my own routine", after the last goal; a tap shows Day 1', (assert)=>{
+// 2026-12-14 (v3.814, UX-116): the tap now shows the week, not Day 1 (re-pinned).
+test('criterion 1 (the entry): quick-start step 1 ends with "Or" and "I have my own routine", after the last goal; a tap shows the week', (assert)=>{
   const b = boot();
   b.w.eval('showQuickStart()');
   const box = b.$('quickStartOptions');
@@ -133,8 +143,10 @@ test('criterion 1 (the entry): quick-start step 1 ends with "Or" and "I have my 
   assert.strictEqual(b.$('routineBuilder').hidden, true, 'anchor: closed');
   own.click();
   assert.strictEqual(b.$('routineBuilder').hidden, false);
-  assert.strictEqual(b.$('rbBarTitle').textContent, 'Day 1');
-  assert.ok(b.$('rbSearch'), 'the search is there');
+  assert.strictEqual(b.$('rbBarTitle').textContent, 'Your week');
+  assert.strictEqual(b.w.document.querySelectorAll('.rb-week .rb-week-row').length, 7);
+  b.w.document.querySelector('.rb-wk-open[data-day="0"]').click();
+  assert.strictEqual(b.$('rbBarTitle').textContent, 'Mon', 'Monday\'s row opens its day');
   assert.strictEqual(b.w.document.activeElement, b.$('rbSearch'), 'the search takes the focus');
 });
 
@@ -143,14 +155,17 @@ test('criteria 2 and 3 (the 4 × 6 build, from first run): one new routine of 4 
   b.w.eval('showQuickStart()');
   b.tap(b.$('quickStartOwn'));
   await build4x6(b);
-  assert.strictEqual(b.$('rbLine').textContent, '4 days · 24 exercises · 72 sets a week', 'criterion 8');
+  // 2026-12-14 (v3.814, UX-116): the week's line (re-pinned from "4 days · 24 exercises · 72 sets a week").
+  assert.strictEqual(b.$('rbLine').textContent, '4 workouts · 4 training days · 72 sets a week', 'criterion 8');
   b.tap(b.$('rbStart'));
   await b.settle();
   const map = JSON.parse(b.store.get('custom-programs'));
   const keys = Object.keys(map);
   assert.strictEqual(keys.length, 1);
   const key = keys[0];
-  assert.deepStrictEqual(Object.keys(map[key].days), ['d1', 'd2', 'd3', 'd4']);
+  // 2026-12-14 (v3.814, UX-116): Mon, Wed, Fri, Sat, plus BL-138's rest day for the other weekdays.
+  assert.deepStrictEqual(Object.keys(map[key].days), ['d1', 'd2', 'd3', 'd4', 'd5']);
+  assert.deepStrictEqual(map[key].schedule, {mode: 'weekdays', week: ['d1', null, 'd2', null, 'd3', 'd4', null]});
   assert.strictEqual(map[key].label, 'My routine');
   const names = b.json('Object.keys(exerciseInfo)');
   for(let i = 1; i <= 4; i++){
@@ -163,19 +178,20 @@ test('criteria 2 and 3 (the 4 × 6 build, from first run): one new routine of 4 
   }
   assert.ok(JSON.parse(b.store.get('custom-ex:' + key + ':d1')).some(e => e.sets === '3×12-15'), 'anchor: a single-joint lift took 3×12-15');
   assert.strictEqual(b.w.eval('activeProgram'), key);
-  assert.strictEqual(b.w.document.querySelectorAll('#tabs .tab').length, 4);
+  assert.strictEqual(b.w.document.querySelectorAll('#tabs .tab').length, 5, '4 workouts and the rest day (v3.814)');
   assert.strictEqual(b.store.get('days-per-week-pref'), '4', 'the days, as finishQuickStart saves them');
   assert.strictEqual(b.$('routineBuilder').hidden, true, 'the builder closed');
   assert.ok(!b.$('userPickerOverlay').classList.contains('active'), 'the quick start closed');
   assert.ok(!b.w.calls.includes('finishQuickStart'), 'the goal is left as Skip leaves it');
   // Criterion 3: the tap count.
   assert.ok(b.taps() <= 40, `taps ${b.taps()} > 40`);
-  assert.strictEqual(b.taps(), 34, 'the design-engineer\'s count with the autofocus');
+  assert.strictEqual(b.taps(), 35, 'the design-engineer\'s count with the autofocus, plus Monday\'s row (v3.814)');
 });
 
 test('criterion 4 (renaming): the Push chip stores days.d1.sub "Push", and the d1 tab\'s aria-label says Push', async (assert)=>{
   const b = boot();
   b.w.eval("openRoutineBuilder('settings')");
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]')); // 2026-12-14 (v3.814, UX-116): from the week
   b.tap(b.w.document.querySelector('.rb-chip[data-sub="Push"]'));
   assert.strictEqual(b.$('rbDayName').value, 'Push');
   b.type('ben'); b.tap(b.w.document.querySelector('#rbResults .rb-result'));
@@ -195,6 +211,7 @@ test('criterion 4 (renaming): the Push chip stores days.d1.sub "Push", and the d
 test('criterion 5 (your own exercise): "Add \'Zercher Hold Thing\' as your own" adds it as typed', async (assert)=>{
   const b = boot();
   b.w.eval("openRoutineBuilder('settings')");
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]')); // 2026-12-14 (v3.814, UX-116): from the week
   b.type('Zercher Hold Thing');
   const own = b.w.document.querySelector('#rbResults .rb-own');
   assert.match(own.textContent, /Not in the list\? Add “Zercher Hold Thing” as your own/);
@@ -208,14 +225,16 @@ test('criterion 5 (your own exercise): "Add \'Zercher Hold Thing\' as your own" 
   assert.deepStrictEqual(JSON.parse(b.store.get(`custom-ex:${key}:d1`)), [{name: 'Zercher Hold Thing', sets: '3×8-12'}]);
 });
 
-test('criterion 6 (closing early): Back out from day 2 writes no custom-programs change and no custom-ex: key', async (assert)=>{
+// 2026-12-14 (v3.814, UX-116): Back from a day goes to the week, and Back from the week closes (re-pinned).
+test('criterion 6 (closing early): Back out from day 2, then the week, writes no custom-programs change and no custom-ex: key', async (assert)=>{
   const b = boot();
   b.w.eval("openRoutineBuilder('settings')");
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]'));
   b.type('ben'); b.tap(b.w.document.querySelector('#rbResults .rb-result'));
   b.tap(b.$('rbNext'));
   b.type('row'); b.tap(b.w.document.querySelector('#rbResults .rb-result'));
-  b.tap(b.$('rbBack')); // to day 1
-  assert.strictEqual(b.$('rbBarTitle').textContent, 'Day 1');
+  b.tap(b.$('rbBack')); // to the week
+  assert.strictEqual(b.$('rbBarTitle').textContent, 'Your week');
   b.tap(b.$('rbBack')); // closes
   await b.settle();
   assert.strictEqual(b.$('routineBuilder').hidden, true);
@@ -223,15 +242,17 @@ test('criterion 6 (closing early): Back out from day 2 writes no custom-programs
   assert.strictEqual(b.w.eval('activeProgram'), 'strength');
 });
 
-test('criterion 7 (Settings): the old form is gone; "Build a new routine" opens Day 1; a routine\'s row opens its summary with its days', async (assert)=>{
+// 2026-12-14 (v3.814, UX-116): "Build a new routine" opens the week, and a routine's row opens its week (re-pinned from the summary).
+test('criterion 7 (Settings): the old form is gone; "Build a new routine" opens the week; a routine\'s row opens its week with its days', async (assert)=>{
   assert.strictEqual((html.match(/id="customProgCreate"/g) || []).length, 0);
   assert.strictEqual((html.match(/id="customProgName"|id="customProgDays"/g) || []).length, 0);
   const b = boot();
   const build = b.$('buildRoutineBtn');
   assert.ok(build && /Build a new routine/.test(build.textContent));
   b.tap(build);
-  assert.strictEqual(b.$('rbBarTitle').textContent, 'Day 1');
-  // Make a 2-day routine, then open it from its row.
+  assert.strictEqual(b.$('rbBarTitle').textContent, 'Your week');
+  // Name Mon and Wed (Fri stays an empty Day 3), then open it from its row.
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]'));
   b.tap(b.w.document.querySelector('.rb-chip[data-sub="Upper"]'));
   b.type('ben'); b.tap(b.w.document.querySelector('#rbResults .rb-result'));
   b.tap(b.$('rbNext'));
@@ -241,26 +262,28 @@ test('criterion 7 (Settings): the old form is gone; "Build a new routine" opens 
   await b.settle();
   assert.ok(b.w.calls.includes('closeSettings') && b.w.calls.includes('showView:today'), b.w.calls.join(' '));
   const row = b.w.document.querySelector('#customProgList .rb-routine-row[data-prog-key]');
-  assert.match(row.textContent, /My routine\s*2 days · in use/);
+  assert.match(row.textContent, /My routine\s*3 days · in use/);
   b.tap(row);
   await b.settle();
-  assert.strictEqual(b.$('rbBarTitle').textContent, '2 days', 'its summary');
+  assert.strictEqual(b.$('rbBarTitle').textContent, 'Your week', 'its week');
   assert.strictEqual(b.$('rbName').value, 'My routine');
-  assert.deepStrictEqual([...b.w.document.querySelectorAll('.rb-sum-title')].map(e => e.firstChild.textContent), ['Upper', 'Lower']);
-  assert.match(b.w.document.querySelector('.rb-sum-names').textContent, /Bench Press/);
+  assert.deepStrictEqual([...b.w.document.querySelectorAll('.rb-wk-open .rb-wk-title')].map(e => e.textContent), ['Upper', 'Lower', 'Day 3']);
+  assert.match(b.w.document.querySelector('.rb-wk-open[data-day="0"] .rb-wk-meta').textContent, /^1 exercise · 3 sets/);
   assert.ok(b.$('rbDelete'), 'Delete is in the edit view');
 });
 
-test('criterion 8 (the summary line): 4 days of 6 exercises at 3 sets reads "4 days · 24 exercises · 72 sets a week"', (assert)=>{
+// 2026-12-14 (v3.814, UX-116): the week's total replaces the summary line (re-pinned).
+test('criterion 8 (the week\'s line): 4 workouts of 6 exercises at 3 sets read "4 workouts · 4 training days · 72 sets a week"', (assert)=>{
   const b = boot();
   const days = JSON.stringify(Array.from({length: 4}, (_, i) => ({sub: '', exercises: Array.from({length: 6}, (_, k) => ({name: 'X' + i + k, sets: '3×10'}))})));
-  assert.strictEqual(b.w.eval(`routineSummaryLine(${days})`), '4 days · 24 exercises · 72 sets a week');
-  assert.strictEqual(b.w.eval(`routineSummaryLine([{sub:'', exercises:[{name:'A', sets:'1×5'}]}])`), '1 day · 1 exercise · 1 set a week');
+  assert.strictEqual(b.w.eval(`routineWeekLine({mode: 'order', week: [], days: ${days}})`), '4 workouts · 4 training days · 72 sets a week');
+  assert.strictEqual(b.w.eval(`routineWeekLine({mode: 'weekdays', week: [0, null, 0, null, null, null, null], days: [{sub:'', exercises:[{name:'A', sets:'1×5'}]}]})`), '1 workout · 2 training days · 2 sets a week');
 });
 
 test('editing: change a day\'s sets (BL-91\'s rule), remove a lift, rename, Save; Delete removes the routine and its lists', async (assert)=>{
   const b = boot();
   b.w.eval("openRoutineBuilder('settings')");
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]')); // 2026-12-14 (v3.814, UX-116): from the week
   for(const q of ['ben', 'ove']){ b.type(q); b.tap(b.w.document.querySelector('#rbResults .rb-result')); }
   const sets = b.w.document.querySelector('#rbList .rb-sets');
   sets.value = 'lots'; sets.dispatchEvent(new b.w.Event('change', {bubbles: true}));
@@ -276,9 +299,9 @@ test('editing: change a day\'s sets (BL-91\'s rule), remove a lift, rename, Save
   // Edit: rename and remove Bench, Save.
   b.w.eval(`openRoutineBuilder('settings', ${JSON.stringify(key)})`); await b.settle();
   b.$('rbName').value = 'Press day'; b.$('rbName').dispatchEvent(new b.w.Event('input', {bubbles: true}));
-  b.tap(b.w.document.querySelector('.rb-edit[data-day="0"]'));
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]')); // 2026-12-14 (v3.814, UX-116): the week's row, not the summary's Edit
   b.tap(b.w.document.querySelectorAll('#rbList .rb-remove')[1]);
-  b.tap(b.$('rbBack')); // back to the summary
+  b.tap(b.$('rbBack')); // back to the week
   assert.strictEqual(b.$('rbStart').textContent, 'Save');
   b.tap(b.$('rbStart'));
   await b.settle();
@@ -299,6 +322,7 @@ test('editing: change a day\'s sets (BL-91\'s rule), remove a lift, rename, Save
 test('a result row shows its category and default sets; a lift already on the day is not offered again', (assert)=>{
   const b = boot();
   b.w.eval("openRoutineBuilder('settings')");
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]')); // 2026-12-14 (v3.814, UX-116): from the week
   b.type('lat');
   const rows = [...b.w.document.querySelectorAll('#rbResults .rb-result')];
   const lr = rows.find(r => r.dataset.name === 'Lateral Raise');
@@ -313,11 +337,12 @@ test('a result row shows its category and default sets; a lift already on the da
 });
 
 test('sabotage anchors: a result that opens its sets instead of adding pushes the count past 40; no enterProgram, no tabs', async (assert)=>{
-  // (1) Each pick costs a second tap (open the sets, then confirm): 1 + 4 × (1 + 12 + 1) + 1 = 58.
+  // (1) Each pick costs a second tap (open the sets, then confirm): 1 + 1 + 4 × (1 + 12 + 1) + 1 = 59 (v3.814: + Monday's row).
   const b = boot(src => src.replace("if(t.classList.contains('rb-result') || t.classList.contains('rb-own')) return routineAddExercise(t.dataset.name);",
     "if(t.classList.contains('rb-result') || t.classList.contains('rb-own')){ if(!t.dataset.armed){ t.dataset.armed = '1'; return; } return routineAddExercise(t.dataset.name); }"));
   b.w.eval('showQuickStart()');
   b.tap(b.$('quickStartOwn'));
+  b.tap(b.w.document.querySelector('.rb-wk-open[data-day="0"]'));
   for(let d = 0; d < PLAN.length; d++){
     b.tap(b.w.document.querySelector(`.rb-chip[data-sub="${PLAN[d].chip}"]`));
     for(const q of PLAN[d].q){ b.type(q); const first = b.w.document.querySelector('#rbResults .rb-result'); b.tap(first); b.tap(first); }
@@ -332,9 +357,9 @@ test('sabotage anchors: a result that opens its sets instead of adding pushes th
   c.tap(c.$('rbStart'));
   await c.settle();
   c.w.eval('renderTabs()');
-  assert.notStrictEqual(c.w.document.querySelectorAll('#tabs .tab').length, 4);
+  assert.notStrictEqual(c.w.document.querySelectorAll('#tabs .tab').length, 5);
 });
 
 // test-tap-counts.js drives the same first-run path for its buildRoutine4x6 case.
-module.exports = { boot, build4x6 };
+module.exports = { boot, build4x6, PLAN };
 if(require.main === module) run();

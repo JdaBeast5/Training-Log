@@ -2236,15 +2236,60 @@
     font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:44px !important; line-height:1.1;}
   .rb-name:focus{outline:none;}
   .rb-line{font-size:14px; color:var(--text-2); margin:10px 0 6px; font-variant-numeric:tabular-nums;}
-  .rb-days{list-style:none; margin:0; padding:0;}
-  .rb-sum-day{display:grid; grid-template-columns:40px 1fr auto; column-gap:12px; align-items:center; padding:14px 0; border-top:1px solid var(--rule);}
   .rb-sum-title{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:26px; line-height:1.1; min-width:0;}
   .rb-sum-count{font-family:var(--font-sans, inherit); font-stretch:100%; font-weight:400; font-size:13px; color:var(--text-2); margin-left:6px;}
-  .rb-edit{min-height:44px; padding:0 4px; border:0; background:none; color:var(--text); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; cursor:pointer;}
   .rb-sum-names{grid-column:2 / 4; margin:4px 0 0; font-size:14px; line-height:1.45; color:var(--text-2);}
   .rb-note{font-size:13px; line-height:1.5; color:var(--text-2); margin:14px 0 10px; padding-top:14px; border-top:1px solid var(--rule);}
   .rb-note b{color:var(--text);}
   .rb-delete{min-height:44px; padding:0; border:0; background:none; color:var(--negative); font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
+  /* v3.814 (UX-116): the week, the builder's home (frame 1), and its (⋯) sheet. */
+  .rb-mode{display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:14px 0 0; border-radius:16px; background:var(--surface-2);}
+  .rb-mode-btn{min-height:48px; padding:4px 10px; border-radius:12px; border:0; background:none; color:var(--text-2); font:inherit; font-size:15px; font-weight:600; line-height:1.2; cursor:pointer;}
+  .rb-mode-btn[aria-pressed="true"]{background:var(--ground); color:var(--text); box-shadow:0 0 0 1px var(--rule);}
+  .rb-mode-note{font-size:14px; line-height:1.45; color:var(--text-2); margin:10px 2px 8px;}
+  .rb-week{list-style:none; margin:0; padding:0;}
+  .rb-week-row{display:grid; grid-template-columns:52px 1fr auto; align-items:center; column-gap:6px; min-height:64px; border-top:1px solid var(--rule);}
+  .rb-week.is-order .rb-week-row{grid-template-columns:28px 1fr auto;}
+  .rb-wd{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:18px; letter-spacing:0.02em;}
+  .rb-wk-open, .rb-wk-rest{display:flex; align-items:center; gap:12px; min-width:0; min-height:56px; padding:4px 0; border:0; background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+  .rb-wk-rest{cursor:default;}
+  .rb-wk-text{display:flex; flex-direction:column; min-width:0;}
+  .rb-wk-title{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:24px; line-height:1.1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rb-wk-meta{font-size:14px; color:var(--text-2); font-variant-numeric:tabular-nums;}
+  .is-rest .rb-wk-title{color:var(--text-2);}
+  .rb-num-rest{background:none; border:1.5px dashed var(--text-3); color:var(--text-2);}
+  .rb-num-rest svg{width:18px; height:18px;}
+  .rb-wk-more{display:grid; place-items:center; width:44px; height:44px; border:0; background:none; color:var(--text-2); cursor:pointer;}
+  .rb-wk-more svg{width:20px; height:20px;}
+  .rb-wk-add{min-width:64px; min-height:44px; padding:0 14px; border-radius:12px; border:1.5px solid var(--text); background:none; color:var(--text); font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
+  .rb-wk-add:disabled{opacity:0.45; cursor:default;}
+  .rb-week + .rb-line{padding-top:12px; border-top:1px solid var(--rule);}
+  .rb-sheet{position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; background:rgba(var(--overlay-black-rgb),0.4); z-index:2;}
+  .rb-sheet[hidden]{display:none;}
+  .rb-sheet-panel{width:100%; max-width:560px; max-height:92%; overflow-y:auto; box-sizing:border-box; padding:18px 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-radius:24px 24px 0 0; background:var(--ground); color:var(--text);}
+  .rb-sheet-title{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:30px; line-height:1.1; margin:0;}
+  .rb-sheet-sub{font-size:15px; color:var(--text-2); margin:6px 0 14px;}
+  .rb-pick{display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; padding-bottom:14px; border-bottom:1px solid var(--rule);}
+  .rb-pick-day{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:0; min-height:56px; padding:4px 2px; border-radius:12px; border:1.5px solid var(--text-3); background:none; color:var(--text); font:inherit; cursor:pointer;}
+  .rb-pick-day b{font-size:15px;}
+  .rb-pick-day span{font-size:11px; color:var(--text-2); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rb-pick-day[aria-pressed="true"]{background:var(--text); border-color:var(--text); color:var(--ground);}
+  .rb-pick-day[aria-pressed="true"] span{color:var(--ground);}
+  .rb-pick-day:disabled{opacity:0.45; cursor:default;}
+  .rb-kind{display:flex; flex-direction:column;}
+  .rb-kind-opt{display:flex; align-items:flex-start; gap:14px; min-height:56px; padding:14px 0; border:0; border-bottom:1px solid var(--rule); background:none; color:var(--text); font:inherit; text-align:left; cursor:pointer;}
+  .rb-kind-opt:disabled{opacity:0.45; cursor:default;}
+  .rb-kind-opt > span:last-child{display:flex; flex-direction:column; gap:3px;}
+  .rb-kind-opt b{font-size:17px;}
+  .rb-kind-opt span span{font-size:14px; line-height:1.4; color:var(--text-2);}
+  .rb-radio{flex:0 0 auto; width:24px; height:24px; margin-top:1px; border-radius:50%; border:1.5px solid var(--text-2); box-sizing:border-box;}
+  .rb-kind-opt[aria-checked="true"] .rb-radio{border:7px solid var(--text);}
+  .rb-sheet-foot{display:grid; grid-template-columns:1fr 2fr; gap:12px; margin-top:16px;}
+  .rb-sheet-foot .save-btn{margin:0; min-height:52px;}
+  .rb-sheet-more{display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:12px;}
+  .rb-sheet-act{min-height:44px; padding:0; border:0; background:none; color:var(--text); font:inherit; font-size:15px; font-weight:600; cursor:pointer;}
+  .rb-sheet-act.is-danger{color:var(--negative);}
+  .rb-sheet-act:disabled{opacity:0.45; cursor:default;}
   .ir-title{font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:40px; line-height:1.05; margin:4px 0 10px;}
   .ir-lede{font-size:16px; line-height:1.45; color:var(--text); margin:0 0 12px;}
   .ir-day{display:grid; grid-template-columns:40px 1fr auto; column-gap:12px; align-items:center; width:100%; padding:14px 0; border:0; border-top:1px solid var(--rule);
@@ -6120,6 +6165,8 @@
      Settings' "Your own routines". Its draft lives in memory until Start. -->
 <div class="routine-builder" id="routineBuilder" role="dialog" aria-modal="true" aria-labelledby="rbBarTitle" hidden>
   <div class="rb-frame">
+    <!-- v3.814 (UX-116): the week row's (⋯) sheet, over the whole builder (.rb-frame isn't positioned) -->
+    <div class="rb-sheet" id="rbSheet" role="dialog" aria-modal="true" aria-labelledby="rbSheetTitle" hidden></div>
     <div class="rb-bar">
       <button type="button" class="rb-back" id="rbBack"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 5.5 8.5 12 15 18.5"/></svg>Back</button>
       <div class="rb-bar-title" id="rbBarTitle">Day 1</div>
@@ -8283,7 +8330,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.813';
+const APP_VERSION = '3.814';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10583,6 +10630,10 @@ const WHATS_NEW = {
   ]},
   '3.813': { headline: 'Groundwork for your week', points: [
     'Mostly behind the scenes: your own routines can now hold a weekly plan. Choosing the weekdays arrives with the week view.',
+  ]},
+  '3.814': { headline: 'Your routine follows your week', points: [
+    'Your own routine can follow your week: set Monday to Push and Today opens on Push every Monday.',
+    'Copy a workout to another day as the same workout, or as a separate copy for a heavy and a light day.',
   ]},
 };
 
@@ -17821,7 +17872,7 @@ function makeCustomProgram(name, dayCount, days, schedule){
   }
   // v3.704 (BL-88): runs as written; BL-89's switch turns blocks on.
   const def = {label, short: 'Your own program · ' + n + ' day' + (n === 1 ? '' : 's'), days: out, custom: true, blocks: false};
-  const sched = schedule && typeof cleanRoutineSchedule === 'function' ? cleanRoutineSchedule(schedule, out) : null;
+  const sched = schedule && typeof cleanRoutineSchedule === 'function' ? cleanRoutineSchedule(schedule, out, Object.keys(out)) : null;
   if(sched){
     def.schedule = sched;
     if(sched.mode === 'weekdays' && sched.week.includes(null)) out['d' + (n + 1)] = customRestDay(n + 1);
@@ -17836,9 +17887,12 @@ function customRestDay(pos){
 }
 // v3.813 (BL-138): a schedule as stored, or null. Each weekday is a training
 // day's id or null; any other id (a day that's gone) becomes null.
-function cleanRoutineSchedule(schedule, days){
+// v3.814 (UX-116): an entry can also be a draft day's index, mapped through
+// `ids` (the saved days' ids in draft order).
+function cleanRoutineSchedule(schedule, days, ids){
   if(!schedule || (schedule.mode !== 'weekdays' && schedule.mode !== 'order') || !Array.isArray(schedule.week) || schedule.week.length !== 7) return null;
-  const week = schedule.week.map(id => (id && days[id] && !days[id].rest) ? id : null);
+  const week = schedule.week.map(v => typeof v === 'number' ? (ids && ids[v]) || null : v)
+    .map(id => (id && days[id] && !days[id].rest) ? id : null);
   return {mode: schedule.mode, week};
 }
 // v3.813 (BL-138): the day a schedule picks for a date (YYYY-MM-DD), or null,
@@ -18918,15 +18972,55 @@ function exerciseCategoryLabel(cat, name){
   }
   return RB_CATEGORY_LABELS[cat] || (cat ? cat[0].toUpperCase() + cat.slice(1) : '');
 }
-let routineDraft = null;   // {key, from, name, days:[{sub, exercises:[{name, sets, ...}]}]}
-let routineScreen = null;  // {view:'day'|'summary', day, fromSummary}
+let routineDraft = null;   // {key, from, name, days:[{id?, sub, exercises:[{name, sets, ...}]}], mode:'weekdays'|'order', week:[dayIndex|null ×7]}
+let routineScreen = null;  // {view:'week'|'day', day}
+let routineSheet = null;   // v3.814 (UX-116): the (⋯) sheet: {day, wd, picks:[weekday], kind:'same'|'copy'}
 
 function routineSetsCount(sets){ const n = parseInt(String(sets || ''), 10); return isNaN(n) ? 0 : n; }
-// "4 days · 24 exercises · 72 sets a week"
-function routineSummaryLine(days){
-  const ex = days.reduce((a, d) => a + d.exercises.length, 0);
-  const sets = days.reduce((a, d) => a + d.exercises.reduce((b, e) => b + routineSetsCount(e.sets), 0), 0);
-  return `${days.length} day${days.length === 1 ? '' : 's'} · ${ex} exercise${ex === 1 ? '' : 's'} · ${sets} set${sets === 1 ? '' : 's'} a week`;
+// v3.814 (UX-116): the week view's helpers. The draft's week holds day
+// indexes (Monday first); a workout on two weekdays is one day, one list.
+const RB_WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const RB_NEW_WEEK = [0, null, 1, null, 2, null, null]; // a new routine: Mon, Wed, Fri
+const RB_MOON = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.2 10.6A6 6 0 1 1 9.4 3 5 5 0 0 0 14.2 10.6Z"/></svg>';
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function routineDayName(d, i){ return (routineDraft.days[i] && routineDraft.days[i].sub) || `Day ${i + 1}`; }
+function routineDaySets(day){ return day.exercises.reduce((b, e) => b + routineSetsCount(e.sets), 0); }
+// "6 exercises · 18 sets · ~55 min" (the minutes from the app's own session estimate, to the nearest 5)
+function routineDayMeta(day){
+  const parts = [plural(day.exercises.length, 'exercise'), plural(routineDaySets(day), 'set')];
+  if(day.exercises.length && typeof totalMinutesForUnits === 'function'){
+    try{ const m = Math.max(5, Math.round(totalMinutesForUnits(day.exercises.map(e => [e])) / 5) * 5); parts.push(`~${m} min`); }catch(e){}
+  }
+  return parts.join(' · ');
+}
+// "3 workouts · 5 training days · 86 sets a week"
+function routineWeekLine(d){
+  const on = d.mode === 'weekdays' ? d.week.filter(i => i != null) : d.days.map((_, i) => i);
+  const workouts = new Set(on).size;
+  const sets = on.reduce((a, i) => a + (d.days[i] ? routineDaySets(d.days[i]) : 0), 0);
+  return `${plural(workouts, 'workout')} · ${plural(on.length, 'training day')} · ${plural(sets, 'set')} a week`;
+}
+// Workouts on no weekday go (weekdays mode only); the week's indexes follow.
+function routinePruneWeek(d){
+  if(d.mode !== 'weekdays') return;
+  const keep = d.days.map((_, i) => d.week.includes(i));
+  if(keep.every(Boolean)) return;
+  const map = []; let n = 0;
+  keep.forEach((k, i) => { map[i] = k ? n++ : null; });
+  d.days = d.days.filter((_, i) => keep[i]);
+  d.week = d.week.map(i => i == null ? null : map[i]);
+}
+// A workout's first letter in its plate dot, or its number without a name.
+function routineDot(i){ const c = [...String(routineDraft.days[i].sub || '').trim()][0]; return c ? c.toUpperCase() : String(i + 1); }
+// Puts any workout that's on no weekday on a free one. Returns false when one won't fit.
+function routinePlaceUnscheduled(d){
+  d.days.forEach((_, i) => { if(!d.week.includes(i)){ const w = d.week.indexOf(null); if(w >= 0) d.week[w] = i; } });
+  return d.days.every((_, i) => d.week.includes(i));
+}
+// The workouts (with exercises) that changing these weekdays would leave on no day.
+function routineOrphaned(d, weekdays, keepIndex){
+  return [...new Set(weekdays.map(w => d.week[w]).filter(v => v != null && v !== keepIndex))]
+    .filter(v => d.days[v].exercises.length && d.week.every((x, w) => x !== v || weekdays.includes(w)));
 }
 function routineDefaultName(base){
   base = base || 'My routine';
@@ -18944,17 +19038,28 @@ async function openRoutineBuilder(from, key){
       const sub = programs[key].days[id].sub;
       days.push({id, sub: sub === 'Your session' ? '' : (sub || ''), exercises: (await getCustomExercises(key, id)).map(e => ({...e}))}); // v3.813 (BL-138): the id keeps its lists and history
     }
-    routineDraft = {key, from, name: programs[key].label, days};
-    routineScreen = {view: 'summary', day: 0};
+    // v3.814 (UX-116): its week, as draft indexes.
+    const sched = programs[key].schedule, at = {};
+    days.forEach((d, i) => { at[d.id] = i; });
+    const weekdays = !!(sched && sched.mode === 'weekdays' && Array.isArray(sched.week));
+    const week = weekdays ? sched.week.map(id => id && at[id] !== undefined ? at[id] : null)
+      : Array.from({length: 7}, (_, w) => w < days.length ? w : null);
+    routineDraft = {key, from, name: programs[key].label, days, mode: weekdays ? 'weekdays' : 'order', week};
+    // A day on no weekday is never dropped by opening: it goes on a free day, or the routine opens in order.
+    if(weekdays && !routinePlaceUnscheduled(routineDraft)) routineDraft.mode = 'order';
   }else{
-    routineDraft = {key: null, from, name: routineDefaultName(), days: [{sub: '', exercises: []}]};
-    routineScreen = {view: 'day', day: 0};
+    // v3.814 (UX-116): a new routine starts as a week: Mon, Wed and Fri.
+    routineDraft = {key: null, from, name: routineDefaultName(), days: [0, 1, 2].map(() => ({sub: '', exercises: []})), mode: 'weekdays', week: RB_NEW_WEEK.slice()};
   }
+  routineScreen = {view: 'week', day: 0};
+  routineSheet = null;
   document.getElementById('routineBuilder').hidden = false;
   renderRoutineBuilder();
 }
 function closeRoutineBuilder(){
-  routineDraft = null; routineScreen = null;
+  routineDraft = null; routineScreen = null; routineSheet = null;
+  const sheet = document.getElementById('rbSheet');
+  if(sheet){ sheet.hidden = true; sheet.innerHTML = ''; }
   const el = document.getElementById('routineBuilder');
   el.hidden = true;
   document.getElementById('rbBody').innerHTML = '';
@@ -18962,13 +19067,15 @@ function closeRoutineBuilder(){
 }
 function renderRoutineBuilder(){
   if(!routineDraft) return;
-  if(routineScreen.view === 'summary') renderRoutineSummary();
+  if(routineScreen.view === 'week') renderRoutineWeek();
   else renderRoutineDay();
 }
 
 function renderRoutineDay(){
   const i = routineScreen.day, day = routineDraft.days[i];
-  document.getElementById('rbBarTitle').textContent = `Day ${i + 1}`;
+  // v3.814 (UX-116): the workout's weekdays ("Mon, Thu"), or its place in order.
+  const wds = routineDraft.mode === 'weekdays' ? RB_WEEKDAYS.filter((_, w) => routineDraft.week[w] === i).map(n => n.slice(0, 3)) : [];
+  document.getElementById('rbBarTitle').textContent = wds.length ? wds.join(', ') : `Day ${i + 1}`;
   const name = day.sub;
   document.getElementById('rbBody').innerHTML = `
     <div class="rb-day-head"><span class="rb-num ${routinePlate(i)}" aria-hidden="true">${i + 1}</span>
@@ -18980,8 +19087,8 @@ function renderRoutineDay(){
     <div class="rb-search"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><line x1="13.2" y1="13.2" x2="17" y2="17"/></svg>
       <input type="search" id="rbSearch" placeholder="Search exercises to add" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search exercises to add" aria-controls="rbResults"></div>
     <div class="rb-results" id="rbResults" role="group" aria-label="Exercises to add"></div>`;
-  const last = routineDraft.days.length >= CUSTOM_PROGRAM_MAX_DAYS && i === routineDraft.days.length - 1;
-  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbFinish">Finish</button>`
+  const last = i === routineDraft.days.length - 1 && !routineCanAddDay();
+  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbFinish">Your week</button>`
     + `<button type="button" class="save-btn" id="rbNext"${last ? ' disabled' : ''}>Next day</button>`;
   renderRoutineList();
   renderRoutineResults();
@@ -19037,24 +19144,146 @@ function routineReadDayName(){
   if(el && routineDraft && routineScreen.view === 'day') routineDraft.days[routineScreen.day].sub = el.value.trim().slice(0, 30);
 }
 
-function renderRoutineSummary(){
-  const d = routineDraft, editing = !!d.key;
-  document.getElementById('rbBarTitle').textContent = `${d.days.length} day${d.days.length === 1 ? '' : 's'}`;
+// v3.814 (UX-116): the week, the builder's home (frame 1). It replaces the summary.
+// Can another workout be added (a free weekday, in weekdays mode; under the cap)?
+function routineCanAddDay(){
+  const d = routineDraft;
+  if(d.days.length >= CUSTOM_PROGRAM_MAX_DAYS) return false;
+  return d.mode !== 'weekdays' || d.week.includes(null);
+}
+// A new, empty workout: on weekday `wd` (or the first free one after the last
+// used), or at the end in order mode. Returns its index.
+function routineAddDay(wd){
+  const d = routineDraft;
+  d.days.push({sub: '', exercises: []});
+  const i = d.days.length - 1;
+  if(d.mode === 'weekdays'){
+    if(wd == null){
+      const lastUsed = Math.max(-1, ...d.week.map((v, w) => v != null ? w : -1));
+      wd = [...Array(7).keys()].map(k => (lastUsed + 1 + k) % 7).find(w => d.week[w] == null);
+    }
+    d.week[wd] = i;
+  }
+  return i;
+}
+function renderRoutineWeek(){
+  const d = routineDraft, editing = !!d.key, wk = d.mode === 'weekdays';
+  document.getElementById('rbBarTitle').textContent = 'Your week';
+  const row = (lead, i, w) => {
+    const day = d.days[i], name = routineDayName(d, i);
+    const first = !wk || d.week.indexOf(i) === w;
+    const meta = first ? routineDayMeta(day) : `Same as ${RB_WEEKDAYS[d.week.indexOf(i)]}`;
+    const where = wk ? RB_WEEKDAYS[w] : `Day ${i + 1}`;
+    return `<li class="rb-week-row"><span class="rb-wd" aria-hidden="true">${lead}</span>`
+      + `<button type="button" class="rb-wk-open" data-day="${i}" aria-label="${escapeHtml(`${where}, ${name}: ${meta}`)}">`
+      + `<span class="rb-num ${routinePlate(i)}" aria-hidden="true">${escapeHtml(routineDot(i))}</span>`
+      + `<span class="rb-wk-text"><span class="rb-wk-title">${escapeHtml(name)}</span><span class="rb-wk-meta">${escapeHtml(meta)}</span></span></button>`
+      + `<button type="button" class="rb-wk-more" data-day="${i}"${wk ? ` data-wd="${w}"` : ''} aria-haspopup="dialog" aria-label="${escapeHtml(`More for ${where}, ${name}`)}">`
+      + `<svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><circle cx="4.5" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="15.5" cy="10" r="1.6"/></svg></button></li>`;
+  };
+  const rows = wk ? RB_WEEKDAYS.map((n, w) => {
+    const lead = n.slice(0, 3).toUpperCase();
+    if(d.week[w] != null) return row(lead, d.week[w], w);
+    const full = d.days.length >= CUSTOM_PROGRAM_MAX_DAYS;
+    return `<li class="rb-week-row is-rest"><span class="rb-wd" aria-hidden="true">${lead}</span>`
+      + `<span class="rb-wk-rest"><span class="rb-num rb-num-rest" aria-hidden="true">${RB_MOON}</span>`
+      + `<span class="rb-wk-text"><span class="rb-wk-title">Rest</span><span class="rb-wk-meta">No session</span></span></span>`
+      + `<button type="button" class="rb-wk-add" data-wd="${w}" aria-label="Add a workout on ${n}"${full ? ' disabled' : ''}>Add</button></li>`;
+  }) : d.days.map((_, i) => row(String(i + 1), i, null));
   document.getElementById('rbBody').innerHTML = `
     <div class="rb-eyebrow">Your routine</div>
     <input type="text" class="rb-name" id="rbName" value="${escapeHtml(d.name)}" maxlength="40" autocomplete="off" aria-label="Routine name">
-    <div class="rb-line" id="rbLine">${escapeHtml(routineSummaryLine(d.days))}</div>
-    <ol class="rb-days">${d.days.map((day, i) => `<li class="rb-sum-day">
-        <span class="rb-num ${routinePlate(i)}" aria-hidden="true">${i + 1}</span>
-        <span class="rb-sum-title">${escapeHtml(day.sub || `Day ${i + 1}`)}<span class="rb-sum-count">${day.exercises.length} exercise${day.exercises.length === 1 ? '' : 's'}</span></span>
-        <button type="button" class="rb-edit" data-day="${i}" aria-label="Edit day ${i + 1}">Edit</button>
-        ${day.exercises.length ? `<p class="rb-sum-names">${escapeHtml(day.exercises.map(e => e.name).join(', '))}</p>` : ''}</li>`).join('')}</ol>
+    <div class="rb-mode" role="group" aria-label="When you train">
+      <button type="button" class="rb-mode-btn" data-mode="weekdays" aria-pressed="${wk}">Set weekdays</button>
+      <button type="button" class="rb-mode-btn" data-mode="order" aria-pressed="${!wk}">In order, whenever I train</button></div>
+    <p class="rb-mode-note">${wk ? 'Today opens on the day’s workout. Miss a day and the week carries on.' : 'Today opens on the next workout, whenever you train.'}</p>
+    <ol class="rb-week${wk ? '' : ' is-order'}">${rows.join('')}</ol>
+    <div class="rb-line" id="rbLine">${escapeHtml(routineWeekLine(d))}</div>
     <p class="rb-note"><b>Your sets and reps stay as you wrote them.</b> ${escapeHtml(APP_NAME)} suggests each weight from what you lift, and you can change any of it later in Settings.</p>
     <div class="exedit-error" id="rbError" role="alert"></div>
     ${editing ? '<button type="button" class="rb-delete" id="rbDelete">Delete routine</button>' : ''}`;
-  const full = d.days.length >= CUSTOM_PROGRAM_MAX_DAYS;
-  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbAddDay"${full ? ' disabled' : ''}>Add a day</button>`
+  document.getElementById('rbFoot').innerHTML = `<button type="button" class="rb-quiet" id="rbAddDay"${routineCanAddDay() ? '' : ' disabled'}>Add a day</button>`
     + `<button type="button" class="save-btn" id="rbStart">${editing ? 'Save' : 'Start'}</button>`;
+}
+// The (⋯) sheet (frame 1's "Copy Push"): in weekdays mode a 7-day picker, the
+// same workout or a separate copy, and "Put Push on Thu, Fri"; in either
+// mode, Rename, Make it a rest day (weekdays) and Remove.
+function routineCopyName(base){
+  const have = new Set(routineDraft.days.map(x => x.sub));
+  base = String(base).slice(0, 28);
+  for(const c of 'BCDEFG'){ const n = `${base} ${c}`; if(!have.has(n)) return n; }
+  return `${base} 2`;
+}
+function renderRoutineSheet(){
+  const el = document.getElementById('rbSheet');
+  const st = routineSheet, d = routineDraft;
+  if(!st){ el.hidden = true; el.innerHTML = ''; return; }
+  const wk = d.mode === 'weekdays', i = st.day, name = routineDayName(d, i), day = d.days[i];
+  const only = d.days.length === 1;
+  const onDays = wk ? d.week.filter(v => v === i).length : 0;
+  const picked = st.picks.slice().sort((a, b) => a - b).map(w => RB_WEEKDAYS[w].slice(0, 3));
+  const canCopy = st.kind === 'same' || d.days.length < CUSTOM_PROGRAM_MAX_DAYS;
+  const put = picked.length ? `Put ${st.kind === 'copy' ? routineCopyName(name) : name} on ${picked.join(', ')}` : 'Pick a day';
+  el.innerHTML = `<div class="rb-sheet-panel">
+    <h2 class="rb-sheet-title" id="rbSheetTitle">${escapeHtml(wk ? `Copy ${name}` : name)}</h2>
+    ${wk ? `<p class="rb-sheet-sub">${escapeHtml(`${RB_WEEKDAYS[st.wd]} · ${plural(day.exercises.length, 'exercise')}. Pick the days it repeats on.`)}</p>
+    <div class="rb-pick" role="group" aria-label="Days it repeats on">${RB_WEEKDAYS.map((n, w) => {
+      const v = d.week[w], what = v == null ? 'Rest' : routineDayName(d, v);
+      return `<button type="button" class="rb-pick-day" data-wd="${w}" aria-pressed="${st.picks.includes(w)}" aria-label="${escapeHtml(`${n}, ${what}`)}"${w === st.wd ? ' disabled' : ''}>`
+        + `<b>${n.slice(0, 3)}</b><span>${escapeHtml(what)}</span></button>`;
+    }).join('')}</div>
+    <div class="rb-kind" role="radiogroup" aria-label="How it repeats">
+      <button type="button" class="rb-kind-opt" role="radio" data-kind="same" aria-checked="${st.kind === 'same'}"><span class="rb-radio" aria-hidden="true"></span>
+        <span><b>The same workout</b><span>${escapeHtml(`One ${name}: edit it once, and its history and next weights carry across both days.`)}</span></span></button>
+      <button type="button" class="rb-kind-opt" role="radio" data-kind="copy" aria-checked="${st.kind === 'copy'}"${d.days.length >= CUSTOM_PROGRAM_MAX_DAYS ? ' disabled' : ''}><span class="rb-radio" aria-hidden="true"></span>
+        <span><b>A separate copy</b><span>${escapeHtml(`“${routineCopyName(name)}”, to change on its own, for a heavy and a light day.`)}</span></span></button></div>
+    <div class="rb-sheet-foot"><button type="button" class="rb-quiet" id="rbSheetCancel">Cancel</button>
+      <button type="button" class="save-btn" id="rbSheetPut"${picked.length && canCopy ? '' : ' disabled'}>${escapeHtml(put)}</button></div>` : ''}
+    <div class="rb-sheet-more">
+      <button type="button" class="rb-sheet-act" id="rbSheetRename">Rename</button>
+      ${wk ? `<button type="button" class="rb-sheet-act" id="rbSheetRest"${only && onDays === 1 ? ' disabled' : ''}>Make it a rest day</button>` : ''}
+      <button type="button" class="rb-sheet-act is-danger" id="rbSheetRemove"${only ? ' disabled' : ''}>Remove</button>
+      ${wk ? '' : '<button type="button" class="rb-sheet-act" id="rbSheetCancel">Cancel</button>'}</div>
+  </div>`;
+  el.hidden = false;
+}
+function openRoutineSheet(day, wd){
+  routineSheet = {day, wd, picks: [], kind: 'same'};
+  renderRoutineSheet();
+  const first = document.querySelector('#rbSheet .rb-pick-day:not([disabled]), #rbSheet .rb-sheet-act');
+  if(first) try{ first.focus({preventScroll: true}); }catch(e){}
+}
+// Closes the sheet and puts the focus back on its (⋯).
+function closeRoutineSheet(){
+  const st = routineSheet;
+  routineSheet = null;
+  renderRoutineSheet();
+  renderRoutineBuilder();
+  if(!st) return;
+  const sel = st.wd != null ? `.rb-wk-more[data-wd="${st.wd}"]` : `.rb-wk-more[data-day="${st.day}"]`;
+  const btn = document.querySelector(sel) || document.querySelector('.rb-wk-more');
+  if(btn) try{ btn.focus({preventScroll: true}); }catch(e){}
+}
+function routinePut(){
+  const st = routineSheet, d = routineDraft;
+  // A workout that would be left on no day, with exercises, goes only on a yes.
+  const lost = routineOrphaned(d, st.picks, st.kind === 'copy' ? null : st.day);
+  if(lost.length && !confirm(`${lost.map(v => routineDayName(d, v)).join(' and ')} would be on no day, and its exercises would go. Put ${routineDayName(d, st.day)} there anyway?`)) return false;
+  let target = st.day;
+  if(st.kind === 'copy'){
+    const src = d.days[st.day];
+    d.days.push({sub: routineCopyName(routineDayName(d, st.day)), exercises: src.exercises.map(e => ({...e}))});
+    target = d.days.length - 1;
+  }
+  st.picks.forEach(w => { d.week[w] = target; });
+  routinePruneWeek(d);
+  return true;
+}
+function routineRemoveDay(i){
+  const d = routineDraft;
+  d.week = d.week.map(v => v === i ? null : v);
+  d.days.splice(i, 1);
+  d.week = d.week.map(v => v == null ? null : v > i ? v - 1 : v);
 }
 
 // An edit keeps the routine's key, its switch and any other field; days past
@@ -19072,11 +19301,14 @@ async function updateCustomProgram(key, name, days, schedule){
   // A draft without ids over a routine with a rest day: give its days the
   // training days' ids in order, so the rest day is never merged into one.
   const oldDays = map[key].days || {};
-  if(!days.some(d => d && d.id) && Object.keys(oldDays).some(id => oldDays[id].rest)){
+  // (Only without a schedule: the week view's new workouts have no ids on purpose, v3.814.)
+  if(schedule === undefined && !days.some(d => d && d.id) && Object.keys(oldDays).some(id => oldDays[id].rest)){
     const trainIds = Object.keys(oldDays).filter(id => !oldDays[id].rest);
     days = days.map((d, i) => trainIds[i] ? {...(d || {}), id: trainIds[i]} : d);
   }
-  if(days.some(d => d && d.id)){
+  // v3.814 (UX-116): a schedule from the week view also takes this path, so a
+  // draft whose days are all new still saves its week (on new ids).
+  if(days.some(d => d && d.id) || schedule !== undefined){
     const old = map[key].days || {};
     const n = Math.max(1, Math.min(CUSTOM_PROGRAM_MAX_DAYS, days.length));
     const fresh = makeCustomProgram(check.value, n, days);
@@ -19095,7 +19327,7 @@ async function updateCustomProgram(key, name, days, schedule){
       merged[id] = old[id] ? {...old[id], label: f.label, sub: f.sub} : f;
     });
     const want = schedule === undefined ? map[key].schedule : schedule;
-    const sched = want && typeof cleanRoutineSchedule === 'function' ? cleanRoutineSchedule(want, merged) : null;
+    const sched = want && typeof cleanRoutineSchedule === 'function' ? cleanRoutineSchedule(want, merged, ids) : null;
     if(sched && sched.mode === 'weekdays' && sched.week.includes(null)){
       const restId = Object.keys(old).find(id => old[id].rest) || 'd' + (next++);
       merged[restId] = customRestDay(ids.length + 1);
@@ -19129,13 +19361,14 @@ async function startRoutine(){
   const nameEl = document.getElementById('rbName');
   if(nameEl) d.name = nameEl.value;
   err.textContent = '';
-  const res = d.key ? await updateCustomProgram(d.key, d.name, d.days) : await createCustomProgram(d.name, d.days.length, d.days);
+  const sched = {mode: d.mode, week: d.week.slice()}; // v3.814 (UX-116): draft indexes, mapped to ids as it saves
+  const res = d.key ? await updateCustomProgram(d.key, d.name, d.days, sched) : await createCustomProgram(d.name, d.days.length, d.days, sched);
   if(!res.ok){ err.textContent = res.error; return; }
   const from = d.from;
   if(!d.key || res.key === activeProgram) await enterProgram(res.key);
   if(from === 'firstrun'){
     // What finishQuickStart does for the days; the goal is left as Skip leaves it.
-    await saveDaysPerWeekPref(Object.keys(res.def.days).filter(id => !res.def.days[id].rest).length);
+    await saveDaysPerWeekPref(d.mode === 'weekdays' ? d.week.filter(v => v != null).length : d.days.length); // v3.814 (UX-116): training days, not workouts
     closeQuickStart();
   }
   closeRoutineBuilder();
@@ -19146,7 +19379,7 @@ async function startRoutine(){
   }
   if(!d.key){
     showView('today');
-    triggerCelebration('check', 'Routine ready', `${res.def.label}: Day 1 is up next.`, false);
+    triggerCelebration('check', 'Routine ready', d.mode === 'weekdays' ? `${res.def.label}: Today follows your week.` : `${res.def.label}: Day 1 is up next.`, false); // v3.814 (UX-116)
   }
 }
 
@@ -19155,19 +19388,67 @@ function wireRoutineBuilder(){
   if(!root) return;
   root.addEventListener('click', async (e) => {
     if(!routineDraft) return;
+    if(routineSheet && e.target.id === 'rbSheet') return closeRoutineSheet(); // v3.814 (UX-116): the backdrop
     const t = e.target.closest('button');
     if(!t || t.disabled) return;
+    if(routineSheet && !t.closest('#rbSheet')) return; // nothing behind the sheet while it's open
     const day = routineScreen.view === 'day' ? routineDraft.days[routineScreen.day] : null;
+    const keepName = () => { const n = document.getElementById('rbName'); if(n) routineDraft.name = n.value; };
+    // v3.814 (UX-116): the (⋯) sheet.
+    if(routineSheet && t.closest('#rbSheet')){
+      const st = routineSheet;
+      if(t.classList.contains('rb-pick-day')){
+        const w = Number(t.dataset.wd);
+        st.picks = st.picks.includes(w) ? st.picks.filter(x => x !== w) : st.picks.concat(w);
+        renderRoutineSheet(); const again = document.querySelector(`#rbSheet .rb-pick-day[data-wd="${w}"]`); if(again) again.focus();
+        return;
+      }
+      if(t.classList.contains('rb-kind-opt')){ st.kind = t.dataset.kind; renderRoutineSheet(); const again = document.querySelector(`#rbSheet .rb-kind-opt[data-kind="${st.kind}"]`); if(again) again.focus(); return; }
+      if(t.id === 'rbSheetCancel') return closeRoutineSheet();
+      if(t.id === 'rbSheetPut'){ if(routinePut()) closeRoutineSheet(); return; }
+      if(t.id === 'rbSheetRest'){
+        const d = routineDraft;
+        if(routineOrphaned(d, [st.wd], null).length && !confirm(`${routineDayName(d, st.day)} is only on ${RB_WEEKDAYS[st.wd]}. Make it a rest day, and its exercises go?`)) return;
+        d.week[st.wd] = null; routinePruneWeek(d); return closeRoutineSheet();
+      }
+      if(t.id === 'rbSheetRemove'){ routineRemoveDay(st.day); return closeRoutineSheet(); }
+      if(t.id === 'rbSheetRename'){
+        routineSheet = null; renderRoutineSheet();
+        routineScreen = {view: 'day', day: st.day}; renderRoutineBuilder();
+        const n = document.getElementById('rbDayName'); if(n) try{ n.focus({preventScroll: true}); n.select(); }catch(err){}
+        return;
+      }
+      return;
+    }
     if(t.id === 'rbBack'){
       routineReadDayName();
-      if(routineScreen.view === 'summary'){
-        if(routineDraft.key) return closeRoutineBuilder();
-        routineScreen = {view: 'day', day: routineDraft.days.length - 1};
-      }else if(routineScreen.fromSummary) routineScreen = {view: 'summary', day: 0};
-      else if(routineScreen.day > 0) routineScreen = {view: 'day', day: routineScreen.day - 1};
-      else return closeRoutineBuilder();
+      if(routineScreen.view === 'week') return closeRoutineBuilder();
+      routineScreen = {view: 'week', day: 0};
       return renderRoutineBuilder();
     }
+    if(t.classList.contains('rb-mode-btn')){
+      keepName();
+      const d = routineDraft, to = t.dataset.mode;
+      if(d.mode === to) return;
+      d.mode = to;
+      if(to === 'weekdays'){
+        // Any workout not on a weekday goes on the next free one; with no room, nothing changes.
+        const trial = {days: d.days, week: d.week.slice()};
+        if(!routinePlaceUnscheduled(trial)){
+          d.mode = 'order';
+          const err = document.getElementById('rbError');
+          if(err) err.textContent = 'There are more workouts than free weekdays. Remove one, then set weekdays.';
+          return;
+        }
+        d.week = trial.week;
+      }
+      renderRoutineBuilder();
+      const again = document.querySelector(`.rb-mode-btn[data-mode="${to}"]`); if(again) again.focus();
+      return;
+    }
+    if(t.classList.contains('rb-wk-open')){ keepName(); routineScreen = {view: 'day', day: Number(t.dataset.day)}; return renderRoutineBuilder(); }
+    if(t.classList.contains('rb-wk-more')){ keepName(); return openRoutineSheet(Number(t.dataset.day), t.dataset.wd != null ? Number(t.dataset.wd) : null); }
+    if(t.classList.contains('rb-wk-add')){ keepName(); const i = routineAddDay(Number(t.dataset.wd)); routineScreen = {view: 'day', day: i}; return renderRoutineBuilder(); }
     if(t.classList.contains('rb-chip')){
       day.sub = t.dataset.sub;
       document.getElementById('rbDayName').value = day.sub;
@@ -19184,22 +19465,14 @@ function wireRoutineBuilder(){
     if(t.id === 'rbNext'){
       routineReadDayName();
       const next = routineScreen.day + 1;
-      if(next >= routineDraft.days.length) routineDraft.days.push({sub: '', exercises: []});
+      if(next >= routineDraft.days.length) routineAddDay(); // v3.814 (UX-116): on the next free weekday
       routineScreen = {view: 'day', day: next};
       return renderRoutineBuilder();
     }
-    if(t.id === 'rbFinish'){ routineReadDayName(); routineScreen = {view: 'summary', day: 0}; return renderRoutineBuilder(); }
-    if(t.classList.contains('rb-edit')){
-      const nameEl = document.getElementById('rbName');
-      if(nameEl) routineDraft.name = nameEl.value;
-      routineScreen = {view: 'day', day: Number(t.dataset.day), fromSummary: true};
-      return renderRoutineBuilder();
-    }
+    if(t.id === 'rbFinish'){ routineReadDayName(); routineScreen = {view: 'week', day: 0}; return renderRoutineBuilder(); }
     if(t.id === 'rbAddDay'){
-      const nameEl = document.getElementById('rbName');
-      if(nameEl) routineDraft.name = nameEl.value;
-      routineDraft.days.push({sub: '', exercises: []});
-      routineScreen = {view: 'day', day: routineDraft.days.length - 1, fromSummary: true};
+      keepName();
+      routineScreen = {view: 'day', day: routineAddDay()};
       return renderRoutineBuilder();
     }
     if(t.id === 'rbStart') return startRoutine();
@@ -19231,7 +19504,16 @@ function wireRoutineBuilder(){
   });
   // Enter in the search adds the first result, as a tap on it would.
   root.addEventListener('keydown', (e) => {
-    if(e.key === 'Escape'){ e.preventDefault(); document.getElementById('rbBack').click(); return; }
+    if(e.key === 'Escape'){ e.preventDefault(); if(routineSheet) return closeRoutineSheet(); document.getElementById('rbBack').click(); return; }
+    // v3.814 (UX-116): Tab stays inside the open sheet.
+    if(e.key === 'Tab' && routineSheet){
+      const f = [...document.querySelectorAll('#rbSheet button:not([disabled])')];
+      if(!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if(e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+      else if(!e.shiftKey && (i === -1 || i === f.length - 1)){ e.preventDefault(); f[0].focus(); }
+      return;
+    }
     if(e.key === 'Enter' && e.target.id === 'rbSearch'){
       e.preventDefault();
       const first = document.querySelector('#rbResults .rb-result, #rbResults .rb-own');

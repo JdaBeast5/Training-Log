@@ -208,6 +208,12 @@ function buildStates(){
   // (Push named, three lifts picked, "lat" typed). A base without the builder
   // shoots plain Today.
   for(const w of [402, 904]) states.push({ id: `builder-day-${w}`, group: 'extra', view: 'today', theme: 'dark', size: w, motion: 'no-preference', builder: true });
+  // v3.814 (UX-116): the builder's week, as frame 1 shows it: PPL over the week
+  // with the (⋯) sheet open on Monday, Thu and Fri picked (402); the week
+  // alone on the Duo's open screen. A base without the week shoots its summary.
+  states.push({ id: 'builder-week-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderWeek: 'sheet' });
+  states.push({ id: 'builder-week-duo', group: 'extra', view: 'today', theme: 'dark', size: 'duo', viewport: { width: DUO.width, height: DUO.height }, dpr: DUO.dpr,
+    insets: DUO.insets, motion: 'no-preference', builderWeek: 'week' });
   // The Reduce Motion pass: the states where motion matters most, with
   // prefers-reduced-motion: reduce emulated.
   states.push({ id: 'today-dark-402-rm', group: 'reduce', view: 'today', theme: 'dark', size: 402, motion: 'reduce' });
@@ -1044,12 +1050,39 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             return true;
           });
           if(opened){
+            // v3.814 (UX-116): the builder opens on the week; Monday's row opens Day 1.
+            if(await page.$('#routineBuilder .rb-wk-open')) await page.click('#routineBuilder .rb-wk-open[data-day="0"]');
             await page.click('#routineBuilder .rb-chip[data-sub="Push"]');
             for(const q of ['bench', 'overhead', 'incline db press']){
               await page.fill('#rbSearch', q);
               await page.click('#rbResults .rb-result');
             }
             await page.fill('#rbSearch', 'lat');
+            await page.waitForTimeout(300);
+          }
+        }
+        if(state.builderWeek){
+          const opened = await page.evaluate(async () => {
+            if(typeof openRoutineBuilder !== 'function') return false;
+            await openRoutineBuilder('settings');
+            return true;
+          });
+          if(opened && await page.$('#routineBuilder .rb-wk-open')){
+            const days = [['Push', ['bench', 'overhead', 'incline db press', 'lateral', 'tricep', 'dip']], ['Pull', ['barbell row', 'lat pull', 'face', 'ez', 'hammer', 'chin']], ['Legs', ['back squat', 'romanian', 'leg press', 'standing calf']]];
+            await page.click('#routineBuilder .rb-wk-open[data-day="0"]');
+            for(let d = 0; d < days.length; d++){
+              await page.click(`#routineBuilder .rb-chip[data-sub="${days[d][0]}"]`);
+              for(const q of days[d][1]){ await page.fill('#rbSearch', q); await page.click('#rbResults .rb-result'); }
+              await page.click(d < days.length - 1 ? '#rbNext' : '#rbFinish');
+            }
+            await page.fill('#rbName', 'PPL, 6 days');
+            await page.click('#routineBuilder .rb-wk-more[data-wd="2"]'); await page.click('#rbSheet .rb-pick-day[data-wd="5"]'); await page.click('#rbSheetPut');
+            await page.click('#routineBuilder .rb-wk-more[data-wd="0"]'); await page.click('#rbSheet .rb-pick-day[data-wd="3"]'); await page.click('#rbSheetPut');
+            await page.click('#routineBuilder .rb-wk-more[data-wd="4"]'); await page.click('#rbSheet .rb-pick-day[data-wd="1"]'); await page.click('#rbSheetPut');
+            if(state.builderWeek === 'sheet'){
+              await page.click('#routineBuilder .rb-wk-more[data-wd="0"]');
+              await page.click('#rbSheet .rb-pick-day[data-wd="6"]');
+            }
             await page.waitForTimeout(300);
           }
         }
