@@ -54,7 +54,7 @@ test('criterion 5: a medical Walking 20-30 min row is unchanged in week 5', (ass
   const r = sandbox(`
     let walk = null;
     for(const st of Object.values(MEDICAL_STYLES)) for(const d of Object.values(st.days || {})) for(const e of d.exercises || []) if(e.name === 'Walking' && e.sets === '20-30 min') walk = e;
-    __capture.push({found: !!walk, med: applyDeloadVolumeReduction([walk], 'medical')[0].sets, other: applyDeloadVolumeReduction([walk], 'senior')[0].sets});`);
+    __capture.push({found: !!walk, med: applyDeloadVolumeReduction([walk], 'medical')[0].sets, other: applyDeloadVolumeReduction([walk], 'running')[0].sets});`); // 2026-12-14 (v3.807, BL-130): 'running', not 'senior': senior keeps its doses now
   assert.ok(r.found, 'anchor: a real medical Walking 20-30 min row');
   assert.strictEqual(r.med, '20-30 min');
   assert.strictEqual(r.other, '15-20 min', 'anchor: off the medical plans it does shorten');
@@ -64,6 +64,44 @@ test('criterion 6: renderWorkout makes exactly 1 applyDeloadVolumeReduction( cal
   const body = extractFunction(src, 'renderWorkout').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   assert.strictEqual((body.match(/applyDeloadVolumeReduction\(/g) || []).length, 1);
   assert.strictEqual((body.match(/applyDeloadVolumeReduction\(fullExercises, activeProgram\)/g) || []).length, 1);
+});
+
+// v3.807 (BL-130, clinical review): the medical and senior plans keep every
+// protocol dose in the lighter week; only loads ease off. Every other program
+// is exactly as before. Sabotage: drop `senior` from the early return, and
+// criterion 1's Senior case fails.
+test('BL-130 criterion 1: Achilles Day 1, the hypertension wall squat and senior Day 2 keep their set counts', (assert)=>{
+  const r = sandbox(`
+    const find = (days, pred) => { for(const d of Object.values(days || {})) if((d.exercises || []).some(pred)) return d.exercises; return null; };
+    let ach = null, hyp = null;
+    for(const st of Object.values(MEDICAL_STYLES)){ ach = ach || find(st.days, e => /^3×15\\/leg/.test(e.sets || '')); hyp = hyp || find(st.days, e => e.name === 'Wall Squat (isometric)'); }
+    const sen = programs.senior.days.d2.exercises;
+    __capture.push({ach: ach && ach.map(e => e.sets), achOut: ach && applyDeloadVolumeReduction(ach, 'medical').map(e => e.sets),
+      wall: hyp && applyDeloadVolumeReduction(hyp, 'medical').find(e => e.name === 'Wall Squat (isometric)').sets,
+      sen: sen.map(e => e.sets), senOut: applyDeloadVolumeReduction(sen, 'senior').map(e => e.sets)});`);
+  assert.ok(r.ach && r.ach.filter(x => /^3×15\/leg/.test(x)).length >= 2, 'anchor: the Achilles day\'s two 3×15/leg rows: ' + JSON.stringify(r.ach));
+  assert.deepStrictEqual(r.achOut, r.ach);
+  assert.strictEqual(r.wall, '4×2 min (rest 1-2 min)');
+  assert.ok(r.sen.some(x => /^3×/.test(x)) && r.sen.some(x => /^2×/.test(x)), 'anchor: senior Day 2 has 3- and 2-set rows: ' + JSON.stringify(r.sen));
+  assert.deepStrictEqual(r.senOut, r.sen);
+});
+
+test('BL-130 criterion 2: strength still drops 3×8-12 to 2×8-12', (assert)=>{
+  assert.deepStrictEqual(sandbox(`__capture.push(applyDeloadVolumeReduction([{name: 'Bench Press', sets: '3×8-12'}], 'strength').map(e => e.sets));`), ['2×8-12']);
+});
+
+test('BL-130 criterion 3: every other program\'s lighter week is exactly as before, over all its days', (assert)=>{
+  // "Before": the real function with BL-130's early return taken out.
+  const before = extractFunction(src, 'applyDeloadVolumeReduction').replace(/\n\s*if\(program === 'medical' \|\| program === 'senior'\) return exercises;/, '').replace("if(/warm.?up|cool.?down/i.test(ex.name || '')) return ex;", "if(program === 'medical' || /warm.?up|cool.?down/i.test(ex.name || '')) return ex;");
+  assert.ok(!/program === 'senior'/.test(before) && /program === 'medical' \|\|/.test(before), 'anchor: v3.806\'s function rebuilt');
+  const r = runSandbox([...CHUNKS, before.replace('function applyDeloadVolumeReduction', 'function deloadBefore')], `
+    const out = []; let rows = 0;
+    for(const [prog, def] of Object.entries(programs)){ if(prog === 'medical' || prog === 'senior') continue;
+      for(const [id, d] of Object.entries(def.days || {})){ const ex = d.exercises || []; rows += ex.length;
+        const a = JSON.stringify(applyDeloadVolumeReduction(ex, prog)), b = JSON.stringify(deloadBefore(ex, prog)); if(a !== b) out.push(prog + ' ' + id); } }
+    __capture.push({out, rows});`)[0];
+  assert.ok(r.rows > 300, 'anchor: rows compared: ' + r.rows);
+  assert.deepStrictEqual(r.out, []);
 });
 
 run();

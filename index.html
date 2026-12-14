@@ -8282,7 +8282,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.806';
+const APP_VERSION = '3.807';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10561,6 +10561,9 @@ const WHATS_NEW = {
   ]},
   '3.806': { headline: 'Clinical rest', points: [
     'The medical and senior programs now rest 60–90 seconds between sets, and the hypertension wall squat rests as written.',
+  ]},
+  '3.807': { headline: 'Full sets in the lighter week', points: [
+    'Medical and senior programs keep their full sets in the lighter week; only suggested weights ease off.',
   ]},
 };
 
@@ -17035,7 +17038,7 @@ async function getPregnancyHeatInsight(){
 // v3.381: the Deload-week row (getDeloadInsight) was removed from Today's
 // Priorities. The day header already says "Week 5 of 5 · Deload" (from the
 // same isDeloadWeek(), so a manual deload too), the session time reads
-// "(deload)", the sets are already cut, and the chips suggest the lighter
+// "(deload)", the sets are already cut (not on medical and senior, v3.807 BL-130), and the chips suggest the lighter
 // weights — the row only repeated all of that as a paragraph.
 
 // --- Stale resting-region check-in: Care lets you mark a region as resting,
@@ -30925,7 +30928,7 @@ function applyAccumulationAccessory(exercises, week, program, dayId){
 // [BELL23]. A cardio row whose sets is a pure duration ("45-60 min") gets
 // its minutes × 0.7, rounded to 5. Warm-up and cool-down rows keep their
 // length (the same name test as isWarmupOrCooldownUnit), and the clinical
-// plans (program 'medical') keep their authored durations.
+// plans (program 'medical', and since v3.807 BL-130 'senior') keep their authored durations and set counts.
 const DELOAD_DURATION_FACTOR = 0.7;
 function deloadDuration(sets){
   const m = /^(\d+)(?:\s*-\s*(\d+))?\s*min\b/.exec(sets || '');
@@ -30960,9 +30963,15 @@ function applyPeakVolume(exercises, phase){
   });
 }
 function applyDeloadVolumeReduction(exercises, program){
+  // v3.807 (BL-130): the medical and senior plans keep every protocol dose in
+  // the lighter week (Alfredson's 3×15, the wall squat's 4×2 min, the balance
+  // work): they never add volume on their own (SAF-1, BL-102), so there is no
+  // built-up fatigue to offload. Only suggested loads ease off (RPE 6,
+  // DELOAD_FACTOR, elsewhere).
+  if(program === 'medical' || program === 'senior') return exercises;
   return exercises.map(ex=>{
     if(!hasNumericSetPrefix(ex.sets)){
-      if(program === 'medical' || /warm.?up|cool.?down/i.test(ex.name || '')) return ex;
+      if(/warm.?up|cool.?down/i.test(ex.name || '')) return ex;
       if((exerciseInfo[ex.name] || {}).category !== 'cardio') return ex;
       const sets = deloadDuration(ex.sets);
       return sets && sets !== ex.sets ? {...ex, sets} : ex;
@@ -32703,9 +32712,14 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
       html: head + `From your recent best that's around <b>${trimUnitNum(shown)} ${weightUnit}</b>${note}.</div>`,
     };
   }
+  // v3.807 (BL-130): the medical and senior plans keep their full sets in the
+  // lighter week, so their deload notes say nothing about reduced sets.
+  const fullSets = !!rpeCtx && (rpeCtx.program === 'medical' || rpeCtx.program === 'senior');
   if(signal){
     if(inDeloadWeek && signal.type==='increase'){
-      return {direction:'down', html:`<div class="progress-badge-deload">Deload week — sets are already reduced below; hold at a reduced load here too rather than chasing the jump this would normally suggest.</div>`};
+      return {direction:'down', html: fullSets
+        ? `<div class="progress-badge-deload">Deload week — hold at a reduced load here rather than chasing the jump this would normally suggest.</div>`
+        : `<div class="progress-badge-deload">Deload week — sets are already reduced below; hold at a reduced load here too rather than chasing the jump this would normally suggest.</div>`};
     }
     // The automatic RPE-plateau deload signal (analyzeProgressionSignal's
     // Signal 1) has no idea whether a deload week is already happening —
@@ -32715,7 +32729,7 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
     // for exactly that reason. Acknowledges the two agree instead of
     // repeating the recommendation redundantly.
     if(inDeloadWeek && signal.type==='deload'){
-      return {direction:'down', html:`<div class="progress-badge-deload">Deload week — and the data backs it up: RPE has run 9+ for 3 straight sessions with no rep or weight gain. Good timing; sets are already reduced below.</div>`};
+      return {direction:'down', html:`<div class="progress-badge-deload">Deload week — and the data backs it up: RPE has run 9+ for 3 straight sessions with no rep or weight gain. ${fullSets ? 'Good timing.' : 'Good timing; sets are already reduced below.'}</div>`};
     }
     const badgeClass = signal.type==='increase' ? 'progress-badge' : signal.type==='decrease' ? 'progress-badge-decrease' : 'progress-badge-deload';
     return {
@@ -32724,7 +32738,7 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
     };
   }
   if(inDeloadWeek && priorTop && priorTop.weight!=null){
-    return {direction:'down', html:`<div class="progress-hint">Deload week — sets are already reduced. Last top set ${fmtWeight(priorTop.weight)} × ${priorTop.reps ?? '?'}${note}; go about 10-20% lighter today.</div>`};
+    return {direction:'down', html:`<div class="progress-hint">Deload week — ${fullSets ? '' : 'sets are already reduced. '}Last top set ${fmtWeight(priorTop.weight)} × ${priorTop.reps ?? '?'}${note}; go about 10-20% lighter today.</div>`};
   }
   // v3.519 (BL-02): on the clinical plans and Senior, one session at the top
   // of the range isn't enough; only the clinical load gate (two sessions at
