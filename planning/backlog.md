@@ -8650,7 +8650,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none beyond BL-138's.
 - **Status:** done (v3.814, PR #447). Carries BL-138's What's New sentence. **Slot 97k11.**
 
-### BL-139: Your own rows can set their rest, an RPE target and a note — **stored-data change**
+### BL-139: Your own rows can set their rest, an RPE target and a note — **done (v3.815, PR #448)**
 - **Why:** a written routine says "Bench 4×6-8, 3 min rest, RPE 8, pause on chest". Today a custom row holds only `{name, sets}`. Its rest comes from `getDefaultRestSeconds` and its RPE from `rpeTargetFor` (31809), so the lifter's own numbers are lost.
 - **Change** (field names, ranges and validation per the auditor's spec):
   1. **Optional fields on `custom-ex:` entries:** rest seconds, an RPE target, a note, and BL-101's `group`/`superTag`.
@@ -8668,7 +8668,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (`getDefaultRestSeconds`, `getRestReasonLabel`, the RPE target path at 31804–31815, the cover's lift line; `APP_VERSION`; `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low to medium. Every read is gated on the field being present.
 - **Stored data:** new optional fields on `custom-ex:` entries. No migration.
-- **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k12.**
+- **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k12.** Owner confirmed in the builder session 2026-12-14 ("Go"). **done (v3.815, PR #448).** Its user-facing What's New moves to UX-117 (nothing sets the fields until then).
 
 ### UX-117: The day editor: each row has sets, reps, rest, RPE and a note, and rows can be grouped
 - **Why:** frame 2. The day screen's row is a name plus one "3×8-12" box (`renderRoutineList` 18727).
