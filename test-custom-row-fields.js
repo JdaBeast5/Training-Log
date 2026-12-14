@@ -25,7 +25,7 @@ const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const CONSTS = ['exerciseInfo', 'WARMUP_ELIGIBLE_CATEGORIES', 'REST_BY_UNIT', 'NON_REP_UNITS', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES', 'RIR_NO_LABEL_CATEGORIES',
   'RIR_NO_LABEL_NAME', 'COMPOUND_CATEGORIES', 'RPE_BY_CYCLE_WEEK', 'DELOAD_CYCLE_WEEKS', 'EASIER_DAY_RPE'];
 const FNS = ['rowRestSeconds', 'getDefaultRestSeconds', 'getRestReasonLabel', 'getRepRangeTier', 'restUnitKind', 'clinicalRestKind', 'writtenRestSeconds',
-  'prescriptionCount', 'cardioRestKind', 'cycleWeekOf', 'rowEffortTarget', 'effortLabelFor', 'targetRirLabel', 'firstSetHint', 'rpeTargetForDay', 'rpeTargetFor', 'targetRpeForWeek'];
+  'prescriptionCount', 'cardioRestKind', 'cycleWeekOf', 'rowEffortTarget', 'rowRpeShown', 'effortLabelFor', 'targetRirLabel', 'firstSetHint', 'rpeTargetForDay', 'rpeTargetFor', 'targetRpeForWeek'];
 function sandbox(code){
   const chunks = [];
   for(const c of CONSTS){ try{ chunks.push(extractConst(src, c)); }catch(e){} }
@@ -69,7 +69,7 @@ test('criterion 2 (labels): the row\'s RPE 8 is its target; a deload wins; RIR a
   assert.strictEqual(r.range.words, 'RPE 7–8: stop 2–3 reps short');
   assert.strictEqual(r.none.short, '1–3 RIR', 'absent: the computed label, as before');
   assert.strictEqual(r.invalid.short, '1–3 RIR', 'invalid: ignored');
-  assert.strictEqual(r.plank.short, 'RPE 7', 'a written target shows even where the app has no label of its own');
+  assert.strictEqual(r.plank, null, 'none where the app deliberately shows none (a timed hold)');
   assert.strictEqual(r.day[0], 8, 'RPE mode: the row\'s target');
   assert.strictEqual(r.day[1], r.deloadRpe, 'RPE mode: the deload wins');
   assert.notStrictEqual(r.day[2], undefined);
@@ -81,13 +81,29 @@ test('review: clinical programs and speed work keep their caps; an empty effort 
     medLabel: effortLabelFor({name: 'Bench Press', sets: '4×6-8', effort: {kind: 'rpe', min: 9}}, 'medical', false).short,
     medRpe: rpeTargetForDay({week: 2, program: 'medical', category: 'push', rowRpe: 9}, false),
     speedRpe: rpeTargetForDay({week: 2, program: 'custom:x', category: 'oly', rowRpe: 8}, false),
+    medLow: rpeTargetForDay({week: 2, program: 'medical', category: 'push', rowRpe: 5}, false),
+    shownBench: rowRpeShown({name: 'Bench Press', sets: '4×6-8', effort: {kind: 'rpe', min: 9}}, 'custom:x'),
+    shownCrunch: rowRpeShown({name: 'Cable Crunch', sets: '3×12', effort: {kind: 'rpe', min: 9}}, 'custom:x'),
+    shownMed: rowRpeShown({name: 'Bench Press', sets: '4×6-8', effort: {kind: 'rpe', min: 9}}, 'medical'),
+    failure: rowEffortTarget({effort: {kind: 'rpe', min: 10}}).words,
+    speedLabel: effortLabelFor({name: 'Power Clean', sets: '5×3', effort: {kind: 'rir', min: 0}}, 'custom:x', false),
+    nullMax: rowEffortTarget({effort: {kind: 'rpe', min: 8, max: null}}),
+    deloadHint: firstSetHint({name: 'Bench Press', sets: '4×6-8'}, 'custom:x', 'Deload week: stop 3–4 reps short'),
+    medRest: (activeProgram = 'medical', getDefaultRestSeconds({name: 'Bench Press', sets: '4×6-8', rest: 15})),
     empty: [rowEffortTarget({effort: {kind: 'rir', min: '', max: ''}}), rowEffortTarget({effort: {kind: 'rir', min: null}}), rowEffortTarget({effort: {kind: 'rpe', min: 8, max: ''}})],
     band: targetRirLabel({name: 'Bench Press', sets: '4×6-8', effort: {kind: 'rpe', min: 8}}, 'custom:x', false) === RIR_TARGETS.compound,
     hint: firstSetHint({name: 'Bench Press', sets: '4×6-8'}, 'custom:x', 'RPE 8: stop 2 reps short'),
     hintDefault: firstSetHint({name: 'Bench Press', sets: '4×6-8'}, 'custom:x')});`);
   assert.strictEqual(r.medLabel, '3–4 RIR', 'a clinical program shows its own cap, not the row\'s');
-  assert.strictEqual(r.medRpe, 7, 'RPE mode: capped at 7 on a clinical program');
+  assert.ok(r.medRpe <= 7, 'RPE mode: a clinical row only lowers its target: ' + r.medRpe);
   assert.strictEqual(r.speedRpe, null, 'speed work still gets no RPE target');
+  assert.notStrictEqual(r.medLow, 5, 'a clinical program keeps its own target, as its label does');
+  assert.strictEqual(r.speedLabel.short, '3+ RIR · fast', 'speed work keeps its own band');
+  assert.deepStrictEqual([r.shownBench, r.shownCrunch, r.shownMed], [9, null, null], 'the load target follows the row only where its label shows');
+  assert.strictEqual(r.failure, 'RPE 10: stop at failure');
+  assert.strictEqual(r.nullMax && r.nullMax.short, 'RPE 8', 'a null max means "same as min"');
+  assert.strictEqual(r.deloadHint, 'First time: pick a weight where you’d stop 3–4 reps short');
+  assert.notStrictEqual(r.medRest, 15, 'a clinical program keeps its own rest');
   assert.deepStrictEqual(r.empty, [null, null, null], 'an empty field is no target');
   assert.strictEqual(r.band, true, 'targetRirLabel stays the program band (identity callers)');
   assert.strictEqual(r.hint, 'First time: pick a weight where you’d stop 2 reps short');

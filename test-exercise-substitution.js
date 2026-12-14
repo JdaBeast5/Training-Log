@@ -201,7 +201,9 @@ const CROSS_ALLOWED = ['Close-Grip Bench Press -> Dip (Bar/Ring)', 'Dip (Bar/Rin
   // swaps with the shoulder moves cross groups now. The pairing itself is flagged for the auditor.
   'Band Dislocates -> Face Pull', 'Face Pull -> Band Dislocates', 'Rear Delt Fly -> Band Dislocates',
   // 2026-12-08 (v3.784, BL-122): Dip (Bar/Ring) moves to `push` (Chest & Shoulders), so its swaps with Triceps Dip (arms) cross groups.
-  'Dip (Bar/Ring) -> Triceps Dip', 'Triceps Dip -> Dip (Bar/Ring)'];
+  'Dip (Bar/Ring) -> Triceps Dip', 'Triceps Dip -> Dip (Bar/Ring)',
+  // 2026-12-14 (v3.816, BL-143): Farmer's Carry (a loaded carry) is the grip and trap work Shrug and Dead Hang stand for.
+  "Shrug -> Farmer's Carry", "Dead Hang -> Farmer's Carry"];
 
 test('BL-60 criterion 1: every EXERCISE_SUBS target shares its original\'s muscle group, except the named allowlist (the sweep prints any other pair)', (assert)=>{
   const [r] = runSandbox(BL60, `

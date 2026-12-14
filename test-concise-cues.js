@@ -55,10 +55,11 @@ function cues(){
 // 2026-12-07 (v3.775, BL-118): +9 home rungs with 3 cues each (348 -> 357, 1054 -> 1081).
 // 2026-12-08 (v3.789): + Lying Leg Raise (floor), Care's swap, 3 cues (357 -> 358, 1081 -> 1084).
 // 2026-12-08 (v3.790): + Care's four other swaps, 3 cues each (358 -> 362, 1084 -> 1096).
-test('REAL data: no cue was dropped — 362 exercises, 1096 cues', (assert)=>{
+// 2026-12-14 (v3.816, BL-143): + the 18 common lifts imported routines name, 3 cues each (362 -> 380, 1096 -> 1150).
+test('REAL data: no cue was dropped — 380 exercises, 1150 cues', (assert)=>{
   const c = cues();
-  assert.strictEqual(Object.keys(c).length, 362);
-  assert.strictEqual(Object.values(c).flat().length, 1096);
+  assert.strictEqual(Object.keys(c).length, 380);
+  assert.strictEqual(Object.values(c).flat().length, 1150);
 });
 
 // v3.812 (BL-136): the owner's approved pelvic-floor cue (31 words) keeps its

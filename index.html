@@ -8334,7 +8334,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.815';
+const APP_VERSION = '3.816';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10641,6 +10641,9 @@ const WHATS_NEW = {
   ]},
   '3.815': { headline: 'Groundwork for your own targets', points: [
     'Mostly behind the scenes: a lift in your own routine can now hold its own rest, effort target and note. Setting them arrives with the new day editor.',
+  ]},
+  '3.816': { headline: '18 more lifts in the library', points: [
+    'DB Bench Press, Goblet Squat, Hack Squat, Kettlebell Swing, Preacher Curl, Sumo Deadlift and twelve more common lifts now have their own entries, cues and swaps, so your own routine finds them.',
   ]},
 };
 
@@ -16169,6 +16172,16 @@ function canonicalExName(n){
 // 88 weighted lifts -> 2 alternates each, matched on primary mover + joint
 // action + movement pattern. See HANDOFF §6.3.
 const EXERCISE_SUBS = {
+  // v3.816 (BL-143): the library's common lifts for imported routines, each with its nearest two.
+  'DB Bench Press': ['Bench Press', 'Push-up'], 'Incline Bench Press': ['Incline DB Press', 'Bench Press'],
+  'One-Arm DB Row': ['Barbell Row', 'Chest-Supported Row'], 'T-Bar Row': ['Barbell Row', 'Chest-Supported Row'],
+  'Walking Lunge': ['Reverse Lunge', 'Split Squat'], 'Reverse Lunge': ['Split Squat', 'Walking Lunge'],
+  'Goblet Squat': ['Bodyweight Squat', 'Leg Press'], 'Hack Squat': ['Leg Press', 'Back Squat'],
+  'Kettlebell Swing': ['Romanian Deadlift', 'Glute Bridge'], 'Sumo Deadlift': ['Deadlift', 'Romanian Deadlift'],
+  'Stiff-Leg Deadlift': ['Romanian Deadlift', 'Deadlift'], 'Shrug': ["Farmer's Carry", 'Face Pull'],
+  'Crunch': ['Cable Crunch', 'Dead Bug'], 'Preacher Curl': ['EZ Bar Curl', 'DB Curl'], 'Pec Deck': ['Cable Fly', 'DB Bench Press'],
+  'Seated Calf Raise': ['Standing Calf Raise', 'Calf Raise'], 'Dead Hang': ['Pull-ups (or assisted)', "Farmer's Carry"],
+  'Rowing Machine': ['Rowing Machine Intervals', 'Incline Walk'],
   // v3.564 (BL-35): the replaced exercise stays one tap away, with its history on the plain key.
   '4-Way Neck Isometric (hand or band)': ['Neck Bridges', 'Chin Tucks'],
   // squat pattern (knee-dominant)
@@ -31070,6 +31083,8 @@ const SINGLE_JOINT_EXERCISES = new Set([
   'Overhead Triceps Extension', 'Skull Crushers', 'Triceps Pushdown', 'Rope Pushdown',
   // legs
   'Leg Curl', 'Seated Leg Curl', 'Leg Extension', 'Calf Raise', 'Standing Calf Raise', 'Single-Leg Calf Raise',
+  // v3.816 (BL-143): the library's new single-joint lifts
+  'Shrug', 'Preacher Curl', 'Pec Deck', 'Seated Calf Raise', 'Crunch',
 ]);
 function defaultSetsFor(name){
   return SINGLE_JOINT_EXERCISES.has(name) ? '3×12-15' : '3×8-12';
@@ -32417,7 +32432,7 @@ function rpeTargetForDay(rpeCtx, inDeload){
   // v3.815 (BL-139): a row's own RPE (rpeCtx.rowRpe) replaces the week's, outside a deload.
   let t = rpeTargetFor(rpeCtx.week, inDeload, rpeCtx.program, rpeCtx.category);
   // Not where the app sets no RPE target (speed work), and never past the clinical cap.
-  if(t != null && rpeCtx.rowRpe != null && !inDeload) t = (rpeCtx.program === 'medical' || rpeCtx.program === 'senior') ? Math.min(rpeCtx.rowRpe, 7) : rpeCtx.rowRpe;
+  if(t != null && rpeCtx.rowRpe != null && !inDeload && rpeCtx.program !== 'medical' && rpeCtx.program !== 'senior') t = rpeCtx.rowRpe; // a clinical program keeps its own targets, as its label does
   return (t != null && rpeCtx.easier && t > EASIER_DAY_RPE) ? EASIER_DAY_RPE : t;
 }
 
@@ -32896,14 +32911,14 @@ function rowEffortTarget(ex){
   const e = ex && ex.effort;
   if(!e || (e.kind !== 'rpe' && e.kind !== 'rir')) return null;
   const blank = v => v == null || String(v).trim() === '';
-  if(blank(e.min) || (e.max !== undefined && blank(e.max))) return null; // an empty field is no target, never "0 RIR"
+  if(blank(e.min) || (typeof e.max === 'string' && blank(e.max))) return null; // an empty field is no target, never "0 RIR"; a null max means "same as min"
   const lo = Number(e.min), hi = Number(e.max != null ? e.max : e.min);
   const [a, z] = e.kind === 'rpe' ? [5, 10] : [0, 5];
   if(!(lo >= a && hi <= z && lo <= hi)) return null;
   const span = lo === hi ? `${lo}` : `${lo}–${hi}`;
   const rir = e.kind === 'rpe' ? [10 - hi, 10 - lo] : [lo, hi];
   const rirSpan = rir[0] === rir[1] ? `${rir[0]}` : `${rir[0]}–${rir[1]}`;
-  const stop = `top ${rirSpan} rep${rir[1] === 1 ? '' : 's'} short`;
+  const stop = rir[1] === 0 ? 'top at failure' : `top ${rirSpan} rep${rir[1] === 1 ? '' : 's'} short`; // RPE 10 / 0 RIR reads "stop at failure"
   return {short: e.kind === 'rpe' ? `RPE ${span}` : `${span} RIR`, words: e.kind === 'rpe' ? `RPE ${span}: s${stop}` : `S${stop}`,
     rpe: e.kind === 'rpe' ? hi : 10 - lo};
 }
@@ -32912,9 +32927,19 @@ function rowEffortTarget(ex){
 // caps hold). targetRirLabel stays the program's band, which the drop set, the
 // cover's drop offer and the weekly volume check compare by identity.
 function effortLabelFor(ex, program, inDeload){
+  const band = targetRirLabel(ex, program, inDeload);
   const own = typeof rowEffortTarget === 'function' ? rowEffortTarget(ex) : null;
-  if(own && !inDeload && program !== 'medical' && program !== 'senior') return own;
-  return targetRirLabel(ex, program, inDeload);
+  // Only where the app shows an effort band of its own: not for speed work,
+  // cardio, core, timed holds or AMRAP, which deliberately show none.
+  if(own && band && band !== RIR_TARGETS.speed && !inDeload && program !== 'medical' && program !== 'senior') return own;
+  return band;
+}
+// The row's own RPE for the RPE-mode load target: only where its own label is
+// what the row shows (so the load never follows a number the lifter can't see).
+function rowRpeShown(ex, program){
+  const own = rowEffortTarget(ex);
+  const shown = own && effortLabelFor(ex, program, false);
+  return own && shown && shown.short === own.short ? own.rpe : null;
 }
 function targetRirLabel(ex, program, inDeload){
   const sets = ex && ex.sets;
@@ -32959,7 +32984,7 @@ function dropSetEligible(ex, program, inDeload){
 // hint and the cover's target line always agree; "RPE 8: " is dropped from them.
 function firstSetHint(ex, program, shown){
   if(!ex || ex.noWeight) return '';
-  const t = shown ? {words: String(shown).replace(/^RPE [^:]+:\s*/, '')} : targetRirLabel(ex, program);
+  const t = shown ? {words: String(shown).replace(/^(?:RPE [^:]+|Deload week):\s*/, '')} : targetRirLabel(ex, program);
   if(!t || !t.words) return '';
   return 'First time: pick a weight where you’d ' + t.words.charAt(0).toLowerCase() + t.words.slice(1);
 }
@@ -33074,6 +33099,8 @@ const REST_BY_UNIT = {
 // v3.815 (BL-139): a row's own rest (seconds, 15 to 900), written in the
 // routine builder or an import; absent means the evidence-based default.
 function rowRestSeconds(ex){
+  // Not on a clinical program: its rests follow BL-129, as its effort follows SAF-1.
+  if(typeof activeProgram !== 'undefined' && (activeProgram === 'medical' || activeProgram === 'senior')) return null;
   const r = ex && Number(ex.rest);
   return Number.isFinite(r) && r >= 15 && r <= 900 ? Math.round(r) : null;
 }
@@ -33173,7 +33200,7 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
   // v3.642 (BL-58): no RPE load target on technique work, as computeSuggestedSet.
   const techniqueWork = typeof exerciseInfo !== 'undefined' && !!exerciseInfo[ex.name] && !!exerciseInfo[ex.name].technique;
   const rpeTargetRpe = (rpeCtx && !techniqueWork) ? rpeTargetForDay(rpeCtx, inDeloadWeek) : null; // v3.641 (BL-32): capped on an easier day
-  const easierCapped = !!(rpeCtx && rpeCtx.easier && rpeTargetRpe === EASIER_DAY_RPE && rpeTargetFor(rpeCtx.week, inDeloadWeek, rpeCtx.program, rpeCtx.category) > EASIER_DAY_RPE);
+  const easierCapped = !!(rpeCtx && rpeCtx.easier && rpeTargetRpe === EASIER_DAY_RPE && rpeTargetForDay({...rpeCtx, easier: null}, inDeloadWeek) > EASIER_DAY_RPE); // v3.815 (BL-139): the row's own RPE counts
   const rpeBadgeTarget = (loadSuggestionMode === 'rpe' && rpeCtx && rpeCtx.e1rm != null && rpeTargetRpe != null)
     ? loadForRpeTarget(rpeCtx.e1rm, parseBottomRep(ex.sets), rpeTargetRpe)
     : null;
@@ -34553,7 +34580,7 @@ async function renderWorkout(){
       // for every set of every exercise on the day.
       const rpeCtx = {e1rm: recentBestE1RM(pastSessions), stepE1rm: recentBestE1RM(pastSessions, {plain: true}), week: mesoWeek, program: activeProgram, category: exCategory, // v3.640 (BL-34)
         easier: easierToday ? (easierDayWhy || true) : null, // v3.641 (BL-32)
-        rowRpe: rowEffortTarget(ex) ? rowEffortTarget(ex).rpe : null}; // v3.815 (BL-139)
+        rowRpe: rowRpeShown(ex, activeProgram)}; // v3.815 (BL-139): only where the row shows its own label
       // v3.763 (BL-41): a top-single row's signal reads its back-offs (the single
       // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
       const topSingleRow = isTopSingleRow(ex, activeProgram);
@@ -37359,7 +37386,7 @@ function renderUpNext(){
   // The prescription span only (.ex-sets also carries the calorie tag).
   const header = (block && block.querySelector(`.exercise input[type=checkbox][data-idx="${exIdx}"]`) || {closest:()=>null}).closest('.exercise');
   const target = (header && header.querySelector('.ex-sets > span')) || (owner && owner.querySelector('.ex-sets > span'));
-  const rowNote = (header && header.querySelector('.ex-row-note')) || (owner && owner.querySelector('.ex-row-note'));
+  const rowNote = header && header.querySelector('.ex-row-note'); // this lift's own header, never a partner's in a superset
   if(coverNote && rowNote){ coverNote.textContent = rowNote.textContent; coverNote.hidden = false; } // v3.815 (BL-139)
   // The effort in BL-10's words: the row's own label carries them (rirLabelHtml).
   const rir = target && target.parentElement.querySelector('.ex-rir');
@@ -53165,6 +53192,8 @@ const EXERCISE_REGION_OVERRIDE = {
   'Feet-on Hang (open hand)': ['Hands/Fingers','Elbow/Wrist','Shoulder'], // as the hangboard moves
   'Neck Isometric (hand resistance)': ['Neck'], // as 4-Way Neck Isometric (hand or band)
   'Vest or Backpack Walk (hands free)': ['Shoulder','Lower Back'], // no grip; the straps press on the shoulders (BL-75)
+  'Shrug': ['Shoulder','Neck','Upper Back'], // v3.816 (BL-143): `shoulder`, but the load runs through the traps and neck
+  'Dead Hang': ['Hands/Fingers','Elbow/Wrist','Shoulder'], // v3.816 (BL-143): `pull`, but a hang loads the grip like the hangboard moves
   'Hangboard Max Hang':  ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Hangboard Repeaters': ['Hands/Fingers','Elbow/Wrist','Shoulder'],
   'Lock-off Hold':       ['Hands/Fingers','Elbow/Wrist','Shoulder'],
@@ -53262,6 +53291,7 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Single-Leg Calf Raise': SUB_CALF_HOLD, 'Heel Walk': null, 'Banded Dorsiflexion': null, // v3.570 (BL-60): as Calf Raise and Tibialis Raise
   'Hangboard Max Hang': SUB_FEET_ON_HANG, 'Hangboard Repeaters': SUB_FEET_ON_HANG, 'Lock-off Hold': SUB_FEET_ON_HANG,
   'Neck Bridges': SUB_NECK_ISO,
+  'Dead Hang': SUB_FEET_ON_HANG, 'Shrug': null, // v3.816 (BL-143): as the hangboard moves; no single swap fits a resting neck
   'Wall Squat (isometric)': null, // v3.759 (BL-40): no single swap fits a resting knee or hip; the row is still flagged
   'Wall Sit': null, // v3.786 (BL-124): as Wall Squat (isometric)
   '4-Way Neck Isometric (hand or band)': {name:'Chin Tucks', why:'gentle neck work with no resistance', for:['Neck']}, // v3.564 (BL-35)
