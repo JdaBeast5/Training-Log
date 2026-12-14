@@ -70,13 +70,13 @@ function hevyCsv(){
 }
 
 const IMPORT_FNS = ['parseExKey', 'normalizeExEntry', 'parseCsvText', 'importDateKey', 'parseWorkoutExport', 'buildImportNameIndex', 'refreshImportNameIndex',
-  'importEquipmentFits', 'matchImportName', 'planWorkoutImport', 'applyWorkoutImport', 'importedKeys', 'isMissedSet', 'dateKeyMinusDays', 'routineFromExport',
+  'importAliasFor' /* 2026-12-14 (v3.817, BL-144) */, 'importEquipmentFits', 'matchImportName', 'planWorkoutImport', 'applyWorkoutImport', 'importedKeys', 'isMissedSet', 'dateKeyMinusDays', 'routineFromExport',
   'renderImportReview', 'refreshImportedControls', 'escapeHtml', 'isBarbellExercise', 'canonicalExName'];
 const PROGRAM_FNS = ['isCustomProgramKey', 'newCustomProgramKey', 'makeCustomProgram', 'validateCustomProgramName', 'readCustomPrograms', 'writeCustomPrograms',
   'installCustomPrograms', 'createCustomProgram', 'saveActiveProgram', 'loadDayOrder', 'loadWeekProgress', 'renderTabs', 'enterProgram', 'customExStorageKey',
   'saveCustomExercises', 'routineDefaultName', 'routinePlate', 'importRoutineDate', 'renderImportRoutineSheet', 'showImportRoutineSheet', 'closeImportRoutineSheet',
   'makeImportedRoutine', 'wireImportRoutineSheet'];
-const CONSTS = ['RAW_PREFIX', 'programs', 'EXERCISE_CANONICAL', 'LB_PER_KG', 'IMPORTED_PREFIX', 'IMPORT_MONTHS', 'IMPORT_NAME_ALIASES', 'importSlug', 'BARBELL_EXERCISES',
+const CONSTS = ['RAW_PREFIX', 'programs', 'EXERCISE_CANONICAL', 'LB_PER_KG', 'IMPORTED_PREFIX', 'IMPORT_MONTHS', 'EXERCISE_ALIASES', 'DUMBBELL_LIFTS', 'BAR_OR_DB_LIFTS' /* 2026-12-14 (v3.817, BL-144) */, 'importSlug', 'BARBELL_EXERCISES',
   'ROUTINE_IMPORT_RECENT_DAYS' /* declares MIN_RECENT and LAST_N too */, 'importSkipText', 'CUSTOM_PROGRAM_MAX', 'CUSTOM_PROGRAM_MAX_DAYS',
   'CUSTOM_PROGRAM_KEY', 'CUSTOM_PROGRAM_PREFIX', 'CUSTOM_PLATES', 'IR_TICK'];
 

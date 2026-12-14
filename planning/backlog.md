@@ -8888,7 +8888,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Risk:** low. Content only.
 - **Status:** done (v3.816, PR #449). Owner 2026-12-13. The exercise-auditor reviews the cues in the PR. **Slot 97k14.**
 
-### BL-144: Import aliases: "chin up" is a Chin-up, and "Lateral Raise (Dumbbell)" matches
+### BL-144: Import aliases: "chin up" is a Chin-up, and "Lateral Raise (Dumbbell)" matches — **done (v3.817, PR #450)**
 - **Why (exercise-auditor, spec §0):**
   - BL-29's alias `'chin up' → 'Pull-ups (or assisted)'` contradicts the library's own Chin-up.
   - `importEquipmentFits` treats any library name without a "DB" prefix as non-dumbbell, so Strong's "Lateral Raise (Dumbbell)" goes unmatched.
@@ -8900,7 +8900,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   4. Every alias target exists in the library (the alias-target test).
 - **Test plan:** extend the BL-29 import suite. **Sabotage:** restore the old chin-up alias, and criterion 1 fails.
 - **Risk:** low. It changes only how future imports match; logs already imported are untouched.
-- **Status:** ready. **Slot 97k15.**
+- **Status:** done (v3.817, PR #450). The builder search and BL-140's resolver still need to read EXERCISE_ALIASES (spec §3.3). Flagged: re-importing a file with chin-ups after v3.817 counts them twice (remedy: Remove imported history first). **Slot 97k15.**
 
 ### BL-145: Distance rows say "m" or "km", not "reps"
 - **Why (exercise-auditor, spec §0):** "1×5km" and "4×400m" give `getSetFieldUnit` → `'reps'`, including on the built-in "4×400m" rows.
