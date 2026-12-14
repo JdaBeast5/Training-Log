@@ -8481,7 +8481,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Test plan:** BL-137's generator test asserts the question appears.
 - **Files:** `tools/clinical/build-clinical-review.js` (the question table). No `index.html` change now.
 - **Risk:** none now.
-- **Status:** ready as a generator change inside BL-137. The app change is blocked on the clinician. **Slot 97x** (reserved for the follow-up).
+- **Status:** the generator part is done (PR #445, inside BL-137). The app change is blocked on the clinician. **Slot 97x** (reserved for the follow-up).
 
 ### BL-136: The pelvic-floor cue no longer says "like stopping urine" — **done (v3.812, PR #444)**
 - **Why:**
@@ -8500,7 +8500,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Owner wording:** the cue above. `WHATS_NEW`: 'The pelvic floor breath now uses the cue pelvic health physios recommend.'
 - **Status:** done (v3.812, PR #444). Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k8.**
 
-### BL-137: The clinical-review generator lives in `tools/clinical/`
+### BL-137: The clinical-review generator lives in `tools/clinical/` — **done (PR #445, no version)**
 - **Why:** the clinician's document must be regenerated after BL-129 to BL-136, and again whenever clinical text changes, without retyping anything. Today the generator sits in a session scratchpad.
 - **Change:**
   1. Add three files: `tools/clinical/build-clinical-review.js` (the session's script), `tools/clinical/reference.docx` (pandoc's page styling: landscape Letter, 0.75 in margins, 11 pt body, 10 pt tables, table borders) and `tools/clinical/README.md` (the how-to below).
@@ -8522,7 +8522,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Test plan:** the new suite runs in `--check` mode only (no pandoc needed), so `check.sh` and the full suite stay runnable anywhere.
 - **Files:** `tools/clinical/*` (3 files), `.gitignore`, the test. No `index.html` or `sw.js` change, so no version bump.
 - **Risk:** none to the app. The script `require`s `testHelpers.js` from the repo root, so it breaks if that file moves; the test catches that.
-- **Status:** ready. A planning-side item; the builder may take it any time. **Slot 97k9.**
+- **Status:** done (PR #445; no app change, no version). Built from the coordinator's push of the script (claude/planning-clinical-generator). **Slot 97k9.**
 
 ## Bring your own routine, part 2: your week and your document (design-engineer, 2026-12-13, against v3.798)
 
