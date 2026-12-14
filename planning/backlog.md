@@ -8225,7 +8225,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (`@font-face`, 35066–35071, the `display` helpers at 35248 and 35427; `APP_VERSION`; `WHATS_NEW`), `sw.js`, `test-share-card-format.js`, `test-bib-card.js`.
 - **Risk:** low. If "Archivo Display" fails to load, the fallback is today's look.
 - **`WHATS_NEW`:** 'Share cards use the same tall, narrow numbers as Today.'
-- **Status:** ready. Owner 2026-12-13. Roadmap slot 97k. Every card style below builds on it.
+- **Status:** done (v3.804, PR #436, 2026-12-14); unverified on iPhone (the owner shares a card after merge). Review fix: the font list is `"Archivo Display", Geist, sans-serif` (no plain Archivo, which would draw full width if the 68% face were late). Was: ready. Owner 2026-12-13. Roadmap slot 97k. Every card style below builds on it.
 
 ### MKT-25: Pick which card to share (a swipeable set of styles)
 - **Why (owner, 2026-12-13):** "like Spotify where it gives different options do shareable views, so the person can pick which one to share." People share what flatters their session. A picker lets a PR day lead with plates and a streak day with steps, while every card stays honest (MKT-02's no-body-data rule and MKT-16's no-total-load rule hold for every style).
