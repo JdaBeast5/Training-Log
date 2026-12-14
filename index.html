@@ -8283,7 +8283,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.812';
+const APP_VERSION = '3.813';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10580,6 +10580,9 @@ const WHATS_NEW = {
   ]},
   '3.812': { headline: 'A better pelvic floor cue', points: [
     'The pelvic floor breath now uses the cue pelvic health physios recommend.',
+  ]},
+  '3.813': { headline: 'Groundwork for your week', points: [
+    'Mostly behind the scenes: your own routines can now hold a weekly plan. Choosing the weekdays arrives with the week view.',
   ]},
 };
 
@@ -17800,7 +17803,11 @@ function newCustomProgramKey(){
 // consumer needs to know which kind it is holding.
 // v3.745 (UX-74): `days` (optional, [{sub}]) names each day; a day without
 // a name stays "Your session".
-function makeCustomProgram(name, dayCount, days){
+// v3.813 (BL-138): `schedule` (optional, {mode:'weekdays'|'order', week:[dayId|null
+// ×7]}, Monday first) is written when given. Absent means 'order', today's
+// behaviour, so no migration. A null weekday is a rest day: one rest day object
+// is added, and scheduledDayFor maps the nulls to it; the stored week keeps null.
+function makeCustomProgram(name, dayCount, days, schedule){
   const label = String(name || '').trim().slice(0, 40);
   const n = Math.max(1, Math.min(CUSTOM_PROGRAM_MAX_DAYS, Number(dayCount) || 0));
   const out = {};
@@ -17813,7 +17820,67 @@ function makeCustomProgram(name, dayCount, days){
     };
   }
   // v3.704 (BL-88): runs as written; BL-89's switch turns blocks on.
-  return {label, short: 'Your own program · ' + n + ' day' + (n === 1 ? '' : 's'), days: out, custom: true, blocks: false};
+  const def = {label, short: 'Your own program · ' + n + ' day' + (n === 1 ? '' : 's'), days: out, custom: true, blocks: false};
+  const sched = schedule && typeof cleanRoutineSchedule === 'function' ? cleanRoutineSchedule(schedule, out) : null;
+  if(sched){
+    def.schedule = sched;
+    if(sched.mode === 'weekdays' && sched.week.includes(null)) out['d' + (n + 1)] = customRestDay(n + 1);
+  }
+  return def;
+}
+// v3.813 (BL-138): the rest day a schedule's empty weekdays map to.
+function customRestDay(pos){
+  // The note is what renderWorkout's rest branch prints (authored rest days carry one).
+  return {label: 'Day ' + pos, sub: 'Rest', rest: true, plate: 'p-off', plateNum: 'OFF', duration: '', exercises: [],
+    note: 'Rest day in your week. No training planned: an easy walk, your steps and a good night\'s sleep are enough.'};
+}
+// v3.813 (BL-138): a schedule as stored, or null. Each weekday is a training
+// day's id or null; any other id (a day that's gone) becomes null.
+function cleanRoutineSchedule(schedule, days){
+  if(!schedule || (schedule.mode !== 'weekdays' && schedule.mode !== 'order') || !Array.isArray(schedule.week) || schedule.week.length !== 7) return null;
+  const week = schedule.week.map(id => (id && days[id] && !days[id].rest) ? id : null);
+  return {mode: schedule.mode, week};
+}
+// v3.813 (BL-138): the day a schedule picks for a date (YYYY-MM-DD), or null,
+// which means "leave activeDay alone" ('order' mode, or no schedule).
+function scheduledDayFor(def, dateKey){
+  if(!def || !def.schedule || def.schedule.mode !== 'weekdays' || !Array.isArray(def.schedule.week) || !def.days) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || ''));
+  if(!m) return null;
+  const id = def.schedule.week[(new Date(+m[1], +m[2] - 1, +m[3]).getDay() + 6) % 7];
+  if(id) return def.days[id] && !def.days[id].rest ? id : null;
+  return Object.keys(def.days).find(k => def.days[k].rest) || null;
+}
+// v3.813 (BL-138): a hand pick (a tab or the day sheet) wins for that date.
+function schedulePickKey(program){ return 'schedule-pick:' + program; }
+async function noteSchedulePick(){
+  if(!scheduledDayFor(programs[activeProgram], getTodayKey())) return; // only a scheduled routine records one
+  try{ await window.storage.set(schedulePickKey(activeProgram), getTodayKey()); }catch(e){}
+}
+// Moves activeDay to today's scheduled day, unless there's no schedule, or a
+// hand pick was made today. Returns true when it moved.
+// The resume path follows the schedule only after the app has been away for a
+// while (overnight), never in the middle of a session that crosses midnight.
+const SCHEDULE_RESUME_AWAY_MS = 2 * 60 * 60 * 1000;
+let scheduleHiddenAt = null;
+function scheduleResumeAllowed(now){
+  return scheduleHiddenAt != null && now - scheduleHiddenAt >= SCHEDULE_RESUME_AWAY_MS;
+}
+async function applyScheduledDay(){
+  const today = getTodayKey();
+  const pick = scheduledDayFor(programs[activeProgram], today);
+  if(!pick || !dayOrder.includes(pick)) return false;
+  let handPicked = false;
+  try{ const r = await window.storage.get(schedulePickKey(activeProgram)); handPicked = !!r && r.value === today; }catch(e){}
+  if(handPicked){
+    // Today's hand-picked day is the stored active day (the tab saved both).
+    const was = activeDay;
+    if(typeof loadActiveDayForCurrentProgram === 'function') await loadActiveDayForCurrentProgram();
+    return activeDay !== was;
+  }
+  if(activeDay === pick) return false;
+  activeDay = pick;
+  return true;
 }
 
 function validateCustomProgramName(name, existingLabels){
@@ -17868,7 +17935,7 @@ async function loadAndInstallCustomPrograms(){
 
 // v3.745 (UX-74): `days` (optional, [{sub, exercises:[{name, sets}]}]) names
 // the days and saves each day's list where the add form writes it.
-async function createCustomProgram(name, dayCount, days){
+async function createCustomProgram(name, dayCount, days, schedule){
   const map = await readCustomPrograms();
   if(Object.keys(map).length >= CUSTOM_PROGRAM_MAX){
     return {ok:false, error:'You already have ' + CUSTOM_PROGRAM_MAX + ' of your own programs. Delete one to add another.'};
@@ -17878,12 +17945,12 @@ async function createCustomProgram(name, dayCount, days){
   if(!check.ok) return check;
 
   const key = newCustomProgramKey();
-  const def = makeCustomProgram(check.value, dayCount, days);
+  const def = makeCustomProgram(check.value, dayCount, days, schedule);
   map[key] = def;
   await writeCustomPrograms(map);
   installCustomPrograms(map);
   if(Array.isArray(days)){
-    for(let i = 0; i < Object.keys(def.days).length; i++){
+    for(let i = 0; i < Object.keys(def.days).filter(id => !def.days[id].rest).length; i++){
       const list = days[i] && Array.isArray(days[i].exercises) ? days[i].exercises : [];
       if(list.length) await saveCustomExercises(key, 'd' + (i + 1), list);
     }
@@ -18734,7 +18801,7 @@ function renderCustomProgramList(){
   const keys = Object.keys(programs).filter(isCustomProgramKey);
   const full = keys.length >= CUSTOM_PROGRAM_MAX;
   el.innerHTML = keys.map(k => {
-    const n = Object.keys(programs[k].days).length;
+    const n = Object.keys(programs[k].days).filter(id => !programs[k].days[id].rest).length; // v3.813 (BL-138): a schedule's rest day isn't a workout
     const meta = `${n} day${n === 1 ? '' : 's'}${k === activeProgram ? ' · in use' : ''}`;
     return `<button type="button" class="rb-routine-row" data-prog-key="${escapeHtml(k)}"><span class="rb-routine-label">${escapeHtml(programs[k].label)}</span>`
       + `<span class="rb-routine-meta">${meta}</span>${RB_CHEVRON}</button>`;
@@ -18752,6 +18819,8 @@ async function enterProgram(key){
   activeDay = 'd1';
   await saveActiveProgram();
   await loadDayOrder();
+  if(typeof applyScheduledDay === 'function') await applyScheduledDay(); // v3.813 (BL-138): today's scheduled day, not Day 1
+  if(!dayDefs[activeDay]) activeDay = dayOrder[0]; // v3.813 (BL-138): an edited routine can have no d1
   await loadWeekProgress();
   renderTabs();
   renderWorkout();
@@ -18871,8 +18940,9 @@ async function openRoutineBuilder(from, key){
     const ids = Object.keys(programs[key].days);
     const days = [];
     for(const id of ids){
+      if(programs[key].days[id].rest) continue; // v3.813 (BL-138): the schedule's rest day isn't edited as a day
       const sub = programs[key].days[id].sub;
-      days.push({sub: sub === 'Your session' ? '' : (sub || ''), exercises: (await getCustomExercises(key, id)).map(e => ({...e}))});
+      days.push({id, sub: sub === 'Your session' ? '' : (sub || ''), exercises: (await getCustomExercises(key, id)).map(e => ({...e}))}); // v3.813 (BL-138): the id keeps its lists and history
     }
     routineDraft = {key, from, name: programs[key].label, days};
     routineScreen = {view: 'summary', day: 0};
@@ -18989,12 +19059,57 @@ function renderRoutineSummary(){
 
 // An edit keeps the routine's key, its switch and any other field; days past
 // the new count lose their lists, as deleting the routine does.
-async function updateCustomProgram(key, name, days){
+// v3.813 (BL-138): days that carry an `id` keep it (its custom-ex: list and its
+// ex: history stay with it); a day without one takes the next unused dN past
+// every id the routine has had; a dropped id's list is deleted. Drafts without
+// ids save by position, as before. `schedule` undefined keeps the stored one.
+async function updateCustomProgram(key, name, days, schedule){
   const map = await readCustomPrograms();
   if(!map[key] || !programs[key]) return {ok:false, error:'That routine is gone.'};
   const labels = Object.keys(programs).filter(k => k !== key).map(k => programs[k].label);
   const check = validateCustomProgramName(name, labels);
   if(!check.ok) return check;
+  // A draft without ids over a routine with a rest day: give its days the
+  // training days' ids in order, so the rest day is never merged into one.
+  const oldDays = map[key].days || {};
+  if(!days.some(d => d && d.id) && Object.keys(oldDays).some(id => oldDays[id].rest)){
+    const trainIds = Object.keys(oldDays).filter(id => !oldDays[id].rest);
+    days = days.map((d, i) => trainIds[i] ? {...(d || {}), id: trainIds[i]} : d);
+  }
+  if(days.some(d => d && d.id)){
+    const old = map[key].days || {};
+    const n = Math.max(1, Math.min(CUSTOM_PROGRAM_MAX_DAYS, days.length));
+    const fresh = makeCustomProgram(check.value, n, days);
+    const idNum = id => Number(String(id).slice(1)) || 0;
+    // Past every id the routine has had: one dropped earlier may still own
+    // ex: history or a week tick, which a new day must not inherit.
+    const usedIds = [...Object.keys(old)];
+    for(const pre of ['ex:' + key + ':', 'week-checked:' + key + ':', 'custom-ex:' + key + ':']){
+      try{ const res = await window.storage.list(pre); (res && res.keys || []).forEach(k => { const m = /^(d\d+)(?::|$)/.exec(k.slice(pre.length)); if(m) usedIds.push(m[1]); }); }catch(e){}
+    }
+    let next = Math.max(0, ...usedIds.map(idNum)) + 1;
+    const ids = days.slice(0, n).map(d => (d && d.id && old[d.id] && !old[d.id].rest) ? d.id : 'd' + (next++));
+    const merged = {};
+    ids.forEach((id, i) => {
+      const f = fresh.days['d' + (i + 1)];
+      merged[id] = old[id] ? {...old[id], label: f.label, sub: f.sub} : f;
+    });
+    const want = schedule === undefined ? map[key].schedule : schedule;
+    const sched = want && typeof cleanRoutineSchedule === 'function' ? cleanRoutineSchedule(want, merged) : null;
+    if(sched && sched.mode === 'weekdays' && sched.week.includes(null)){
+      const restId = Object.keys(old).find(id => old[id].rest) || 'd' + (next++);
+      merged[restId] = customRestDay(ids.length + 1);
+    }
+    const def = {...map[key], label: fresh.label, short: fresh.short, days: merged};
+    if(sched) def.schedule = sched; else delete def.schedule;
+    map[key] = def;
+    await writeCustomPrograms(map);
+    programs[key] = def;
+    for(let i = 0; i < ids.length; i++) await saveCustomExercises(key, ids[i], (days[i] && days[i].exercises) || []);
+    for(const id of Object.keys(old)) if(!merged[id]){ try{ await window.storage.delete(customExStorageKey(key, id)); }catch(e){} }
+    exerciseLocationIndex = null;
+    return {ok:true, key, def};
+  }
   const fresh = makeCustomProgram(check.value, days.length, days);
   const old = map[key].days || {};
   const merged = {};
@@ -19020,7 +19135,7 @@ async function startRoutine(){
   if(!d.key || res.key === activeProgram) await enterProgram(res.key);
   if(from === 'firstrun'){
     // What finishQuickStart does for the days; the goal is left as Skip leaves it.
-    await saveDaysPerWeekPref(Object.keys(res.def.days).length);
+    await saveDaysPerWeekPref(Object.keys(res.def.days).filter(id => !res.def.days[id].rest).length);
     closeQuickStart();
   }
   closeRoutineBuilder();
@@ -29761,7 +29876,9 @@ async function loadDayOrder(){
     const res = await window.storage.get(`day-order:${activeProgram}`);
     if(res && res.value){
       const saved = JSON.parse(res.value);
-      if(Array.isArray(saved) && saved.length === Object.keys(dayDefs).length){
+      // v3.813 (BL-138): and the same ids. A routine's ids can change (a day
+      // dropped, another added) without changing the count.
+      if(Array.isArray(saved) && saved.length === Object.keys(dayDefs).length && saved.every(id => dayDefs[id])){
         dayOrder = saved;
       }
     }
@@ -30004,6 +30121,7 @@ function renderTabs(){
       if(reorderMode) return;
       activeDay = id; renderTabs(); renderWorkout();
       saveActiveDay();
+      if(typeof noteSchedulePick === 'function') noteSchedulePick(); // v3.813 (BL-138): a hand pick wins for today
     };
     tab.onkeydown = (e)=>{
       if(e.key === 'Enter' || e.key === ' '){
@@ -57193,6 +57311,7 @@ if(activeUserId){
     await loadDayOrder();
     await loadWeekProgress();
     await loadActiveDayForCurrentProgram();
+    await applyScheduledDay(); // v3.813 (BL-138): a scheduled routine opens on today's day
     renderTabs();
     renderWorkout();
     renderDaysPerWeekWarning();
@@ -57265,10 +57384,12 @@ if(activeUserId){
     }
     lastKnownDateKey = nowKey;
     renderStreak();
+    if(scheduleResumeAllowed(Date.now()) && await applyScheduledDay()) renderTabs(); // v3.813 (BL-138): the new day's scheduled workout, after a long time away
     renderWorkout();
     renderTodayInsights();
   }
   document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState === 'hidden') scheduleHiddenAt = Date.now(); // v3.813 (BL-138)
     if(document.visibilityState === 'visible') refreshOnResume();
   });
   window.addEventListener('focus', refreshOnResume);
