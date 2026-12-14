@@ -8568,7 +8568,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 <!-- superseded order line kept below for reference -->
 **Order:** BL-138, UX-116, BL-139, UX-117, BL-140, UX-118, UX-120, then BL-141, UX-119, BL-142 and UX-121, each independent. No item may raise a count in `test-tap-counts.js`.
 
-### BL-138: Your week: a routine can run on set weekdays, and Today opens on today's workout — **stored-data change**
+### BL-138: Your week: a routine can run on set weekdays, and Today opens on today's workout — **done (v3.813, PR #446)**
 - **Why:**
   - The owner's pick 1. A split is written as "Mon Push, Tue Pull, Wed Rest". Today the lifter has to pick the day by hand every time (`saveActiveDay` 29623), and nothing in the app maps a weekday to a day.
   - **Benchmark:** Hevy and Strong keep routines as a list with no calendar *(per `research.md`; check before quoting)*. A set week, with Today opening on it, is the one-better.
@@ -8615,7 +8615,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   - the new `schedule` field and `rest:true` custom days in `custom-programs`;
   - the new `schedule-pick:<program>` key in `window.storage`;
   - no migration.
-- **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k10.**
+- **Status:** ready. Owner 2026-12-13 approved the feature ("Offer both", before launch). **Stored-data change:** the owner confirms it in the builder session before the build, with the sentence in the roadmap note. **Slot 97k10.** Owner confirmed in the builder session 2026-12-14 ("Go", with BL-139). **done (v3.813, PR #446).** Its What's New sentence ("set Monday to Push…") moves to UX-116, since no screen sets weekdays until then.
 
 ### UX-116: The week view: Mon to Sun, set weekdays or in order, copy a day
 - **Why:** frame 1. The week is the unit the owner described. The builder today starts at "Day 1" and has no week (`renderRoutineDay` 18705, `renderRoutineSummary` 18776).
