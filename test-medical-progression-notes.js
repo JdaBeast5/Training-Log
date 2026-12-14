@@ -45,10 +45,20 @@ test('criterion 1: every other MEDICAL_STYLES day, and these days\' other fields
   const r = med(`const out = {};
     for(const [k, st] of Object.entries(MEDICAL_STYLES)) for(const [d, day] of Object.entries(st.days || {})){
       if(k === 'hypertension' && ['d2', 'd5', 'd6'].includes(d)){ const {exercises, duration, ...rest} = day; out[k + '/' + d + '/meta'] = rest; }
+      else if(k === 'rehabShoulder' && d === 'd1'){
+        // 2026-12-14 (v3.809, BL-132): Day 1's Wall Slides read "2×10 (below shoulder height)"
+        // (test-clinical-content-fixes.js); hashed as v3.758 had it, so nothing else may move.
+        const ex = day.exercises.map(e => ({...e}));
+        out.__bl132 = ex[1].name === 'Wall Slides' && ex[1].sets === '2×10 (below shoulder height)';
+        ex[1].sets = '2×10';
+        out[k + '/' + d] = {...day, exercises: ex};
+      }
       else out[k + '/' + d] = day;
     }
     for(const [k, st] of Object.entries(MEDICAL_STYLES)){ const {days, ...rest} = st; out[k + '/style'] = rest; }
     __capture.push(out);`);
+  assert.strictEqual(r.__bl132, true, 'anchor: BL-132\'s one row found as it now reads');
+  delete r.__bl132;
   assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(r)).digest('hex'), 'a434105f466975d9efa77824b2ae065c8767a4f66ac816ddd522f3b76ffd1f85');
 });
 
