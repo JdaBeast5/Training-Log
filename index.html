@@ -1386,12 +1386,14 @@
   }
   .supplement-row:last-child{border-bottom:none;}
   .supplement-row .supplement-check{
-    width:22px; height:22px; border-radius:50%; border:1.5px solid var(--line-bright);
+    width:22px; height:22px; border-radius:50%; border:1.5px solid var(--text-3); /* v3.803 (UX-122): the field boundary, as UX-115's boxes (was --line-bright) */
     display:flex; align-items:center; justify-content:center; font-size:13px; color:transparent; flex:0 0 auto;
     transition:background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
+  /* v3.803 (UX-122, owner: the supplements' old look): ticked is UX-42's ink
+     selection, as UX-115's condition boxes (was a green fill and ring). */
   .supplement-row.done .supplement-check{
-    background:var(--spot-green); border-color:var(--plate-green); color:var(--on-green);
+    background:var(--text); border-color:var(--text); color:var(--surface-1);
   }
   /* .supplement-label, not span:last-child — a row can now have a THIRD
      flex child (the "ask your coach" button below), which would otherwise
@@ -2732,8 +2734,9 @@
   }
   .show-more-btn:active{opacity:0.6;}
   .usda-search-btn, .dsld-search-btn{
-    width:100%; margin-top:10px; padding:10px; background:var(--surface2); border:1px solid rgba(var(--plate-teal-rgb),0.4);
-    border-radius:var(--radius-md); color:var(--plate-teal); font-size:12.5px; font-weight:600; cursor:pointer;
+    /* v3.803 (UX-122): the ink (was teal text and a teal border) */
+    width:100%; margin-top:10px; padding:10px; background:var(--surface2); border:1px solid var(--text-3);
+    border-radius:var(--radius-md); color:var(--text); font-size:12.5px; font-weight:600; cursor:pointer;
     font-family:var(--font-sans); letter-spacing:-0.005em; text-align:center;
     transition:border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
@@ -8263,7 +8266,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.802';
+const APP_VERSION = '3.803';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10530,6 +10533,9 @@ const WHATS_NEW = {
   ]},
   '3.802': { headline: 'Checkboxes you can see', points: [
     'The health conditions in Your Profile have real checkboxes, filled in ink when ticked.',
+  ]},
+  '3.803': { headline: 'Supplements in ink', points: [
+    'A ticked supplement fills in ink, like the condition boxes in Your Profile, and the database search buttons drop their teal.',
   ]},
 };
 
