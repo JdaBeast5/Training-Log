@@ -1074,6 +1074,8 @@
   #todayView #workoutCard.is-rest-day #addCustomExerciseBtn,
   #todayView #workoutCard.is-rest-day #customExerciseForm{display:none;}
   .cover-lift-row{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-top:8px;}
+  .cover-note{margin:2px 0 0; font-size:15px; line-height:1.35; color:var(--text-2);} /* v3.815 (BL-139) */
+  .cover-note[hidden]{display:none;}
   .cover-lift{font-size:22px; font-weight:600; letter-spacing:-0.01em; line-height:1.2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .cover-of{font-size:var(--meta-on-spot); font-weight:600; white-space:nowrap;}
   /* v3.669 (UX-70): "Target" over a numeral that is the prescription, not a set to log. */
@@ -6325,6 +6327,8 @@
       <h2 class="cover-lift" id="upNextLift"></h2>
       <span class="cover-of" id="upNextLabel"></span>
     </div>
+    <!-- v3.815 (BL-139): the row's own note ("pause on chest"), under the lift's name. -->
+    <p class="cover-note" id="upNextNote" hidden></p>
     <p class="cover-rx" id="upNextTarget"></p>
     <!-- v3.748 (UX-94): a round group's rounds, one segment each (done, now, to come). -->
     <div class="cover-rounds" id="upNextRounds" aria-hidden="true" hidden></div>
@@ -8330,7 +8334,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.814';
+const APP_VERSION = '3.815';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10634,6 +10638,9 @@ const WHATS_NEW = {
   '3.814': { headline: 'Your routine follows your week', points: [
     'Your own routine can follow your week: set Monday to Push and Today opens on Push every Monday.',
     'Copy a workout to another day as the same workout, or as a separate copy for a heavy and a light day.',
+  ]},
+  '3.815': { headline: 'Groundwork for your own targets', points: [
+    'Mostly behind the scenes: a lift in your own routine can now hold its own rest, effort target and note. Setting them arrives with the new day editor.',
   ]},
 };
 
@@ -31682,6 +31689,8 @@ async function applyExerciseSubs(exercises, program, dayId){
       // restores the old prescription, so new sets match the ones on that key.
       const sets = (subName === ex.legacyName && ex.legacySets) ? ex.legacySets : ex.sets;
       exercises[i] = {...ex, name: subName, sets, __originalName: ex.name, __isSubbed: true};
+      // v3.815 (BL-139): a row's own rest, effort and note were written for that lift, not its swap.
+      delete exercises[i].rest; delete exercises[i].effort; delete exercises[i].note;
     }
   }));
 }
@@ -32405,7 +32414,10 @@ async function easierDayToday(){
 }
 // The day's target: rpeTargetFor, capped at 8 on an easier day (rpeCtx.easier).
 function rpeTargetForDay(rpeCtx, inDeload){
-  const t = rpeTargetFor(rpeCtx.week, inDeload, rpeCtx.program, rpeCtx.category);
+  // v3.815 (BL-139): a row's own RPE (rpeCtx.rowRpe) replaces the week's, outside a deload.
+  let t = rpeTargetFor(rpeCtx.week, inDeload, rpeCtx.program, rpeCtx.category);
+  // Not where the app sets no RPE target (speed work), and never past the clinical cap.
+  if(t != null && rpeCtx.rowRpe != null && !inDeload) t = (rpeCtx.program === 'medical' || rpeCtx.program === 'senior') ? Math.min(rpeCtx.rowRpe, 7) : rpeCtx.rowRpe;
   return (t != null && rpeCtx.easier && t > EASIER_DAY_RPE) ? EASIER_DAY_RPE : t;
 }
 
@@ -32878,6 +32890,32 @@ const RIR_NO_LABEL_CATEGORIES = ['cardio', 'core', 'grapple']; // v3.785 (BL-123
 // v3.808 (BL-131): the Achilles protocol is a fixed 15 with discomfort
 // expected (Alfredson 1998); its cue carries the pain rule, so no effort label.
 const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop/i;
+// v3.815 (BL-139): a row's own effort target, {kind:'rpe'|'rir', min, max}
+// (RPE 5-10, RIR 0-5), as a label in BL-10's shape; null when absent or invalid.
+function rowEffortTarget(ex){
+  const e = ex && ex.effort;
+  if(!e || (e.kind !== 'rpe' && e.kind !== 'rir')) return null;
+  const blank = v => v == null || String(v).trim() === '';
+  if(blank(e.min) || (e.max !== undefined && blank(e.max))) return null; // an empty field is no target, never "0 RIR"
+  const lo = Number(e.min), hi = Number(e.max != null ? e.max : e.min);
+  const [a, z] = e.kind === 'rpe' ? [5, 10] : [0, 5];
+  if(!(lo >= a && hi <= z && lo <= hi)) return null;
+  const span = lo === hi ? `${lo}` : `${lo}–${hi}`;
+  const rir = e.kind === 'rpe' ? [10 - hi, 10 - lo] : [lo, hi];
+  const rirSpan = rir[0] === rir[1] ? `${rir[0]}` : `${rir[0]}–${rir[1]}`;
+  const stop = `top ${rirSpan} rep${rir[1] === 1 ? '' : 's'} short`;
+  return {short: e.kind === 'rpe' ? `RPE ${span}` : `${span} RIR`, words: e.kind === 'rpe' ? `RPE ${span}: s${stop}` : `S${stop}`,
+    rpe: e.kind === 'rpe' ? hi : 10 - lo};
+}
+// v3.815 (BL-139): the label shown for a row: its own target where it has one,
+// except in a deload week (BL-88's rules cap it) or on a clinical program (SAF-1's
+// caps hold). targetRirLabel stays the program's band, which the drop set, the
+// cover's drop offer and the weekly volume check compare by identity.
+function effortLabelFor(ex, program, inDeload){
+  const own = typeof rowEffortTarget === 'function' ? rowEffortTarget(ex) : null;
+  if(own && !inDeload && program !== 'medical' && program !== 'senior') return own;
+  return targetRirLabel(ex, program, inDeload);
+}
 function targetRirLabel(ex, program, inDeload){
   const sets = ex && ex.sets;
   const tier = getRepRangeTier(sets);
@@ -32917,10 +32955,12 @@ function dropSetEligible(ex, program, inDeload){
 // v3.579 (BIZ-05): the starting-load hint on an exercise's very first set,
 // in BL-10's own words (one effort vocabulary). '' where BL-10 has no label
 // (cardio, timed, AMRAP) and for noWeight rows. UX-06a's cover reads this too.
-function firstSetHint(ex, program){
+// v3.815 (BL-139): `shown` is the row label's own words (its .ex-rir), so the
+// hint and the cover's target line always agree; "RPE 8: " is dropped from them.
+function firstSetHint(ex, program, shown){
   if(!ex || ex.noWeight) return '';
-  const t = targetRirLabel(ex, program);
-  if(!t) return '';
+  const t = shown ? {words: String(shown).replace(/^RPE [^:]+:\s*/, '')} : targetRirLabel(ex, program);
+  if(!t || !t.words) return '';
   return 'First time: pick a weight where you’d ' + t.words.charAt(0).toLowerCase() + t.words.slice(1);
 }
 
@@ -32928,7 +32968,7 @@ function firstSetHint(ex, program){
 // role="img" so VoiceOver reads the aria-label (the plain words), not the
 // visible RIR shorthand; a bare span's aria-label is ignored.
 function rirLabelHtml(ex, program, inDeload){
-  const t = targetRirLabel(ex, program, inDeload);
+  const t = typeof effortLabelFor === 'function' ? effortLabelFor(ex, program, inDeload) : targetRirLabel(ex, program, inDeload); // v3.815 (BL-139)
   if(!t) return '';
   return `<span class="ex-rir" role="img" aria-label="${escapeHtml(t.words)}">${escapeHtml(t.short)}</span>`;
 }
@@ -33031,7 +33071,14 @@ const REST_BY_UNIT = {
   clinicalEasy: {sec: 60, label: 'Easy reset · about 1 minute'}, // v3.806 (BL-129)
 };
 
+// v3.815 (BL-139): a row's own rest (seconds, 15 to 900), written in the
+// routine builder or an import; absent means the evidence-based default.
+function rowRestSeconds(ex){
+  const r = ex && Number(ex.rest);
+  return Number.isFinite(r) && r >= 15 && r <= 900 ? Math.round(r) : null;
+}
 function getDefaultRestSeconds(ex){
+  if(typeof rowRestSeconds === 'function' && rowRestSeconds(ex) != null) return rowRestSeconds(ex); // v3.815 (BL-139)
   // typeof-guarded (as BL-57), for suites that extract only this function.
   let unitKind = typeof restUnitKind === 'function' ? restUnitKind(ex) : null;
   if(typeof clinicalRestKind === 'function') unitKind = clinicalRestKind(ex, unitKind); // v3.806 (BL-129)
@@ -33054,6 +33101,7 @@ function getDefaultRestSeconds(ex){
 // look arbitrary. Mirrors getDefaultRestSeconds' own logic exactly so the
 // label always matches the number it's explaining.
 function getRestReasonLabel(ex){
+  if(typeof rowRestSeconds === 'function' && rowRestSeconds(ex) != null) return 'Your rest'; // v3.815 (BL-139)
   const info = ex && exerciseInfo[ex.name];
   const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category);
   const tier = getRepRangeTier(ex && ex.sets);
@@ -34504,7 +34552,8 @@ async function renderWorkout(){
       // the session list, and doing that inside the row loop would repeat it
       // for every set of every exercise on the day.
       const rpeCtx = {e1rm: recentBestE1RM(pastSessions), stepE1rm: recentBestE1RM(pastSessions, {plain: true}), week: mesoWeek, program: activeProgram, category: exCategory, // v3.640 (BL-34)
-        easier: easierToday ? (easierDayWhy || true) : null}; // v3.641 (BL-32)
+        easier: easierToday ? (easierDayWhy || true) : null, // v3.641 (BL-32)
+        rowRpe: rowEffortTarget(ex) ? rowEffortTarget(ex).rpe : null}; // v3.815 (BL-139)
       // v3.763 (BL-41): a top-single row's signal reads its back-offs (the single
       // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
       const topSingleRow = isTopSingleRow(ex, activeProgram);
@@ -34858,6 +34907,7 @@ async function renderWorkout(){
         <div class="ex-name-wrap">
           <div class="ex-name ${completed[i]?'done':''} ${hasSubs ? 'ex-name-swappable' : ''}">${escapeHtml(ex.name)}${swapIconHtml}${focusHtml}${subTagHtml}${ex.isCustom ? '<span class="super-tag custom-tag">Custom</span>' : ''}</div>
           ${ex.muscleAdjusted ? `<div class="ex-adjust-note">${escapeHtml(ex.muscleAdjusted.reason)}</div>` : ''}
+          ${ex.note && String(ex.note).trim() ? `<div class="ex-adjust-note ex-row-note">${escapeHtml(Array.from(String(ex.note).trim()).slice(0, 140).join(''))}</div>` : ''}<!-- v3.815 (BL-139): the row's own note -->
         </div>
         <div class="ex-sets"><span class="${ex.__overridden ? 'ex-sets-overridden' : ''}" ${ex.__overridden ? 'title="You changed this from the program default"' : ''}>${escapeHtml(ex.sets)}</span>${loadSuggestionMode === 'rpe' ? '' : rirLabelHtml(ex, activeProgram, inDeloadWeek)}</div>
         <div class="ex-now-meta">On the cover</div><!-- v3.643 (UX-36): shown in place of the chips and prescription while this row is on the cover -->
@@ -37213,6 +37263,8 @@ function renderUpNext(){
   if(!card || !list) return;
   const n = findNextSetRow(list);
   card.hidden = false;
+  const coverNote = document.getElementById('upNextNote'); // v3.815 (BL-139): set below for a set row only
+  if(coverNote){ coverNote.hidden = true; coverNote.textContent = ''; }
   // v3.748 (UX-94): the round track and "Log round" show only in a round group.
   { const t = document.getElementById('upNextRounds'), lr = document.getElementById('upNextRoundRow'); if(t) t.hidden = true; if(lr) lr.hidden = true; }
   { const ir = document.getElementById('upNextIntervalRow'); if(ir) ir.hidden = true; card._interval = null; } // v3.749 (UX-95)
@@ -37307,6 +37359,8 @@ function renderUpNext(){
   // The prescription span only (.ex-sets also carries the calorie tag).
   const header = (block && block.querySelector(`.exercise input[type=checkbox][data-idx="${exIdx}"]`) || {closest:()=>null}).closest('.exercise');
   const target = (header && header.querySelector('.ex-sets > span')) || (owner && owner.querySelector('.ex-sets > span'));
+  const rowNote = (header && header.querySelector('.ex-row-note')) || (owner && owner.querySelector('.ex-row-note'));
+  if(coverNote && rowNote){ coverNote.textContent = rowNote.textContent; coverNote.hidden = false; } // v3.815 (BL-139)
   // The effort in BL-10's words: the row's own label carries them (rirLabelHtml).
   const rir = target && target.parentElement.querySelector('.ex-rir');
   // v3.670 (UX-71, B8): the unit the program wrote ("4 × 45 s", "20 min"); "reps" only on rep work.
@@ -37331,7 +37385,7 @@ function renderUpNext(){
   if(why){ why.textContent = (chip && chip._values && chip._values.why) || ''; why.hidden = !why.textContent; }
   // A first-ever exercise: BIZ-05's starting-load hint, as the set sheet shows it.
   const fresh = !!(block && block.dataset.firstTime === '1') && ![...block.querySelectorAll('.set-row .ex-reps')].some(inp => inp.value !== '');
-  hint.textContent = fresh ? firstSetHint({name: n.name.trim(), sets: target ? target.textContent.trim() : '', noWeight: !n.row.querySelector('.ex-weight')}, activeProgram) : '';
+  hint.textContent = fresh ? firstSetHint({name: n.name.trim(), sets: target ? target.textContent.trim() : '', noWeight: !n.row.querySelector('.ex-weight')}, activeProgram, rir ? rir.getAttribute('aria-label') : null) : '';
   hint.hidden = !hint.textContent;
   renderCoverCaution(caution, block, exIdx);
   renderCoverChips(block, exIdx);
@@ -38470,7 +38524,8 @@ function openSetSheet(row, chip){
   const hintEl = document.getElementById('setSheetHint');
   if(hintEl){
     const fresh = !!(holder && holder.dataset.firstTime === '1') && ![...holder.querySelectorAll('.set-row .ex-reps')].some(inp => inp.value !== '');
-    const hint = fresh ? firstSetHint({name: owner, sets: presc ? presc.textContent.trim() : '', noWeight: !has('weight')}, activeProgram) : '';
+    const shownRir = presc && presc.parentElement.querySelector('.ex-rir'); // v3.815 (BL-139): the label the row shows
+    const hint = fresh ? firstSetHint({name: owner, sets: presc ? presc.textContent.trim() : '', noWeight: !has('weight')}, activeProgram, shownRir ? shownRir.getAttribute('aria-label') : null) : '';
     hintEl.textContent = hint;
     hintEl.hidden = !hint;
   }
