@@ -8694,7 +8694,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** BL-139's fields only.
 - **Status:** done (v3.818, PR #451). Sets × reps stays one field (BL-91's string), not two. Carries BL-139's What's New. **Slot 97k13.**
 
-### BL-140: Read a written routine: text in, a draft out
+### BL-140: Read a written routine: text in, a draft out — **done (v3.819, PR #452)**
 - **Why:** the owner's upload ask. BL-94 parked paste until it could share one parser with MKT-10. The owner's 2026-12-13 pick brings paste forward, so this **is** that one parser, and MKT-10 reuses it.
 - **Change:**
   1. **A pure function, `parseRoutineText(text)`,** returns `{days:[{sub, weekday|null, exercises:[{name, sets, …fields, group, src, match:'exact'|'likely'|'none', candidates:[…]}]}], skipped:[{src, reason}], schedule}`. The grammar, the field parsing and what counts as "likely" are all per the auditor's spec.
@@ -8706,7 +8706,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (beside `matchExerciseNames`), `sw.js`, the test.
 - **Risk:** low (pure).
 - **Stored data:** none.
-- **Status:** ready. It un-parks BL-94 (owner approved paste, 2026-12-13); MKT-10 reuses this parser when it builds. **Slot 97k16.**
+- **Status:** done (v3.819, PR #452). The output follows the fixtures' shape (the auditor's spec), not the card's sketch. No UI: UX-118 builds the paste screen on it. It un-parks BL-94 (owner approved paste, 2026-12-13); MKT-10 reuses this parser when it builds. **Slot 97k16.**
 
 ### UX-118: Bring your routine: Paste, and a review where nothing saves until Start
 - **Why:** frames 3 and 4. A wrong match saved silently would corrupt history, so every line is shown before anything is saved.
