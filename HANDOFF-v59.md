@@ -2139,3 +2139,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.801 UX-114 (PR #432):** the Settings picker-row select rule now has a #profileCard override; test-profile-form-layout.js is the fourth Playwright suite (setup copied again, still flagged). Next: UX-115 (condition checkboxes; draw the ink fill directly, accent-color doesn't reach appearance:none).
 - **v3.802 UX-115 (PR #433):** condition checkboxes sized and inked. Next in order: MKT-24 (share cards in the app's display face on iPhone), then the picker MKT-25..30.
 - **v3.803 UX-122 (PR #434, on #433):** supplements in ink (owner request). New backlog id UX-122 (UX-116 is the week view; don't confuse them).
+- **v3.804 MKT-24 (PR #436):** cards draw with "Archivo Display" (68% face). **Unverified on iPhone:** the owner shares a card after merge. Next: MKT-25 (the card picker).
