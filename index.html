@@ -8400,7 +8400,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.821';
+const APP_VERSION = '3.822';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10728,6 +10728,9 @@ const WHATS_NEW = {
   '3.821': { headline: 'Edit your routine from its week', points: [
     'Your own routine opens on its week, from Settings or from "Edit routine" under Today\'s days. It says when you started it and how many sessions you have logged.',
     'In order, it marks what you have done this week and what is next. Save changes, or Cancel to leave it as it was.',
+  ]},
+  '3.822': { headline: 'Bring your routine from a file', points: [
+    'Under Bring your routine, Upload a file reads a .txt, .csv or Word (.docx) file on your phone, nothing is sent, and shows every line for you to check before anything is saved.',
   ]},
 };
 
@@ -19682,6 +19685,7 @@ const RB_SVG = p => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" str
 const RB_IMPORT_ICON = {
   paste: RB_SVG('<rect x="6" y="4.5" width="12" height="16" rx="2"/><path d="M9.5 3.5h5v2.5h-5z"/><path d="M9 11h6M9 15h4"/>'),
   list: RB_SVG('<path d="M5 6h14M5 10h14M5 14h14M5 18h14M9 4v16"/>'),
+  file: RB_SVG('<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/>'), // v3.822 (BL-141)
   ok: RB_SVG('<circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16.5 9.5"/>'),
   warn: RB_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5"/><path d="M12 16.5v.01"/>'),
   bad: RB_SVG('<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>'),
@@ -19716,11 +19720,11 @@ function routineReviewFrom(parsed){
   return {days, skipped: parsed.unparsed.map(text => ({text, added: false})), mode: canWeekdays ? 'weekdays' : 'order', canWeekdays,
     warnings: parsed.warnings.slice(), planNotes: (parsed.planNotes || []).slice(), keep: parsed.saveDefault === 'save-keep-current-active' ? routineClinicalLabel() : null};
 }
-async function routineReadPaste(){
+async function routineReadPaste(source){
   const text = routineImport.text;
   let resting = [];
   try{ resting = await getRestingRegions(); }catch(e){}
-  const parsed = parseRoutineText(text, {source: 'paste', context: {activeProgram, restingRegions: resting}});
+  const parsed = parseRoutineText(text, {source: source || 'paste', context: {activeProgram, restingRegions: resting}}); // v3.822 (BL-141): a file says what it was
   routineImport.review = routineReviewFrom(parsed);
   routineImport.review.resting = resting;
   routineScreen = {view: 'review', day: 0};
@@ -19838,7 +19842,10 @@ function renderRoutineImport(){
     <h2 class="rb-h-big">Where is it written down?</h2>
     <p class="rb-lede">Bring it as it is. ${escapeHtml(APP_NAME)} reads it, matches each lift to the library, and shows you everything before anything is saved.</p>
     <button type="button" class="rb-src" id="rbSrcPaste"><span class="rb-src-ic">${RB_IMPORT_ICON.paste}</span><span class="rb-src-text"><b>Paste text</b><span>From Notes, a message, an email or a spreadsheet</span></span>${RB_CHEVRON}</button>
-    ${routineImport.back !== 'close' ? '' : `<button type="button" class="rb-src" id="rbSrcExport"><span class="rb-src-ic">${RB_IMPORT_ICON.list}</span><span class="rb-src-text"><b>From Strong or Hevy</b><span>Your export file; the routine is built from your sessions</span></span>${RB_CHEVRON}</button>`}`;
+    <button type="button" class="rb-src" id="rbSrcFile"><span class="rb-src-ic">${RB_IMPORT_ICON.file}</span><span class="rb-src-text"><b>Upload a file</b><span>.txt, .csv or Word (.docx). Read on this phone; nothing is sent.</span></span>${RB_CHEVRON}</button>
+    <input type="file" id="rbFileInput" accept="${RB_FILE_ACCEPT}" hidden aria-label="Choose a routine file">
+    ${routineImport.back !== 'close' ? '' : `<button type="button" class="rb-src" id="rbSrcExport"><span class="rb-src-ic">${RB_IMPORT_ICON.list}</span><span class="rb-src-text"><b>From Strong or Hevy</b><span>Your export file; the routine is built from your sessions</span></span>${RB_CHEVRON}</button>`}
+    <div class="exedit-error" id="rbError" role="alert"></div>`;
   document.getElementById('rbFoot').innerHTML = '';
 }
 function renderRoutinePaste(){
@@ -19895,6 +19902,115 @@ function renderRoutineReview(){
     + `<button type="button" class="save-btn" id="rvStart"${blocked ? ' disabled' : ''}>${escapeHtml(label)}</button>`
     + '<p class="rv-footnote">Nothing is saved until you tap Start.</p>';
 }
+// ---- v3.822 (BL-141): Upload a .txt, .csv or Word file, read on the phone ---
+// .txt and .csv through file.text(); .docx is a ZIP: unzipEntry reads its
+// central directory and inflates word/document.xml with the browser's own
+// DecompressionStream('deflate-raw') (no library), then docxText keeps each
+// paragraph as a line and each table row as tab-joined cells. Nothing leaves
+// the phone. Without deflate-raw (iOS below 16.4), or for a file that isn't a
+// readable ZIP, the message says to copy the text and paste it.
+const RB_FILE_MAX = 5 * 1024 * 1024;
+const RB_FILE_ACCEPT = '.txt,.csv,.docx,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const RB_FILE_FALLBACK = 'Open it in Word or Pages, copy the text, and paste it here.';
+// One entry of a ZIP (Uint8Array) as text, or null (not a ZIP, no such entry, or no way to inflate it).
+async function unzipEntry(buf, entryPath){
+  try{
+    const u16 = i => buf[i] | (buf[i + 1] << 8), u32 = i => (buf[i] | (buf[i + 1] << 8) | (buf[i + 2] << 16) | (buf[i + 3] << 24)) >>> 0;
+    let eocd = -1;
+    for(let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--){ if(u32(i) === 0x06054b50){ eocd = i; break; } }
+    if(eocd < 0) return null;
+    const count = u16(eocd + 10);
+    let p = u32(eocd + 16);
+    const dec = new TextDecoder('utf-8');
+    for(let n = 0; n < count; n++){
+      if(p + 46 > buf.length || u32(p) !== 0x02014b50) return null;
+      const method = u16(p + 10), size = u32(p + 20), nameLen = u16(p + 28), extraLen = u16(p + 30), commentLen = u16(p + 32), local = u32(p + 42);
+      const name = dec.decode(buf.subarray(p + 46, p + 46 + nameLen));
+      p += 46 + nameLen + extraLen + commentLen;
+      if(name !== entryPath) continue;
+      if(u32(local) !== 0x04034b50) return null;
+      const start = local + 30 + u16(local + 26) + u16(local + 28);
+      const data = buf.subarray(start, start + size);
+      if(method === 0) return dec.decode(data);
+      if(method !== 8 || typeof DecompressionStream === 'undefined') return null;
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return dec.decode(new Uint8Array(await new Response(stream).arrayBuffer()));
+    }
+    return null;
+  }catch(e){ return null; }
+}
+// word/document.xml -> lines: a paragraph per line (a soft break is a line too),
+// a table row as tab-joined cells. A table whose cells hold several lines (a
+// column per day) is read column by column, so each day's lifts stay lines.
+// Content controls and custom XML wrappers are read through; the fallback copy
+// of AlternateContent and tracked deletions are not.
+const DOCX_WRAPPERS = new Set(['w:sdt', 'w:sdtContent', 'w:customXml', 'w:smartTag']);
+const DOCX_SKIP = new Set(['w:pPr', 'w:rPr', 'w:del', 'w:moveFrom', 'mc:Fallback', 'w:sdtPr', 'w:instrText']);
+function docxText(xml){
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  const body = doc.getElementsByTagName('w:body')[0];
+  if(!body) return '';
+  const runs = node => {
+    let t = '';
+    for(const c of node.childNodes){
+      if(c.nodeType !== 1 || DOCX_SKIP.has(c.tagName)) continue; // properties: a tab stop there is no tab
+      if(c.tagName === 'w:t') t += c.textContent;
+      else if(c.tagName === 'w:tab') t += '\t';
+      else if(c.tagName === 'w:br' || c.tagName === 'w:cr') t += '\n';
+      else t += runs(c);
+    }
+    return t;
+  };
+  // Children with this tag, looking through wrappers (a row or a cell inside a content control).
+  const kids = (node, tag) => [...node.childNodes].flatMap(c => c.nodeType !== 1 ? [] : c.tagName === tag ? [c] : DOCX_WRAPPERS.has(c.tagName) ? kids(c, tag) : []);
+  const blocks = (node, out) => {
+    for(const c of node.childNodes){
+      if(c.nodeType !== 1) continue;
+      if(c.tagName === 'w:p') out.push(...runs(c).split('\n'));
+      else if(c.tagName === 'w:tbl') out.push(...table(c));
+      else if(DOCX_WRAPPERS.has(c.tagName)) blocks(c, out);
+    }
+    return out;
+  };
+  const table = tbl => {
+    const rows = kids(tbl, 'w:tr').map(tr => kids(tr, 'w:tc').map(tc => blocks(tc, []).map(l => l.trim()).filter(Boolean)));
+    if(rows.every(r => r.every(cell => cell.length <= 1))) return rows.map(r => r.map(cell => cell[0] || '').join('\t'));
+    const lines = [], cols = Math.max(0, ...rows.map(r => r.length));
+    for(let k = 0; k < cols; k++){ rows.forEach(r => { if(r[k]) lines.push(...r[k]); }); lines.push(''); }
+    return lines;
+  };
+  return blocks(body, []).join('\n');
+}
+async function readRoutineFile(file){
+  if(!file) return {ok: false, error: 'No file was chosen.'};
+  if(file.size > RB_FILE_MAX) return {ok: false, error: 'That file is over 5 MB. Copy the routine out of it and paste it here.'};
+  const name = String(file.name || '').toLowerCase(), type = String(file.type || '');
+  try{
+    if(/\.docx$/.test(name) || /wordprocessingml/.test(type)){
+      const xml = await unzipEntry(new Uint8Array(await file.arrayBuffer()), 'word/document.xml');
+      if(xml == null) return {ok: false, error: RB_FILE_FALLBACK};
+      const text = docxText(xml);
+      return text.trim() ? {ok: true, text, source: 'docx-text'} : {ok: false, error: RB_FILE_FALLBACK};
+    }
+    if(/\.(?:txt|csv)$/.test(name) || /^text\/(?:plain|csv)$/.test(type)){
+      // UTF-8 unless a byte-order mark says UTF-16 (Excel's "Unicode Text", Notepad's "Unicode").
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const enc = bytes[0] === 0xFF && bytes[1] === 0xFE ? 'utf-16le' : bytes[0] === 0xFE && bytes[1] === 0xFF ? 'utf-16be' : 'utf-8';
+      return {ok: true, text: new TextDecoder(enc).decode(bytes).replace(/^\uFEFF/, ''), source: /csv/.test(name + type) ? 'csv' : 'txt'};
+    }
+  }catch(e){ return {ok: false, error: "That file couldn't be opened here. If it's in iCloud, open it once so it downloads, or copy the text and paste it."}; }
+  return {ok: false, error: "That kind of file can't be read here. Use a .txt, .csv or Word (.docx) file, or paste the text."};
+}
+async function routineReadFile(file){
+  const err = document.getElementById('rbError');
+  if(err) err.textContent = '';
+  const res = await readRoutineFile(file);
+  if(!routineImport || !routineScreen || routineScreen.view !== 'import') return; // left the screen while it read
+  if(!res.ok){ const e2 = document.getElementById('rbError'); if(e2) e2.textContent = res.error; return; }
+  routineImport.text = res.text;
+  await routineReadPaste(res.source);
+}
+
 function openRoutineImportFromWeek(){
   routineImport = {back: 'week', text: '', review: null};
   routineScreen = {view: 'import', day: 0};
@@ -20006,6 +20122,7 @@ function wireRoutineBuilder(){
       return closeRoutineBuilder();
     }
     if(t.id === 'rbSrcPaste'){ routineScreen = {view: 'paste', day: 0}; renderRoutineBuilder(); const ta = document.getElementById('rbPasteText'); if(ta) try{ ta.focus({preventScroll: true}); }catch(err){} return; }
+    if(t.id === 'rbSrcFile'){ const f = document.getElementById('rbFileInput'); if(f){ f.value = ''; f.click(); } return; } // v3.822 (BL-141)
     if(t.id === 'rbSrcExport'){ closeRoutineBuilder(); const f = document.getElementById('importOtherAppInput'); if(f) f.click(); return; }
     if(t.id === 'rbPasteClip'){
       try{
@@ -20015,13 +20132,17 @@ function wireRoutineBuilder(){
       }catch(err){ document.getElementById('rbError').textContent = "Paste didn't work here. Press and hold in the box, then tap Paste."; }
       return;
     }
-    if(t.id === 'rbRead') return routineReadPaste();
+    if(t.id === 'rbRead') return routineReadPaste('paste');
     if(t.id === 'rvEdit'){ routineDraft = routineDraftFromReview(routineImport.review, routineDraft.from, routineDraft.name); routineImport = null; routineScreen = {view: 'week', day: 0}; return renderRoutineBuilder(); }
     if(t.id === 'rvStart') return startRoutineFromReview();
     if(routineScreen.view === 'review' && routineReviewClick(t)) return;
     if(t.id === 'rbBack'){
       routineReadDayName();
-      if(routineScreen.view === 'week') return closeRoutineBuilder();
+      if(routineScreen.view === 'week'){
+        keepName(); // v3.822: Back from an edited routine's week asks first, as Cancel does (UX-120)
+        if(routineDraft.opened && routineDraftSnapshot(routineDraft) !== routineDraft.opened && !confirm('Leave without saving? Your changes to this routine go.')) return;
+        return closeRoutineBuilder();
+      }
       routineScreen = {view: 'week', day: 0};
       return renderRoutineBuilder();
     }
@@ -20108,6 +20229,7 @@ function wireRoutineBuilder(){
   // BL-91's rule: sets × reps or minutes; anything else goes back to what it was.
   root.addEventListener('change', (e) => {
     if(!routineDraft) return;
+    if(e.target.id === 'rbFileInput') return routineReadFile(e.target.files && e.target.files[0]); // v3.822 (BL-141)
     if(e.target.classList.contains('rv-wd')) return routineSetReviewWeekday(Number(e.target.dataset.d), e.target.value); // v3.820 (UX-118)
     // v3.818 (UX-117): Rest, RPE and the note (BL-139's fields). An empty field removes the field; anything unreadable goes back.
     const cls = e.target.classList;

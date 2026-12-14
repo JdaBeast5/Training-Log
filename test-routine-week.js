@@ -395,6 +395,10 @@ test('UX-120 review: Cancel asks before dropping changes (not when nothing chang
   b.tap(b.$('rbCancel'));
   assert.ok(!b.$('routineBuilder').hidden, 'changed, and No: the editor stays');
   assert.deepStrictEqual(JSON.parse(b.w.eval('JSON.stringify(window.__asked)')), ['Leave without saving? Your changes to this routine go.']);
+  // v3.822: Back from the edited week asks the same.
+  b.tap(b.$('rbBack'));
+  assert.ok(!b.$('routineBuilder').hidden, 'Back with changes, and No: the editor stays');
+  assert.strictEqual(b.w.eval('window.__asked.length'), 2);
 });
 
 test('UX-120 sabotage: a Cancel that saves fails criterion 2', async (assert)=>{
