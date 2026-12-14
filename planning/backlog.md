@@ -8384,7 +8384,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `index.html` (`RIR_NO_LABEL_NAME`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** none. Display only.
 - **Owner wording:** `WHATS_NEW`: 'Achilles heel drops no longer tell you to stop short: the protocol is all 15, stopping for sharp pain.'
-- **Status:** ready. **Slot 97k3.**
+- **Status:** done (v3.808, PR #440, 2026-12-14). Was: ready. **Slot 97k3.**
 
 ### BL-132: Shoulder rehab Day 1's Wall Slides stay below shoulder height
 - **Why:** Shoulder Day 1's note says "Everything here stays below shoulder height". Its Wall Slides (`2×10`) have the cue "Slide your arms overhead". The note and the cue contradict each other in the phase meant to calm irritated tissue.

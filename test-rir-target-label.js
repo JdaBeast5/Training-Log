@@ -113,4 +113,16 @@ test('across every built-in program and style, no stretch, mobility, breathing, 
   assert.deepStrictEqual(r.bad, []);
 });
 
+// v3.808 (BL-131, clinical review): the Achilles plan's Eccentric Heel Drop is
+// a fixed 15 with discomfort expected (Alfredson 1998), so it carries no
+// "stop 3–4 reps short" label; a medical Calf Raise keeps its clinical one.
+// Sabotage: take the name out of RIR_NO_LABEL_NAME, and the first case fails.
+test('BL-131: Eccentric Heel Drop has no effort label on medical; Calf Raise 2×15 keeps its clinical label', (assert)=>{
+  assert.strictEqual(label('Eccentric Heel Drop', '3×15/leg (straight-knee, 3s eccentric lower)', 'medical'), null);
+  const html = runSandbox(CHUNKS, `__capture.push(rirLabelHtml(${JSON.stringify({name: 'Eccentric Heel Drop', sets: '3×15/leg (straight-knee, 3s eccentric lower)'})}, 'medical'));`)[0];
+  assert.strictEqual(html, '');
+  const calf = label('Calf Raise', '2×15', 'medical');
+  assert.ok(calf && /RIR/.test(calf.short || JSON.stringify(calf)), 'Calf Raise keeps a label: ' + JSON.stringify(calf));
+});
+
 run();
