@@ -90,6 +90,29 @@ test('criterion 1: a real export over a store holding API keys writes JSON with 
   assert.strictEqual(out.data['weight-log'], SEED['weight-log']);
 });
 
+// v3.811 (BL-134): the Senior note's senior-ack is backed up, as clinical-ack is.
+test('BL-134: a real export carries senior-ack and clinical-ack', async (assert)=>{
+  const [r] = await runSandboxAsync([], `
+    ${storeGlobals({'senior-ack': '1', 'clinical-ack': '1', 'ai-api-key': 'sk-ant-SECRET'})}
+    var userProfile = {name: 'Jordan'};
+    function renderTodayInsights(){}
+    var __blobText = null;
+    function Blob(parts){ __blobText = parts.join(''); }
+    var URL = { createObjectURL: ()=> 'blob:x', revokeObjectURL: ()=>{} };
+    var __btn = {textContent: 'Export my data'};
+    var document = {
+      getElementById: ()=> __btn,
+      createElement: ()=> ({ click(){}, set href(v){}, set download(v){} }),
+      body: { appendChild(){}, removeChild(){} },
+    };
+    await (async ()=>{ ${EXPORT_BODY} })();
+    __capture.push({text: __blobText});
+  `);
+  const out = JSON.parse(r.text);
+  assert.deepStrictEqual(Object.keys(out.data).sort(), ['clinical-ack', 'senior-ack']);
+  assert.strictEqual(out.data['senior-ack'], '1');
+});
+
 function importRun(deviceSeed, backupData){
   return runSandboxAsync([], `
     ${storeGlobals(deviceSeed)}

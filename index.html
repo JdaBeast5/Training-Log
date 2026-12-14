@@ -8032,13 +8032,14 @@
   </div>
 </div>
 
-<!-- v3.768 (BIZ-15): the one-time care-team acknowledgement, the first time a clinical program is chosen. -->
+<!-- v3.768 (BIZ-15): the one-time care-team acknowledgement, the first time a clinical program is chosen.
+     v3.811 (BL-134): Senior's note uses it too; the words come from CLINICAL_ACK_TEXT. -->
 <div class="sub-modal-overlay" id="clinicalAckSheet" role="dialog" aria-modal="true" aria-labelledby="clinicalAckTitle">
   <div class="sub-modal-sheet">
     <div class="sub-modal-header">
-      <div class="sub-modal-title" id="clinicalAckTitle">Use this with your care team's clearance</div>
+      <div class="sub-modal-title" id="clinicalAckTitle"></div>
     </div>
-    <p class="history-hint" id="clinicalAckBody">These are training plans changed for a health condition, not treatment. Check with your doctor or physio before you start, and where they say something different, follow them.</p>
+    <p class="history-hint" id="clinicalAckBody"></p>
     <button type="button" class="save-btn" id="clinicalAckOk">I understand</button>
   </div>
 </div>
@@ -8282,7 +8283,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.810';
+const APP_VERSION = '3.811';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10573,6 +10574,9 @@ const WHATS_NEW = {
   ]},
   '3.810': { headline: 'Weight boxes that match the equipment', points: [
     'Band and bodyweight moves in the bariatric and postpartum programs no longer ask for a weight, and shoulder rehab\'s cable row now does.',
+  ]},
+  '3.811': { headline: 'A safety note for Senior Strength & Balance', points: [
+    'Senior Strength & Balance now asks you once to check with your doctor first if you\'ve had a fall, feel unsteady or have a health condition.',
   ]},
 };
 
@@ -17961,18 +17965,46 @@ async function saveActiveProgram(){
 // MEDICAL_STYLES style, all under 'medical') is chosen, one screen asks for
 // the care team's clearance; "I understand" stores clinical-ack, and it never
 // shows again, for this or another clinical style. Non-clinical: never.
+// v3.811 (BL-134): Senior Strength & Balance gets its own one-time note, with
+// its own key (senior-ack) and words, in the same sheet. The medical
+// acknowledgement doesn't cover it: the conditions differ.
 const CLINICAL_ACK_KEY = 'clinical-ack';
+const SENIOR_ACK_KEY = 'senior-ack';
+const CLINICAL_ACK_TEXT = {
+  medical: {key: CLINICAL_ACK_KEY, title: "Use this with your care team's clearance",
+    body: 'These are training plans changed for a health condition, not treatment. Check with your doctor or physio before you start, and where they say something different, follow them.'},
+  senior: {key: SENIOR_ACK_KEY, title: 'Check with your doctor first if anything applies',
+    body: "This plan is built for older adults, with balance and fall-prevention work. If you've had a fall, feel unsteady, or have a heart, lung, joint or bone condition, check with your doctor or physio before you start, and where they say something different, follow them."},
+};
 async function maybeShowClinicalAck(){
-  if(activeProgram !== 'medical') return false;
-  try{ const r = await window.storage.get(CLINICAL_ACK_KEY); if(r && r.value) return false; }catch(e){}
+  const ack = Object.prototype.hasOwnProperty.call(CLINICAL_ACK_TEXT, activeProgram) ? CLINICAL_ACK_TEXT[activeProgram] : null;
+  if(!ack) return false;
+  try{ const r = await window.storage.get(ack.key); if(r && r.value) return false; }catch(e){}
   const sheet = document.getElementById('clinicalAckSheet');
-  if(!sheet || sheet.classList.contains('active')) return false;
+  // Already up with this note: nothing to do. Up with the other program's
+  // (Senior's at open, then a switch to a clinical plan): this one replaces
+  // it, and the unanswered one comes back on its own next time.
+  if(!sheet || (sheet.classList.contains('active') && sheet.dataset.ackKey === ack.key)) return false;
+  const title = document.getElementById('clinicalAckTitle'), body = document.getElementById('clinicalAckBody');
+  if(title) title.textContent = ack.title;
+  if(body) body.textContent = ack.body;
+  sheet.dataset.ackKey = ack.key;
   sheet.classList.add('active');
   return true;
 }
+// v3.811 (BL-134): on app open, only Senior's note is checked.
+// If another sheet is already up (What's New, the weekly recap), it waits for
+// a later open rather than stacking on or under it.
+async function maybeShowProgramAckOnOpen(){
+  if(activeProgram !== 'senior') return false;
+  if(typeof SCROLL_LOCK_OVERLAYS !== 'undefined' && SCROLL_LOCK_OVERLAYS.some(id => { const el = document.getElementById(id); return el && el.classList.contains('active'); })) return false;
+  if(document.querySelector('.sub-modal-overlay.active')) return false;
+  return maybeShowClinicalAck();
+}
 async function acknowledgeClinical(){
-  try{ await window.storage.set(CLINICAL_ACK_KEY, '1'); }catch(e){}
   const sheet = document.getElementById('clinicalAckSheet');
+  const key = (sheet && sheet.dataset.ackKey) || CLINICAL_ACK_KEY;
+  try{ await window.storage.set(key, '1'); }catch(e){}
   if(sheet) sheet.classList.remove('active');
 }
 (function wireClinicalAck(){
@@ -47422,7 +47454,8 @@ const SCROLL_LOCK_OVERLAYS = [
   'subModalOverlay', 'calendarModalOverlay', 'photoLightbox',
   'barcodeScannerOverlay', 'coachFabModal', 'userPickerOverlay',
   'exHistoryOverlay', 'exEditOverlay', 'globalSearchOverlay', 'settingsOverlay',
-  'whatsNewOverlay', 'navMoreOverlay', 'daySheet', 'finishSheet', 'recapSheet'
+  'whatsNewOverlay', 'navMoreOverlay', 'daySheet', 'finishSheet', 'recapSheet',
+  'clinicalAckSheet' // v3.811 (BL-134): no Escape closer, like userPickerOverlay: it closes on "I understand"
 ];
 let scrollLockY = 0;
 let scrollLockActive = false;
@@ -57199,6 +57232,10 @@ if(activeUserId){
     // by an older version is removed once (no schema bump).
     try{ await window.storage.delete('coach-fab-position'); }catch(e){}
     await checkWhatsNew();
+    // v3.811 (BL-134): anyone already on Senior sees its one-time note on the
+    // next open (choosing it shows it through saveActiveProgram). The medical
+    // note keeps its v3.768 behaviour: shown only when chosen.
+    if(typeof maybeShowProgramAckOnOpen === 'function') await maybeShowProgramAckOnOpen();
     await maybeStartQuickStart(); // v3.626 (BIZ-01)
     bootMark('initEnd');
   })();
