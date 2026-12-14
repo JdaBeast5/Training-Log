@@ -51,7 +51,7 @@ const DOCX = zip([['[Content_Types].xml', '<Types/>', 8], ['word/document.xml', 
 // The real functions, in this realm: DOMParser from jsdom; Blob, Response, DecompressionStream and TextDecoder are Node's own.
 const { window } = new JSDOM('');
 function load(patch = s => s){
-  const src = patch([extractConst(html, 'RB_FILE_MAX'), extractConst(html, 'RB_FILE_FALLBACK'), extractConst(html, 'DOCX_WRAPPERS'), extractConst(html, 'DOCX_SKIP'), extractFunction(html, 'unzipEntry'), extractFunction(html, 'docxText'), extractFunction(html, 'readRoutineFile')].join('\n'));
+  const src = patch([extractConst(html, 'RB_FILE_MAX'), extractConst(html, 'RB_FILE_FALLBACK'), extractConst(html, 'RB_DOCX_INFLATE_MAX'), extractConst(html, 'DOCX_WRAPPERS'), extractConst(html, 'DOCX_SKIP'), extractFunction(html, 'unzipEntry'), extractFunction(html, 'docxText'), extractFunction(html, 'readRoutineFile')].join('\n'));
   return new Function('DOMParser', `${src}\nreturn {unzipEntry, docxText, readRoutineFile, RB_FILE_FALLBACK};`)(window.DOMParser);
 }
 const real = load();
@@ -97,7 +97,7 @@ test('the import screen: "Upload a file" (the card\'s accept list) reads the fil
   const EXTRA = ['var importNameIndex = null, activeMedicalStyle = null, MEDICAL_STYLES = {};',
     ...['EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'DUMBBELL_LIFTS', 'BAR_OR_DB_LIFTS', 'BARBELL_EXERCISES', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE', 'WARMUP_ELIGIBLE_CATEGORIES',
       'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF',
-      'RB_WD_KEYS', 'RB_SVG', 'RB_IMPORT_ICON', 'RB_ROW_STATUS', 'RB_FLAG_TEXT', 'RB_WARNING_TEXT', 'RB_FILE_MAX', 'RB_FILE_ACCEPT', 'RB_FILE_FALLBACK', 'DOCX_WRAPPERS', 'DOCX_SKIP'].map(n => extractConst(html, n)),
+      'RB_WD_KEYS', 'RB_SVG', 'RB_IMPORT_ICON', 'RB_ROW_STATUS', 'RB_FLAG_TEXT', 'RB_WARNING_TEXT', 'RB_FILE_MAX', 'RB_FILE_ACCEPT', 'RB_FILE_FALLBACK', 'RB_DOCX_INFLATE_MAX', 'DOCX_WRAPPERS', 'DOCX_SKIP'].map(n => extractConst(html, n)),
     ...['getApiKey' /* v3.824 (BL-142) */, 'canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits', 'matchImportName', 'isBarbellExercise', 'regionsForExercise', 'suggestSubstitute', 'getRestingRegions',
       'routineRowState', 'routineReviewRows', 'routineReviewCounts', 'routineClinicalLabel', 'routineClinicalCheck', 'routineReviewFrom', 'routineReadPaste', 'routineExerciseFromRow',
       'routineDraftFromReview', 'routineRowRx', 'routineReviewRowHtml', 'routineSearchHtml', 'renderRoutineImport', 'renderRoutinePaste', 'renderRoutineReview', 'openRoutineImportFromWeek',
@@ -150,6 +150,26 @@ test('review fixes (2): a two-line note keeps a row-per-lift table as rows; a te
   assert.deepStrictEqual(real.docxText(box).split('\n'), ['Week 1', 'Bench 4x8', 'Row 3x10']);
   const cp1252 = new Uint8Array([...Buffer.from('Bench,4'), 0xD7, ...Buffer.from('8')]);
   assert.deepStrictEqual(await real.readRoutineFile(fileOf('plan.csv', cp1252)), {ok: true, text: 'Bench,4×8', source: 'csv'});
+});
+
+
+const CAP = 2 * 1024 * 1024;
+const BOMB = zip([['word/document.xml', 'a'.repeat(CAP + 1), 8]]);
+test('the inflate cap: a document.xml that inflates one byte past 2 MB (from a few KB) gives the paste message; exactly 2 MB reads; a stored entry is capped too', async (assert)=>{
+  assert.strictEqual(new Function(extractConst(html, 'RB_DOCX_INFLATE_MAX') + '\nreturn RB_DOCX_INFLATE_MAX;')(), CAP);
+  assert.ok(BOMB.length < 20 * 1024, 'a few KB compressed (' + BOMB.length + ' bytes)');
+  assert.strictEqual(await real.unzipEntry(BOMB, 'word/document.xml'), null);
+  assert.deepStrictEqual(await real.readRoutineFile(fileOf('plan.docx', BOMB)), {ok: false, error: real.RB_FILE_FALLBACK});
+  assert.strictEqual((await real.unzipEntry(zip([['word/document.xml', 'b'.repeat(CAP), 8]]), 'word/document.xml')).length, CAP, 'at the cap: reads');
+  assert.strictEqual(await real.unzipEntry(zip([['word/document.xml', 'c'.repeat(CAP + 1), 0]]), 'word/document.xml'), null, 'stored, past the cap');
+  assert.strictEqual(await real.unzipEntry(zip([['word/document.xml', 'Squat 3x5 é', 8]]), 'word/document.xml'), 'Squat 3x5 é', 'streamed decoding keeps UTF-8');
+});
+
+test('sabotage: without the cap, the bomb inflates in full', async (assert)=>{
+  const anchor = 'if(total > RB_DOCX_INFLATE_MAX)';
+  assert.strictEqual(html.split(anchor).length - 1, 1, 'anchor: one patch site');
+  const uncapped = load(s => s.replace(anchor, 'if(false)'));
+  assert.strictEqual((await uncapped.unzipEntry(BOMB, 'word/document.xml')).length, CAP + 1);
 });
 
 run();
