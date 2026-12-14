@@ -110,4 +110,78 @@ test('BL-123: a takedown 5×5 and a stand-up 3×6/side rest 60 s as a technique 
   assert.deepStrictEqual(r[2], {sec: 60, label: 'Rounds · short reset'});
 });
 
+// v3.806 (BL-129, clinical review 2026-12-13): a rest written into the
+// prescription wins on every program ("Rest as written", its upper bound),
+// and the medical and senior programs rest by a clinical policy: rep work
+// 90 s "Steady pace · 60–90 s rest", holds/mobility/breathing/balance 60 s
+// "Easy reset · about 1 minute"; walks and round groups unchanged. Other
+// programs: byte-identical. Real functions, the real programs and
+// MEDICAL_STYLES. Sabotage: drop the written-rest check (criterion 1 fails),
+// or the program check in clinicalRestKind (criterion 4 fails).
+const CLIN = [INFO, ...['WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT', 'EXERCISE_MOVE', 'programs', 'MEDICAL_STYLES', 'YOGA_STYLES'].map(c => extractConst(src, c)),
+  ...['prescriptionCount', 'getRepRangeTier', 'restUnitKind', 'cardioRestKind', 'parseSetCount', 'writtenRestSeconds', 'clinicalRestKind', 'getDefaultRestSeconds', 'getRestReasonLabel'].map(f => extractFunction(src, f))];
+const onProgram = (prog, cases, chunks = CLIN) => runSandbox(chunks, `var activeProgram = ${JSON.stringify(prog)};
+  __capture.push(${JSON.stringify(cases)}.map(ex => ({sec: getDefaultRestSeconds(ex), label: getRestReasonLabel(ex)})));`)[0];
+const daysOf = (prog) => runSandbox(CLIN, `const out = [];
+  const add = days => { for(const [id, d] of Object.entries(days || {})) for(const ex of (d.exercises || [])) if(ex && ex.name && ex.sets) out.push({day: id, name: ex.name, sets: ex.sets, noWeight: !!ex.noWeight}); };
+  if(${JSON.stringify(prog)} === 'medical') for(const st of Object.values(MEDICAL_STYLES)) add(st.days);
+  else if(${JSON.stringify(prog)} === 'yoga') for(const st of Object.values(YOGA_STYLES)) add(st.days);
+  else add(programs[${JSON.stringify(prog)}].days);
+  __capture.push(out);`)[0];
+const WALL = {name: 'Wall Squat (isometric)', sets: '4×2 min (rest 1-2 min)', noWeight: true};
+
+test('BL-129 criterion 1: the hypertension wall squat rests as written (120 s), on medical and on strength', (assert)=>{
+  for(const prog of ['medical', 'strength']) assert.deepStrictEqual(onProgram(prog, [WALL])[0], {sec: 120, label: 'Rest as written'}, prog);
+  assert.deepStrictEqual(runSandbox(CLIN, `__capture.push(['4×2 min (rest 1-2 min)', '3×10 (rest 90 s)', '3×10 (rest 45-60 sec)', '3×10 (rest: 60 s)', '3×10', '2×10 rest', '3×10 (rest 0 s)'].map(writtenRestSeconds));`)[0], [120, 90, 60, 60, null, null, null]);
+});
+
+test('BL-129 criterion 2: clinical rows rest 90 s (rep work) or 60 s (holds, mobility, balance); walks unchanged', (assert)=>{
+  const med = onProgram('medical', [
+    {name: 'Wall Push-up', sets: '2×10', noWeight: true},
+    {name: 'Cat-Cow Mobility', sets: '2×10', noWeight: true},
+    {name: 'Walking', sets: '20-25 min', noWeight: true}]);
+  assert.deepStrictEqual(med, [
+    {sec: 90, label: 'Steady pace · 60–90 s rest'},
+    {sec: 60, label: 'Easy reset · about 1 minute'},
+    {sec: 90, label: 'Continuous cardio · move on when ready'}]);
+  const sen = onProgram('senior', [{name: 'Sit-to-Stand', sets: '3×8-10', noWeight: true}, {name: 'Single-Leg Balance', sets: '2×20s/side', noWeight: true}]);
+  assert.deepStrictEqual(sen, [{sec: 90, label: 'Steady pace · 60–90 s rest'}, {sec: 60, label: 'Easy reset · about 1 minute'}]);
+});
+
+test('BL-129 criterion 3: no medical or senior row is labelled Hypertrophy, Strength range or Endurance range', (assert)=>{
+  for(const prog of ['medical', 'senior']){
+    const rows = daysOf(prog);
+    assert.ok(rows.length > (prog === 'medical' ? 150 : 20), `anchor: ${prog} rows walked: ${rows.length}`);
+    const out = onProgram(prog, rows);
+    const bad = out.map((r, i) => ({...r, ex: rows[i].name + ' ' + rows[i].sets})).filter(r => /Hypertrophy|Strength range|Endurance range/.test(r.label));
+    assert.deepStrictEqual(bad, [], prog);
+  }
+});
+
+test('BL-129 criterion 4: strength, bodybuilding and yoga rest exactly as before (every row, seconds and label)', (assert)=>{
+  // "Before": the real functions with BL-129's two hooks taken out.
+  const strip = f => extractFunction(src, f).replace(/\n\s*if\(typeof writtenRestSeconds === 'function'[^\n]*/, '').replace(/\n\s*if\(typeof clinicalRestKind === 'function'[^\n]*/, '').replace(/\n\s*if\(unitKind === 'written'\)[^\n]*/, '');
+  const BEFORE = [INFO, ...['WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT', 'EXERCISE_MOVE', 'programs', 'MEDICAL_STYLES', 'YOGA_STYLES'].map(c => extractConst(src, c)),
+    ...['prescriptionCount', 'getRepRangeTier', 'cardioRestKind', 'parseSetCount'].map(f => extractFunction(src, f)), ...['restUnitKind', 'getDefaultRestSeconds', 'getRestReasonLabel'].map(strip)];
+  assert.ok(!/writtenRestSeconds|clinicalRestKind/.test(BEFORE.slice(-3).join('\n')), 'anchor: the hooks were found and taken out');
+  for(const prog of ['strength', 'bodybuilding', 'yoga']){
+    const rows = daysOf(prog);
+    assert.ok(rows.length > 15, `anchor: ${prog} rows: ${rows.length}`);
+    assert.deepStrictEqual(onProgram(prog, rows), onProgram(prog, rows, BEFORE), prog);
+  }
+});
+
+test('BL-129 criterion 5 (data): the round groups\' authored rests are untouched (postpartum Day 1, senior Day 2); the timer reads these, not getDefaultRestSeconds', (assert)=>{
+  const g = runSandbox(CLIN, `const gr = days => Object.values(days).map(d => (d.exercises || []).map(e => e.group && e.group.roundRest).filter(x => x != null));
+    __capture.push({pp: gr({d1: MEDICAL_STYLES.postpartum.days.d1}), sen: gr({d2: programs.senior.days.d2})});`)[0];
+  assert.ok(g.pp[0].length && g.pp[0].every(x => x === 30), 'postpartum Day 1 rounds: ' + JSON.stringify(g.pp));
+  assert.ok(g.sen[0].length && g.sen[0].every(x => x === 60), 'senior Day 2 rounds: ' + JSON.stringify(g.sen));
+});
+
+test('BL-129 review fix: the session estimate counts a written rest between rounds, as the timer does', (assert)=>{
+  const est = runSandbox([extractFunction(src, 'writtenRestSeconds'), extractFunction(src, 'parseEstimatedMinutes')],
+    `__capture.push(['4×2 min (rest 1-2 min)', '8×2min rounds'].map(parseEstimatedMinutes));`)[0];
+  assert.deepStrictEqual(est, [4 * 2 + 3 * 2, 8 * 2 + 7 * 1], 'the wall squat rests 2 min x 3; plain rounds keep the 1 min convention');
+});
+
 run();
