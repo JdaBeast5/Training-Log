@@ -384,8 +384,9 @@ test('BL-111 criterion 5: suggestSubstitute: a pull on Bodyweight is Scapular Re
   assert.strictEqual(cal.name, 'Scapular Retraction');
   const code = src.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
   const calls = [...code.matchAll(/\bsuggestSubstitute\(([^)]*)\)/g)].map(m => m[1]).filter(a => !/^category,/.test(a.trim()));
-  assert.strictEqual(calls.length, 2, 'two call sites: ' + calls.join(' | '));
-  for(const a of calls) assert.match(a, /,\s*activeProgram\s*$/);
+  // v3.819 (BL-140): the routine text parser is a third, and passes the program it was handed (ctx.activeProgram).
+  assert.strictEqual(calls.length, 3, 'three call sites: ' + calls.join(' | '));
+  for(const a of calls) assert.match(a, /,\s*(ctx\.)?activeProgram\s*$/);
 });
 
 // BL-67 (BL-01 follow-up, test only): applyGoalVolume's jump rule reads the

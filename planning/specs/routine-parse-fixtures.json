@@ -316,8 +316,8 @@
             "items": [
               {
                 "text": "KB swings",
-                "match": null,
-                "status": "unrecognised",
+                "match": "Kettlebell Swing",
+                "status": "matched",
                 "sets": "3×10",
                 "group": {
                   "id": "G1",
@@ -578,8 +578,8 @@
               },
               {
                 "text": "Single arm DB row",
-                "match": null,
-                "status": "unrecognised",
+                "match": "One-Arm DB Row",
+                "status": "matched",
                 "sets": "3×10/arm",
                 "perSide": "arm"
               },
@@ -788,11 +788,8 @@
               },
               {
                 "text": "SLDL",
-                "match": null,
-                "status": "unrecognised",
-                "candidatesInclude": [
-                  "Romanian Deadlift"
-                ],
+                "match": "Stiff-Leg Deadlift",
+                "status": "matched",
                 "sets": "3×10"
               },
               {
@@ -2015,7 +2012,11 @@
                 "text": "Goblet squat",
                 "match": "Goblet Squat",
                 "status": "matched",
-                "sets": "3×10"
+                "sets": "3×10",
+                "flags": [
+                  "RESTING_REGION"
+                ],
+                "swapOffer": "suggestSubstitute('squat','Goblet Squat',['Knee'],activeProgram)"
               },
               {
                 "text": "Bench Press",
@@ -2107,6 +2108,7 @@
     }
   ],
   "changes": [
-    "2026-12-14 (v3.816, BL-143): DB Bench Press, Walking lunges, Dead hang, Goblet squat and Hack squat now match library entries (7 rows); F36 loses REGION_UNKNOWN with it."
+    "2026-12-14 (v3.816, BL-143): DB Bench Press, Walking lunges, Dead hang, Goblet squat and Hack squat now match library entries (7 rows); F36 loses REGION_UNKNOWN with it.",
+    "2026-12-14 (v3.819, BL-140): KB swings, Single arm DB row and SLDL match through BL-144's sure aliases (Kettlebell Swing, One-Arm DB Row, Stiff-Leg Deadlift); F36's Goblet squat, a library squat since BL-143, flags the resting knee like Squat."
   ]
 }

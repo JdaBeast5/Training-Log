@@ -8352,7 +8352,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.818';
+const APP_VERSION = '3.819';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10669,6 +10669,9 @@ const WHATS_NEW = {
   '3.818': { headline: 'Your rest, your effort, your notes', points: [
     'In your own routine, tap a lift to set its own rest, an RPE target and a note like "pause on chest". The rest timer, the target and the note all follow it.',
     'Group two lifts into a superset, or three or more into a circuit.',
+  ]},
+  '3.819': { headline: 'Groundwork for pasting in a routine', points: [
+    'Behind the scenes: the app can now read a routine written out as text, such as a note, a spreadsheet or a coach\'s email, and turn it into days and lifts. Pasting one in comes in a later update.',
   ]},
 };
 
@@ -53876,6 +53879,579 @@ function matchExerciseNames(query, limit){
     })
     .slice(0, limit == null ? EXERCISE_SUGGEST_LIMIT : limit);
 }
+
+// [ROUTINE TEXT PARSER] ---------------------------------------------------------
+// v3.819 (BL-140): a written routine, text in, a draft out (the exercise-auditor's
+// routine-import spec §2-§4). parseRoutineText(text, {source, context}) is pure:
+// it reads the library and writes nothing. source: 'paste' | 'txt' | 'csv' |
+// 'email' | 'docx-text' | 'ocr' (OCR repair, §2.5). context (optional, for §4):
+// {activeProgram, activeMedicalStyle, restingRegions:[...], e1rm:{name:{value, unit,
+// fromSetWithin12Weeks}}}. The review screen (UX-118) reads the result; only a
+// confirmed draft is ever saved, through createCustomProgram.
+const RT_WEEKDAYS = {mon: 'mon', monday: 'mon', tue: 'tue', tues: 'tue', tuesday: 'tue', wed: 'wed', weds: 'wed', wednesday: 'wed',
+  thu: 'thu', thur: 'thu', thurs: 'thu', thursday: 'thu', fri: 'fri', friday: 'fri', sat: 'sat', saturday: 'sat', sun: 'sun', sunday: 'sun'};
+const RT_DAY_WORDS = ['push', 'pull', 'legs', 'leg', 'upper', 'lower', 'full body', 'arms', 'back', 'chest', 'shoulders', 'conditioning', 'cardio', 'core', 'finisher'];
+const RT_TOKEN_ALIASES = {db: 'dumbbell', bb: 'barbell', kb: 'kettlebell', ext: 'extension', sl: 'single leg', bw: 'bodyweight'};
+const RT_MODIFIERS = /\b(?:weighted|paused|light)\b/i;
+// §3.1's compare key: lower-case; split on spaces, '-' and '/'; singularise; join; a-z0-9 only.
+function rtSingular(w){
+  if(/^(?:flies|flyes)$/.test(w)) return 'fly';
+  if(/^(?:triceps|biceps)$/.test(w)) return w.slice(0, -1);
+  return (w.length >= 3 && w.endsWith('s') && !w.endsWith('ss')) ? w.slice(0, -1) : w;
+}
+function rtKey(s){ return String(s || '').toLowerCase().split(/[\s\-\/]+/).map(rtSingular).join('').replace(/[^a-z0-9]/g, ''); }
+function rtSecondaryKey(s){ return rtKey(String(s).replace(/\s*\([^)]*\)\s*$/, '')); }
+let rtIndex = null;
+function rtBuildIndex(){
+  const names = Object.keys(typeof exerciseInfo === 'object' && exerciseInfo ? exerciseInfo : {});
+  const primary = new Map(), secondary = new Map(), aliases = new Map(), collisions = new Map();
+  names.forEach(n => {
+    const p = rtKey(n);
+    if(primary.has(p)){ collisions.set(p, (collisions.get(p) || [primary.get(p)]).concat(n)); primary.set(p, null); } // null: two names share it (both drop to probable)
+    else primary.set(p, n);
+    const s = rtSecondaryKey(n); if(s !== p) secondary.set(s, secondary.has(s) ? null : n);
+  });
+  if(typeof EXERCISE_CANONICAL === 'object') Object.keys(EXERCISE_CANONICAL).forEach(k => { const p = rtKey(k); if(!primary.has(p)) primary.set(p, k); });
+  if(typeof EXERCISE_ALIASES === 'object') Object.keys(EXERCISE_ALIASES).forEach(ph => aliases.set(rtKey(ph), EXERCISE_ALIASES[ph]));
+  rtIndex = {names, primary, secondary, aliases, collisions, keys: names.map(n => [rtKey(n), n])};
+  return rtIndex;
+}
+// Damerau-Levenshtein (optimal string alignment), capped.
+function rtDistance(a, b, cap){
+  if(Math.abs(a.length - b.length) > cap) return cap + 1;
+  const d = Array.from({length: a.length + 1}, (_, i) => [i].concat(Array(b.length).fill(0)));
+  for(let j = 1; j <= b.length; j++) d[0][j] = j;
+  for(let i = 1; i <= a.length; i++){
+    let rowMin = Infinity;
+    for(let j = 1; j <= b.length; j++){
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
+      if(i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      rowMin = Math.min(rowMin, d[i][j]);
+    }
+    if(rowMin > cap) return cap + 1;
+  }
+  return d[a.length][b.length];
+}
+function rtExact(key, idx){
+  if(idx.primary.has(key)) return idx.primary.get(key); // may be null (a collision)
+  if(idx.secondary.get(key) && !idx.keys.some(([k, n]) => k !== key && k.startsWith(key) && n !== idx.secondary.get(key))) return idx.secondary.get(key);
+  return undefined;
+}
+function rtExpandTokens(text){
+  return String(text).split(/\s+/).map(w => RT_TOKEN_ALIASES[w.toLowerCase()] || w).join(' ');
+}
+// §3.2: {status:'matched'|'probable'|'unrecognised', match, candidates}
+function rtResolveName(text, idx){
+  idx = idx || rtIndex || rtBuildIndex();
+  const raw = String(text || '').trim();
+  const bracket = /^(.*?)\s*\(([^)]*)\)\s*$/.exec(raw);
+  // Hevy/Strong "Name (Equipment)" goes through BL-29's equipment path first.
+  if(bracket && /^(?:barbell|dumbbell|machine|cable|bodyweight|kettlebell|ez bar|smith machine|band|assisted|weighted)$/i.test(bracket[2].trim()) && typeof matchImportName === 'function'){
+    const hit = matchImportName(raw);
+    if(hit){
+      const plain = !/\b(?:db|dumbbell)\b/i.test(hit) && /dumbbell/i.test(bracket[2]);
+      return {status: plain ? 'probable' : 'matched', match: hit, candidates: []};
+    }
+  }
+  const key = rtKey(raw);
+  const viaKey = k => { const m = rtExact(k, idx); return m === undefined ? undefined : m; };
+  // M1
+  let m = viaKey(key);
+  if(m) return {status: 'matched', match: m, candidates: []};
+  // §3.1: two library names share this key, so both drop to probable (the first offered, both listed).
+  const shared = k => { const c = idx.collisions && idx.collisions.get(k); return c ? {status: 'probable', match: c[0], candidates: c.slice()} : null; };
+  if(m === null) return shared(key);
+  // M2: a sure alias, singularised
+  const alias = idx.aliases.get(key);
+  if(alias && alias[1] === 'sure') return {status: 'matched', match: alias[0], candidates: []};
+  // M3: token aliases, then M1
+  const expanded = rtExpandTokens(raw);
+  if(expanded !== raw){ m = viaKey(rtKey(expanded)); if(m) return {status: 'matched', match: m, candidates: []}; if(m === null) return shared(rtKey(expanded)); }
+  // P1: a likely alias
+  if(alias && alias[1] === 'likely') return {status: 'probable', match: alias[0], candidates: []};
+  // P4: a modifier stripped
+  if(RT_MODIFIERS.test(raw)){
+    const r = rtResolveName(raw.replace(RT_MODIFIERS, '').replace(/\s+/g, ' ').trim(), idx);
+    if(r.match) return {status: 'probable', match: r.match, candidates: []};
+  }
+  // P2: one library name within distance 1 (2 for 10+ characters), no other within 2
+  if(key.length >= 4){
+    const lim = key.length >= 10 ? 2 : 1;
+    const near = idx.keys.map(([k, n]) => [rtDistance(key, k, 2), n]).filter(([d]) => d <= 2);
+    const close = near.filter(([d]) => d <= lim);
+    if(close.length === 1 && near.length === 1) return {status: 'probable', match: close[0][1], candidates: []};
+  }
+  // P3: the builder's own search returns exactly one name
+  const found = typeof matchExerciseNames === 'function' ? matchExerciseNames(raw, 6) : [];
+  if(found.length === 1) return {status: 'probable', match: found[0], candidates: []};
+  // unrecognised: up to 5 candidates, never pre-selected
+  const cands = [];
+  const push = n => { if(n && !cands.includes(n) && cands.length < 5) cands.push(n); };
+  idx.names.filter(n => rtSecondaryKey(n) === key).forEach(push);
+  found.forEach(push);
+  if(typeof matchExerciseNames === 'function'){
+    const singular = raw.split(/\s+/).map(w => rtSingular(w.toLowerCase())).join(' ');
+    if(singular !== raw.toLowerCase()) matchExerciseNames(singular, 6).forEach(push);
+    const words = raw.split(/\s+/);
+    if(words.length > 1) words.forEach((_, i) => matchExerciseNames(words.filter((__, j) => j !== i).join(' '), 3).forEach(push));
+  }
+  if(alias && alias[1] === 'related') [].concat(alias[0]).forEach(push);
+  return {status: 'unrecognised', match: null, candidates: cands};
+}
+
+// §2.2: one line, normalised. Returns {text, tag:'A1'|null, ocrFixed}
+function rtNormalize(line, ocr){
+  let t = String(line || '').normalize('NFKC');
+  t = t.replace(/[\p{Extended_Pictographic}️‍⃣]/gu, '').replace(/\*\*|__/g, '');
+  t = t.replace(/[\t ]+$/g, '').replace(/^\s+/, '');
+  let ocrFixed = false;
+  if(ocr){
+    const before = t;
+    t = t.replace(/(\d)[Oo]/g, '$10').replace(/[Oo](\d)/g, '0$1')
+      .replace(/(\d)[lI|](?!bs?\b)/g, '$11').replace(/(^|[\s×xX])[lI|](?=\d)/g, '$11');
+    ocrFixed = t !== before;
+  }
+  let tag = null;
+  for(let k = 0; k < 4; k++){
+    let m;
+    if((m = /^\(?([A-Z])(\d)\)?[.)]?\s+/.exec(t))){ tag = m[1] + m[2]; t = t.slice(m[0].length); continue; }
+    if((m = /^(?:[\u2022\-*\u25AA\u25E6\u2023>\u2713\u2714]|\d+[.)]|\(\d+\)|[A-Z][.)])\s*/.exec(t)) && m[0].length){ t = t.slice(m[0].length); continue; }
+    break;
+  }
+  t = t.replace(/(\d)[–—](?=\d)/g, '$1-').replace(/\s+[–—]\s+|\s+[–—]|[–—]\s+/g, ' – ');
+  t = t.replace(/(\d)\s*[xX\u00D7\u2715*]\s*(?=\d|\(|amrap\b|max\b|as many)/gi, '$1×');
+  t = t.replace(/(^|[\s(,])[xX×]\s*(\d)/g, '$1×$2');
+  return {text: t.replace(/\s+/g, ' ').trim(), tag, ocrFixed};
+}
+
+// §2.3 (2): weekdays named at the start of a header.
+function rtWeekdays(t){
+  const m = /^((?:mon|monday|tue|tues|tuesday|wed|weds|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday)\b(?:\s*(?:\/|&|,|and)\s*(?:mon|monday|tue|tues|tuesday|wed|weds|wednesday|thu|thur|thurs|thursday|fri|friday|sat|saturday|sun|sunday)\b)*)/i.exec(t);
+  if(!m) return null;
+  return {days: m[1].toLowerCase().split(/\s*(?:\/|&|,|and)\s*/).map(w => RT_WEEKDAYS[w]).filter(Boolean), rest: t.slice(m[0].length)};
+}
+function rtCleanLabel(s){
+  const l = String(s || '').replace(/\(optional\)/i, '').replace(/^[\s:–\-|,]+|[\s:–\-|,]+$/g, '').trim();
+  return l || null;
+}
+// "3:00", "3'", "2-3 min", '90"', "45 sec", "60s" -> seconds (a range to its midpoint, to 15 s)
+function rtRestSeconds(s){
+  let m;
+  const t = String(s).trim().toLowerCase();
+  if((m = /^(\d+):([0-5]\d)$/.exec(t))) return Number(m[1]) * 60 + Number(m[2]);
+  if((m = /^(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*(?:'|min|mins|minutes?|m)$/.exec(t))) return Math.round((Number(m[1]) + Number(m[2] || m[1])) / 2 * 60 / 15) * 15;
+  if((m = /^(\d+)(?:\s*-\s*(\d+))?\s*(?:"|''|s|sec|secs|seconds?)$/.exec(t))) return Math.round((Number(m[1]) + Number(m[2] || m[1])) / 2);
+  // no unit (the caller asks for a check): 10 or under reads as minutes, above it as seconds
+  if((m = /^(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?$/.exec(t))){ const x = (Number(m[1]) + Number(m[2] || m[1])) / 2; return x <= 10 ? Math.round(x * 60 / 15) * 15 : Math.round(x); }
+  return null;
+}
+const RT_REST_RE = /(?:\brest\s*[:=]?\s*|\br\s*=\s*|\bR:\s*)(\d+:\d\d|\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*(?:'|"|''|min|mins|minutes?|s|sec|secs|seconds?)?)|(\d+:\d\d|\d+(?:\.\d+)?(?:\s*-\s*\d+(?:\.\d+)?)?\s*(?:'|"|''|min|mins|minutes?|s|sec|secs|seconds?))\s*rest\b/i;
+
+// §2.4: the prescription. Returns the row's fields and the name left over.
+function rtPrescription(text, opts){
+  opts = opts || {};
+  let t = ' ' + text + ' ';
+  const row = {sets: null, perSide: null, rest: null, effort: null, load: null, tempo: null, notes: [], review: [], flags: []};
+  const take = (re, fn) => { const m = re.exec(t); if(!m) return false; t = t.slice(0, m.index) + ' ' + t.slice(m.index + m[0].length); fn(m); return true; };
+  let reps = null, sets = null, unit = '';
+  // tempo before anything numeric
+  take(/\btempo\s*([0-9X×]-?[0-9X×]-?[0-9X×]-?[0-9X×])(?![\d-])|\(?\s*(?<![\d-])([0-9X×]{4})\s*tempo\b\s*\)?/i, m => { row.tempo = (m[1] || m[2]).replace(/-/g, '').replace(/×/g, 'X').toUpperCase().split('').join('-'); });
+  take(/@\s*([0-9]{4})\s*$/, m => { row.tempo = m[1].split('').join('-'); row.review.push('tempo'); });
+  // pace is a note, never a distance
+  take(/@\s*(\d+(?:\.\d+)?\s*(?:k|km|mi|m)?)\s*pace\b/i, m => { row.notes.push('@ ' + m[1].replace(/\s+/g, '') + ' pace'); });
+  // rest
+  take(RT_REST_RE, m => { row.rest = rtRestSeconds(m[1] || m[2]); if(/^[\d.\s-]+$/.test(m[1] || m[2])) row.review.push('rest'); });
+  take(/\(\s*\)/, () => {});
+  // effort
+  take(/(?:@\s*)?\bRPE\s*(\d+(?:\.5)?)(?:\s*-\s*(\d+(?:\.5)?))?|@\s*(\d+(?:\.5)?)\s*RPE\b/i, m => { const lo = Number(m[1] || m[3]); row.effort = {kind: 'rpe', min: lo, max: Number(m[2] || lo)}; });
+  take(/\bRIR\s*(\d)(?:\s*-\s*(\d))?/i, m => { const lo = Number(m[1]); row.effort = {kind: 'rir', min: lo, max: Number(m[2] || lo)}; });
+  take(/(?<![×\d-])\b(\d)(?:\s*-\s*(\d))?\s*(?:RIR|reps? in reserve)\b/i, m => { const lo = Number(m[1]); row.effort = {kind: 'rir', min: lo, max: Number(m[2] || lo)}; });
+  take(/\bleave\s*(\d)\s*in the tank\b/i, m => { row.effort = {kind: 'rir', min: Number(m[1]), max: Number(m[1])}; });
+  take(/\bto failure\b/i, () => { row.effort = {kind: 'rir', min: 0, max: 0}; row.notes.push('To failure'); });
+  // notes
+  take(/,?\s*\blast set\s*(?:amrap|as many as possible|max)\b/i, () => row.notes.push('Last set: as many reps as you can'));
+  take(/\+?\s*\bdrop\s*set\b/i, () => row.notes.push('Drop set on the last set'));
+  take(/\bback-?off\b/i, () => row.notes.push('Back-off'));
+  // percentages: a list "P% ×R, P% ×R, P% ×R+"
+  take(/(\d+(?:\.\d+)?)%\s*×\s*(\d+)\+?(?:\s*,\s*(\d+(?:\.\d+)?)%\s*×\s*(\d+)\+?)+/, m => {
+    const parts = [...m[0].matchAll(/(\d+(?:\.\d+)?)%\s*×\s*(\d+)(\+?)/g)];
+    const rr = parts.map(p => Number(p[2]));
+    sets = parts.length; reps = Math.min(...rr) === Math.max(...rr) ? `${rr[0]}` : `${Math.min(...rr)}-${Math.max(...rr)}`;
+    row.load = {kind: 'percent', values: parts.map(p => Number(p[1])), of: 'unknown'};
+    row.notes.push(parts.map(p => `${p[1]}% ×${p[2]}${p[3]}`).join(', ') + (parts[parts.length - 1][3] ? ' (last set: as many as you can)' : ''));
+    row.review.push('load');
+  });
+  take(/@?\s*(\d+(?:\.\d+)?)%\s*(?:of\s*)?(1\s*RM|max|TM|training max)?(?:\s*(?:of\s+)?(?:the\s+)?top\s+(?:set|single))?/i, m => {
+    const of = !m[2] ? 'unknown' : /tm|training/i.test(m[2]) ? 'tm' : '1rm';
+    row.load = {kind: 'percent', values: [Number(m[1])], of};
+    if(!row.review.includes('load')) row.review.push('load');
+    if(Number(m[1]) > 105) row.flags.push('PERCENT_HIGH');
+  });
+  // load
+  take(/@?\s*\+?\s*(\d+(?:[.,]\d+)?)\s*(kg|kgs|lb|lbs|#)(?![A-Za-z0-9])/i, m => {
+    row.load = {kind: 'weight', value: Number(m[1].replace(',', '.')), unit: /kg/i.test(m[2]) ? 'kg' : 'lb'};
+    if(/\+/.test(m[0])) row.notes.push('+' + m[1] + ' ' + (/kg/i.test(m[2]) ? 'kg' : 'lb'));
+  });
+  take(/\b(?:BW|bodyweight)\b/i, () => row.notes.push('Bodyweight'));
+  // W×R×N
+  take(/(\d+(?:\.\d+)?)×(\d+)×(\d+)/, m => {
+    if(Number(m[1]) >= 20){ row.load = {kind: 'weight', value: Number(m[1]), unit: null}; reps = m[2]; sets = Number(m[3]); row.review.push('sets', 'load'); }
+  });
+  // N sets (of|x)? R reps
+  if(sets == null) take(/(\d+)\s*sets?\s*(?:of|×)?\s*(\d+(?:-\d+)?)\s*(?:reps?)?\b/i, m => { sets = Number(m[1]); reps = m[2]; });
+  // R reps × N
+  if(sets == null) take(/(\d+(?:-\d+)?)\s*reps?\s*×\s*(\d+)/i, m => { sets = Number(m[2]); reps = m[1]; });
+  // N-M × R (a set range)
+  if(sets == null) take(/\b(\d+)-(\d+)\s*×\s*(\d+(?:-\d+)?)/, m => { sets = Number(m[1]); reps = m[3]; row.notes.push(`${m[1]}-${m[2]} sets written`); row.review.push('sets'); });
+  // N × AMRAP / max
+  if(sets == null) take(/\b(\d+)\s*×\s*(?:amrap|max reps|max|as many as possible)\b/i, m => { sets = Number(m[1]); reps = 'AMRAP'; });
+  // N × T/D with a unit, or N × R
+  if(sets == null) take(/\b(\d+)\s*×\s*(\d+(?:\.\d+)?)(?:\s*-\s*(\d+(?:\.\d+)?))?\s*(s|sec|secs|seconds|min|mins|minutes|km|k|mi|yd|m)?\b/i, m => {
+    sets = Number(m[1]); const u = (m[4] || '').toLowerCase();
+    const span = m[3] ? `${m[2]}-${m[3]}` : m[2];
+    if(/^(?:s|sec|secs|seconds)$/.test(u)) unit = 's', reps = span;
+    else if(/^(?:min|mins|minutes)$/.test(u)){
+      if(!m[3] && Number(m[2]) <= 2 && !opts.cardio) unit = 's', reps = String(Number(m[2]) * 60);
+      else unit = 'min', reps = span;
+    }else if(u === 'k' || u === 'km') unit = 'km', reps = span;
+    else if(u) unit = u, reps = span;
+    else reps = span;
+  });
+  // a bare max after the reps ("1×1 max")
+  take(/\bmax\b/i, () => row.notes.push('Max'));
+  // per-set reps R,R,R / R/R/R / R-R-R (3+)
+  if(sets == null) take(/\b(\d+)(?:\s*([,\/-])\s*(\d+))(?:\s*\2\s*(\d+))+\b/, m => {
+    const nums = m[0].split(/\s*[,\/-]\s*/).map(Number);
+    sets = nums.length; reps = `${Math.min(...nums)}-${Math.max(...nums)}`;
+    if(Math.min(...nums) === Math.max(...nums)) reps = String(nums[0]);
+    row.notes.push('Reps by set: ' + nums.join(', ')); row.review.push('sets');
+  });
+  // time alone, distance alone
+  if(sets == null) take(/\b(\d+(?:-\d+)?)\s*(?:min|mins|minutes)\b/i, m => { row.sets = `${m[1]} min`; sets = -1; });
+  if(sets == null) take(/(?<!@\s*)\b(\d+(?:\.\d+)?)\s*(km|k|mi|m|yd)\b(?!\s*pace)/i, m => { sets = 1; reps = m[1]; unit = m[2].toLowerCase() === 'k' ? 'km' : m[2].toLowerCase(); });
+  // a lone count under an open group or EMOM: "10 KB swings", "Burpees 10", "Mountain climbers 30s"
+  if(sets == null && opts.loneCount){
+    take(/^\s*(\d+)\s*(s|sec|secs)?\s+(?=[A-Za-z])|\s(\d+)\s*(s|sec|secs)?\s*$/i, m => { reps = m[1] || m[3]; unit = (m[2] || m[4]) ? 's' : ''; sets = 0; });
+  }
+  // a bare @x: RPE, or a load
+  take(/@\s*(\d+(?:\.\d+)?)\b(?!\s*%)/, m => {
+    const x = Number(m[1]);
+    if(x <= 10){ row.effort = {kind: 'rpe', min: x, max: x}; row.review.push('effort'); }
+    else{ row.load = {kind: 'weight', value: x, unit: null}; row.review.push('load'); }
+  });
+  // per side
+  take(/\/\s*(leg|side|arm)\b|\b(?:each|per)\s*(leg|side|arm)\b|\b(e\/s|es|ea|each|l\/r|\/ea)\b/i, m => { row.perSide = (m[1] || m[2] || 'side').toLowerCase(); });
+  // weighted: a note, and stripped from the name before matching
+  if(/\bweighted\b/i.test(t)) row.notes.push('Weighted');
+  if(sets != null && sets > 0) row.sets = `${sets}×${reps === 'AMRAP' ? 'AMRAP' : reps}${unit === 's' ? 's' : unit && unit !== '' ? unit : ''}`;
+  if(sets === 0) row.loneReps = reps, row.loneUnit = unit;
+  if(row.sets && row.perSide) row.sets += '/' + row.perSide;
+  row.name = t.replace(/\s+/g, ' ').replace(/^[\s:–\-|,.;+]+|[\s:–\-|,.;+(]+$/g, '').replace(/\(\s*\)/g, '').trim();
+  return row;
+}
+// Does a line hold a prescription? (a day header holds none)
+function rtHasPrescription(t){
+  return /\d\s*×|×\s*\d|\b\d+\s*sets?\b|\b\d+(?:-\d+)?\s*(?:min|mins|minutes|km|k|mi)\b|\b\d+\s*m\b|%|\bset\s*\d+\s*:/i.test(t) || /\b\d+\s*[,\/]\s*\d+\s*[,\/]\s*\d+\b|\b\d+-\d+-\d+\b/.test(t);
+}
+
+// §2.1: a delimited table (CSV, TSV, a .docx table). Returns null when the line isn't a header row.
+function rtTableHeader(line){
+  const delim = ['\t', ';', ','].map(d => [d, line.split(d).length - 1]).sort((a, b) => b[1] - a[1])[0];
+  if(!delim[1]) return null;
+  const cells = rtSplitCells(line, delim[0]).map(c => c.trim().toLowerCase());
+  const col = {};
+  cells.forEach((c, i) => {
+    if(/^(?:day|workout|session)$/.test(c)) col.day = i;
+    else if(/^(?:exercise|movement|lift|name)$/.test(c)) col.name = i;
+    else if(/^sets?\s*(?:x|×)\s*reps?$|^(?:scheme|prescription)$/.test(c)) col.scheme = i;
+    else if(/^sets?$/.test(c)) col.sets = i;
+    else if(/^reps?$/.test(c)) col.reps = i;
+    else if(/^rest(?:\s*\((s|min)\))?$/.test(c)){ col.rest = i; col.restUnit = (/\((s|min)\)/.exec(c) || [])[1] || null; }
+    else if(/^(?:rpe|rir|@)$/.test(c)){ col.effort = i; col.effortKind = c === 'rir' ? 'rir' : 'rpe'; }
+    else if(/^(?:weight|load|kg|lb)$/.test(c)) col.load = i;
+    else if(/^tempo$/.test(c)) col.tempo = i;
+    else if(/^(?:notes?|comments?)$/.test(c)) col.note = i;
+  });
+  return col.name != null && (col.sets != null || col.scheme != null) ? {delim: delim[0], col} : null;
+}
+function rtSplitCells(line, d){
+  const out = []; let cur = '', q = false;
+  for(let i = 0; i < line.length; i++){
+    const c = line[i];
+    if(c === '"'){ if(q && line[i + 1] === '"'){ cur += '"'; i++; } else q = !q; }
+    else if(c === d && !q){ out.push(cur); cur = ''; }
+    else cur += c;
+  }
+  out.push(cur);
+  return out;
+}
+
+function parseRoutineText(text, options){
+  const opts = options || {};
+  const ocr = opts.source === 'ocr';
+  const ctx = opts.context || {};
+  const idx = rtBuildIndex();
+  const out = {schedule: 'order', days: [], unparsed: [], warnings: [], laterWeeks: [], planNotes: [], ignored: [], restDays: [], saveDefault: 'save-and-start'};
+  const warn = w => { if(!out.warnings.includes(w)) out.warnings.push(w); };
+  let day = null, group = null, groupSeq = 0, ssSeq = 0, emom = null, weekSeen = false, later = false, table = null, pendingName = null, signedOff = false;
+  const headers = [];
+  const ensureDay = () => { if(!day){ day = {label: null, weekdays: null, order: null, optional: false, items: []}; out.days.push(day); } return day; };
+  const closeGroup = () => { group = null; emom = null; };
+  const lines = String(text || '').split(/\r?\n/);
+
+  function addRow(name, rx, extra){
+    const res = rtResolveName(name, idx);
+    let status = res.status;
+    const row = {text: name, match: res.match, status, candidatesInclude: res.candidates || [], sets: rx.sets, perSide: rx.perSide, rest: rx.rest,
+      effort: rx.effort, load: rx.load, tempo: rx.tempo, note: null, group: null, warmup: 'auto', flags: rx.flags.slice(), review: rx.review.slice()};
+    const notes = rx.notes.slice();
+    if(extra && extra.note) notes.push(extra.note);
+    if(extra && extra.ocrFixed){ row.flags.push('OCR_FIXED'); if(!row.review.includes('sets')) row.review.push('sets'); }
+    if(extra && extra.group) row.group = extra.group;
+    row.note = notes.length ? notes.join('; ') : null;
+    const d = ensureDay();
+    // §2.6: the same lift twice in one day is a note on the first, not a second row.
+    const same = d.items.find(r => (r.match && r.match === row.match) || (!r.match && !row.match && r.text.toLowerCase() === row.text.toLowerCase()));
+    if(same){
+      same.note = (same.note ? same.note + '; ' : '') + 'Then ' + (extra && extra.rawRx || rx.sets || '').trim();
+      if(!same.flags.includes('DUPLICATE_IN_DAY')) same.flags.push('DUPLICATE_IN_DAY');
+      if(!same.review.includes('sets')) same.review.push('sets');
+      return null;
+    }
+    d.items.push(row);
+    return row;
+  }
+  function rowFromText(t, extra){
+    const rx = rtPrescription(t, {loneCount: !!(group || emom), cardio: false});
+    if(!rx.name) return null;
+    // A distance that is part of a library name ("4×400m repeats" is 400m Repeats).
+    const dist = /^\d+×(\d+(?:\.\d+)?)(m|km|mi|yd)$/.exec(rx.sets || '');
+    if(dist && rtResolveName(rx.name, idx).status === 'unrecognised'){
+      const withD = `${dist[1]}${dist[2]} ${rx.name}`;
+      if(rtResolveName(withD, idx).status === 'matched') rx.name = withD;
+    }
+    const ex = Object.assign({}, extra || {});
+    const at = t.toLowerCase().indexOf(rx.name.toLowerCase());
+    ex.rawRx = at < 0 ? (rx.sets || '') : t.slice(at + rx.name.length).replace(/^[\s:–-]+/, ''); // the name is rebuilt when a word was taken from its middle
+    // a cardio row keeps its minutes
+    const res = rtResolveName(rx.name, idx);
+    if(res.match && exerciseInfo[res.match] && exerciseInfo[res.match].category === 'cardio' && /min/.test(t)){
+      const again = rtPrescription(t, {loneCount: !!(group || emom), cardio: true});
+      Object.assign(rx, again);
+    }
+    if(group){
+      const reps = rx.loneReps != null ? rx.loneReps + (rx.loneUnit === 's' ? 's' : '') : rx.sets ? rx.sets.split('×')[1] : null;
+      if(reps != null && group.rounds) rx.sets = `${group.rounds}×${reps}`;
+      ex.group = group.kind === 'circuit' ? {id: group.id, kind: 'circuit', rounds: group.rounds, roundRest: group.roundRest} : {id: group.id, kind: group.kind};
+    }
+    if(emom){
+      const reps = rx.loneReps != null ? rx.loneReps : rx.sets ? rx.sets.split('×')[1] : null;
+      if(reps != null) rx.sets = `${emom.minutes}×${reps}`;
+      ex.note = `EMOM ${emom.minutes} min: start each set on the minute`;
+    }
+    return addRow(rx.name, rx, ex);
+  }
+  // A row segment, or several on one line split on ',' and ';' (F01, F13).
+  function rowsFromLine(t, extra){
+    const parts = t.split(/\s*[;,]\s*/);
+    const isRow = p => /[A-Za-z]{2,}/.test(p.replace(/\b(?:rpe|rir|rest|kg|lb|lbs|min|sec|reps?|sets?|tempo|amrap)\b/gi, '')) && /\d\s*×|×\s*\d|\d+\s*sets?\b/i.test(p);
+    if(parts.length > 1 && parts.filter(isRow).length >= 2 && parts.every(isRow)) return parts.map(p => rowFromText(p, extra));
+    // "X SS Y" and "X + Y ... superset" (F25)
+    const ss = /^(.+?)\s+SS\s+(.+)$/.exec(t);
+    if(ss){ const id = `S${++ssSeq}`; return [rowFromText(ss[1], Object.assign({}, extra, {group: {id, kind: 'superset'}})), rowFromText(ss[2], Object.assign({}, extra, {group: {id, kind: 'superset'}}))]; }
+    const plus = /^(.+?)\s*\+\s*(.+?)\s+((?:\d+\s*×\s*\d+(?:-\d+)?)\s*)\bsuperset\b\s*$/i.exec(t);
+    if(plus){ const id = `S${++ssSeq}`; return [rowFromText(`${plus[1]} ${plus[3]}`, Object.assign({}, extra, {group: {id, kind: 'superset'}})), rowFromText(`${plus[2]} ${plus[3]}`, Object.assign({}, extra, {group: {id, kind: 'superset'}}))]; }
+    return [rowFromText(t, extra)];
+  }
+
+  for(let li = 0; li < lines.length; li++){
+    const raw = lines[li];
+    if(later){ if(raw.trim()) out.laterWeeks.push(raw.trim()); continue; }
+    if(!raw.trim()){ closeGroup(); if(pendingName){ out.unparsed.push(pendingName.text); pendingName = null; } continue; }
+    const n = rtNormalize(raw, ocr);
+    let t = n.text;
+    if(!t){ continue; }
+    // A table: its header row, then its data rows.
+    if(!table){ const h = rtTableHeader(raw); if(h){ table = h; continue; } }
+    if(table){
+      const c = rtSplitCells(raw, table.delim).map(x => rtNormalize(x, ocr).text);
+      if(c.length > 1){
+        const col = table.col;
+        if(col.day != null && c[col.day]){ const lab = c[col.day]; if(!day || day.label !== lab){ day = {label: lab, weekdays: null, order: null, optional: false, items: []}; out.days.push(day); } }
+        const nm = c[col.name];
+        const rx = rtPrescription(col.scheme != null ? c[col.scheme] : `${c[col.sets]}×${String(c[col.reps] || '').replace(/\s+/g, '')}`, {});
+        if(col.rest != null && c[col.rest]){
+          const v = c[col.rest].trim();
+          if(/^\d+(?:[.,]\d+)?$/.test(v)){ const x = Number(v.replace(',', '.')); if(table.col.restUnit === 's') rx.rest = x; else if(table.col.restUnit === 'min' || x <= 10){ rx.rest = Math.round(x * 60); if(!table.col.restUnit) rx.review.push('rest'); } else rx.rest = x; }
+          else rx.rest = rtRestSeconds(v);
+        }
+        if(col.effort != null && c[col.effort] && /^\d/.test(c[col.effort])){ const v = Number(c[col.effort].replace(',', '.')); rx.effort = {kind: col.effortKind, min: v, max: v}; }
+        if(col.load != null && c[col.load]){ const lm = /(\d+(?:[.,]\d+)?)\s*(kg|lb|lbs)?/i.exec(c[col.load]); if(lm) rx.load = {kind: 'weight', value: Number(lm[1].replace(',', '.')), unit: lm[2] ? (/kg/i.test(lm[2]) ? 'kg' : 'lb') : null}; }
+        if(col.tempo != null && c[col.tempo]) rx.tempo = c[col.tempo].replace(/-/g, '').toUpperCase().split('').join('-');
+        const note = col.note != null && c[col.note] && c[col.note].trim() ? c[col.note].trim() : null;
+        if(nm) addRow(nm, rx, {note});
+        continue;
+      }
+      table = null;
+    }
+    // §2.3 (1): week headers
+    if(/^week\s*\d+/i.test(t)){
+      const anyRows = out.days.some(d => d.items.length);
+      if(weekSeen || anyRows){ later = true; warn('MULTI_WEEK'); out.laterWeeks.push(raw.trim()); continue; }
+      weekSeen = true; continue;
+    }
+    // Share text: "Set k: W kg x R" under a name (F31)
+    if(/^set\s*\d+\s*:/i.test(t) && pendingName){
+      // "Set 1: 60 kg × 8", or reps alone ("Set 1: 10 reps")
+      const sets = [];
+      let j = li, sm;
+      while(j < lines.length && (sm = /^set\s*\d+\s*:\s*(?:(\d+(?:[.,]\d+)?)\s*(kg|lb|lbs)?\s*×\s*)?(\d+)\b/i.exec(rtNormalize(lines[j], ocr).text))){
+        sets.push({w: sm[1] != null ? Number(sm[1].replace(',', '.')) : null, unit: sm[2] ? (/kg/i.test(sm[2]) ? 'kg' : 'lb') : null, r: Number(sm[3])});
+        j++;
+      }
+      if(sets.length){
+        li = j - 1;
+        const rr = sets.map(s => s.r), lo = Math.min(...rr), hi = Math.max(...rr);
+        const ws = sets.map(s => s.w).filter(w => w != null), mode = ws.slice().sort((a, b) => ws.filter(x => x === b).length - ws.filter(x => x === a).length)[0];
+        addRow(pendingName.text, {sets: `${sets.length}×${lo === hi ? lo : `${lo}-${hi}`}`, perSide: null, rest: null, effort: null, tempo: null,
+          load: mode != null ? {kind: 'weight', value: mode, unit: (sets.find(s => s.w === mode) || {}).unit || null} : null, notes: [], review: ['sets'], flags: []}, {});
+        pendingName = null; continue;
+      }
+    }
+    if(pendingName){ out.unparsed.push(pendingName.text); pendingName = null; }
+    // §2.3 (4): group headers ("3 rounds, 60s rest between rounds:", "Circuit (x3, 2 min rest after each round):", "EMOM 10: ...")
+    const em = /^E(\d*)MOM\s*(\d+)\s*(?:min)?\s*:?\s*(.*)$/i.exec(t);
+    if(em){ closeGroup(); emom = {minutes: Number(em[2])}; warn('EMOM_NOT_TIMED'); if(em[3]){ rowsFromLine(em[3]); emom = null; } continue; }
+    const gm = /(\d+)\s*rounds?\b|\(?\s*×\s*(\d+)\b|\bcircuit\b|\bgiant set\b/i.exec(t);
+    if(gm && !/\d\s*×\s*\d/.test(t) && (/rounds?\b|circuit|giant set/i.test(t))){
+      const before = t.slice(0, gm.index).replace(/\(\s*$/, '');
+      const rounds = Number((/(\d+)\s*rounds?\b/i.exec(t) || /×\s*(\d+)/.exec(t) || [])[1]) || null; // "Circuit: 3 rounds" puts the word first
+      const rr = /(\d+(?:\.\d+)?)\s*(s|sec|secs|seconds|min|mins|minutes)\s*rest/i.exec(t);
+      const label = rtCleanLabel(before.replace(/\bcircuit\b|\bgiant set\b/ig, ''));
+      if(label && RT_DAY_WORDS.some(w => new RegExp(`^${w}\\b`, 'i').test(label))){ day = {label, weekdays: null, order: null, optional: false, items: []}; out.days.push(day); }
+      group = {id: `G${++groupSeq}`, kind: 'circuit', rounds, roundRest: rr ? rtRestSeconds(rr[1] + rr[2]) : null};
+      continue;
+    }
+    // §2.3 (2)-(3): day headers
+    const hasRx = rtHasPrescription(t);
+    const wd = rtWeekdays(t);
+    const dn = /^(?:day\s*(\d+)|session\s*(\d+))\b/i.exec(t);
+    const wk = /^workout\s*[A-Z0-9]\b/i.exec(t);
+    const dwRe = new RegExp(`^(?:${RT_DAY_WORDS.join('|')})(?:\\s*(?:[AB12]))?(?:\\s*day)?\\b`, 'i');
+    const inline = /^([^:]{1,30}):\s*(.+)$/.exec(t);
+    if(!hasRx && (wd || dn || wk || dwRe.test(t) || /:\s*$/.test(t))){
+      closeGroup();
+      const optional = /\(optional\)/i.test(t);
+      let label, weekdays = null, order = null;
+      if(wd){ weekdays = wd.days; label = rtCleanLabel(wd.rest); }
+      else if(dn){ order = Number(dn[1] || dn[2]); label = rtCleanLabel(t.slice(dn[0].length)); }
+      else label = rtCleanLabel(t);
+      if(label && /^(?:rest|off|recovery)$/i.test(label)){ if(order) out.restDays.push(order); day = null; continue; }
+      day = {label, weekdays, order, optional, items: []};
+      out.days.push(day); headers.push(day);
+      if(weekdays) weekdays.forEach(w => { if(headers.filter(h => h.weekdays && h.weekdays.includes(w)).length > 1) day.flags = ['WEEKDAY_TWICE']; });
+      continue;
+    }
+    // "Push: Bench 4x6-8, OHP 3x8, ..." (F01): a day word with its rows inline
+    if(inline && dwRe.test(inline[1]) && rtHasPrescription(inline[2]) && /,/.test(inline[2])){
+      closeGroup();
+      day = {label: rtCleanLabel(inline[1]), weekdays: null, order: null, optional: false, items: []}; out.days.push(day); headers.push(day);
+      rowsFromLine(inline[2]);
+      continue;
+    }
+    // §2.3 (5): exercise rows
+    const groupTag = n.tag;
+    if(hasRx || ((group || emom) && /\d/.test(t))){
+      let extra = {ocrFixed: n.ocrFixed};
+      if(groupTag){ extra.groupTag = groupTag; }
+      const rows = rowsFromLine(t, extra).filter(Boolean);
+      if(groupTag) rows.forEach(r => { r._tag = groupTag; });
+      continue;
+    }
+    // §2.3 (6)-(8): plan notes, prose, the rest
+    const sentences = (t.match(/[^.!?]+[.!?]?/g) || []).map(x => x.trim()).filter(Boolean);
+    const isPlan = s => /\b(?:rpe|rir|reps in reserve|failure|rest|pain|injur|hurt)\b/i.test(s) && !rtHasPrescription(s);
+    const isGreeting = /^(?:hi|hey|hello|dear)\b/i.test(t), isSignoff = /^(?:cheers|thanks|thank you|best|regards|talk soon)\b/i.test(t);
+    const prose = isGreeting || isSignoff || signedOff || sentences.some(s => s.split(/\s+/).length >= 6 && !/\d/.test(s)) || sentences.some(isPlan);
+    if(isSignoff) signedOff = true;
+    if(prose){
+      let buf = [];
+      const flush = () => { if(buf.length){ out.ignored.push(buf.join(' ')); buf = []; } };
+      sentences.forEach(s => { if(isPlan(s)){ flush(); out.planNotes.push(s); if(/\b(?:rpe|rir|reps in reserve|failure)\b/i.test(s)) warn('PLAN_LEVEL_EFFORT'); } else buf.push(s); });
+      flush();
+      continue;
+    }
+    // A name line with no prescription may head share-text set lines (F31).
+    if(/[A-Za-z]{3,}/.test(t) && li + 1 < lines.length && /^set\s*\d+\s*:/i.test(rtNormalize(lines[li + 1], ocr).text)){ pendingName = {text: t}; continue; }
+    out.unparsed.push(t);
+  }
+  if(pendingName) out.unparsed.push(pendingName.text);
+
+  // §2.7: A1/A2 letter groups: 2 members a superset, 3+ a circuit (rounds = the largest set count).
+  out.days.forEach(d => {
+    const byLetter = {};
+    d.items.forEach(r => { if(r._tag){ (byLetter[r._tag[0]] = byLetter[r._tag[0]] || []).push(r); } });
+    Object.keys(byLetter).forEach(L => {
+      const members = byLetter[L];
+      if(members.length < 2){ delete members[0]._tag; return; }
+      const kind = members.length === 2 ? 'superset' : 'circuit';
+      const rounds = Math.max(...members.map(r => parseInt(r.sets, 10) || 0));
+      members.forEach(r => { r.group = kind === 'superset' ? {id: L, kind} : {id: L, kind, rounds, roundRest: null}; });
+    });
+    d.items.forEach(r => { delete r._tag; });
+    if(!d.flags) delete d.flags;
+  });
+
+  // Schedule (§2.3)
+  const withWd = headers.filter(h => h.weekdays).length;
+  if(headers.length && withWd === headers.length) out.schedule = 'weekdays';
+  else if(withWd) warn('MIXED_SCHEDULE');
+
+  // §4: safety, by the context the caller passes.
+  const clinical = ctx.activeProgram === 'medical' || ctx.activeProgram === 'senior';
+  if(clinical){ warn('MEDICAL_PROGRAM_ACTIVE'); out.saveDefault = 'save-keep-current-active'; }
+  const resting = Array.isArray(ctx.restingRegions) ? ctx.restingRegions : [];
+  out.days.forEach(d => d.items.forEach(r => {
+    const info = r.match && typeof exerciseInfo === 'object' ? exerciseInfo[r.match] : null;
+    const m = /^(\d+)×(\d+)(?:-(\d+))?([a-z]+)?/.exec(r.sets || '');
+    if(m){
+      const n = Number(m[1]), top = Number(m[3] || m[2]), u = m[4];
+      const holdSec = u === 's' ? top : u === 'min' ? top * 60 : 0; // a distance is neither reps nor a hold
+      if(n > 10 || (!u && top > 50) || (!u && n * top > 200) || holdSec > 300) r.flags.push('VOLUME_ROW_HIGH');
+      const loaded = info && typeof WARMUP_ELIGIBLE_CATEGORIES !== 'undefined' && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category) && !info.noWeight;
+      if(loaded && !u && top >= 50){ r.flags.push('REPS_IMPLAUSIBLE'); r.didYouMean = `${n}×${String(top).replace(/0$/, '')}`; }
+      if(loaded && n >= 20){ r.flags.push('SETS_IMPLAUSIBLE'); r.didYouMean = `${String(n)[0]}×${m[3] ? `${m[2]}-${m[3]}` : m[2]}`; }
+    }
+    if(r.effort && ((r.effort.kind === 'rpe' && (r.effort.min < 1 || r.effort.max > 10)) || (r.effort.kind === 'rir' && (r.effort.min < 0 || r.effort.max > 10)))) r.flags.push('EFFORT_INVALID');
+    if(clinical){
+      const high = (r.effort && ((r.effort.kind === 'rpe' && r.effort.max >= 9) || (r.effort.kind === 'rir' && r.effort.min <= 1))) || /\b(?:max|1RM|failure)\b/i.test(r.note || '') || /AMRAP/.test(r.sets || '');
+      if(high) r.flags.push('HIGH_EFFORT_ON_CLINICAL');
+    }
+    if(resting.length){
+      if(r.match && info){
+        const hits = regionsForExercise(r.match, info.category).filter(x => resting.includes(x));
+        if(hits.length){
+          r.flags.push('RESTING_REGION');
+          const sub = suggestSubstitute(info.category, r.match, hits, ctx.activeProgram);
+          r.swapOffer = sub ? (sub.name || sub) : null;
+        }
+      }else r.flags.push('REGION_UNKNOWN'); // no match, or a name with no library entry to read areas from
+    }
+    // §3.5: a Day-1 weight from a percentage of a known 1RM, offered (never applied)
+    if(r.load && r.load.kind === 'percent' && r.load.of === '1rm'){
+      const e = ctx.e1rm && r.match && ctx.e1rm[r.match];
+      if(e && e.fromSetWithin12Weeks){
+        const step = e.unit === 'kg' ? 2.5 : 5, pct = r.load.values[0];
+        const v = Math.floor(e.value * pct / 100 / step) * step;
+        r.seedOffer = {value: v, unit: e.unit, basis: `${pct}% of your estimated max, ${e.value} ${e.unit}`};
+      }else r.seedOffer = null;
+    }
+  }));
+  if(!out.days.length && !out.unparsed.length) out.days = [];
+  return out;
+}
+// [/ROUTINE TEXT PARSER]
 // One character matches most of a 311-entry library and is never what someone
 // meant. The rule lives HERE and is enforced in exactly one place: it was
 // briefly duplicated between the input handler and the renderer, and sabotage

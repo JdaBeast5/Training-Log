@@ -84,7 +84,9 @@ test('criterion 6: one CATEGORY_TO_REGIONS[ read (in the helper); regionsForExer
   assert.strictEqual((code.match(/CATEGORY_TO_REGIONS\s*\[/g) || []).length, 1);
   assert.strictEqual((stripLineComments(extractFunction(src, 'regionsForExercise')).match(/CATEGORY_TO_REGIONS\s*\[/g) || []).length, 1);
   const calls = (code.match(/\bregionsForExercise\s*\(/g) || []).length - (code.match(/function\s+regionsForExercise\s*\(/g) || []).length;
-  assert.strictEqual(calls, 2);
+  // v3.819 (BL-140): the routine text parser is a third caller, for a pasted row's matched name.
+  assert.strictEqual(calls, 3);
+  assert.strictEqual((stripLineComments(extractFunction(src, 'parseRoutineText')).match(/\bregionsForExercise\s*\(\s*r\.match\s*,\s*info\.category\s*\)/g) || []).length, 1, 'the parser looks up by the matched name');
   for(const fn of ['getSessionHeadsUpInsight', 'renderWorkout']){
     const body = stripLineComments(extractFunction(src, fn));
     assert.strictEqual((body.match(/\bregionsForExercise\s*\(\s*ex\.name\s*,\s*info\.category\s*\)/g) || []).length, 1, fn + ' looks up by the (substituted) exercise name');
@@ -184,6 +186,11 @@ test('BL-04 review: an exercise-specific swap is offered only when it fits EVERY
 test('BL-04 criterion 5: both suggestSubstitute( call sites pass ex.name, with no leftover v3.522 guard', (assert)=>{
   const code = stripLineComments(indexOnly);
   const calls = [...code.matchAll(/\bsuggestSubstitute\s*\(([^)]*)\)/g)].filter(m => !/function\s+$/.test(code.slice(Math.max(0, m.index - 20), m.index)));
+  // v3.819 (BL-140): the routine text parser's call (a pasted row's matched name) is checked on its own.
+  const parser = calls.filter(m => /r\.match/.test(m[1]));
+  assert.strictEqual(parser.length, 1);
+  assert.deepStrictEqual(parser[0][1].split(',').map(x => x.trim()), ['info.category', 'r.match', 'hits', 'ctx.activeProgram']);
+  calls.splice(calls.indexOf(parser[0]), 1);
   assert.strictEqual(calls.length, 2);
   const third = calls.map(m => m[1].split(',').map(x => x.trim()));
   for(const a of third) assert.strictEqual(a[1], 'ex.name');
