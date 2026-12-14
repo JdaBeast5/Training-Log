@@ -131,7 +131,8 @@ test('UX-32: in Settings the program picker shows one arrow (the Settings mark),
   for(const sh of doc.styleSheets) walk(sh.cssRules);
   // The Settings mark: jsdom's computed background-image is wiped by .program-select's lower-specificity
   // background:var() shorthand (a browser keeps it), so this reads the rule that wins on the image.
-  const mark = rules.find(r => r.selectorText === '.settings-panel-body .settings-group select');
+  // 2026-12-14 (v3.805, UX-123): the mark is its own rule, shared with My Supplements' frequency picker.
+  const mark = rules.find(r => r.selectorText.split(',').map(x => x.trim()).includes('.settings-panel-body .settings-group select') && /data:image\/svg\+xml/.test(r.style.getPropertyValue('background-image')));
   assert.ok(sel.matches(mark.selectorText) && /data:image\/svg\+xml/.test(mark.style.getPropertyValue('background-image')), 'the Settings up/down mark applies');
   const matches = (el, selText) => selText.split(/,(?![^(]*\))/).some(t => { try{ return el.matches(t.trim()); }catch(e){ return false; } });
   assert.ok(!rules.some(r => r !== mark && matches(sel, r.selectorText) && /url\(/.test(r.style.getPropertyValue('background-image'))), 'and no second arrow image');

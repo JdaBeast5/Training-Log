@@ -44,7 +44,8 @@ function lum(hex){
 }
 const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
-const GREEN_FILLS = ['.day-done-badge', '.grocery-item.done .grocery-check', '.program-rec-btn', '.recipe-log-btn, .supplement-add-btn'];
+const GREEN_FILLS = ['.day-done-badge', '.program-rec-btn', '.recipe-log-btn, .supplement-add-btn'];
+// 2026-12-14 (v3.805, UX-123): .grocery-item.done .grocery-check left: a ticked grocery item is the ink selection (test-grocery-supplement-ink.js).
 // 2026-12-13 (v3.803, UX-122): .supplement-row.done .supplement-check left: a ticked supplement is the ink selection (test-supplement-ink.js).
 // 2026-11-25 (v3.660, UX-39): .show-more-btn left this list: it is a ruled row now (test-show-more-row.js).
 // 2026-11-29 (v3.686, UX-52): .settings-cog left: the header's buttons are bare icons (test-tab-header.js).

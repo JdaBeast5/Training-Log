@@ -8861,7 +8861,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   - nothing scrolls sideways;
   - **sabotage:** restoring the green rule fails the test.
 - **Not stored data.** Grocery-list items and supplements save exactly as before.
-- **Status:** ready. **Slot 97k0**: after MKT-24 (97k), before the clinical fixes (97k1).
+- **Status:** done (v3.805, PR #437, 2026-12-14; on #436). Flagged: the up/down mark is a fixed grey in its SVG (pre-existing, as in Settings). Was: ready. **Slot 97k0**: after MKT-24 (97k), before the clinical fixes (97k1).
 
 ### BL-143: The library gains the common lifts imports keep hitting
 - **Why (exercise-auditor, routine-import spec §0, 2026-12-13):** about 18 lifts that real routines name constantly have no library entry, so a first paste shows 2–4 red rows:
