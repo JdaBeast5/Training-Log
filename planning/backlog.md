@@ -8483,7 +8483,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Risk:** none now.
 - **Status:** ready as a generator change inside BL-137. The app change is blocked on the clinician. **Slot 97x** (reserved for the follow-up).
 
-### BL-136: The pelvic-floor cue no longer says "like stopping urine"
+### BL-136: The pelvic-floor cue no longer says "like stopping urine" — **done (v3.812, PR #444)**
 - **Why:**
   - The `Pelvic Floor Connection Breath` cue 1 (content-exercises.js:140) reads "gently draw the pelvic floor up and in, like stopping urine".
   - Pelvic-health guidance discourages using or practising mid-stream stopping, because it can disturb normal voiding. The standard cue is to lift as if holding in wind [NICE NG210, 2021, pelvic floor dysfunction; POGP patient guidance].
@@ -8498,7 +8498,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Files:** `content-exercises.js`, `index.html` (`APP_VERSION`, `WHATS_NEW`), `sw.js`, the two tests.
 - **Risk:** none. Text only. `content-exercises.js` is cache-first (see `sw.js`), so the version bump must refresh it; the build checks it the way earlier cue changes did.
 - **Owner wording:** the cue above. `WHATS_NEW`: 'The pelvic floor breath now uses the cue pelvic health physios recommend.'
-- **Status:** ready. Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k8.**
+- **Status:** done (v3.812, PR #444). Owner 2026-12-13: wording approved as written ("Fix first, then send"). **Slot 97k8.**
 
 ### BL-137: The clinical-review generator lives in `tools/clinical/`
 - **Why:** the clinician's document must be regenerated after BL-129 to BL-136, and again whenever clinical text changes, without retyping anything. Today the generator sits in a session scratchpad.
