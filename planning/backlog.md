@@ -8839,6 +8839,12 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Stored data:** none.
 - **Status:** ready (after BL-138). **Slot 97k22.**
 
+### UX-122: Supplements in ink (owner request)
+- **Why (owner, 2026-12-13):** "Are the supplements in the old font as well? Let's check and fix if needed." The font was the app's (Geist); the look was old: a ticked supplement filled green with a green ring, and the supplement database button was teal.
+- **Change:** `.supplement-row.done .supplement-check` takes the ink selection (UX-42, as UX-115); unticked, the `--text-3` boundary. `.usda-search-btn, .dsld-search-btn`: the ink on `--text-3`. Shared rules: the bariatric checklist and Food's USDA button change too.
+- **Test:** `test-supplement-ink.js` (Playwright).
+- **Status:** done (v3.803, PR #434, 2026-12-14). Flagged: grocery checks are still green (`.grocery-item.done .grocery-check`); My Supplements' frequency select keeps the native arrow.
+
 ### BL-143: The library gains the common lifts imports keep hitting
 - **Why (exercise-auditor, routine-import spec §0, 2026-12-13):** about 18 lifts that real routines name constantly have no library entry, so a first paste shows 2–4 red rows:
   - DB Bench Press, barbell Incline Bench, One-Arm DB Row;
