@@ -32417,7 +32417,7 @@ function rpeTargetForDay(rpeCtx, inDeload){
   // v3.815 (BL-139): a row's own RPE (rpeCtx.rowRpe) replaces the week's, outside a deload.
   let t = rpeTargetFor(rpeCtx.week, inDeload, rpeCtx.program, rpeCtx.category);
   // Not where the app sets no RPE target (speed work), and never past the clinical cap.
-  if(t != null && rpeCtx.rowRpe != null && !inDeload) t = (rpeCtx.program === 'medical' || rpeCtx.program === 'senior') ? Math.min(rpeCtx.rowRpe, t) : rpeCtx.rowRpe; // a clinical row can only lower its target
+  if(t != null && rpeCtx.rowRpe != null && !inDeload && rpeCtx.program !== 'medical' && rpeCtx.program !== 'senior') t = rpeCtx.rowRpe; // a clinical program keeps its own targets, as its label does
   return (t != null && rpeCtx.easier && t > EASIER_DAY_RPE) ? EASIER_DAY_RPE : t;
 }
 
@@ -32903,7 +32903,7 @@ function rowEffortTarget(ex){
   const span = lo === hi ? `${lo}` : `${lo}–${hi}`;
   const rir = e.kind === 'rpe' ? [10 - hi, 10 - lo] : [lo, hi];
   const rirSpan = rir[0] === rir[1] ? `${rir[0]}` : `${rir[0]}–${rir[1]}`;
-  const stop = `top ${rirSpan} rep${rir[1] === 1 ? '' : 's'} short`;
+  const stop = rir[1] === 0 ? 'top at failure' : `top ${rirSpan} rep${rir[1] === 1 ? '' : 's'} short`; // RPE 10 / 0 RIR reads "stop at failure"
   return {short: e.kind === 'rpe' ? `RPE ${span}` : `${span} RIR`, words: e.kind === 'rpe' ? `RPE ${span}: s${stop}` : `S${stop}`,
     rpe: e.kind === 'rpe' ? hi : 10 - lo};
 }
@@ -32918,6 +32918,13 @@ function effortLabelFor(ex, program, inDeload){
   // cardio, core, timed holds or AMRAP, which deliberately show none.
   if(own && band && band !== RIR_TARGETS.speed && !inDeload && program !== 'medical' && program !== 'senior') return own;
   return band;
+}
+// The row's own RPE for the RPE-mode load target: only where its own label is
+// what the row shows (so the load never follows a number the lifter can't see).
+function rowRpeShown(ex, program){
+  const own = rowEffortTarget(ex);
+  const shown = own && effortLabelFor(ex, program, false);
+  return own && shown && shown.short === own.short ? own.rpe : null;
 }
 function targetRirLabel(ex, program, inDeload){
   const sets = ex && ex.sets;
@@ -34558,7 +34565,7 @@ async function renderWorkout(){
       // for every set of every exercise on the day.
       const rpeCtx = {e1rm: recentBestE1RM(pastSessions), stepE1rm: recentBestE1RM(pastSessions, {plain: true}), week: mesoWeek, program: activeProgram, category: exCategory, // v3.640 (BL-34)
         easier: easierToday ? (easierDayWhy || true) : null, // v3.641 (BL-32)
-        rowRpe: rowEffortTarget(ex) ? rowEffortTarget(ex).rpe : null}; // v3.815 (BL-139)
+        rowRpe: rowRpeShown(ex, activeProgram)}; // v3.815 (BL-139): only where the row shows its own label
       // v3.763 (BL-41): a top-single row's signal reads its back-offs (the single
       // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
       const topSingleRow = isTopSingleRow(ex, activeProgram);
