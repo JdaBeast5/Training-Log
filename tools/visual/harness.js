@@ -218,6 +218,8 @@ function buildStates(){
   // a pasted PPL: matched, to check, not found and skipped lines. A base
   // without the import shoots plain Today.
   // v3.821 (UX-120): the week as the editor of a routine in use (the PPL saved, then opened again from Settings).
+  // v3.825 (UX-121): the day sheet of a routine set to weekdays: Mon to Sun, today marked.
+  states.push({ id: 'daysheet-week-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderWeek: 'rail' });
   states.push({ id: 'editor-week-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderWeek: 'edit' });
   states.push({ id: 'import-402', group: 'extra', view: 'today', theme: 'light', size: 402, motion: 'no-preference', builderImport: 'import' });
   // v3.824 (BL-142): with a saved key, "Read it for me" joins the list (a placeholder key; nothing is sent).
@@ -1096,6 +1098,11 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             await page.click('#routineBuilder .rb-wk-more[data-wd="2"]'); await page.click('#rbSheet .rb-pick-day[data-wd="5"]'); await page.click('#rbSheetPut');
             await page.click('#routineBuilder .rb-wk-more[data-wd="0"]'); await page.click('#rbSheet .rb-pick-day[data-wd="3"]'); await page.click('#rbSheetPut');
             await page.click('#routineBuilder .rb-wk-more[data-wd="4"]'); await page.click('#rbSheet .rb-pick-day[data-wd="1"]'); await page.click('#rbSheetPut');
+            if(state.builderWeek === 'rail'){
+              await page.click('#rbStart');
+              await page.waitForTimeout(800);
+              await page.evaluate(() => { const c = document.getElementById('celebrateBanner'); if(c) c.hidden = true, c.classList.remove('active', 'show'); if(typeof openDaySheet === 'function') openDaySheet(); });
+            }
             if(state.builderWeek === 'edit'){
               await page.click('#rbStart');
               await page.waitForTimeout(600);
