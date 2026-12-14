@@ -20100,7 +20100,19 @@ function routineParsedFromAI(reply, ctx){
       return {text: name, match: res.match, status: res.status, candidatesInclude: res.candidates || [], sets: rx.sets, perSide: rx.perSide, rest: rx.rest,
         effort: rx.effort, load: rx.load, tempo: rx.tempo, note: notes.length ? notes.join('; ') : null, group: null, warmup: 'auto', flags: rx.flags.slice(), review: rx.review.slice()};
     });
-    if(items.length) out.days.push({label: String(d.label || '').trim() || null, weekdays: (d.weekdays || []).slice(), order: null, optional: false, items});
+    // §2.6, as the parser does: the same lift twice in a day is one row, the second a "Then …" note.
+    const kept = [];
+    items.forEach(r => {
+      const same = kept.find(k => (k.match && k.match === r.match) || (!k.match && !r.match && k.text.toLowerCase() === r.text.toLowerCase()));
+      if(!same) return kept.push(r);
+      same.note = (same.note ? same.note + '; ' : '') + 'Then ' + (r.sets || r.text);
+      if(!same.flags.includes('DUPLICATE_IN_DAY')) same.flags.push('DUPLICATE_IN_DAY');
+      if(!same.review.includes('sets')) same.review.push('sets');
+    });
+    if(!kept.length) return;
+    const day = {label: String(d.label || '').trim() || null, weekdays: (d.weekdays || []).slice(), order: null, optional: false, items: kept};
+    if(day.weekdays.some(w => out.days.some(o => o.weekdays.includes(w)))) day.flags = ['WEEKDAY_TWICE'];
+    out.days.push(day);
   });
   const withWd = out.days.filter(d => d.weekdays.length).length;
   if(out.days.length && withWd === out.days.length) out.schedule = 'weekdays';
@@ -20108,13 +20120,20 @@ function routineParsedFromAI(reply, ctx){
   rtApplySafety(out, ctx);
   return out;
 }
-// The same reply as plain lines, for the paste box after Back (to edit and read again).
+// The same reply as plain lines, for the paste box after Back (to edit and read again). Written
+// so the text parser keeps every lift: a lift with no sets gets the default the review would
+// show ("Leg Press 3×8-12"), and a "Week 1" in a label is left out (only week 1 is read).
 function routineTextFromAI(reply){
   const cap = w => w[0].toUpperCase() + w.slice(1);
   return (reply.days || []).map((d, i) => {
-    const label = String(d.label || '').replace(/:/g, ' ').trim();
+    const label = String(d.label || '').replace(/:/g, ' ').replace(/^\s*week\s*\d+\s*[-–,]?\s*/i, '').trim();
     const head = (d.weekdays || []).length ? `${d.weekdays.map(cap).join('/')}: ${label || 'Workout'}` : `${label || `Day ${i + 1}`}:`;
-    return [head, ...(d.items || []).filter(it => String(it.name || '').trim()).map(it => [String(it.name).trim(), it.sets || '', it.rest ? `rest ${it.rest}` : '', it.effort || ''].filter(Boolean).join(' '))].join('\n');
+    return [head, ...(d.items || []).filter(it => String(it.name || '').trim()).map(it => {
+      const name = String(it.name).trim();
+      // Sets the parser can't read ("AMRAP") would join the name; on Claude's own rows they're a note.
+      const sets = it.sets && rtHasPrescription(rtNormalize(it.sets, false).text) ? it.sets : defaultSetsFor(canonicalExerciseName(name) || name);
+      return [name, sets, it.rest ? `rest ${it.rest}` : '', it.effort || ''].filter(Boolean).join(' ');
+    })].join('\n');
   }).join('\n\n');
 }
 async function readRoutineWithAI(file, apiKey){
@@ -20133,7 +20152,7 @@ async function readRoutineWithAI(file, apiKey){
       ]}], 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine, 90000);
     }else{
       const b64 = await blobToBase64(await compressImageFile(file, 2000, 0.85));
-      raw = await callClaudeVision(apiKey, [b64], RB_AI_PROMPT, 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine);
+      raw = await callClaudeVision(apiKey, [b64], RB_AI_PROMPT, 8000, AI_MODEL_DEFAULT, 'low', AI_JSON_SCHEMAS.routine, 90000);
     }
   }catch(e){ return {ok: false, error: (e && e.message) || "That didn't come back. Try again."}; }
   let reply;
@@ -20148,8 +20167,9 @@ async function routineReadAI(file){
   if(!apiKey){ if(err) err.textContent = 'Add your API key under AI Features Setup in Settings first.'; return; }
   if(status) status.textContent = 'Reading it… this can take a minute or two.';
   if(btn) btn.disabled = true;
+  const session = routineImport;
   const res = await readRoutineWithAI(file, apiKey);
-  if(!routineImport || !routineScreen || routineScreen.view !== 'import') return; // left the screen while it read
+  if(routineImport !== session || !routineScreen || routineScreen.view !== 'import') return; // left (or reopened) the screen while it read
   if(status) status.textContent = '';
   if(btn) btn.disabled = false;
   if(!res.ok){ if(err) err.textContent = res.error; return; }
@@ -52313,7 +52333,8 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
   throw lastErr || new Error('Request failed.');
 }
 
-async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema){
+// v3.824 (BL-142): timeoutMs is optional (60 s); a whole routine's transcription takes longer.
+async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema, timeoutMs){
   const content = [
     ...imageBase64List.map(b64=>({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: b64 } })),
     { type:'text', text: promptText },
@@ -52330,7 +52351,7 @@ async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, 
     max_tokens: maxTokens || 3000,
     messages: [{ role:'user', content }],
     ...(aiOutputConfig(effort, schema) ? { output_config: aiOutputConfig(effort, schema) } : {}),
-  }), 60000);
+  }), timeoutMs || 60000);
 }
 
 
