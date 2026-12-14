@@ -8282,7 +8282,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.807';
+const APP_VERSION = '3.808';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10564,6 +10564,9 @@ const WHATS_NEW = {
   ]},
   '3.807': { headline: 'Full sets in the lighter week', points: [
     'Medical and senior programs keep their full sets in the lighter week; only suggested weights ease off.',
+  ]},
+  '3.808': { headline: 'Heel drops, as prescribed', points: [
+    'Achilles heel drops no longer tell you to stop short: the protocol is all 15, stopping for sharp pain.',
   ]},
 };
 
@@ -32431,7 +32434,9 @@ const RIR_NO_LABEL_CATEGORIES = ['cardio', 'core', 'grapple']; // v3.785 (BL-123
 // Mobility filed under a lifting category (Shoulder CARs is 'shoulder').
 // v3.583 (BL-59): Scapular Retraction joins `shoulder`, but it is a squeeze
 // held for 5 s, not a set taken near failure.
-const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction/i;
+// v3.808 (BL-131): the Achilles protocol is a fixed 15 with discomfort
+// expected (Alfredson 1998); its cue carries the pain rule, so no effort label.
+const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop/i;
 function targetRirLabel(ex, program, inDeload){
   const sets = ex && ex.sets;
   const tier = getRepRangeTier(sets);
