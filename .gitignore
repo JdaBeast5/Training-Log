@@ -3,3 +3,6 @@ node_modules/
 *.log
 .claude/worktrees/
 .taste-skill/
+
+# BL-137 (2026-12-14): the clinical-review generator writes here
+tools/clinical/out/
