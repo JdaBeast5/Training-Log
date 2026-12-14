@@ -26,7 +26,7 @@ const DEP_F = ['canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'imp
   'suggestSubstitute', 'getRestingRegions',
   'routineRowState', 'routineReviewRows', 'routineReviewCounts', 'routineClinicalLabel', 'routineClinicalCheck', 'routineReviewFrom', 'routineReadPaste',
   'routineExerciseFromRow', 'routineDraftFromReview', 'routineRowRx', 'routineReviewRowHtml', 'routineSearchHtml', 'renderRoutineImport', 'renderRoutinePaste',
-  'renderRoutineReview', 'openRoutineImportFromWeek', 'openRoutineImport', 'routineReviewClick', 'routineSetReviewWeekday', 'startRoutineFromReview'];
+  'renderRoutineReview', 'openRoutineImportFromWeek', 'openRoutineImport', 'routineIsIOS', 'routineLiveTextHelp', 'routinePasteCopied', 'routineReviewClick', 'routineSetReviewWeekday', 'startRoutineFromReview'];
 const EXTRA = ['var importNameIndex = null, activeMedicalStyle = null, MEDICAL_STYLES = {prenatal: {label: "Prenatal"}};',
   ...DEP_C.map(n => extractConst(html, n)), ...DEP_F.map(n => extractFunction(html, n)), PARSER].join('\n');
 const PASTE = 'Monday: Push\nBench 4x6-8 rest 3min\nOHP 3x8-10 @8\nDB press 3x10\nwhatever feels good\n\nTuesday: Pull\nHammer strength iso row 3x12\nPull ups 4x8\nHamer curls 3x12';
@@ -228,6 +228,78 @@ test('review fixes: the week\'s name is kept; a picked lift is checked against r
   const c = start();
   await review(c, Array.from({length: 9}, (_, i) => `Day ${i + 1}\nSquat 3x5`).join('\n\n'));
   assert.ok(qa(c, '.rv-warning').some(w => /holds 7 workouts/.test(w.textContent)));
+});
+
+
+// ---- v3.823 (UX-119): Photo or PDF? Copy its text with Live Text, then paste.
+// (The card's #importPaste is this builder's #rbPasteText.)
+function clipboard(b, read){ b.w.__read = read; b.w.eval("Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {readText: () => window.__read()}})"); }
+test('UX-119 criterion 1: "Photo or PDF?" toggles aria-expanded and its steps (iPhone wording only on iOS)', async (assert)=>{
+  const b = start();
+  b.tap(b.$('importRoutineBtn')); await b.settle();
+  const row = b.$('rbSrcPhoto'), help = b.$('rbPhotoHelp');
+  assert.strictEqual(row.getAttribute('aria-expanded'), 'false');
+  assert.ok(!help.classList.contains('open') && help.hasAttribute('inert'), 'closed and out of reach');
+  b.tap(row);
+  assert.strictEqual(row.getAttribute('aria-expanded'), 'true');
+  assert.ok(help.classList.contains('open') && !help.inert);
+  assert.strictEqual(row.getAttribute('aria-controls'), 'rbPhotoHelp');
+  assert.match(help.textContent, /^In about 10 seconds/, 'jsdom is not iOS');
+  b.tap(row);
+  assert.strictEqual(row.getAttribute('aria-expanded'), 'false');
+  b.w.eval("Object.defineProperty(navigator, 'userAgent', {configurable: true, value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)'})");
+  assert.match(b.w.eval('routineLiveTextHelp()'), /On iPhone, in about 10 seconds.*Open the photo in Photos, or the PDF in Files\..*aria-label="Live Text"/s);
+});
+
+test('UX-119 criterion 2: "Paste what I copied" with text on the clipboard opens the review with it (read as OCR)', async (assert)=>{
+  const b = start();
+  clipboard(b, async () => 'Monday: Push\nBench 4x6-8\nOHP 3xl0');
+  b.tap(b.$('importRoutineBtn')); await b.settle();
+  b.tap(b.$('rbSrcPhoto'));
+  b.tap(b.$('rbPastePhoto')); await b.settle();
+  assert.strictEqual(b.$('rbBarTitle').textContent, 'Check it');
+  assert.strictEqual(rowFor(b, 'OHP').querySelector('.rv-to').textContent.replace(/\s+/g, ' ').trim(), 'Overhead Press · 3×10', 'Live Text\'s "l0" read as 10');
+  assert.strictEqual(b.writes(), 0);
+});
+
+test('UX-119 criterion 3: refused (or empty), the paste box opens with the focus and nothing is parsed', async (assert)=>{
+  for(const read of [async () => { throw new Error('NotAllowedError'); }, async () => '   ']){
+    const b = start();
+    clipboard(b, read);
+    b.tap(b.$('importRoutineBtn')); await b.settle();
+    b.tap(b.$('rbSrcPhoto'));
+    b.tap(b.$('rbPastePhoto')); await b.settle();
+    assert.strictEqual(b.w.document.activeElement, b.$('rbPasteText'));
+    assert.strictEqual(b.$('rbPasteText').value, '');
+    assert.strictEqual(b.w.eval('routineImport.review'), null, 'nothing parsed');
+  }
+});
+
+
+test('review fixes: Back then Read it keeps Live Text\'s OCR reading (until the text is edited); a taken name sends the draft to the week with its name field', async (assert)=>{
+  const b = start();
+  clipboard(b, async () => 'OHP 3xl0');
+  b.tap(b.$('importRoutineBtn')); await b.settle();
+  b.tap(b.$('rbSrcPhoto')); b.tap(b.$('rbPastePhoto')); await b.settle();
+  b.tap(b.$('rbBack'));
+  b.tap(b.$('rbRead')); await b.settle();
+  assert.match(rowFor(b, 'OHP').querySelector('.rv-to').textContent, /3×10/, 'still read as OCR');
+  b.tap(b.$('rbBack'));
+  const ta = b.$('rbPasteText'); ta.value = 'OHP 3xl0'; ta.dispatchEvent(new b.w.Event('input', {bubbles: true}));
+  assert.strictEqual(b.w.eval('routineImport.source'), 'paste', 'an edit makes it typed text');
+  // A taken name.
+  const c = start();
+  c.w.eval("programs.taken = {label: 'PPL', days: {}}");
+  c.tap(c.$('buildRoutineBtn'));
+  const n = c.$('rbName'); n.value = 'PPL'; n.dispatchEvent(new c.w.Event('input', {bubbles: true}));
+  c.tap(c.$('rbImport')); c.tap(c.$('rbSrcPaste'));
+  const t2 = c.$('rbPasteText'); t2.value = 'Squat 3x5'; t2.dispatchEvent(new c.w.Event('input', {bubbles: true}));
+  c.tap(c.$('rbRead')); await c.settle();
+  c.tap(c.$('rvStart')); await c.settle();
+  assert.ok(q(c, '.rb-week'), 'back on the week');
+  assert.ok(c.$('rbError').textContent.length > 0, 'with the message');
+  assert.strictEqual(c.w.document.activeElement, c.$('rbName'));
+  assert.ok(!c.store.get('custom-programs'));
 });
 
 run();

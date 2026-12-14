@@ -2159,3 +2159,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.819 merged (#452), live.** **v3.820 UX-118 (PR #453, on Branch-1):** routineImport {back, text, review}; views import/paste/review inside #routineBuilder; routineDraftFromReview -> startRoutine (keepActive). Harness import-402/review-402. Next: UX-120 (97k18) on #453.
 - **v3.821 UX-120 (PR #454, on #453):** routineHistory/routineDoneThisWeek/routineInUseLine/routineDraftSnapshot; #daySheetEdit. Next: BL-141 (97k19, upload a file) on #454.
 - **v3.822 BL-141 (PR #455, on #454):** unzipEntry/docxText/readRoutineFile/routineReadFile; routineReadPaste(source). Next: UX-119 (97k20, the Live Text help) on #455.
+- **v3.823 UX-119 (PR #456, on #455):** routineImport.photoOpen/source. Stack waiting: #453 -> #454 -> #455 -> #456. Next: BL-142 (97k21, Read it for me: own API key; check it needs no owner OK first).

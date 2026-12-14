@@ -1112,6 +1112,8 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             await openRoutineImport('settings');
             return true;
           });
+          // v3.823 (UX-119): frame 3 shows "Photo or PDF?" open.
+          if(opened && state.builderImport === 'import' && await page.$('#rbSrcPhoto')) await page.click('#rbSrcPhoto');
           if(opened && state.builderImport === 'review'){
             await page.click('#rbSrcPaste');
             await page.fill('#rbPasteText', 'Monday: Push\nBench 4x6-8 rest 3min\nOHP 3x8-10 @8\nDB press 3x10\nwhatever feels good\n\nTuesday: Pull\nHammer strength iso row 3x12\nPull ups 4x8\nHamer curls 3x12');
