@@ -498,6 +498,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 97k21. **BL-142:** "Read it for me": a photo or PDF read with your own key *(ready)*
    - 97k22. **UX-121:** The day rail and day sheet read your week *(ready (after BL-138))*
    - 97k23. **BL-145:** Distance rows say "m" or "km", not "reps" *(ready)*
+   - (owner, 2026-12-14, "Poster first": 97m MKT-26 is built before 97l MKT-25.)
    - 97l. **MKT-25:** a swipeable set of card styles to pick from before sharing, remembering the last one *(ready; owner "Go on the picker", 2026-12-13)*
    - 97m. **MKT-26:** style A, the poster (Today's cover as a story; the default) *(ready; owner "Go on the picker", 2026-12-13)*
    - 97n. **MKT-27:** style B, the plates *(ready; owner "Go on the picker", 2026-12-13)*
