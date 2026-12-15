@@ -13,9 +13,9 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 const src = readIndexSource();
 const { test, run } = makeRunner('test-plates-card.js');
 
-const DATA = ['programs', 'DAY_INKS', 'CUSTOM_PLATES', 'SHARE_CARD_INKS', 'SASH_ORDER', 'APP_NAME', 'APP_SLOGAN', 'PLATE_INKS', 'STEP_UP_CHEER', 'SHARE_CARD_LOOKS'].map(c => extractConst(src, c));
+const DATA = ['programs', 'DAY_INKS', 'CUSTOM_PLATES', 'SHARE_CARD_INKS', 'SASH_ORDER', 'APP_NAME', 'APP_SLOGAN', 'PLATE_INKS', 'STEP_UP_CHEER', 'SHARE_CARD_LOOKS', 'LIFT_STEPS_MAX'].map(c => extractConst(src, c));
 const NAMES = ['appSlug', 'dayInk', 'wrapCanvasText', 'celebrationIconPath', 'shareCardFootRow', 'drawSashMark', 'drawShareCardFoot', 'drawBibCard', 'drawPosterCard',
-  'platesCardFits', 'platesLoadLine', 'drawPlatesCard', 'drawStoryCard', 'buildShareCardBlob', 'plateCaption', 'trimUnitNum', 'platesPerSide', 'shareStylesFor'];
+  'shareCardPaper', 'platesCardFits', 'platesLoadLine', 'drawPlatesCard', 'stepsCardFits', 'drawStepsCard', 'drawStoryCard', 'buildShareCardBlob', 'plateCaption', 'trimUnitNum', 'platesPerSide', 'shareStylesFor'];
 const fns = (patch = s => s) => NAMES.map(f => patch(extractFunction(src, f))).concat([extractConst(src, 'ordinalSuffix')]);
 const STUB = `
 var ICONS = {flag: '<svg><path d="M5 3v18"/></svg>'};

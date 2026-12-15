@@ -8287,7 +8287,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   1. With a fixture of 6 Squat sessions (185, 185, 195, 190, 200, 205), six steps are drawn with heights in that order, the 190 step is lower than the 195 one, and "+20 lb" is shown.
   2. With a negative change, no "+" text is drawn.
   3. Only the lead lift's own entries count (BL-107's owner split).
-- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97o.
+- **Status:** done (v3.831). `drawStepsCard` after Plates; history from `liftHistorySteps` (readExCorpus, so imported Strong/Hevy history does not count yet: flagged), today's step from `liftStepToday` (top made set). Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97o.
 
 ### MKT-29: Style D, the receipt ("I got receipts")
 - **What:** `D-logbook-red.png`, turned into a receipt.
