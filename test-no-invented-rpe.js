@@ -71,7 +71,7 @@ function mount(n = 5, o = {}){
     function isBarbellExercise(){ return false; } function isDumbbellExercise(n){ return n === ${JSON.stringify(NAME)}; } var exerciseInfo = {};
     async function getWorkoutTimeWindow(){ return null; } async function reconstructAllPRs(){ return []; } async function readExCorpus(){ return []; }
     async function isDeloadWeek(){ return false; } async function getMesocycleWeek(){ return null; } function nextTimeSuggestion(){ return null; }
-    function trainingDayNumber(){ return 1; } function fmtDayLabel(d){ return d; } function cycleWeekOf(w){ return w; } function numberMilestoneOn(){ return 0; } function bibLeadLift(){ return null; }
+    function trainingDayNumber(){ return 1; } function fmtDayLabel(d){ return d; } function cycleWeekOf(w){ return w; } function numberMilestoneOn(){ return 0; } function bibLeadLift(){ return null; } function receiptItems(){ return []; } /* v3.832 (MKT-29) */
     function openFinishSheet(){ document.getElementById('finishSheet').classList.add('active'); }`,
     [...DECLS, ...FNS, `
       wireSetsBlock(document.getElementById('b0'), 0, {name: ${JSON.stringify(o.name || NAME)}, sets: '${n}x${o.range || '12-15'}'});
