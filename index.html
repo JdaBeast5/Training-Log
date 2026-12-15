@@ -971,7 +971,7 @@
   .cover-day-chev{width:22px; height:22px; flex:0 0 auto; margin-top:3px;}
   .day-sheet .tabs-header{padding-top:10px;}
   /* v3.829 (MKT-25): the share picker */
-  .sp-strip{display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px calc(50% - 90px) 4px; scrollbar-width:none;}
+  .sp-strip{position:relative; display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px calc(50% - 90px) 4px; scrollbar-width:none;}
   .sp-strip::-webkit-scrollbar{display:none;}
   .sp-item{flex:0 0 auto; margin:0; scroll-snap-align:center; text-align:center;}
   .sp-preview{display:block; width:180px; height:320px; border-radius:14px; box-shadow:0 0 0 1px var(--rule);}
@@ -31583,6 +31583,8 @@ document.getElementById('sharePicker').addEventListener('click', (e)=>{ if(e.tar
 document.getElementById('spShare').addEventListener('click', sharePickerShare);
 document.getElementById('spDots').addEventListener('click', (e)=>{ const d = e.target.closest && e.target.closest('.sp-dot'); if(d) sharePickerGo(Number(d.dataset.i)); });
 document.getElementById('spStrip').addEventListener('scrollend', ()=>{ if(sharePickerState) sharePickerState.steerUntil = 0; });
+// A finger on the strip ends a dot's slide (Safari before 26 has no scrollend): the swipe picks again.
+['pointerdown', 'touchstart'].forEach(t => document.getElementById('spStrip').addEventListener(t, ()=>{ if(sharePickerState) sharePickerState.steerUntil = 0; }, {passive: true}));
 document.getElementById('spStrip').addEventListener('scroll', (e)=>{
   // The card in view after a swipe: the item nearest the strip's centre.
   const strip = e.currentTarget, mid = strip.scrollLeft + strip.clientWidth / 2;
@@ -37581,6 +37583,7 @@ function buildShareCardBlob(cardData, format){
 async function shareCelebrationCard(cardData, btnId){
   const btn = document.getElementById(btnId || 'celebrateShareBtn');
   const original = btn.textContent;
+  let shared = false; // v3.829 (MKT-25): true once it's shared (or opened); the picker remembers only that
   btn.textContent = 'Preparing…';
   btn.disabled = true;
   try{
@@ -37599,6 +37602,7 @@ async function shareCelebrationCard(cardData, btnId){
     const shareText = detailText ? `${cardData.headline} — ${detailText}` : cardData.headline;
     if(navigator.canShare && navigator.canShare({files:[file]})){
       await navigator.share({files:[file], text: shareText, title:APP_NAME});
+      shared = true;
     } else {
       // No Web Share support for files (older Safari, most desktop
       // browsers) — open the image in a new tab so a long-press/right-click
@@ -37607,6 +37611,7 @@ async function shareCelebrationCard(cardData, btnId){
       const url = URL.createObjectURL(blob);
       window.open(url, '_blank');
       setTimeout(()=> URL.revokeObjectURL(url), 60000);
+      shared = true;
     }
   }catch(err){
     // AbortError is the person closing the native share sheet without
@@ -37619,6 +37624,7 @@ async function shareCelebrationCard(cardData, btnId){
   }
   btn.textContent = original;
   btn.disabled = false;
+  return shared;
 }
 
 // ---- v3.829 (MKT-25): pick which card to share --------------------------------
@@ -37633,7 +37639,7 @@ const SHARE_CARD_LOOKS = [
   {id: 'bib', name: 'Bib', fits: c => !!c.bib},
 ];
 function shareStylesFor(card){ return card && card.kind === 'session' ? SHARE_CARD_LOOKS.filter(st => st.fits(card)) : []; }
-let sharePickerState = null; // {card, styles, at, blobs:{id: Blob, null while it's made, false if it failed}, steerUntil}
+let sharePickerState = null; // {card, styles, at, blobs:{id: Blob, null while it's made, false if it failed}, steerUntil, sharing}
 async function openSharePicker(card){
   const styles = shareStylesFor(card);
   // One style (a cardio day's bib) or none: share it straight away, in this tap, as before.
@@ -37672,6 +37678,7 @@ function sharePickerSync(){
   const st = sharePickerState;
   if(!st) return;
   document.querySelectorAll('#spDots .sp-dot').forEach((d, k) => d.setAttribute('aria-pressed', String(k === st.at)));
+  if(st.sharing) return; // the button is shareCelebrationCard's until the share settles
   const btn = document.getElementById('spShare'), sty = st.styles[st.at];
   btn.textContent = `Share ${sty.name}`;
   btn.disabled = st.blobs[sty.id] == null;
@@ -37693,15 +37700,18 @@ function sharePickerPrepare(i){
 }
 function sharePickerShare(){
   const st = sharePickerState;
-  if(!st) return;
+  if(!st || st.sharing) return; // one share at a time
   const sty = st.styles[st.at], blob = st.blobs[sty.id];
-  try{ const p = window.storage.set(SHARE_STYLE_KEY, sty.id); if(p && p.catch) p.catch(() => {}); }catch(e){}
+  st.sharing = true;
   // With the blob ready, shareCelebrationCard reaches navigator.share without an await (inside this tap).
   // (A card that failed to make falls back to making it again there.)
   const btn = document.getElementById('spShare');
-  Promise.resolve(shareCelebrationCard(Object.assign({}, st.card, {style: sty.id}, blob ? {blob} : {}), 'spShare')).then(() => {
+  Promise.resolve(shareCelebrationCard(Object.assign({}, st.card, {style: sty.id}, blob ? {blob} : {}), 'spShare')).then(shared => {
+    // The style you shared last: a cancelled or failed share isn't one.
+    if(shared) try{ const p = window.storage.set(SHARE_STYLE_KEY, sty.id); if(p && p.catch) p.catch(() => {}); }catch(e){}
     // Afterwards the label is the style in view's, not the one shared (a "try again" stays its 2 s).
-    if(/^Couldn/.test(btn.textContent)) setTimeout(sharePickerSync, 2100); else sharePickerSync();
+    const done = () => { st.sharing = false; sharePickerSync(); };
+    if(/^Couldn/.test(btn.textContent)) setTimeout(done, 2100); else done();
   });
 }
 function closeSharePicker(){

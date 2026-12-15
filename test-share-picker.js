@@ -29,7 +29,8 @@ const WIRE = [
   "document.getElementById('spShare').addEventListener('click', sharePickerShare);",
   "document.getElementById('spDots').addEventListener('click',",
 ].map(wiring);
-{ const i = src.indexOf("document.getElementById('spStrip').addEventListener('scrollend',"); WIRE.push(src.slice(i, src.indexOf('}, {passive: true});', i) + 20)); }
+{ const i = src.indexOf("document.getElementById('spStrip').addEventListener('scrollend',"), j = src.indexOf("document.getElementById('spStrip').addEventListener('scroll',", i);
+  WIRE.push(src.slice(i, src.indexOf('}, {passive: true});', j) + 20)); }
 const LIFT = {icon: 'flag', headline: 'SESSION COMPLETE', kind: 'session', dayId: 'd1', stats: [{value: '23', label: 'SETS'}],
   bib: {number: 9, sets: '23', lifts: '7', minutes: '12', lead: {name: 'Squat', weightLabel: '205 lb', reps: ['5'], unit: 'lb', plates: [45, 35]}}};
 const CARDIO = Object.assign({}, LIFT, {bib: Object.assign({}, LIFT.bib, {lead: null})});
@@ -53,8 +54,11 @@ function mount(patch = s => s, store = {}){
     function preloadShareCardFont(){}
     function getTodayKey(){ return '2026-12-15'; }
     navigator.canShare = () => true;
-    window.__shareFails = false;
-    navigator.share = (d) => { window.__shared.push(d.files[0].name); return window.__shareFails ? Promise.reject(new Error('nope')) : Promise.resolve(); };
+    window.__shareFails = false; window.__shareHold = null;
+    navigator.share = (d) => { window.__shared.push(d.files[0].name);
+      if(window.__shareHold) return window.__shareHold;
+      if(window.__shareFails === 'abort'){ const e = new Error('cancel'); e.name = 'AbortError'; return Promise.reject(e); }
+      return window.__shareFails ? Promise.reject(new Error('nope')) : Promise.resolve(); };
     var APP_NAME = 'Platestep';`,
     [extractConst(src, 'SHARE_STYLE_KEY'), extractConst(src, 'SHARE_CARD_LOOKS'), 'let sharePickerState = null;',
      ...['escapeHtml', 'appSlug', 'shareStylesFor', 'openSharePicker', 'sharePickerGo', 'sharePickerSync', 'sharePickerPrepare', 'sharePickerShare', 'closeSharePicker', 'shareCelebrationCard'].map(f => patch(extractFunction(src, f))),
@@ -194,6 +198,39 @@ test('criterion 5 (Chromium): each preview is its full-size card scaled down (wi
     if(process.env.SP_DEBUG) console.log(diffs);
     diffs.forEach((d, i) => assert.ok(d < 0.02, ['poster', 'bib'][i] + ': ' + (d * 100).toFixed(2) + '% of pixels differ'));
   } finally { await browser.close(); }
+});
+
+test('review fix (2): one share at a time: a swipe while the share sheet is up leaves Share disabled, and a second tap shares nothing', async (assert)=>{
+  const u = mount();
+  await u.window.openSharePicker(LIFT); await u.settle();
+  u.window.eval('var __release; window.__shareHold = new Promise(r => __release = r);');
+  u.$('spShare').click(); await u.settle();
+  u.window.document.querySelector('#spDots .sp-dot[data-i="1"]').click(); await u.settle();
+  assert.strictEqual(u.$('spShare').disabled, true);
+  u.window.eval('sharePickerShare()');
+  assert.strictEqual(u.window.eval('window.__shared.length'), 1);
+  u.window.eval('__release()'); await u.settle();
+  assert.strictEqual(u.$('spShare').disabled, false);
+  assert.strictEqual(u.$('spShare').textContent, 'Share ' + u.window.document.querySelectorAll('#spStrip figcaption')[1].textContent, 'back to the style in view');
+  assert.strictEqual(JSON.stringify(u.store()), JSON.stringify({'share-style': 'poster'}), 'the style shared, not the one in view');
+});
+
+test('review fix (2): a cancelled share (the sheet closed) is not "the one you shared last"', async (assert)=>{
+  const u = mount();
+  await u.window.openSharePicker(LIFT); await u.settle();
+  u.window.eval("window.__shareFails = 'abort';");
+  u.$('spShare').click(); await u.settle();
+  assert.strictEqual(JSON.stringify(u.store()), '{}');
+  assert.strictEqual(u.$('spShare').disabled, false);
+});
+
+test('review fix (2): a finger on the strip during a dot\'s slide ends it, so the swipe picks (Safari before 26 has no scrollend)', async (assert)=>{
+  const u = mount();
+  await u.window.openSharePicker(LIFT); await u.settle();
+  u.window.document.querySelector('#spDots .sp-dot[data-i="1"]').click();
+  u.$('spStrip').dispatchEvent(new u.window.Event('touchstart'));
+  u.$('spStrip').scrollLeft = 10; u.$('spStrip').dispatchEvent(new u.window.Event('scroll'));
+  assert.strictEqual(u.$('spShare').textContent, 'Share Poster');
 });
 
 run();
