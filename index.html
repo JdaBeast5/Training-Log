@@ -970,6 +970,17 @@
   button.cover-day{display:flex; align-items:center; gap:6px; min-height:44px; margin:-6px 0; padding:0; border:0; background:none; color:inherit; text-align:left; cursor:pointer;}
   .cover-day-chev{width:22px; height:22px; flex:0 0 auto; margin-top:3px;}
   .day-sheet .tabs-header{padding-top:10px;}
+  /* v3.829 (MKT-25): the share picker */
+  .sp-strip{display:flex; gap:18px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px calc(50% - 90px) 4px; scrollbar-width:none;}
+  .sp-strip::-webkit-scrollbar{display:none;}
+  .sp-item{flex:0 0 auto; margin:0; scroll-snap-align:center; text-align:center;}
+  .sp-preview{display:block; width:180px; height:320px; border-radius:14px; box-shadow:0 0 0 1px var(--rule);}
+  .sp-item figcaption{margin-top:8px; font-size:14px; font-weight:600; color:var(--text-2);}
+  .sp-dots{display:flex; justify-content:center; gap:4px; margin:6px 0 10px;}
+  .sp-dot{width:44px; height:44px; border:0; background:none; cursor:pointer; position:relative; padding:0;}
+  .sp-dot::after{content:''; position:absolute; inset:0; margin:auto; width:8px; height:8px; border-radius:50%; background:var(--text-3);}
+  .sp-dot[aria-pressed="true"]::after{background:var(--text); width:10px; height:10px;}
+  .sp-share{width:100%;}
   /* v3.825 (UX-121): the week, Mon to Sun */
   .day-sheet-week{list-style:none; margin:8px 0 4px; padding:0;}
   .day-sheet-week[hidden]{display:none;}
@@ -8202,6 +8213,21 @@
   </div>
 </div>
 
+<!-- v3.829 (MKT-25): pick which card to share. A scroll-snapped strip of the
+     eligible styles as real previews (drawn by drawStoryCard at a quarter), dots,
+     and one Share for the card in view. Filled by openSharePicker. -->
+<div class="sub-modal-overlay share-picker" id="sharePicker" role="dialog" aria-modal="true" aria-labelledby="sharePickerTitle">
+  <div class="sub-modal-sheet">
+    <div class="sub-modal-header">
+      <div class="sub-modal-title" id="sharePickerTitle">Share</div>
+      <button type="button" class="sub-modal-close" id="sharePickerClose">Done</button>
+    </div>
+    <div class="sp-strip" id="spStrip" aria-label="Card styles"></div>
+    <div class="sp-dots" id="spDots" role="group" aria-label="Card style"></div>
+    <button type="button" class="save-btn sp-share" id="spShare">Share</button>
+  </div>
+</div>
+
 <!-- v3.623 (UX-11): the weekly recap sheet, once per week on the first Today
      (maybeShowWeeklyRecap). Filled by openRecapSheet. -->
 <div class="sub-modal-overlay finish-sheet recap-sheet" id="recapSheet" role="dialog" aria-modal="true" aria-labelledby="recapTitle">
@@ -8419,7 +8445,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.828';
+const APP_VERSION = '3.829';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10769,6 +10795,9 @@ const WHATS_NEW = {
   ]},
   '3.828': { headline: 'A new session card: the poster', points: [
     'Share on a finished session now makes a poster of your top lift: the weight as the big figure, the loaded bar, your sets, lifts and minutes, in the day\'s colour. Cardio days keep the bib.',
+  ]},
+  '3.829': { headline: 'Pick the card you share', points: [
+    'Share after a session now shows your cards side by side: swipe between the Poster and the Bib and share the one you like. Next time it opens on the one you shared last.',
   ]},
 };
 
@@ -31548,6 +31577,19 @@ document.getElementById('daySheetEdit').addEventListener('click', async ()=>{ cl
 document.getElementById('finishClose').addEventListener('click', closeFinishSheet); // v3.598 (UX-09a)
 document.getElementById('finishDone').addEventListener('click', closeFinishSheet);
 document.getElementById('finishSheet').addEventListener('click', (e)=>{ if(e.target.id === 'finishSheet') closeFinishSheet(); });
+// v3.829 (MKT-25): the share picker.
+document.getElementById('sharePickerClose').addEventListener('click', closeSharePicker);
+document.getElementById('sharePicker').addEventListener('click', (e)=>{ if(e.target.id === 'sharePicker') closeSharePicker(); });
+document.getElementById('spShare').addEventListener('click', sharePickerShare);
+document.getElementById('spDots').addEventListener('click', (e)=>{ const d = e.target.closest && e.target.closest('.sp-dot'); if(d) sharePickerGo(Number(d.dataset.i)); });
+document.getElementById('spStrip').addEventListener('scrollend', ()=>{ if(sharePickerState) sharePickerState.steerUntil = 0; });
+document.getElementById('spStrip').addEventListener('scroll', (e)=>{
+  // The card in view after a swipe: the item nearest the strip's centre.
+  const strip = e.currentTarget, mid = strip.scrollLeft + strip.clientWidth / 2;
+  let best = -1, dist = Infinity;
+  strip.querySelectorAll('.sp-item').forEach((it, k) => { const d = Math.abs(it.offsetLeft + it.offsetWidth / 2 - mid); if(d < dist){ dist = d; best = k; } });
+  if(best >= 0 && sharePickerState && Date.now() >= sharePickerState.steerUntil && best !== sharePickerState.at) sharePickerGo(best, false);
+}, {passive: true});
 document.getElementById('recapClose').addEventListener('click', closeRecapSheet); // v3.623 (UX-11)
 document.getElementById('recapDone').addEventListener('click', closeRecapSheet);
 document.getElementById('recapSheet').addEventListener('click', (e)=>{ if(e.target.id === 'recapSheet') closeRecapSheet(); });
@@ -36729,7 +36771,7 @@ function openFinishSheet(model){
   const fresh = shareBtn.cloneNode(true);
   shareBtn.parentNode.replaceChild(fresh, shareBtn);
   fresh.hidden = !model.share;
-  if(model.share){ preloadShareCardFont(); fresh.addEventListener('click', ()=> shareCelebrationCard(model.share, 'finishShare')); }
+  if(model.share){ preloadShareCardFont(); fresh.addEventListener('click', ()=> openSharePicker(model.share)); } // v3.829 (MKT-25): the picker (straight to share when one style fits)
   wireFinishPhoto(model.share);
   sheet.classList.add('active');
   // v3.603 (UX-22): focusVisible:false, so a tap doesn't paint the keyboard ring (a keyboard still shows it).
@@ -37550,7 +37592,7 @@ async function shareCelebrationCard(cardData, btnId){
     if(!cardData.blob) await waitForShareCardFont(250);
     const blob = cardData.blob || await buildShareCardBlob(cardData);
     if(!blob) throw new Error('card generation failed');
-    const file = new File([blob], `${appSlug()}-${cardData.kind || 'card'}-${getTodayKey()}.png`, {type:'image/png'});
+    const file = new File([blob], `${appSlug()}-${cardData.kind || 'card'}${cardData.style ? '-' + cardData.style : ''}-${getTodayKey()}.png`, {type:'image/png'}); // v3.829 (MKT-25): the style picked
     // detail-style cards (PR, streak) vs stats-table cards (weekly summary)
     // need different share text — stats has no .detail to fall back on.
     const detailText = cardData.detail || (cardData.stats ? cardData.stats.map(s=> `${s.label}: ${s.value}`).join(', ') : '');
@@ -37577,6 +37619,98 @@ async function shareCelebrationCard(cardData, btnId){
   }
   btn.textContent = original;
   btn.disabled = false;
+}
+
+// ---- v3.829 (MKT-25): pick which card to share --------------------------------
+// The session card's styles, in a fixed order (the Poster first); each says when
+// it fits. A style the card can't draw honestly isn't offered (no lead lift, no
+// poster). MKT-27 to MKT-29 add theirs here. The last one shared opens first
+// (window.storage 'share-style', owner 2026-12-15). Each card's blob is built as
+// it comes into view, so Share calls navigator.share inside the tap (iOS).
+const SHARE_STYLE_KEY = 'share-style';
+const SHARE_CARD_LOOKS = [
+  {id: 'poster', name: 'Poster', fits: c => !!(c.bib && c.bib.lead && parseFloat(c.bib.lead.weightLabel) > 0)},
+  {id: 'bib', name: 'Bib', fits: c => !!c.bib},
+];
+function shareStylesFor(card){ return card && card.kind === 'session' ? SHARE_CARD_LOOKS.filter(st => st.fits(card)) : []; }
+let sharePickerState = null; // {card, styles, at, blobs:{id: Blob, null while it's made, false if it failed}, steerUntil}
+async function openSharePicker(card){
+  const styles = shareStylesFor(card);
+  // One style (a cardio day's bib) or none: share it straight away, in this tap, as before.
+  if(styles.length < 2) return shareCelebrationCard(styles.length ? Object.assign({}, card, {style: styles[0].id}) : card, 'finishShare');
+  preloadShareCardFont();
+  let last = null;
+  try{ const r = await window.storage.get(SHARE_STYLE_KEY); last = r && r.value; }catch(e){}
+  const at = Math.max(0, styles.findIndex(st => st.id === last));
+  sharePickerState = {card, styles, at, blobs: {}, steerUntil: 0};
+  document.getElementById('spStrip').innerHTML = styles.map((st, i) => `<figure class="sp-item" data-i="${i}"><canvas class="sp-preview" width="270" height="480" role="img" aria-label="${escapeHtml(st.name)} card"></canvas><figcaption>${escapeHtml(st.name)}</figcaption></figure>`).join('');
+  document.getElementById('spDots').innerHTML = styles.map((st, i) => `<button type="button" class="sp-dot" data-i="${i}" aria-label="${escapeHtml(st.name)}"></button>`).join('');
+  document.getElementById('sharePicker').classList.add('active');
+  sharePickerGo(at, 'auto'); // opens on the last style shared, in view
+  setTimeout(()=>{ const b = document.getElementById('spShare'); if(b && sharePickerState) try{ b.focus({preventScroll: true, focusVisible: false}); }catch(e){} }, 0);
+}
+// Style i is the one in view: its dot, the Share label, and it and its neighbours
+// drawn. scroll: false (a swipe already put it there), 'auto' (jump) or smooth.
+function sharePickerGo(i, scroll){
+  const st = sharePickerState;
+  if(!st) return;
+  st.at = Math.max(0, Math.min(st.styles.length - 1, i));
+  sharePickerSync();
+  [st.at, st.at - 1, st.at + 1].forEach(sharePickerPrepare);
+  if(scroll === false) return;
+  const strip = document.getElementById('spStrip'), item = strip.querySelector(`.sp-item[data-i="${st.at}"]`);
+  if(!item) return;
+  // The strip's own scroll handler ignores the frames this scroll passes through.
+  st.steerUntil = Date.now() + 700;
+  const left = item.offsetLeft - (strip.clientWidth - item.offsetWidth) / 2;
+  if(strip.scrollTo) try{ strip.scrollTo({left, behavior: scroll === 'auto' ? 'auto' : 'smooth'}); }catch(e){ strip.scrollLeft = left; }
+  else strip.scrollLeft = left;
+}
+// The dots and the Share button follow the style in view; Share waits for that
+// style's card to be made, so the share happens inside the tap (iOS needs that).
+function sharePickerSync(){
+  const st = sharePickerState;
+  if(!st) return;
+  document.querySelectorAll('#spDots .sp-dot').forEach((d, k) => d.setAttribute('aria-pressed', String(k === st.at)));
+  const btn = document.getElementById('spShare'), sty = st.styles[st.at];
+  btn.textContent = `Share ${sty.name}`;
+  btn.disabled = st.blobs[sty.id] == null;
+}
+// A style's preview, from the same drawStoryCard at a quarter (what you see is
+// what's shared), and its blob: both once the card's font is in, so they match.
+function sharePickerPrepare(i){
+  const st = sharePickerState, sty = st && st.styles[i];
+  if(!sty || sty.id in st.blobs) return;
+  const card = Object.assign({}, st.card, {style: sty.id});
+  st.blobs[sty.id] = null;
+  const done = b => { if(sharePickerState === st){ st.blobs[sty.id] = b || false; sharePickerSync(); } };
+  waitForShareCardFont(1500).then(() => {
+    if(sharePickerState !== st) return null;
+    const cv = document.querySelector(`#spStrip .sp-item[data-i="${i}"] canvas`), ctx = cv && cv.getContext && cv.getContext('2d');
+    if(ctx){ ctx.save(); ctx.scale(cv.width / 1080, cv.height / 1920); drawStoryCard(ctx, card, 1080, 1920); ctx.restore(); }
+    return buildShareCardBlob(card);
+  }).then(done, () => done(false));
+}
+function sharePickerShare(){
+  const st = sharePickerState;
+  if(!st) return;
+  const sty = st.styles[st.at], blob = st.blobs[sty.id];
+  try{ const p = window.storage.set(SHARE_STYLE_KEY, sty.id); if(p && p.catch) p.catch(() => {}); }catch(e){}
+  // With the blob ready, shareCelebrationCard reaches navigator.share without an await (inside this tap).
+  // (A card that failed to make falls back to making it again there.)
+  const btn = document.getElementById('spShare');
+  Promise.resolve(shareCelebrationCard(Object.assign({}, st.card, {style: sty.id}, blob ? {blob} : {}), 'spShare')).then(() => {
+    // Afterwards the label is the style in view's, not the one shared (a "try again" stays its 2 s).
+    if(/^Couldn/.test(btn.textContent)) setTimeout(sharePickerSync, 2100); else sharePickerSync();
+  });
+}
+function closeSharePicker(){
+  const el = document.getElementById('sharePicker');
+  if(!el || !el.classList.contains('active')) return;
+  el.classList.remove('active');
+  sharePickerState = null;
+  const back = document.getElementById('finishShare');
+  if(back){ try{ back.focus({preventScroll: true}); }catch(e){} }
 }
 
 // --- Sticky day header: shows a condensed version of the day title once
@@ -49128,7 +49262,7 @@ const SCROLL_LOCK_OVERLAYS = [
   'subModalOverlay', 'calendarModalOverlay', 'photoLightbox',
   'barcodeScannerOverlay', 'coachFabModal', 'userPickerOverlay',
   'exHistoryOverlay', 'exEditOverlay', 'globalSearchOverlay', 'settingsOverlay',
-  'whatsNewOverlay', 'navMoreOverlay', 'daySheet', 'finishSheet', 'recapSheet',
+  'whatsNewOverlay', 'navMoreOverlay', 'daySheet', 'sharePicker' /* v3.829 (MKT-25): over the finish sheet, so before it */, 'finishSheet', 'recapSheet',
   'clinicalAckSheet' // v3.811 (BL-134): no Escape closer, like userPickerOverlay: it closes on "I understand"
 ];
 let scrollLockY = 0;
@@ -49202,6 +49336,7 @@ const OVERLAY_CLOSERS = {
   whatsNewOverlay:      ()=> closeWhatsNew(),
   navMoreOverlay:       ()=> closeNavMoreOverlay(),
   daySheet:             ()=> closeDaySheet(), // v3.595 (UX-06b)
+  sharePicker:          ()=> closeSharePicker(), // v3.829 (MKT-25)
   finishSheet:          ()=> closeFinishSheet(), // v3.598 (UX-09a)
   recapSheet:           ()=> closeRecapSheet(), // v3.623 (UX-11)
   // userPickerOverlay is deliberately absent. It is the "who is using this
