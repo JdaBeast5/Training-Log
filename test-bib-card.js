@@ -91,7 +91,7 @@ function draw(card, format){ __recs = []; buildShareCardBlob(card, format); cons
 `;
 const BENCH = {name: 'Bench Press', reps: ['6', '6', '5', '5'], weightLabel: '160 lb', unit: 'lb', note: 'Hold until every set reaches the top of the range.'};
 function card(over = {}, leadOver = {}){
-  return {icon: 'flag', headline: 'SESSION COMPLETE', kind: 'session', dayId: 'd1',
+  return {icon: 'flag', headline: 'SESSION COMPLETE', kind: 'session', dayId: 'd1', style: 'bib' /* v3.828 (MKT-26): the poster is the default now; these test the bib */,
     stats: [{value: '18', label: 'SETS'}, {value: '5', label: 'LIFTS'}, {value: '58', label: 'MIN'}],
     bib: Object.assign({number: 47, program: 'Strength & Size', week: 4, dateLabel: 'Mon, Nov 2', sets: '18', lifts: '5', minutes: '58', lead: Object.assign({}, BENCH, leadOver)}, over)};
 }

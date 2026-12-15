@@ -8249,9 +8249,9 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   3. Reopening after sharing C opens on C.
   4. With `navigator.share` stubbed, the call happens synchronously after the tap, with no await between the tap and `share`.
   5. Each preview's pixels match its full-size card scaled down (Playwright, a 2% tolerance).
-- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97l.
+- **Status:** ready, after MKT-26 (owner, 2026-12-14, "Poster first": the picker ships with Poster and Bib, then MKT-27 to MKT-29 add theirs). Owner 2026-12-13, "Go on the picker". Roadmap slot 97l.
 
-### MKT-26: Style A, the poster (Today's cover as a story)
+### MKT-26: Style A, the poster (Today's cover as a story) — **done (v3.828)**
 - **What:** `tools/design/share/renders/A-poster-red.png`, `A-poster-yellow.png`, `A-poster-red-square.png`.
   - The day's ink ground;
   - "PLATESTEP · No. 9" and "POWERBUILDING · WK 1/5 · TUE, DEC 8";
@@ -8267,7 +8267,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   2. Only the footer row sits below y 1620.
   3. A lift with no plates draws no bar.
   4. MKT-17's milestone stamp sits top right, and MKT-18's photo option gets a scrim.
-- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97m.
+- **Status:** done (v3.828). **Order (owner, 2026-12-14, "Poster first"):** MKT-26 is built before MKT-25, so the picker ships with Poster and Bib. The bib stays for cardio days, a bodyweight lead and `style: 'bib'`. Roadmap slot 97m.
 
 ### MKT-27: Style B, the plates
 - **What:** `B-plates-dark.png` and `B-plates-light.png`. The lead lift's plates are the hero, printed with their weights, beside "205 lb ×5" and "45 bar + 2 × (45 + 35)".

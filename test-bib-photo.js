@@ -64,7 +64,7 @@ document.createElement = (tag) => {
 `;
 const BIB = {number: 47, program: 'Strength & Size', week: 4, dateLabel: 'Mon, Nov 2', sets: '18', lifts: '5', minutes: '58',
   lead: {name: 'Bench Press', reps: ['5', '5'], weightLabel: '185 lb', unit: 'lb', note: 'Hold until every set reaches the top of the range.', plates: [45, 25]}};
-const SHARE = {icon: 'flag', headline: 'SESSION COMPLETE', kind: 'session', dayId: 'd1', stats: [{value: '18', label: 'SETS'}], bib: BIB};
+const SHARE = {icon: 'flag', headline: 'SESSION COMPLETE', kind: 'session', dayId: 'd1', style: 'bib' /* v3.828 (MKT-26): these test the bib on a photo */, stats: [{value: '18', label: 'SETS'}], bib: BIB};
 
 function mount(share = SHARE){
   const { window } = runJsdom(extractElementById(src, 'finishSheet'), STUB, [...DATA, ...FNS, `wireFinishPhoto(${JSON.stringify(share)});`]);
