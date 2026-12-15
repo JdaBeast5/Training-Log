@@ -8273,7 +8273,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **What:** `B-plates-dark.png` and `B-plates-light.png`. The lead lift's plates are the hero, printed with their weights, beside "205 lb ×5" and "45 bar + 2 × (45 + 35)".
 - **Change:** `drawPlatesCard`, eligible on barbell lifts with at least one plate.
 - **Acceptance criteria:** the plates are drawn heaviest at the collar (MKT-16 criterion 4's maths), and the plate labels match `platesPerSide`.
-- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97n.
+- **Status:** done (v3.830). `drawPlatesCard`, after the Poster in `SHARE_CARD_LOOKS`. The ground follows the app's light or dark look (the two renders); a long stack's load line names its runs ("6 × 45"). Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97n.
 
 ### MKT-28: Style C, steps from your lift history
 - **What (owner: "C has potential if it takes into consideration lift history for the steps"):**
