@@ -86,6 +86,7 @@ function mount({reduce = false, mode = 'progression', program = 'strength', stor
     function preloadShareCardFont(){}
     window.__shared = [];
     async function shareCelebrationCard(data, btn){ window.__shared.push({data, btn}); }
+    function openSharePicker(data){ return shareCelebrationCard(data, 'finishShare'); } // v3.829 (MKT-25): the picker has its own suite (test-share-picker.js)
     window.__commits = 0; function commitSet(){ window.__commits++; } function renderUpNext(){} function readSetLogger(){ return {}; } function setCoverAdjust(){}`,
     [...CONST_NAMES.map(n => extractConst(src, n)), ...FN_NAMES.map(n => extractFunction(src, n)), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
      `document.getElementById('exerciseList')._finishInputs = ${JSON.stringify(inputs.map(([ex, log, category]) => ({ex, log, category})))};

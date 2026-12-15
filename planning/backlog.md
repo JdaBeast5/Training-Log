@@ -8249,7 +8249,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   3. Reopening after sharing C opens on C.
   4. With `navigator.share` stubbed, the call happens synchronously after the tap, with no await between the tap and `share`.
   5. Each preview's pixels match its full-size card scaled down (Playwright, a 2% tolerance).
-- **Status:** ready, after MKT-26 (owner, 2026-12-14, "Poster first": the picker ships with Poster and Bib, then MKT-27 to MKT-29 add theirs). Owner 2026-12-13, "Go on the picker". Roadmap slot 97l.
+- **Status:** done (v3.829). Ships with Poster and Bib (owner, 2026-12-14, "Poster first"); MKT-27 to MKT-29 add theirs to `SHARE_CARD_LOOKS`. Stored data: the `share-style` preference in `window.storage`, approved by the owner in the builder session, 2026-12-15 ("Yes, add share-style"). Owner 2026-12-13, "Go on the picker". Roadmap slot 97l.
 
 ### MKT-26: Style A, the poster (Today's cover as a story) — **done (v3.828)**
 - **What:** `tools/design/share/renders/A-poster-red.png`, `A-poster-yellow.png`, `A-poster-red-square.png`.

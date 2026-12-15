@@ -164,7 +164,7 @@ test('the share: the second tap shares the drawn photo card itself, through shar
   assert.strictEqual(w.__c.shares.length, 1);
   const f = w.__c.shares[0].files[0];
   assert.strictEqual(f.type, 'image/png');
-  assert.match(f.name, /-session-2026-11-22\.png$/);
+  assert.match(f.name, /-session-bib-2026-11-22\.png$/); // v3.829 (MKT-25): the style in the name
   assert.strictEqual(w.__c.ops.length, drawn, 'the card isn\'t drawn again (it would need the photo, already released)');
   assert.strictEqual(btn.textContent, 'Pin on a photo', 'one share per pick: back to the picker');
   btn.click();

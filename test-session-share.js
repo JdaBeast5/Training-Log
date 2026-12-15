@@ -86,7 +86,9 @@ test('criterion 4: the session\'s share data reaches the finish sheet: one real 
   assert.match(strip(extractFunction(src, 'showFinishSheet')), /const model = await finishSheetModel\(document\.getElementById\('exerciseList'\), selectedLogDate, activeProgram\);\s*openFinishSheet\(model\);/);
   const model = strip(extractFunction(src, 'finishSheetModel'));
   assert.strictEqual((model.match(/\bsessionShareStats\(listEl, dateKey, program\)/g) || []).length, 1, 'one real call');
-  assert.match(strip(extractFunction(src, 'openFinishSheet')), /shareCelebrationCard\(model\.share, 'finishShare'\)/);
+  // v3.829 (MKT-25): through the picker, which shares straight away when one style fits.
+  assert.match(strip(extractFunction(src, 'openFinishSheet')), /openSharePicker\(model\.share\)/);
+  assert.match(strip(extractFunction(src, 'openSharePicker')), /shareCelebrationCard\(styles\.length \? Object\.assign\(\{\}, card, \{style: styles\[0\]\.id\}\) : card, 'finishShare'\)/);
 });
 
 run();
