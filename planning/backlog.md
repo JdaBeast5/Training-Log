@@ -8298,7 +8298,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
 - **Acceptance criteria:**
   1. One line item per lift logged, in session order; more than 10 lifts collapse to "+ n more".
   2. No total load, body data or price-like "$" anywhere.
-- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97p.
+- **Status:** done (v3.832). `drawReceiptCard` after Steps; line items from `receiptItems` (sets really done); the receipt's LIFTS is its own line count; the unit named once in the header. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97p.
 
 ### MKT-30: The bib, for running and cardio days
 - **What (owner: "We can even update the bib with the right fonts for the running workouts"):** the bib already reads as a race (MKT-16's own finding: "a stranger reads it as a running race"), so it moves to the days where that's true. It keeps MKT-24's font.

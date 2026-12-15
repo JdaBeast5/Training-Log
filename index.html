@@ -8445,7 +8445,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.831';
+const APP_VERSION = '3.832';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10804,6 +10804,9 @@ const WHATS_NEW = {
   ]},
   '3.831': { headline: 'A card for the climb', points: [
     'A new card to share: Steps. Your top lift\u2019s last sessions as a staircase, one step per session and as tall as its weight, with today\u2019s on top in the day\u2019s colour and how far you\u2019ve come ("+20 lb since Oct 27"). It shows up once a lift has three sessions behind it.',
+  ]},
+  '3.832': { headline: 'I got receipts', points: [
+    'A new card to share: Receipt. The whole session as a till slip on the day\u2019s colour: every lift with its top set as a line item, then your sets, lifts and minutes as the totals, stamped with your training-day number.',
   ]},
 };
 
@@ -36709,7 +36712,8 @@ async function finishSheetModel(listEl, dateKey, program){
     // milestone: 0 until checkNumberMilestone stamps it (once, and only when it may).
     // v3.650 (BL-78, owner 2026-11-24 (a)): the bib's week is the block week, as Today's header (WK 4/5).
     share.bib = {number, milestone: 0, program: (programs[program] || {}).label || '', week: typeof week === 'number' && !customRunsAsWritten(program) ? cycleWeekOf(week) : null, weeks: DELOAD_CYCLE_WEEKS, /* v3.704 (BL-88): no WK n/5 without a block */
-      dateLabel: fmtDayLabel(dateKey), sets: stat('SETS'), lifts: stat('LIFTS'), minutes: stat('MIN'), lead: leadOut};
+      dateLabel: fmtDayLabel(dateKey), sets: stat('SETS'), lifts: stat('LIFTS'), minutes: stat('MIN'), lead: leadOut,
+      items: receiptItems((listEl && listEl._finishInputs) || [], dateKey), unit: weightUnit}; // v3.832 (MKT-29): the receipt's line items, and their unit
   }
   const dayTitle = document.getElementById('dayTitle');
   return {key: dateKey + '|' + (typeof activeDay !== 'undefined' ? activeDay : ''), day: dayTitle ? dayTitle.textContent.trim() : '', sets: rows.filter(hasReps).length, planned: rows.length,
@@ -36933,14 +36937,16 @@ const SHARE_CARD_INKS = {
 };
 const SASH_ORDER = ['red', 'blue', 'yellow', 'green', 'white'];
 const SHARE_CARD_DISPLAY_FONT = '800 150px "Archivo Display"'; // v3.804 (MKT-24): the 68% face
+const SHARE_CARD_MONO_FONT = '500 38px "Geist Mono"'; // v3.832 (MKT-29): the receipt's till type
 function preloadShareCardFont(){
-  try{ if(document.fonts && document.fonts.load) document.fonts.load(SHARE_CARD_DISPLAY_FONT).catch(()=>{}); }catch(e){}
+  try{ if(document.fonts && document.fonts.load) [SHARE_CARD_DISPLAY_FONT, SHARE_CARD_MONO_FONT].forEach(f => document.fonts.load(f).catch(()=>{})); }catch(e){}
 }
 // Gives the display face up to ms more to load; if it isn't ready the card falls back to Geist.
 async function waitForShareCardFont(ms){
   try{
-    if(document.fonts && document.fonts.check && !document.fonts.check(SHARE_CARD_DISPLAY_FONT)){
-      await Promise.race([document.fonts.load(SHARE_CARD_DISPLAY_FONT), new Promise(r=> setTimeout(r, ms))]);
+    const missing = document.fonts && document.fonts.check ? [SHARE_CARD_DISPLAY_FONT, SHARE_CARD_MONO_FONT].filter(f => !document.fonts.check(f)) : []; // v3.832: and the receipt's mono
+    if(missing.length){
+      await Promise.race([Promise.allSettled(missing.map(f => document.fonts.load(f))), new Promise(r=> setTimeout(r, ms))]); // one face failing doesn't cut the other's wait
     }
   }catch(e){}
 }
@@ -37579,6 +37585,105 @@ function drawStepsCard(ctx, card, W, H){
   ctx.restore();
 }
 
+// v3.832 (MKT-29): Style D, the receipt ("I got receipts"). A torn till slip on the
+// day's ink: PLATESTEP over "RECEIPT · DAY No. 0009", the date and the program;
+// every lift logged, in session order, with its top set as a line item
+// ("Squat ........ 205 × 5"), more than RECEIPT_MAX_ITEMS collapsing to "+ n more";
+// then SETS, LIFTS and MIN as the totals, a "No. 9" stamp, and the slogan. Never a
+// total load, body data or a price.
+const RECEIPT_MAX_ITEMS = 10;
+// One line item per lift logged today, in session order, from the sets really done
+// (reps entered; a weight typed with no reps is not a set): its top made set
+// ("205 × 5"); a distance row's longest ("5 km"); a lift where every weighted set
+// was missed, its heaviest miss ("225 × 0"); a bodyweight lift's best reps
+// ("BW × 12"). A lift with none of these has no line.
+function receiptItems(inputs, dateKey){
+  const out = [];
+  const has = v => v != null && v !== '';
+  for(const inp of inputs || []){
+    const e = (inp.log || []).find(x => x && x.date === dateKey);
+    if(!entryHasLoggedSet(e)) continue;
+    const done = (e.sets || []).filter(st => st && has(st.reps)), dist = (e.sets || []).filter(st => st && Number(st.distance) > 0);
+    const made = done.filter(st => Number(st.weight) > 0 && Number(st.reps) > 0);
+    const misses = done.filter(st => Number(st.weight) > 0 && Number(st.reps) === 0);
+    const bw = done.filter(st => !(Number(st.weight) > 0) && Number(st.reps) > 0);
+    let value = null, weighted = false;
+    if(made.length){ weighted = true; const top = made.reduce((a, st) => Number(st.weight) > Number(a.weight) || (Number(st.weight) === Number(a.weight) && Number(st.reps) > Number(a.reps)) ? st : a);
+      value = `${trimUnitNum(toDisplayWeight(Number(top.weight)))} × ${Number(top.reps)}`; }
+    else if(dist.length) value = fmtDistance(Math.max(...dist.map(st => Number(st.distance))));
+    else if(misses.length){ weighted = true; value = `${trimUnitNum(toDisplayWeight(Math.max(...misses.map(st => Number(st.weight)))))} × 0`; }
+    else if(bw.length) value = `BW × ${Math.max(...bw.map(st => Number(st.reps)))}`;
+    if(value) out.push(weighted ? {name: inp.ex.name, value, weighted} : {name: inp.ex.name, value});
+  }
+  return out;
+}
+function drawReceiptCard(ctx, card, W, H){
+  const b = card.bib, items = b.items;
+  const ink = dayInk(card.dayId ?? activeDay, activeProgram), spot = SHARE_CARD_INKS.spot[ink];
+  const paper = '#FAFAF7', text = '#0C0C0D', mute = '#5C5C58', rule = '#C9C9C3';
+  const stampInk = ink === 'yellow' || ink === 'white' ? SHARE_CARD_INKS.spot.red : spot; // a pale stamp wouldn't read on paper
+  const display = (px, w = 800) => { ctx.font = `${w} ${px}px "Archivo Display", Geist, sans-serif`; };
+  const sans = (px, w = 600) => { ctx.font = `${w} ${px}px Geist, sans-serif`; };
+  const mono = (px, w = 500) => { ctx.font = `${w} ${px}px "Geist Mono", ui-monospace, monospace`; };
+  const tracked = (txt, x, y, em, align) => { ctx.textAlign = align || 'left'; if('letterSpacing' in ctx){ ctx.letterSpacing = em + 'px'; ctx.fillText(txt, x, y); ctx.letterSpacing = '0px'; } else ctx.fillText(txt, x, y); };
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  const shown = items.length > RECEIPT_MAX_ITEMS ? items.slice(0, RECEIPT_MAX_ITEMS) : items, more = items.length - shown.length;
+  const totals = [['SETS', b.sets], ['LIFTS', items.length]].concat(b.minutes ? [['MIN', b.minutes]] : []); // LIFTS: its own line items, so a run counts on both
+  const ROW = 64, TROW = 70;
+  // The slip's height from what it holds; it sits a little above the middle.
+  const x0 = 120, x1 = W - 120, X = x0 + 56, R = x1 - 56;
+  const slipH = 360 + (shown.length + (more ? 1 : 0)) * ROW + 70 + totals.length * TROW + 60 + 190;
+  const y0 = Math.max(110, Math.round((H - slipH) / 2 - 60)), y1 = y0 + slipH;
+  ctx.save();
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = spot; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = paper; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.lineTo(x1, y1);
+  const teeth = 26, tw = (x1 - x0) / teeth; for(let i = teeth; i > 0; i--){ ctx.lineTo(x0 + tw * (i - 0.5), y1 + 22); ctx.lineTo(x0 + tw * (i - 1), y1); } // torn off the roll
+  ctx.closePath(); ctx.fill(); ctx.restore();
+  if(ink === 'white'){ ctx.strokeStyle = rule; ctx.lineWidth = 3; ctx.stroke(); } // paper on the white day keeps an edge
+  const dash = yy => { ctx.fillStyle = rule; for(let x = X; x < R; x += 18) ctx.fillRect(x, yy, 10, 2); };
+  // The header: the Sash, PLATESTEP, the receipt line, the date and the program.
+  let y = y0 + 40;
+  drawSashMark(ctx, W / 2 - 34, y, 68);
+  y += 132; ctx.fillStyle = text; sans(40, 700); tracked(APP_NAME.toUpperCase(), W / 2, y, 7, 'center');
+  y += 54; ctx.fillStyle = mute; mono(32); ctx.textAlign = 'center'; ctx.fillText(`RECEIPT · DAY No. ${String(b.number).padStart(4, '0')}${b.unit && items.some(it => it.weighted) ? ' · ' + String(b.unit).toUpperCase() : ''}`, W / 2, y); // the unit once, when a line has a weight
+  const event = [(b.dateLabel || '').toUpperCase(), (b.program || '').toUpperCase(), b.week ? `WK ${b.week}${b.weeks ? '/' + b.weeks : ''}` : ''].filter(Boolean).join(' · ');
+  y += 44; let es = 30; mono(es); while(es > 18 && ctx.measureText(event).width > R - X){ es -= 2; mono(es); }
+  ctx.fillText(event, W / 2, y, R - X);
+  y += 50; dash(y);
+  // The line items: the lift, dot leaders, its top set.
+  const line = (l, r, yy, px, weight, leaders = true) => {
+    mono(px, weight); ctx.fillStyle = text;
+    const rmax = (R - X) * 0.55, rw = Math.min(ctx.measureText(r).width, rmax), room = R - X - rw - 40;
+    let name = l; while(name.length > 1 && ctx.measureText(name).width > room) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
+    ctx.textAlign = 'left'; ctx.fillText(name, X, yy, room);
+    ctx.textAlign = 'right'; ctx.fillText(r, R, yy, rmax); // neither runs into the other
+    const from = X + ctx.measureText(name).width + 16, to = R - rw - 16, dw = ctx.measureText('.').width || 1;
+    ctx.fillStyle = mute; ctx.textAlign = 'left';
+    if(leaders && to - from > dw * 2) ctx.fillText('.'.repeat(Math.floor((to - from) / dw)), from, yy);
+  };
+  y += 20;
+  for(const it of shown){ y += ROW; line(it.name, it.value, y, 38); }
+  if(more){ y += ROW; ctx.fillStyle = mute; mono(36); ctx.textAlign = 'left'; ctx.fillText(`+ ${more} more`, X, y); }
+  y += 44; dash(y);
+  // The totals, and the stamp over them.
+  const rowsTop = y;
+  y += 10;
+  for(const [l, v] of totals){ y += TROW; line(l, String(v), y, 42, 600, false); } // no leaders: the stamp sits in the gap
+  ctx.save(); ctx.translate((X + R) / 2 + 10, rowsTop + 20 + totals.length * TROW / 2); ctx.rotate(-9 * Math.PI / 180); ctx.globalAlpha = 0.92;
+  ctx.strokeStyle = stampInk; ctx.lineWidth = 6; rr(-140, -84, 280, 168, 18); ctx.stroke();
+  ctx.fillStyle = stampInk; ctx.textAlign = 'center';
+  const stamp = `No.${b.milestone || b.number}`; let ss = 112; display(ss); while(ss > 56 && ctx.measureText(stamp).width > 240){ ss -= 4; display(ss); }
+  ctx.fillText(stamp, 0, 34); sans(18, 700); tracked('ON THE LOG', 0, 64, 3, 'center');
+  ctx.restore();
+  y += 40; dash(y); dash(y + 8);
+  // The footer: the slogan, and the Sash as the slip's barcode.
+  y += 78; ctx.fillStyle = mute; mono(28); ctx.textAlign = 'center'; ctx.fillText(APP_SLOGAN.toUpperCase(), W / 2, y, R - X);
+  y += 40; const bw = 420; SASH_ORDER.forEach((k, i) => { ctx.fillStyle = SHARE_CARD_INKS.spot[k]; ctx.fillRect(W / 2 - bw / 2 + i * (bw / 5), y, bw / 5 - 6, 40); });
+  ctx.restore();
+}
+
 // v3.618 (MKT-18): pin the bib on a photo the person picks. The photo is read
 // through an object URL, drawn once into the card and never stored, sent or
 // analysed; the URL is revoked as soon as the card is drawn.
@@ -37610,6 +37715,7 @@ function drawStoryCard(ctx, cardData, W, H){
     // v3.828 (MKT-26): the poster is the default; the bib on cardio days (no lead lift) and when picked.
     if(cardData.style === 'plates' && platesCardFits(cardData)) drawPlatesCard(ctx, cardData, W, H); // v3.830 (MKT-27), when picked
     else if(cardData.style === 'steps' && stepsCardFits(cardData)) drawStepsCard(ctx, cardData, W, H); // v3.831 (MKT-28)
+    else if(cardData.style === 'receipt' && cardData.bib.items && cardData.bib.items.length) drawReceiptCard(ctx, cardData, W, H); // v3.832 (MKT-29)
     else if(cardData.bib.lead && parseFloat(cardData.bib.lead.weightLabel) > 0 && cardData.style !== 'bib') drawPosterCard(ctx, cardData, W, H); else drawBibCard(ctx, cardData, W, H); // a bodyweight lead (0) would make "0" the hero
     return;
   }
@@ -37858,6 +37964,7 @@ const SHARE_CARD_LOOKS = [
   {id: 'poster', name: 'Poster', fits: c => !!(c.bib && c.bib.lead && parseFloat(c.bib.lead.weightLabel) > 0)},
   {id: 'plates', name: 'Plates', fits: c => platesCardFits(c)}, // v3.830 (MKT-27)
   {id: 'steps', name: 'Steps', fits: c => stepsCardFits(c)}, // v3.831 (MKT-28)
+  {id: 'receipt', name: 'Receipt', fits: c => !!(c.bib && c.bib.lead && c.bib.items && c.bib.items.length)}, // v3.832 (MKT-29): a lifting session (a cardio day keeps the bib, shared in the tap)
   {id: 'bib', name: 'Bib', fits: c => !!c.bib},
 ];
 function shareStylesFor(card){ return card && card.kind === 'session' ? SHARE_CARD_LOOKS.filter(st => st.fits(card)) : []; }
