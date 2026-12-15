@@ -61,18 +61,18 @@ function mount(patch = s => s, store = {}){
       return window.__shareFails ? Promise.reject(new Error('nope')) : Promise.resolve(); };
     var APP_NAME = 'Platestep';`,
     [extractConst(src, 'SHARE_STYLE_KEY'), extractConst(src, 'SHARE_CARD_LOOKS'), 'let sharePickerState = null;',
-     ...['escapeHtml', 'appSlug', 'shareStylesFor', 'openSharePicker', 'sharePickerGo', 'sharePickerSync', 'sharePickerPrepare', 'sharePickerShare', 'closeSharePicker', 'shareCelebrationCard'].map(f => patch(extractFunction(src, f))),
+     ...['escapeHtml', 'appSlug', 'platesCardFits', 'shareStylesFor', 'openSharePicker', 'sharePickerGo', 'sharePickerSync', 'sharePickerPrepare', 'sharePickerShare', 'closeSharePicker', 'shareCelebrationCard'].map(f => patch(extractFunction(src, f))),
      ...WIRE]);
   const settle = async () => { for(let i = 0; i < 10; i++) await new Promise(r => window.setTimeout(r, 0)); };
   return {window, $: id => window.document.getElementById(id), settle, store: () => window.eval('Object.fromEntries(__store)')};
 }
 
-test('criterion 1: a barbell session\'s strip holds Poster then Bib (the styles built so far); a cardio day has the Bib only and shares at once', async (assert)=>{
+test('criterion 1: a barbell session\'s strip holds Poster, Plates (v3.830, MKT-27), then Bib; a cardio day has the Bib only and shares at once', async (assert)=>{
   const u = mount();
   await u.window.openSharePicker(LIFT); await u.settle();
   assert.ok(u.$('sharePicker').classList.contains('active'));
-  assert.deepStrictEqual([...u.window.document.querySelectorAll('#spStrip figcaption')].map(f => f.textContent), ['Poster', 'Bib']);
-  assert.deepStrictEqual([...u.window.document.querySelectorAll('#spDots .sp-dot')].map(d => d.getAttribute('aria-label')), ['Poster', 'Bib']);
+  assert.deepStrictEqual([...u.window.document.querySelectorAll('#spStrip figcaption')].map(f => f.textContent), ['Poster', 'Plates', 'Bib']);
+  assert.deepStrictEqual([...u.window.document.querySelectorAll('#spDots .sp-dot')].map(d => d.getAttribute('aria-label')), ['Poster', 'Plates', 'Bib']);
   assert.strictEqual(u.$('spShare').textContent, 'Share Poster');
   const c = mount();
   await c.window.openSharePicker(CARDIO); await c.settle();
@@ -84,9 +84,9 @@ test('criterion 1: a barbell session\'s strip holds Poster then Bib (the styles 
 test('criterion 2: Share shares the style in view (the file names it); the previews are drawn lazily, the one in view and its neighbours', async (assert)=>{
   const u = mount();
   await u.window.openSharePicker(LIFT); await u.settle();
-  assert.deepStrictEqual(JSON.parse(u.window.eval('JSON.stringify(window.__draws)')), ['poster', 'bib']);
+  assert.deepStrictEqual(JSON.parse(u.window.eval('JSON.stringify(window.__draws)')), ['poster', 'plates'], 'the one in view and its neighbour, not the Bib yet');
   u.$('spShare').click(); await u.settle();
-  u.window.document.querySelector('#spDots .sp-dot[data-i="1"]').click(); await u.settle();
+  u.window.document.querySelector('#spDots .sp-dot[data-i="2"]').click(); await u.settle();
   assert.strictEqual(u.$('spShare').textContent, 'Share Bib');
   u.$('spShare').click(); await u.settle();
   assert.deepStrictEqual(JSON.parse(u.window.eval('JSON.stringify(window.__shared)')), ['platestep-session-poster-2026-12-15.png', 'platestep-session-bib-2026-12-15.png']);
@@ -95,16 +95,16 @@ test('criterion 2: Share shares the style in view (the file names it); the previ
 test('criterion 3: reopening after sharing the Bib opens on the Bib (share-style); Done closes and writes nothing more', async (assert)=>{
   const u = mount();
   await u.window.openSharePicker(LIFT); await u.settle();
-  u.window.document.querySelector('#spDots .sp-dot[data-i="1"]').click();
+  u.window.document.querySelector('#spDots .sp-dot[data-i="2"]').click(); await u.settle();
   u.$('spShare').click(); await u.settle();
   assert.strictEqual(JSON.stringify(u.store()), JSON.stringify({'share-style': 'bib'}));
   u.$('sharePickerClose').click();
   assert.ok(!u.$('sharePicker').classList.contains('active'));
   await u.window.openSharePicker(LIFT); await u.settle();
   assert.strictEqual(u.$('spShare').textContent, 'Share Bib');
-  assert.strictEqual(u.window.document.querySelector('#spDots .sp-dot[aria-pressed="true"]').dataset.i, '1');
-  assert.strictEqual(u.$('spStrip').scrollLeft, 300, 'the strip shows the Bib, not the Poster');
-  assert.strictEqual(u.window.eval('window.__scrolls[window.__scrolls.length - 1]'), '300:auto', 'a jump, not a slide, on open');
+  assert.strictEqual(u.window.document.querySelector('#spDots .sp-dot[aria-pressed="true"]').dataset.i, '2');
+  assert.strictEqual(u.$('spStrip').scrollLeft, 600, 'the strip shows the Bib, not the Poster');
+  assert.strictEqual(u.window.eval('window.__scrolls[window.__scrolls.length - 1]'), '600:auto', 'a jump, not a slide, on open');
 });
 
 test('review fix: Share waits for the card in view (disabled until it is made), then shares it in the tap; a card that failed to make is made again in the share', async (assert)=>{
@@ -131,7 +131,7 @@ test('review fix: a dot tap\'s slide does not let the frames it passes through p
   await u.window.openSharePicker(LIFT); await u.settle();
   u.window.document.querySelector('#spDots .sp-dot[data-i="1"]').click();
   u.$('spStrip').scrollLeft = 40; u.$('spStrip').dispatchEvent(new u.window.Event('scroll'));
-  assert.strictEqual(u.$('spShare').textContent, 'Share Bib', 'mid-slide frame ignored');
+  assert.strictEqual(u.$('spShare').textContent, 'Share Plates', 'mid-slide frame ignored');
   u.$('spStrip').dispatchEvent(new u.window.Event('scrollend'));
   u.$('spStrip').scrollLeft = 10; u.$('spStrip').dispatchEvent(new u.window.Event('scroll'));
   assert.strictEqual(u.$('spShare').textContent, 'Share Poster', 'a swipe back to the Poster');
@@ -145,7 +145,7 @@ test('review fix: after a failed share, the label comes back as the style in vie
   assert.ok(/^Couldn/.test(u.$('spShare').textContent));
   u.window.document.querySelector('#spDots .sp-dot[data-i="1"]').click();
   await new Promise(r => u.window.setTimeout(r, 2200)); await u.settle();
-  assert.strictEqual(u.$('spShare').textContent, 'Share Bib');
+  assert.strictEqual(u.$('spShare').textContent, 'Share Plates');
   assert.strictEqual(u.$('spShare').disabled, false);
 });
 
@@ -168,7 +168,7 @@ test('sabotage: an await before share (the blob not prepared) fails criterion 4'
 test('criterion 5 (Chromium): each preview is its full-size card scaled down (within 2%)', async (assert)=>{
   const { chromium } = require('playwright');
   const DATA = ['programs', 'DAY_INKS', 'CUSTOM_PLATES', 'SHARE_CARD_INKS', 'SASH_ORDER', 'APP_NAME', 'APP_SLOGAN', 'PLATE_INKS', 'STEP_UP_CHEER'].map(c => extractConst(src, c));
-  const FNS = ['appSlug', 'dayInk', 'wrapCanvasText', 'celebrationIconPath', 'shareCardFootRow', 'drawSashMark', 'drawShareCardFoot', 'drawBibCard', 'drawPosterCard', 'drawStoryCard', 'plateCaption', 'trimUnitNum'].map(f => extractFunction(src, f));
+  const FNS = ['appSlug', 'dayInk', 'wrapCanvasText', 'celebrationIconPath', 'shareCardFootRow', 'drawSashMark', 'drawShareCardFoot', 'drawBibCard', 'drawPosterCard', 'platesCardFits', 'platesLoadLine', 'drawPlatesCard', 'drawStoryCard', 'plateCaption', 'trimUnitNum'].map(f => extractFunction(src, f));
   FNS.push(extractConst(src, 'ordinalSuffix'));
   const prep = extractFunction(src, 'sharePickerPrepare');
   const browser = await chromium.launch();
@@ -178,9 +178,9 @@ test('criterion 5 (Chromium): each preview is its full-size card scaled down (wi
     const diffs = await page.evaluate(async ({code, card}) => {
       (0, eval)(code);
       const out = [];
-      for(const [i, style] of ['poster', 'bib'].entries()){
+      for(const [i, style] of ['poster', 'plates', 'bib'].entries()){
         document.getElementById('spStrip').innerHTML = `<figure class="sp-item" data-i="${i}"><canvas width="270" height="480"></canvas></figure>`;
-        window.sharePickerState = {card, styles: [{id: 'poster', name: 'Poster'}, {id: 'bib', name: 'Bib'}], at: i, blobs: {}};
+        window.sharePickerState = {card, styles: [{id: 'poster', name: 'Poster'}, {id: 'plates', name: 'Plates'}, {id: 'bib', name: 'Bib'}], at: i, blobs: {}};
         sharePickerPrepare(i);
         await new Promise(r => setTimeout(r, 50));
         const preview = document.querySelector('#spStrip canvas');
@@ -196,7 +196,7 @@ test('criterion 5 (Chromium): each preview is its full-size card scaled down (wi
       return out;
     }, {code: [...DATA, ...FNS, 'var activeProgram = "strength", activeDay = "d1", ICONS = {};', 'function waitForShareCardFont(){ return Promise.resolve(); } function buildShareCardBlob(){ return Promise.resolve(null); }', 'var sharePickerState = null;', prep, extractFunction(src, 'sharePickerSync')].join('\n') + '\nwindow.sharePickerPrepare = sharePickerPrepare; window.drawStoryCard = drawStoryCard;', card: LIFT});
     if(process.env.SP_DEBUG) console.log(diffs);
-    diffs.forEach((d, i) => assert.ok(d < 0.02, ['poster', 'bib'][i] + ': ' + (d * 100).toFixed(2) + '% of pixels differ'));
+    diffs.forEach((d, i) => assert.ok(d < 0.02, ['poster', 'plates', 'bib'][i] + ': ' + (d * 100).toFixed(2) + '% of pixels differ'));
   } finally { await browser.close(); }
 });
 

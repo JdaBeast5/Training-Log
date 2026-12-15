@@ -8445,7 +8445,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.829';
+const APP_VERSION = '3.830';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10798,6 +10798,9 @@ const WHATS_NEW = {
   ]},
   '3.829': { headline: 'Pick the card you share', points: [
     'Share after a session now shows your cards side by side: swipe between the Poster and the Bib and share the one you like. Next time it opens on the one you shared last.',
+  ]},
+  '3.830': { headline: 'A card for your plates', points: [
+    'A new card to share: Plates. Your top lift\u2019s plates, big and labelled, heaviest at the collar, beside the weight and how it loads ("45 bar + 2 × (45 + 35)"). Swipe to it when you share a barbell session. It follows the app\u2019s light or dark look.',
   ]},
 };
 
@@ -37361,6 +37364,111 @@ function drawPosterCard(ctx, card, W, H){
   ctx.restore();
 }
 
+// v3.830 (MKT-27): Style B, the plates. The lead lift's plates are the hero: the
+// sleeve close up, the collar at the left and each plate a tall slab with its
+// weight printed on it, heaviest at the collar (platesPerSide's order, sized by
+// the cover's sqrt rule), beside the weight and how it loads. A barbell lift with
+// at least one plate. The ground follows the app's light or dark look, as the
+// two renders do (tools/design/share/renders/B-plates-*.png).
+function platesCardFits(c){
+  const L = c && c.bib && c.bib.lead;
+  return !!(L && parseFloat(L.weightLabel) > 0 && L.plates && L.plates.length);
+}
+// "45 bar + 2 × (45 + 35)"; "About …" when the plates don't make the weight exactly.
+// compact: a run of the same plate as one term, "45 bar + 2 × (6 × 45 + 10)", for a long stack.
+function platesLoadLine(L, compact){
+  const bar = L.bar != null ? trimUnitNum(L.bar) : L.unit === 'kg' ? 20 : 45;
+  let terms = L.plates.map(String);
+  if(compact){
+    terms = [];
+    for(let i = 0; i < L.plates.length;){ let j = i; while(j < L.plates.length && L.plates[j] === L.plates[i]) j++; terms.push(j - i > 1 ? `${j - i} × ${L.plates[i]}` : String(L.plates[i])); i = j; }
+  }
+  return `${L.remainder > 0 ? 'About ' : ''}${bar} bar + 2 × (${terms.join(' + ')})`;
+}
+function drawPlatesCard(ctx, card, W, H){
+  const b = card.bib, L = b.lead;
+  const ink = dayInk(card.dayId ?? activeDay, activeProgram), spot = SHARE_CARD_INKS.spot[ink];
+  const dark = !(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches);
+  const ground = dark ? SHARE_CARD_INKS.ground : '#FAFAF7', text = dark ? SHARE_CARD_INKS.text : '#0C0C0D';
+  const mute = dark ? SHARE_CARD_INKS.text2 : '#5C5C58', rule = dark ? SHARE_CARD_INKS.rule : '#D6D6D0';
+  const accent = (!dark && (ink === 'yellow' || ink === 'white')) || (dark && ink === 'off') ? text : spot; // a pale ink on paper, or the off day's grey on black, would vanish
+  const X = 84, R = W - 84;
+  const display = (px, w = 800) => { ctx.font = `${w} ${px}px "Archivo Display", Geist, sans-serif`; };
+  const sans = (px, w = 600) => { ctx.font = `${w} ${px}px Geist, sans-serif`; };
+  const tracked = (txt, x, y, em, align) => { ctx.textAlign = align || 'left'; if('letterSpacing' in ctx){ ctx.letterSpacing = em + 'px'; ctx.fillText(txt, x, y); ctx.letterSpacing = '0px'; } else ctx.fillText(txt, x, y); };
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); };
+  ctx.save();
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = ground; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = spot; ctx.fillRect(0, 0, W, 18); // the day's ink, as a band
+  if(!dark && ink === 'white'){ ctx.fillStyle = rule; ctx.fillRect(0, 18, W, 2); } // a white band on paper keeps its edge
+  // The masthead and "No. 9"; the event line.
+  let y = 250;
+  drawSashMark(ctx, X, y - 28, 56);
+  ctx.fillStyle = text; ctx.textBaseline = 'middle'; sans(30, 700); tracked(APP_NAME.toUpperCase(), X + 74, y + 1, 3);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = accent; sans(30, 700); tracked(`No. ${b.milestone || b.number}`, R, y + 11, 1, 'right');
+  y += 116;
+  const event = [(b.program || '').toUpperCase(), b.week ? `WK ${b.week}${b.weeks ? '/' + b.weeks : ''}` : '', b.dateLabel ? b.dateLabel.toUpperCase() : ''].filter(Boolean).join(' · ');
+  let es = 32; sans(es); while(es > 20 && ctx.measureText(event).width > R - X){ es -= 2; sans(es); }
+  ctx.fillStyle = mute; tracked(event, X, y, 2);
+  // The sleeve, close up. Many plates (a heavy pull) narrow to leave the weight its room.
+  const cy = 740, full = L.unit === 'kg' ? 25 : 45, gap = 14, x0 = X + 54, room = R - 330 - 70 - x0;
+  const raw = p => { const r = Math.sqrt(Math.min(p, full * 1.25) / full); return {w: 110 + 80 * r, h: Math.round(260 + 380 * r)}; };
+  const need = L.plates.reduce((a, p) => a + raw(p).w + gap, 0), squeeze = need > room ? room / need : 1;
+  const sleeveEnd = x0 + need * squeeze + 70;
+  ctx.fillStyle = dark ? '#5E5E5B' : '#B9B9B4'; rr(0, cy - 34, sleeveEnd, 68, 10); ctx.fill();
+  ctx.fillStyle = dark ? '#2A2A2C' : '#0C0C0D'; ctx.fillRect(X - 10, cy - 120, 40, 240); // the collar
+  let px = x0;
+  for(const p of L.plates){
+    const sz = raw(p), w = Math.round(sz.w * squeeze), k = (PLATE_INKS[L.unit] || {})[p];
+    ctx.fillStyle = k ? SHARE_CARD_INKS.spot[k] : '#8E8E93';
+    rr(px, cy - sz.h / 2, w, sz.h, Math.min(22, w / 2)); ctx.fill();
+    if(!dark){ ctx.strokeStyle = 'rgba(12,12,13,0.18)'; ctx.lineWidth = 3; ctx.stroke(); } // a white plate on paper keeps its edge
+    ctx.save(); ctx.translate(px + w / 2, cy); ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = k ? SHARE_CARD_INKS.on[k] : '#0C0C0D'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const label = String(p); let fs = Math.min(150, w * 1.05); display(fs);
+    while(fs > 24 && ctx.measureText(label).width > sz.h - 40){ fs -= 4; display(fs); }
+    ctx.fillText(label, 0, 4); ctx.restore();
+    px += w + gap * squeeze;
+  }
+  px += 70;
+  // The rest of the sleeve: the weight, big, where the next plate would go; how it loads under it.
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = text;
+  const num = String(parseFloat(L.weightLabel));
+  let big = 330; display(big); while(big > 160 && ctx.measureText(num).width > R - px - 30){ big -= 2; display(big); }
+  const fitW = R - px - 34; // everything right of the sleeve ends at the margin (fillText's maxWidth as the last resort)
+  ctx.fillText(num, px + 30, cy + 40, R - px - 30);
+  const unitReps = `${L.unit} ×${L.reps[L.reps.length - 1]}`;
+  let us = 96; display(us); while(us > 56 && ctx.measureText(unitReps).width > fitW){ us -= 4; display(us); }
+  ctx.fillText(unitReps, px + 34, cy + 150, fitW);
+  ctx.fillStyle = mute; sans(30, 500);
+  let load = platesLoadLine(L);
+  if(ctx.measureText(load).width > fitW) load = platesLoadLine(L, true); // a long stack: its runs as "6 × 45"
+  let ls = 30; sans(ls, 500); while(ls > 22 && ctx.measureText(load).width > fitW){ ls -= 2; sans(ls, 500); }
+  ctx.fillText(load, px + 34, cy + 214, fitW);
+  // The lift, and the next-time line or MKT-23's cheer.
+  y = cy + 470;
+  let np = 130, name = L.name; display(np); while(np > 64 && ctx.measureText(name).width > R - X){ np -= 2; display(np); }
+  while(name.length > 4 && ctx.measureText(name).width > R - X) name = name.slice(0, -2).replace(/\s+$/, '') + '…';
+  ctx.fillStyle = text; ctx.fillText(name, X, y);
+  y += 74;
+  if(L.stepUp){ display(56); ctx.fillStyle = accent; ctx.fillText(STEP_UP_CHEER, X, y + 6); }
+  else if(L.note){ ctx.fillStyle = mute; sans(34, 500); wrapCanvasText(ctx, L.note, X, y, R - X, 44, true, 2); }
+  // SETS, LIFTS, MIN (when known), and the slogan.
+  const sy = 1550, tabs = [{v: b.sets, l: 'SETS'}, {v: b.lifts, l: 'LIFTS'}].concat(b.minutes ? [{v: b.minutes, l: 'MIN'}] : []);
+  ctx.fillStyle = rule; ctx.fillRect(X, 1410, R - X, 2);
+  const cw = (R - X) / tabs.length;
+  tabs.forEach((t, i) => {
+    if(i){ ctx.fillStyle = rule; ctx.fillRect(X + cw * i, sy - 88, 2, 138); }
+    const tx = X + cw * i + (i ? 36 : 0);
+    ctx.textAlign = 'left'; ctx.fillStyle = text; display(110); ctx.fillText(String(t.v), tx, sy);
+    ctx.fillStyle = mute; sans(28, 600); tracked(t.l, tx, sy + 48, 2.5);
+  });
+  ctx.fillStyle = mute; sans(28, 500); ctx.textAlign = 'left'; ctx.fillText(APP_SLOGAN, X, 1690);
+  ctx.restore();
+}
+
 // v3.618 (MKT-18): pin the bib on a photo the person picks. The photo is read
 // through an object URL, drawn once into the card and never stored, sent or
 // analysed; the URL is revoked as soon as the card is drawn.
@@ -37390,7 +37498,8 @@ async function pinBibOnPhoto(card, file){
 function drawStoryCard(ctx, cardData, W, H){
   if(cardData.kind === 'session' && cardData.bib){ // v3.617 (MKT-16)
     // v3.828 (MKT-26): the poster is the default; the bib on cardio days (no lead lift) and when picked.
-    if(cardData.bib.lead && parseFloat(cardData.bib.lead.weightLabel) > 0 && cardData.style !== 'bib') drawPosterCard(ctx, cardData, W, H); else drawBibCard(ctx, cardData, W, H); // a bodyweight lead (0) would make "0" the hero
+    if(cardData.style === 'plates' && platesCardFits(cardData)) drawPlatesCard(ctx, cardData, W, H); // v3.830 (MKT-27), when picked
+    else if(cardData.bib.lead && parseFloat(cardData.bib.lead.weightLabel) > 0 && cardData.style !== 'bib') drawPosterCard(ctx, cardData, W, H); else drawBibCard(ctx, cardData, W, H); // a bodyweight lead (0) would make "0" the hero
     return;
   }
   const ink = dayInk(cardData.dayId ?? activeDay, activeProgram);
@@ -37636,6 +37745,7 @@ async function shareCelebrationCard(cardData, btnId){
 const SHARE_STYLE_KEY = 'share-style';
 const SHARE_CARD_LOOKS = [
   {id: 'poster', name: 'Poster', fits: c => !!(c.bib && c.bib.lead && parseFloat(c.bib.lead.weightLabel) > 0)},
+  {id: 'plates', name: 'Plates', fits: c => platesCardFits(c)}, // v3.830 (MKT-27)
   {id: 'bib', name: 'Bib', fits: c => !!c.bib},
 ];
 function shareStylesFor(card){ return card && card.kind === 'session' ? SHARE_CARD_LOOKS.filter(st => st.fits(card)) : []; }
