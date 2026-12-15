@@ -60,8 +60,8 @@ function mount(patch = s => s, store = {}){
       if(window.__shareFails === 'abort'){ const e = new Error('cancel'); e.name = 'AbortError'; return Promise.reject(e); }
       return window.__shareFails ? Promise.reject(new Error('nope')) : Promise.resolve(); };
     var APP_NAME = 'Platestep';`,
-    [extractConst(src, 'SHARE_STYLE_KEY'), extractConst(src, 'SHARE_CARD_LOOKS'), 'let sharePickerState = null;',
-     ...['escapeHtml', 'appSlug', 'platesCardFits', 'shareStylesFor', 'openSharePicker', 'sharePickerGo', 'sharePickerSync', 'sharePickerPrepare', 'sharePickerShare', 'closeSharePicker', 'shareCelebrationCard'].map(f => patch(extractFunction(src, f))),
+    [extractConst(src, 'SHARE_STYLE_KEY'), extractConst(src, 'SHARE_CARD_LOOKS'), 'let sharePickerState = null, sharePickerSharing = false;',
+     ...['escapeHtml', 'appSlug', 'platesCardFits', 'stepsCardFits', 'shareStylesFor', 'openSharePicker', 'sharePickerGo', 'sharePickerSync', 'sharePickerPrepare', 'sharePickerShare', 'closeSharePicker', 'shareCelebrationCard'].map(f => patch(extractFunction(src, f))),
      ...WIRE]);
   const settle = async () => { for(let i = 0; i < 10; i++) await new Promise(r => window.setTimeout(r, 0)); };
   return {window, $: id => window.document.getElementById(id), settle, store: () => window.eval('Object.fromEntries(__store)')};
@@ -121,9 +121,14 @@ test('review fix: Share waits for the card in view (disabled until it is made), 
   f.window.eval('window.__blobGate = Promise.resolve(false);');
   await f.window.openSharePicker(LIFT); await f.settle();
   assert.strictEqual(f.$('spShare').disabled, false, 'a failed card does not leave Share stuck');
-  f.window.eval('window.__blobGate = null;');
+  f.window.eval('var __again; window.__blobGate = new Promise(r => __again = r);');
   f.$('spShare').click(); await f.settle();
-  assert.deepStrictEqual(JSON.parse(f.window.eval('JSON.stringify(window.__shared)')), ['platestep-session-poster-2026-12-15.png']);
+  assert.strictEqual(f.window.eval('window.__shared.length'), 0, 'v3.831: not shared after an await (iOS refuses that): made again first');
+  assert.strictEqual(f.$('spShare').disabled, true, 'and Share waits for it');
+  f.window.eval('__again(true)'); await f.settle();
+  assert.strictEqual(f.window.eval('window.__shared.length'), 0, 'nothing shared outside a tap');
+  f.$('spShare').click();
+  assert.deepStrictEqual(JSON.parse(f.window.eval('JSON.stringify(window.__shared)')), ['platestep-session-poster-2026-12-15.png'], 'then in the tap');
 });
 
 test('review fix: a dot tap\'s slide does not let the frames it passes through pick the style; a swipe does', async (assert)=>{
@@ -168,7 +173,7 @@ test('sabotage: an await before share (the blob not prepared) fails criterion 4'
 test('criterion 5 (Chromium): each preview is its full-size card scaled down (within 2%)', async (assert)=>{
   const { chromium } = require('playwright');
   const DATA = ['programs', 'DAY_INKS', 'CUSTOM_PLATES', 'SHARE_CARD_INKS', 'SASH_ORDER', 'APP_NAME', 'APP_SLOGAN', 'PLATE_INKS', 'STEP_UP_CHEER'].map(c => extractConst(src, c));
-  const FNS = ['appSlug', 'dayInk', 'wrapCanvasText', 'celebrationIconPath', 'shareCardFootRow', 'drawSashMark', 'drawShareCardFoot', 'drawBibCard', 'drawPosterCard', 'platesCardFits', 'platesLoadLine', 'drawPlatesCard', 'drawStoryCard', 'plateCaption', 'trimUnitNum'].map(f => extractFunction(src, f));
+  const FNS = ['appSlug', 'dayInk', 'wrapCanvasText', 'celebrationIconPath', 'shareCardFootRow', 'drawSashMark', 'drawShareCardFoot', 'drawBibCard', 'drawPosterCard', 'shareCardPaper', 'platesCardFits', 'platesLoadLine', 'drawPlatesCard', 'stepsCardFits', 'drawStepsCard', 'drawStoryCard', 'plateCaption', 'trimUnitNum'].map(f => extractFunction(src, f));
   FNS.push(extractConst(src, 'ordinalSuffix'));
   const prep = extractFunction(src, 'sharePickerPrepare');
   const browser = await chromium.launch();
@@ -231,6 +236,29 @@ test('review fix (2): a finger on the strip during a dot\'s slide ends it, so th
   u.$('spStrip').dispatchEvent(new u.window.Event('touchstart'));
   u.$('spStrip').scrollLeft = 10; u.$('spStrip').dispatchEvent(new u.window.Event('scroll'));
   assert.strictEqual(u.$('spShare').textContent, 'Share Poster');
+});
+
+test('v3.831 review fix: closing and reopening the picker while a share is still up keeps Share off until that share settles', async (assert)=>{
+  const u = mount();
+  await u.window.openSharePicker(LIFT); await u.settle();
+  u.window.eval('var __release; window.__shareHold = new Promise(r => __release = r);');
+  u.$('spShare').click(); await u.settle();
+  u.$('sharePickerClose').click();
+  await u.window.openSharePicker(LIFT); await u.settle();
+  assert.strictEqual(u.$('spShare').disabled, true, 'the reopened picker does not turn Share on');
+  u.window.eval('sharePickerShare()');
+  assert.strictEqual(u.window.eval('window.__shared.length'), 1, 'no second share');
+  u.window.eval('__release()'); await u.settle();
+  assert.strictEqual(u.$('spShare').disabled, false);
+  assert.strictEqual(u.$('spShare').textContent, 'Share Poster');
+});
+
+test('v3.831 review fix: closing the finish sheet closes the picker on it', async (assert)=>{
+  const u = mount();
+  await u.window.openSharePicker(LIFT); await u.settle();
+  u.window.eval(`(function(){ const d = document.createElement('div'); d.id = 'finishSheet'; d.className = 'active'; document.body.appendChild(d); })(); ${extractFunction(src, 'closeFinishSheet').replace(/^function closeFinishSheet/, 'window.__closeFinish = function')}`);
+  u.window.__closeFinish();
+  assert.ok(!u.$('sharePicker').classList.contains('active'));
 });
 
 run();

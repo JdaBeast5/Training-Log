@@ -8445,7 +8445,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.830';
+const APP_VERSION = '3.831';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10801,6 +10801,9 @@ const WHATS_NEW = {
   ]},
   '3.830': { headline: 'A card for your plates', points: [
     'A new card to share: Plates. Your top lift\u2019s plates, big and labelled, heaviest at the collar, beside the weight and how it loads ("45 bar + 2 × (45 + 35)"). Swipe to it when you share a barbell session. It follows the app\u2019s light or dark look.',
+  ]},
+  '3.831': { headline: 'A card for the climb', points: [
+    'A new card to share: Steps. Your top lift\u2019s last sessions as a staircase, one step per session and as tall as its weight, with today\u2019s on top in the day\u2019s colour and how far you\u2019ve come ("+20 lb since Oct 27"). It shows up once a lift has three sessions behind it.',
   ]},
 };
 
@@ -36699,7 +36702,9 @@ async function finishSheetModel(listEl, dateKey, program){
       const stepUp = before && isStepUp(nxt, lead.topLb) ? {next: `${trimUnitNum(nxt.weight)} ${weightUnit}`} : null;
       const eq = getEquipment(), load = isBarbellExercise(lead.name) ? platesPerSide(disp, eq) : null;
       leadOut = {name: lead.name, reps: lead.reps, weightLabel: fmtWeight(lead.topLb), unit, note: nxt ? nxt.words : '', stepUp,
-        plates: load ? load.plates : [], bar: eq.bar, remainder: load ? load.remainder : 0}; // v3.828 (MKT-26): the poster names the bar and says "About" when the plates don't make it exactly
+        plates: load ? load.plates : [], bar: eq.bar, remainder: load ? load.remainder : 0, // v3.828 (MKT-26): the poster names the bar and says "About" when the plates don't make it exactly
+        history: liftHistorySteps(corpus, lead.name, dateKey), // v3.831 (MKT-28): the Steps card's earlier sessions
+        stepToday: liftStepToday(leadInp, dateKey)}; // and today's, by the same rule (a miss is never a step)
     }
     // milestone: 0 until checkNumberMilestone stamps it (once, and only when it may).
     // v3.650 (BL-78, owner 2026-11-24 (a)): the bib's week is the block week, as Today's header (WK 4/5).
@@ -36859,6 +36864,7 @@ function closeFinishSheet(){
   const sheet = document.getElementById('finishSheet');
   if(!sheet || !sheet.classList.contains('active')) return;
   sheet.classList.remove('active');
+  if(typeof closeSharePicker === 'function') closeSharePicker(); // v3.831: the picker never outlives its sheet
   const back = document.getElementById('upNextDayBtn') || document.getElementById('todayView');
   if(back){ try{ back.focus({preventScroll:true}); }catch(e){} }
 }
@@ -37385,13 +37391,20 @@ function platesLoadLine(L, compact){
   }
   return `${L.remainder > 0 ? 'About ' : ''}${bar} bar + 2 × (${terms.join(' + ')})`;
 }
+// The paper/black cards' palette (Plates, Steps): the ground follows the app's light
+// or dark look; accent is the day's ink as text, swapped for the text colour where it
+// would vanish (a pale ink on paper, the off day's grey on black).
+function shareCardPaper(ink){
+  const dark = !(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches);
+  const text = dark ? SHARE_CARD_INKS.text : '#0C0C0D';
+  return {dark, text, spot: SHARE_CARD_INKS.spot[ink],
+    ground: dark ? SHARE_CARD_INKS.ground : '#FAFAF7', mute: dark ? SHARE_CARD_INKS.text2 : '#5C5C58', rule: dark ? SHARE_CARD_INKS.rule : '#D6D6D0',
+    accent: (!dark && (ink === 'yellow' || ink === 'white')) || (dark && ink === 'off') ? text : SHARE_CARD_INKS.spot[ink]};
+}
 function drawPlatesCard(ctx, card, W, H){
   const b = card.bib, L = b.lead;
-  const ink = dayInk(card.dayId ?? activeDay, activeProgram), spot = SHARE_CARD_INKS.spot[ink];
-  const dark = !(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches);
-  const ground = dark ? SHARE_CARD_INKS.ground : '#FAFAF7', text = dark ? SHARE_CARD_INKS.text : '#0C0C0D';
-  const mute = dark ? SHARE_CARD_INKS.text2 : '#5C5C58', rule = dark ? SHARE_CARD_INKS.rule : '#D6D6D0';
-  const accent = (!dark && (ink === 'yellow' || ink === 'white')) || (dark && ink === 'off') ? text : spot; // a pale ink on paper, or the off day's grey on black, would vanish
+  const ink = dayInk(card.dayId ?? activeDay, activeProgram);
+  const {dark, ground, text, mute, rule, accent, spot} = shareCardPaper(ink);
   const X = 84, R = W - 84;
   const display = (px, w = 800) => { ctx.font = `${w} ${px}px "Archivo Display", Geist, sans-serif`; };
   const sans = (px, w = 600) => { ctx.font = `${w} ${px}px Geist, sans-serif`; };
@@ -37469,6 +37482,103 @@ function drawPlatesCard(ctx, card, W, H){
   ctx.restore();
 }
 
+// v3.831 (MKT-28): Style C, steps from your lift history (owner: "C has potential
+// if it takes into consideration lift history for the steps"). Each step is one
+// session's top set of the lead lift, oldest to newest, up to 12; today's is the
+// last, in the day's ink. Heights scale by weight, so a flat or lighter session is
+// a level or lower step. The headline is the lift and today's set; "+20 lb since
+// Oct 27" only when the change is up. The training-day number sits in the corner.
+// Eligible once the lead lift has 3 earlier sessions (bib.lead.history).
+const LIFT_STEPS_MAX = 12;
+function stepsCardFits(c){
+  const L = c && c.bib && c.bib.lead;
+  return !!(L && L.stepToday && L.stepToday.w > 0 && Array.isArray(L.history) && L.history.length >= 3);
+}
+// The lead lift's earlier sessions, oldest first, as {date, w (display units), label}:
+// its own entries only (readExCorpus splits a slot's log by owner, BL-107), each
+// date's top made set (topSetOf), the newest LIFT_STEPS_MAX - 1 before today.
+function liftHistorySteps(corpus, name, dateKey){
+  const want = canonicalExName(name);
+  const g = groupCorpusByExercise(corpus || []).find(x => x.name === want);
+  if(!g) return [];
+  const byDate = new Map();
+  for(const e of g.log){
+    if(!e || !(e.date < dateKey)) continue;
+    const top = topSetOf(e);
+    if(top && Number(top.weight) > 0) byDate.set(e.date, Math.max(byDate.get(e.date) || 0, Number(top.weight)));
+  }
+  return [...byDate.keys()].sort().slice(-(LIFT_STEPS_MAX - 1))
+    .map(d => ({date: d, w: toDisplayWeight(byDate.get(d)), label: formatDate(parseDateKey(d), {month: 'short', day: 'numeric'})}));
+}
+// Today's step: today's top made set (topSetOf, as the earlier steps), {w, reps}; null without one.
+function liftStepToday(inp, dateKey){
+  const e = inp && (inp.log || []).find(x => x && x.date === dateKey);
+  const top = e && topSetOf(e);
+  return top && Number(top.weight) > 0 ? {w: toDisplayWeight(Number(top.weight)), reps: String(top.reps)} : null;
+}
+function drawStepsCard(ctx, card, W, H){
+  const b = card.bib, L = b.lead;
+  const ink = dayInk(card.dayId ?? activeDay, activeProgram);
+  const {dark, ground, text, mute, rule, accent, spot} = shareCardPaper(ink);
+  const X = 84, R = W - 84;
+  const display = (px, w = 800) => { ctx.font = `${w} ${px}px "Archivo Display", Geist, sans-serif`; };
+  const sans = (px, w = 600) => { ctx.font = `${w} ${px}px Geist, sans-serif`; };
+  const tracked = (txt, x, y, em, align) => { ctx.textAlign = align || 'left'; if('letterSpacing' in ctx){ ctx.letterSpacing = em + 'px'; ctx.fillText(txt, x, y); ctx.letterSpacing = '0px'; } else ctx.fillText(txt, x, y); };
+  ctx.save();
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = ground; ctx.fillRect(0, 0, W, H);
+  // The masthead, the number in the corner, the event line.
+  let y = 250;
+  drawSashMark(ctx, X, y - 28, 56);
+  ctx.fillStyle = text; ctx.textBaseline = 'middle'; sans(30, 700); tracked(APP_NAME.toUpperCase(), X + 74, y + 1, 3);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = accent; sans(30, 700); tracked(`No. ${b.milestone || b.number}`, R, y + 11, 1, 'right');
+  y += 116;
+  const event = [(b.program || '').toUpperCase(), b.week ? `WK ${b.week}${b.weeks ? '/' + b.weeks : ''}` : '', b.dateLabel ? b.dateLabel.toUpperCase() : ''].filter(Boolean).join(' · ');
+  let es = 32; sans(es); while(es > 20 && ctx.measureText(event).width > R - X){ es -= 2; sans(es); }
+  ctx.fillStyle = mute; tracked(event, X, y, 2);
+  // The headline: the lift and today's set; the climb since the first step, when it's up.
+  const today = L.stepToday.w, steps = L.history.slice(-(LIFT_STEPS_MAX - 1)).map(h => ({w: h.w, label: h.label})).concat([{w: today, today: true}]);
+  const head = `${L.name} ${trimUnitNum(today)} ×${L.stepToday.reps}`;
+  y += 230;
+  let hs = 150; display(hs); while(hs > 72 && ctx.measureText(head).width > R - X){ hs -= 2; display(hs); }
+  ctx.fillStyle = text; ctx.textAlign = 'left'; ctx.fillText(head, X - 4, y, R - X);
+  const gain = Math.round((today - steps[0].w) * 10) / 10;
+  if(gain > 0){ y += 74; ctx.fillStyle = accent; sans(42, 600); ctx.fillText(`+${trimUnitNum(gain)} ${L.unit} since ${steps[0].label}`, X, y); }
+  // The staircase: one step per session, as tall as its weight (a range scale with a floor,
+  // so equal weights are level steps and a lighter one is lower).
+  const base = 1420, topY = 860, n = steps.length, sw = (R - X) / n;
+  const ws = steps.map(st => st.w), lo = Math.min(...ws), hi = Math.max(...ws);
+  const floor = 0.28, height = w => (base - topY) * (hi > lo ? floor + (1 - floor) * (w - lo) / (hi - lo) : 0.64);
+  const stepFill = dark ? '#1C1C1E' : '#E9E9E4', stepEdge = dark ? '#3A3A3E' : '#CFCFC9';
+  const todayFill = (dark && ink === 'off') || (!dark && ink === 'white') ? text : spot;
+  const todayOn = todayFill === text ? ground : SHARE_CARD_INKS.on[ink];
+  steps.forEach((st, i) => {
+    const h = height(st.w), x = X + sw * i, w = sw - 8, top = base - h;
+    ctx.fillStyle = st.today ? todayFill : stepFill; ctx.fillRect(x, top, w, h);
+    if(!st.today){ ctx.strokeStyle = stepEdge; ctx.lineWidth = 2; ctx.strokeRect(x + 1, top + 1, w - 2, h - 2); }
+    ctx.textAlign = 'center'; ctx.fillStyle = st.today ? todayOn : mute;
+    const label = trimUnitNum(st.w);
+    if(st.today){ let f = Math.min(56, sw * 0.5); display(f); while(f > 20 && ctx.measureText(label).width > w - 10){ f -= 2; display(f); } ctx.fillText(label, x + w / 2, top + f + 12); }
+    else { let f = Math.min(28, sw * 0.36); sans(f, 600); while(f > 14 && ctx.measureText(label).width > w - 8){ f -= 1; sans(f, 600); } ctx.fillText(label, x + w / 2, top + f + 14); }
+  });
+  // The next-time line, or MKT-23's cheer, under the stairs.
+  ctx.textAlign = 'left';
+  if(L.stepUp){ display(52); ctx.fillStyle = accent; ctx.fillText(STEP_UP_CHEER, X, 1494); }
+  else if(L.note){ ctx.fillStyle = mute; sans(32, 500); wrapCanvasText(ctx, L.note, X, 1494, R - X, 40, true, 1); }
+  // SETS, LIFTS, MIN (when known), and the slogan.
+  const sy = 1606, tabs = [{v: b.sets, l: 'SETS'}, {v: b.lifts, l: 'LIFTS'}].concat(b.minutes ? [{v: b.minutes, l: 'MIN'}] : []);
+  const cw = (R - X) / tabs.length;
+  tabs.forEach((t, i) => {
+    if(i){ ctx.fillStyle = rule; ctx.fillRect(X + cw * i, sy - 70, 2, 108); }
+    const tx = X + cw * i + (i ? 36 : 0);
+    ctx.textAlign = 'left'; ctx.fillStyle = text; display(84); ctx.fillText(String(t.v), tx, sy);
+    ctx.fillStyle = mute; sans(24, 600); tracked(t.l, tx, sy + 36, 2.5);
+  });
+  ctx.fillStyle = mute; sans(28, 500); ctx.textAlign = 'left'; ctx.fillText(APP_SLOGAN, X, 1700);
+  ctx.restore();
+}
+
 // v3.618 (MKT-18): pin the bib on a photo the person picks. The photo is read
 // through an object URL, drawn once into the card and never stored, sent or
 // analysed; the URL is revoked as soon as the card is drawn.
@@ -37499,6 +37609,7 @@ function drawStoryCard(ctx, cardData, W, H){
   if(cardData.kind === 'session' && cardData.bib){ // v3.617 (MKT-16)
     // v3.828 (MKT-26): the poster is the default; the bib on cardio days (no lead lift) and when picked.
     if(cardData.style === 'plates' && platesCardFits(cardData)) drawPlatesCard(ctx, cardData, W, H); // v3.830 (MKT-27), when picked
+    else if(cardData.style === 'steps' && stepsCardFits(cardData)) drawStepsCard(ctx, cardData, W, H); // v3.831 (MKT-28)
     else if(cardData.bib.lead && parseFloat(cardData.bib.lead.weightLabel) > 0 && cardData.style !== 'bib') drawPosterCard(ctx, cardData, W, H); else drawBibCard(ctx, cardData, W, H); // a bodyweight lead (0) would make "0" the hero
     return;
   }
@@ -37746,10 +37857,12 @@ const SHARE_STYLE_KEY = 'share-style';
 const SHARE_CARD_LOOKS = [
   {id: 'poster', name: 'Poster', fits: c => !!(c.bib && c.bib.lead && parseFloat(c.bib.lead.weightLabel) > 0)},
   {id: 'plates', name: 'Plates', fits: c => platesCardFits(c)}, // v3.830 (MKT-27)
+  {id: 'steps', name: 'Steps', fits: c => stepsCardFits(c)}, // v3.831 (MKT-28)
   {id: 'bib', name: 'Bib', fits: c => !!c.bib},
 ];
 function shareStylesFor(card){ return card && card.kind === 'session' ? SHARE_CARD_LOOKS.filter(st => st.fits(card)) : []; }
-let sharePickerState = null; // {card, styles, at, blobs:{id: Blob, null while it's made, false if it failed}, steerUntil, sharing}
+let sharePickerState = null; // {card, styles, at, blobs:{id: Blob, null while it's made, false if it failed}, steerUntil}
+let sharePickerSharing = false; // v3.831: a share in flight owns #spShare, across a close and reopen
 async function openSharePicker(card){
   const styles = shareStylesFor(card);
   // One style (a cardio day's bib) or none: share it straight away, in this tap, as before.
@@ -37788,7 +37901,7 @@ function sharePickerSync(){
   const st = sharePickerState;
   if(!st) return;
   document.querySelectorAll('#spDots .sp-dot').forEach((d, k) => d.setAttribute('aria-pressed', String(k === st.at)));
-  if(st.sharing) return; // the button is shareCelebrationCard's until the share settles
+  if(sharePickerSharing) return; // the button is shareCelebrationCard's until the share settles
   const btn = document.getElementById('spShare'), sty = st.styles[st.at];
   btn.textContent = `Share ${sty.name}`;
   btn.disabled = st.blobs[sty.id] == null;
@@ -37810,17 +37923,19 @@ function sharePickerPrepare(i){
 }
 function sharePickerShare(){
   const st = sharePickerState;
-  if(!st || st.sharing) return; // one share at a time
+  if(!st || sharePickerSharing) return; // one share at a time
   const sty = st.styles[st.at], blob = st.blobs[sty.id];
-  st.sharing = true;
+  // v3.831: a card that failed to make is made again first; making it inside the tap would
+  // put navigator.share after an await, which iOS refuses.
+  if(blob === false){ delete st.blobs[sty.id]; sharePickerPrepare(st.at); sharePickerSync(); return; }
+  sharePickerSharing = true;
   // With the blob ready, shareCelebrationCard reaches navigator.share without an await (inside this tap).
-  // (A card that failed to make falls back to making it again there.)
   const btn = document.getElementById('spShare');
   Promise.resolve(shareCelebrationCard(Object.assign({}, st.card, {style: sty.id}, blob ? {blob} : {}), 'spShare')).then(shared => {
     // The style you shared last: a cancelled or failed share isn't one.
     if(shared) try{ const p = window.storage.set(SHARE_STYLE_KEY, sty.id); if(p && p.catch) p.catch(() => {}); }catch(e){}
     // Afterwards the label is the style in view's, not the one shared (a "try again" stays its 2 s).
-    const done = () => { st.sharing = false; sharePickerSync(); };
+    const done = () => { sharePickerSharing = false; sharePickerSync(); }; // syncs the picker open now, if any
     if(/^Couldn/.test(btn.textContent)) setTimeout(done, 2100); else done();
   });
 }

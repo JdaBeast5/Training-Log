@@ -34,7 +34,7 @@ const FN_NAMES = ['cycleWeekOf', 'mesocyclePhaseTag', 'volumeModifiersApply', 'c
   // 2026-11-17 (v3.599, UX-09b): the flood and the best set's plate stack.
   'finishPlatesHtml', 'playFinishFlood', 'platesPerSide', 'plateCaption', 'barStackSvg',
   // 2026-11-22 (v3.617, MKT-16): finishSheetModel builds the bib card's data from the same session (test-bib-card.js).
-  'entryHasLoggedSet' /* v3.633 (BIZ-19): shared logged-set test */, 'trainingDayNumber', 'bibLeadLift', 'isStepUp' /* 2026-11-24 (v3.648, MKT-23) */,
+  'entryHasLoggedSet' /* v3.633 (BIZ-19): shared logged-set test */, 'trainingDayNumber', 'bibLeadLift', 'isStepUp' /* 2026-11-24 (v3.648, MKT-23) */, 'liftHistorySteps', 'liftStepToday' /* v3.831 (MKT-28) */,
   // 2026-11-22 (v3.618, MKT-18): openFinishSheet wires "Pin on a photo" (test-bib-photo.js).
   'wireFinishPhoto',
   // 2026-11-22 (v3.619, MKT-17): the model carries the number and the milestone reached today.
@@ -43,7 +43,7 @@ const FN_NAMES = ['cycleWeekOf', 'mesocyclePhaseTag', 'volumeModifiersApply', 'c
   'showFinishSheet', 'findNextSetRow', 'logUpNext'];
 const CONST_NAMES = ['DELOAD_CYCLE_WEEKS', 'RPE_BY_CYCLE_WEEK', 'CATEGORY_LOAD_INCREMENT', 'MEDICAL_STYLES', 'BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS',
   'BARBELL_EXERCISES', 'LB_PER_KG', 'LOAD_INCREMENT_SCALE', 'RPE_E1RM_LOOKBACK_SESSIONS', 'EXERCISE_CANONICAL', 'PLATE_INKS', 'finishFloodsPlayed',
-  'NUMBER_MILESTONES', 'ordinalSuffix' /* 2026-11-22 (v3.619, MKT-17) */, 'VOLUME_MODIFIER_PROGRAMS', 'CUSTOM_PROGRAM_PREFIX' /* 2026-11-24 (v3.650, BL-78) */];
+  'NUMBER_MILESTONES', 'ordinalSuffix' /* 2026-11-22 (v3.619, MKT-17) */, 'VOLUME_MODIFIER_PROGRAMS', 'CUSTOM_PROGRAM_PREFIX' /* 2026-11-24 (v3.650, BL-78) */, 'LIFT_STEPS_MAX' /* v3.831 (MKT-28) */];
 
 const TODAY = '2026-11-02';
 const BENCH = {name: 'Bench Press', sets: '4×4-6'};
