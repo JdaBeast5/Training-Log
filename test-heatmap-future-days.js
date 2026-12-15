@@ -28,7 +28,7 @@ function grid(month){
     var historyHeatmapViewYear = 2026, historyHeatmapViewMonth = ${month};
     var _historyHeatmapDayStatus = new Map([['2026-10-05','trained'],['2026-10-06','rest'],['2026-10-07','off'],['2026-11-01','trained'],['2026-11-02','rest']]);
     var _historyHeatmapDayInk = new Map([['2026-10-05','red'],['2026-11-01','blue']]);`,
-    [extractConst(src, 'CALENDAR_MONTH_NAMES'), extractFunction(src, 'renderHistoryHeatmapMonth'), 'renderHistoryHeatmapMonth();']);
+    [extractConst(src, 'CALENDAR_MONTH_NAMES'), 'let historyShownDate = null;', extractFunction(src, 'markHistoryShownDate') /* v3.833 */, extractFunction(src, 'renderHistoryHeatmapMonth'), 'renderHistoryHeatmapMonth();']);
   return window;
 }
 // October 2026's grid at v3.698 (a past month), from that commit's renderHistoryHeatmapMonth.

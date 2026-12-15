@@ -176,7 +176,7 @@ function historyWindow(open){
     window.toDisplayWeight = v => v; window.trimUnitNum = v => String(v); window.fmtWeight = v => v + ' lb'; window.toDisplayDistance = v => v;
     var _historyDayMap = { '2026-10-21': ${JSON.stringify(day)}, '2026-10-24': ${JSON.stringify(day)} };
     window.fillHistoryMonth = ()=>{};`,
-    [...['escapeHtml', 'parseDateKey', 'formatDate', 'fmtDayLabel', 'deltaSpan', 'buildHistoryDayCardHtml', 'showHistoryDayPane', 'jumpToHistoryDay'].map(n => extractFunction(src, n)),
+    [...['escapeHtml', 'parseDateKey', 'formatDate', 'fmtDayLabel', 'deltaSpan', 'buildHistoryDayCardHtml', 'showHistoryDayPane', 'jumpToHistoryDay', 'markHistoryShownDate', 'historyRangeToInclude'].map(n => extractFunction(src, n)), 'let historyShownDate = null;' /* v3.833 */,
      "document.getElementById('historyHeatmapGrid').innerHTML = '<button data-jump-date=\"2026-10-21\"></button><button data-jump-date=\"2026-10-24\"></button>';"]);
   return window;
 }

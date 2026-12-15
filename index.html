@@ -5831,6 +5831,8 @@
      while unfolded (arrangeSplitsForPosture); folded it holds nothing, and as
      display:contents it would not change the phone layout if it did. */
   .split-secondary{ display:contents; }
+  /* v3.833: the calendar day last opened, marked on every screen (it was the open posture's only), so a tap visibly registers. */
+  #historyHeatmapGrid .calendar-cell.is-shown{ box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(--text); } /* a ring in the text colour off the cell's edge: it reads on every plate ink */
   @media (min-width:760px) and (min-height:560px), (horizontal-viewport-segments: 2) and (min-height:560px){
     :root{
       --wrap-max:1080px; --pane-gap:24px;
@@ -5976,7 +5978,6 @@
     /* v3.499: the exercise you are on heads the right column. */
     .exercise-detail-card, .history-day-card, .learn-exercise-card{ order:-1; } /* v3.799 (UX-89): and Learn's exercise */
     .history-day-card:not([hidden]){ display:block; }
-    #historyHeatmapGrid .calendar-cell.is-shown{ box-shadow:inset 0 0 0 2px var(--plate-blue); }
     /* v3.798 (UX-88): the left page is the month with its sessions under it.
        The hint's green/red key describes the day rows, which are on the right
        page here; 44px cells (they were ~52px squares) make room for the rows. */
@@ -8445,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.832';
+const APP_VERSION = '3.833';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10807,6 +10808,9 @@ const WHATS_NEW = {
   ]},
   '3.832': { headline: 'I got receipts', points: [
     'A new card to share: Receipt. The whole session as a till slip on the day\u2019s colour: every lift with its top set as a line item, then your sets, lifts and minutes as the totals, stamped with your training-day number.',
+  ]},
+  '3.833': { headline: 'Every day on the calendar opens', points: [
+    'Tapping an older day on History\u2019s calendar now takes you to it: if it\u2019s outside the date range you\u2019re viewing, the range widens just enough to include it. The day you tapped stays marked on the calendar.',
   ]},
 };
 
@@ -50127,6 +50131,7 @@ function renderHistoryHeatmapMonth(){
   document.getElementById('historyHeatmapGrid').innerHTML = cells;
   document.getElementById('historyHeatmapGrid').querySelectorAll('[data-jump-date]').forEach(cell=>{
     cell.addEventListener('click', ()=> jumpToHistoryDay(cell.dataset.jumpDate));
+    if(cell.dataset.jumpDate === historyShownDate) cell.classList.add('is-shown'); // v3.833: a re-render keeps the mark
   });
 
   // Same rule as the backdating picker: can't navigate forward past the
@@ -50195,9 +50200,23 @@ document.getElementById('historyHeatmapNextMonth').addEventListener('click', ()=
 // day's own card within it (falling back to the month group itself if that
 // exact day was filtered out by the exercise-name search but the month
 // still has other matches).
-function jumpToHistoryDay(dateKey){
+async function jumpToHistoryDay(dateKey){
   // v3.500: on an open foldable the day opens in the right pane instead.
   if(showHistoryDayPane(dateKey)) return;
+  // v3.833 (owner, "Widen range"): the tap registers on the calendar, and a day older
+  // than the list's date range widens the range just enough, re-rendering the list
+  // through its own path, before scrolling to that day's card.
+  markHistoryShownDate(dateKey);
+  const rangeSel = document.getElementById('historyExportRange');
+  // Only a day the log has (not a rest or off dot) is worth widening for.
+  const wider = rangeSel && _historyDayMap && _historyDayMap[dateKey] ? historyRangeToInclude(rangeSel.value, dateKey) : null;
+  if(wider){
+    const was = rangeSel.value;
+    rangeSel.value = wider;
+    try{ await renderHistory(); }
+    catch(e){ rangeSel.value = was; return; } // a failed render leaves the range as it was
+    if(historyShownDate !== dateKey) return; // a later tap has taken over
+  }
   const monthKey = dateKey.slice(0,7);
   const details = document.querySelector(`#historyList details.month-group[data-month="${monthKey}"]`);
   if(!details) return; // filtered out by the current exercise search, or no entries that month
@@ -50207,6 +50226,23 @@ function jumpToHistoryDay(dateKey){
   }
   const dayCard = details.querySelector(`.day-card[data-date="${dateKey}"]`);
   (dayCard || details).scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// v3.833: the smallest date-range option (of 90, 365, all) that includes dateKey,
+// when the current one doesn't (the list's cutoff: dateKeyMinusDays from today); else null.
+function historyRangeToInclude(current, dateKey){
+  if(!current || current === 'all') return null;
+  const today = getTodayKey(), inside = days => dateKey >= dateKeyMinusDays(today, days);
+  if(inside(Number(current))) return null;
+  for(const v of ['90', '365']) if(Number(v) > Number(current) && inside(Number(v))) return v;
+  return 'all';
+}
+// v3.833: the calendar day (and the unfolded month's row) last opened, marked;
+// held so a re-render of the calendar keeps the mark.
+let historyShownDate = null;
+function markHistoryShownDate(dateKey){
+  historyShownDate = dateKey;
+  document.querySelectorAll('#historyHeatmapGrid [data-jump-date], #historyMonthSessions [data-jump-date]').forEach(c=> c.classList.toggle('is-shown', c.dataset.jumpDate === dateKey));
 }
 
 // v3.500 (open screen): History's right pane shows one day — the same card the
@@ -50221,7 +50257,7 @@ function showHistoryDayPane(dateKey){
   document.getElementById('historyDayBody').innerHTML = buildHistoryDayCardHtml(dateKey);
   card.hidden = false;
   card.dataset.date = dateKey;
-  document.querySelectorAll('#historyHeatmapGrid [data-jump-date], #historyMonthSessions [data-jump-date]').forEach(c=> c.classList.toggle('is-shown', c.dataset.jumpDate === dateKey)); // v3.798 (UX-88): and the month's rows
+  markHistoryShownDate(dateKey); // v3.798 (UX-88): and the month's rows
   return true;
 }
 
