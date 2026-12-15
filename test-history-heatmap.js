@@ -16,13 +16,16 @@ const src = readIndexSource();
 // 2026-11-03 (v3.500): jumpToHistoryDay first offers the day to the open-
 // screen pane (showHistoryDayPane), which declines on a phone; loaded for
 // real with isOpenPosture() false (test-open-screen-2-0.js covers the pane).
-const JUMP_SRC = [extractFunction(src, 'showHistoryDayPane'), 'function isOpenPosture(){ return false; }', extractFunction(src, 'jumpToHistoryDay')].join('\n');
+const JUMP_SRC = [extractFunction(src, 'markHistoryShownDate'), extractFunction(src, 'historyRangeToInclude') /* v3.833 */, extractFunction(src, 'showHistoryDayPane'), 'function isOpenPosture(){ return false; }', extractFunction(src, 'jumpToHistoryDay'),
+  // v3.833: these tests are about a list that holds the day ("All time"); widening the range is test-history-range-widen.js's
+  "document.getElementById('historyExportRange').value = 'all';", 'var _historyDayMap = null;'].join('\n');
 const historyViewHtml = extractElementById(src, 'historyView');
 
 const baseChunks = [
   extractConst(src, 'CALENDAR_MONTH_NAMES'),
   extractFunction(src, 'getTodayKey'),
   extractFunction(src, 'renderHistoryHeatmapMonth'),
+  'let historyShownDate = null;' /* v3.833 */,
 ];
 
 // fetchDayStatuses is a pre-existing function (built for the backdating

@@ -219,7 +219,7 @@ test('on Analysis with the jump rail stuck to the top, the anchor is the card un
 // Sabotage: skip the focus restore, and criterion 1 fails.
 const KEEP = ['OPEN_POSTURE_QUERY'].map(c => extractConst(src, c)).concat(
   ['isOpenPosture', 'showHistoryDayPane', 'postureFieldState', 'capturePostureState', 'restorePostureState'].map(f => extractFunction(src, f)),
-  [extractIIFE(src, 'wirePostureStateKeep'), 'wirePostureStateKeep();']);
+  [extractIIFE(src, 'wirePostureStateKeep'), 'wirePostureStateKeep();', 'let historyShownDate = null;', extractFunction(src, 'markHistoryShownDate') /* v3.833 */]);
 function keepSetup(){
   const html = `
     <div id="logView"><div class="card" id="searchCard"><input type="search" id="foodSearchInput"></div><div id="rightPage"></div></div>

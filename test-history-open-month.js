@@ -31,7 +31,7 @@ function historyWindow(open){
     window.fillHistoryMonth = ()=>{};`,
     [extractConst(src, 'CALENDAR_MONTH_NAMES'),
      ...['escapeHtml', 'parseDateKey', 'formatDate', 'fmtDayLabel', 'deltaSpan', 'buildHistoryDayCardHtml',
-         'showHistoryDayPane', 'jumpToHistoryDay', 'renderHistoryMonthSessions', 'renderHistoryHeatmapMonth'].map(n => extractFunction(src, n))]);
+         'showHistoryDayPane', 'jumpToHistoryDay', 'renderHistoryMonthSessions', 'renderHistoryHeatmapMonth', 'markHistoryShownDate', 'historyRangeToInclude', 'dateKeyMinusDays'].map(n => extractFunction(src, n)), 'let historyShownDate = null;' /* v3.833 */]);
   return window;
 }
 const rows = w => [...w.document.querySelectorAll('#historyMonthSessions .history-month-row')];
