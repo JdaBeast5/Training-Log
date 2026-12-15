@@ -78,7 +78,7 @@ const linesOf = r => {
 
 test('criterion 1: one line item per lift logged, in session order, each its top set (a miss is never the top; a bodyweight lift its best reps; a run its distance)', (assert)=>{
   const items = go(`return receiptItems(${JSON.stringify(INPUTS)}, '${DATE}');`);
-  assert.deepStrictEqual(items, [{name: 'Squat', value: '205 × 5'}, {name: 'Pull-Up', value: 'BW × 12'}, {name: 'Deadlift', value: '425 × 0'}, {name: 'Easy Run', value: '5 km'}]);
+  assert.deepStrictEqual(items, [{name: 'Squat', value: '205 × 5', weighted: true}, {name: 'Pull-Up', value: 'BW × 12'}, {name: 'Deadlift', value: '425 × 0', weighted: true}, {name: 'Easy Run', value: '5 km'}]);
   const r = go(`return draw(${JSON.stringify(card(items))});`);
   const lines = linesOf(r);
   assert.deepStrictEqual(lines.slice(0, 4), [['Squat', '205 × 5'], ['Pull-Up', 'BW × 12'], ['Deadlift', '425 × 0'], ['Easy Run', '5 km']]);
@@ -110,12 +110,12 @@ test('it fits the card: 11 lines and the totals stay on the slip, inside the car
   assert.ok(names.slice(0, 10).every(n => n.endsWith('…') && 0.58 * 38 * n.length + 176 < 1080 - 176 - 0.58 * 38 * 10), 'long names cut before the value');
 });
 
-test('offered for every session with a lift logged, after Steps; a cardio day gets Receipt and Bib', (assert)=>{
+test('offered on a lifting session, after Steps; a cardio day keeps only the Bib (MKT-25: shared at once, in the tap)', (assert)=>{
   const out = go(`const L = {name: 'Squat', reps: ['5'], weightLabel: '205 lb', unit: 'lb', plates: [45, 35], stepToday: {w: 205, reps: '5'}, history: [{w: 1}, {w: 2}, {w: 3}]};
     const c = (lead, items) => { const x = ${JSON.stringify(card([]))}; x.bib.lead = lead; x.bib.items = items; return x; };
     const it = [{name: 'Squat', value: '205 × 5'}];
     return [shareStylesFor(c(L, it)).map(s => s.id), shareStylesFor(c(null, [{name: 'Easy Run', value: '5 km'}])).map(s => s.id), shareStylesFor(c(null, [])).map(s => s.id)];`);
-  assert.deepStrictEqual(out, [['poster', 'plates', 'steps', 'receipt', 'bib'], ['receipt', 'bib'], ['bib']]);
+  assert.deepStrictEqual(out, [['poster', 'plates', 'steps', 'receipt', 'bib'], ['bib'], ['bib']]);
 });
 
 test('the stamp is in the day\'s ink, red on a pale (yellow or white) day', (assert)=>{
@@ -131,15 +131,17 @@ test('review fix: only sets really done count: a weight typed with no reps is ne
     inp('Pull-Up', [{weight: null, reps: 0}, {distance: ''}]),
     inp('Row', [{distance: 2000}]),
   ])}, '${DATE}');`);
-  assert.deepStrictEqual(items, [{name: 'Squat', value: '205 × 5'}, {name: 'Deadlift', value: 'BW × 5'}, {name: 'Row', value: '2 km'}]);
+  assert.deepStrictEqual(items, [{name: 'Squat', value: '205 × 5', weighted: true}, {name: 'Deadlift', value: 'BW × 5'}, {name: 'Row', value: '2 km'}]);
 });
 
 test('review fix: LIFTS on the receipt is its own line count (a run counts), and the unit is named once', (assert)=>{
-  const items = [{name: 'Squat', value: '100 × 5'}, {name: 'Bench Press', value: '80 × 5'}, {name: 'Row', value: '2 km'}];
+  const items = [{name: 'Squat', value: '100 × 5', weighted: true}, {name: 'Bench Press', value: '80 × 5', weighted: true}, {name: 'Row', value: '2 km'}];
   const c = card(items); c.bib.lifts = '2'; c.bib.unit = 'kg';
   const r = go(`return draw(${JSON.stringify(c)});`);
   assert.deepStrictEqual(linesOf(r).find(l => l[0] === 'LIFTS'), ['LIFTS', '3']);
   assert.ok(r.text.some(t => t.txt === 'RECEIPT · DAY No. 0009 · KG'));
+  const bw = card([{name: 'Pull-Up', value: 'BW × 10'}, {name: 'Row', value: '2 km'}]); bw.bib.unit = 'lb';
+  assert.ok(go(`return draw(${JSON.stringify(bw)});`).text.some(t => t.txt === 'RECEIPT · DAY No. 0009'), 'review fix (2): no unit when no line has a weight');
 });
 
 test('review fix: a long value and a wide name never overlap', (assert)=>{

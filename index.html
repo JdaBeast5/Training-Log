@@ -36946,7 +36946,7 @@ async function waitForShareCardFont(ms){
   try{
     const missing = document.fonts && document.fonts.check ? [SHARE_CARD_DISPLAY_FONT, SHARE_CARD_MONO_FONT].filter(f => !document.fonts.check(f)) : []; // v3.832: and the receipt's mono
     if(missing.length){
-      await Promise.race([Promise.all(missing.map(f => document.fonts.load(f))), new Promise(r=> setTimeout(r, ms))]);
+      await Promise.race([Promise.allSettled(missing.map(f => document.fonts.load(f))), new Promise(r=> setTimeout(r, ms))]); // one face failing doesn't cut the other's wait
     }
   }catch(e){}
 }
@@ -37607,13 +37607,13 @@ function receiptItems(inputs, dateKey){
     const made = done.filter(st => Number(st.weight) > 0 && Number(st.reps) > 0);
     const misses = done.filter(st => Number(st.weight) > 0 && Number(st.reps) === 0);
     const bw = done.filter(st => !(Number(st.weight) > 0) && Number(st.reps) > 0);
-    let value = null;
-    if(made.length){ const top = made.reduce((a, st) => Number(st.weight) > Number(a.weight) || (Number(st.weight) === Number(a.weight) && Number(st.reps) > Number(a.reps)) ? st : a);
+    let value = null, weighted = false;
+    if(made.length){ weighted = true; const top = made.reduce((a, st) => Number(st.weight) > Number(a.weight) || (Number(st.weight) === Number(a.weight) && Number(st.reps) > Number(a.reps)) ? st : a);
       value = `${trimUnitNum(toDisplayWeight(Number(top.weight)))} × ${Number(top.reps)}`; }
     else if(dist.length) value = fmtDistance(Math.max(...dist.map(st => Number(st.distance))));
-    else if(misses.length) value = `${trimUnitNum(toDisplayWeight(Math.max(...misses.map(st => Number(st.weight)))))} × 0`;
+    else if(misses.length){ weighted = true; value = `${trimUnitNum(toDisplayWeight(Math.max(...misses.map(st => Number(st.weight)))))} × 0`; }
     else if(bw.length) value = `BW × ${Math.max(...bw.map(st => Number(st.reps)))}`;
-    if(value) out.push({name: inp.ex.name, value});
+    if(value) out.push(weighted ? {name: inp.ex.name, value, weighted} : {name: inp.ex.name, value});
   }
   return out;
 }
@@ -37647,7 +37647,7 @@ function drawReceiptCard(ctx, card, W, H){
   let y = y0 + 40;
   drawSashMark(ctx, W / 2 - 34, y, 68);
   y += 132; ctx.fillStyle = text; sans(40, 700); tracked(APP_NAME.toUpperCase(), W / 2, y, 7, 'center');
-  y += 54; ctx.fillStyle = mute; mono(32); ctx.textAlign = 'center'; ctx.fillText(`RECEIPT · DAY No. ${String(b.number).padStart(4, '0')}${b.unit ? ' · ' + String(b.unit).toUpperCase() : ''}`, W / 2, y); // the unit once, for every line
+  y += 54; ctx.fillStyle = mute; mono(32); ctx.textAlign = 'center'; ctx.fillText(`RECEIPT · DAY No. ${String(b.number).padStart(4, '0')}${b.unit && items.some(it => it.weighted) ? ' · ' + String(b.unit).toUpperCase() : ''}`, W / 2, y); // the unit once, when a line has a weight
   const event = [(b.dateLabel || '').toUpperCase(), (b.program || '').toUpperCase(), b.week ? `WK ${b.week}${b.weeks ? '/' + b.weeks : ''}` : ''].filter(Boolean).join(' · ');
   y += 44; let es = 30; mono(es); while(es > 18 && ctx.measureText(event).width > R - X){ es -= 2; mono(es); }
   ctx.fillText(event, W / 2, y, R - X);
@@ -37964,7 +37964,7 @@ const SHARE_CARD_LOOKS = [
   {id: 'poster', name: 'Poster', fits: c => !!(c.bib && c.bib.lead && parseFloat(c.bib.lead.weightLabel) > 0)},
   {id: 'plates', name: 'Plates', fits: c => platesCardFits(c)}, // v3.830 (MKT-27)
   {id: 'steps', name: 'Steps', fits: c => stepsCardFits(c)}, // v3.831 (MKT-28)
-  {id: 'receipt', name: 'Receipt', fits: c => !!(c.bib && c.bib.items && c.bib.items.length)}, // v3.832 (MKT-29)
+  {id: 'receipt', name: 'Receipt', fits: c => !!(c.bib && c.bib.lead && c.bib.items && c.bib.items.length)}, // v3.832 (MKT-29): a lifting session (a cardio day keeps the bib, shared in the tap)
   {id: 'bib', name: 'Bib', fits: c => !!c.bib},
 ];
 function shareStylesFor(card){ return card && card.kind === 'session' ? SHARE_CARD_LOOKS.filter(st => st.fits(card)) : []; }
