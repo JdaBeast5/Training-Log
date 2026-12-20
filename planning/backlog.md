@@ -8970,7 +8970,12 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - **No stored-data change.**
   - Re-run every suite that extracts `snapToLoadable`, `analyzeProgressionSignal` or `computeSuggestedSet` (grep the names).
 - **What's New:** "Kettlebells now step in real bell sizes: progress suggestions and the set sheet move to the next bell, not +5 lb, and kettlebell lifts skip the barbell-style warm-up ramp."
-- **Status:** ready. **Slot 97k24.**
+- **Status:** needs-owner (builder, 2026-12-20, blocker PR). **The size list and the criteria disagree, so the criteria can't all be tested honestly:**
+  - the Change's `KETTLEBELL_SIZES.kg` has 2 kg steps to 24 (…12, 14, 16, 18, 20…);
+  - criterion 1 wants `snapToLoadable(17,…,'up')` = 20 and `('down')` = 16 (so no 18), but `(14,…,'nearest')` = 14 (so 14 is a size);
+  - criterion 5 wants 16 kg's −/+ to go to 20 and 12 (so neither 18 nor 14);
+  - criterion 4 wants a decrease from 20 to name 16 (so no 18).
+  - **Question (owner or exercise-auditor): which kg ladder?** (a) the list as written (2 kg steps to 24 kg, then 4 kg): criteria become 17 up → 18, 16 → 18/14, a decrease from 20 → 18. Or (b) a 4 kg ladder (8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, plus 4 and 6 for light bells): criteria 1, 4 and 5 hold as written, except `(14,'nearest')`, which would snap to 12 or 16. The lb list (…50, 53, 62, 70…) has no conflict. Once answered, the builder fixes the criteria to match and builds it. **Slot 97k24.**
 
 #### BL-147: Which bells do you own? (Settings → Equipment) — S — **stored-data change, owner confirms in the builder session**
 - **Why:** with one 16 kg bell, "move up to 20 kg" is advice you can't follow. That's when the plan's fallback applies ("add a set, then slow the lowering, then the harder variation").
