@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.841';
+const APP_VERSION = '3.842';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10838,6 +10838,9 @@ const WHATS_NEW = {
   ]},
   '3.841': { headline: 'Hybrid Movement at 1 to 7 days', points: [
     'Hybrid Movement now fits 1 to 7 days a week: full-body sessions at 1-3 days, upper/lower at 4, and a skill-and-engine day at 5 and up.',
+  ]},
+  '3.842': { headline: 'Hybrid Movement swaps fit your kit', points: [
+    'Hybrid Movement\'s swap button now offers the right upgrade for your kit: pull-ups or ring rows with a bar, a double-kettlebell squat with two bells, or dumbbell versions at the gym.',
   ]},
 };
 
@@ -16600,7 +16603,11 @@ const EXERCISE_SUBS = {
 // name's EXERCISE_SUBS list is filtered to the pool. Saved swaps are untouched
 // (applyExerciseSubs reads the full EXERCISE_SUBS), and EXERCISE_SUBS itself
 // is unchanged.
-const HOME_SWAP_PROGRAMS = ['bodyweight', 'calisthenics'];
+const HOME_SWAP_PROGRAMS = ['bodyweight', 'calisthenics', 'hybrid']; // v3.842 (BL-151): + hybrid
+// v3.842 (BL-151): Hybrid Movement's kit tiers (spec §2): a bar or rings, two bells, dumbbells or a gym.
+const HYBRID_POOL_EXTRAS = ['Pull-ups (or assisted)', 'Negative Pull-up', 'Chin-up', 'Inverted Row', 'Dip (Bar/Ring)', 'Hanging Leg Raise',
+  'Front Squat', 'DB Shoulder Press', 'Chest-Supported Row', 'DB Curl', 'Power Clean', 'Double Kettlebell Front Squat',
+  'Elevated Pike Push-up']; // the card's own Pike Push-up swap, so its list stays inside the pool
 const HOME_POOL_EXTRAS = ['Wall Push-up', 'Push-up (partial range)', 'Sit-to-Stand', 'Scapular Retraction', 'Bird Dog',
   'Clamshell', 'Single-Leg Calf Raise', // v3.739 (BL-112): the home body-goal rows' floor moves
   // v3.775 (BL-118): the new home rungs
@@ -16627,6 +16634,18 @@ const HOME_EXERCISE_SUBS_SHARED = {
 const HOME_EXERCISE_SUBS = {
   bodyweight: {...HOME_EXERCISE_SUBS_SHARED, 'Triceps Dip': ['Decline Push-up', 'Push-up']},
   calisthenics: {...HOME_EXERCISE_SUBS_SHARED, 'Triceps Dip': ['Dip (Bar/Ring)', 'Push-up']},
+  // v3.842 (BL-151): the upgrade for your kit on each minimal-kit row (spec §2).
+  hybrid: {
+    'Table Row': ['Pull-ups (or assisted)', 'Inverted Row'],
+    'Kettlebell Row': ['Chin-up', 'Chest-Supported Row'],
+    'Pike Push-up': ['Dip (Bar/Ring)', 'Elevated Pike Push-up'],
+    'Tuck L-sit Hold': ['Hanging Leg Raise'],
+    'Goblet Squat': ['Double Kettlebell Front Squat', 'Front Squat'],
+    'Kettlebell Overhead Press': ['DB Shoulder Press'],
+    'Kettlebell Curl': ['DB Curl'],
+    'Kettlebell Clean': ['Power Clean'],
+    "Farmer's Carry": ['Suitcase Carry'],
+  },
 };
 let _homeSwapPools = null;
 function homeSwapPool(program){
@@ -16639,7 +16658,8 @@ function homeSwapPool(program){
       return out;
     };
     const bodyweight = new Set([...namesOf('bodyweight'), ...HOME_POOL_EXTRAS]);
-    _homeSwapPools = {bodyweight, calisthenics: new Set([...bodyweight, ...namesOf('calisthenics')])};
+    _homeSwapPools = {bodyweight, calisthenics: new Set([...bodyweight, ...namesOf('calisthenics')]),
+      hybrid: new Set([...namesOf('hybrid'), ...(typeof HYBRID_POOL_EXTRAS !== 'undefined' ? HYBRID_POOL_EXTRAS : [])])}; // v3.842 (BL-151): its own days and variants, plus the kit tiers (guarded for suites' sandboxes)
   }
   return _homeSwapPools[program];
 }
