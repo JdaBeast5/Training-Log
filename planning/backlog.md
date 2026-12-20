@@ -8942,24 +8942,24 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
 - **Why:**
   - The app models barbells and dumbbells only. `snapToLoadable` leaves any other kit alone, `getLoadIncrement` floors at 5 lb, and the warm-up ramp suggests percentages.
   - So a kettlebell row in a custom routine is told "+5 lb next time" and offered 5 lb set-sheet steps and a warm-up ramp, none of which a kettlebell owner can load. That's the BL-24 and BL-127 class of "a suggestion you can't load is worse than none" (the comment above `BARBELL_STANDARDS`).
-  - Bells come in fixed sizes: 4 kg steps from 8 kg in metric sets, and 5 lb steps to 50 lb, then 53/62/70 in US sets [PRAC].
+  - Bells come in fixed sizes: 2 kg steps to 24 kg, then 4 kg, in metric sets, and 5 lb steps to 50 lb, then 53/62/70 in US sets [PRAC]. (Owner, 2026-12-20: the list as written, option (a).)
 - **Change:**
   1. Add `isKettlebellExercise(name)`, true for `/\bkettlebell\b/i`, next to `isDumbbellExercise`.
   2. Add `KETTLEBELL_SIZES = {kg:[4,6,8,10,12,14,16,18,20,22,24,28,32,36,40,44,48], lb:[10,15,20,25,30,35,40,45,50,53,62,70,80,88,97,106]}` beside `DUMBBELL_DEFAULTS`.
   3. Change `snapToLoadable` for kettlebell rows: snap to the nearest size in the lifter's unit, honouring `direction`. "up" takes the next size above; "down" the next below.
   4. Change `loadStepFor` for kettlebell rows: the set sheet's −/+ moves one size (consolidated into `snapToLoadable`'s list, with no second table).
   5. Change `analyzeProgressionSignal` and `computeSuggestedSet` for kettlebell rows:
-     - **Increase:** "next time" names the next size up ("Every set hit 12 at 16 kg: move up to the 20 kg bell and start at the bottom of the range"). No e1RM scaling: ballistic and kettlebell rows skip `stepE1rm`, as Olympic lifts already ignore it.
+     - **Increase:** "next time" names the next size up ("Every set hit 12 at 16 kg: move up to the 18 kg bell and start at the bottom of the range"). No e1RM scaling: ballistic and kettlebell rows skip `stepE1rm`, as Olympic lifts already ignore it.
      - **Decrease:** names the next size down.
      - **The ghost weight agrees with the badge** (the existing invariant).
   6. Skip the warm-up ramp on kettlebell rows. `WARMUP_ELIGIBLE` stays as it is; the ramp builder returns no steps for `isKettlebellExercise`, as BL-127 returns none below the bar.
   7. **Inert:** no built-in program has a kettlebell row until BL-149. Custom routines with "Kettlebell …" names get the fix at once.
 - **Acceptance criteria** (real functions, kg and lb):
-  1. `snapToLoadable(17,'Kettlebell Row','up')` is 20 (kg); `('down')` is 16; `(14,'Kettlebell Row','nearest')` is 14.
+  1. `snapToLoadable(17,'Kettlebell Row','up')` is 18 (kg); `('down')` is 16; `(14,'Kettlebell Row','nearest')` is 14.
   2. In lb: `snapToLoadable(52,'Kettlebell Swing','up')` is 53; `('down')` is 50.
-  3. `analyzeProgressionSignal` with two sessions of 4×12 at 16 kg on a "4×6-12/side" row returns `increase`, and its message names 20 kg. `computeSuggestedSet`'s ghost is 20.
-  4. Two sessions under the floor at 20 kg returns `decrease`, naming 16 kg.
-  5. `loadStepFor('Kettlebell Row')` at 16 kg moves to 20 and 12 (not ±5).
+  3. `analyzeProgressionSignal` with two sessions of 4×12 at 16 kg on a "4×6-12/side" row returns `increase`, and its message names 18 kg. `computeSuggestedSet`'s ghost is 18.
+  4. Two sessions under the floor at 20 kg returns `decrease`, naming 18 kg.
+  5. `loadStepFor('Kettlebell Row')` at 16 kg moves to 18 and 14 (not ±5).
   6. The warm-up ramp for `Kettlebell Swing` at 24 kg has 0 steps. For `Squat` at 225 lb it's unchanged (snapshot).
   7. **Unchanged elsewhere:** barbell, dumbbell, machine and bodyweight suggestions on the existing fixtures are byte-identical (`test-next-set-recommendation.js`, `test-warmup-ramp-and-plates.js` and `test-rpe-safety-caps.js` pass unedited).
   8. **Sabotage:** drop the kettlebell branch in `snapToLoadable`, and criteria 1 and 3 fail ("+5 lb").
@@ -8970,12 +8970,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - **No stored-data change.**
   - Re-run every suite that extracts `snapToLoadable`, `analyzeProgressionSignal` or `computeSuggestedSet` (grep the names).
 - **What's New:** "Kettlebells now step in real bell sizes: progress suggestions and the set sheet move to the next bell, not +5 lb, and kettlebell lifts skip the barbell-style warm-up ramp."
-- **Status:** needs-owner (builder, 2026-12-20, blocker PR). **The size list and the criteria disagree, so the criteria can't all be tested honestly:**
-  - the Change's `KETTLEBELL_SIZES.kg` has 2 kg steps to 24 (…12, 14, 16, 18, 20…);
-  - criterion 1 wants `snapToLoadable(17,…,'up')` = 20 and `('down')` = 16 (so no 18), but `(14,…,'nearest')` = 14 (so 14 is a size);
-  - criterion 5 wants 16 kg's −/+ to go to 20 and 12 (so neither 18 nor 14);
-  - criterion 4 wants a decrease from 20 to name 16 (so no 18).
-  - **Question (owner or exercise-auditor): which kg ladder?** (a) the list as written (2 kg steps to 24 kg, then 4 kg): criteria become 17 up → 18, 16 → 18/14, a decrease from 20 → 18. Or (b) a 4 kg ladder (8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, plus 4 and 6 for light bells): criteria 1, 4 and 5 hold as written, except `(14,'nearest')`, which would snap to 12 or 16. The lb list (…50, 53, 62, 70…) has no conflict. Once answered, the builder fixes the criteria to match and builds it. **Slot 97k24.**
+- **Status:** done (v3.835, PR #469; #468 was the blocker). Owner 2026-12-20 (relayed by the coordinator): the kg list as written, option (a), so criteria 1, 3, 4 and 5 were corrected to the 2 kg ladder (17 up is 18; 16 kg steps to 18 and 14; a decrease from 20 names 18). `loadStepFor(name, from, dir)` gives a kettlebell the gap to the next bell; at either end of the list nothing moves the wrong way (no lighter bell: no decrease; past the list: the weight is left alone). Sabotage: the snap branch fails criteria 1 and 2, the signal branch 3 and 4. Flagged: on the clinical plans a kettlebell has no smallest step (`smallestLoadStep` is null), so the clinical gate's message still says "the smallest step your machine allows". **Slot 97k24.**
 
 #### BL-147: Which bells do you own? (Settings → Equipment) — S — **stored-data change, owner confirms in the builder session**
 - **Why:** with one 16 kg bell, "move up to 20 kg" is advice you can't follow. That's when the plan's fallback applies ("add a set, then slow the lowering, then the harder variation").
