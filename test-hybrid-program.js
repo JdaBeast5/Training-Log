@@ -123,6 +123,44 @@ test('review fix: the Turkish Get-up (3×1/side) is technique work, so two sessi
   assert.strictEqual(r.type, null, JSON.stringify(r));
 });
 
+// ---- v3.841 (BL-150): 1-7 days a week (spec §4) ---------------------------
+const VAR = [...load(['programs', 'exerciseInfo', 'parseSetCount', 'slugifyExerciseName', 'exKey']),
+  ...require('./testHelpers.js').exKeyChunks(src)];
+const vsbx = (body) => runSandbox(VAR, body)[0];
+const planOf = "const planOf = n => n === 4 ? programs.hybrid.days : PROGRAM_DAY_COUNT_VARIANTS.hybrid[n].days;";
+test('BL-150 criterion 2: all seven plans have distinct overviews (sabotage: copy 6\'s into 7)', (assert)=>{
+  const r = vsbx(`const v = PROGRAM_DAY_COUNT_VARIANTS.hybrid; __capture.push([programs.hybrid.overview, ...[1, 2, 3, 5, 6, 7].map(n => v[n].overview)]);`);
+  assert.strictEqual(r.length, 7);
+  assert.strictEqual(new Set(r).size, 7);
+});
+test('BL-150 criterion 3: at 3 days each pattern is trained 3× with 9-13 sets; at 5-7 days every pattern\'s sets equal the 4-day plan\'s', (assert)=>{
+  const P = ({knee: ['Goblet Squat', 'ATG Split Squat', 'Box Pistol Squat'], hip: ['Single-Leg RDL', 'Kettlebell Swing', 'Nordic Curl'], push: ['Kettlebell Overhead Press', 'Deficit Push-up', 'Pike Push-up', 'Diamond Push-up'], pull: ['Kettlebell Row', 'Kettlebell Pullover', 'Table Row']});
+  const r = vsbx(`${planOf} const P = ${JSON.stringify(P)}; const out = {};
+    for(const n of [3, 4, 5, 6, 7]){ out[n] = {};
+      for(const [k, names] of Object.entries(P)){ let sets = 0; const days = new Set();
+        for(const [d, day] of Object.entries(planOf(n))) for(const e of (day.exercises || [])) if(names.includes(e.name)){ sets += parseSetCount(e.sets); days.add(d); }
+        out[n][k] = {sets, days: days.size}; } }
+    __capture.push(out);`);
+  for(const k of Object.keys(P)){
+    assert.ok(r[3][k].days === 3 && r[3][k].sets >= 9 && r[3][k].sets <= 13, '3 days, ' + k + ': ' + JSON.stringify(r[3][k]));
+    for(const n of [5, 6, 7]) assert.strictEqual(r[n][k].sets, r[4][k].sets, n + ' days, ' + k);
+  }
+});
+test('BL-150 criterion 4: a set on the 3-day d1 is keyed ex:hybrid:v3:d1:<idx>; the 4-day default has no v segment', (assert)=>{
+  const r = vsbx(`daysPerWeekPref = 3; const a = exKey('hybrid', 'd1', 2); daysPerWeekPref = 4; const b = exKey('hybrid', 'd1', 2); daysPerWeekPref = null; const c = exKey('hybrid', 'd1', 2); __capture.push([a, b, c]);`);
+  assert.deepStrictEqual(r, ['ex:hybrid:v3:d1:2', 'ex:hybrid:d1:2', 'ex:hybrid:d1:2']);
+});
+test('BL-150 criterion 5: no two consecutive training days both swing, except the 4/5-day d4 -> d5 pair (5×10, then the 3×15 finisher)', (assert)=>{
+  const r = vsbx(`${planOf} const out = {};
+    for(const n of [1, 2, 3, 4, 5, 6, 7]){ const days = Object.entries(planOf(n)); const pairs = [];
+      for(let i = 0; i + 1 < days.length; i++){ const [d1, a] = days[i], [d2, b] = days[i + 1];
+        const sw = x => !x.rest && (x.exercises || []).some(e => e.name === 'Kettlebell Swing');
+        if(sw(a) && sw(b)) pairs.push(d1 + '>' + d2); }
+      out[n] = pairs; }
+    __capture.push(out);`);
+  assert.deepStrictEqual(r, {1: [], 2: [], 3: [], 4: ['d4>d5'], 5: ['d4>d5'], 6: ['d4>d5'], 7: ['d4>d5']});
+});
+
 // Criterion 7: the real scoring with and without hybrid in the tables.
 const SCORE = ["var activeProgram = 'strength'; var savedBodyGoal = undefined; var userProfile = {}; function getCurrentTrendStatus(){ return Promise.resolve(null); }",
   ...load(['programs', 'PROGRAM_FIT_SCORES', 'HIGH_INTENSITY_PROGRAMS', 'RECOVERY_FRIENDLY_PROGRAMS', 'TREND_INTENSITY_BOOST', 'TREND_INTENSITY_CUT', 'TREND_RECOVERY_BOOST',
