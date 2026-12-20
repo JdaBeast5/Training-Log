@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.833';
+const APP_VERSION = '3.834';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10811,6 +10811,9 @@ const WHATS_NEW = {
   ]},
   '3.833': { headline: 'Every day on the calendar opens', points: [
     'Tapping an older day on History\u2019s calendar now takes you to it: if it\u2019s outside the date range you\u2019re viewing, the range widens just enough to include it. The day you tapped stays marked on the calendar.',
+  ]},
+  '3.834': { headline: 'The bib is for race days', points: [
+    'The race bib now belongs to your runs and cardio: its big number is your distance (or your minutes), with your pace when you logged both, and a route line where the barbell was. Lifting days share the Poster, Plates, Steps and Receipt instead.',
   ]},
 };
 
@@ -36717,7 +36720,8 @@ async function finishSheetModel(listEl, dateKey, program){
     // v3.650 (BL-78, owner 2026-11-24 (a)): the bib's week is the block week, as Today's header (WK 4/5).
     share.bib = {number, milestone: 0, program: (programs[program] || {}).label || '', week: typeof week === 'number' && !customRunsAsWritten(program) ? cycleWeekOf(week) : null, weeks: DELOAD_CYCLE_WEEKS, /* v3.704 (BL-88): no WK n/5 without a block */
       dateLabel: fmtDayLabel(dateKey), sets: stat('SETS'), lifts: stat('LIFTS'), minutes: stat('MIN'), lead: leadOut,
-      items: receiptItems((listEl && listEl._finishInputs) || [], dateKey), unit: weightUnit}; // v3.832 (MKT-29): the receipt's line items, and their unit
+      items: receiptItems((listEl && listEl._finishInputs) || [], dateKey), unit: weightUnit, // v3.832 (MKT-29): the receipt's line items, and their unit
+      run: leadOut ? null : bibRunLead((listEl && listEl._finishInputs) || [], dateKey)}; // v3.834 (MKT-30): the bib's run on a race day (no lead lift)
   }
   const dayTitle = document.getElementById('dayTitle');
   return {key: dateKey + '|' + (typeof activeDay !== 'undefined' ? activeDay : ''), day: dayTitle ? dayTitle.textContent.trim() : '', sets: rows.filter(hasReps).length, planned: rows.length,
@@ -37119,6 +37123,29 @@ function bibLeadLift(inputs, dateKey){
 // next-time line (the finish sheet's), and tear-off tabs: SETS, LIFTS, MIN
 // (only when known). No total load, no finish time, no body data. All text
 // sits between y 250 and 1620; the sponsor strip stays empty until BIZ-08.
+// v3.834 (MKT-30): a race day's run, for the bib: the session's main run or cardio
+// row (the exercise's category, or a row with a logged distance, so a custom run
+// counts), skipping warm-up and cool-down rows: the one with the most distance,
+// else the most minutes (durationMinutesOf). The pace when both are logged
+// (computePace, which declines an implausible one). Null with no such row; the
+// caller passes none on a lifting day (a weighted lead lift).
+const BIB_RUN_SKIP_RE = /warm[\s-]?up|cool[\s-]?down/i;
+function bibRunLead(inputs, dateKey){
+  let best = null;
+  for(const inp of inputs || []){
+    const e = (inp.log || []).find(x => x && x.date === dateKey);
+    if(!entryHasLoggedSet(e) || BIB_RUN_SKIP_RE.test(inp.ex.name)) continue;
+    const metres = distanceOf(e), minutes = durationMinutesOf(e, inp.ex);
+    if(((exerciseInfo[inp.ex.name] || {}).category) !== 'cardio' && !(metres > 0)) continue;
+    if(!(metres > 0) && !(minutes > 0)) continue; // nothing to put on the bib: look further
+    const rank = [metres > 0 ? metres : 0, minutes > 0 ? minutes : 0];
+    if(!best || rank[0] > best.rank[0] || (rank[0] === best.rank[0] && rank[1] > best.rank[1])) best = {inp, metres, minutes, rank};
+  }
+  if(!best) return null;
+  const {inp, metres, minutes} = best;
+  const pace = metres > 0 && minutes > 0 ? computePace(metres, minutes) : null;
+  return {name: inp.ex.name, distance: metres > 0 ? fmtDistance(metres) : null, minutes: minutes > 0 ? Math.round(minutes) : null, pace: pace != null ? fmtPace(pace) : null};
+}
 function drawBibCard(ctx, card, W, H){
   const b = card.bib;
   const ink = dayInk(card.dayId ?? activeDay, activeProgram);
@@ -37172,6 +37199,19 @@ function drawBibCard(ctx, card, W, H){
   }
   ctx.fillText(ev, x0 + 124, bandY + 50);
   if(b.dateLabel){ ctx.font = '600 26px Geist, sans-serif'; ctx.fillText(b.dateLabel.toUpperCase(), x0 + 124, bandY + 100); }
+  const run = b.run; // v3.834 (MKT-30): a race day's bib
+  if(run){
+    // The hero is the distance (else the minutes); the minutes and the pace under it when both are
+    // logged; the training-day number moves to a small line above.
+    ctx.textAlign = 'center'; ctx.fillStyle = mute; ctx.font = '600 32px Geist, sans-serif';
+    ctx.fillText(`No. ${b.number} · your ${b.number}${ordinalSuffix(b.number)} training day on the log`, cx, y0 + 250, bw - 120);
+    const hero = run.distance || `${run.minutes} min`;
+    ctx.fillStyle = inkText; let hs = 260; display(hs);
+    while(hs > 120 && ctx.measureText(hero).width > bw - 120){ hs -= 10; display(hs); }
+    ctx.fillText(hero, cx, y0 + 420); // centred (the band's middle baseline), where the lifting bib's number sits
+    const sub = run.distance ? [run.minutes ? `${run.minutes} min` : '', run.pace || ''].filter(Boolean).join(' · ') : '';
+    if(sub){ ctx.font = '600 44px Geist, sans-serif'; ctx.fillText(sub, cx, y0 + 590, bw - 120); } // where the number's caption sits
+  } else {
   // The number.
   ctx.textAlign = 'center'; ctx.fillStyle = inkText;
   ctx.font = '700 40px Geist, sans-serif';
@@ -37182,9 +37222,23 @@ function drawBibCard(ctx, card, W, H){
   ctx.fillText(num, cx, y0 + 420);
   ctx.font = '500 36px Geist, sans-serif'; ctx.fillStyle = mute;
   ctx.fillText(`your ${b.number}${ordinalSuffix(b.number)} training day on the log`, cx, y0 + 590);
-  // The loaded bar (barbell days): sleeves, collars, plates heaviest at the collar.
+  }
   let y = y0 + 630;
-  if(b.lead && b.lead.plates && b.lead.plates.length){
+  if(run){
+    // The route: a simple line in the day's ink (black on a white day), a dot at each end, where the barbell was.
+    const ry = y + 60, routeInk = ink === 'white' || ink === 'yellow' ? inkText : spot, pts = [[x0 + 80, ry + 20], [x0 + 250, ry - 30], [x0 + 420, ry + 30], [x0 + 590, ry - 25], [x0 + bw - 80, ry + 10]];
+    ctx.strokeStyle = routeInk; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for(let i = 1; i < pts.length; i++){ const [px, py] = pts[i - 1], [qx, qy] = pts[i]; ctx.quadraticCurveTo(px + (qx - px) / 2, py, (px + qx) / 2, (py + qy) / 2); }
+    ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); ctx.stroke();
+    ctx.fillStyle = routeInk;
+    for(const [px, py] of [pts[0], pts[pts.length - 1]]){ ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill(); }
+    y += 140;
+    ctx.textAlign = 'left'; ctx.fillStyle = inkText; ctx.font = '700 44px Geist, sans-serif';
+    ctx.fillText(run.name, x0 + 60, y + 40, b.milestone ? bw - 120 - 270 : bw - 120);
+  }
+  // The loaded bar (barbell days): sleeves, collars, plates heaviest at the collar.
+  if(!run && b.lead && b.lead.plates && b.lead.plates.length){
     const barY = y + 60, steel = '#8E8E93';
     ctx.fillStyle = steel;
     ctx.fillRect(x0 + 60, barY - 10, bw - 120, 20);
@@ -37202,7 +37256,7 @@ function drawBibCard(ctx, card, W, H){
     y += 140;
   }
   // The lead lift: its sets and the honest next-time line.
-  if(b.lead){
+  if(!run && b.lead){
     ctx.textAlign = 'left'; ctx.fillStyle = inkText;
     // v3.619 (MKT-17): with the stamp beside them, the name and sets stop short of it.
     const lineW = bw - 120 - 270;
@@ -37968,8 +38022,8 @@ const SHARE_CARD_LOOKS = [
   {id: 'poster', name: 'Poster', fits: c => !!(c.bib && c.bib.lead && parseFloat(c.bib.lead.weightLabel) > 0)},
   {id: 'plates', name: 'Plates', fits: c => platesCardFits(c)}, // v3.830 (MKT-27)
   {id: 'steps', name: 'Steps', fits: c => stepsCardFits(c)}, // v3.831 (MKT-28)
-  {id: 'receipt', name: 'Receipt', fits: c => !!(c.bib && c.bib.lead && c.bib.items && c.bib.items.length)}, // v3.832 (MKT-29): a lifting session (a cardio day keeps the bib, shared in the tap)
-  {id: 'bib', name: 'Bib', fits: c => !!c.bib},
+  {id: 'receipt', name: 'Receipt', fits: c => !!(c.bib && (c.bib.lead || !c.bib.run) && c.bib.items && c.bib.items.length)}, // v3.832 (MKT-29): a lifting session, or a bodyweight one (v3.834); a run day keeps the bib, shared in the tap
+  {id: 'bib', name: 'Bib', fits: c => !!(c.bib && c.bib.run)}, // v3.834 (MKT-30): the race days (a run or cardio lead); lifting days leave it out
 ];
 function shareStylesFor(card){ return card && card.kind === 'session' ? SHARE_CARD_LOOKS.filter(st => st.fits(card)) : []; }
 let sharePickerState = null; // {card, styles, at, blobs:{id: Blob, null while it's made, false if it failed}, steerUntil}

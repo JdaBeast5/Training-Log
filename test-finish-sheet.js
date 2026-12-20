@@ -34,7 +34,7 @@ const FN_NAMES = ['cycleWeekOf', 'mesocyclePhaseTag', 'volumeModifiersApply', 'c
   // 2026-11-17 (v3.599, UX-09b): the flood and the best set's plate stack.
   'finishPlatesHtml', 'playFinishFlood', 'platesPerSide', 'plateCaption', 'barStackSvg',
   // 2026-11-22 (v3.617, MKT-16): finishSheetModel builds the bib card's data from the same session (test-bib-card.js).
-  'entryHasLoggedSet' /* v3.633 (BIZ-19): shared logged-set test */, 'trainingDayNumber', 'bibLeadLift', 'isStepUp' /* 2026-11-24 (v3.648, MKT-23) */, 'liftHistorySteps', 'liftStepToday' /* v3.831 (MKT-28) */, 'receiptItems' /* v3.832 (MKT-29) */,
+  'entryHasLoggedSet' /* v3.633 (BIZ-19): shared logged-set test */, 'trainingDayNumber', 'bibLeadLift', 'isStepUp' /* 2026-11-24 (v3.648, MKT-23) */, 'liftHistorySteps', 'liftStepToday' /* v3.831 (MKT-28) */, 'receiptItems' /* v3.832 (MKT-29) */, 'bibRunLead' /* v3.834 (MKT-30) */,
   // 2026-11-22 (v3.618, MKT-18): openFinishSheet wires "Pin on a photo" (test-bib-photo.js).
   'wireFinishPhoto',
   // 2026-11-22 (v3.619, MKT-17): the model carries the number and the milestone reached today.

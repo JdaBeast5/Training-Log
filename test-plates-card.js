@@ -94,12 +94,12 @@ test('criterion 2: the plate labels are platesPerSide\'s, and the load line adds
   }
 });
 
-test('eligible: a barbell lift with a plate; not a dumbbell lift, the bare bar, a bodyweight lead or a cardio day (they keep Poster and Bib, or the Bib)', (assert)=>{
+test('eligible: a barbell lift with a plate; not a dumbbell lift, the bare bar, a bodyweight lead or a cardio day', (assert)=>{
   const out = go(`const c = l => { const x = ${JSON.stringify(card())}; x.bib.lead = l; return x; };
     const L = ${JSON.stringify(SQUAT)};
     return [c(L), c(Object.assign({}, L, {plates: []})), c(Object.assign({}, L, {weightLabel: '45 lb', plates: []})), c(Object.assign({}, L, {weightLabel: '0 lb', plates: []})), c(null)]
       .map(x => shareStylesFor(x).map(s => s.id));`);
-  assert.deepStrictEqual(out, [['poster', 'plates', 'bib'], ['poster', 'bib'], ['poster', 'bib'], ['bib'], ['bib']]);
+  assert.deepStrictEqual(out, [['poster', 'plates'], ['poster'], ['poster'], [], []]); // v3.834 (MKT-30): no Bib without a run lead
 });
 
 test('the look: a paper ground in light mode, the near-black ground in dark; the day\'s ink as a band either way', (assert)=>{

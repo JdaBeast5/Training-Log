@@ -149,7 +149,7 @@ test('eligible: three earlier sessions and a weighted lead; the strip offers Ste
     const three = [{w: 185}, {w: 190}, {w: 195}];
     return [shareStylesFor(c(three)).map(s => s.id), shareStylesFor(c(three.slice(1))).map(s => s.id), shareStylesFor(c(undefined)).map(s => s.id),
       stepsCardFits((() => { const x = c(three); x.bib.lead.stepToday = null; return x; })())];`);
-  assert.deepStrictEqual(out, [['poster', 'plates', 'steps', 'bib'], ['poster', 'plates', 'bib'], ['poster', 'plates', 'bib'], false]);
+  assert.deepStrictEqual(out, [['poster', 'plates', 'steps'], ['poster', 'plates'], ['poster', 'plates'], false]); // v3.834 (MKT-30): no Bib on a lifting day
 });
 
 test('layout: twelve steps fit between the margins; every step\'s weight sits on it; text stays above the slogan', (assert)=>{
