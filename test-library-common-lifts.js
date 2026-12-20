@@ -50,7 +50,7 @@ function matchKey(text){
 }
 
 test('criterion 1: each new name resolves exactly through the real matchExerciseNames, typed as written or in lower case', (assert)=>{
-  assert.strictEqual(lib.names.length, 380, 'anchor: 362 + 18');
+  assert.strictEqual(lib.names.length, 395, 'anchor: 362 + 18, + BL-148\'s 15 (2026-12-20, v3.838)');
   for(const n of NEW){
     assert.strictEqual(lib.exact[n], n, n);
     assert.strictEqual(lib.lower[n], n, n + ' (lower case)');
