@@ -127,7 +127,8 @@ test('sabotage-relevant: every one of the 55 real programs/styles has a real ove
       }).map(e=> e.set+'.'+e.key),
     });
   `);
-  assert.strictEqual(result.count, 55, 'expected exactly 55 programs+styles — a different count means the extraction broke or the data shape changed, not that entries vanished on purpose');
+  // 2026-12-20 (v3.839, BL-149): + Hybrid Movement, 55 -> 56 (26 top-level programs).
+  assert.strictEqual(result.count, 56, 'expected exactly 56 programs+styles — a different count means the extraction broke or the data shape changed, not that entries vanished on purpose');
   assert.deepStrictEqual(result.missing, [], 'every program/style must have a real overview string');
   assert.deepStrictEqual(result.sameAsShort, [], 'overview must never just duplicate the one-line `short` field — that would defeat the entire point of adding it');
   assert.deepStrictEqual(result.tooShort, [], 'an overview under 200 chars is not plausibly 3-5 real sentences');

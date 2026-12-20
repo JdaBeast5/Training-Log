@@ -62,9 +62,11 @@ test('criterion 3: weighted slots with a per-limb or bracketed note and no rep t
   const qualified = weighted.filter(s => /\/\s*(leg|side|arm|hand|direction)\b|\(/i.test(s) && /^\s*\d+\s*[×xX]\s*\d+/.test(s));
   const tops = parse(qualified).map(r => r[0]);
   const stillNull = qualified.filter((s, i) => tops[i] == null);
-  assert.strictEqual(qualified.length, 218, 'v3.529: 255; v3.530 (BL-62): +7 Sandbag Lunges (10/leg); v3.532 (BL-61): +3 bare Single-Leg Bound 3×6 gain /leg; v3.559 (BL-56): -48 slots that became noWeight (Single-Leg Bound, Bulgarian Split Squat, Side Plank and others, no longer weighted); v3.710 (BL-37): +1 weighted Bulgarian Split Squat 3×8-12/leg (Bodybuilding 3-day d3)');
-  assert.strictEqual(stillNull.length, 7, 'v3.528: 185');
-  assert.deepStrictEqual([...new Set(stillNull)].sort(), ['3×20yd/side', '4×25yd/side'], 'only distances remain');
+  // 2026-12-20 (v3.839, BL-149): + Hybrid Movement's 9 weighted per-limb slots (ATG, Single-Leg RDL, Cossack, the KB press, row and clean, the get-up, two carries), all parsed.
+  assert.strictEqual(qualified.length, 227, 'v3.529: 255; v3.530 (BL-62): +7 Sandbag Lunges (10/leg); v3.532 (BL-61): +3 bare Single-Leg Bound 3×6 gain /leg; v3.559 (BL-56): -48 slots that became noWeight (Single-Leg Bound, Bulgarian Split Squat, Side Plank and others, no longer weighted); v3.710 (BL-37): +1 weighted Bulgarian Split Squat 3×8-12/leg (Bodybuilding 3-day d3)');
+  // 2026-12-20 (v3.839, BL-149): + Hybrid's two timed carries (3×30s/side): seconds, not reps, so no rep target is right.
+  assert.strictEqual(stillNull.length, 9, 'v3.528: 185');
+  assert.deepStrictEqual([...new Set(stillNull)].sort(), ['3×20yd/side', '3×30s/side', '4×25yd/side'], 'only distances and timed holds remain');
 });
 
 test('criterion 4: Bulgarian Split Squat 3×8/leg, two sessions at 8 reps on the same weight, now signals an increase', (assert)=>{

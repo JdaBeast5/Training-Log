@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.838';
+const APP_VERSION = '3.839';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10827,6 +10827,9 @@ const WHATS_NEW = {
   '3.838': { headline: '15 new kettlebell and mobility exercises', points: [
     '15 new exercises in Learn and the routine builder: kettlebell cleans, presses, rows, curls, get-ups and carries, plus Cossack squats, Jefferson curls, deep split squats, deficit push-ups and Copenhagen planks, each with how-to cues and injury flags.',
     'If you already do Kettlebell Swings: they are now power work, so the label reads "3+ RIR · fast", and their sets count under Full Body / Power in Progress instead of Posterior Chain. Swings and Goblet Squats also have new cues and swaps.',
+  ]},
+  '3.839': { headline: 'New program: Hybrid Movement', points: [
+    'Kettlebell, calisthenics and full-range strength on one or two kettlebells and a plate. Every session opens with jumps, swings or a bodyweight skill, trains through a full range, loads your end range for mobility, and ends with a short finisher in rounds.',
   ]},
 };
 
@@ -13686,6 +13689,78 @@ const programs = {
         note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
     }
   },
+  // v3.839 (BL-149): Hybrid Movement. Kettlebell, calisthenics and full-range strength
+  // on minimal kit. Every day: prep -> skill or power -> full-range strength -> loaded
+  // mobility -> a finisher in rounds. Loaded ROM work improves flexibility about as much
+  // as stretching [ALI23]; full range beats partial range for lower-body growth [PAL21][KUBO19];
+  // power before strength and cardio away from lifting keeps jumps sharp [SCH22]; swings
+  // build strength and jump height [LAK12] (kettlebell evidence is thin overall [MEI19]).
+  // About 10-13 working sets a week per pattern, each pattern twice or more [PEL][FREQ19].
+  // Jumps: 40-60 contacts a week [RC23]. Not in VOLUME_MODIFIER_PROGRAMS or
+  // FOCUS_ELIGIBLE_PROGRAMS (planning/specs/hybrid-movement-program.md). New key: no
+  // stored-data change. History keys are positional: these rows never move.
+  hybrid: {
+    label: 'Hybrid Movement',
+    short: 'Kettlebell, calisthenics and full-range strength. One or two kettlebells, a plate and a chair; a bar helps.',
+    overview: 'Strength you can use: every session opens with jumps, swings or a bodyweight skill while you\'re fresh, trains through a full range, loads your end range for mobility, and ends with a short finisher in rounds. Four days, upper and lower twice each, on one or two kettlebells and a plate. For athletic, mobile strength with the physique to match, not maximal size or a bigger barbell total.',
+    days: {
+      d1: { label:'Day 1', sub:'Lower A: Squat & Jump', plate:'p-red', plateNum:'25', duration:'~55 min',
+        exercises:[
+          {name:'World\'s Greatest Stretch', sets:'2×3/side', noWeight:true},
+          {name:'Broad Jump', sets:'4×3'},
+          {name:'Goblet Squat', sets:'4×6-12'},
+          {name:'ATG Split Squat', sets:'3×6-12/leg'},
+          {name:'Single-Leg RDL', sets:'3×8-12/leg'},
+          {name:'Cossack Squat', sets:'2×5/side'},
+          {name:'Burpees', sets:'3×8', noWeight:true, group:{kind:'circuit', size:3, roundRest:60}},
+          {name:'Suitcase Carry', sets:'3×30s/side'},
+          {name:'Bear Crawl', sets:'3×30s', noWeight:true},
+        ]},
+      d2: { label:'Day 2', sub:'Upper A: Press & Handstand', plate:'p-blue', plateNum:'20', duration:'~55 min',
+        exercises:[
+          {name:'Shoulder CARs', sets:'2×5/side', noWeight:true},
+          {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+          {name:'Plyo Push-up', sets:'3×6', noWeight:true},
+          {name:'Kettlebell Overhead Press', sets:'4×6-12/side', superTag:'Superset with next'},
+          {name:'Kettlebell Row', sets:'4×8-12/side'},
+          {name:'Deficit Push-up', sets:'3×6-15', superTag:'Superset with next'},
+          {name:'Kettlebell Pullover', sets:'3×10-15'},
+          {name:'Bottoms-Up Kettlebell Carry', sets:'3×30s/side', group:{kind:'circuit', size:3, roundRest:60}},
+          {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+          {name:'Hollow Body Hold', sets:'3×20-40s', noWeight:true},
+        ]},
+      d3: { label:'Day 3', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+        note:'An easy walk plus 15-20 min of hip, ankle and shoulder mobility. Jumps and swings load your tendons and lower back more than they feel like they do; this day lets them catch up.' },
+      d4: { label:'Day 4', sub:'Lower B: Hinge & Bound', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+        exercises:[
+          {name:'Hip CARs', sets:'2×5/side', noWeight:true},
+          {name:'Lateral Bound', sets:'3×4/side', noWeight:true},
+          {name:'Kettlebell Swing', sets:'5×10'},
+          {name:'Box Pistol Squat', sets:'3×5-8/leg', noWeight:true},
+          {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+          {name:'Jefferson Curl', sets:'2×6-8'},
+          {name:'Copenhagen Plank', sets:'2×15-30s/side', noWeight:true},
+          {name:'Farmer\'s Carry', sets:'3×40s', group:{kind:'circuit', size:2, roundRest:60}},
+          {name:'Burpee Broad Jumps', sets:'3×5', noWeight:true},
+        ]},
+      d5: { label:'Day 5', sub:'Upper B: Pull & L-sit', plate:'p-green', plateNum:'10', duration:'~55 min',
+        exercises:[
+          {name:'Turkish Get-up', sets:'3×1/side'},
+          {name:'Tuck L-sit Hold', sets:'4×10-20s', noWeight:true},
+          {name:'Kettlebell Clean', sets:'4×6/side'},
+          {name:'Table Row', sets:'4×6-15', noWeight:true, superTag:'Superset with next'},
+          {name:'Pike Push-up', sets:'4×6-15', noWeight:true},
+          {name:'Kettlebell Curl', sets:'2×8-15', superTag:'Superset with next'},
+          {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
+          {name:'Kettlebell Swing', sets:'3×15', group:{kind:'circuit', size:2, roundRest:60}},
+          {name:'Mountain Climbers', sets:'3×20', noWeight:true},
+        ]},
+      d6: { label:'Day 6', sub:'Rest / Easy Cardio', plate:'p-white', plateNum:'—', duration:'~30 min', rest:true,
+        note:'20-40 min of easy cardio: a brisk walk, bike or easy jog at a conversational pace. On a lifting day, keep it 3+ hours from the session; same-session cardio dulls jumps and swings most.' },
+      d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+        note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+    }
+  },
 };
 
 // Stage variants within the consolidated Medically Modified program (see
@@ -13812,6 +13887,9 @@ const USER_TEXT = {
                    limits:"Low volume on purpose — quality beats accumulation here. Needs a surface with some give, and a proper warm-up." },
   boxingsc:      { basis:"A real biomechanics study found your trunk and legs generate roughly 3x the punch force your arms do — the actual reason this trains rotational power, not arm strength. Neck work is included as reasonable, low-risk practice; the best current evidence (a 2023 meta-analysis, in general team sports) found the link between neck strength and lower concussion risk isn't actually well-supported, so it's trained here without a proven protective claim behind it.",
                    limits:"This is the conditioning behind boxing, not boxing. It won't prepare you to spar." },
+  // v3.839 (BL-149): Hybrid Movement (spec §7). Studies only, never coaches or brands.
+  hybrid:        { basis:"A 2023 meta-analysis found strength training through a full range improves flexibility about as much as stretching, which is why the mobility here is loaded. Power comes first and easy cardio stays away from lifting, because cardio in the same session dulls jumping power most (2022 meta-analysis). Kettlebell research is thinner: swings improved squat strength and jump height in a 2012 trial. Treat them as a good tool, not a magic one.",
+                   limits:"Needs at least one kettlebell, a plate and a sturdy chair; a pull-up bar helps. Not for pregnancy (use Prenatal), a new back or knee injury, or osteoporosis (it includes loaded forward bending). Jumps and swings need clean landings and a flat-back hinge first, and this app can't coach those in person." },
   jumprope:      { basis:"A 2025 controlled trial found jump rope training genuinely improves cardiovascular fitness and strength in both arms and legs — real conditioning, not just a warm-up filler. The specific skill order is standard rope coaching, not something that study tested.",
                    limits:"High-repetition impact through the calves and feet. Build up gradually if you're new to it." },
   core:          { basis:"Dr. Stuart McGill's own published research, the same as the Lower Back Rehab program — Day 1 here is literally his curl-up, side plank and bird dog, quantified in his own papers rather than borrowed secondhand.",
@@ -16115,7 +16193,7 @@ function renderCalisthenicsTechniques(){
   renderMasterclassTechniques('calisthenicsTechniquesCard');
 }
 
-const CALISTHENICS_FUNDAMENTALS_PROGRAMS = ['calisthenics','bodyweight'];
+const CALISTHENICS_FUNDAMENTALS_PROGRAMS = ['calisthenics','bodyweight','hybrid']; // v3.839 (BL-149): Hybrid's PROGRAM_MASTERCLASS link lands on this card, so it must show
 function toggleCalisthenicsTechniquesCard(){
   const card = document.getElementById('calisthenicsTechniquesCard');
   if(!card) return;
@@ -16315,7 +16393,9 @@ const EXERCISE_MOVE = {
   'ATG Split Squat':'lunge', 'Cossack Squat':'mobility', 'Jefferson Curl':'mobility', 'Kettlebell Overhead Press':'overheadPress',
   'Kettlebell Row':'row', 'Kettlebell Pullover':'pulldownPullup', 'Deficit Push-up':'horizontalPress', 'Kettlebell Curl':'curl',
   'Turkish Get-up':'mobility', 'Bottoms-Up Kettlebell Carry':'carry', 'Copenhagen Plank':'corePlank', 'Bear Crawl':'corePlank',
-  'Lateral Bound':'jump'
+  'Lateral Bound':'jump',
+  // v3.839 (BL-149): two ladder rungs Hybrid Movement writes as rows (the full-slot sweep needs a move key), as their bases.
+  'Box Pistol Squat':'lunge', 'Tuck L-sit Hold':'corePlank'
 };
 
 
@@ -19042,6 +19122,7 @@ const PROGRAM_MASTERCLASS = {
   yoga:         {cardId:'yogaTechniquesCard', label:'Yoga Pose Fundamentals'},
   calisthenics: {cardId:'calisthenicsTechniquesCard', label:'Calisthenics & Bodyweight Fundamentals'},
   bodyweight:   {cardId:'calisthenicsTechniquesCard', label:'Calisthenics & Bodyweight Fundamentals'},
+  hybrid:       {cardId:'calisthenicsTechniquesCard', label:'Calisthenics & Bodyweight Fundamentals'}, // v3.839 (BL-149): a kettlebell card is a follow-up
   cycling:      {cardId:'cyclingTechniquesCard', label:'Cycling Fundamentals'},
 };
 
@@ -35332,6 +35413,7 @@ const DEFAULT_INSIGHTS_BY_PROGRAM = {
   core: '<b>Stability insight:</b> Anti-rotation and anti-extension work (resisting movement) builds more real-world core strength than crunches alone — bracing under load is the actual skill being trained.',
   mobility: '<b>Range insight:</b> Consistent short sessions beat occasional long ones for building real, usable range of motion — a few focused minutes daily compounds faster than one long weekly stretch.',
   bodybuilding: '<b>Hypertrophy insight:</b> Muscle responds to mechanical tension and total volume more than raw weight lifted — this is the core finding across Dr. Brad Schoenfeld\'s hypertrophy research (the most published scientist in this specific field). Rep speed from about 0.5-8 s grows muscle similarly; control the weight and take sets close to failure.',
+  hybrid: '<b>Insight:</b> With fixed kettlebell sizes, reps are your dial. Climb from the bottom of the range to the top before the next bell, and a jump that feels huge stops feeling huge.', // v3.839 (BL-149)
 };
 
 function renderDayInsight(day){
@@ -42985,6 +43067,16 @@ const TIPS_BY_PROGRAM = {
     "<b>Pair with hip mobility.</b> Tight hips often masquerade as \"core weakness\" — mobility work compounds the benefit.",
     "<b>Sleep and hydration still matter.</b> Recovery principles apply here just like any other training style.",
   ],
+  // v3.839 (BL-149): Hybrid Movement.
+  hybrid: [
+    "<b>Power first, while you're fresh.</b> Jumps, swings and skills lose their point once you're tired.",
+    "<b>Move up a bell, then start again at the bottom of the range.</b> A heavier bell is a big jump; 6 good reps is a win.",
+    "<b>Depth before load on the mobility lifts.</b> The Cossack and Jefferson curl never get heavier until the range is yours.",
+    "<b>Stick every landing.</b> A quiet, held landing is the goal; loud or wobbly ends the set.",
+    "<b>Easy cardio on rest days, or 3+ hours away from lifting.</b> That's the separation that protects your power.",
+    "<b>Deload week keeps the bells.</b> Fewer sets, same weights, no new rungs.",
+    "<b>Protein first.</b> Hit __PROTEIN_TARGET__g; the physique comes from the training plus this.",
+  ],
   bodyweight: [
     "<b>Control the tempo.</b> Slow negatives build as much strength as adding reps, especially without weights available.",
     "<b>Progress via leverage, not just reps.</b> Single-arm/single-leg variations increase difficulty when standard reps get easy.",
@@ -43398,12 +43490,12 @@ function renderTips(){
 }
 
 const PROGRAM_FIT_SCORES = {
-  lose:        {jumprope:95, running:90, combat:85, hyrox:88, bodyweight:80, swimming:80, cycling:85, boxingsc:80, grappling:75, athletic:70, climbing:55, mobility:60, yoga:65, core:55, calisthenics:55, pilates:50, strength:50, powerbuilding:45, senior:50, desk:45, bodybuilding:45, oly:40, powerlifting:35, medical:20},
-  gain:        {bodybuilding:95, powerbuilding:92, strength:90, powerlifting:85, calisthenics:75, oly:70, athletic:60, combat:55, boxingsc:55, grappling:45, bodyweight:50, hyrox:35, climbing:40, senior:45, core:40, yoga:35, mobility:30, running:25, swimming:35, cycling:30, jumprope:25, pilates:20, desk:25, medical:15},
-  recomp:      {strength:95, powerbuilding:90, bodybuilding:85, combat:80, boxingsc:75, athletic:75, calisthenics:70, hyrox:70, grappling:70, bodyweight:65, powerlifting:65, climbing:65, cycling:60, swimming:60, jumprope:60, oly:60, core:55, senior:55, running:55, pilates:45, yoga:50, mobility:45, desk:35, medical:20},
-  leanbulk:    {strength:95, powerbuilding:90, bodybuilding:85, combat:80, boxingsc:75, athletic:75, calisthenics:70, hyrox:70, grappling:70, bodyweight:65, powerlifting:65, climbing:65, cycling:60, swimming:60, jumprope:60, oly:60, core:55, senior:55, running:55, pilates:45, yoga:50, mobility:45, desk:35, medical:20},
-  maintain:    {strength:80, senior:85, athletic:70, bodybuilding:70, bodyweight:70, powerbuilding:78, pilates:70, yoga:65, swimming:65, cycling:65, boxingsc:65, calisthenics:60, core:60, combat:60, climbing:60, hyrox:60, grappling:60, mobility:55, running:55, jumprope:55, oly:50, powerlifting:50, desk:60, medical:33},
-  performance: {athletic:95, hyrox:90, climbing:85, oly:85, combat:80, grappling:80, swimming:80, cycling:80, boxingsc:85, calisthenics:75, powerlifting:70, running:65, strength:65, powerbuilding:60, jumprope:60, bodyweight:55, bodybuilding:50, pilates:45, senior:35, core:50, mobility:45, yoga:40, desk:30, medical:15},
+  lose:        {jumprope:95, running:90, combat:85, hyrox:88, bodyweight:80, swimming:80, cycling:85, boxingsc:80, grappling:75, athletic:70, climbing:55, mobility:60, yoga:65, core:55, calisthenics:55, pilates:50, strength:50, powerbuilding:45, senior:50, desk:45, bodybuilding:45, oly:40, powerlifting:35, medical:20, hybrid:78},
+  gain:        {bodybuilding:95, powerbuilding:92, strength:90, powerlifting:85, calisthenics:75, oly:70, athletic:60, combat:55, boxingsc:55, grappling:45, bodyweight:50, hyrox:35, climbing:40, senior:45, core:40, yoga:35, mobility:30, running:25, swimming:35, cycling:30, jumprope:25, pilates:20, desk:25, medical:15, hybrid:60},
+  recomp:      {strength:95, powerbuilding:90, bodybuilding:85, combat:80, boxingsc:75, athletic:75, calisthenics:70, hyrox:70, grappling:70, bodyweight:65, powerlifting:65, climbing:65, cycling:60, swimming:60, jumprope:60, oly:60, core:55, senior:55, running:55, pilates:45, yoga:50, mobility:45, desk:35, medical:20, hybrid:72},
+  leanbulk:    {strength:95, powerbuilding:90, bodybuilding:85, combat:80, boxingsc:75, athletic:75, calisthenics:70, hyrox:70, grappling:70, bodyweight:65, powerlifting:65, climbing:65, cycling:60, swimming:60, jumprope:60, oly:60, core:55, senior:55, running:55, pilates:45, yoga:50, mobility:45, desk:35, medical:20, hybrid:72},
+  maintain:    {strength:80, senior:85, athletic:70, bodybuilding:70, bodyweight:70, powerbuilding:78, pilates:70, yoga:65, swimming:65, cycling:65, boxingsc:65, calisthenics:60, core:60, combat:60, climbing:60, hyrox:60, grappling:60, mobility:55, running:55, jumprope:55, oly:50, powerlifting:50, desk:60, medical:33, hybrid:61}, // v3.839 (BL-149): spec §8 said 64, but 64 + the thriving +8 = 72 enters the picker's top 5 over Bodybuilding's 70; 61 keeps its own rule (no one's top 5 changes)
+  performance: {athletic:95, hyrox:90, climbing:85, oly:85, combat:80, grappling:80, swimming:80, cycling:80, boxingsc:85, calisthenics:75, powerlifting:70, running:65, strength:65, powerbuilding:60, jumprope:60, bodyweight:55, bodybuilding:50, pilates:45, senior:35, core:50, mobility:45, yoga:40, desk:30, medical:15, hybrid:84},
 };
 
 // Buckets used only for the trend-aware nudge below — not a claim that one
@@ -43411,7 +43503,7 @@ const PROGRAM_FIT_SCORES = {
 // defensible split between higher-intensity/higher-fatigue-cost programs and
 // recovery-friendly ones, for the specific purpose of nudging in one
 // direction or the other based on a real, current performance signal.
-const HIGH_INTENSITY_PROGRAMS = ['powerlifting','oly','athletic','combat','boxingsc','climbing','powerbuilding','hyrox','grappling'];
+const HIGH_INTENSITY_PROGRAMS = ['powerlifting','oly','athletic','combat','boxingsc','climbing','powerbuilding','hyrox','grappling','hybrid']; // v3.839 (BL-149): + hybrid (kept out of the beginner quick start)
 const RECOVERY_FRIENDLY_PROGRAMS = ['medical','mobility','yoga','core','desk'];
 const TREND_INTENSITY_BOOST = 8;
 const TREND_INTENSITY_CUT = 10;
@@ -43551,6 +43643,7 @@ async function recommendProgram(p, trendStatus, allow){
     mobility: 'A dedicated mobility practice improves the range of motion and joint health that everything else you train depends on.',
     yoga: 'Yoga builds flexibility, balance, and body control while staying easy on the joints — genuinely calming besides.',
     pilates: 'Pilates builds core control, posture, and lean full-body strength with minimal joint stress.',
+    hybrid: 'Hybrid Movement trains strength, power and mobility together on minimal kit: the athletic, usable fitness a performance goal is after.', // v3.839 (BL-149)
   };
 
   let why = whyMap[topKey] || `${programs[topKey].label} is the best match for your current goal.`;
@@ -53557,6 +53650,7 @@ const COACH_PERSONAS = {
   hyrox: 'a functional fitness racing coach focused on pacing and technical efficiency under fatigue — sled posture, wall ball depth and rhythm, and the run-to-station transition specifically',
   grappling: 'a Brazilian Jiu-Jitsu coach focused on positional control, hip movement (escapes, guard retention), and base/posture during passing or takedowns — not on submissions in isolation',
   pilates: 'a classical Pilates instructor focused on powerhouse engagement, breath-timed movement, and precise spinal articulation — control and precision matter more here than range of motion',
+  hybrid: 'a strength and movement coach who blends kettlebell training, calisthenics progressions, plyometrics and loaded mobility, focused on hinge mechanics, landing quality, full-range control and steady progression on limited equipment', // v3.839 (BL-149)
 };
 
 // Combat is a single activeProgram covering several genuinely different

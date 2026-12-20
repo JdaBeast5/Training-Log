@@ -106,7 +106,8 @@ test('BL-66 criterion 4: every program outside the allowlist (21) gets no "Accum
     const bad = [];
     for(const k of gated) for(const w of [1, 2, 3, 4]) if(/Accumulation/.test(mesocyclePhaseTag(w, false, k).text)) bad.push(k + ' w' + w);
     __capture.push({n: gated.length, bad});`);
-  assert.strictEqual(r.n, 21);
+  // 2026-12-20 (v3.839, BL-149): + Hybrid Movement (not in VOLUME_MODIFIER_PROGRAMS), 21 -> 22.
+  assert.strictEqual(r.n, 22);
   assert.deepStrictEqual(r.bad, []);
 });
 

@@ -63,7 +63,8 @@ function setup(){
 test('sabotage-relevant: the card really has 25 top-level program groups, one per non-custom PROGRAM_SOURCES-backed program — not a truncated render quietly passing on a partial fixture', (assert)=>{
   const { document } = setup();
   const groups = document.querySelectorAll('#researchSourcesList > .source-program-group');
-  assert.strictEqual(groups.length, 25);
+  // 2026-12-20 (v3.839, BL-149): + Hybrid Movement, 25 -> 26.
+  assert.strictEqual(groups.length, 26);
 });
 
 test('REAL invocation: every top-level row shows the real program label, and one known entry carries its real DOI text', (assert)=>{

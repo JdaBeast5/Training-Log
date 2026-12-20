@@ -193,7 +193,8 @@ test('criterion 7: every other program, and Bodyweight\'s default and 1-6 day pl
   vm.runInContext(extractConst(src, 'programs') + ';this.p=programs;' + extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS') + ';this.v=PROGRAM_DAY_COUNT_VARIANTS;', c);
   // 2026-12-08 (v3.788, BL-126): the 7-day plan is rebuilt too, so the hash now covers every other program,
   // and Bodyweight's default and 1-6 day plans have their own (unchanged since v3.778).
-  const p = {...c.p}; delete p.bodyweight; const v = {...c.v}; delete v.bodyweight;
+  // 2026-12-20 (v3.839, BL-149): Hybrid Movement is new, so it is left out and every other program still hashes the same.
+  const p = {...c.p}; delete p.bodyweight; delete p.hybrid; const v = {...c.v}; delete v.bodyweight; delete v.hybrid;
   assert.ok(Object.keys(p).length > 20, 'anchor: the programs table');
   assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(p) + JSON.stringify(v)).digest('hex'), 'cbb25386f78ddf2302505eba13039386f7f5c52c97303f17405b7897389eb703');
   assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify({d: c.p.bodyweight, v: [1, 2, 3, 4, 6].map(n => c.v.bodyweight[n])})).digest('hex'), '88ce08600f071bd0fa57bf631b5ae620a13cb0a3e30a3a784ecddd7926a8f489', 'Bodyweight\'s default and 1-6 day plans unchanged');
