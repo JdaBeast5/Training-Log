@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.835';
+const APP_VERSION = '3.836';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10817,6 +10817,9 @@ const WHATS_NEW = {
   ]},
   '3.835': { headline: 'Kettlebells step in real bell sizes', points: [
     'Progress suggestions and the set sheet now move a kettlebell to the next bell (16 kg to 18 kg, 50 lb to 53 lb), not +5 lb, and kettlebell lifts skip the barbell-style warm-up ramp.',
+  ]},
+  '3.836': { headline: 'Handstand holds watch your wrists', points: [
+    'With your elbow or wrist marked as resting in Care, a wall handstand hold is now flagged too, since handstands load the wrists hardest.',
   ]},
 };
 
@@ -55167,6 +55170,8 @@ const EXERCISE_REGION_OVERRIDE = {
   'Suitcase Carry':        ['Hands/Fingers','Elbow/Wrist','Shoulder','Lower Back'],
   'Hanging Leg Raise':     ['Hands/Fingers','Elbow/Wrist','Shoulder','Lower Back'],
   'Toes-to-Bar':           ['Hands/Fingers','Elbow/Wrist','Shoulder','Lower Back'],
+  // v3.836 (BL-154): `shoulder`, but a handstand loads the wrists hardest.
+  'Handstand Hold (wall)': ['Shoulder','Elbow/Wrist'], 'Handstand Hold (wall) (Light)': ['Shoulder','Elbow/Wrist'],
 };
 
 // The one place an exercise's body regions are decided (the session heads-up
@@ -55259,6 +55264,10 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Isometric Calf Hold (wall-supported)': null, 'Feet-on Hang (open hand)': null, // v3.790
   'Neck Isometric (hand resistance)': {name:'Chin Tucks', why:'gentle neck work with no resistance', for:['Neck']}, // v3.790: as 4-Way Neck Isometric
   'Vest or Backpack Walk (hands free)': SUB_BIRD_DOG, // v3.790: Bird Dog for a resting lower back; none for a resting shoulder
+  // v3.836 (BL-154): no existing swap spares both the shoulder and the wrist; the row is still
+  // flagged. On Calisthenics and Bodyweight (the programs with these rows) the shoulder swap
+  // was already filtered out by the home pool, so built-in rows offer what they did.
+  'Handstand Hold (wall)': null, 'Handstand Hold (wall) (Light)': null,
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps
