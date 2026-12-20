@@ -9205,7 +9205,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - re-pin any test that counted it as `push`, each with a dated comment and its reason;
   - Hybrid Movement (BL-149) may then write it as 3×8, as Athletic does, instead of the 3×6 workaround;
   - **sabotage:** revert the category, and the first criterion fails.
-- **Status:** ready. **Slot 97k34.** If BL-149 has already shipped with 3×6, leave it at 3×6; the exercise-auditor decides later.
+- **Status:** needs-owner (builder, 2026-12-20). **An effect the card didn't list:** Plyo Push-up is row 2 of Athletic's Upper Power day (and of the five variant days). As `push`, it gets the warm-up block (the first two rows are eligible; usually the "no history" nudge, since it's rarely logged with weight). As `throw`, it gets none, like Med Ball Chest Pass in row 1. Bench Press in row 3 keeps its own ramp (a heavy set). The criterion "renders unchanged apart from these" can't hold. **Question: (a) accept it (recommended: explosive work isn't ramped, and Bench is still ramped), or (b) keep a warm-up on Plyo Push-up rows?** **Slot 97k34.** If BL-149 has already shipped with 3×6, leave it at 3×6; the exercise-auditor decides later.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
