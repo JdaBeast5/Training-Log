@@ -66,8 +66,8 @@ test('criterion 5: every EXERCISE_REGION_OVERRIDE key is an exerciseInfo key, an
   // 2026-12-07 (v3.782, BL-121): 25 -> 38.
   // 2026-12-08 (v3.786, BL-124): 38 -> 39.
   // 2026-12-08 (v3.790): 39 -> 43.
-  // 2026-12-20 (v3.836, BL-154): 45 -> 46, Handstand Hold (wall) flags the wrist.
-  assert.strictEqual(r.keys.length, 46, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s Handstand Hold (wall) (2026-12-20, v3.836)');
+  // 2026-12-20 (v3.836, BL-154): 45 -> 47, Handstand Hold (wall) and its Light variant flag the wrist.
+  assert.strictEqual(r.keys.length, 47, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s two Handstand Holds (2026-12-20, v3.836)');
   assert.deepStrictEqual(r.missing, []);
   // The Care region picker's own option labels (the strings resting regions are stored as).
   const picker = indexOnly.slice(indexOnly.indexOf('<select id="careRegion"'), indexOnly.indexOf('</select>', indexOnly.indexOf('<select id="careRegion"')));

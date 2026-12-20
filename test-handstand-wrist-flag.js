@@ -44,11 +44,10 @@ test('criterion 2: Shoulder resting still flags it; both resting name both; no c
   assert.deepStrictEqual(caution(HS, ['Shoulder', 'Elbow/Wrist']).hits, ['Shoulder', 'Elbow/Wrist']);
 });
 
-test('only the named exercise changes: the Light variant and Pike Push-up (also `shoulder`) still flag Shoulder alone', (assert)=>{
-  for(const n of ['Handstand Hold (wall) (Light)', 'Pike Push-up']){
-    assert.strictEqual(caution(n, ['Elbow/Wrist']).flagged, false, n);
-    assert.strictEqual(caution(n, ['Shoulder']).flagged, true, n);
-  }
+test('review fix: the Light variant (low and technique days) flags the wrist too; Pike Push-up (also `shoulder`) still flags Shoulder alone', (assert)=>{
+  assert.deepStrictEqual(caution('Handstand Hold (wall) (Light)', ['Elbow/Wrist']), {hits: ['Elbow/Wrist'], flagged: true, sub: null});
+  assert.strictEqual(caution('Pike Push-up', ['Elbow/Wrist']).flagged, false);
+  assert.strictEqual(caution('Pike Push-up', ['Shoulder']).flagged, true);
 });
 
 run();
