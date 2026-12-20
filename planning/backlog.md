@@ -8310,7 +8310,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   1. A 5 km run logged as 25 min draws "5 km", "25 min" and a pace of 5:00 /km, with no barbell.
   2. A lifting day's strip has no Bib.
   3. MKT-16's criteria 2, 3, 5 and 6 still hold.
-- **Status:** ready. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97q.
+- **Status:** done (v3.834). `bibRunLead` (the main run row, warm-ups skipped) on days with no lead lift; the Bib's `fits` needs `bib.run`; a bodyweight day gets the Receipt. MKT-16 criterion 3 is read as "no finish time": the run bib's pace (criterion 1) is its only m:ss. Owner 2026-12-13, "Go on the picker"; was needs-owner. Roadmap slot 97q.
 
 ## Clinical fixes before the clinician's review (BL-129 to BL-137)
 

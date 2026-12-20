@@ -110,12 +110,12 @@ test('it fits the card: 11 lines and the totals stay on the slip, inside the car
   assert.ok(names.slice(0, 10).every(n => n.endsWith('…') && 0.58 * 38 * n.length + 176 < 1080 - 176 - 0.58 * 38 * 10), 'long names cut before the value');
 });
 
-test('offered on a lifting session, after Steps; a cardio day keeps only the Bib (MKT-25: shared at once, in the tap)', (assert)=>{
+test('offered on a lifting session, after Steps, and on a bodyweight day (no lead, no run)', (assert)=>{
   const out = go(`const L = {name: 'Squat', reps: ['5'], weightLabel: '205 lb', unit: 'lb', plates: [45, 35], stepToday: {w: 205, reps: '5'}, history: [{w: 1}, {w: 2}, {w: 3}]};
     const c = (lead, items) => { const x = ${JSON.stringify(card([]))}; x.bib.lead = lead; x.bib.items = items; return x; };
     const it = [{name: 'Squat', value: '205 × 5'}];
     return [shareStylesFor(c(L, it)).map(s => s.id), shareStylesFor(c(null, [{name: 'Easy Run', value: '5 km'}])).map(s => s.id), shareStylesFor(c(null, [])).map(s => s.id)];`);
-  assert.deepStrictEqual(out, [['poster', 'plates', 'steps', 'receipt', 'bib'], ['bib'], ['bib']]);
+  assert.deepStrictEqual(out, [['poster', 'plates', 'steps', 'receipt'], ['receipt'], []]); // v3.834 (MKT-30): a day with no lead lift and no run (bodyweight) gets the Receipt; the Bib needs a run (test-run-bib.js)
 });
 
 test('the stamp is in the day\'s ink, red on a pale (yellow or white) day', (assert)=>{

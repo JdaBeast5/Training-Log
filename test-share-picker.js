@@ -32,7 +32,9 @@ const WIRE = [
 { const i = src.indexOf("document.getElementById('spStrip').addEventListener('scrollend',"), j = src.indexOf("document.getElementById('spStrip').addEventListener('scroll',", i);
   WIRE.push(src.slice(i, src.indexOf('}, {passive: true});', j) + 20)); }
 const LIFT = {icon: 'flag', headline: 'SESSION COMPLETE', kind: 'session', dayId: 'd1', stats: [{value: '23', label: 'SETS'}],
-  bib: {number: 9, sets: '23', lifts: '7', minutes: '12', lead: {name: 'Squat', weightLabel: '205 lb', reps: ['5'], unit: 'lb', plates: [45, 35]}}};
+  bib: {number: 9, sets: '23', lifts: '7', minutes: '12', lead: {name: 'Squat', weightLabel: '205 lb', reps: ['5'], unit: 'lb', plates: [45, 35]},
+    run: {name: 'Easy Run', distance: '2 km', minutes: 10, pace: '5:00 /km'}}}; // v3.834 (MKT-30): a warm-up run leads, so the Bib is in the strip
+const LIFT_ONLY = Object.assign({}, LIFT, {bib: Object.assign({}, LIFT.bib, {run: null})});
 const CARDIO = Object.assign({}, LIFT, {bib: Object.assign({}, LIFT.bib, {lead: null})});
 
 function mount(patch = s => s, store = {}){
@@ -78,6 +80,7 @@ test('criterion 1: a barbell session\'s strip holds Poster, Plates (v3.830, MKT-
   await c.window.openSharePicker(CARDIO); await c.settle();
   assert.ok(!c.$('sharePicker').classList.contains('active'), 'no sheet for one style');
   assert.deepStrictEqual(JSON.parse(c.window.eval('JSON.stringify(window.__shared)')), ['platestep-session-bib-2026-12-15.png']);
+  assert.deepStrictEqual(JSON.parse(u.window.eval('JSON.stringify(shareStylesFor(' + JSON.stringify(LIFT_ONLY) + ').map(s => s.id))')), ['poster', 'plates'], 'v3.834 (MKT-30): a lifting day without a run has no Bib');
   assert.deepStrictEqual(JSON.parse(u.window.eval('JSON.stringify(shareStylesFor(' + JSON.stringify(Object.assign({}, LIFT, {bib: Object.assign({}, LIFT.bib, {lead: Object.assign({}, LIFT.bib.lead, {weightLabel: '0 lb'})})})) + ').map(s => s.id))')), ['bib'], 'a bodyweight lead: no poster');
 });
 
