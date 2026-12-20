@@ -2180,3 +2180,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.839 BL-149 (PR, stacked on #472):** the Hybrid Movement program. Maintain fit 61, not 64 (see backlog). Next: BL-153 (Jefferson Curl swap), then BL-150, BL-151, BL-152, BL-147, BL-156.
 - **v3.840 BL-153 (PR, stacked on #473):** osteoporosis swaps Jefferson Curl for Single-Leg RDL on Hybrid; a resting lower back offers Bird Dog. Clinician list. Next: BL-150.
 - **v3.841 BL-150 (PR, stacked on #474):** Hybrid at 1-7 days. Flag: sets logged in the v3.839-v3.840 window with a days-per-week setting other than 4 drop out of view (a migration needs the owner). Next: BL-151.
+- **v3.842 BL-151 (PR, stacked on #475):** Hybrid's kit swaps. The pool includes Bodyweight's and Care's moves. Next: BL-152 v2 (routing).

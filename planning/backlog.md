@@ -9112,7 +9112,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - Low.
   - **No stored-data change.** Swaps write the existing `subSelectionKey`.
 - **What's New:** "Hybrid Movement's swap button now offers the right upgrade for your kit: pull-ups or ring rows with a bar, a double-kettlebell squat with two bells, or dumbbell versions at the gym."
-- **Status:** ready, after BL-149 (can go before or after BL-150). **Slot 97k29.**
+- **Status:** done (v3.842). Beyond the card, to keep every Hybrid row's swaps (review): the pool is built on the Bodyweight pool plus every Care alternative (`SUBSTITUTION_MAP`), the shared home lists apply, Elevated Pike Push-up (the card's own Pike swap) and Wall Slides join the extras, Suitcase Carry swaps back to Farmer's Carry, and Kettlebell Row keeps Table Row. Joining `HOME_SWAP_PROGRAMS` also turns on Nordic Curl's intro dose, which equals Hybrid's 2×3-5 (no change). **Slot 97k29.**
 
 ---
 
