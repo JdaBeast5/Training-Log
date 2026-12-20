@@ -9146,7 +9146,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - with Lower Back resting, the row shows the swap; with no region resting, it doesn't;
   - **sabotage:** remove the condition check, and the first criterion fails.
 - **Clinician:** this is a new safety behaviour. It goes on the reviewing clinician's list when the review document is regenerated.
-- **Status:** ready, after BL-149. **Slot 97k27.**
+- **Status:** done (v3.840). `CONDITION_ROW_SWAPS.hybrid` (osteoporosis: Jefferson Curl → Single-Leg RDL, same sets) runs in `applyExerciseSubs` after the lifter's own swaps, which win. A resting lower back offers Bird Dog (the exercise-auditor's existing "no load on the spine" swap; region override `['Lower Back','Hip']` as its category). Review fix: the row's tag says "(osteoporosis in your profile)", and its swap sheet never offers Jefferson Curl back. **Clinician list:** this is new safety behaviour for the next review document. **Slot 97k27.**
 
 ### BIZ-34 note: Hybrid Movement is free — S (a line in BIZ-34's list and its guard)
 - **Owner's pick (2026-12-13): free**, not Platestep Plus. The draft recommended Plus (`fit-check.md` §4); the owner chose free.

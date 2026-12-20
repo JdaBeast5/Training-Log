@@ -182,7 +182,9 @@ test('BL-73: nothing stored is deleted; the unlisted choice is still in storage 
 
 test('BL-73 sabotage anchor: exactly one applyExerciseSubs swap site', (assert)=>{
   const body = extractFunction(src, 'applyExerciseSubs').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
-  assert.strictEqual((body.match(/__isSubbed: true/g) || []).length, 1, 'one swap site; criterion 1 carries the behaviour');
+  // 2026-12-20 (v3.840, BL-153): + the condition swap (Jefferson Curl -> Single-Leg RDL with osteoporosis), a second, deliberate site after the stored one.
+  assert.strictEqual((body.match(/__isSubbed: true/g) || []).length, 2, 'the stored swap and the condition swap');
+  assert.strictEqual((body.match(/__conditionSwap: rule\.condition/g) || []).length, 1, 'the second site is the condition swap');
 });
 
 // ---- v3.570 (BL-60, audit D-9): substitutes keep the same muscle and joint.
