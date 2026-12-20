@@ -81,6 +81,9 @@ test('sabotage anchor: the exact known set of superset pairs across all programs
     'bodybuilding/d2: DB Curl + Hammer Curl',
     'bodybuilding/d4: Cable Crunch + Hanging Leg Raise',
     'bodybuilding/d5: Leg Extension + Leg Curl',
+    // 2026-12-20 (v3.839, BL-149): Hybrid Movement's four pairs.
+    'hybrid/d2: Kettlebell Overhead Press + Kettlebell Row', 'hybrid/d2: Deficit Push-up + Kettlebell Pullover',
+    'hybrid/d5: Table Row + Pike Push-up', 'hybrid/d5: Kettlebell Curl + Diamond Push-up',
     'powerbuilding/d5: Lateral Raise + Rear Delt Fly',
     'strength/d1: DB Curl + Triceps Pushdown',
     'strength/d4: Lateral Raise + Face Pull',

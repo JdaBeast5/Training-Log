@@ -24,8 +24,9 @@ const [SOURCES] = runSandbox([extractConst(src, 'PROGRAM_SOURCES'), extractConst
 const ENTRIES = Object.entries(SOURCES);
 const norm = s => String(s).replace(/['’]/g, '');
 
-test('REAL data (v3.404): all 55 entries have short citations or a one-line note — never neither', (assert)=>{
-  assert.strictEqual(ENTRIES.length, 55, 'anchor: the real 55 programs and styles');
+// 2026-12-20 (v3.839, BL-149): + Hybrid Movement's PROGRAM_SOURCES entry, 55 -> 56.
+test('REAL data (v3.404): all 56 entries have short citations or a one-line note — never neither', (assert)=>{
+  assert.strictEqual(ENTRIES.length, 56, 'anchor: the real 56 programs and styles');
   for(const [k, v] of ENTRIES){
     assert.ok((v.cites && v.cites.length) || v.citeNote, k);
     if(v.cites) assert.ok(v.cites.length <= 3, k + ': at most three');

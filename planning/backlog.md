@@ -9057,7 +9057,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - **No stored-data change; new key only.**
   - The row order is the one thing that can't be fixed later without a migration, so it's reviewed against §3 before merge.
 - **What's New:** "New program: Hybrid Movement. Kettlebell, calisthenics and full-range strength on one or two kettlebells and a plate. Every session opens with jumps, swings or a bodyweight skill, trains through a full range, loads your end range for mobility, and ends with a short finisher in rounds."
-- **Status:** ready, after BL-148. Name: **Hybrid Movement** (owner, 2026-12-13). **Slot 97k26.**
+- **Status:** done (v3.839). Name: **Hybrid Movement** (owner, 2026-12-13). Changes from the spec, each forced by its own rule: maintain fit is **61, not 64** (64 + the thriving +8 = 72 enters the maintain/thriving picker top 5 over Bodybuilding's 70, against criterion 7); the overview and Day 6's note were tightened to the 70- and 40-word limits; Box Pistol Squat and Tuck L-sit Hold got move keys; `CALISTHENICS_FUNDAMENTALS_PROGRAMS` gained hybrid (the masterclass link's card). Review fixes: `KETTLEBELL_LOADED_ROWS.hybrid` (Goblet Squat, ATG Split Squat, Single-Leg RDL step by bell on Hybrid only, §6 rule 1) and Turkish Get-up `technique:true` (3×1 always read as at the top). Lake & Lauder 2012 is cited without a DOI (none in research.md). **Slot 97k26.**
 
 ---
 

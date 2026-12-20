@@ -106,8 +106,9 @@ test('criterion 1: every built-in program outside the allowlist, every style and
       styleProgramsSeen: [...styleProgramsSeen].sort(), variantProgramsSeen: variantProgramsSeen.size,
       problems: problems.slice(0, 12), problemCount: problems.length});
   `);
-  assert.strictEqual(r.totalPrograms, 25, 'the programs table has 25 keys; a new one must be classified');
-  assert.strictEqual(r.gatedCount, 21, 'iterated 21 programs outside VOLUME_MODIFIER_PROGRAMS');
+  // 2026-12-20 (v3.839, BL-149): + Hybrid Movement, outside VOLUME_MODIFIER_PROGRAMS by design (spec §1): 25 -> 26 keys, 21 -> 22 gated.
+  assert.strictEqual(r.totalPrograms, 26, 'the programs table has 26 keys; a new one must be classified');
+  assert.strictEqual(r.gatedCount, 22, 'iterated 22 programs outside VOLUME_MODIFIER_PROGRAMS');
   assert.deepStrictEqual(r.styleProgramsSeen, ['combat', 'cycling', 'medical', 'watersports', 'yoga'], 'every *_STYLES table was walked');
   assert.strictEqual(r.variantProgramsSeen, 20, 'all 20 gated programs with day-count variants had their variant days walked');
   assert.ok(r.checks > 3000, 'expected thousands of day×goal×week checks, got ' + r.checks);

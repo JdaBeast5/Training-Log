@@ -166,6 +166,16 @@ const PROGRAM_SOURCES = {
     editorNote: 'Power work is deliberately low-volume. A set-volume audit will read this program as under-dosed; that is the point. Adding sets to hit a hypertrophy target would convert power training into conditioning.',
   },
 
+  // v3.839 (BL-149): Hybrid Movement.
+  hybrid: {
+    intro: 'Strength through a full range on minimal kit: kettlebells, bodyweight skills, jumps and carries, with mobility built from loaded end-range work rather than long stretching.',
+    tier: 'school',
+    school: 'Power first, full-range strength second, loaded mobility third, a short finisher last.',
+    primary: 'Alizadeh S, et al. Resistance Training Induces Improvements in Range of Motion: A Systematic Review and Meta-Analysis. Sports Med. 2023;53:707-722. doi:10.1007/s40279-022-01804-x (strength training through a full range improved ROM about as much as stretching). Schumann M, et al. Compatibility of Concurrent Aerobic and Strength Training for Skeletal Muscle Size and Function. Sports Med. 2022;52:601-612. doi:10.1007/s40279-021-01587-7 (cardio in the same session blunts explosive strength most). Lake JP, Lauder MA. Kettlebell swing training improves maximal and explosive strength. J Strength Cond Res. 2012;26(8):2228-2233 (six weeks of swings raised half-squat 1RM and vertical jump).',
+    cites: [{text:'Alizadeh et al. · Sports Med, 2023', doi:'10.1007/s40279-022-01804-x'}, {text:'Schumann et al. · Sports Med, 2022', doi:'10.1007/s40279-021-01587-7'}],
+    editorNote: 'Kettlebell trials are few and small; this program\'s design leans on general strength, ROM and plyometric evidence, with kettlebells as the implement.',
+  },
+
   boxingsc: {
     intro: 'The strength and conditioning that sits behind boxing — rotational power, repeat-effort conditioning and neck work — rather than the boxing itself.',
     tier: 'school',

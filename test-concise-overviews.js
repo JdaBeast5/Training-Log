@@ -53,6 +53,8 @@ const MUST_KEEP = {
   'programs.hyrox': [/compromised running/, /brick intervals/, /harder than a typical endurance plan/],
   'programs.grappling': [/live positional rolling/, /conditioning in its own right/],
   'programs.pilates': [/no ballistic movement/, /not gentle stretching/],
+  // 2026-12-20 (v3.839, BL-149): Hybrid Movement, written within 70 words; the point it must keep.
+  'programs.hybrid': [/jumps, swings or a bodyweight skill/, /full range/, /not maximal size/],
   // v3.319 — martial-art, cycling and yoga styles
   'COMBAT_STYLES.kickboxing': [/without clinch/, /not sparring instruction/],
   'COMBAT_STYLES.boxing': [/head-impact safety/, /take a punch safely/],
@@ -133,7 +135,8 @@ function entries(){
 test('REAL data: every rewritten overview is at most 70 words — all 55 by v3.321', (assert)=>{
   const all = entries();
   const keys = Object.keys(MUST_KEEP);
-  assert.strictEqual(Object.keys(all).length, 55, 'anchor: the real 55 programs and styles');
+  // 2026-12-20 (v3.839, BL-149): + Hybrid Movement, 55 -> 56.
+  assert.strictEqual(Object.keys(all).length, 56, 'anchor: the real 56 programs and styles');
   assert.deepStrictEqual(Object.keys(all).filter(k => !keys.includes(k)), [], 'every overview has been rewritten and listed');
   assert.deepStrictEqual(keys.filter(k => !(k in all)), [], 'anchor: every listed entry exists in the real data');
   const long = keys.map(k => [k, all[k].split(/\s+/).length]).filter(([, n]) => n > 70);
