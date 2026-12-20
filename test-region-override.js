@@ -67,7 +67,8 @@ test('criterion 5: every EXERCISE_REGION_OVERRIDE key is an exerciseInfo key, an
   // 2026-12-08 (v3.786, BL-124): 38 -> 39.
   // 2026-12-08 (v3.790): 39 -> 43.
   // 2026-12-20 (v3.836, BL-154): 45 -> 47, Handstand Hold (wall) and its Light variant flag the wrist.
-  assert.strictEqual(r.keys.length, 47, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s two Handstand Holds (2026-12-20, v3.836)');
+  // 2026-12-20 (v3.838, BL-148): 47 -> 54, the seven kettlebell and floor moves (Hybrid Movement spec §7).
+  assert.strictEqual(r.keys.length, 54, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s two Handstand Holds (2026-12-20, v3.836), plus BL-148\'s seven kettlebell and floor moves (v3.838)');
   assert.deepStrictEqual(r.missing, []);
   // The Care region picker's own option labels (the strings resting regions are stored as).
   const picker = indexOnly.slice(indexOnly.indexOf('<select id="careRegion"'), indexOnly.indexOf('</select>', indexOnly.indexOf('<select id="careRegion"')));
@@ -255,7 +256,8 @@ test('BL-71 criterion 4: every non-carry override returns exactly what v3.524 di
     // v3.790: the neck isometric's Chin Tucks; the vest walk's Bird Dog for a resting lower back.
     'Neck Isometric (hand resistance)@Neck': 'Chin Tucks', 'Vest or Backpack Walk (hands free)@Lower Back': 'Bird Dog'};
   assert.deepStrictEqual(r.out, {...V3524_SNAPSHOT, ...ADDED});
-  assert.deepStrictEqual(r.lists, ["Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry'], 'only the carries use a list');
+  // 2026-12-20 (v3.838, BL-148): the bottoms-up kettlebell carry swaps as the other carries do.
+  assert.deepStrictEqual(r.lists, ['Bottoms-Up Kettlebell Carry', "Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry'], 'only the carries use a list');
 });
 
 test('BL-71 review: the caution escapes the swap name and reason; Bird Dog really is one of Care\'s lower-back moves', (assert)=>{

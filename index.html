@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.837';
+const APP_VERSION = '3.838';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10823,6 +10823,10 @@ const WHATS_NEW = {
   ]},
   '3.837': { headline: 'Deload weeks stay easy', points: [
     'In a deload week, bodyweight and skill lifts no longer suggest moving to a harder variation. "One step easier" still shows when a lift is too hard.',
+  ]},
+  '3.838': { headline: '15 new kettlebell and mobility exercises', points: [
+    '15 new exercises in Learn and the routine builder: kettlebell cleans, presses, rows, curls, get-ups and carries, plus Cossack squats, Jefferson curls, deep split squats, deficit push-ups and Copenhagen planks, each with how-to cues and injury flags.',
+    'Kettlebell Swing is now filed as power work ("3+ RIR · fast") and, with Goblet Squat, has new cues and swaps.',
   ]},
 };
 
@@ -16304,7 +16308,14 @@ const EXERCISE_MOVE = {
   // v3.778 (BL-119): the rebuilt Bodyweight days' new names, as their ladder bases.
   'Table Row':'row', 'Table Row (knees bent)':'row', 'Table Row (feet raised)':'row', 'Towel Door Row':'row',
   'Incline Push-up':'horizontalPress', 'Diamond Push-up':'horizontalPress', 'Split Squat':'lunge',
-  'Single-Leg Glute Bridge':'hinge', 'Single-Leg RDL':'hinge', 'Sliding Leg Curl':'squat', 'Single-Leg Calf Raise':'squat'
+  'Single-Leg Glute Bridge':'hinge', 'Single-Leg RDL':'hinge', 'Sliding Leg Curl':'squat', 'Single-Leg Calf Raise':'squat',
+  // v3.838 (BL-148): the kettlebell and loaded-mobility library. Cossack, Jefferson and the get-up
+  // are `mobility`, which gives them the 45 s mobility rest (restUnitKind).
+  'Kettlebell Swing':'hinge', 'Kettlebell Clean':'hinge', 'Goblet Squat':'squat', 'Double Kettlebell Front Squat':'squat',
+  'ATG Split Squat':'lunge', 'Cossack Squat':'mobility', 'Jefferson Curl':'mobility', 'Kettlebell Overhead Press':'overheadPress',
+  'Kettlebell Row':'row', 'Kettlebell Pullover':'pulldownPullup', 'Deficit Push-up':'horizontalPress', 'Kettlebell Curl':'curl',
+  'Turkish Get-up':'mobility', 'Bottoms-Up Kettlebell Carry':'carry', 'Copenhagen Plank':'corePlank', 'Bear Crawl':'corePlank',
+  'Lateral Bound':'jump'
 };
 
 
@@ -16355,8 +16366,8 @@ const EXERCISE_SUBS = {
   'DB Bench Press': ['Bench Press', 'Push-up'], 'Incline Bench Press': ['Incline DB Press', 'Bench Press'],
   'One-Arm DB Row': ['Barbell Row', 'Chest-Supported Row'], 'T-Bar Row': ['Barbell Row', 'Chest-Supported Row'],
   'Walking Lunge': ['Reverse Lunge', 'Split Squat'], 'Reverse Lunge': ['Split Squat', 'Walking Lunge'],
-  'Goblet Squat': ['Bodyweight Squat', 'Leg Press'], 'Hack Squat': ['Leg Press', 'Back Squat'],
-  'Kettlebell Swing': ['Romanian Deadlift', 'Glute Bridge'], 'Sumo Deadlift': ['Deadlift', 'Romanian Deadlift'],
+  'Goblet Squat': ['Double Kettlebell Front Squat', 'Front Squat'], 'Hack Squat': ['Leg Press', 'Back Squat'],
+  'Kettlebell Swing': ['Kettlebell Clean', 'Power Clean'], /* v3.838 (BL-148): §8's Broad Jump would cross the jump category (BL-67) */ 'Sumo Deadlift': ['Deadlift', 'Romanian Deadlift'],
   'Stiff-Leg Deadlift': ['Romanian Deadlift', 'Deadlift'], 'Shrug': ["Farmer's Carry", 'Face Pull'],
   'Crunch': ['Cable Crunch', 'Dead Bug'], 'Preacher Curl': ['EZ Bar Curl', 'DB Curl'], 'Pec Deck': ['Cable Fly', 'DB Bench Press'],
   'Seated Calf Raise': ['Standing Calf Raise', 'Calf Raise'], 'Dead Hang': ['Pull-ups (or assisted)', "Farmer's Carry"],
@@ -16472,6 +16483,23 @@ const EXERCISE_SUBS = {
   'Tibialis Raise': ['Heel Walk', 'Banded Dorsiflexion'], // v3.570 (BL-60): the shin, not its antagonist
   'Toes-to-Bar': ['Hanging Leg Raise', 'Dragon Flag'],
   'Weighted Sit-up': ['V-Up', 'The Hundred'],
+  // v3.838 (BL-148): the kettlebell and loaded-mobility library, each pair from the same
+  // MUSCLE_GROUP_MAP group (Goblet Squat and Kettlebell Swing are rewritten above).
+  'Kettlebell Clean': ['Kettlebell Swing', 'Power Clean'],
+  'Double Kettlebell Front Squat': ['Goblet Squat', 'Front Squat'],
+  'ATG Split Squat': ['Bulgarian Split Squat', 'Split Squat'],
+  'Cossack Squat': ['Split Squat', 'Bulgarian Split Squat'],
+  'Jefferson Curl': ['Single-Leg RDL', 'Glute Bridge'],
+  'Kettlebell Overhead Press': ['DB Shoulder Press', 'Pike Push-up'],
+  'Kettlebell Row': ['Table Row', 'Chest-Supported Row'],
+  'Kettlebell Pullover': ['Straight-Arm Lat Pulldown', 'Kettlebell Row'],
+  'Deficit Push-up': ['Push-up', 'Decline Push-up'],
+  'Kettlebell Curl': ['DB Curl', 'Hammer Curl'],
+  'Turkish Get-up': ['Side Plank', 'Suitcase Carry'],
+  'Bottoms-Up Kettlebell Carry': ['Suitcase Carry', "Farmer's Carry"],
+  'Copenhagen Plank': ['Side Plank', 'Pallof Press'], // neither trains the adductors; these are only for kit
+  'Bear Crawl': ['Mountain Climbers', 'Plank'],
+  'Lateral Bound': ['Single-Leg Bound', 'Broad Jump'],
 };
 
 // [HOME SWAPS] v3.738 (BL-111, home audit tier (b), owner 2026-12-06) -----------
@@ -34065,7 +34093,7 @@ const RIR_NO_LABEL_CATEGORIES = ['cardio', 'core', 'grapple']; // v3.785 (BL-123
 // held for 5 s, not a set taken near failure.
 // v3.808 (BL-131): the Achilles protocol is a fixed 15 with discomfort
 // expected (Alfredson 1998); its cue carries the pain rule, so no effort label.
-const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop/i;
+const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop|Cossack Squat|Jefferson Curl/i; // v3.838 (BL-148): + the loaded mobility lifts
 // v3.815 (BL-139): a row's own effort target, {kind:'rpe'|'rir', min, max}
 // (RPE 5-10, RIR 0-5), as a label in BL-10's shape; null when absent or invalid.
 function rowEffortTarget(ex){
@@ -55179,6 +55207,14 @@ const EXERCISE_REGION_OVERRIDE = {
   'Toes-to-Bar':           ['Hands/Fingers','Elbow/Wrist','Shoulder','Lower Back'],
   // v3.836 (BL-154): `shoulder`, but a handstand loads the wrists hardest.
   'Handstand Hold (wall)': ['Shoulder','Elbow/Wrist'], 'Handstand Hold (wall) (Light)': ['Shoulder','Elbow/Wrist'],
+  // v3.838 (BL-148, Hybrid Movement spec §7): what the kettlebell and floor moves really load.
+  'Kettlebell Swing': ['Lower Back','Hip','Hands/Fingers'], // `oly` alone flags Shoulder and Knee, and misses Hip and Hands
+  'Kettlebell Clean': ['Lower Back','Hip','Shoulder','Elbow/Wrist','Hands/Fingers'],
+  'Turkish Get-up': ['Shoulder','Elbow/Wrist','Hip','Lower Back'], // `core` alone flags only Lower Back
+  'Bottoms-Up Kettlebell Carry': ['Shoulder','Elbow/Wrist','Hands/Fingers'],
+  'Copenhagen Plank': ['Hip','Knee'],
+  'Bear Crawl': ['Shoulder','Elbow/Wrist','Lower Back'],
+  'Lateral Bound': ['Knee','Hip','Ankle/Foot','Shins'], // `jump` alone misses Hip
 };
 
 // The one place an exercise's body regions are decided (the session heads-up
@@ -55275,6 +55311,10 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   // flagged. On Calisthenics and Bodyweight (the programs with these rows) the shoulder swap
   // was already filtered out by the home pool, so built-in rows offer what they did.
   'Handstand Hold (wall)': null, 'Handstand Hold (wall) (Light)': null,
+  // v3.838 (BL-148): the kettlebell and floor moves' pairs. Flagged with no single swap, except the
+  // bottoms-up carry, which swaps by resting area as the other carries do (BL-71).
+  'Kettlebell Swing': null, 'Kettlebell Clean': null, 'Turkish Get-up': null, 'Copenhagen Plank': null, 'Bear Crawl': null, 'Lateral Bound': null,
+  'Bottoms-Up Kettlebell Carry': [SUB_VEST_CARRY, SUB_BIRD_DOG],
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps
@@ -57774,6 +57814,19 @@ const EXERCISE_MUSCLES = {
   "Plank": {p:[], s:[]},
   "Weighted Sit-up": {p:[], s:[]},
   "Incline Walk": {p:[], s:[]},
+  // v3.838 (BL-148): the kettlebell and loaded-mobility library's hypertrophy-relevant rows.
+  "Kettlebell Swing": {p:['glutes', 'hamstrings'], s:['upper back']},
+  "Kettlebell Clean": {p:['glutes', 'hamstrings'], s:['upper back', 'front delts']},
+  "Goblet Squat": {p:['quads', 'glutes'], s:[]},
+  "Double Kettlebell Front Squat": {p:['quads', 'glutes'], s:['upper back']},
+  "ATG Split Squat": {p:['quads', 'glutes'], s:['hamstrings']},
+  "Cossack Squat": {p:['quads', 'glutes'], s:[]},
+  "Jefferson Curl": {p:['hamstrings'], s:['glutes']},
+  "Kettlebell Overhead Press": {p:['front delts'], s:['triceps', 'side delts']},
+  "Kettlebell Row": {p:['lats', 'upper back'], s:['biceps', 'rear delts']},
+  "Kettlebell Pullover": {p:['lats'], s:['chest', 'triceps']},
+  "Deficit Push-up": {p:['chest'], s:['triceps', 'front delts']},
+  "Kettlebell Curl": {p:['biceps'], s:[]},
 };
 // About 10 hard sets per muscle a week [ACSM26]: the floor. The fill stops at it
 // (a muscle at 25 shows the same full bar as one at 10), and above about 20 one

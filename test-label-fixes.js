@@ -116,13 +116,14 @@ test('UX-107 criteria 1, 2 and 4: Learn\'s tag reads Stretch, Strengthen or Mobi
   assert.strictEqual(tag('Leg Extension'), 'Leg isolation');
   assert.strictEqual(window.exerciseCategoryLabel('core'), 'Core', 'no name: as before');
 });
-test('UX-107 criterion 3: over the whole library, the core mobility moves split 12 Stretch, 12 Strengthen, 76 Mobility (80 before BL-123, 75 before v3.790)', (assert)=>{
+test('UX-107 criterion 3: over the whole library, the core mobility moves split 12 Stretch, 12 Strengthen, 77 Mobility (80 before BL-123, 75 before v3.790, 76 before BL-148)', (assert)=>{
   const [r] = runSandbox(UX107, `const c = {};
     for(const [n, info] of Object.entries(exerciseInfo)) if(info.category === 'core' && EXERCISE_MOVE[n] === 'mobility'){ const l = exerciseCategoryLabel('core', n); c[l] = (c[l] || 0) + 1; }
     __capture.push(c);`);
   // 2026-12-08 (v3.785, BL-123): the 5 grappling drills are `grapple` now, so 80 -> 75.
   // 2026-12-08 (v3.790): + Neck Isometric (hand resistance), untagged like 4-Way Neck Isometric, so 75 -> 76.
-  assert.deepStrictEqual(r, {Stretch: 12, Strengthen: 12, Mobility: 76});
+  // 2026-12-20 (v3.838, BL-148): + Turkish Get-up (`core`, mobility icon for the 45 s rest), so 76 -> 77.
+  assert.deepStrictEqual(r, {Stretch: 12, Strengthen: 12, Mobility: 77});
 });
 test('UX-107 criterion 5: both callers pass the name (real calls, comments stripped)', (assert)=>{
   const strip = t => t.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
