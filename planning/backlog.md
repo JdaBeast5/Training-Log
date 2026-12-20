@@ -9132,7 +9132,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
 - **v2 risk:**
   - The quick start is the first screen a stranger sees, so a contact sheet is required.
   - Hybrid Movement is free (owner, 2026-12-13), so BIZ-34's rule about library programs in the quick start doesn't touch it.
-- **Status:** v1 is part of BL-149; v2 is ready, after BL-151. Hybrid Movement is free (see the BIZ-34 note), so the paywall question above no longer applies. **Slot 97k30.**
+- **Status:** v1 shipped in BL-149; **v2 done (v3.843).** "At home with a kettlebell or dumbbells" routes an experienced lifter to Hybrid when it leads {hybrid, bodyweight, calisthenics, jumprope, mobility}, else exactly as "At home". Review fix: renderProgramRec gives a Hybrid lifter the place 'kettlebell' (Hybrid and the home programs, never a gym one). Flagged: a kettlebell owner routed to a home program is never later offered Hybrid (the answer isn't saved; saving it is a stored-data change). Was: v2 is ready, after BL-151. Hybrid Movement is free (see the BIZ-34 note), so the paywall question above no longer applies. **Slot 97k30.**
 
 ---
 
