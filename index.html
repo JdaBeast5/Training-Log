@@ -42609,8 +42609,14 @@ function isDumbbellExercise(name){
   return /\b(dumbbell|db)\b/i.test(name || '');
 }
 // v3.835 (BL-146): a kettlebell row ("Kettlebell Swing", "Kettlebell Row").
+// v3.839 (BL-149): on a program written for bells, its other bell-loaded rows
+// too (Hybrid Movement spec §6 rule 1: they move up one bell). Only while that
+// program is active, so a Goblet Squat on any other program keeps its steps.
+const KETTLEBELL_LOADED_ROWS = {hybrid: new Set(['Goblet Squat', 'ATG Split Squat', 'Single-Leg RDL'])};
 function isKettlebellExercise(name){
-  return /\bkettlebell\b/i.test(name || '');
+  if(/\bkettlebell\b/i.test(name || '')) return true;
+  const rows = typeof activeProgram !== 'undefined' && KETTLEBELL_LOADED_ROWS[activeProgram];
+  return !!rows && rows.has(name);
 }
 // v3.835 (BL-146): the bell one size above (dir > 0) or below (dir < 0) a
 // display weight, from KETTLEBELL_SIZES in the lifter's unit. A weight between

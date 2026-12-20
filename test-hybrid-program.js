@@ -95,6 +95,34 @@ test('criterion 6: the week-5 deload turns Swing 5×10 into 3×10, Goblet 4×6-1
   assert.deepStrictEqual(r, {swing: '3×10', goblet: '2×6-12', rounds: 2});
 });
 
+// Review fixes: spec §6 rule 1 (the bell-loaded rows move up one bell on this
+// program only) and the get-up's 3×1 never earning an automatic load push.
+const BELL = ["var loadSuggestionMode = 'progression'; var selectedLogDate = '2026-12-20'; var weightUnit = 'kg'; var equipmentProfile = null;",
+  ...load(['exerciseInfo', 'KETTLEBELL_SIZES', 'KETTLEBELL_LOADED_ROWS', 'isKettlebellExercise', 'kettlebellNextSize', 'BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS', 'BARBELL_EXERCISES',
+    'getEquipment', 'isBarbellExercise', 'isDumbbellExercise', 'snapToLoadable', 'toDisplayWeight', 'toCanonicalLb', 'trimUnitNum', 'fmtWeight', 'LB_PER_KG',
+    'CATEGORY_LOAD_INCREMENT', 'LOAD_INCREMENT_SCALE', 'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'estimated1RM', 'rpeAdjustedE1RM', 'RPE_E1RM_LOOKBACK_SESSIONS',
+    'recentBestE1RM', 'analyzeProgressionSignal', 'roundToIncrement', 'smallestLoadStep', 'capClinicalRpeLoad', 'computeSuggestedSet'])];
+const bellRow = (program, name, sets, cat, kg, reps) => runSandbox(BELL, `var activeProgram = ${JSON.stringify(program)};
+  const lb = toCanonicalLb(${kg}); const s = {weight: lb, reps: ${reps}, minRepsAtTop: ${reps}, sets: [{weight: lb, reps: ${reps}}]};
+  const ex = {name: ${JSON.stringify(name)}, sets: ${JSON.stringify(sets)}};
+  const sig = analyzeProgressionSignal([s, s], ex, ${JSON.stringify(cat)}, activeProgram);
+  const sug = sig ? computeSuggestedSet({weight: lb, reps: ${reps}}, sig, false, ${JSON.stringify(cat)}, ex, {weight: lb, reps: ${reps}}, null, null) : null;
+  __capture.push({type: sig && sig.type, msg: sig && sig.message, w: sug && sug.weight});`)[0];
+test('review fix (spec §6 rule 1): on Hybrid, Goblet Squat at the top of 4×6-12 at 16 kg moves up one bell to 18 kg; on Strength it keeps its plain step', (assert)=>{
+  const h = bellRow('hybrid', 'Goblet Squat', '4×6-12', 'squat', 16, 12);
+  assert.strictEqual(h.type, 'increase');
+  assert.ok(/the 18 kg bell/.test(h.msg), h.msg);
+  assert.strictEqual(h.w, 18);
+  const st = bellRow('strength', 'Goblet Squat', '4×6-12', 'squat', 16, 12);
+  assert.ok(!/bell/.test(st.msg), 'not a bell off Hybrid: ' + st.msg);
+  const sl = bellRow('hybrid', 'Single-Leg RDL', '3×8-12/leg', 'hinge', 12, 12);
+  assert.strictEqual(sl.w, 14, 'Single-Leg RDL: 12 to 14 kg');
+});
+test('review fix: the Turkish Get-up (3×1/side) is technique work, so two sessions "at the top" never push its load', (assert)=>{
+  const r = bellRow('hybrid', 'Turkish Get-up', '3×1/side', 'core', 12, 1);
+  assert.strictEqual(r.type, null, JSON.stringify(r));
+});
+
 // Criterion 7: the real scoring with and without hybrid in the tables.
 const SCORE = ["var activeProgram = 'strength'; var savedBodyGoal = undefined; var userProfile = {}; function getCurrentTrendStatus(){ return Promise.resolve(null); }",
   ...load(['programs', 'PROGRAM_FIT_SCORES', 'HIGH_INTENSITY_PROGRAMS', 'RECOVERY_FRIENDLY_PROGRAMS', 'TREND_INTENSITY_BOOST', 'TREND_INTENSITY_CUT', 'TREND_RECOVERY_BOOST',
