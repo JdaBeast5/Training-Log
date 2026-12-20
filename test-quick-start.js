@@ -263,11 +263,14 @@ test('BL-152 v2: the third "where" answer; 1-3 years + performance routes to Hyb
   assert.strictEqual(await w2.eval(`quickStartProgram({...userProfile, goal: 'performance'}, 4, 'kettlebell', '1to3')`), 'hybrid');
   assert.strictEqual(await w2.eval(`quickStartProgram({...userProfile, goal: 'performance'}, 4, 'kettlebell', 'new')`), 'bodyweight');
   assert.strictEqual(await w2.eval(`quickStartProgram({...userProfile, goal: 'lose'}, 4, 'kettlebell', '3plus')`), 'jumprope', 'lose: Jump Rope (95) outscores Hybrid (78), so the card\'s rule picks it');
-  const allowed = ['hybrid', 'bodyweight', 'calisthenics', 'jumprope', 'mobility'];
+  // Review fix: when Hybrid doesn't lead, the answer routes exactly as "At home" does.
   for(const goal of GOALS) for(const exp of ['1to3', '3plus']){
     const k = await w2.eval(`quickStartProgram({...userProfile, goal: '${goal}'}, 4, 'kettlebell', '${exp}')`);
-    assert.ok(allowed.includes(k), `${goal}/${exp} → ${k}`);
+    const home = await w2.eval(`quickStartProgram({...userProfile, goal: '${goal}'}, 4, 'home', '${exp}')`);
+    assert.ok(k === 'hybrid' || k === home, `${goal}/${exp} → ${k} (home: ${home})`);
   }
+  // Review fix: a Hybrid lifter's later suggestions keep to Hybrid and the home programs (never a gym one).
+  assert.deepStrictEqual(['hybrid', 'bodyweight', 'athletic', 'strength'].map(k => w2.eval(`quickStartAllows('${k}', 4, 'kettlebell')`)), [true, true, false, false]);
   const w3 = boot(); await w3.__boot;
   for(const v of ['performance', '4']) [...w3.document.querySelectorAll('#quickStartOptions .quick-start-option')].find(b => b.dataset.value === v).click();
   const labels = [...w3.document.querySelectorAll('#quickStartOptions .quick-start-option')].map(b => b.textContent.trim());
