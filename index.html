@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.842';
+const APP_VERSION = '3.843';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10842,6 +10842,9 @@ const WHATS_NEW = {
   '3.842': { headline: 'Hybrid Movement swaps fit your kit', points: [
     'Hybrid Movement\'s swap button now offers the right upgrade for your kit: pull-ups or ring rows with a bar, a double-kettlebell squat with two bells, or dumbbell versions at the gym.',
   ]},
+  '3.843': { headline: 'A quick-start answer for kettlebell owners', points: [
+    'New to the app? "Where do you train?" now has "At home with a kettlebell or dumbbells". Experienced lifters with a performance-style goal start on Hybrid Movement; beginners still start on Bodyweight.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12171,7 +12174,8 @@ function hideUserPicker(){
 function quickStartSteps(){ return [
   {key: 'goal', title: 'What\'s your goal?', options: Object.entries(GOAL_LABELS).map(([value, label]) => ({value, label}))},
   {key: 'days', title: 'How many days a week can you train?', options: [2, 3, 4, 5, 6].map(n => ({value: n, label: `${n} days`}))},
-  {key: 'where', title: 'Where do you train?', options: [{value: 'gym', label: 'At a gym'}, {value: 'home', label: 'At home, bodyweight'}]},
+  {key: 'where', title: 'Where do you train?', options: [{value: 'gym', label: 'At a gym'}, {value: 'home', label: 'At home, bodyweight'},
+    {value: 'kettlebell', label: 'At home with a kettlebell or dumbbells'}]}, // v3.843 (BL-152 v2, owner 2026-12-13)
   // v3.755 (BL-86, owner A; exercise-auditor 2026-12-06): experience, saved on the profile.
   {key: 'experience', title: 'How long have you been strength training?', options: [{value: 'new', label: 'New to it'}, {value: 'under1', label: 'Under a year'},
     {value: '1to3', label: '1–3 years'}, {value: '3plus', label: '3+ years'}]},
@@ -12191,11 +12195,24 @@ function quickStartDays(days, experience){ return experience === 'new' && days >
 const QUICK_START_HOME_PROGRAMS = new Set(['bodyweight', 'calisthenics', 'jumprope', 'mobility', 'yoga', 'pilates', 'desk']);
 function quickStartAllows(key, days, where){
   if(!programs[key] || key === 'medical' || isCustomProgramKey(key)) return false;
-  if(where === 'gym' ? !VOLUME_MODIFIER_PROGRAMS.has(key) : !QUICK_START_HOME_PROGRAMS.has(key)) return false;
+  // v3.843 (BL-152 v2): 'kettlebell' (a Hybrid lifter's place) allows Hybrid and the home programs.
+  const fits = where === 'gym' ? VOLUME_MODIFIER_PROGRAMS.has(key)
+    : where === 'kettlebell' ? (key === 'hybrid' || QUICK_START_HOME_PROGRAMS.has(key)) : QUICK_START_HOME_PROGRAMS.has(key);
+  if(!fits) return false;
   return !(key === 'bodybuilding' && days <= 3);
 }
+// v3.843 (BL-152 v2): "At home with a kettlebell or dumbbells". An experienced
+// lifter gets Hybrid Movement when it scores best of these for their goal;
+// otherwise the answer routes exactly as "At home" does. Beginners still get
+// Bodyweight (BL-86).
+const QUICK_START_KETTLEBELL_PROGRAMS = ['hybrid', 'bodyweight', 'calisthenics', 'jumprope', 'mobility'];
 async function quickStartProgram(p, days, where, experience){
   if(QUICK_START_BEGINNER.has(experience)) return where === 'gym' ? 'strength' : 'bodyweight'; // v3.755 (BL-86)
+  if(where === 'kettlebell'){
+    const scores = await scoreAllPrograms(p);
+    if(programs.hybrid && QUICK_START_KETTLEBELL_PROGRAMS.every(k => !programs[k] || scores.hybrid >= scores[k])) return 'hybrid';
+    where = 'home';
+  }
   const rec = await recommendProgram(p);
   if(quickStartAllows(rec.key, days, where)) return rec.key;
   const scores = await scoreAllPrograms(p);
@@ -44343,7 +44360,8 @@ async function renderProgramRec(trendStatus){
     try{ first = earliestTrainingDate(await readExCorpus()); }catch(e){}
     if(!first || (new Date(getTodayKey() + 'T00:00:00') - new Date(first + 'T00:00:00')) / 86400000 < PROGRAM_REC_QUIET_DAYS){ el.innerHTML = ''; return; }
   }
-  const place = VOLUME_MODIFIER_PROGRAMS.has(activeProgram) ? 'gym' : QUICK_START_HOME_PROGRAMS.has(activeProgram) ? 'home' : null;
+  const place = VOLUME_MODIFIER_PROGRAMS.has(activeProgram) ? 'gym' : QUICK_START_HOME_PROGRAMS.has(activeProgram) ? 'home'
+    : activeProgram === 'hybrid' ? 'kettlebell' : null; // v3.843 (BL-152 v2): a Hybrid lifter is never steered to a gym program
   const beginner = QUICK_START_BEGINNER.has(p.experience);
   const allow = !p.experience ? null : k => (!place || quickStartAllows(k, daysPerWeekPref || 4, place))
     && !(beginner && (HIGH_INTENSITY_PROGRAMS.includes(k) || k === 'bodybuilding'));
