@@ -46,7 +46,7 @@ function boot({users = [], create = 'Alex', stored = {}, activityDates = null} =
   const chunks = [extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'), extractConst(src, 'GOAL_LABELS'), extractConst(src, 'programs'), extractConst(src, 'PROGRAM_FIT_SCORES'),
     extractConst(src, 'HIGH_INTENSITY_PROGRAMS'), extractConst(src, 'RECOVERY_FRIENDLY_PROGRAMS'), extractConst(src, 'TREND_INTENSITY_BOOST'), extractConst(src, 'TREND_INTENSITY_CUT'),
     extractConst(src, 'TREND_RECOVERY_BOOST'), extractConst(src, 'CURRENT_PROGRAM_TREND_BOOST'), extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
-    extractConst(src, 'STYLE_KEY_FOR_PROGRAM'), extractConst(src, 'STYLE_RECOMMENDATIONS'), extractConst(src, 'NEW_PROFILE_SESSION_KEY'), extractConst(src, 'QUICK_START_HOME_PROGRAMS'), extractConst(src, 'QUICK_START_BEGINNER'), extractConst(src, 'QUICK_START_NEW_MAX_DAYS') /* 2026-12-07 (v3.755, BL-86) */,
+    extractConst(src, 'STYLE_KEY_FOR_PROGRAM'), extractConst(src, 'STYLE_RECOMMENDATIONS'), extractConst(src, 'NEW_PROFILE_SESSION_KEY'), extractConst(src, 'QUICK_START_HOME_PROGRAMS'), extractConst(src, 'QUICK_START_BEGINNER'), extractConst(src, 'QUICK_START_NEW_MAX_DAYS') /* 2026-12-07 (v3.755, BL-86) */, extractConst(src, 'QUICK_START_KETTLEBELL_PROGRAMS') /* 2026-12-20 (v3.843, BL-152 v2) */,
     extractConst(src, 'RB_CHEVRON') /* 2026-12-07 (v3.745, UX-74): step 1's "I have my own routine" row draws it */, 'function openRoutineBuilder(from){ window.__builderOpened = from; }',
     ...['rawGet', 'rawSet', 'getUserList', 'setUserList', 'escapeHtml', 'showUserPicker', 'hideUserPicker', 'isCustomProgramKey', 'saveProfile', 'loadProfile',
       'saveDaysPerWeekPref', 'saveActiveProgram', 'scoreAllPrograms', 'recommendStyle', 'recommendProgram',
@@ -250,6 +250,28 @@ test('BL-86: New on 6 days saves 4 days, Strength & Size, the profile\'s experie
   assert.strictEqual(u.eval('daysPerWeekPref'), 6);
   assert.strictEqual(u.eval('activeProgram'), 'strength');
   assert.strictEqual(u.__reloaded, true, 'no note: straight in');
+});
+
+// ---- v3.843 (BL-152 v2, owner 2026-12-13): "At home with a kettlebell or dumbbells".
+// Real quick-start UI (the third option is tapped) and the real quickStartProgram.
+// Sabotage: drop the kettlebell branch, and the performance case lands on a home program.
+test('BL-152 v2: the third "where" answer; 1-3 years + performance routes to Hybrid Movement, New to Bodyweight; gym and home unchanged', async (assert)=>{
+  const w = boot(); await w.__boot;
+  await answer(w, 'performance', 4, 'kettlebell', '1to3');
+  assert.strictEqual(w.eval('activeProgram'), 'hybrid', 'tapped through the real quick start');
+  const w2 = boot(); await w2.__boot;
+  assert.strictEqual(await w2.eval(`quickStartProgram({...userProfile, goal: 'performance'}, 4, 'kettlebell', '1to3')`), 'hybrid');
+  assert.strictEqual(await w2.eval(`quickStartProgram({...userProfile, goal: 'performance'}, 4, 'kettlebell', 'new')`), 'bodyweight');
+  assert.strictEqual(await w2.eval(`quickStartProgram({...userProfile, goal: 'lose'}, 4, 'kettlebell', '3plus')`), 'jumprope', 'lose: Jump Rope (95) outscores Hybrid (78), so the card\'s rule picks it');
+  const allowed = ['hybrid', 'bodyweight', 'calisthenics', 'jumprope', 'mobility'];
+  for(const goal of GOALS) for(const exp of ['1to3', '3plus']){
+    const k = await w2.eval(`quickStartProgram({...userProfile, goal: '${goal}'}, 4, 'kettlebell', '${exp}')`);
+    assert.ok(allowed.includes(k), `${goal}/${exp} → ${k}`);
+  }
+  const w3 = boot(); await w3.__boot;
+  for(const v of ['performance', '4']) [...w3.document.querySelectorAll('#quickStartOptions .quick-start-option')].find(b => b.dataset.value === v).click();
+  const labels = [...w3.document.querySelectorAll('#quickStartOptions .quick-start-option')].map(b => b.textContent.trim());
+  assert.deepStrictEqual(labels, ['At a gym', 'At home, bodyweight', 'At home with a kettlebell or dumbbells']);
 });
 
 run();
