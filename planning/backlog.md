@@ -9019,7 +9019,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - **No stored-data change.**
   - The one shared edit is `RIR_NO_LABEL_NAME`. It's exact names, so no existing row loses its label (the test asserts Goblet Squat and every existing `lunge`/`hinge` slot keep theirs).
 - **What's New:** "17 new exercises in Learn and the routine builder: kettlebell swings, cleans, presses, rows, get-ups and carries, plus Cossack squats, Jefferson curls, deep split squats, deficit push-ups and Copenhagen planks, each with how-to cues and injury flags."
-- **Status:** ready, after BL-146. **Slot 97k25.**
+- **Status:** needs-owner (builder, 2026-12-20). **Two of the 17 already exist:** BL-143 (v3.816, the day after this spec) added `Kettlebell Swing` as `hinge` (subs Romanian Deadlift, Glute Bridge) and `Goblet Squat` (subs Bodyweight Squat, Leg Press), each with its own cues. §8 wants Swing as `oly` with new cues and subs, and Goblet Squat with new cues and subs. Moving Swing to `oly` changes it for anyone who already uses it: its label goes from "1–3 RIR" to "3+ RIR · fast", and its weekly sets count under Full Body / Power instead of Posterior Chain (the new `EXERCISE_MUSCLES` row still credits glutes and hamstrings). **Question: (a) replace both entries as §8 says (recommended: the program needs Swing as power work), or (b) keep BL-143's entries and add the other 15, with criteria 4 and 5 for Swing re-pinned to `hinge`?** The concise-cues counts are now 380 → 397 and 1150 → 1201 (a), or 380 → 395 and 1150 → 1195 (b). **Slot 97k25.**
 
 ---
 
@@ -9178,7 +9178,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - with Elbow/Wrist resting, a Handstand Hold row is flagged; with only Knee resting, it isn't;
   - Shoulder resting still flags it;
   - **sabotage:** drop the override, and the first criterion fails.
-- **Status:** ready. **Slot 97k32.**
+- **Status:** done (v3.836). Review fix: the Light variant (`Handstand Hold (wall) (Light)`, the low and technique days) got the same pair. Built-in rows offer the swap they did before: the home pool already filtered the shoulder swap out on Calisthenics and Bodyweight. Flagged: in a custom routine, a resting shoulder no longer gets Isometric Shoulder Hold on a handstand row. **Slot 97k32.**
 
 ### BL-155: No "try the harder variation" in a deload week — S
 - **Why:** `ladderStep` can suggest the next rung during the lighter deload week. That works against the deload's intent.
