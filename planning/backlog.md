@@ -9080,7 +9080,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - Low.
   - **No stored-data change.** The variant keys are new, under a new program.
 - **What's New:** "Hybrid Movement now fits 1 to 7 days a week: full-body sessions at 1-3 days, upper/lower at 4, and a skill-and-engine day at 5 and up."
-- **Status:** ready, after BL-149. **Slot 97k28.**
+- **Status:** done (v3.841). The 4-day plan's days are copied into the 5-7 plans from `programs.hybrid` (relabelled). **Flagged (review):** v3.839 put Hybrid live without variants, so anyone with a days-per-week setting other than 4 who logged Hybrid sets before this merges has them under `ex:hybrid:dN:i`; once this ships the app reads `ex:hybrid:vN:…`, and those sets drop out of view (nothing is deleted). Exposure: from 19:33 UTC on 2026-12-20 until this merges. A relocation migration is a stored-data change, so it waits for the owner. **Slot 97k28.**
 
 ---
 
