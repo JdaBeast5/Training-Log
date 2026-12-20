@@ -303,7 +303,7 @@ test('BL-92 criterion 4: a body-goal focus row is still never swapped, even with
 // SUBSTITUTION_MAP. Sabotage: drop the pool filter in swapOptionsFor, and the
 // sweep and the Push-up criterion fail.
 const SWAP_CHUNKS = [extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), extractConst(src, 'EXERCISE_SUBS'),
-  ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HYBRID_POOL_EXTRAS' /* 2026-12-20 (v3.842, BL-151) */, 'HOME_EXERCISE_SUBS_SHARED', 'HOME_EXERCISE_SUBS'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
+  ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HYBRID_POOL_EXTRAS', 'SUBSTITUTION_MAP' /* 2026-12-20 (v3.842, BL-151) */, 'HOME_EXERCISE_SUBS_SHARED', 'HOME_EXERCISE_SUBS'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
   extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {consts: false}), ...['homeSwapPool', 'swapOptionsFor', 'slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog',
     'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners', 'openExerciseSubModal', 'applyExerciseSubs',
     'ladderOf', 'listedSubsFor'].map(f => extractFunction(src, f)), extractConst(src, 'PROGRESSION_LADDERS')]; // ladderOf, listedSubsFor: 2026-12-07 (v3.766, BL-44)
@@ -395,6 +395,22 @@ test('BL-151 criterion 3 (sweep): no Hybrid swap list, on any day of any plan, h
     return JSON.stringify(out); })()`));
   assert.ok(r.rows > 100 && r.listed > 20, JSON.stringify(r));
   assert.deepStrictEqual(r.bad, []);
+});
+
+test('BL-151 review: no Hybrid row that had swaps at v3.841 loses them; Care\'s injury swaps still resolve on Hybrid; the Nordic intro dose is the row as written', async (assert)=>{
+  const p = picker('hybrid');
+  const r = JSON.parse(p.w.eval(`(() => { const names = new Set(); const add = days => Object.values(days || {}).forEach(d => (d.exercises || []).forEach(e => names.add(e.name)));
+    add(programs.hybrid.days); Object.values(PROGRAM_DAY_COUNT_VARIANTS.hybrid || {}).forEach(v => add(v.days));
+    const lost = [...names].filter(n => (EXERCISE_SUBS[n] || []).length && !swapOptionsFor(n, 'hybrid'));
+    const nordic = []; add(programs.hybrid.days); Object.values(programs.hybrid.days).forEach(d => (d.exercises || []).forEach(e => { if(e.name === 'Nordic Curl') nordic.push(e.sets); }));
+    return JSON.stringify({lost, suitcase: swapOptionsFor('Suitcase Carry', 'hybrid'), kbRow: swapOptionsFor('Kettlebell Row', 'hybrid'), nordic}); })()`));
+  assert.deepStrictEqual(r.lost, [], 'rows whose swap button would vanish');
+  assert.deepStrictEqual(r.suitcase, ["Farmer's Carry"]);
+  assert.ok(r.kbRow.includes('Table Row'));
+  assert.deepStrictEqual(r.nordic, ['2×3-5'], 'the same as LADDER_INTRO_DOSES (2×3-5), so the intro dose changes nothing on Hybrid');
+  // Care's injury swap for every category is the same on Hybrid as with no pool (before BL-151, Hybrid had none).
+  const care = JSON.parse(p.w.eval(`JSON.stringify(Object.keys(SUBSTITUTION_MAP).map(c => { const pool = homeSwapPool('hybrid'); const sub = SUBSTITUTION_MAP[c]; return [c, sub.alts.find(a => pool.has(a)) || null, sub.alts[0]]; }))`));
+  for(const [c, got, want] of care) assert.strictEqual(got, want, c);
 });
 
 test('BL-151 criterion 4: the Bodyweight and Calisthenics pools are unchanged by the Hybrid pool', async (assert)=>{

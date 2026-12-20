@@ -16607,7 +16607,8 @@ const HOME_SWAP_PROGRAMS = ['bodyweight', 'calisthenics', 'hybrid']; // v3.842 (
 // v3.842 (BL-151): Hybrid Movement's kit tiers (spec §2): a bar or rings, two bells, dumbbells or a gym.
 const HYBRID_POOL_EXTRAS = ['Pull-ups (or assisted)', 'Negative Pull-up', 'Chin-up', 'Inverted Row', 'Dip (Bar/Ring)', 'Hanging Leg Raise',
   'Front Squat', 'DB Shoulder Press', 'Chest-Supported Row', 'DB Curl', 'Power Clean', 'Double Kettlebell Front Squat',
-  'Elevated Pike Push-up']; // the card's own Pike Push-up swap, so its list stays inside the pool
+  'Elevated Pike Push-up', // the card's own Pike Push-up swap, so its list stays inside the pool
+  'Wall Slides']; // Shoulder CARs' no-equipment swap (a wall), which it offered before
 const HOME_POOL_EXTRAS = ['Wall Push-up', 'Push-up (partial range)', 'Sit-to-Stand', 'Scapular Retraction', 'Bird Dog',
   'Clamshell', 'Single-Leg Calf Raise', // v3.739 (BL-112): the home body-goal rows' floor moves
   // v3.775 (BL-118): the new home rungs
@@ -16635,9 +16636,9 @@ const HOME_EXERCISE_SUBS = {
   bodyweight: {...HOME_EXERCISE_SUBS_SHARED, 'Triceps Dip': ['Decline Push-up', 'Push-up']},
   calisthenics: {...HOME_EXERCISE_SUBS_SHARED, 'Triceps Dip': ['Dip (Bar/Ring)', 'Push-up']},
   // v3.842 (BL-151): the upgrade for your kit on each minimal-kit row (spec §2).
-  hybrid: {
+  hybrid: {...HOME_EXERCISE_SUBS_SHARED, // the home lists Bodyweight uses (Nordic Curl -> Glute Bridge), as Calisthenics does
     'Table Row': ['Pull-ups (or assisted)', 'Inverted Row'],
-    'Kettlebell Row': ['Chin-up', 'Chest-Supported Row'],
+    'Kettlebell Row': ['Chin-up', 'Chest-Supported Row', 'Table Row'], // Table Row: the no-bell option it offered before
     'Pike Push-up': ['Dip (Bar/Ring)', 'Elevated Pike Push-up'],
     'Tuck L-sit Hold': ['Hanging Leg Raise'],
     'Goblet Squat': ['Double Kettlebell Front Squat', 'Front Squat'],
@@ -16645,6 +16646,7 @@ const HOME_EXERCISE_SUBS = {
     'Kettlebell Curl': ['DB Curl'],
     'Kettlebell Clean': ['Power Clean'],
     "Farmer's Carry": ['Suitcase Carry'],
+    'Suitcase Carry': ["Farmer's Carry"], // and back
   },
 };
 let _homeSwapPools = null;
@@ -16659,7 +16661,10 @@ function homeSwapPool(program){
     };
     const bodyweight = new Set([...namesOf('bodyweight'), ...HOME_POOL_EXTRAS]);
     _homeSwapPools = {bodyweight, calisthenics: new Set([...bodyweight, ...namesOf('calisthenics')]),
-      hybrid: new Set([...namesOf('hybrid'), ...(typeof HYBRID_POOL_EXTRAS !== 'undefined' ? HYBRID_POOL_EXTRAS : [])])}; // v3.842 (BL-151): its own days and variants, plus the kit tiers (guarded for suites' sandboxes)
+      // v3.842 (BL-151): on top of the Bodyweight pool (as Calisthenics), so its floor and Care moves stay; then its own days and the kit tiers (guarded for suites' sandboxes).
+      // Plus every Care injury alternative (SUBSTITUTION_MAP), so a resting region's swap on Hybrid is what it was before BL-151.
+      hybrid: new Set([...bodyweight, ...namesOf('hybrid'), ...(typeof HYBRID_POOL_EXTRAS !== 'undefined' ? HYBRID_POOL_EXTRAS : []),
+        ...(typeof SUBSTITUTION_MAP !== 'undefined' ? Object.values(SUBSTITUTION_MAP).flatMap(v => v.alts) : [])])};
   }
   return _homeSwapPools[program];
 }
