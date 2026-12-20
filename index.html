@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.839';
+const APP_VERSION = '3.840';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10832,6 +10832,9 @@ const WHATS_NEW = {
     'Kettlebell, calisthenics and full-range strength on one or two kettlebells and a plate; a pull-up bar helps.',
     'Each session: jumps, swings or a bodyweight skill first, then full-range strength, loaded mobility, and a short finisher in rounds.',
     'Find it under Training program. Pick 1 to 7 days a week once the next update lands.',
+  ]},
+  '3.840': { headline: 'Jefferson Curl steps aside when it should', points: [
+    'On Hybrid Movement, if your profile lists osteoporosis, the Jefferson Curl shows as a Single-Leg RDL instead, with no loaded forward bending. With your lower back marked as resting in Care, it suggests Bird Dog.',
   ]},
 };
 
@@ -32928,6 +32931,11 @@ function subVariantOf(ex){
 // name is a library exercise (BL-90 matches the case) swaps like any other;
 // its key stays c-<slug> (slotIdOf reads __originalName). Body-goal focus
 // rows are the app's choice, not the lifter's, so they are never swapped.
+// v3.840 (BL-153, owner 2026-12-13): a row a flagged condition rules out shows
+// its swap at render time. Nothing is stored; the set log is stamped with the
+// name actually done (as any swap). A swap the lifter chose themselves wins.
+// Osteoporosis: no loaded forward bending (Hybrid Movement spec §7).
+const CONDITION_ROW_SWAPS = {hybrid: [{condition: 'osteoporosis', from: 'Jefferson Curl', to: 'Single-Leg RDL'}]};
 async function applyExerciseSubs(exercises, program, dayId){
   await Promise.all(exercises.map(async (ex, i)=>{
     if(!ex || ex.isBodyGoalFocus) return;
@@ -32953,6 +32961,15 @@ async function applyExerciseSubs(exercises, program, dayId){
       delete exercises[i].rest; delete exercises[i].effort; delete exercises[i].note;
     }
   }));
+  // v3.840 (BL-153): after the lifter's own swaps, so theirs wins. Guarded for suites that extract this function alone.
+  const rules = typeof CONDITION_ROW_SWAPS !== 'undefined' && CONDITION_ROW_SWAPS[program];
+  if(rules && typeof activeConditionKeys === 'function'){
+    const flagged = activeConditionKeys();
+    exercises.forEach((ex, i)=>{
+      const rule = ex && rules.find(r=> r.from === ex.name && flagged.includes(r.condition));
+      if(rule) exercises[i] = {...ex, name: rule.to, __originalName: ex.__originalName || ex.name, __isSubbed: true, __conditionSwap: rule.condition};
+    });
+  }
 }
 
 function workoutKey(date, program, dayId){
@@ -55317,6 +55334,7 @@ const EXERCISE_REGION_OVERRIDE = {
   'Copenhagen Plank': ['Hip','Knee'],
   'Bear Crawl': ['Shoulder','Elbow/Wrist','Lower Back'],
   'Lateral Bound': ['Knee','Hip','Ankle/Foot','Shins'], // `jump` alone misses Hip
+  'Jefferson Curl': ['Lower Back','Hip'], // v3.840 (BL-153): as its `hinge` category, listed so its own swap applies
 };
 
 // The one place an exercise's body regions are decided (the session heads-up
@@ -55417,6 +55435,8 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   // bottoms-up carry, which swaps by resting area as the other carries do (BL-71).
   'Kettlebell Swing': null, 'Kettlebell Clean': null, 'Turkish Get-up': null, 'Copenhagen Plank': null, 'Bear Crawl': null, 'Lateral Bound': null,
   'Bottoms-Up Kettlebell Carry': [SUB_VEST_CARRY, SUB_BIRD_DOG],
+  // v3.840 (BL-153): a resting lower back swaps the loaded forward bend for Bird Dog (no load on the spine).
+  'Jefferson Curl': SUB_BIRD_DOG,
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps
