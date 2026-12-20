@@ -9188,7 +9188,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - a `down` signal is unchanged in a deload week;
   - this affects Bodyweight, Calisthenics and Hybrid Movement; Medical and Senior already return `null`;
   - **sabotage:** remove the deload check, and the second case fails.
-- **Status:** ready. **Slot 97k33.**
+- **Status:** done (v3.837). `ladderStep(ex, log, program, inDeload)`; renderWorkout passes `inDeloadWeek`. Also held back in a deload week: BL-11's "Ready for a harder variation", the badge's next fallback, which would otherwise say the same thing. Flagged: BL-11's "try N reps per set" still shows in a deload week (out of this item's scope). **Slot 97k33.**
 
 ### BL-156: Plyo Push-up is filed as a throw (explosive), not a push — S
 - **Why:** as `push` it gets "1–3 RIR" and strength-length rest (240 s at 3×5), where explosive work gets "3+ RIR · fast". `throw` is the explosive upper-body category Med Ball Chest Pass already uses.
