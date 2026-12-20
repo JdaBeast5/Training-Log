@@ -303,7 +303,7 @@ test('BL-92 criterion 4: a body-goal focus row is still never swapped, even with
 // SUBSTITUTION_MAP. Sabotage: drop the pool filter in swapOptionsFor, and the
 // sweep and the Push-up criterion fail.
 const SWAP_CHUNKS = [extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), extractConst(src, 'EXERCISE_SUBS'),
-  ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HOME_EXERCISE_SUBS_SHARED', 'HOME_EXERCISE_SUBS'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
+  ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HYBRID_POOL_EXTRAS', 'SUBSTITUTION_MAP' /* 2026-12-20 (v3.842, BL-151) */, 'HOME_EXERCISE_SUBS_SHARED', 'HOME_EXERCISE_SUBS'].map(n => extractConst(src, n)), 'let _homeSwapPools = null;',
   extractConst(src, 'DAYS_PER_WEEK_PROGRAMS'), extractConst(src, 'DAYS_PER_WEEK_STYLE_CONTAINERS'), ...exKeyChunks(src, {consts: false}), ...['homeSwapPool', 'swapOptionsFor', 'slugifyExerciseName', 'slotIdOf', 'exKey', 'subSelectionKey', 'subVariantOf', 'normalizeExEntry', 'getExLog',
     'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners', 'openExerciseSubModal', 'applyExerciseSubs',
     'ladderOf', 'listedSubsFor'].map(f => extractFunction(src, f)), extractConst(src, 'PROGRESSION_LADDERS')]; // ladderOf, listedSubsFor: 2026-12-07 (v3.766, BL-44)
@@ -362,6 +362,63 @@ test('BL-111 criterion 2: Bodyweight Push-up lists Default, Decline Push-up and 
 test('BL-111 criterion 3: on strength, Push-up still lists Bench Press and Decline Push-up (unchanged)', async (assert)=>{
   // 2026-12-07 (v3.766, BL-44): the library swaps are unchanged and lead; the ladder's rungs follow (its criterion 1).
   assert.deepStrictEqual(await picker('strength').options({name: 'Push-up', sets: '3×10'}), ['Push-up', 'Bench Press', 'Decline Push-up', 'Wall Push-up', 'Knee Push-up', 'Incline Push-up']);
+});
+
+// ---- v3.842 (BL-151): Hybrid Movement's kit tiers, through BL-111's pools ----
+// Sabotage: leave 'hybrid' out of HOME_SWAP_PROGRAMS, and criterion 1 shows the library-wide list.
+test('BL-151 criterion 1: on Hybrid, Table Row lists Pull-ups (or assisted) and Inverted Row; on Bodyweight it is unchanged', async (assert)=>{
+  const p = picker('hybrid');
+  assert.deepStrictEqual([...p.w.swapOptionsFor('Table Row', 'hybrid')], ['Pull-ups (or assisted)', 'Inverted Row']);
+  assert.ok([...p.w.swapOptionsFor('Table Row', 'bodyweight')].includes('Towel Door Row'), 'Bodyweight keeps its home list');
+  assert.deepStrictEqual([...p.w.swapOptionsFor('Goblet Squat', 'hybrid')], ['Double Kettlebell Front Squat', 'Front Squat']);
+  assert.deepStrictEqual([...p.w.swapOptionsFor("Farmer's Carry", 'hybrid')], ['Suitcase Carry']);
+  const opts = await p.options({name: 'Kettlebell Row', sets: '4×8-12/side'});
+  assert.deepStrictEqual(opts.slice(0, 3), ['Kettlebell Row', 'Chin-up', 'Chest-Supported Row'], 'the real picker');
+});
+
+test('BL-151 criterion 2: a stored Pull-ups (or assisted) on the Hybrid Table Row slot applies, under its :sub: key', async (assert)=>{
+  const p = picker('hybrid');
+  const r = await p.w.eval(`(async () => { const list = programs.hybrid.days.d5.exercises.map(e => ({...e})); const at = list.findIndex(e => e.name === 'Table Row');
+    __store[subSelectionKey('hybrid', 'd5', slotIdOf(list[at], at))] = 'Pull-ups (or assisted)';
+    await applyExerciseSubs(list, 'hybrid', 'd5'); return JSON.stringify({ex: list[at], at, key: exKey('hybrid', 'd5', at, subVariantOf(list[at]))}); })()`);
+  const { ex, at, key } = JSON.parse(r);
+  assert.strictEqual(ex.name, 'Pull-ups (or assisted)');
+  assert.strictEqual(ex.__isSubbed, true);
+  assert.strictEqual(key, `ex:hybrid:d5:${at}:sub:pull-ups-or-assisted`);
+});
+
+test('BL-151 criterion 3 (sweep): no Hybrid swap list, on any day of any plan, holds a name outside the Hybrid pool', async (assert)=>{
+  const p = picker('hybrid');
+  const r = JSON.parse(p.w.eval(`(() => { const pool = homeSwapPool('hybrid'); const out = {rows: 0, listed: 0, bad: []};
+    const add = days => Object.values(days || {}).forEach(d => (d.exercises || []).forEach(e => { out.rows++; const l = swapOptionsFor(e.name, 'hybrid'); if(!l) return; out.listed++; l.forEach(n => { if(!pool.has(n)) out.bad.push(e.name + ' -> ' + n); }); }));
+    add(programs.hybrid.days); Object.values(PROGRAM_DAY_COUNT_VARIANTS.hybrid || {}).forEach(v => add(v.days));
+    return JSON.stringify(out); })()`));
+  assert.ok(r.rows > 100 && r.listed > 20, JSON.stringify(r));
+  assert.deepStrictEqual(r.bad, []);
+});
+
+test('BL-151 review: no Hybrid row that had swaps at v3.841 loses them; Care\'s injury swaps still resolve on Hybrid; the Nordic intro dose is the row as written', async (assert)=>{
+  const p = picker('hybrid');
+  const r = JSON.parse(p.w.eval(`(() => { const names = new Set(); const add = days => Object.values(days || {}).forEach(d => (d.exercises || []).forEach(e => names.add(e.name)));
+    add(programs.hybrid.days); Object.values(PROGRAM_DAY_COUNT_VARIANTS.hybrid || {}).forEach(v => add(v.days));
+    const lost = [...names].filter(n => (EXERCISE_SUBS[n] || []).length && !swapOptionsFor(n, 'hybrid'));
+    const nordic = []; add(programs.hybrid.days); Object.values(programs.hybrid.days).forEach(d => (d.exercises || []).forEach(e => { if(e.name === 'Nordic Curl') nordic.push(e.sets); }));
+    return JSON.stringify({lost, suitcase: swapOptionsFor('Suitcase Carry', 'hybrid'), kbRow: swapOptionsFor('Kettlebell Row', 'hybrid'), nordic}); })()`));
+  assert.deepStrictEqual(r.lost, [], 'rows whose swap button would vanish');
+  assert.deepStrictEqual(r.suitcase, ["Farmer's Carry"]);
+  assert.ok(r.kbRow.includes('Table Row'));
+  assert.deepStrictEqual(r.nordic, ['2×3-5'], 'the same as LADDER_INTRO_DOSES (2×3-5), so the intro dose changes nothing on Hybrid');
+  // Care's injury swap for every category is the same on Hybrid as with no pool (before BL-151, Hybrid had none).
+  const care = JSON.parse(p.w.eval(`JSON.stringify(Object.keys(SUBSTITUTION_MAP).map(c => { const pool = homeSwapPool('hybrid'); const sub = SUBSTITUTION_MAP[c]; return [c, sub.alts.find(a => pool.has(a)) || null, sub.alts[0]]; }))`));
+  for(const [c, got, want] of care) assert.strictEqual(got, want, c);
+});
+
+test('BL-151 criterion 4: the Bodyweight and Calisthenics pools are unchanged by the Hybrid pool', async (assert)=>{
+  const p = picker('bodyweight');
+  const sizes = JSON.parse(p.w.eval(`JSON.stringify({bw: homeSwapPool('bodyweight').size, cal: homeSwapPool('calisthenics').size, bwHasKb: homeSwapPool('bodyweight').has('Kettlebell Row'), calHasFront: homeSwapPool('calisthenics').has('Front Squat')})`));
+  assert.strictEqual(sizes.bwHasKb, false);
+  assert.strictEqual(sizes.calHasFront, false);
+  assert.ok(sizes.bw > 0 && sizes.cal > sizes.bw, JSON.stringify(sizes));
 });
 
 test('BL-111 criterion 4: a stored "Lat Pulldown" on Bodyweight\'s pull slot still applies, with its :sub: key', async (assert)=>{
