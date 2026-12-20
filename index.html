@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.836';
+const APP_VERSION = '3.837';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10820,6 +10820,9 @@ const WHATS_NEW = {
   ]},
   '3.836': { headline: 'Handstand holds watch your wrists', points: [
     'With your elbow or wrist marked as resting in Care, a wall handstand hold is now flagged too, since handstands load the wrists hardest.',
+  ]},
+  '3.837': { headline: 'Deload weeks stay easy', points: [
+    'In a deload week, bodyweight and skill lifts no longer suggest moving to a harder variation. "One step easier" still shows when a lift is too hard.',
   ]},
 };
 
@@ -16583,7 +16586,9 @@ function listedSubsFor(name, program){
 // when every set fell below the bottom (an AMRAP: a first set under 5) two
 // sessions running. At the top of a ladder, up is words only, on a row with a
 // weight field. Never on medical or senior, custom or body-goal rows.
-function ladderStep(ex, log, program){
+// v3.837 (BL-155): `inDeload` (the week's isDeloadWeek, from the caller, as
+// isDeloadWeek is async): no up step in a deload week; down steps still show.
+function ladderStep(ex, log, program, inDeload){
   if(!ex || program === 'medical' || program === 'senior' || ex.isCustom || ex.isBodyGoalFocus) return null;
   const ladder = ladderOf(ex.name);
   if(!ladder) return null;
@@ -16602,6 +16607,7 @@ function ladderStep(ex, log, program){
   const up = !!(rep && rep.harder) || (amrap && done.every(d => d.every(r => r > 15)))
     || (!!hold && top <= 30 && done.every(d => d.every(r => r >= top)));
   if(up){
+    if(inDeload) return null;
     if(ladder[at + 1]) return {dir: 'up', to: ladder[at + 1]};
     return ex.noWeight ? null : {dir: 'up', to: null};
   }
@@ -35796,9 +35802,10 @@ async function renderWorkout(){
       const badgeInfo = buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx, sourceNote, prior});
       badge = meetRest ? `<div class="progress-badge">Meet in ${meetDaysOut} day${meetDaysOut === 1 ? '' : 's'}: rest from lifting.</div>` // v3.764 (BL-41)
         : topSingle ? topSingleBadgeHtml(ex, tsCtx) : badgeInfo.html; // v3.763 (BL-41)
-      const rung = ladderStep(ex, ownLogs[i], activeProgram); // v3.766 (BL-44): name the next rung
+      const rung = ladderStep(ex, ownLogs[i], activeProgram, inDeloadWeek); // v3.766 (BL-44): name the next rung; v3.837 (BL-155): none up in a deload week
       if(!badge && rung) badge = `<div class="progress-badge">${escapeHtml(ladderStepWords(rung))}</div>`;
-      if(!badge && repSug) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
+      // v3.837 (BL-155): nor BL-11's "Ready for a harder variation" in a deload week.
+      if(!badge && repSug && !(inDeloadWeek && repSug.harder)) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
       if(!badge && activeProgram === 'running') badge = runningProgressionBadge(ex, {week: mesoWeek, inDeloadWeek, longestM: runLongestM, prior}); // v3.578 (BL-43)
       // v3.767 (BL-45): a measured row's session average, and the quality stop.
       const measure = measureFieldFor(ex.name);
