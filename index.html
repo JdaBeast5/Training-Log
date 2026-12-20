@@ -33306,7 +33306,9 @@ async function openExerciseSubModal(idx, ex){
   optionsEl.innerHTML = '<div class="empty-note">Loading history…</div>';
   overlay.classList.add('active');
 
-  const options = [baseName, ...alts];
+  // v3.840 (BL-153): a row a flagged condition swapped out never offers the
+  // ruled-out lift back (tapping it would only swap straight back again).
+  const options = ex.__conditionSwap ? alts : [baseName, ...alts];
   const rows = await Promise.all(options.map(async (name)=>{
     // v3.564 (BL-35): the same rule the save path uses, so a replaced slot's
     // old exercise shows the plain key's history and the new one its own.
@@ -36241,7 +36243,7 @@ async function renderWorkout(){
 
     const subBaseName = ex.__originalName || ex.name;
     const hasSubs = !!listedSubsFor(subBaseName, activeProgram); // v3.738 (BL-111); v3.766 (BL-44)
-    const subTagHtml = ex.__isSubbed ? `<span class="super-tag sub-tag">Swapped from ${escapeHtml(ex.__originalName)}</span>` : '';
+    const subTagHtml = ex.__isSubbed ? `<span class="super-tag sub-tag">Swapped from ${escapeHtml(ex.__originalName)}${ex.__conditionSwap ? ` (${escapeHtml(ex.__conditionSwap)} in your profile)` : ''}</span>` : ''; // v3.840 (BL-153): says why
     const swapIconHtml = hasSubs ? ` <span class="ex-swap-icon">${icon('swap')}</span>` : '';
 
     const headerInnerHtml = `
