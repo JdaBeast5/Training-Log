@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.840';
+const APP_VERSION = '3.841';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10835,6 +10835,9 @@ const WHATS_NEW = {
   ]},
   '3.840': { headline: 'Jefferson Curl steps aside when it should', points: [
     'On Hybrid Movement, if your profile lists osteoporosis, the Jefferson Curl shows as a Single-Leg RDL instead, with no loaded forward bending. With your lower back marked as resting in Care, it suggests Bird Dog.',
+  ]},
+  '3.841': { headline: 'Hybrid Movement at 1 to 7 days', points: [
+    'Hybrid Movement now fits 1 to 7 days a week: full-body sessions at 1-3 days, upper/lower at 4, and a skill-and-engine day at 5 and up.',
   ]},
 };
 
@@ -21311,7 +21314,7 @@ function renderPosingClasses(){
 // from. Every program rolled out here is already on that list, so the new
 // accessory days inherit this automatically. Verified with real invocation
 // in test-configurable-training-days.js, not just reasoned about.
-const DAYS_PER_WEEK_PROGRAMS = ['strength', 'bodybuilding', 'oly', 'powerlifting', 'powerbuilding', 'athletic', 'bodyweight', 'calisthenics', 'core', 'jumprope', 'mobility', 'running', 'swimming', 'climbing', 'senior', 'desk', 'pilates', 'boxingsc', 'hyrox', 'grappling', 'cycling', 'combat', 'watersports', 'yoga'];
+const DAYS_PER_WEEK_PROGRAMS = ['strength', 'bodybuilding', 'oly', 'powerlifting', 'powerbuilding', 'athletic', 'bodyweight', 'calisthenics', 'core', 'jumprope', 'mobility', 'running', 'swimming', 'climbing', 'senior', 'desk', 'pilates', 'boxingsc', 'hyrox', 'grappling', 'cycling', 'combat', 'watersports', 'yoga', 'hybrid']; // v3.841 (BL-150): + hybrid
 // Style-variant containers (cycling, combat, and any future watersports/
 // yoga batches) are excluded from this snapshot: programs[key].days for
 // those is still `{}` at this point in script evaluation -- it's only
@@ -31173,6 +31176,378 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           },
         }
       },
+    },
+  },
+  // v3.841 (BL-150): Hybrid Movement at 1-7 days (spec §4). 4 is the default plan
+  // (OMITTED_DEFAULT_COUNT); every day is written out in full, as every variant table is.
+  hybrid: {
+    1: {
+      short: 'One full-body session: the floor, not the ideal',
+      overview: 'One full-body session that still opens with a jump and swings, then squats, presses, rows and loads your end range, so nothing is skipped. Training each pattern twice a week beats once, so a second day would help more than anything else.',
+      days: {
+        d1: { label:'Day 1', sub:'Full Body', plate:'p-red', plateNum:'25', duration:'~60 min',
+          exercises:[
+            {name:'Broad Jump', sets:'3×3'},
+            {name:'Kettlebell Swing', sets:'4×10'},
+            {name:'Goblet Squat', sets:'3×6-12'},
+            {name:'Kettlebell Overhead Press', sets:'3×6-12/side', superTag:'Superset with next'},
+            {name:'Kettlebell Row', sets:'3×8-12/side'},
+            {name:'Deficit Push-up', sets:'2×6-15'},
+            {name:'Cossack Squat', sets:'2×5/side'},
+            {name:'Suitcase Carry', sets:'3×30s/side', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Burpees', sets:'3×8', noWeight:true},
+          ]
+        },
+        d2: { label:'Day 2', sub:'Rest / Easy Cardio', plate:'p-white', plateNum:'—', duration:'~30 min', rest:true,
+          note:'20-40 min of easy cardio: a brisk walk, bike or easy jog at a conversational pace. On a lifting day, keep it 3+ hours from the session; same-session cardio dulls jumps and swings most.' },
+        d3: { label:'Day 3', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+        d4: { label:'Day 4', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+          note:'An easy walk plus 15-20 min of hip, ankle and shoulder mobility. Jumps and swings load your tendons and lower back more than they feel like they do; this day lets them catch up.' },
+        d5: { label:'Day 5', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+        d6: { label:'Day 6', sub:'Rest / Easy Cardio', plate:'p-white', plateNum:'—', duration:'~30 min', rest:true,
+          note:'20-40 min of easy cardio: a brisk walk, bike or easy jog at a conversational pace. On a lifting day, keep it 3+ hours from the session; same-session cardio dulls jumps and swings most.' },
+        d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+      }
+    },
+    2: {
+      short: 'Two full-body sessions, every pattern twice',
+      overview: 'Two full-body sessions, one led by the squat and one by the swing, so squat, hinge, push and pull each get two days a week. With two days, an upper/lower split would train each pattern only once.',
+      days: {
+        d1: { label:'Day 1', sub:'Full Body A: Squat & Press', plate:'p-red', plateNum:'25', duration:'~60 min',
+          exercises:[
+            {name:'World\'s Greatest Stretch', sets:'2×3/side', noWeight:true},
+            {name:'Broad Jump', sets:'4×3'},
+            {name:'Goblet Squat', sets:'4×6-12'},
+            {name:'Kettlebell Overhead Press', sets:'3×6-12/side', superTag:'Superset with next'},
+            {name:'Kettlebell Row', sets:'3×8-12/side'},
+            {name:'Single-Leg RDL', sets:'3×8-12/leg'},
+            {name:'Cossack Squat', sets:'2×5/side'},
+            {name:'Burpees', sets:'3×8', noWeight:true, group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Suitcase Carry', sets:'3×30s/side'},
+          ]
+        },
+        d2: { label:'Day 2', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+          note:'An easy walk plus 15-20 min of hip, ankle and shoulder mobility. Jumps and swings load your tendons and lower back more than they feel like they do; this day lets them catch up.' },
+        d3: { label:'Day 3', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+        d4: { label:'Day 4', sub:'Full Body B: Swing & Handstand', plate:'p-blue', plateNum:'20', duration:'~60 min',
+          exercises:[
+            {name:'Hip CARs', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Kettlebell Swing', sets:'5×10'},
+            {name:'Deficit Push-up', sets:'3×6-15', superTag:'Superset with next'},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Box Pistol Squat', sets:'3×5-8/leg', noWeight:true},
+            {name:'Jefferson Curl', sets:'2×6-8'},
+            {name:'Bottoms-Up Kettlebell Carry', sets:'3×30s/side', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Hollow Body Hold', sets:'3×20-40s', noWeight:true},
+          ]
+        },
+        d5: { label:'Day 5', sub:'Rest / Easy Cardio', plate:'p-white', plateNum:'—', duration:'~30 min', rest:true,
+          note:'20-40 min of easy cardio: a brisk walk, bike or easy jog at a conversational pace. On a lifting day, keep it 3+ hours from the session; same-session cardio dulls jumps and swings most.' },
+        d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+        d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+      }
+    },
+    3: {
+      short: 'Three full-body sessions: squat, hinge and single-leg days',
+      overview: 'Three full-body sessions, each led by a different lower-body pattern (squat, swing, single-leg) so nothing heavy repeats two days running, with a press, a pull, a skill and a finisher every time. Every pattern is trained three times a week.',
+      days: {
+        d1: { label:'Day 1', sub:'Full Body A: Squat & Press', plate:'p-red', plateNum:'25', duration:'~60 min',
+          exercises:[
+            {name:'World\'s Greatest Stretch', sets:'2×3/side', noWeight:true},
+            {name:'Broad Jump', sets:'4×3'},
+            {name:'Goblet Squat', sets:'4×6-12'},
+            {name:'Kettlebell Overhead Press', sets:'3×6-12/side', superTag:'Superset with next'},
+            {name:'Kettlebell Row', sets:'3×8-12/side'},
+            {name:'Single-Leg RDL', sets:'3×8-12/leg'},
+            {name:'Cossack Squat', sets:'2×5/side'},
+            {name:'Burpees', sets:'3×8', noWeight:true, group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Suitcase Carry', sets:'3×30s/side'},
+          ]
+        },
+        d2: { label:'Day 2', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
+          note:'An easy walk plus 15-20 min of hip, ankle and shoulder mobility. Jumps and swings load your tendons and lower back more than they feel like they do; this day lets them catch up.' },
+        d3: { label:'Day 3', sub:'Full Body B: Swing & Handstand', plate:'p-blue', plateNum:'20', duration:'~60 min',
+          exercises:[
+            {name:'Hip CARs', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Kettlebell Swing', sets:'5×10'},
+            {name:'Deficit Push-up', sets:'3×6-15', superTag:'Superset with next'},
+            {name:'Table Row', sets:'3×6-15', noWeight:true},
+            {name:'Box Pistol Squat', sets:'3×5-8/leg', noWeight:true},
+            {name:'Jefferson Curl', sets:'2×6-8'},
+            {name:'Bottoms-Up Kettlebell Carry', sets:'3×30s/side', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Hollow Body Hold', sets:'3×20-40s', noWeight:true},
+          ]
+        },
+        d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+        d5: { label:'Day 5', sub:'Full Body C: Single-Leg & Pull', plate:'p-yellow', plateNum:'15', duration:'~60 min',
+          exercises:[
+            {name:'Turkish Get-up', sets:'3×1/side'},
+            {name:'Lateral Bound', sets:'3×4/side', noWeight:true},
+            {name:'ATG Split Squat', sets:'3×6-12/leg'},
+            {name:'Pike Push-up', sets:'3×6-15', noWeight:true, superTag:'Superset with next'},
+            {name:'Kettlebell Row', sets:'3×8-12/side'},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Tuck L-sit Hold', sets:'3×10-20s', noWeight:true},
+            {name:'Kettlebell Swing', sets:'3×15', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Bear Crawl', sets:'3×30s', noWeight:true},
+          ]
+        },
+        d6: { label:'Day 6', sub:'Rest / Easy Cardio', plate:'p-white', plateNum:'—', duration:'~30 min', rest:true,
+          note:'20-40 min of easy cardio: a brisk walk, bike or easy jog at a conversational pace. On a lifting day, keep it 3+ hours from the session; same-session cardio dulls jumps and swings most.' },
+        d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+      }
+    },
+    5: {
+      short: 'Upper/lower twice, plus a skill and engine day',
+      overview: 'The four-day upper/lower plan, plus a midweek skill and conditioning day: handstand, L-sit and get-up practice, the groin plank, and a crawl-and-carry circuit. It adds practice and work capacity without a third heavy leg or swing day.',
+      days: {
+        d1: { label:'Day 1', sub:'Lower A: Squat & Jump', plate:'p-red', plateNum:'25', duration:'~55 min',
+          exercises:[
+            {name:'World\'s Greatest Stretch', sets:'2×3/side', noWeight:true},
+            {name:'Broad Jump', sets:'4×3'},
+            {name:'Goblet Squat', sets:'4×6-12'},
+            {name:'ATG Split Squat', sets:'3×6-12/leg'},
+            {name:'Single-Leg RDL', sets:'3×8-12/leg'},
+            {name:'Cossack Squat', sets:'2×5/side'},
+            {name:'Burpees', sets:'3×8', noWeight:true, group:{kind:'circuit', size:3, roundRest:60}},
+            {name:'Suitcase Carry', sets:'3×30s/side'},
+            {name:'Bear Crawl', sets:'3×30s', noWeight:true},
+          ]
+        },
+        d2: { label:'Day 2', sub:'Upper A: Press & Handstand', plate:'p-blue', plateNum:'20', duration:'~55 min',
+          exercises:[
+            {name:'Shoulder CARs', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Plyo Push-up', sets:'3×6', noWeight:true},
+            {name:'Kettlebell Overhead Press', sets:'4×6-12/side', superTag:'Superset with next'},
+            {name:'Kettlebell Row', sets:'4×8-12/side'},
+            {name:'Deficit Push-up', sets:'3×6-15', superTag:'Superset with next'},
+            {name:'Kettlebell Pullover', sets:'3×10-15'},
+            {name:'Bottoms-Up Kettlebell Carry', sets:'3×30s/side', group:{kind:'circuit', size:3, roundRest:60}},
+            {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+            {name:'Hollow Body Hold', sets:'3×20-40s', noWeight:true},
+          ]
+        },
+        d3: { label:'Day 3', sub:'Skill & Engine', plate:'p-off', plateNum:'5', duration:'~40 min',
+          exercises:[
+            {name:'90/90 Hip Switch', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Tuck L-sit Hold', sets:'3×10-20s', noWeight:true},
+            {name:'Turkish Get-up', sets:'2×1/side'},
+            {name:'Copenhagen Plank', sets:'2×15-30s/side', noWeight:true},
+            {name:'Bear Crawl', sets:'4×30s', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
+            {name:'Burpees', sets:'4×6', noWeight:true},
+            {name:'Mountain Climbers', sets:'4×20', noWeight:true},
+            {name:'Suitcase Carry', sets:'4×30s/side'},
+          ]
+        },
+        d4: { label:'Day 4', sub:'Lower B: Hinge & Bound', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+          exercises:[
+            {name:'Hip CARs', sets:'2×5/side', noWeight:true},
+            {name:'Lateral Bound', sets:'3×4/side', noWeight:true},
+            {name:'Kettlebell Swing', sets:'5×10'},
+            {name:'Box Pistol Squat', sets:'3×5-8/leg', noWeight:true},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Jefferson Curl', sets:'2×6-8'},
+            {name:'Copenhagen Plank', sets:'2×15-30s/side', noWeight:true},
+            {name:'Farmer\'s Carry', sets:'3×40s', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Burpee Broad Jumps', sets:'3×5', noWeight:true},
+          ]
+        },
+        d5: { label:'Day 5', sub:'Upper B: Pull & L-sit', plate:'p-green', plateNum:'10', duration:'~55 min',
+          exercises:[
+            {name:'Turkish Get-up', sets:'3×1/side'},
+            {name:'Tuck L-sit Hold', sets:'4×10-20s', noWeight:true},
+            {name:'Kettlebell Clean', sets:'4×6/side'},
+            {name:'Table Row', sets:'4×6-15', noWeight:true, superTag:'Superset with next'},
+            {name:'Pike Push-up', sets:'4×6-15', noWeight:true},
+            {name:'Kettlebell Curl', sets:'2×8-15', superTag:'Superset with next'},
+            {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
+            {name:'Kettlebell Swing', sets:'3×15', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Mountain Climbers', sets:'3×20', noWeight:true},
+          ]
+        },
+        d6: { label:'Day 6', sub:'Rest / Easy Cardio', plate:'p-white', plateNum:'—', duration:'~30 min', rest:true,
+          note:'20-40 min of easy cardio: a brisk walk, bike or easy jog at a conversational pace. On a lifting day, keep it 3+ hours from the session; same-session cardio dulls jumps and swings most.' },
+        d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+      }
+    },
+    6: {
+      short: 'Five-day plan plus a mobility and easy-cardio session',
+      overview: 'The five-day plan plus a sixth, deliberately easy day: unloaded mobility and 20-30 minutes of easy cardio. Never a third heavy lower-body or ballistic session; that is where impact and back fatigue pile up.',
+      days: {
+        d1: { label:'Day 1', sub:'Lower A: Squat & Jump', plate:'p-red', plateNum:'25', duration:'~55 min',
+          exercises:[
+            {name:'World\'s Greatest Stretch', sets:'2×3/side', noWeight:true},
+            {name:'Broad Jump', sets:'4×3'},
+            {name:'Goblet Squat', sets:'4×6-12'},
+            {name:'ATG Split Squat', sets:'3×6-12/leg'},
+            {name:'Single-Leg RDL', sets:'3×8-12/leg'},
+            {name:'Cossack Squat', sets:'2×5/side'},
+            {name:'Burpees', sets:'3×8', noWeight:true, group:{kind:'circuit', size:3, roundRest:60}},
+            {name:'Suitcase Carry', sets:'3×30s/side'},
+            {name:'Bear Crawl', sets:'3×30s', noWeight:true},
+          ]
+        },
+        d2: { label:'Day 2', sub:'Upper A: Press & Handstand', plate:'p-blue', plateNum:'20', duration:'~55 min',
+          exercises:[
+            {name:'Shoulder CARs', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Plyo Push-up', sets:'3×6', noWeight:true},
+            {name:'Kettlebell Overhead Press', sets:'4×6-12/side', superTag:'Superset with next'},
+            {name:'Kettlebell Row', sets:'4×8-12/side'},
+            {name:'Deficit Push-up', sets:'3×6-15', superTag:'Superset with next'},
+            {name:'Kettlebell Pullover', sets:'3×10-15'},
+            {name:'Bottoms-Up Kettlebell Carry', sets:'3×30s/side', group:{kind:'circuit', size:3, roundRest:60}},
+            {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+            {name:'Hollow Body Hold', sets:'3×20-40s', noWeight:true},
+          ]
+        },
+        d3: { label:'Day 3', sub:'Skill & Engine', plate:'p-off', plateNum:'5', duration:'~40 min',
+          exercises:[
+            {name:'90/90 Hip Switch', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Tuck L-sit Hold', sets:'3×10-20s', noWeight:true},
+            {name:'Turkish Get-up', sets:'2×1/side'},
+            {name:'Copenhagen Plank', sets:'2×15-30s/side', noWeight:true},
+            {name:'Bear Crawl', sets:'4×30s', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
+            {name:'Burpees', sets:'4×6', noWeight:true},
+            {name:'Mountain Climbers', sets:'4×20', noWeight:true},
+            {name:'Suitcase Carry', sets:'4×30s/side'},
+          ]
+        },
+        d4: { label:'Day 4', sub:'Lower B: Hinge & Bound', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+          exercises:[
+            {name:'Hip CARs', sets:'2×5/side', noWeight:true},
+            {name:'Lateral Bound', sets:'3×4/side', noWeight:true},
+            {name:'Kettlebell Swing', sets:'5×10'},
+            {name:'Box Pistol Squat', sets:'3×5-8/leg', noWeight:true},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Jefferson Curl', sets:'2×6-8'},
+            {name:'Copenhagen Plank', sets:'2×15-30s/side', noWeight:true},
+            {name:'Farmer\'s Carry', sets:'3×40s', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Burpee Broad Jumps', sets:'3×5', noWeight:true},
+          ]
+        },
+        d5: { label:'Day 5', sub:'Upper B: Pull & L-sit', plate:'p-green', plateNum:'10', duration:'~55 min',
+          exercises:[
+            {name:'Turkish Get-up', sets:'3×1/side'},
+            {name:'Tuck L-sit Hold', sets:'4×10-20s', noWeight:true},
+            {name:'Kettlebell Clean', sets:'4×6/side'},
+            {name:'Table Row', sets:'4×6-15', noWeight:true, superTag:'Superset with next'},
+            {name:'Pike Push-up', sets:'4×6-15', noWeight:true},
+            {name:'Kettlebell Curl', sets:'2×8-15', superTag:'Superset with next'},
+            {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
+            {name:'Kettlebell Swing', sets:'3×15', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Mountain Climbers', sets:'3×20', noWeight:true},
+          ]
+        },
+        d6: { label:'Day 6', sub:'Mobility & Easy Cardio', plate:'p-off', plateNum:'5', duration:'~40 min',
+          exercises:[
+            {name:'Brisk Walk / Easy Cardio', sets:'20-30 min', noWeight:true},
+            {name:'90/90 Hip Switch', sets:'2×5/side', noWeight:true},
+            {name:'Couch Stretch', sets:'2×45s/side', noWeight:true},
+            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true},
+            {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8/side', noWeight:true},
+          ]
+        },
+        d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
+          note:'Full rest day. No structured training — just hit your steps, protein, and sleep targets.' },
+      }
+    },
+    7: {
+      short: 'Six-day plan; the seventh day is a walk',
+      overview: 'The same six days as the six-day plan. The seventh is an easy walk and nothing more, so there is still a day each week with no structured training to absorb the jumps and swings.',
+      days: {
+        d1: { label:'Day 1', sub:'Lower A: Squat & Jump', plate:'p-red', plateNum:'25', duration:'~55 min',
+          exercises:[
+            {name:'World\'s Greatest Stretch', sets:'2×3/side', noWeight:true},
+            {name:'Broad Jump', sets:'4×3'},
+            {name:'Goblet Squat', sets:'4×6-12'},
+            {name:'ATG Split Squat', sets:'3×6-12/leg'},
+            {name:'Single-Leg RDL', sets:'3×8-12/leg'},
+            {name:'Cossack Squat', sets:'2×5/side'},
+            {name:'Burpees', sets:'3×8', noWeight:true, group:{kind:'circuit', size:3, roundRest:60}},
+            {name:'Suitcase Carry', sets:'3×30s/side'},
+            {name:'Bear Crawl', sets:'3×30s', noWeight:true},
+          ]
+        },
+        d2: { label:'Day 2', sub:'Upper A: Press & Handstand', plate:'p-blue', plateNum:'20', duration:'~55 min',
+          exercises:[
+            {name:'Shoulder CARs', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Plyo Push-up', sets:'3×6', noWeight:true},
+            {name:'Kettlebell Overhead Press', sets:'4×6-12/side', superTag:'Superset with next'},
+            {name:'Kettlebell Row', sets:'4×8-12/side'},
+            {name:'Deficit Push-up', sets:'3×6-15', superTag:'Superset with next'},
+            {name:'Kettlebell Pullover', sets:'3×10-15'},
+            {name:'Bottoms-Up Kettlebell Carry', sets:'3×30s/side', group:{kind:'circuit', size:3, roundRest:60}},
+            {name:'Superman Hold', sets:'3×20-30s', noWeight:true},
+            {name:'Hollow Body Hold', sets:'3×20-40s', noWeight:true},
+          ]
+        },
+        d3: { label:'Day 3', sub:'Skill & Engine', plate:'p-off', plateNum:'5', duration:'~40 min',
+          exercises:[
+            {name:'90/90 Hip Switch', sets:'2×5/side', noWeight:true},
+            {name:'Handstand Hold (wall)', sets:'3×20-40s', noWeight:true},
+            {name:'Tuck L-sit Hold', sets:'3×10-20s', noWeight:true},
+            {name:'Turkish Get-up', sets:'2×1/side'},
+            {name:'Copenhagen Plank', sets:'2×15-30s/side', noWeight:true},
+            {name:'Bear Crawl', sets:'4×30s', noWeight:true, group:{kind:'circuit', size:4, roundRest:60}},
+            {name:'Burpees', sets:'4×6', noWeight:true},
+            {name:'Mountain Climbers', sets:'4×20', noWeight:true},
+            {name:'Suitcase Carry', sets:'4×30s/side'},
+          ]
+        },
+        d4: { label:'Day 4', sub:'Lower B: Hinge & Bound', plate:'p-yellow', plateNum:'15', duration:'~55 min',
+          exercises:[
+            {name:'Hip CARs', sets:'2×5/side', noWeight:true},
+            {name:'Lateral Bound', sets:'3×4/side', noWeight:true},
+            {name:'Kettlebell Swing', sets:'5×10'},
+            {name:'Box Pistol Squat', sets:'3×5-8/leg', noWeight:true},
+            {name:'Nordic Curl', sets:'2×3-5', noWeight:true},
+            {name:'Jefferson Curl', sets:'2×6-8'},
+            {name:'Copenhagen Plank', sets:'2×15-30s/side', noWeight:true},
+            {name:'Farmer\'s Carry', sets:'3×40s', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Burpee Broad Jumps', sets:'3×5', noWeight:true},
+          ]
+        },
+        d5: { label:'Day 5', sub:'Upper B: Pull & L-sit', plate:'p-green', plateNum:'10', duration:'~55 min',
+          exercises:[
+            {name:'Turkish Get-up', sets:'3×1/side'},
+            {name:'Tuck L-sit Hold', sets:'4×10-20s', noWeight:true},
+            {name:'Kettlebell Clean', sets:'4×6/side'},
+            {name:'Table Row', sets:'4×6-15', noWeight:true, superTag:'Superset with next'},
+            {name:'Pike Push-up', sets:'4×6-15', noWeight:true},
+            {name:'Kettlebell Curl', sets:'2×8-15', superTag:'Superset with next'},
+            {name:'Diamond Push-up', sets:'2×6-15', noWeight:true},
+            {name:'Kettlebell Swing', sets:'3×15', group:{kind:'circuit', size:2, roundRest:60}},
+            {name:'Mountain Climbers', sets:'3×20', noWeight:true},
+          ]
+        },
+        d6: { label:'Day 6', sub:'Mobility & Easy Cardio', plate:'p-off', plateNum:'5', duration:'~40 min',
+          exercises:[
+            {name:'Brisk Walk / Easy Cardio', sets:'20-30 min', noWeight:true},
+            {name:'90/90 Hip Switch', sets:'2×5/side', noWeight:true},
+            {name:'Couch Stretch', sets:'2×45s/side', noWeight:true},
+            {name:'Deep Squat Hold', sets:'3×30-45s', noWeight:true},
+            {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8/side', noWeight:true},
+          ]
+        },
+        d7: { label:'Day 7', sub:'Rest / Walk', plate:'p-off', plateNum:'OFF', duration:'~30 min', rest:true,
+          note:'An easy 20-30 min walk, and nothing else structured. Hit your steps, protein and sleep targets.' },
+      }
     },
   },
 };

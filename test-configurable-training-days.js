@@ -48,7 +48,7 @@ const { test, run } = makeRunner('test-configurable-training-days.js');
 
 // [Data completeness across all 7 counts, all rolled-out programs] ---------------
 const ALL_COUNTS = [1,2,3,4,5,6,7];
-const PROGRAMS_TO_CHECK = ['strength', 'bodybuilding', 'oly', 'powerlifting', 'powerbuilding', 'athletic', 'bodyweight', 'calisthenics', 'core', 'jumprope', 'mobility', 'running', 'swimming', 'climbing', 'senior', 'desk', 'pilates', 'boxingsc', 'hyrox', 'grappling'];
+const PROGRAMS_TO_CHECK = ['strength', 'bodybuilding', 'oly', 'powerlifting', 'powerbuilding', 'athletic', 'bodyweight', 'calisthenics', 'core', 'jumprope', 'mobility', 'running', 'swimming', 'climbing', 'senior', 'desk', 'pilates', 'boxingsc', 'hyrox', 'grappling', 'hybrid' /* 2026-12-20 (v3.841, BL-150) */];
 
 for(const programKey of PROGRAMS_TO_CHECK){
   for(const n of ALL_COUNTS){
@@ -109,7 +109,7 @@ test('bodybuilding day-count 5 (falling back to the original) is byte-identical 
 //    slot is reframed as a light mobility/cardio (or, for oly specifically,
 //    still-bar-free-on-purpose) day instead. So n=7's real training-day
 //    count matches n=6's, not 7.
-const OMITTED_DEFAULT_COUNT = { strength: 4, bodybuilding: 5, oly: 5, powerlifting: 5, powerbuilding: 5, athletic: 5, bodyweight: 5, calisthenics: 5, core: 5, jumprope: 5, mobility: 5, running: 5, swimming: 5, climbing: 5, senior: 5, desk: 5, pilates: 5, boxingsc: 5, hyrox: 5, grappling: 5 };
+const OMITTED_DEFAULT_COUNT = { strength: 4, bodybuilding: 5, oly: 5, powerlifting: 5, powerbuilding: 5, athletic: 5, bodyweight: 5, calisthenics: 5, core: 5, jumprope: 5, mobility: 5, running: 5, swimming: 5, climbing: 5, senior: 5, desk: 5, pilates: 5, boxingsc: 5, hyrox: 5, grappling: 5, hybrid: 4 /* 2026-12-20 (v3.841, BL-150): 4 is the default plan */ };
 for(const programKey of PROGRAMS_TO_CHECK){
   test(`${programKey}: every hand-authored day-count's TRAINING day count actually matches the count selected (n=3 really has 3 non-rest days, not some other number)`, (assert)=>{
     const [results] = runSandbox(pureChunks, `

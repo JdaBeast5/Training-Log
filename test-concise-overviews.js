@@ -152,7 +152,8 @@ test('REAL data: the point each overview must keep survived the cut', (assert)=>
 
 test('REAL data (v3.323+): day-count variant overviews of the rewritten programs are at most 45 words', (assert)=>{
   const all = variants();
-  assert.strictEqual(Object.keys(all).length, 222, 'anchor: the real 222 day-count variants');
+  // 2026-12-20 (v3.841, BL-150): + Hybrid Movement's six variants, 222 -> 228.
+  assert.strictEqual(Object.keys(all).length, 228, 'anchor: the real 228 day-count variants');
   const done = Object.keys(all).filter(p => VARIANTS_DONE.includes(p.split('.')[0]) || VARIANTS_DONE.includes(p.split('.').slice(0, 2).join('.')));
   assert.strictEqual(done.length, VARIANTS_DONE.length * 6, 'anchor: six variants per listed program');
   assert.strictEqual(done.length, 222, 'every variant has been rewritten (v3.329)');

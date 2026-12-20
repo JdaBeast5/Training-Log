@@ -110,7 +110,8 @@ test('criterion 1: every built-in program outside the allowlist, every style and
   assert.strictEqual(r.totalPrograms, 26, 'the programs table has 26 keys; a new one must be classified');
   assert.strictEqual(r.gatedCount, 22, 'iterated 22 programs outside VOLUME_MODIFIER_PROGRAMS');
   assert.deepStrictEqual(r.styleProgramsSeen, ['combat', 'cycling', 'medical', 'watersports', 'yoga'], 'every *_STYLES table was walked');
-  assert.strictEqual(r.variantProgramsSeen, 20, 'all 20 gated programs with day-count variants had their variant days walked');
+  // 2026-12-20 (v3.841, BL-150): + Hybrid Movement's variants, 20 -> 21.
+  assert.strictEqual(r.variantProgramsSeen, 21, 'all 21 gated programs with day-count variants had their variant days walked');
   assert.ok(r.checks > 3000, 'expected thousands of day×goal×week checks, got ' + r.checks);
   assert.strictEqual(r.problemCount, 0, 'sets changed on gated programs:\n      ' + r.problems.join('\n      '));
 });
