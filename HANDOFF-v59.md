@@ -2178,3 +2178,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **BL-156 needs-owner:** as a `throw`, Plyo Push-up (Athletic Upper Power, row 2) loses its warm-up block; accept or keep? With BL-147, BL-148 and BL-156 waiting on the owner and BL-149 to BL-153 waiting on BL-148, nothing else is ready.
 - **v3.838 BL-148 (PR):** the kettlebell library; Swing is `oly` now (What's New tells Swing users). BL-156 unparked (owner (a)). Flags for BL-149: technique rows in EXERCISE_MUSCLES; Goblet Squat not bell-stepped. Next: BL-149.
 - **v3.839 BL-149 (PR, stacked on #472):** the Hybrid Movement program. Maintain fit 61, not 64 (see backlog). Next: BL-153 (Jefferson Curl swap), then BL-150, BL-151, BL-152, BL-147, BL-156.
+- **v3.840 BL-153 (PR, stacked on #473):** osteoporosis swaps Jefferson Curl for Single-Leg RDL on Hybrid; a resting lower back offers Bird Dog. Clinician list. Next: BL-150.
