@@ -8446,7 +8446,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.834';
+const APP_VERSION = '3.835';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10814,6 +10814,9 @@ const WHATS_NEW = {
   ]},
   '3.834': { headline: 'The bib is for race days', points: [
     'The race bib now belongs to your runs and cardio: its big number is your distance (or your minutes), with your pace when you logged both, and a route line where the barbell was. Lifting days share the Poster, Plates, Steps and Receipt instead.',
+  ]},
+  '3.835': { headline: 'Kettlebells step in real bell sizes', points: [
+    'Progress suggestions and the set sheet now move a kettlebell to the next bell (16 kg to 18 kg, 50 lb to 53 lb), not +5 lb, and kettlebell lifts skip the barbell-style warm-up ramp.',
   ]},
 };
 
@@ -33675,6 +33678,13 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
   const stepE1rm = ()=> clinicalProgram ? null : recentBestE1RM(pastSessions, {plain: true}); // v3.640 (BL-34): unadjusted, as before
   // With one session, only the non-clinical one-session increase below applies.
   const twoSessions = !!s1;
+  // v3.835 (BL-146): a kettlebell moves one bell size, not a load increment, and
+  // skips stepE1rm. Inline guard, so suites extracting this one function keep
+  // their sandboxes. kbBell(dir) is the next bell from s0's weight, in display
+  // units; kbGapLb its distance in lb, the stepLb/dropLb computeSuggestedSet reads.
+  const kettlebell = typeof isKettlebellExercise === 'function' && isKettlebellExercise(ex.name);
+  const kbBell = (dir)=> kettlebellNextSize(toDisplayWeight(s0.weight), dir);
+  const kbGapLb = (dir)=> Math.abs(toCanonicalLb(kbBell(dir)) - s0.weight);
 
   // Signal 1: deload — sustained near-max effort with no payoff, checked first
   // since it should override a plain "increase" reading from noisy data.
@@ -33707,6 +33717,16 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
   const decrease = clinicalProgram
     ? sameOrHeavier && shortNow && s1.reps >= bottomRepTarget
     : shortNow && ((sameOrHeavier && belowFloor(s1)) || (rpeTop0 != null && rpeTop0 >= 10 && (!s1 || sameOrHeavier)));
+  // On the lightest bell there's none lighter: no load change is named.
+  if(decrease && kettlebell && kbBell(-1) == null) return null;
+  if(decrease && kettlebell){
+    const why = (sameOrHeavier && belowFloor(s1)) ? `Reps fell short two sessions running (${s1.reps}, then ${s0.reps})`
+      : `Reps dropped to ${s0.reps}${clinicalProgram ? '' : ' at RPE 10'} last time`;
+    return {
+      type: 'decrease', dropLb: kbGapLb(-1),
+      message: `${why} (below your ${bottomRepTarget}-rep floor) at ${fmtWeight(s0.weight)} — drop to the ${trimUnitNum(kbBell(-1))} ${weightUnit} bell next session to rebuild clean volume in range.`
+    };
+  }
   if(decrease){
     const upperBody = ['push', 'pull', 'shoulder', 'arms'].includes(category);
     const pct = (!clinicalProgram && upperBody) ? 0.05 : 0.075;
@@ -33770,6 +33790,15 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
   // with every set at the top in both: same weight, RPE 8.5 or easier or not
   // logged (BL-02's criterion 10 keeps RPE 8.5 increasing).
   const s0Rpe = s0.topRpe !== undefined ? s0.topRpe : s0.avgRpe; // the top-weight sets' RPE
+  // v3.835 (BL-146): a kettlebell names the next bell. On the heaviest bell
+  // there is none, so no increase is offered.
+  const kbUp = kettlebell && kbBell(1) != null;
+  const kbIncrease = (lead)=> ({
+    type: 'increase', stepLb: kbGapLb(1),
+    message: `${lead} at ${fmtWeight(s0.weight)}: move up to the ${trimUnitNum(kbBell(1))} ${weightUnit} bell and start at the bottom of the range.`
+  });
+  if(kettlebell && !kbUp && (allAtTop(s0) || metTopBoth)) return null;
+  if(kettlebell && allAtTop(s0) && s0Rpe != null && s0Rpe <= 8) return kbIncrease(`Every set hit ${topRepTarget}+ reps with reps to spare`);
   if(allAtTop(s0) && s0Rpe != null && s0Rpe <= 8){
     const bump = getLoadIncrement(category, stepE1rm());
     return {
@@ -33778,6 +33807,7 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
     };
   }
   const rpeRoomToSpare = twoSessions && (s0.avgRpe==null || s0.avgRpe <= 8.5) && (s1.avgRpe==null || s1.avgRpe <= 8.5);
+  if(kettlebell && sameWeight && metTopBoth && rpeRoomToSpare) return kbIncrease(`Every set hit ${topRepTarget}+ reps for 2 sessions straight`);
   if(sameWeight && metTopBoth && rpeRoomToSpare){
     const bump = getLoadIncrement(category, stepE1rm());
     return {
@@ -34082,7 +34112,20 @@ function targetRirLabel(ex, program, inDeload){
 // v3.651 (BL-79): one loadable step for a lift, in display units: twice the
 // smallest plate on a barbell, the dumbbell increment, else 5 lb or 2.5 kg.
 // The set sheet's -/+ and the drop set's floor both read it.
-function loadStepFor(name){
+// v3.835 (BL-146): a kettlebell's sizes are uneven (24 to 28 kg), so its step
+// depends on where it starts: from `from` (display units) in direction `dir`
+// (+1 or -1), the gap to the next bell that way. Down from the lightest bell
+// the step is the whole weight, so − empties to 0 as on any lift and never
+// lands between bells. With no `from`, or up past the heaviest bell, the
+// smallest gap in the unit's list.
+function loadStepFor(name, from, dir){
+  if(typeof isKettlebellExercise === 'function' && isKettlebellExercise(name)){ // guarded for suites' sandboxes
+    const has = from != null && !isNaN(from);
+    const next = has ? kettlebellNextSize(from, dir < 0 ? -1 : 1) : null;
+    if(next != null) return Math.round(Math.abs(next - from) * 100) / 100;
+    if(has && dir < 0 && from > 0) return from;
+    return weightUnit === 'kg' ? 2 : 5;
+  }
   const eq = getEquipment();
   if(isBarbellExercise(name) && eq.plates.length) return 2 * eq.plates[eq.plates.length - 1];
   if(isDumbbellExercise(name) && eq.dbIncrement) return eq.dbIncrement;
@@ -34586,6 +34629,11 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
   // progression), and a deload snapped UP would be heavier than the session it
   // is supposed to be backing off from.
   const snap = (w, dir)=> snapToLoadable(w, ex.name, dir);
+  // v3.835 (BL-146): on a kettlebell an increase or decrease is one bell size
+  // from each row's own weight, the bell the badge names on the top set. Inline
+  // guard, so suites extracting this one function keep their sandboxes.
+  const kettlebell = typeof isKettlebellExercise === 'function' && isKettlebellExercise(ex.name);
+  const bell = (w, dir)=> kettlebellNextSize(toDisplayWeight(w), dir);
 
   // 0. v3.651 (BL-79): a drop set. Drop 1 is 25% lighter than its parent, drop 2
   // 20% lighter than drop 1 (Sødal 2023; the studies used 20-30%). Rounded and
@@ -34598,7 +34646,7 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
     const parent = toDisplayWeight(priorSet.weight);
     const raw = parent * (signal.n === 1 ? 0.75 : 0.80);
     let w = snap(Math.floor(raw / roundTo + 1e-9) * roundTo, 'down');
-    if(!(w < parent)) w = snap(parent - loadStepFor(ex.name), 'down');
+    if(!(w < parent)) w = snap(parent - loadStepFor(ex.name, parent, -1), 'down');
     const barbell = isBarbellExercise(ex.name);
     if(!(w > 0) || !(w < parent) || (barbell && w < getEquipment().bar)) return null;
     return {weight: w, reps: null, reason: 'drop'};
@@ -34621,6 +34669,7 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
       // Double progression: the load goes up, so reps restart at the bottom of
       // the prescribed range rather than carrying last session's top-end count.
       // v3.552 (BL-24): the signal's own step, so the field adds what the badge says.
+      if(kettlebell) return bell(priorSet.weight, 1) != null ? {weight: bell(priorSet.weight, 1), reps: bottomRep, reason:'increase'} : null;
       return {weight: snap(bump(priorSet.weight, signal.stepLb != null ? signal.stepLb : increment), 'up'), reps: bottomRep, reason:'increase'};
     }
     if(signal.type === 'decrease'){
@@ -34629,6 +34678,7 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
       // v3.551 (BL-15): the signal's own drop (5% upper body, 7.5% otherwise),
       // taken off each row's own prior weight, so back-off sets stay lighter.
       // On the top set this is the figure the badge names.
+      if(kettlebell) return bell(priorSet.weight, -1) != null ? {weight: bell(priorSet.weight, -1), reps: bottomRep, reason:'decrease'} : null;
       const base = priorTop && priorTop.weight != null ? priorTop.weight : priorSet.weight;
       const dropLb = signal.dropLb != null ? signal.dropLb : Math.max(increment, Math.round(base * 0.075 / 2.5) * 2.5);
       return {weight: snap(bump(priorSet.weight, -dropLb), 'down'), reps: bottomRep, reason:'decrease'};
@@ -34652,6 +34702,7 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
       // one; inline so suites extracting this one function keep their sandboxes.
       // With no prior entry (an older caller) the top set alone decides.
       && (!prior || !Array.isArray(prior.sets) || prior.sets.filter(s=> s.weight === priorTop.weight && s.reps != null).every(s=> s.reps >= topRep))){
+    if(kettlebell) return bell(priorSet.weight, 1) != null ? {weight: bell(priorSet.weight, 1), reps: bottomRep, reason:'increase'} : null; // none above the heaviest bell
     return {weight: snap(bump(priorSet.weight, increment), 'up'), reps: bottomRep, reason:'increase'};
   }
   // 5. Nothing to suggest — the field ghosts last time's number, as before.
@@ -34923,6 +34974,10 @@ function buildWarmupRamp(workingWeightLb, exName){
 // from, so it opens a bit higher (~30%) and steps up in three jumps instead
 // of four.
 function buildGenericWarmupRamp(workingWeightLb, exName){
+  // v3.835 (BL-146): no percentage ramp on a kettlebell, since the steps between
+  // sizes aren't loadable. The caller shows the "one easy set" nudge instead, as
+  // for a ramp with nothing left after pruning. Guarded for suites' sandboxes.
+  if(typeof isKettlebellExercise === 'function' && isKettlebellExercise(exName)) return [];
   const displayWorking = toDisplayWeight(workingWeightLb);
   const snap = (w)=> snapRampWeight(w, exName);
   return pruneRampSteps([
@@ -39611,7 +39666,7 @@ function stepCoverField(field, dir){
   const input = document.getElementById(field === 'weight' ? 'upNextWeight' : 'upNextReps');
   // v3.677: seconds step by 5.
   const secs = field !== 'weight' && ((card.querySelector('.up-next-field[data-field="reps"] small') || {}).textContent || '') === 'Sec';
-  const step = field === 'weight' ? (card._row ? setSheetWeightStep(card._row) : (weightUnit === 'kg' ? 2.5 : 5)) : secs ? 5 : 1;
+  const step = field === 'weight' ? (card._row ? setSheetWeightStep(card._row, parseFloat(input.value) || 0, dir) : (weightUnit === 'kg' ? 2.5 : 5)) : secs ? 5 : 1; // v3.835 (BL-146): from where it is, for a kettlebell
   // v3.669 (UX-70): from an empty weight, + starts at the bar (a barbell lift) or
   // one loadable step, not 0 + step; - leaves it empty.
   if(field === 'weight' && input.value === ''){
@@ -40027,7 +40082,7 @@ function renderSetChips(blockEl, glowRow){
       const exName = presc && presc.querySelector('.ex-name') ? (presc.querySelector('.ex-name').firstChild || {}).textContent : '';
       const miss = presc && presc.dataset.olyBand ? olyMissAdvice(doneFor[ex] || [], sets, (exName || '').trim()) : null;
       if(miss){ if(miss.weight != null){ v.weight = trimUnitNum(miss.weight); v.trend = 'down'; } v.why = miss.why; v.suggested = true; }
-      const rec = miss ? null : recommendNextSet(prevV, sets, setSheetWeightStep(row), inDeload, presc && presc.dataset.topSingle ? {backoffPct: TOP_SINGLE_BACKOFF, prevWasSingle: Number(row.dataset.setIdx) === 1} : undefined); // v3.763 (BL-41)
+      const rec = miss ? null : recommendNextSet(prevV, sets, setSheetWeightStep(row, parseFloat(prevV.weight), 1), inDeload, presc && presc.dataset.topSingle ? {backoffPct: TOP_SINGLE_BACKOFF, prevWasSingle: Number(row.dataset.setIdx) === 1} : undefined); // v3.763 (BL-41)
       if(rec){ v.weight = rec.weight; v.reps = rec.reps; v.trend = rec.dir; v.why = rec.why; v.suggested = true; }
     }
     prevFor[ex] = v;
@@ -40250,8 +40305,9 @@ const setSheetState = {row:null, chip:null};
 
 // One press of − / + moves weight by a loadable jump: twice the smallest plate
 // on a barbell, the dumbbell increment on dumbbells, else the standard step.
-function setSheetWeightStep(row){
-  return loadStepFor(((row.querySelector('.set-row-owner') || {}).textContent || '').trim());
+// v3.835 (BL-146): `from` and `dir` give a kettlebell its next bell size.
+function setSheetWeightStep(row, from, dir){
+  return loadStepFor(((row.querySelector('.set-row-owner') || {}).textContent || '').trim(), from, dir);
 }
 
 function openSetSheet(row, chip){
@@ -40469,8 +40525,8 @@ function saveSetSheet(){
 
 function stepSetSheet(field, dir, input){
   input = input || document.getElementById('setSheet' + field[0].toUpperCase() + field.slice(1));
-  const step = field === 'weight' ? setSheetWeightStep(setSheetState.row) : 1;
   const cur = parseFloat(input.value);
+  const step = field === 'weight' ? setSheetWeightStep(setSheetState.row, isNaN(cur) ? 0 : cur, dir) : 1;
   const next = Math.max(0, (isNaN(cur) ? 0 : cur) + dir * step);
   input.value = trimUnitNum(Math.round(next * 100) / 100);
 }
@@ -42390,6 +42446,14 @@ const BARBELL_STANDARDS = {
 };
 
 const DUMBBELL_DEFAULTS = { lb: 5, kg: 2.5 };
+// v3.835 (BL-146): kettlebells come in fixed sizes, not increments. Metric sets
+// go up 2 kg to 24 kg, then 4 kg; US sets 5 lb to 50 lb, then 53/62/70 [PRAC].
+// One list per unit, read by snapToLoadable and kettlebellNextSize (the set
+// sheet's -/+ and the progression's next and previous bell), so they agree.
+const KETTLEBELL_SIZES = {
+  kg: [4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48],
+  lb: [10, 15, 20, 25, 30, 35, 40, 45, 50, 53, 62, 70, 80, 88, 97, 106],
+};
 
 // Stored per unit, not converted, because plate math genuinely differs by unit
 // rather than being one set of numbers translated — the same reasoning already
@@ -42424,6 +42488,26 @@ function getEquipment(){
 function isDumbbellExercise(name){
   return /\b(dumbbell|db)\b/i.test(name || '');
 }
+// v3.835 (BL-146): a kettlebell row ("Kettlebell Swing", "Kettlebell Row").
+function isKettlebellExercise(name){
+  return /\bkettlebell\b/i.test(name || '');
+}
+// v3.835 (BL-146): the bell one size above (dir > 0) or below (dir < 0) a
+// display weight, from KETTLEBELL_SIZES in the lifter's unit. A weight between
+// sizes moves to the neighbouring size on that side (17 kg up is 18, down 16).
+// null when there is no bell that way (down from the lightest, up from the
+// heaviest), so no caller can turn a move down into a move up. Display weights
+// are rounded to 0.1, so a converted 16 kg still reads as the 16 kg bell.
+function kettlebellNextSize(displayWeight, dir){
+  const sizes = KETTLEBELL_SIZES[weightUnit] || KETTLEBELL_SIZES.lb;
+  const w = Number(displayWeight) || 0;
+  if(dir > 0){
+    for(const s of sizes) if(s > w + 0.05) return s;
+    return null;
+  }
+  for(let i = sizes.length - 1; i >= 0; i--) if(sizes[i] < w - 0.05) return sizes[i];
+  return null;
+}
 // v3.671 (UX-72): a bodyweight lift that may carry added load (a belt, a vest),
 // so its weight field is the added weight and 0 or empty means bodyweight.
 function isBodyweightLoadable(name){
@@ -42456,6 +42540,22 @@ function snapToLoadable(displayWeight, exName, direction){
     // rounding. Leave it alone; the equipment model doesn't apply.
     if(displayWeight < eq.bar) return displayWeight;
     return quantise(displayWeight, step, eq.bar);
+  }
+
+  // v3.835 (BL-146): a kettlebell snaps to a real bell size, honouring the
+  // direction: "up" is the size at or above, "down" at or below, "nearest" the
+  // closer one (the heavier on a tie). Outside the list (lighter than the
+  // lightest bell, heavier than the heaviest) the weight is left alone, as a
+  // weight below the bar is: it isn't a bell the list knows. Guarded, so suites
+  // extracting this function without the kettlebell helpers keep their sandboxes.
+  if(typeof isKettlebellExercise === 'function' && isKettlebellExercise(exName)){
+    const onSize = (KETTLEBELL_SIZES[weightUnit] || KETTLEBELL_SIZES.lb).find(s=> Math.abs(s - displayWeight) <= 0.05);
+    if(onSize != null) return onSize;
+    const up = kettlebellNextSize(displayWeight, 1), down = kettlebellNextSize(displayWeight, -1);
+    if(up == null || down == null) return displayWeight;
+    if(dir === 'up') return up;
+    if(dir === 'down') return down;
+    return (displayWeight - down) < (up - displayWeight) ? down : up;
   }
 
   if(isDumbbellExercise(exName)){
