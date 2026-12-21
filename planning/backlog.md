@@ -9227,7 +9227,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
 - **Why:** Hybrid Movement's masterclass link points at the calisthenics card (BL-149 v1).
 - **Change:** a "Kettlebell Fundamentals" card in `content-masterclasses.js` using the existing masterclass shape (the swing's hinge, the clean's rack, the get-up's steps, the press from the rack, picking a first bell), written for this app (no coach's wording), and `PROGRAM_MASTERCLASS.hybrid` points at it.
 - **Acceptance criteria:** the card renders through the real masterclass renderer; Hybrid's link lands on it; every other program's link is unchanged.
-- **Status:** ready. **Slot 97k37.**
+- **Status:** done (v3.848). 3 groups, 7 techniques. Review fix: `hybrid` is out of `CALISTHENICS_FUNDAMENTALS_PROGRAMS` again (BL-149 added it only for the old link). **Slot 97k37.**
 
 ### BL-161: Remember the quick-start place — S — **stored-data change, the owner confirms in the builder session**
 - **Why:** a kettlebell owner routed to a home program (BL-152 v2) is never later offered Hybrid, because the "where" answer isn't saved.

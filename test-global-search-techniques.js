@@ -37,6 +37,7 @@ const TECHNIQUE_DETAIL_CONST_NAMES = [
   'OLY_TECHNIQUE_DETAILS', 'STRENGTH_TECHNIQUE_DETAILS', 'RUNNING_TECHNIQUE_DETAILS',
   'HYROX_TECHNIQUE_DETAILS', 'PILATES_TECHNIQUE_DETAILS', 'YOGA_TECHNIQUE_DETAILS',
   'CALISTHENICS_TECHNIQUE_DETAILS', 'CYCLING_TECHNIQUE_DETAILS',
+  'KETTLEBELL_TECHNIQUE_DETAILS', // 2026-12-21 (v3.848, BL-160): Hybrid Movement's card
 ];
 const detailConstChunks = TECHNIQUE_DETAIL_CONST_NAMES.map(name => extractConst(src, name));
 const masterclassLibraryChunks = [...detailConstChunks, extractConst(src, 'MASTERCLASS_LIBRARY')];
@@ -54,7 +55,7 @@ test('buildMasterclassTechniqueSearchIndex flattens every masterclass\'s real te
       POSE_DETAILS, SWIM_STROKE_DETAILS, CLIMB_TECHNIQUE_DETAILS, WATERSPORTS_TECHNIQUE_DETAILS,
       COMBAT_TECHNIQUE_DETAILS, GRAPPLE_TECHNIQUE_DETAILS, OLY_TECHNIQUE_DETAILS, STRENGTH_TECHNIQUE_DETAILS,
       RUNNING_TECHNIQUE_DETAILS, HYROX_TECHNIQUE_DETAILS, PILATES_TECHNIQUE_DETAILS, YOGA_TECHNIQUE_DETAILS,
-      CALISTHENICS_TECHNIQUE_DETAILS, CYCLING_TECHNIQUE_DETAILS,
+      CALISTHENICS_TECHNIQUE_DETAILS, CYCLING_TECHNIQUE_DETAILS, KETTLEBELL_TECHNIQUE_DETAILS,
     ].reduce((sum, d)=> sum + Object.keys(d).length, 0);
     __capture.push({
       indexLength: idx.length,
@@ -75,7 +76,8 @@ test('buildMasterclassTechniqueSearchIndex flattens every masterclass\'s real te
   assert.strictEqual(result.duckDive.cardId, 'watersportsTechniquesCard');
   assert.ok(result.bottomTurn, '"Bottom Turn" must be findable');
   assert.strictEqual(result.everyRowHasARealCard, true, 'every row must point at a real MASTERCLASS_LIBRARY entry, not a stale/typo\'d cardId');
-  assert.strictEqual(result.distinctCardCount, 14, 'techniques must be drawn from all 14 masterclasses, not just Watersports');
+  // 2026-12-21 (v3.848, BL-160): + Kettlebell Fundamentals, 14 -> 15.
+  assert.strictEqual(result.distinctCardCount, 15, 'techniques must be drawn from all 15 masterclasses, not just Watersports');
 });
 
 test('sabotage-relevant: MASTERCLASS_LIBRARY registers a real `details` pointer for all 14 cards, not label/render alone', (assert)=>{
@@ -87,7 +89,8 @@ test('sabotage-relevant: MASTERCLASS_LIBRARY registers a real `details` pointer 
       detailCount: MASTERCLASS_LIBRARY[cardId].details ? Object.keys(MASTERCLASS_LIBRARY[cardId].details).length : 0,
     })));
   `);
-  assert.strictEqual(result.length, 14, 'sabotage-relevant anchor: exactly 14 masterclasses are registered');
+  // 2026-12-21 (v3.848, BL-160): + Kettlebell Fundamentals, 14 -> 15.
+  assert.strictEqual(result.length, 15, 'sabotage-relevant anchor: exactly 15 masterclasses are registered');
   result.forEach(r=>{
     assert.strictEqual(r.hasDetails, true, `${r.cardId} must have a real details pointer`);
     assert.ok(r.detailCount > 0, `${r.cardId}'s details map must be non-empty`);

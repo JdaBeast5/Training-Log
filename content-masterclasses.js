@@ -1535,6 +1535,59 @@ const CALISTHENICS_TECHNIQUE_DETAILS = {
   ]},
 };
 
+// v3.848 (BL-160): Kettlebell Fundamentals, Hybrid Movement's Learn card. Written for this app.
+const KETTLEBELL_TECHNIQUE_GROUPS = {
+  'Ballistics': {
+    poses:['Kettlebell Swing (the Hinge)','Kettlebell Clean (the Rack)'],
+    note:'Fast lifts powered by the hips; stop when the snap fades.',
+  },
+  'Grinds': {
+    poses:['Goblet Squat (Depth First)','Kettlebell Overhead Press (From the Rack)','Turkish Get-up (Step by Step)'],
+    note:'Slow, controlled lifts where position matters more than load.',
+  },
+  'Getting Started': {
+    poses:['Choosing Your First Bells','Bracing and Breathing Under a Bell'],
+    note:'Pick sizes you can own, then move up one bell at a time.',
+  },
+};
+const KETTLEBELL_TECHNIQUE_DETAILS = {
+  'Kettlebell Swing (the Hinge)': {points:[
+    'Setup: Bell a foot in front of you, feet a little wider than hips, back flat.',
+    'Execution: Hike it back high between the thighs, then snap the hips through; the arms only guide it.',
+    'Common mistake: Squatting the swing or lifting with the arms, which moves the work off the hips.',
+  ]},
+  'Kettlebell Clean (the Rack)': {points:[
+    'Setup: Start like a swing, with the bell close and the elbow near your side.',
+    'Execution: Drive the hips, keep the bell close, and let your hand slide around the handle into the rack.',
+    'Common mistake: Swinging it wide so it flips over and bangs the forearm.',
+  ]},
+  'Goblet Squat (Depth First)': {points:[
+    'Setup: Hold the horns at your chest, elbows under the bell, feet just past hip width.',
+    'Execution: Sit between your heels to full depth, chest up, then drive the floor away.',
+    'Common mistake: Adding weight before you can reach full depth with a flat back.',
+  ]},
+  'Kettlebell Overhead Press (From the Rack)': {points:[
+    'Setup: Bell in the rack, wrist straight, glutes and abs tight so the ribs stay down.',
+    'Execution: Press up and slightly out until the arm locks beside your ear, then lower to the rack.',
+    'Common mistake: Leaning back to finish, which turns a shoulder press into a back bend.',
+  ]},
+  'Turkish Get-up (Step by Step)': {points:[
+    'Setup: Lie down with the bell pressed straight up; your eyes stay on it throughout.',
+    'Execution: Elbow, hand, hips up, leg sweep, kneel, stand, then reverse each step slowly.',
+    'Common mistake: Rushing the steps or starting heavy; one smooth rep beats several shaky ones.',
+  ]},
+  'Choosing Your First Bells': {points:[
+    'Setup: Most start with a lighter bell for presses and get-ups and a heavier one for swings and squats.',
+    'Execution: Pick the size that leaves about three reps in reserve at the top of the range.',
+    'Common mistake: Buying the heaviest bell first; the jump between sizes is big, so start lighter.',
+  ]},
+  'Bracing and Breathing Under a Bell': {points:[
+    'Setup: Before each rep, a breath into the belly and a firm brace, as if about to be nudged.',
+    'Execution: On swings, breathe out sharply at the top; on slow lifts, keep breathing, never hold it long.',
+    'Common mistake: Holding your breath through a whole carry or set of presses.',
+  ]},
+};
+
 const CYCLING_TECHNIQUE_GROUPS = {
   'Bike Fit': {
     poses:['Saddle Height & Position','Handlebar Reach & Drop','Cleat Positioning (Clipless Pedals)','Core & Upper Body Stability on the Bike'],

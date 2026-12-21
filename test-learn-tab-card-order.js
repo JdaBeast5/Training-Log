@@ -42,9 +42,10 @@ function cardOrder(document){
 const { test, run } = makeRunner('test-learn-tab-card-order.js');
 
 // 2026-12-13 (v3.799, UX-89): 18 -> 19, the open-screen exercise card (learnExerciseCard) after Recently Trained.
-test('sabotage-relevant: #learnView really has 19 top-level cards — not a truncated extraction quietly passing on a partial fixture', (assert)=>{
+// 2026-12-21 (v3.848, BL-160): 19 -> 20, the kettlebell card after Calisthenics.
+test('sabotage-relevant: #learnView really has 20 top-level cards — not a truncated extraction quietly passing on a partial fixture', (assert)=>{
   const { document } = runJsdom(learnViewHtml, '', []);
-  assert.strictEqual(document.querySelectorAll('#learnView > .card').length, 19);
+  assert.strictEqual(document.querySelectorAll('#learnView > .card').length, 20);
 });
 
 test('REAL invocation: Exercise Library, Recently Trained, and every program-specific masterclass card render in their established relative order, with All Masterclasses moved to the END', (assert)=>{
@@ -59,6 +60,7 @@ test('REAL invocation: Exercise Library, Recently Trained, and every program-spe
     'pilatesTechniquesCard',
     'yogaTechniquesCard',
     'calisthenicsTechniquesCard',
+    'kettlebellTechniquesCard',
     'cyclingTechniquesCard',
     'posingCard',
     'swimStylesCard',
@@ -84,7 +86,7 @@ test('All Masterclasses is the LAST card, after every program-specific mastercla
   // this covers "whichever masterclass matches the active program" without
   // needing to simulate a specific active program here.
   ['strengthTechniquesCard','runningTechniquesCard','hyroxTechniquesCard','pilatesTechniquesCard',
-   'yogaTechniquesCard','calisthenicsTechniquesCard','cyclingTechniquesCard','posingCard',
+   'yogaTechniquesCard','calisthenicsTechniquesCard','kettlebellTechniquesCard','cyclingTechniquesCard','posingCard',
    'swimStylesCard','climbTechniquesCard','watersportsTechniquesCard','combatTechniquesCard',
    'grappleTechniquesCard','olyTechniquesCard'].forEach(id=>{
     assert.strictEqual(allMasterclassesIdx > order.indexOf(id), true, `All Masterclasses must render after ${id}`);
