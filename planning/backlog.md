@@ -9232,7 +9232,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
 ### BL-161: Remember the quick-start place — S — **stored-data change, the owner confirms in the builder session**
 - **Why:** a kettlebell owner routed to a home program (BL-152 v2) is never later offered Hybrid, because the "where" answer isn't saved.
 - **Change:** save the answer on the profile (an optional field) and read it in `renderProgramRec`'s place.
-- **Status:** needs-owner. **Stored data: the owner types his own "Go" for it in the builder session** (a relay doesn't count). **Slot 97k38.**
+- **Status:** done (v3.849). The owner's own "Go" in the builder session (2026-12-21). An optional `trainingPlace` on the existing `user-profile` ('gym' | 'home' | 'kettlebell'); the profile form's Save carries it over; `renderProgramRec` gives a kettlebell owner on a home program the 'kettlebell' place. Review: no important findings. **Slot 97k38.**
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 

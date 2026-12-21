@@ -2187,3 +2187,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.846 BL-158 (PR):** owned bells in −/+, deload and drop sets. Cards BL-159 (clinical bell wording), BL-160 (kettlebell card), BL-161 (needs the owner's own Go: stored data).
 - **v3.847 BL-159 (PR, stacked on #480):** clinical wording for bells. Next: BL-160.
 - **v3.848 BL-160 (PR, stacked on #481):** Kettlebell Fundamentals card. BL-161 waits for the owner's own Go (stored data).
+- **v3.849 BL-161 (PR):** the quick-start place is remembered (owner's Go here). That ends BL-158..161.

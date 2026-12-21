@@ -277,4 +277,23 @@ test('BL-152 v2: the third "where" answer; 1-3 years + performance routes to Hyb
   assert.deepStrictEqual(labels, ['At a gym', 'At home, bodyweight', 'At home with a kettlebell or dumbbells']);
 });
 
+// ---- v3.849 (BL-161, owner's "Go" in the builder session, 2026-12-21): the "where" answer is kept.
+// Sabotage: drop the trainingPlace line in finishQuickStart, and the first case fails.
+test('BL-161: the quick start saves the "where" answer on the profile (user-profile, no new key)', async (assert)=>{
+  for(const [where, exp] of [['kettlebell', '3plus'], ['gym', '1to3'], ['home', 'new']]){
+    const w = boot(); await w.__boot;
+    await answer(w, 'gain', 4, where, exp);
+    const prof = JSON.parse(w.__store['user-profile']);
+    assert.strictEqual(prof.trainingPlace, where, where);
+  }
+});
+test('BL-161: the profile form\'s Save carries trainingPlace over, and the suggestion reads it (real call sites, comments stripped)', (assert)=>{
+  const code = src.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  const h = code.indexOf("document.getElementById('pfSave').addEventListener('click'");
+  const handler = code.slice(h, code.indexOf('\n});', h));
+  assert.strictEqual((handler.match(/trainingPlace: userProfile\.trainingPlace,/g) || []).length, 1, 'the form keeps the field it has no input for');
+  const rec = extractFunction(src, 'renderProgramRec').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  assert.ok(/QUICK_START_HOME_PROGRAMS\.has\(activeProgram\) && p\.trainingPlace === 'kettlebell'\)\) \? 'kettlebell'/.test(rec), 'a kettlebell owner on a home program gets the kettlebell place');
+});
+
 run();
