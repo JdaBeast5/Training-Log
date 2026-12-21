@@ -6962,10 +6962,17 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
 - **Acceptance criteria:** jsdom on the open layout's rules, and the harness at `duo`; written with the render.
 - **Status:** needs-owner (owner yes 2026-11-30 to a render). **Next step: the design-engineer renders it after UX-80 ships** (Log set on screen), in `tools/design/foldable/`, and writes the Change, criteria and Files with it. It becomes `ready` only after the owner approves the render.
 
-### UX-91: Bench mode, "Prop it up", on the open Today (F20)
+### UX-91: Bench mode, "Prop it up", on the open Today (F20) — **done (v3.851, PR #485)**
 - **Why:** for the Duo stood half-open on a bench like a book. iOS gives no posture or hinge API, so it can only be offered, not detected (`design-vision.md` §10.6). The left page becomes the next set at full height with the rest countdown; the right becomes the cues and the form video; Screen Wake Lock if it works in a home-screen app (unverified).
-- **Change:** written only if the owner says he props it up.
-- **Status:** needs-owner (owner 2026-11-30: "I have not tested it, so revisit"). Revisit once he has tried standing the Duo half-open at the gym. On a yes, it's written after UX-80. On a no, it's dropped, with P3, the propped camera check.
+- **Change (written 2026-12-21, after UX-80):** a "Prop it up" button at the top right of the open Today's right page (`#exerciseDetailCard`, outside its `.card-title`, which search indexes). On, `body.bench-mode`:
+  - the left page is the cover alone, and the running head (eyebrow, title, streak, date stepper) steps aside, with `--open-head-h` at 0; the rail keeps its buttons;
+  - the right page is the lift card alone, without its history (`.exd-history`), with cues at 22px and the form video link; it follows the cover's lift (unpinned);
+  - the existing wake lock is asked for (`noteWorkoutActivity`, so the setting and the 15-minute idle release still apply).
+  It ends on "Back to Today", Escape, another tab (`switchView`), folding, or no lift to show (`renderExerciseDetail`'s hide branch). In memory only: nothing is stored.
+- **Acceptance criteria:** (1) offered only on the open Today; (2) on: the left page shows only the cover and Log is on screen, the right page only the lift card with cues ≥ 22px and the video link, no history, with the rail's Search and Settings still there; (3) it follows the cover's lift even if another was pinned; (4) the wake lock is requested; (5) each exit path ends it; (6) nothing in storage changes; (7) search doesn't index the button.
+- **Test plan:** `test-bench-mode.js` (Chromium, the real app at 951×669 and 402×874, rendered boxes).
+- **Files:** `index.html`, `sw.js`, `test-bench-mode.js`.
+- **Status:** done (v3.851, PR #485). Owner 2026-12-21 in the builder session: "Might as well build it, bench mode". Unverified: Wake Lock in an iOS home-screen app, and the feel on the Duo itself.
 
 ---
 

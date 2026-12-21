@@ -5985,6 +5985,28 @@
     :root body:has(.wrap > .posture-split:not([style*="none"])) .app-footer .app-footer-slogan{display:none;}
     /* v3.499: the exercise you are on heads the right column. */
     .exercise-detail-card, .history-day-card, .learn-exercise-card{ order:-1; } /* v3.799 (UX-89): and Learn's exercise */
+    /* v3.851 (UX-91): bench mode, "Prop it up". The left page is the cover
+       alone at the page's height; the right page the lift's cues and form
+       video, large, read from a step back. */
+    #exerciseDetailCard{ position:relative; }
+    #exerciseDetailCard > .card-title{ padding-right:150px; }
+    .bench-toggle{ position:absolute; top:12px; right:12px; display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:22px;
+      border:1.5px solid var(--rule-strong); background:none; color:var(--text); font:600 14px/1 var(--font-sans); cursor:pointer; }
+    body.bench-mode #todayView > .today-session-pane > :not(#upNext),
+    body.bench-mode #todayView > .split-secondary > :not(#exerciseDetailCard),
+    body.bench-mode #exerciseDetailCard > .history-hint,
+    body.bench-mode #exerciseDetailCard .exd-history{ display:none; }
+    /* The left page's running head (its eyebrow, title, streak and date
+       stepper; the rail's buttons, which live in the header, stay) steps aside,
+       and the page and its cover take its height (UX-79's --open-head-h). */
+    body.open-posture.bench-mode:has(.wrap > .posture-split:not([style*="none"])){ --open-head-h:0px; }
+    body.open-posture.bench-mode:has(.wrap > .posture-split:not([style*="none"])) .wrap > header :is(.eyebrow-row, #viewTitle, #streakBadge, #headerSub),
+    /* !important: switchView shows the date bar with an inline style. */
+    body.open-posture.bench-mode:has(.wrap > .posture-split:not([style*="none"])) .wrap > #logDateBar{ display:none !important; }
+    body.bench-mode #exerciseDetailTitle{ font-size:28px; line-height:1.15; }
+    body.bench-mode #exerciseDetailCard .ex-cues{ gap:14px; }
+    body.bench-mode #exerciseDetailCard .ex-cues li{ font-size:22px; line-height:1.35; }
+    body.bench-mode #exerciseDetailCard .ex-video-link{ font-size:18px; display:inline-flex; min-height:48px; align-items:center; }
     .history-day-card:not([hidden]){ display:block; }
     /* v3.798 (UX-88): the left page is the month with its sessions under it.
        The hint's green/red key describes the day rows, which are on the right
@@ -6974,6 +6996,7 @@
        phones; on an unfolded foldable it heads the right column. -->
   <div class="card exercise-detail-card" id="exerciseDetailCard" hidden>
     <div class="card-title"><span class="card-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,14 7,9.3 10.8,12 18,4.5"/><circle cx="18" cy="4.5" r="1.3" fill="currentColor"/></svg></span><span id="exerciseDetailTitle"></span></div>
+    <button type="button" class="bench-toggle" id="benchToggle">Prop it up</button><!-- v3.851 (UX-91): bench mode; outside .card-title, which search indexes -->
     <div class="history-hint">Your history with this lift. Open another exercise to see it here.</div>
     <div id="exerciseDetailBar" hidden></div>
     <div id="exerciseDetailBody"></div>
@@ -8465,7 +8488,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.850';
+const APP_VERSION = '3.851';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10885,6 +10908,9 @@ const WHATS_NEW = {
   '3.850': { headline: 'Circuits and supersets line up by round', points: [
     'In a superset or circuit, the set chips now sit one round per line, with each exercise in its own column, instead of wrapping wherever the screen ended. With four or more exercises, each exercise gets its own line instead, one set per column.',
     'Opened, each "Technique & focus" in a superset or circuit now says which exercise it\'s for.',
+  ]},
+  '3.851': { headline: 'Prop your phone up on the bench', points: [
+    'With your phone open, tap "Prop it up" on Today and stand it half-open like a book. The left side shows just your next set and the rest countdown, and the right side shows the lift\'s cues and form video in large type. The screen stays awake. Tap "Back to Today" to return.',
   ]},
 };
 
@@ -41722,7 +41748,7 @@ async function renderExerciseDetail(){
   const card = document.getElementById('exerciseDetailCard');
   if(!card) return;
   const ex = exerciseDetailIdx != null ? exerciseDetailByIdx[exerciseDetailIdx] : null;
-  if(!ex || !isOpenPosture()){ card.hidden = true; return; }
+  if(!ex || !isOpenPosture()){ card.hidden = true; if(typeof setBenchMode === 'function') setBenchMode(false); return; } // v3.851 (UX-91): folded, or nothing to prop up
   card.hidden = false;
   document.getElementById('exerciseDetailTitle').textContent = ex.name;
   const info = (typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name]) || null;
@@ -41734,7 +41760,7 @@ async function renderExerciseDetail(){
   const historyHtml = await buildExerciseHistoryHtml(Number(shownIdx), ex, {maxRows:5});
   if(shownIdx !== exerciseDetailIdx) return; // another exercise was focused while this one loaded
   renderExerciseDetailBar(); // v3.622 (UX-14)
-  document.getElementById('exerciseDetailBody').innerHTML = historyHtml + cuesHtml;
+  document.getElementById('exerciseDetailBody').innerHTML = `<div class="exd-history">${historyHtml}</div>` + cuesHtml; // v3.851 (UX-91): bench mode hides the history
 }
 // Folding or unfolding shows or hides it straight away, not at the next set.
 if(window.matchMedia){
@@ -41742,6 +41768,36 @@ if(window.matchMedia){
   if(mq.addEventListener) mq.addEventListener('change', ()=> renderExerciseDetail());
   else if(mq.addListener) mq.addListener(()=> renderExerciseDetail());
 }
+
+// [BENCH MODE] (v3.851, UX-91; owner 2026-12-21: "Might as well build it").
+// For the open phone stood half-open on a bench like a book. Safari can't see
+// the hinge, so it's offered, not detected: "Prop it up" on the right page.
+// The left page becomes the cover alone, at the page's full height (the next
+// set, Log, and the rest countdown when it runs); the right page becomes the
+// lift's cues and form video, large, without its history. It follows the
+// cover's lift (unpinned), keeps the screen awake (the existing wake lock and
+// its setting), and ends on "Back to Today", Escape, folding, another tab, or
+// when there's no lift to show. In memory only: nothing is stored.
+let benchMode = false;
+function setBenchMode(on){
+  on = !!on && isOpenPosture();
+  if(on === benchMode && document.body.classList.contains('bench-mode') === on) return;
+  benchMode = on;
+  document.body.classList.toggle('bench-mode', on);
+  const btn = document.getElementById('benchToggle');
+  if(btn) btn.textContent = on ? 'Back to Today' : 'Prop it up';
+  if(!on) return;
+  exerciseDetailPinned = false; // follow the cover from here on
+  const card = document.getElementById('upNext');
+  const idx = card && !card.hidden && card._row ? card._row.dataset.exIdx : null;
+  if(idx != null) focusExerciseDetail(idx, false);
+  if(typeof noteWorkoutActivity === 'function') noteWorkoutActivity();
+  const pane = document.querySelector('#todayView > .today-session-pane');
+  if(pane) pane.scrollTop = 0;
+}
+document.addEventListener('click', e => { if(e.target.closest && e.target.closest('#benchToggle')) setBenchMode(!benchMode); });
+document.addEventListener('keydown', e => { if(benchMode && e.key === 'Escape') setBenchMode(false); });
+// Folding ends it through renderExerciseDetail (the posture listener above hides the card).
 
 function closeExerciseHistory(){
   document.getElementById('exHistoryOverlay').classList.remove('active');
@@ -50372,6 +50428,7 @@ function syncTodayChrome(){
 }
 
 function switchView(active, opts){
+  if(active !== 'today' && typeof setBenchMode === 'function') setBenchMode(false); // v3.851 (UX-91)
   const scrollToTop = !opts || opts.scrollTop !== false;
   try{ window.storage.set('active-view', active); }catch(e){}
   const views = {today:'todayView', log:'logView', analysis:'analysisView', history:'historyView', care:'careView', coach:'coachView', learn:'learnView'};
