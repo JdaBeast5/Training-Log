@@ -8488,7 +8488,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.851';
+const APP_VERSION = '3.852';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10911,6 +10911,9 @@ const WHATS_NEW = {
   ]},
   '3.851': { headline: 'Prop your phone up on the bench', points: [
     'With your phone open, tap "Prop it up" on Today and stand it half-open like a book. The left side shows just your next set and the rest countdown, and the right side shows the lift\'s cues and form video in large type. The screen stays awake. Tap "Back to Today" to return.',
+  ]},
+  '3.852': { headline: 'The tab bar stays at the bottom', points: [
+    'On iPhone, after you typed a weight and the keyboard closed, the tab bar could get stuck partway up the screen until you reopened the app. The app now notices this and puts it back at the bottom, keeping your place.',
   ]},
 };
 
@@ -55779,6 +55782,74 @@ if(window.visualViewport){
   window.visualViewport.addEventListener('resize', adjustFabPanelForKeyboard);
   window.visualViewport.addEventListener('scroll', adjustFabPanelForKeyboard);
 }
+// [VIEWPORT HEAL] (v3.852; owner 2026-12-21, a screenshot of the tab bar
+// stuck halfway up Today: "Sometimes the Bottom bar gets stuck"). An iOS bug
+// in Home Screen apps: after the keyboard closes, WebKit can leave the page
+// measured at the keyboard-up height (window.innerHeight stays short), so
+// everything fixed to the bottom (the tab bar, the rest and undo pills)
+// floats that far up until the app is relaunched. Reported on iOS 17, 18 and
+// 26 (WebKit bugs 218983, 254861 and 297779; Apple forums thread 800125);
+// scrollTo, blur and viewport meta changes don't clear it, but a reflow of a
+// full-height element does. So, in an iOS Home Screen copy only
+// (navigator.standalone; Android's keyboard resizes the page for real), it
+// remembers the tallest height seen at each width (a rotation and back finds
+// its own), and once the keyboard has settled with no text field focused,
+// if the height is still short, makes WebKit measure again, lightest first:
+//   1. a full-height probe, added and removed (nothing else is touched);
+//   2. if still short, body hidden and shown in one synchronous reflow
+//      (nothing paints in between). Every scroll position is put back
+//      instantly (html is smooth-scrolling), and focus where it was. Known
+//      cost: running CSS animations restart. Only ever while stuck.
+// One try per shortfall: if the height is still short a frame later, that
+// height is taken as real. Nothing is stored.
+const viewportTallest = {};   // innerWidth -> tallest innerHeight seen at it
+function noteViewportSize(){
+  const w = window.innerWidth;
+  viewportTallest[w] = Math.max(viewportTallest[w] || 0, window.innerHeight);
+}
+function isTextEntry(el){
+  if(!el || el === document.body) return false;
+  if(el.isContentEditable || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') return true;
+  return el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file', 'image'].includes((el.type || '').toLowerCase());
+}
+function viewportShort(){ return (viewportTallest[window.innerWidth] || 0) - window.innerHeight > 4; }
+// Returns the step that ran ('probe' or 'reflow'), or null when nothing was needed.
+function healViewport(){
+  if(!(window.navigator && window.navigator.standalone === true) || isTextEntry(document.activeElement)) return null; // the keyboard may still be up
+  if(!viewportShort()) return null;
+  const probe = document.createElement('div');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = 'position:fixed; top:0; left:0; width:1px; height:100vh; visibility:hidden; pointer-events:none;';
+  document.body.appendChild(probe);
+  void probe.offsetHeight;
+  probe.remove();
+  if(!viewportShort()) return 'probe';
+  const scrolled = [document.scrollingElement || document.documentElement, ...document.body.querySelectorAll('*')]
+    .filter(el => el.scrollTop > 0 || el.scrollLeft > 0).map(el => [el, el.scrollLeft, el.scrollTop]);
+  const focused = document.activeElement;
+  const body = document.body, was = body.style.display;
+  body.style.display = 'none';
+  void body.offsetHeight; // the synchronous reflow that makes WebKit measure again
+  body.style.display = was;
+  scrolled.forEach(([el, left, top]) => {
+    try{ el.scrollTo({left, top, behavior: 'instant'}); }catch(e){ try{ el.scrollTo(left, top); }catch(e2){} } // as syncScrollLock
+  });
+  if(focused && focused !== document.body && document.activeElement !== focused && focused.isConnected){ try{ focused.focus({preventScroll: true}); }catch(e){} }
+  const w = window.innerWidth;
+  requestAnimationFrame(()=>{ if(window.innerWidth === w && viewportShort()) viewportTallest[w] = window.innerHeight; }); // one try: take this height as real
+  return 'reflow';
+}
+let viewportHealTimer = null;
+function scheduleViewportHeal(){
+  if(viewportHealTimer) clearTimeout(viewportHealTimer);
+  viewportHealTimer = setTimeout(()=>{ viewportHealTimer = null; healViewport(); }, 350); // once the keyboard has settled (each viewport resize restarts it)
+}
+noteViewportSize();
+window.addEventListener('resize', noteViewportSize);
+document.addEventListener('focusout', e => { if(isTextEntry(e.target)) scheduleViewportHeal(); });
+if(window.visualViewport) window.visualViewport.addEventListener('resize', ()=>{ if(viewportHealTimer || !isTextEntry(document.activeElement)) scheduleViewportHeal(); });
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') scheduleViewportHeal(); });
+
 document.getElementById('coachFabClose').addEventListener('click', ()=>{
   document.getElementById('coachFabModal').classList.remove('active');
 });
