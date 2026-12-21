@@ -88,7 +88,7 @@ const OWN = KG([12, 16, 24]);
 const kb = (profile, body) => runSandbox(PIPE, `weightUnit = 'kg'; equipmentProfile = ${JSON.stringify(profile)}; const ex = {name: 'Kettlebell Row', sets: '4×6-12'};\n${body}`)[0];
 test('BL-158: snapToLoadable lands on owned bells, never the wrong way; without bells it is BL-146\'s ladder', (assert)=>{
   const r = kb(OWN, `__capture.push([snapToLoadable(17, ex.name, 'down'), snapToLoadable(17, ex.name, 'up'), snapToLoadable(15, ex.name, 'nearest'), snapToLoadable(10, ex.name, 'down'), snapToLoadable(30, ex.name, 'up')]);`);
-  assert.deepStrictEqual(r, [16, 24, 16, 10, 30]);
+  assert.deepStrictEqual(r, [16, 24, 16, 10, 32], 'past the owned set, the standard ladder (review fix: never a raw number)');
   assert.deepStrictEqual(kb(null, `__capture.push([snapToLoadable(17, ex.name, 'down'), snapToLoadable(17, ex.name, 'up')]);`), [16, 18]);
 });
 test('BL-158: the set sheet − / + step between owned bells (16 -> 24 and 12); without bells, 18 and 14', (assert)=>{
@@ -103,6 +103,19 @@ test('BL-158: a deload week at 24 kg and a drop set from 24 kg land on an owned 
   assert.deepStrictEqual(r, [16, 16]);
   const n = kb(null, `const lb = toCanonicalLb(24); const d = computeSuggestedSet({weight: lb, reps: 8}, null, true, 'pull', ex, null, null, null); __capture.push(d && d.weight);`);
   assert.strictEqual(n, 20, 'without bells, the standard ladder');
+});
+
+test('BL-158 review: a deload below the lightest owned bell and + past the heaviest use the standard sizes, never a non-bell weight', (assert)=>{
+  const r = kb(OWN, `const lb = toCanonicalLb(12); const d = computeSuggestedSet({weight: lb, reps: 8}, null, true, 'pull', ex, null, null, null);
+    __capture.push([d && d.weight, 24 + loadStepFor(ex.name, 24, 1)]);`);
+  assert.deepStrictEqual(r, [10, 28]);
+});
+test('BL-158 review: the in-session "go up" uses kettlebellOwnedStep (the 30% cap), wired once at the real call site', (assert)=>{
+  const code = require('fs').readFileSync(require('path').join(__dirname, 'index.html'), 'utf8').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
+  assert.strictEqual((code.match(/recommendNextSet\(prevV, sets, upStep,/g) || []).length, 1);
+  assert.strictEqual((code.match(/kettlebellOwnedStep\(pw, 1\)/g) || []).length, 1);
+  assert.strictEqual(kb(OWN, `__capture.push(kettlebellOwnedStep(16, 1));`), null, '16 -> 24 is 50%: no in-session jump');
+  assert.strictEqual(kb(KG([16, 20]), `__capture.push(kettlebellOwnedStep(16, 1));`), 20, '16 -> 20 (25%) is one');
 });
 
 test('Settings (jsdom): the real picker shows a chip per bell size, and tapping 12 and 16 saves bells [12, 16] beside the plates; untapping both drops the field', async (assert)=>{
