@@ -8450,7 +8450,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.844';
+const APP_VERSION = '3.845';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10851,6 +10851,9 @@ const WHATS_NEW = {
   ]},
   '3.844': { headline: 'Tell the app which kettlebells you own', points: [
     'Settings → Equipment now has "Kettlebells I own". Pick yours, and a progress suggestion never names a bell you don\'t have: it says add a set, then slow the lowering, then the harder variation. Export a backup in Settings first, as with any update that adds a saved setting.',
+  ]},
+  '3.845': { headline: 'Plyo push-ups count as explosive work', points: [
+    'Plyo Push-up is now filed with the explosive throws: its label reads "3+ RIR · fast", it rests like power work, a resting elbow or wrist flags it, and it no longer gets a warm-up ramp. Your past Plyo Push-up sets now count under Full Body / Power in Progress instead of Chest & Shoulders; nothing stored changes.',
   ]},
 };
 
@@ -55808,6 +55811,7 @@ const EXERCISE_REGION_OVERRIDE = {
   'Bear Crawl': ['Shoulder','Elbow/Wrist','Lower Back'],
   'Lateral Bound': ['Knee','Hip','Ankle/Foot','Shins'], // `jump` alone misses Hip
   'Jefferson Curl': ['Lower Back','Hip'], // v3.840 (BL-153): as its `hinge` category, listed so its own swap applies
+  'Plyo Push-up': ['Shoulder','Elbow/Wrist'], // v3.845 (BL-156): `throw` (explosive) now, which alone flags only Shoulder; a push-up loads the wrists
 };
 
 // The one place an exercise's body regions are decided (the session heads-up
@@ -55910,6 +55914,8 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Bottoms-Up Kettlebell Carry': [SUB_VEST_CARRY, SUB_BIRD_DOG],
   // v3.840 (BL-153): a resting lower back swaps the loaded forward bend for Bird Dog (no load on the spine).
   'Jefferson Curl': SUB_BIRD_DOG,
+  // v3.845 (BL-156): Push-up (already in its swap list), the same pattern without the explosive landing.
+  'Plyo Push-up': {name:'Push-up', why:'keeps the pressing pattern without the explosive landing', for:['Shoulder','Elbow/Wrist']},
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps
