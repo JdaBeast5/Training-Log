@@ -9371,3 +9371,17 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **`WHATS_NEW`:** 'Progress and records keep each set under the exercise you did'. Bullet: 'After a plan changes, sets you logged under the old exercise no longer show as the new one.'
 - **Status:** done (v3.716, PR #329). Slot 75-0, after BL-38 and before BL-39 and BL-40.
 
+
+### UX-124: Hold − or + to keep stepping (owner, 2026-12-21) — **done (v3.853, PR #487)**
+- **Why:** owner, with a screenshot of the set sheet: "allow any of the + or - buttons to be held, which should then continuously go in the direction it goes, rather than having to click 10 times for the same result, just hold it once and let go when it gets up or down to the weight necessary." Relayed by the coordinator. No stored data.
+- **Change:** one helper, `wireHoldRepeat(root, selector, step)`, wired to the set sheet's weight, reps and drop-line −/+ and the cover's rest-screen steppers.
+  - A tap and keyboard activation keep the button's own single step.
+  - A hold repeats the same step after 400 ms, every 100 ms, then every 50 ms after another 1.5 s, so weights still land on plates, dumbbells and bells.
+  - It stops on release, cancel, sliding off, or a step that doesn't move the value: 0, or for a kettlebell hold, the heaviest owned bell or the end of the standard list.
+  - The click that ends a hold is swallowed.
+  - No long-press callout, selection or double-tap zoom.
+  - The food log's portion −/+ stay taps, because they save and re-render on every tap.
+- **Acceptance criteria:** a tap is one step; a 1 s hold is 7 more; repeats speed up after 1.9 s; it stops at 0 with no further step calls; sliding off stops it; Enter is one step; the long-press menu is blocked; drop lines hold; a kettlebell climbs bell by bell to the last one (owned or standard); the cover's steppers hold; nothing is stored while stepping.
+- **Test plan:** `test-hold-steppers.js` (Chromium, the real app, Playwright's clock).
+- **Files:** `index.html`, `sw.js`, `test-hold-steppers.js`.
+- **Status:** done (v3.853, PR #487). Unverified on an iPhone: the touch capture release (sliding off) and the feel of the timings.
