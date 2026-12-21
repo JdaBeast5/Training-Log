@@ -2189,3 +2189,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.848 BL-160 (PR, stacked on #481):** Kettlebell Fundamentals card. BL-161 waits for the owner's own Go (stored data).
 - **v3.849 BL-161 (PR):** the quick-start place is remembered (owner's Go here). That ends BL-158..161.
 - **v3.850 (PR, owner's bug report):** superset and circuit chips line up by round (2-3 exercises) or by exercise (4+); each Technique & focus in a group names its exercise. Flagged, not fixed: on Hybrid d2 the long name Bottoms-Up Kettlebell Carry pushes its swap glyph onto a line of its own.
+- **v3.851 UX-91 (PR):** bench mode, "Prop it up", on the open Today (owner's yes, 2026-12-21). Unverified: Wake Lock in an iOS home-screen app, and the feel on the Duo.
