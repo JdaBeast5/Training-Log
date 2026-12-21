@@ -259,8 +259,8 @@ test('BL-71 criterion 4: every non-carry override returns exactly what v3.524 di
     'Neck Isometric (hand resistance)@Neck': 'Chin Tucks', 'Vest or Backpack Walk (hands free)@Lower Back': 'Bird Dog',
     // 2026-12-20 (v3.840, BL-153): Jefferson Curl's Bird Dog for a resting lower back.
     'Jefferson Curl@Lower Back': 'Bird Dog',
-    // 2026-12-20 (v3.845, BL-156): Plyo Push-up's Push-up for a resting shoulder or elbow/wrist.
-    'Plyo Push-up@Shoulder': 'Push-up', 'Plyo Push-up@Elbow/Wrist': 'Push-up'};
+    // 2026-12-20 (v3.845, BL-156): Plyo Push-up's partial-range push-up (its old push swap) for a resting shoulder, elbow/wrist or chest.
+    'Plyo Push-up@Shoulder': 'Push-up (partial range)', 'Plyo Push-up@Elbow/Wrist': 'Push-up (partial range)', 'Plyo Push-up@Chest': 'Push-up (partial range)'};
   assert.deepStrictEqual(r.out, {...V3524_SNAPSHOT, ...ADDED});
   // 2026-12-20 (v3.838, BL-148): the bottoms-up kettlebell carry swaps as the other carries do.
   assert.deepStrictEqual(r.lists, ['Bottoms-Up Kettlebell Carry', "Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry'], 'only the carries use a list');

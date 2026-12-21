@@ -33,13 +33,13 @@ test('criterion 2: its rest is the throw tier (as Med Ball Chest Pass at the sam
   assert.notStrictEqual(r[0], r[2], 'not the push tier');
 });
 
-test('criterion 3: a resting Elbow/Wrist flags it, with Push-up as the swap; Shoulder too', (assert)=>{
+test('criterion 3: a resting Elbow/Wrist flags it; Shoulder and Chest still do; the swap is Push-up (partial range)', (assert)=>{
   const r = sbx(`const row = rest => { const hits = regionsForExercise('Plyo Push-up', exerciseInfo['Plyo Push-up'].category).filter(x => rest.includes(x));
       return {flagged: hits.length > 0 && !isReliefForAllHits('Plyo Push-up', hits), sub: (suggestSubstitute(exerciseInfo['Plyo Push-up'].category, 'Plyo Push-up', hits) || {}).name || null}; };
-    __capture.push([row(['Elbow/Wrist']), row(['Shoulder']), row(['Knee'])]);`);
-  assert.deepStrictEqual(r[0], {flagged: true, sub: 'Push-up'});
-  assert.deepStrictEqual(r[1], {flagged: true, sub: 'Push-up'});
-  assert.strictEqual(r[2].flagged, false);
+    __capture.push([row(['Elbow/Wrist']), row(['Shoulder']), row(['Chest']), row(['Knee'])]);`);
+  // Review fix: the swap its old push category gave (a full Push-up is flagged for the same areas), and Chest stays flagged.
+  for(const x of r.slice(0, 3)) assert.deepStrictEqual(x, {flagged: true, sub: 'Push-up (partial range)'});
+  assert.strictEqual(r[3].flagged, false);
 });
 
 test('criterion 4: the rows render unchanged apart from these and the warm-up block (owner (a)): icon, swaps, Athletic 3×8 and Hybrid 3×6 as written; not warm-up eligible', (assert)=>{
