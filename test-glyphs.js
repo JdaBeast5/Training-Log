@@ -308,7 +308,8 @@ function renderTechniques(listId, call){
 test('REAL source (v3.427): no masterclass repeats one icon down its rows', (assert)=>{
   const lib = extractConst(src, 'MASTERCLASS_LIBRARY');
   assert.doesNotMatch(lib, /mode:'fixed'/);
-  assert.strictEqual((lib.match(/icon:\(\)=>\(\{mode:'none'\}\)/g) || []).length, 7, 'the seven cards that did');
+  // 2026-12-21 (v3.848, BL-160): + Kettlebell Fundamentals (no per-row icon, as the others since v3.427), 7 -> 8.
+  assert.strictEqual((lib.match(/icon:\(\)=>\(\{mode:'none'\}\)/g) || []).length, 8, 'the seven cards that did, plus the kettlebell card');
 });
 
 test('REAL invocation (v3.427): strength rows have no icon; swim and watersports rows keep their own pictogram', (assert)=>{

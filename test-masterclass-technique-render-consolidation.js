@@ -67,7 +67,8 @@ function expectedCounts(groupsObj){
 
 test('sabotage-relevant: exactly 13 real call sites of renderMasterclassTechniques( — one per thin wrapper, not the 14th (renderWatersportsTechniques, deliberately excluded) and not the declaration itself', (assert)=>{
   const count = countCallSites(src, 'renderMasterclassTechniques');
-  assert.strictEqual(count, 13, `expected exactly 13 real calls (14 render*/toggle* functions minus the one deliberately-excluded renderWatersportsTechniques), found ${count}`);
+  // 2026-12-21 (v3.848, BL-160): + renderKettlebellTechniques, 13 -> 14.
+  assert.strictEqual(count, 14, `expected exactly 14 real calls (15 render*/toggle* functions minus the one deliberately-excluded renderWatersportsTechniques), found ${count}`);
 });
 
 test('REAL invocation: renderMasterclassTechniques("swimStylesCard") renders every stroke/drill with a per-technique icon and the "drill" noun (not "technique")', (assert)=>{

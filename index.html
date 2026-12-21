@@ -7816,6 +7816,13 @@
       <div id="calisthenicsTechniquesList"></div>
     </div>
 
+    <!-- v3.848 (BL-160): Hybrid Movement's Learn card -->
+    <div class="card" id="kettlebellTechniquesCard" style="display:none">
+      <div class="card-title"><span class="card-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7a3 3 0 0 1 6 0"/><circle cx="10" cy="12.5" r="4.5"/></svg></span>Kettlebell Fundamentals</div>
+      <div class="history-hint">Swings, cleans, presses, the get-up, and picking your bells.</div>
+      <div id="kettlebellTechniquesList"></div>
+    </div>
+
     <div class="card" id="cyclingTechniquesCard" style="display:none">
       <div class="card-title"><span class="card-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="15" r="3"/><circle cx="15" cy="15" r="3"/><path d="M5 15 L9 7 L13 7 M9 7 L15 15 M9 7 L12 11"/></svg></span>Cycling Fundamentals</div>
       <div class="history-hint">Bike fit, pedaling, cornering and pacing.</div>
@@ -8450,7 +8457,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.847';
+const APP_VERSION = '3.848';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10860,6 +10867,9 @@ const WHATS_NEW = {
   ]},
   '3.847': { headline: 'Clinical plans speak kettlebell', points: [
     'On the medical and senior plans, a kettlebell lift\'s "ready for more" message now names the next bell (or what to do without one) instead of "the smallest step your machine allows". When it\'s allowed is unchanged.',
+  ]},
+  '3.848': { headline: 'Kettlebell Fundamentals in Learn', points: [
+    'Hybrid Movement now has its own Learn card: the swing\'s hinge, the clean\'s rack, the goblet squat, the press, the get-up step by step, picking your first bells, and bracing and breathing.',
   ]},
 };
 
@@ -16264,6 +16274,21 @@ function renderCyclingTechniques(){
   renderMasterclassTechniques('cyclingTechniquesCard');
 }
 
+// v3.848 (BL-160): Hybrid Movement's kettlebell card, the same thin wrapper and toggle as the others.
+function renderKettlebellTechniques(){
+  renderMasterclassTechniques('kettlebellTechniquesCard');
+}
+function toggleKettlebellTechniquesCard(){
+  const card = document.getElementById('kettlebellTechniquesCard');
+  if(!card) return;
+  if(activeProgram === 'hybrid'){
+    card.style.display = '';
+    renderKettlebellTechniques();
+  } else {
+    card.style.display = 'none';
+  }
+}
+
 function toggleCyclingTechniquesCard(){
   const card = document.getElementById('cyclingTechniquesCard');
   if(!card) return;
@@ -18637,6 +18662,8 @@ const MASTERCLASS_LIBRARY = {
     listElId:'yogaTechniquesList', groups:()=>YOGA_TECHNIQUE_GROUPS, icon:()=>({mode:'none'}), itemNoun:'technique', fallbackQuerySuffix:'yoga alignment tutorial'},
   calisthenicsTechniquesCard:{label:'Calisthenics & Bodyweight Fundamentals',render:()=>renderCalisthenicsTechniques(),details:CALISTHENICS_TECHNIQUE_DETAILS,
     listElId:'calisthenicsTechniquesList', groups:()=>CALISTHENICS_TECHNIQUE_GROUPS, icon:()=>({mode:'none'}), itemNoun:'technique', fallbackQuerySuffix:'calisthenics progression tutorial'},
+  kettlebellTechniquesCard: {label:'Kettlebell Fundamentals',                render:()=>renderKettlebellTechniques(), details:(typeof KETTLEBELL_TECHNIQUE_DETAILS !== 'undefined' ? KETTLEBELL_TECHNIQUE_DETAILS : {}), // v3.848 (BL-160); guarded for suites that load an older table list
+    listElId:'kettlebellTechniquesList', groups:()=>(typeof KETTLEBELL_TECHNIQUE_GROUPS !== 'undefined' ? KETTLEBELL_TECHNIQUE_GROUPS : {}), icon:()=>({mode:'none'}), itemNoun:'technique', fallbackQuerySuffix:'kettlebell technique tutorial'},
   cyclingTechniquesCard:    {label:'Cycling Fundamentals',                   render:()=>renderCyclingTechniques(),    details:CYCLING_TECHNIQUE_DETAILS,
     listElId:'cyclingTechniquesList', groups:()=>CYCLING_TECHNIQUE_GROUPS, icon:()=>({mode:'none'}), itemNoun:'technique', fallbackQuerySuffix:'cycling technique tutorial'},
 };
@@ -19188,7 +19215,7 @@ const PROGRAM_MASTERCLASS = {
   yoga:         {cardId:'yogaTechniquesCard', label:'Yoga Pose Fundamentals'},
   calisthenics: {cardId:'calisthenicsTechniquesCard', label:'Calisthenics & Bodyweight Fundamentals'},
   bodyweight:   {cardId:'calisthenicsTechniquesCard', label:'Calisthenics & Bodyweight Fundamentals'},
-  hybrid:       {cardId:'calisthenicsTechniquesCard', label:'Calisthenics & Bodyweight Fundamentals'}, // v3.839 (BL-149): a kettlebell card is a follow-up
+  hybrid:       {cardId:'kettlebellTechniquesCard', label:'Kettlebell Fundamentals'}, // v3.848 (BL-160); was the calisthenics card (v3.839, BL-149)
   cycling:      {cardId:'cyclingTechniquesCard', label:'Cycling Fundamentals'},
 };
 
@@ -20796,6 +20823,7 @@ async function renderProgramSelector(trendStatus){
   togglePilatesTechniquesCard();
   toggleYogaTechniquesCard();
   toggleCalisthenicsTechniquesCard();
+  if(typeof toggleKettlebellTechniquesCard === 'function') toggleKettlebellTechniquesCard(); // v3.848 (BL-160); guarded for suites' sandboxes
   toggleCyclingTechniquesCard();
   renderTips();
   updateMasterclassLinkBtn();
@@ -20839,6 +20867,7 @@ async function renderProgramSelector(trendStatus){
     togglePilatesTechniquesCard();
     toggleYogaTechniquesCard();
     toggleCalisthenicsTechniquesCard();
+    if(typeof toggleKettlebellTechniquesCard === 'function') toggleKettlebellTechniquesCard(); // v3.848 (BL-160); guarded for suites' sandboxes
     toggleCyclingTechniquesCard();
     renderTips();
     updateMasterclassLinkBtn();
