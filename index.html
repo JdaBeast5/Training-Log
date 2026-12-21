@@ -6861,6 +6861,10 @@
           <div class="equip-sublabel" style="margin-top:10px;">Plates I own (pairs)</div>
           <div class="equip-plates" id="equipPlates"></div>
           <div class="equip-preview" id="equipPreview"></div>
+          <!-- v3.844 (BL-147): the kettlebells you own; none picked means every size counts -->
+          <div class="equip-sublabel" style="margin-top:10px;">Kettlebells I own (<span class="equip-unit">lb</span>)</div>
+          <div class="equip-plates" id="equipBells"></div>
+          <div class="history-hint field-note" style="margin-top:4px;">Pick the bells you have, and suggestions never name one you don't. Leave them all off to count every size.</div>
           <button type="button" class="switch-profile-btn" id="equipResetBtn" style="margin-top:8px;">Reset to standard gym set</button>
         </div>
       </div>
@@ -8446,7 +8450,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.843';
+const APP_VERSION = '3.844';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10844,6 +10848,9 @@ const WHATS_NEW = {
   ]},
   '3.843': { headline: 'A quick-start answer for kettlebell owners', points: [
     'New to the app? "Where do you train?" now has "At home with a kettlebell or dumbbells". Experienced lifters with a performance-style goal start on Hybrid Movement; beginners still start on Bodyweight.',
+  ]},
+  '3.844': { headline: 'Tell the app which kettlebells you own', points: [
+    'Settings → Equipment now has "Kettlebells I own". Pick yours, and a progress suggestion never names a bell you don\'t have: it says add a set, then slow the lowering, then the harder variation. Export a backup in Settings first, as with any update that adds a saved setting.',
   ]},
 };
 
@@ -34239,7 +34246,8 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
   // their sandboxes. kbBell(dir) is the next bell from s0's weight, in display
   // units; kbGapLb its distance in lb, the stepLb/dropLb computeSuggestedSet reads.
   const kettlebell = typeof isKettlebellExercise === 'function' && isKettlebellExercise(ex.name);
-  const kbBell = (dir)=> kettlebellNextSize(toDisplayWeight(s0.weight), dir);
+  // v3.844 (BL-147): owned bells. Resolved only on a kettlebell row, so suites without the helpers keep their sandboxes.
+  const kbBell = (dir)=> (typeof kettlebellOwnedStep === 'function' ? kettlebellOwnedStep : kettlebellNextSize)(toDisplayWeight(s0.weight), dir);
   const kbGapLb = (dir)=> Math.abs(toCanonicalLb(kbBell(dir)) - s0.weight);
 
   // Signal 1: deload — sustained near-max effort with no payoff, checked first
@@ -34348,11 +34356,17 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
   const s0Rpe = s0.topRpe !== undefined ? s0.topRpe : s0.avgRpe; // the top-weight sets' RPE
   // v3.835 (BL-146): a kettlebell names the next bell. On the heaviest bell
   // there is none, so no increase is offered.
-  const kbUp = kettlebell && kbBell(1) != null;
-  const kbIncrease = (lead)=> ({
+  // A heavier size exists at all (on the heaviest bell there is none, so no increase).
+  const kbUp = kettlebell && kettlebellNextSize(toDisplayWeight(s0.weight), 1) != null;
+  // v3.844 (BL-147): no owned bell one step up, so the plan's fallback (spec §6
+  // rule 1) instead of a bell you can't pick up.
+  const kbIncrease = (lead)=> kbBell(1) == null ? {
+    type: 'increase', stepLb: 0, noBell: true,
+    message: `${lead} at ${fmtWeight(s0.weight)}, and you don't have the next bell up: add a set (up to 5), then slow the lowering to 3 seconds, then try the harder variation.`
+  } : {
     type: 'increase', stepLb: kbGapLb(1),
     message: `${lead} at ${fmtWeight(s0.weight)}: move up to the ${trimUnitNum(kbBell(1))} ${weightUnit} bell and start at the bottom of the range.`
-  });
+  };
   if(kettlebell && !kbUp && (allAtTop(s0) || metTopBoth)) return null;
   if(kettlebell && allAtTop(s0) && s0Rpe != null && s0Rpe <= 8) return kbIncrease(`Every set hit ${topRepTarget}+ reps with reps to spare`);
   if(allAtTop(s0) && s0Rpe != null && s0Rpe <= 8){
@@ -34992,6 +35006,10 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
       // one; inline so suites extracting this one function keep their sandboxes.
       // With no prior entry (an older caller) the top set alone decides.
       && (!prior || !Array.isArray(prior.sets) || prior.sets.filter(s=> s.weight === priorTop.weight && s.reps != null).every(s=> s.reps >= topRep))){
+    // v3.844 (BL-147): a kettlebell with no owned bell up says the fallback, as the field holds its weight.
+    const noBellUp = priorTop.weight != null && typeof isKettlebellExercise === 'function' && ex && isKettlebellExercise(ex.name)
+      && typeof kettlebellOwnedStep === 'function' && kettlebellOwnedStep(toDisplayWeight(priorTop.weight), 1) == null;
+    if(noBellUp) return {direction:'up', html:`<div class="progress-badge">Hit ${priorTop.reps} reps last time at ${fmtWeight(priorTop.weight)}${note}, and you don't have the next bell up: add a set (up to 5), then slow the lowering to 3 seconds.</div>`};
     return {direction:'up', html:`<div class="progress-badge">Hit ${priorTop.reps} reps last time at ${priorTop.weight!=null ? fmtWeight(priorTop.weight) : '?'}${note} — try adding weight today</div>`};
   }
   if(priorTop && priorTop.weight!=null){
@@ -35189,7 +35207,8 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
   // from each row's own weight, the bell the badge names on the top set. Inline
   // guard, so suites extracting this one function keep their sandboxes.
   const kettlebell = typeof isKettlebellExercise === 'function' && isKettlebellExercise(ex.name);
-  const bell = (w, dir)=> kettlebellNextSize(toDisplayWeight(w), dir);
+  // v3.844 (BL-147): among the owned bells where they're set (null: none that way).
+  const bell = (w, dir)=> (typeof kettlebellOwnedStep === 'function' ? kettlebellOwnedStep : kettlebellNextSize)(toDisplayWeight(w), dir);
 
   // 0. v3.651 (BL-79): a drop set. Drop 1 is 25% lighter than its parent, drop 2
   // 20% lighter than drop 1 (Sødal 2023; the studies used 20-30%). Rounded and
@@ -35225,7 +35244,7 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
       // Double progression: the load goes up, so reps restart at the bottom of
       // the prescribed range rather than carrying last session's top-end count.
       // v3.552 (BL-24): the signal's own step, so the field adds what the badge says.
-      if(kettlebell) return bell(priorSet.weight, 1) != null ? {weight: bell(priorSet.weight, 1), reps: bottomRep, reason:'increase'} : null;
+      if(kettlebell) return bell(priorSet.weight, 1) != null ? {weight: bell(priorSet.weight, 1), reps: bottomRep, reason:'increase'} : null; // v3.844 (BL-147): no owned bell up, the field keeps last time's weight
       return {weight: snap(bump(priorSet.weight, signal.stepLb != null ? signal.stepLb : increment), 'up'), reps: bottomRep, reason:'increase'};
     }
     if(signal.type === 'decrease'){
@@ -35258,7 +35277,7 @@ function computeSuggestedSet(priorSet, signal, inDeloadWeek, category, ex, prior
       // one; inline so suites extracting this one function keep their sandboxes.
       // With no prior entry (an older caller) the top set alone decides.
       && (!prior || !Array.isArray(prior.sets) || prior.sets.filter(s=> s.weight === priorTop.weight && s.reps != null).every(s=> s.reps >= topRep))){
-    if(kettlebell) return bell(priorSet.weight, 1) != null ? {weight: bell(priorSet.weight, 1), reps: bottomRep, reason:'increase'} : null; // none above the heaviest bell
+    if(kettlebell) return bell(priorSet.weight, 1) != null ? {weight: bell(priorSet.weight, 1), reps: bottomRep, reason:'increase'} : null; // none above the heaviest bell, or none owned (v3.844, BL-147)
     return {weight: snap(bump(priorSet.weight, increment), 'up'), reps: bottomRep, reason:'increase'};
   }
   // 5. Nothing to suggest — the field ghosts last time's number, as before.
@@ -43040,6 +43059,8 @@ function getEquipment(){
       ? [...saved.plates].sort((a,b)=> b-a)
       : std.plates,
     dbIncrement: (saved && saved.dbIncrement != null) ? saved.dbIncrement : DUMBBELL_DEFAULTS[weightUnit],
+    // v3.844 (BL-147): the bells owned, ascending; null (absent or none picked) means every size.
+    bells: (saved && Array.isArray(saved.bells) && saved.bells.length) ? [...saved.bells].map(Number).sort((a,b)=> a-b) : null,
   };
 }
 
@@ -43062,6 +43083,18 @@ function isKettlebellExercise(name){
 // null when there is no bell that way (down from the lightest, up from the
 // heaviest), so no caller can turn a move down into a move up. Display weights
 // are rounded to 0.1, so a converted 16 kg still reads as the 16 kg bell.
+// v3.844 (BL-147): the bell to move to among the ones owned. Up: the smallest
+// owned bell above, within about 30% (a bigger jump isn't one step); down: the
+// largest owned bell below. With no owned bells set, the standard next size.
+// null: no bell that way.
+function kettlebellOwnedStep(displayWeight, dir){
+  const owned = typeof getEquipment === 'function' ? getEquipment().bells : null;
+  if(!owned) return kettlebellNextSize(displayWeight, dir);
+  const w = Number(displayWeight) || 0;
+  if(dir > 0){ const b = owned.find(x=> x > w + 0.05); return b != null && b <= w * 1.3 + 0.05 ? b : null; }
+  const below = owned.filter(x=> x < w - 0.05);
+  return below.length ? below[below.length - 1] : null;
+}
 function kettlebellNextSize(displayWeight, dir){
   const sizes = KETTLEBELL_SIZES[weightUnit] || KETTLEBELL_SIZES.lb;
   const w = Number(displayWeight) || 0;
@@ -43153,6 +43186,14 @@ function renderEquipmentPicker(){
   wrap.innerHTML = std.plates.map(p=>
     `<button type="button" class="equip-plate${owned.has(p) ? ' on' : ''}" data-plate="${p}" aria-pressed="${owned.has(p)}">${trimUnitNum(p)}</button>`
   ).join('');
+  // v3.844 (BL-147): every bell size in this unit; the owned ones are on.
+  const bellWrap = document.getElementById('equipBells');
+  if(bellWrap){
+    const bells = new Set(eq.bells || []);
+    bellWrap.innerHTML = (KETTLEBELL_SIZES[weightUnit] || []).map(b=>
+      `<button type="button" class="equip-plate${bells.has(b) ? ' on' : ''}" data-bell="${b}" aria-pressed="${bells.has(b)}" aria-label="${trimUnitNum(b)} ${weightUnit} kettlebell">${trimUnitNum(b)}</button>`
+    ).join('');
+  }
 
   renderEquipmentPreview();
 }
@@ -43177,9 +43218,11 @@ async function persistEquipmentFromUI(){
   const barIn = document.getElementById('equipBar');
   const dbIn = document.getElementById('equipDb');
   const std = BARBELL_STANDARDS[weightUnit];
-  const plates = [...document.querySelectorAll('.equip-plate.on')]
+  const plates = [...document.querySelectorAll('#equipPlates .equip-plate.on')]
     .map(b=> Number(b.dataset.plate))
     .sort((a,b)=> b-a);
+  // v3.844 (BL-147): an optional field; none picked leaves it out (the standard ladder).
+  const bells = [...document.querySelectorAll('#equipBells .equip-plate.on')].map(b=> Number(b.dataset.bell)).sort((a,b)=> a-b);
 
   const next = Object.assign({}, equipmentProfile || {});
   next[weightUnit] = {
@@ -43191,6 +43234,7 @@ async function persistEquipmentFromUI(){
     plates,
     dbIncrement: dbIn && dbIn.value !== '' ? Number(dbIn.value) : DUMBBELL_DEFAULTS[weightUnit],
   };
+  if(bells.length) next[weightUnit].bells = bells;
   await saveEquipmentProfile(next);
   renderEquipmentPreview();
   // The suggested placeholders are computed at render time, so the workout has
@@ -43214,9 +43258,18 @@ function wireEquipmentPicker(){
   });
   if(barIn) barIn.addEventListener('change', persistEquipmentFromUI);
   if(dbIn) dbIn.addEventListener('change', persistEquipmentFromUI);
+  const bellWrap = document.getElementById('equipBells'); // v3.844 (BL-147)
+  if(bellWrap) bellWrap.addEventListener('click', async (e)=>{
+    const chip = e.target.closest('.equip-plate');
+    if(!chip) return;
+    chip.setAttribute('aria-pressed', String(chip.classList.toggle('on')));
+    await persistEquipmentFromUI();
+  });
   if(reset) reset.addEventListener('click', async ()=>{
     const next = Object.assign({}, equipmentProfile || {});
+    const bells = next[weightUnit] && next[weightUnit].bells; // v3.844 (BL-147): the reset is the plates' and bar's; your bells stay
     delete next[weightUnit]; // absent => getEquipment returns the standard set
+    if(bells) next[weightUnit] = {bells};
     await saveEquipmentProfile(next);
     renderEquipmentPicker();
     renderWorkout();

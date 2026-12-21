@@ -99,6 +99,20 @@ test('REAL invocation: pl-meet-date round-trips through a restore', async (asser
   assert.strictEqual(captured[0]['pl-meet-date'], '2026-12-20');
 });
 
+// 2026-12-20 (v3.844, BL-147): equipment-profile with and without the optional bells field restores byte-for-byte.
+test('REAL invocation: equipment-profile with and without the optional bells field round-trips through a restore', async (assert)=>{
+  for(const profile of [{kg: {bar: 20, plates: [10, 5], dbIncrement: 2, bells: [12, 16]}}, {lb: {bar: 45, plates: [45, 25], dbIncrement: 5}}]){
+    const value = JSON.stringify(profile);
+    const captured = await runSandboxAsync([], `
+      ${baseGlobals({'equipment-profile': '{"lb":{"bar":35}}'}, [])}
+      var __fakeFile = { text: async ()=> JSON.stringify({schemaVersion:7, exportedAt:'2026-06-01T00:00:00.000Z', profileName:'Test', data:{'equipment-profile': ${JSON.stringify(value)}}}) };
+      await runImportHandler({target:{files:[__fakeFile], value:''}});
+      __capture.push(__store);
+    `);
+    assert.strictEqual(captured[0]['equipment-profile'], value);
+  }
+});
+
 // 2026-12-07 (v3.767, BL-45): a set's jump and secs restore with it.
 test('REAL invocation: a Broad Jump set\'s jump and a sprint\'s secs round-trip through a restore', async (assert)=>{
   const log = JSON.stringify([{date: '2026-12-01', sets: [{weight: null, reps: 5, rpe: null, jump: 245}, {weight: null, reps: 1, rpe: null, secs: 5.1}]}]);

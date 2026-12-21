@@ -8983,7 +8983,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - with `bells:[16]`, an increase at 16 kg reads "add a set (up to 5)…" and the ghost stays 16;
   - with no `bells`, the output equals BL-146's;
   - a backup with and without the field round-trips (`test-import-backup-full-replace.js`).
-- **Status:** ready, after BL-146. The owner said yes (2026-12-13). **Stored-data change: the owner confirms it in the builder session** before it's built. **Slot 97k31.**
+- **Status:** done (v3.844). Owner's "Go" in the builder session (2026-12-20, "All, as recommended"). `bells` is stored per unit (beside bar, plates and dbIncrement), left out when none is picked. Review fixes: up is the smallest owned bell above within about 30%, down the largest owned below, and the one-session badge agrees with the field; Reset keeps the bells. Flagged: the deload snap and the set sheet's −/+ still use the standard ladder, not owned bells. **Slot 97k31.**
 
 ---
 
