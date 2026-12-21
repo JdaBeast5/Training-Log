@@ -8450,7 +8450,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.846';
+const APP_VERSION = '3.847';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10857,6 +10857,9 @@ const WHATS_NEW = {
   ]},
   '3.846': { headline: 'Your own bells, everywhere', points: [
     'With your kettlebells picked in Settings, the set sheet\'s − and + step between the bells you own, the in-session "go up" names one, and deload-week and drop-set weights land on one where you own one lighter (otherwise the standard bell size).',
+  ]},
+  '3.847': { headline: 'Clinical plans speak kettlebell', points: [
+    'On the medical and senior plans, a kettlebell lift\'s "ready for more" message now names the next bell (or what to do without one) instead of "the smallest step your machine allows". When it\'s allowed is unchanged.',
   ]},
 };
 
@@ -34351,6 +34354,10 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
       type: 'increase', clinical: true, loadStep,
       message: loadStep != null
         ? `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — add the smallest step, ${trimUnitNum(loadStep)} ${weightUnit}, next time.`
+        // v3.847 (BL-159): a kettlebell has no "machine": name the next bell (owned-aware), or the fallback. The gate's rules are unchanged.
+        : kettlebell ? (kbBell(1) != null
+            ? `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — next time, try the ${trimUnitNum(kbBell(1))} ${weightUnit} bell if it feels steady.`
+            : `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — with no heavier bell to hand, add a set or slow the lowering instead.`)
         : `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — next time, try the smallest step your machine allows.`
     };
   }
@@ -34968,7 +34975,9 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
       if(c.capped){
         const w = `<b>${trimUnitNum(c.weight)} ${weightUnit}</b>`;
         const tail = c.deload ? `Stay at or under last time's ${w}${note}.`
-                   : c.noStep ? `Stay at ${w}, or try the smallest step your machine allows${note}.`
+                   : c.noStep ? ((typeof isKettlebellExercise === 'function' && isKettlebellExercise(ex.name)) // v3.847 (BL-159): a bell, not a machine
+                       ? `Stay at ${w}, or try the next bell up if it feels steady${note}.`
+                       : `Stay at ${w}, or try the smallest step your machine allows${note}.`)
                    : `Go up one small step at most: ${w}${note}.`;
         return {direction: 'rpe', html: head + tail + `</div>`};
       }
