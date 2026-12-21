@@ -34356,7 +34356,8 @@ function analyzeProgressionSignal(pastSessions, ex, category, program){
         ? `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — add the smallest step, ${trimUnitNum(loadStep)} ${weightUnit}, next time.`
         // v3.847 (BL-159): a kettlebell has no "machine": name the next bell (owned-aware), or the fallback. The gate's rules are unchanged.
         : kettlebell ? (kbBell(1) != null
-            ? `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — next time, try the ${trimUnitNum(kbBell(1))} ${weightUnit} bell if it feels steady.`
+            // No size named: the field gives no number here (option (a), PR #65), so the badge doesn't either.
+            ? `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — next time, try the next bell up if it feels steady.`
             : `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — with no heavier bell to hand, add a set or slow the lowering instead.`)
         : `Hit ${topRepTarget}+ reps at ${fmtWeight(s0.weight)} for 2 sessions at RPE 7 or easier — next time, try the smallest step your machine allows.`
     };
@@ -34976,7 +34977,9 @@ function buildProgressBadge({ex, signal, inDeloadWeek, priorTop, topRep, rpeCtx,
         const w = `<b>${trimUnitNum(c.weight)} ${weightUnit}</b>`;
         const tail = c.deload ? `Stay at or under last time's ${w}${note}.`
                    : c.noStep ? ((typeof isKettlebellExercise === 'function' && isKettlebellExercise(ex.name)) // v3.847 (BL-159): a bell, not a machine
-                       ? `Stay at ${w}, or try the next bell up if it feels steady${note}.`
+                       ? ((typeof kettlebellOwnedStep === 'function' && kettlebellOwnedStep(c.weight, 1) == null)
+                         ? `Stay at ${w}; with no heavier bell to hand, add a set or slow the lowering instead${note}.`
+                         : `Stay at ${w}, or try the next bell up if it feels steady${note}.`)
                        : `Stay at ${w}, or try the smallest step your machine allows${note}.`)
                    : `Go up one small step at most: ${w}${note}.`;
         return {direction: 'rpe', html: head + tail + `</div>`};

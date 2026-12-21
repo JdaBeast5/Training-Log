@@ -24,12 +24,13 @@ const gate = (name, cat, bells) => runSandbox(PIPE, `weightUnit = 'kg'; equipmen
   const sig = analyzeProgressionSignal([s, s], {name: ${JSON.stringify(name)}, sets: '3×8-12'}, ${JSON.stringify(cat)}, 'senior');
   __capture.push(sig);`)[0];
 
-test('BL-159: on Senior, a kettlebell row at the gate names the next bell, never "machine"; the gate itself is unchanged (increase, clinical, no loadStep)', (assert)=>{
+test('BL-159: on Senior, a kettlebell row at the gate says the next bell up, never "machine"; the gate itself is unchanged (increase, clinical, no loadStep)', (assert)=>{
   const r = gate('Kettlebell Row', 'pull');
   assert.strictEqual(r.type, 'increase');
   assert.strictEqual(r.clinical, true);
   assert.strictEqual(r.loadStep, null, 'no number, as before');
-  assert.ok(/the 18 kg bell/.test(r.message) && !/machine/.test(r.message), r.message);
+  assert.ok(/the next bell up/.test(r.message) && !/machine/.test(r.message), r.message);
+  assert.ok(!/\d+ kg bell/.test(r.message), 'review fix: no size named, as the field gives no number (option (a))');
 });
 
 test('BL-159: with owned bells [16] there is no heavier bell to name, so the fallback; a cable row keeps "machine"', (assert)=>{
@@ -42,6 +43,7 @@ test('BL-159: with owned bells [16] there is no heavier bell to name, so the fal
 test('BL-159: the clinical RPE cap\'s "no step" wording on a kettlebell says the next bell, not the machine (the real call site, comments stripped)', (assert)=>{
   const code = require('fs').readFileSync(require('path').join(__dirname, 'index.html'), 'utf8').split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   assert.strictEqual((code.match(/or try the next bell up if it feels steady/g) || []).length, 1);
+  assert.strictEqual((code.match(/kettlebellOwnedStep\(c\.weight, 1\) == null/g) || []).length, 1, 'review fix: owned-aware');
   assert.strictEqual((code.match(/or try the smallest step your machine allows\$\{note\}/g) || []).length, 1, 'the machine wording stays for non-bell rows');
 });
 
