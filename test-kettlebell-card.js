@@ -47,4 +47,11 @@ test('PROGRAM_MASTERCLASS.hybrid links to the kettlebell card; every other progr
   assert.strictEqual(Object.values(r).filter(v => v.cardId === 'kettlebellTechniquesCard').length, 1, 'only Hybrid');
 });
 
+test('review fix: on Hybrid the calisthenics card is hidden again (its link moved to the kettlebell card); on Calisthenics it shows', (assert)=>{
+  const html = extractElementById(src, 'calisthenicsTechniquesCard');
+  const chunks = [...CHUNKS, extractConst(src, 'CALISTHENICS_TECHNIQUE_GROUPS'), extractFunction(src, 'renderCalisthenicsTechniques'), extractConst(src, 'CALISTHENICS_FUNDAMENTALS_PROGRAMS'), extractFunction(src, 'toggleCalisthenicsTechniquesCard'), 'toggleCalisthenicsTechniquesCard();'];
+  assert.strictEqual(runJsdom(html, "var activeProgram = 'hybrid';", chunks).document.getElementById('calisthenicsTechniquesCard').style.display, 'none');
+  assert.strictEqual(runJsdom(html, "var activeProgram = 'calisthenics';", chunks).document.getElementById('calisthenicsTechniquesCard').style.display, '');
+});
+
 run();
