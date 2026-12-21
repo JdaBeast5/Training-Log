@@ -8457,7 +8457,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.848';
+const APP_VERSION = '3.849';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10871,6 +10871,9 @@ const WHATS_NEW = {
   '3.848': { headline: 'Kettlebell Fundamentals in Learn', points: [
     'Hybrid Movement now has its own Learn card: the swing\'s hinge, the clean\'s rack, the goblet squat, the press, the get-up step by step, picking your first bells, and bracing and breathing.',
   ]},
+  '3.849': { headline: 'The app remembers where you train', points: [
+    'Your quick-start answer to "Where do you train?" is now kept on your profile, so if you said you train with a kettlebell, the program suggestion can point you to Hybrid Movement later. Export a backup in Settings first, as with any update that adds a saved setting.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12287,6 +12290,7 @@ async function finishQuickStart(){
   const a = quickStartAnswers;
   userProfile.goal = a.goal;
   if(a.experience) userProfile.experience = a.experience; // v3.755 (BL-86)
+  if(a.where) userProfile.trainingPlace = a.where; // v3.849 (BL-161, owner's Go in the builder session): 'gym' | 'home' | 'kettlebell', optional
   await saveProfile();
   const days = quickStartDays(a.days, a.experience);
   await saveDaysPerWeekPref(days);
@@ -44480,8 +44484,11 @@ async function renderProgramRec(trendStatus){
     try{ first = earliestTrainingDate(await readExCorpus()); }catch(e){}
     if(!first || (new Date(getTodayKey() + 'T00:00:00') - new Date(first + 'T00:00:00')) / 86400000 < PROGRAM_REC_QUIET_DAYS){ el.innerHTML = ''; return; }
   }
-  const place = VOLUME_MODIFIER_PROGRAMS.has(activeProgram) ? 'gym' : QUICK_START_HOME_PROGRAMS.has(activeProgram) ? 'home'
-    : activeProgram === 'hybrid' ? 'kettlebell' : null; // v3.843 (BL-152 v2): a Hybrid lifter is never steered to a gym program
+  // v3.843 (BL-152 v2): a Hybrid lifter is never steered to a gym program. v3.849 (BL-161): a lifter who
+  // told the quick start they train with a kettlebell, now on a home program, can be offered Hybrid too.
+  const place = VOLUME_MODIFIER_PROGRAMS.has(activeProgram) ? 'gym'
+    : (activeProgram === 'hybrid' || (QUICK_START_HOME_PROGRAMS.has(activeProgram) && p.trainingPlace === 'kettlebell')) ? 'kettlebell'
+    : QUICK_START_HOME_PROGRAMS.has(activeProgram) ? 'home' : null;
   const beginner = QUICK_START_BEGINNER.has(p.experience);
   const allow = !p.experience ? null : k => (!place || quickStartAllows(k, daysPerWeekPref || 4, place))
     && !(beginner && (HIGH_INTENSITY_PROGRAMS.includes(k) || k === 'bodybuilding'));
@@ -44628,6 +44635,7 @@ document.getElementById('pfSave').addEventListener('click', async ()=>{
     goal: document.getElementById('pfGoal').value,
     bodyGoal: document.getElementById('pfBodyGoal').value,
     experience: (document.getElementById('pfExperience') || {}).value || undefined, // v3.755 (BL-86)
+    trainingPlace: userProfile.trainingPlace, // v3.849 (BL-161): the quick start's answer; the form has no field for it, so it carries over
     conditions: readConditionSelections(),
     dietaryPreference: document.getElementById('pfDietaryPreference').value,
     dietaryFlags: {
