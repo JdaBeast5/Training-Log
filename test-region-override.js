@@ -69,7 +69,8 @@ test('criterion 5: every EXERCISE_REGION_OVERRIDE key is an exerciseInfo key, an
   // 2026-12-20 (v3.836, BL-154): 45 -> 47, Handstand Hold (wall) and its Light variant flag the wrist.
   // 2026-12-20 (v3.838, BL-148): 47 -> 54, the seven kettlebell and floor moves (Hybrid Movement spec §7).
   // 2026-12-20 (v3.840, BL-153): 54 -> 55, Jefferson Curl (its own Bird Dog swap for a resting lower back).
-  assert.strictEqual(r.keys.length, 55, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s two Handstand Holds (2026-12-20, v3.836), plus BL-148\'s seven kettlebell and floor moves (v3.838), plus BL-153\'s Jefferson Curl (v3.840)');
+  // 2026-12-20 (v3.845, BL-156): 55 -> 56, Plyo Push-up (a throw now; a push-up loads the wrists).
+  assert.strictEqual(r.keys.length, 56, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s two Handstand Holds (2026-12-20, v3.836), plus BL-148\'s seven kettlebell and floor moves (v3.838), plus BL-153\'s Jefferson Curl (v3.840), plus BL-156\'s Plyo Push-up (v3.845)');
   assert.deepStrictEqual(r.missing, []);
   // The Care region picker's own option labels (the strings resting regions are stored as).
   const picker = indexOnly.slice(indexOnly.indexOf('<select id="careRegion"'), indexOnly.indexOf('</select>', indexOnly.indexOf('<select id="careRegion"')));
@@ -257,7 +258,9 @@ test('BL-71 criterion 4: every non-carry override returns exactly what v3.524 di
     // v3.790: the neck isometric's Chin Tucks; the vest walk's Bird Dog for a resting lower back.
     'Neck Isometric (hand resistance)@Neck': 'Chin Tucks', 'Vest or Backpack Walk (hands free)@Lower Back': 'Bird Dog',
     // 2026-12-20 (v3.840, BL-153): Jefferson Curl's Bird Dog for a resting lower back.
-    'Jefferson Curl@Lower Back': 'Bird Dog'};
+    'Jefferson Curl@Lower Back': 'Bird Dog',
+    // 2026-12-20 (v3.845, BL-156): Plyo Push-up's partial-range push-up (its old push swap) for a resting shoulder, elbow/wrist or chest.
+    'Plyo Push-up@Shoulder': 'Push-up (partial range)', 'Plyo Push-up@Elbow/Wrist': 'Push-up (partial range)', 'Plyo Push-up@Chest': 'Push-up (partial range)'};
   assert.deepStrictEqual(r.out, {...V3524_SNAPSHOT, ...ADDED});
   // 2026-12-20 (v3.838, BL-148): the bottoms-up kettlebell carry swaps as the other carries do.
   assert.deepStrictEqual(r.lists, ['Bottoms-Up Kettlebell Carry', "Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry'], 'only the carries use a list');

@@ -205,7 +205,9 @@ const CROSS_ALLOWED = ['Close-Grip Bench Press -> Dip (Bar/Ring)', 'Dip (Bar/Rin
   // 2026-12-08 (v3.784, BL-122): Dip (Bar/Ring) moves to `push` (Chest & Shoulders), so its swaps with Triceps Dip (arms) cross groups.
   'Dip (Bar/Ring) -> Triceps Dip', 'Triceps Dip -> Dip (Bar/Ring)',
   // 2026-12-14 (v3.816, BL-143): Farmer's Carry (a loaded carry) is the grip and trap work Shrug and Dead Hang stand for.
-  "Shrug -> Farmer's Carry", "Dead Hang -> Farmer's Carry"];
+  "Shrug -> Farmer's Carry", "Dead Hang -> Farmer's Carry",
+  // 2026-12-20 (v3.845, BL-156): Plyo Push-up is `throw` (Full Body / Power) now; the card keeps its swap list as it was.
+  'Plyo Push-up -> Push-up', 'Plyo Push-up -> Push Press'];
 
 test('BL-60 criterion 1: every EXERCISE_SUBS target shares its original\'s muscle group, except the named allowlist (the sweep prints any other pair)', (assert)=>{
   const [r] = runSandbox(BL60, `
