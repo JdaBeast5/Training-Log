@@ -795,6 +795,14 @@
      pending (faint ghost of the suggestion). */
   .set-chips{display:flex; flex-wrap:wrap; gap:6px; padding:0 0 14px;}
   .set-chips[hidden]{display:none;}
+  /* v3.850: a superset's or round group's chips, one line per round. */
+  .set-chips.is-rounds{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0, 1fr));}
+  .set-chips.is-rounds .set-chip{min-width:0; max-width:none; padding:0 6px;}
+  .set-chips.is-rounds .set-chip-val{overflow:hidden; text-overflow:ellipsis;}
+  .set-chips.is-rounds[hidden]{display:none;}
+  .set-chips.is-rounds.is-tight{gap:4px;}
+  .set-chips.is-rounds.is-tight .set-chip{padding:0 3px; gap:2px; font-size:13px;}
+  .set-chips.is-rounds.is-tight .set-chip-tag{margin-right:0;}
   .exercise-detail-card[hidden], .history-day-card[hidden], .learn-exercise-card[hidden]{display:none;}
   .history-day-card{display:none;} /* v3.500: shown only by the open-posture layout */ /* v3.499: phones, and until there is an exercise to show */
   .set-chip{
@@ -8457,7 +8465,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.849';
+const APP_VERSION = '3.850';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10873,6 +10881,10 @@ const WHATS_NEW = {
   ]},
   '3.849': { headline: 'The app remembers where you train', points: [
     'Your quick-start answer to "Where do you train?" is now kept on your profile, so if you said you train with a kettlebell, the program suggestion can point you to Hybrid Movement later. Export a backup in Settings first, as with any update that adds a saved setting.',
+  ]},
+  '3.850': { headline: 'Circuits and supersets line up by round', points: [
+    'In a superset or circuit, the set chips now sit one round per line, with each exercise in its own column, instead of wrapping wherever the screen ended. With four or more exercises, each exercise gets its own line instead, one set per column.',
+    'Opened, each "Technique & focus" in a superset or circuit now says which exercise it\'s for.',
   ]},
 };
 
@@ -35859,7 +35871,7 @@ function getExerciseIcon(exName, category){
 // The escaping pass found the two in Care and Learn; this one was only found
 // because the assertion counted rather than checking the two it knew about.
 // Same treatment: cues are text, iconSvg is markup, query is already encoded.
-function buildDetailsHtml(ex){
+function buildDetailsHtml(ex, named){
   const info = exerciseInfo[ex.name];
   if(!info) return '';
   const iconSvg = getExerciseIcon(ex.name, info.category);
@@ -35867,7 +35879,7 @@ function buildDetailsHtml(ex){
   const cuesHtml = info.cues.map(c=>`<li>${escapeHtml(c)}</li>`).join('');
   return `
     <details class="ex-details">
-      <summary>Technique & focus</summary>
+      <summary>Technique & focus${named ? `<span class="ex-details-owner"> · ${escapeHtml(ex.name)}</span>` : ''}</summary>
       <div class="ex-detail-body">
         <div class="ex-icon">${iconSvg}</div>
         <div class="ex-detail-content">
@@ -36754,7 +36766,8 @@ async function renderWorkout(){
     exercisePieces[i] = {
       ex, i, isSupersetTop, isSupersetBottom, hasSubs, hitRegionsForRow,
       headerInnerHtml, sameAsLastHtml, warmupHtml, setRowHtmlArr, summaryHtml, badge,
-      cautionHtml, detailsHtml: buildDetailsHtml(ex),
+      // v3.850: in a superset or round group, each "Technique & focus" names its exercise.
+      cautionHtml, detailsHtml: buildDetailsHtml(ex, isSupersetTop || isSupersetBottom || roundGroupAt.has(i) || roundGroupFollowers.has(i)),
       fallbackEntry: fallbackPriorEntries[i],
       noPrior, stepUp, rampFrom, topSingleAttr, // v3.763 (BL-41)
     };
@@ -40701,6 +40714,20 @@ function renderSetChips(blockEl, glowRow){
   const names = [...blockEl.querySelectorAll('.exercise .ex-name')].map(n => (n.firstChild && n.firstChild.textContent || '').trim()).filter(Boolean);
   strip.setAttribute('aria-label', 'Sets for ' + names.join(' and '));
   strip.innerHTML = '';
+  // v3.850: in a superset or round group the chips are a grid, so the rounds
+  // line up instead of wrapping wherever the screen width falls: one line per
+  // round and one column per exercise (the members' order); with four or
+  // more exercises, too narrow side by side, one line per exercise and one
+  // column per round (past five rounds, the plain wrapping row).
+  const members = isPair ? [...blockEl.querySelectorAll(':scope > .superset-member')].map(m => m.dataset.exIdx) : [];
+  const byMember = members.length > 3;
+  const roundCount = Math.max(0, ...rows.map(r => Number(r.dataset.setIdx) + 1));
+  const cols = members.length < 2 || !rows.length ? 0 : !byMember ? members.length : roundCount <= 5 ? roundCount : 0;
+  const placed = [];
+  strip.classList.toggle('is-rounds', cols > 0);
+  strip.classList.toggle('is-tight', cols > 3);
+  if(cols > 0) strip.style.setProperty('--cols', String(cols));
+  else strip.style.removeProperty('--cols');
   const inDeload = !!(blockEl.closest('#exerciseList') && blockEl.closest('#exerciseList').dataset.deload);
   rows.forEach(row => {
     const ex = row.dataset.exIdx;
@@ -40739,7 +40766,10 @@ function renderSetChips(blockEl, glowRow){
     chip.dataset.exIdx = ex;
     chip.dataset.setIdx = row.dataset.setIdx;
     if(loggable) chip.dataset.loggable = '1';
-    chip.innerHTML = (isPair ? `<span class="set-chip-tag">${escapeHtml(setChipOwnerTag(row))}</span>` : '')
+    const m = members.indexOf(ex), r = Number(row.dataset.setIdx); // v3.850: its cell in the grid
+    // v3.850: on a line per exercise, the initials only open the line.
+    const showTag = isPair && !(cols > 0 && byMember && m >= 0 && rows.some(o => o.dataset.exIdx === ex && Number(o.dataset.setIdx) < r));
+    chip.innerHTML = (showTag ? `<span class="set-chip-tag">${escapeHtml(setChipOwnerTag(row))}</span>` : '')
       + (state === 'done' ? `<span class="set-chip-check" aria-hidden="true">${icon('check')}</span>` : '') // v3.604 (UX-23): shown outside gym mode
       // v3.679: a timed target reads as its time ("45 s", "30-45 s"), not "×45s";
       // v3.715 (UX-93): "20-30s/side" too, as "20-30 s" (holdTargetText).
@@ -40759,8 +40789,12 @@ function renderSetChips(blockEl, glowRow){
       + (drops.length ? `, ${drops.length} drop${drops.length > 1 ? 's' : ''}: ${drops.join(', ')}` : '')
       + (v.done && row.dataset.pr === '1' ? ', personal record' : ''));
     chip._values = v;
-    strip.appendChild(chip);
+    if(cols > 0 && m >= 0){ chip.style.gridColumn = String((byMember ? r : m) + 1); chip.style.gridRow = String((byMember ? m : r) + 1); }
+    placed.push({chip, m, r});
   });
+  // v3.850: on a line per exercise, the DOM (VoiceOver, Tab) reads the lines in order too.
+  if(cols > 0 && byMember) placed.sort((x, y) => (x.m - y.m) || (x.r - y.r));
+  placed.forEach(p => strip.appendChild(p.chip));
   // No "+" chip: with four sets it wrapped onto a line of its own on every
   // exercise. Adding a set is rare; "+ Add set" stays inside the exercise.
   strip.hidden = rows.length === 0;
