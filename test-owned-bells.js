@@ -23,7 +23,7 @@ const PIPE = ["var loadSuggestionMode = 'progression'; var selectedLogDate = '20
   ...load(['exerciseInfo', 'KETTLEBELL_SIZES', 'isKettlebellExercise', 'kettlebellNextSize', 'kettlebellOwnedStep', 'BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS', 'BARBELL_EXERCISES',
     'getEquipment', 'isBarbellExercise', 'isDumbbellExercise', 'snapToLoadable', 'toDisplayWeight', 'toCanonicalLb', 'trimUnitNum', 'fmtWeight', 'LB_PER_KG',
     'CATEGORY_LOAD_INCREMENT', 'LOAD_INCREMENT_SCALE', 'getLoadIncrement', 'parseTopRep', 'parseBottomRep', 'estimated1RM', 'rpeAdjustedE1RM', 'RPE_E1RM_LOOKBACK_SESSIONS',
-    'recentBestE1RM', 'analyzeProgressionSignal', 'roundToIncrement', 'smallestLoadStep', 'capClinicalRpeLoad', 'computeSuggestedSet', 'buildProgressBadge'])];
+    'recentBestE1RM', 'analyzeProgressionSignal', 'roundToIncrement', 'smallestLoadStep', 'capClinicalRpeLoad', 'computeSuggestedSet', 'buildProgressBadge', 'loadStepFor'])];
 const row = (profile, kg) => runSandbox(PIPE, `weightUnit = 'kg'; equipmentProfile = ${JSON.stringify(profile)};
   const lb = toCanonicalLb(${kg}); const s = {weight: lb, reps: 12, minRepsAtTop: 12, sets: [{weight: lb, reps: 12}]};
   const ex = {name: 'Kettlebell Row', sets: '4×6-12/side'};
@@ -81,6 +81,28 @@ test('review fix: the one-session badge agrees with the field (owned [16] at 16:
     const lb = toCanonicalLb(16); const ex = {name: 'Kettlebell Row', sets: '4×6-12/side'};
     __capture.push(buildProgressBadge({ex, signal: null, inDeloadWeek: false, priorTop: {weight: lb, reps: 12}, topRep: 12, rpeCtx: null, sourceNote: '', prior: null}).html);`)[0];
   assert.ok(/don't have the next bell up/.test(r) && !/try adding weight today/.test(r), r);
+});
+
+// ---- v3.846 (BL-158): the set sheet's −/+, the deload weight and the drop-set floor use owned bells.
+const OWN = KG([12, 16, 24]);
+const kb = (profile, body) => runSandbox(PIPE, `weightUnit = 'kg'; equipmentProfile = ${JSON.stringify(profile)}; const ex = {name: 'Kettlebell Row', sets: '4×6-12'};\n${body}`)[0];
+test('BL-158: snapToLoadable lands on owned bells, never the wrong way; without bells it is BL-146\'s ladder', (assert)=>{
+  const r = kb(OWN, `__capture.push([snapToLoadable(17, ex.name, 'down'), snapToLoadable(17, ex.name, 'up'), snapToLoadable(15, ex.name, 'nearest'), snapToLoadable(10, ex.name, 'down'), snapToLoadable(30, ex.name, 'up')]);`);
+  assert.deepStrictEqual(r, [16, 24, 16, 10, 30]);
+  assert.deepStrictEqual(kb(null, `__capture.push([snapToLoadable(17, ex.name, 'down'), snapToLoadable(17, ex.name, 'up')]);`), [16, 18]);
+});
+test('BL-158: the set sheet − / + step between owned bells (16 -> 24 and 12); without bells, 18 and 14', (assert)=>{
+  assert.deepStrictEqual(kb(OWN, `__capture.push([16 + loadStepFor(ex.name, 16, 1), 16 - loadStepFor(ex.name, 16, -1), 12 - loadStepFor(ex.name, 12, -1)]);`), [24, 12, 0]);
+  assert.deepStrictEqual(kb(null, `__capture.push([16 + loadStepFor(ex.name, 16, 1), 16 - loadStepFor(ex.name, 16, -1)]);`), [18, 14]);
+});
+test('BL-158: a deload week at 24 kg and a drop set from 24 kg land on an owned bell (16), not 20 or 18', (assert)=>{
+  const r = kb(OWN, `const lb = toCanonicalLb(24);
+    const del = computeSuggestedSet({weight: lb, reps: 8}, null, true, 'pull', ex, null, null, null);
+    const drop = computeSuggestedSet({weight: lb, reps: 8}, {type: 'drop', n: 1}, false, 'pull', ex, null, null, null);
+    __capture.push([del && del.weight, drop && drop.weight]);`);
+  assert.deepStrictEqual(r, [16, 16]);
+  const n = kb(null, `const lb = toCanonicalLb(24); const d = computeSuggestedSet({weight: lb, reps: 8}, null, true, 'pull', ex, null, null, null); __capture.push(d && d.weight);`);
+  assert.strictEqual(n, 20, 'without bells, the standard ladder');
 });
 
 test('Settings (jsdom): the real picker shows a chip per bell size, and tapping 12 and 16 saves bells [12, 16] beside the plates; untapping both drops the field', async (assert)=>{
