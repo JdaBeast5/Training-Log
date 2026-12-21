@@ -8450,7 +8450,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.845';
+const APP_VERSION = '3.846';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10854,6 +10854,9 @@ const WHATS_NEW = {
   ]},
   '3.845': { headline: 'Plyo push-ups count as explosive work', points: [
     'Plyo Push-up is now filed with the explosive throws: its label reads "3+ RIR · fast", it rests like power work, a resting elbow or wrist flags it, and it no longer gets a warm-up ramp. Your past Plyo Push-up sets now count under Full Body / Power in Progress instead of Chest & Shoulders; nothing stored changes.',
+  ]},
+  '3.846': { headline: 'Your own bells, everywhere', points: [
+    'With your kettlebells picked in Settings, the set sheet\'s − and + step between the bells you own, the in-session "go up" names one, and deload-week and drop-set weights land on one where you own one lighter (otherwise the standard bell size).',
   ]},
 };
 
@@ -34694,7 +34697,11 @@ function targetRirLabel(ex, program, inDeload){
 function loadStepFor(name, from, dir){
   if(typeof isKettlebellExercise === 'function' && isKettlebellExercise(name)){ // guarded for suites' sandboxes
     const has = from != null && !isNaN(from);
-    const next = has ? kettlebellNextSize(from, dir < 0 ? -1 : 1) : null;
+    // v3.846 (BL-158): with owned bells set, the next one you own that way (any size jump: you chose it).
+    const owned = typeof getEquipment === 'function' ? getEquipment().bells : null;
+    const ownedNext = owned && has ? (dir < 0 ? [...owned].reverse().find(s=> s < from - 0.05) : owned.find(s=> s > from + 0.05)) : undefined;
+    // Past your heaviest owned bell, + steps to the next standard size (review: never a non-bell weight).
+    const next = !has ? null : ownedNext != null ? ownedNext : (owned && dir < 0) ? null : kettlebellNextSize(from, dir < 0 ? -1 : 1);
     if(next != null) return Math.round(Math.abs(next - from) * 100) / 100;
     if(has && dir < 0 && from > 0) return from;
     return weightUnit === 'kg' ? 2 : 5;
@@ -40662,7 +40669,11 @@ function renderSetChips(blockEl, glowRow){
       const exName = presc && presc.querySelector('.ex-name') ? (presc.querySelector('.ex-name').firstChild || {}).textContent : '';
       const miss = presc && presc.dataset.olyBand ? olyMissAdvice(doneFor[ex] || [], sets, (exName || '').trim()) : null;
       if(miss){ if(miss.weight != null){ v.weight = trimUnitNum(miss.weight); v.trend = 'down'; } v.why = miss.why; v.suggested = true; }
-      const rec = miss ? null : recommendNextSet(prevV, sets, setSheetWeightStep(row, parseFloat(prevV.weight), 1), inDeload, presc && presc.dataset.topSingle ? {backoffPct: TOP_SINGLE_BACKOFF, prevWasSingle: Number(row.dataset.setIdx) === 1} : undefined); // v3.763 (BL-41)
+      // v3.846 (BL-158): on a kettlebell, "go up" is the next owned bell within reach (as between sessions), else none.
+      const pw = parseFloat(prevV.weight), owner = ((row.querySelector('.set-row-owner') || {}).textContent || '').trim();
+      const bellUp = typeof isKettlebellExercise === 'function' && isKettlebellExercise(owner) && typeof kettlebellOwnedStep === 'function' && !isNaN(pw) ? kettlebellOwnedStep(pw, 1) : undefined;
+      const upStep = bellUp === undefined ? setSheetWeightStep(row, pw, 1) : bellUp == null ? 0 : Math.round((bellUp - pw) * 100) / 100;
+      const rec = miss ? null : recommendNextSet(prevV, sets, upStep, inDeload, presc && presc.dataset.topSingle ? {backoffPct: TOP_SINGLE_BACKOFF, prevWasSingle: Number(row.dataset.setIdx) === 1} : undefined); // v3.763 (BL-41)
       if(rec){ v.weight = rec.weight; v.reps = rec.reps; v.trend = rec.dir; v.why = rec.why; v.suggested = true; }
     }
     prevFor[ex] = v;
@@ -43149,6 +43160,18 @@ function snapToLoadable(displayWeight, exName, direction){
   // weight below the bar is: it isn't a bell the list knows. Guarded, so suites
   // extracting this function without the kettlebell helpers keep their sandboxes.
   if(typeof isKettlebellExercise === 'function' && isKettlebellExercise(exName)){
+    // v3.846 (BL-158): with owned bells set (BL-147), only those; none that way
+    // leaves the weight alone, so nothing moves the wrong way.
+    const owned = eq.bells;
+    // With no owned bell that way, the standard ladder below (review: never a raw number).
+    if(owned){
+      const at = owned.find(s=> Math.abs(s - displayWeight) <= 0.05);
+      if(at != null) return at;
+      const above = owned.find(s=> s > displayWeight), below = [...owned].reverse().find(s=> s < displayWeight);
+      if(dir === 'up' && above != null) return above;
+      if(dir === 'down' && below != null) return below;
+      if(dir !== 'up' && dir !== 'down' && above != null && below != null) return (displayWeight - below) < (above - displayWeight) ? below : above;
+    }
     const onSize = (KETTLEBELL_SIZES[weightUnit] || KETTLEBELL_SIZES.lb).find(s=> Math.abs(s - displayWeight) <= 0.05);
     if(onSize != null) return onSize;
     const up = kettlebellNextSize(displayWeight, 1), down = kettlebellNextSize(displayWeight, -1);

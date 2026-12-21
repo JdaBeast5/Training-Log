@@ -70,6 +70,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 - **UX-123 (2026-12-14, against v3.803):** grocery checks and the supplement frequency picker in ink, at 97k0 (after MKT-24). Owner yes. Count: net **+1 ready**.
 
 - **Small safety fixes (2026-12-13, against v3.799):** BL-154 to BL-156 at 97k32–97k34: the Handstand Hold wrist flag, no ladder-up in deload weeks, Plyo Push-up as a throw. Count: net **+3 ready**.
+- **Kettlebell gaps (2026-12-21, owner "Go ahead with the four small gaps", relayed by the coordinator):** BL-158 to BL-161 at 97k35–97k38: owned bells in the set sheet, deload and drop sets; clinical wording for bells; a kettlebell technique card; remembering the quick-start place (stored data, the owner's own "Go" in the builder session). Count: net **+3 ready, +1 needs-owner**.
 
 - **Share cards and Settings (2026-12-13, against v3.797; specs in `backlog.md` → "Share cards to pick from, and Settings without blue"):** 10 items at 97h–97q.
   - **Ready:** UX-113, UX-114, UX-115 and MKT-24.

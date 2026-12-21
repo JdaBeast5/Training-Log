@@ -9207,6 +9207,33 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - **sabotage:** revert the category, and the first criterion fails.
 - **Status:** done (v3.845). Owner 2026-12-20, option (a): accept the lost warm-up block. Review fixes: the override keeps Chest (Shoulder, Elbow/Wrist, Chest, as its old `push` flagged), and the swap is **Push-up (partial range)**, the old category swap, not the card's full Push-up, which is flagged for the same areas. Hybrid stays at 3×6. **Slot 97k34.** If BL-149 has already shipped with 3×6, leave it at 3×6; the exercise-auditor decides later.
 
+## Kettlebell gaps found while building Hybrid Movement (2026-12-21, against v3.845)
+
+**Owner (2026-12-21, relayed by the coordinator): "Go ahead with the four small gaps".** The flags raised in the BL-147, BL-149 and BL-152 PRs. Slots 97k35–97k38, one PR each.
+
+### BL-158: The set sheet, deload and drop-set weights use owned bells — S
+- **Why:** BL-147's owned bells steer the progression, but the set sheet's −/+, the deload week's lighter weight and the drop-set floor still stepped through every standard size.
+- **Change:** with owned bells set, `snapToLoadable`'s kettlebell branch snaps among them (with no owned bell that way, the standard ladder), and `loadStepFor` steps −/+ to the next owned bell (past the heaviest, the next standard size). The in-session "go up" uses `kettlebellOwnedStep` (BL-147's 30% cap).
+- **Acceptance criteria:** owned [12, 16, 24]: 17 down 16, up 24; −/+ from 16 goes to 12 and 24; a deload or drop set from 24 lands on 16; without bells, BL-146's ladder exactly; sabotage: drop the owned branch and the snap and deload tests fail.
+- **Status:** done (v3.846). Review fixes: no owned bell that way falls back to the standard ladder (never a raw number); + past the heaviest owned bell goes to the next standard size; the in-session "go up" keeps the 30% cap. **Slot 97k35.**
+
+### BL-159: The clinical gate names a bell, not "your machine" — S
+- **Why:** on the medical and senior plans, a kettlebell row has no smallest step (`smallestLoadStep` is null), so the gate says "the smallest step your machine allows".
+- **Change:** on a kettlebell row with no step, the gate's wording names the next bell (owned-aware) or, with none, the fallback, without changing the gate's rules (two sessions at RPE 7 or easier).
+- **Acceptance criteria:** a kettlebell row on Senior at the gate reads a bell message, never "machine"; a cable row keeps its "machine" words; sabotage: drop the branch and the bell case fails.
+- **Status:** ready. **Slot 97k36.**
+
+### BL-160: A kettlebell technique card in Learn — S
+- **Why:** Hybrid Movement's masterclass link points at the calisthenics card (BL-149 v1).
+- **Change:** a "Kettlebell Fundamentals" card in `content-masterclasses.js` using the existing masterclass shape (the swing's hinge, the clean's rack, the get-up's steps, the press from the rack, picking a first bell), written for this app (no coach's wording), and `PROGRAM_MASTERCLASS.hybrid` points at it.
+- **Acceptance criteria:** the card renders through the real masterclass renderer; Hybrid's link lands on it; every other program's link is unchanged.
+- **Status:** ready. **Slot 97k37.**
+
+### BL-161: Remember the quick-start place — S — **stored-data change, the owner confirms in the builder session**
+- **Why:** a kettlebell owner routed to a home program (BL-152 v2) is never later offered Hybrid, because the "where" answer isn't saved.
+- **Change:** save the answer on the profile (an optional field) and read it in `renderProgramRec`'s place.
+- **Status:** needs-owner. **Stored data: the owner types his own "Go" for it in the builder session** (a relay doesn't count). **Slot 97k38.**
+
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 
 The loop never picks these: they aren't in the roadmap's numbered sequence, and they change neither `index.html` nor `sw.js`, so they bump no version and can't collide with the open auto-PR (consensus C3). Each is its own PR into `Branch-1`, merged by the owner.
