@@ -9221,7 +9221,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
 - **Why:** on the medical and senior plans, a kettlebell row has no smallest step (`smallestLoadStep` is null), so the gate says "the smallest step your machine allows".
 - **Change:** on a kettlebell row with no step, the gate's wording names the next bell (owned-aware) or, with none, the fallback, without changing the gate's rules (two sessions at RPE 7 or easier).
 - **Acceptance criteria:** a kettlebell row on Senior at the gate reads a bell message, never "machine"; a cable row keeps its "machine" words; sabotage: drop the branch and the bell case fails.
-- **Status:** ready. **Slot 97k36.**
+- **Status:** done (v3.847). Review fixes: the gate says "the next bell up" with no size, because the field gives no number there (option (a)), and the RPE cap's line gives the fallback when no owned bell is above. **Slot 97k36.**
 
 ### BL-160: A kettlebell technique card in Learn — S
 - **Why:** Hybrid Movement's masterclass link points at the calisthenics card (BL-149 v1).
