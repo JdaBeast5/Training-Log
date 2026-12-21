@@ -9205,7 +9205,7 @@ BL-146 (bells) → BL-148 (library) → BL-149 (program) → BL-150 (day counts)
   - re-pin any test that counted it as `push`, each with a dated comment and its reason;
   - Hybrid Movement (BL-149) may then write it as 3×8, as Athletic does, instead of the 3×6 workaround;
   - **sabotage:** revert the category, and the first criterion fails.
-- **Status:** ready. Owner 2026-12-20, option (a): accept that Plyo Push-up rows lose the warm-up block as a `throw`. The criterion reads "renders unchanged apart from these and the warm-up block". **Slot 97k34.** If BL-149 has already shipped with 3×6, leave it at 3×6; the exercise-auditor decides later.
+- **Status:** done (v3.845). Owner 2026-12-20, option (a): accept the lost warm-up block. Review fixes: the override keeps Chest (Shoulder, Elbow/Wrist, Chest, as its old `push` flagged), and the swap is **Push-up (partial range)**, the old category swap, not the card's full Push-up, which is flagged for the same areas. Hybrid stays at 3×6. **Slot 97k34.** If BL-149 has already shipped with 3×6, leave it at 3×6; the exercise-auditor decides later.
 
 ## Tooling and docs outside the build loop (alignment round, 2026-11-07)
 

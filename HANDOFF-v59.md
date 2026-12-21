@@ -2183,3 +2183,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.842 BL-151 (PR, stacked on #475):** Hybrid's kit swaps. The pool includes Bodyweight's and Care's moves. Next: BL-152 v2 (routing).
 - **v3.843 BL-152 v2 (PR):** the quick start's kettlebell answer. Next: BL-147 (owned bells; owner's Go given in this session), then BL-156.
 - **v3.844 BL-147 (PR, stacked on #477):** owned kettlebells (stored data, owner's Go). Next: BL-156 (Plyo Push-up as a throw; owner (a) on the warm-up).
+- **v3.845 BL-156 (PR, stacked on #478):** Plyo Push-up as a throw. That ends the Hybrid Movement queue (BL-146..156).
