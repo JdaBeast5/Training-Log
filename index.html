@@ -847,6 +847,9 @@
   .set-sheet-step{display:flex; align-items:center; gap:10px; margin-top:10px; padding:8px; border-radius:20px; background:rgba(var(--overlay-black-rgb),.32);}
   .set-sheet-step[hidden], .set-sheet-rpe[hidden], .set-sheet-note[hidden], .set-sheet-tools button[hidden]{display:none;}
   .set-sheet-pm{flex:0 0 56px; height:56px; border-radius:16px; border:0; background:rgba(var(--surface-white-rgb),.08); color:var(--text); font-size:26px; cursor:pointer;}
+  /* v3.853: the -/+ can be held (wireHoldRepeat): no long-press callout,
+     text selection or double-tap zoom on them. */
+  .set-sheet-pm, .cover-step button[data-step]{-webkit-touch-callout:none; -webkit-user-select:none; user-select:none; touch-action:manipulation;}
   .set-sheet-pm:active{transform:scale(0.94);}
   .set-sheet-value{flex:1; display:flex; flex-direction:column; align-items:center; gap:0;}
   .set-sheet .set-sheet-value input{width:100%; text-align:center; background:none; border:0; padding:0; color:var(--text); font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:34px !important; font-weight:600;}
@@ -8488,7 +8491,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.852';
+const APP_VERSION = '3.853';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10914,6 +10917,9 @@ const WHATS_NEW = {
   ]},
   '3.852': { headline: 'The tab bar stays at the bottom', points: [
     'On iPhone, after you typed a weight and the keyboard closed, the tab bar could get stuck partway up the screen until you reopened the app. The app now notices this and puts it back at the bottom, keeping your place.',
+  ]},
+  '3.853': { headline: 'Hold − or + to keep going', points: [
+    'When you set a weight or reps, hold the − or + button and it keeps stepping until you let go, speeding up the longer you hold. A tap still moves one step, and weights still land on plates or bells you can actually load.',
   ]},
 };
 
@@ -41222,6 +41228,67 @@ function saveSetSheet(){
   return true;
 }
 
+// [HOLD TO REPEAT] (v3.853; owner 2026-12-21: "allow any of the + or -
+// buttons to be held, which should then continuously go in the direction it
+// goes ... just hold it once and let go when it gets up or down to the
+// weight necessary"). One delegated helper for every workout -/+ stepper
+// (the set sheet's weight, reps and drop lines; the cover's rest-screen
+// steppers). A tap is untouched: the button's own click handler steps once,
+// and keyboard or VoiceOver activation (a click with no press) does too. A
+// press held for HOLD_DELAY_MS calls the same step as a tap, every
+// HOLD_EVERY_MS, then every HOLD_FAST_EVERY_MS after HOLD_FAST_AFTER_MS more,
+// so each repeat lands on a loadable weight (plates, dumbbells, owned
+// bells) exactly as a tap would. It stops on release, cancel, the finger
+// leaving the button, or when a step doesn't move the value (0, the end of
+// a bell list); the click that ends a hold is swallowed, so it doesn't add
+// one more. The steps change only the fields on screen: nothing is saved
+// until Log or Save, so the stored value is the final one. The food log's
+// portion -/+ save and re-render on every tap, so they're left as taps.
+const HOLD_DELAY_MS = 400, HOLD_EVERY_MS = 100, HOLD_FAST_AFTER_MS = 1500, HOLD_FAST_EVERY_MS = 50;
+function wireHoldRepeat(root, selector, step){
+  if(!root) return;
+  let held = null, timer = null, swallowClick = null;
+  const stop = ()=>{ if(timer) clearTimeout(timer); timer = null; held = null; };
+  root.addEventListener('pointerdown', (e)=>{
+    const b = e.target.closest && e.target.closest(selector);
+    if(!b || !root.contains(b) || b.disabled || (e.button != null && e.button > 0)) return;
+    stop();
+    // A touch is captured by the button it went down on, so sliding off would
+    // never fire pointerout; let go of that capture so it does.
+    try{ if(b.hasPointerCapture && b.hasPointerCapture(e.pointerId)) b.releasePointerCapture(e.pointerId); }catch(err){}
+    held = b; swallowClick = null;
+    const startedAt = Date.now();
+    const tick = ()=>{
+      if(held !== b) return;
+      swallowClick = b; // a hold ran: the release's click must not step again
+      if(step(b) === false) return stop();
+      timer = setTimeout(tick, Date.now() - startedAt >= HOLD_DELAY_MS + HOLD_FAST_AFTER_MS ? HOLD_FAST_EVERY_MS : HOLD_EVERY_MS);
+    };
+    timer = setTimeout(tick, HOLD_DELAY_MS);
+  });
+  ['pointerup', 'pointercancel'].forEach(t => root.addEventListener(t, stop));
+  root.addEventListener('pointerout', (e)=>{ if(held && !(e.relatedTarget && held.contains(e.relatedTarget))) stop(); });
+  root.addEventListener('click', (e)=>{
+    if(!swallowClick) return;
+    const b = e.target.closest && e.target.closest(selector);
+    if(b === swallowClick){ e.stopImmediatePropagation(); e.preventDefault(); }
+    swallowClick = null;
+  }, true);
+  root.addEventListener('contextmenu', (e)=>{ if(e.target.closest && e.target.closest(selector)) e.preventDefault(); }); // no long-press menu
+}
+// The value a stepper shows, read before and after a step: false when it didn't move.
+function stepMoved(input, fn){ const before = input ? input.value : null; fn(); return !!input && input.value !== before; }
+// A held + on a kettlebell stops at the last bell: your heaviest owned one
+// when you've picked them, else the end of the standard list. A tap still
+// takes its own step past it (to the next standard size, BL-158).
+function holdPastLastBell(name, from, dir){
+  if(dir <= 0 || !(typeof isKettlebellExercise === 'function' && isKettlebellExercise(name))) return false;
+  const w = Number(from) || 0;
+  const owned = typeof getEquipment === 'function' ? getEquipment().bells : null;
+  if(owned) return !owned.some(s => s > w + 0.05);
+  return kettlebellNextSize(w, 1) == null;
+}
+
 function stepSetSheet(field, dir, input){
   input = input || document.getElementById('setSheet' + field[0].toUpperCase() + field.slice(1));
   const cur = parseFloat(input.value);
@@ -41245,6 +41312,14 @@ function stepSetSheet(field, dir, input){
       sheet._rpe = sheet._rpe === rpe.dataset.rpe ? '' : rpe.dataset.rpe;
       sheet.querySelectorAll('[data-rpe]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.rpe === sheet._rpe)));
     }
+  });
+  // v3.853: held, the -/+ repeat (the same steps as a tap).
+  if(typeof wireHoldRepeat === 'function') wireHoldRepeat(sheet, '.set-sheet-pm', b => { // guarded for suites' sandboxes
+    const drop = b.classList.contains('set-sheet-drop-pm'), field = drop ? 'weight' : b.dataset.field, dir = Number(b.dataset.dir);
+    const input = drop ? b.closest('.set-sheet-drop').querySelector('.set-sheet-drop-weight') : document.getElementById('setSheet' + field[0].toUpperCase() + field.slice(1));
+    const owner = setSheetState.row ? ((setSheetState.row.querySelector('.set-row-owner') || {}).textContent || '').trim() : '';
+    if(field === 'weight' && holdPastLastBell(owner, parseFloat(input.value), dir)) return false;
+    return stepMoved(input, ()=> stepSetSheet(field, dir, drop ? input : undefined));
   });
   document.getElementById('setSheetSave').addEventListener('click', saveSetSheet);
   document.getElementById('setSheetCancel').addEventListener('click', closeSetSheet);
@@ -41384,6 +41459,14 @@ document.getElementById('coverRest').addEventListener('click', (e)=>{
   if(b.id === 'coverRestSkip'){ document.getElementById('restTimerClose').click(); return; }
   if(b.dataset.step) return stepCoverField(b.closest('.cover-step').dataset.field, Number(b.dataset.step));
   if(b.dataset.rir != null) setCoverRepsLeft(Number(b.dataset.rir));
+});
+// v3.853: held, the cover's -/+ repeat (the same steps as a tap).
+if(typeof wireHoldRepeat === 'function') wireHoldRepeat(document.getElementById('coverRest'), '.cover-step button[data-step]', b => { // guarded for suites' sandboxes
+  const field = b.closest('.cover-step').dataset.field, dir = Number(b.dataset.step);
+  const input = document.getElementById(field === 'weight' ? 'upNextWeight' : 'upNextReps');
+  const card = document.getElementById('upNext');
+  if(field === 'weight' && holdPastLastBell(card && card._exName, parseFloat(input.value), dir)) return false;
+  return stepMoved(input, ()=> stepCoverField(field, dir));
 });
 (function watchTodayChrome(){
   const card = document.getElementById('upNext');
