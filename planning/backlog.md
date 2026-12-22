@@ -6957,10 +6957,71 @@ Written by the business-manager from the design-engineer's plan, `design-vision.
   - Slot 86e and the dependency are unchanged.
 
 ### UX-90: The finish sheet and the weekly recap as a two-page spread (F19)
-- **Why:** the one place where open is better than folded, not just bigger. Left page: the result (the week strip, three numbers, the best set huge). Right page: "Next time" and why, and the share card as it will look. It's layout only: UX-09a and UX-11 own the content. It's also the strongest foldable screenshot for Play's foldable listing slots (business.md §9).
-- **Change:** to be written after the owner sees a render (design-engineer, `tools/design/foldable/`).
-- **Acceptance criteria:** jsdom on the open layout's rules, and the harness at `duo`; written with the render.
-- **Status:** needs-owner (owner yes 2026-11-30 to a render). **Next step: the design-engineer renders it after UX-80 ships** (Log set on screen), in `tools/design/foldable/`, and writes the Change, criteria and Files with it. It becomes `ready` only after the owner approves the render.
+- **Why:** the one place where open is better than folded, not just bigger. Left page: the result (the week strip, three numbers, the best set huge). Right page: "Next time" and why, and the share card as it will look. It's layout only: UX-09a and UX-11 own the content. It's also the strongest foldable screenshot for Play's foldable listing slots (business.md §9). **Measured at v3.853 (Chromium, 951×669, insets right 84 and bottom 34):** both sheets dock to the right column as one 379.5 px panel and overflow it. On the finish sheet, Share and Done sit at y 650–671 and "Pin on a photo" at 709–728, below the 623 px sheet foot (scrollHeight 750 against 609). On the recap, "Next:" starts at y 662 and Share/Done at 736. The left page shows Today, dimmed, unused.
+- **Render (design-engineer, 2026-12-21):** `tools/design/foldable/finish-spread.html` and `recap-spread.html` (`?theme=dark|light`; the finish also takes `?v=full` and `?v=long`), styled by `tools/design/foldable/spread.css`. Layer 1 copies the sheets' rules from v3.853; layer 2 is the proposed CSS. Rendered by `node tools/design/foldable/spread-render.js` into `tools/design/foldable/renders/`:
+  - before (the live app, the harness fixture, DPR 2): `finish-before-dark.png`, `finish-before-light.png`, `recap-before-dark.png`, `recap-before-light.png`;
+  - after: `finish-spread-dark.png`, `finish-spread-light.png`, `recap-spread-dark.png`, `recap-spread-light.png`;
+  - fit checks (with the crease band and the insets drawn): `finish-spread-full-dark-guides.png` (seven lifts, no record), `finish-spread-long-dark-guides.png` (227.5 lb ×12), and `finish-spread-dark-guides.png` and `recap-spread-dark-guides.png`;
+  - the contact sheet: `tools/visual/out/ux-90-render-sheet.png` (gitignored; regenerate with the same command).
+
+  The cards in the mock-ups are the real ones (`drawStoryCard` output: `renders/finish-share-card.png`, `renders/recap-share-card.png`), and `spread-data.json` holds what each live sheet showed.
+- **Change:** all CSS lives inside the `[OPEN POSTURE]` @media block, scoped to `.finish-sheet` (which `#recapSheet` also carries). Phones and every other sheet are unchanged.
+  1. **Markup (`#finishSheet` ~8242, `#recapSheet` ~8279):** wrap each sheet's children in two divs, `.sheet-page.sheet-page-l` and `.sheet-page.sheet-page-r`.
+     - Outside the open posture, `.sheet-page{display:contents}`, so the phone layout and DOM order are as now.
+     - Finish, left: header, `#finishDay`, `#finishNumber`, `#finishBest`, `#finishTotals`. Finish, right: `#finishNext`, a new `<canvas class="finish-card" id="finishCard" width="270" height="480" role="img">`, `.finish-actions` and `#finishPhoto`.
+     - Recap, left: header, `#recapTitle`, `#recapStrip`, `#recapMissed`, `#recapTotals`. Recap, right: `#recapBests`, `#recapNext`, `<canvas class="finish-card" id="recapCard" …>` and `.finish-actions`.
+     - `.finish-card{display:none}` outside the open posture.
+  2. **The card preview (the only script):** `openFinishSheet` and `openRecapSheet` draw the card their Share sends into the canvas, using `drawStoryCard` at a quarter scale, as `sharePickerPrepare` does. Factor that drawing into one helper that both use: no second copy.
+     - The finish draws the style the picker opens on: `shareStylesFor(model.share)`, with `SHARE_STYLE_KEY` first, else the first style. The recap draws `m.share`.
+     - The canvas is hidden when there's no share (clinical programs).
+     - Its `aria-label` names the style ("Poster card, as Share will send it").
+     - It draws once the card's font is in (`waitForShareCardFont`), and is drawn on every open, so it's ready if the phone is unfolded while the sheet is open.
+  3. **The spread (CSS):**
+     - `.finish-sheet{padding-left:var(--open-col-left)}` overrides v3.505's right-column docking for these two sheets only.
+     - `.finish-sheet > .sub-modal-sheet`: width `var(--open-col-w) + var(--pane-gap) + var(--open-col2-w)`; a fixed height (`100dvh − 24px − the bottom inset`, with the existing bottom margin); `display:flex; gap:var(--pane-gap)`; no background, border, shadow or padding of its own; its `::before` sheen hidden; no scroll.
+     - Each `.sheet-page` is a panel: flex column, `flex:0 0 var(--open-col-w)`, the sheet's surface, rule, radius and shadow, with the sheen as a background layer. Pages are not positioned.
+     - The header's close (`#finishClose`, `#recapClose`) is `position:absolute; top:20px; right:20px` against the sheet, so it lands at the right page's top right. Its DOM place, and so the focus and VoiceOver order, doesn't change.
+     - Nothing crosses the 24 px gap, which is the crease band (50vw ± 12) exactly at 951.
+  4. **Left page (the result):**
+     - `.finish-day` at 40 px.
+     - The best set: `.finish-best-w` 64 → 104 px, `.finish-best-x` 40, label 16/600, padding 18. The flood and plate stack are unchanged.
+     - The totals sit on the page foot (`margin-top:auto`) at 40 px, level with the right page's Done.
+     - With no record (`#finishBest[hidden]`, most days), the totals become the hero: one per row, the label left and the number right at 72 px. Use `:has()`, which Safari supports.
+     - The recap's title is 56 px and its strip blocks 188 px tall (28 px numerals).
+  5. **Right page (next, and the card):**
+     - A grid: `108px 1fr` columns, rows `minmax(0,1fr) auto auto auto`.
+     - `#finishNext` or `#recapBests` fills row 1 and scrolls inside itself (`overflow-y:auto; overscroll-behavior:contain`), with a 56 px fade at its foot. Its head is 16.5/700 with a 44 px minimum height, beside Done. Rows are 9 px padding and loads are Archivo 20/700.
+     - `.finish-actions{display:contents}`. The card spans rows 2–4 at 108×192.
+     - Finish: Share, Pin on a photo and Done stack in column 2, Done last.
+     - Recap: `#recapNext` sits beside the card's top, with Share and Done under it.
+     - With no card, the buttons span both columns.
+- **Acceptance criteria:**
+  1. *(jsdom, `test-finish-spread.js`)* The real `#finishSheet` and `#recapSheet` markup holds exactly one `.sheet-page-l` and one `.sheet-page-r` each, with the children listed in Change 1. Every id the sheets had before is still inside the sheet, in the same document order.
+  2. *(jsdom)* The real `openFinishSheet` and `openRecapSheet`, with `drawStoryCard` and the font wait stubbed at their boundary, draw into `#finishCard` and `#recapCard` once per open: the finish in the picker's first or last-shared style, the recap with `m.share`. With no share, the canvas is hidden and nothing is drawn.
+  3. *(jsdom, the real stylesheet text)* `.sheet-page{display:contents}` and `.finish-card{display:none}` are outside `[OPEN POSTURE]`, and every new `.finish-sheet`/`#finishSheet`/`#recapSheet` spread rule is inside it. Count the rules, not text.
+  4. *(Chromium, the real app, 402×874, the harness fixture)* Both sheets render the same boxes as before: every child's `getBoundingClientRect` matches v3.853's within 0.5 px. `harness.js --base` shows `finish-*-402` and `recap-*-402` as `same`.
+  5. *(Chromium, 951×669, insets 84/34, dark and light)* Open, both sheets show two pages: left from 84 to 463.5 and right from 487.5 to 867 (± 0.5).
+     - No text box lies within 475.5 ± 12 or right of 867.
+     - Nothing is below 635 (669 − 34), and no ancestor clips text.
+     - Done (the close), Share, Pin on a photo (finish) and `#finishDone`/`#recapDone` are all on screen without a scroll, each at least 44×44.
+     - The sheet doesn't scroll (`scrollHeight ≤ clientHeight`).
+  6. *(Chromium, 951×669)* Seven Next rows (the fixture with every Day 1 lift logged): `#finishNext` scrolls inside itself and the buttons don't move. A record of 227.5 × 12 keeps `.finish-best-fig` on one line, inside the left page.
+  7. *(Chromium)* Folding with a sheet open (951 → 402) gives the phone sheet with the same content and focus, and unfolding gives the spread back. The canvas is already drawn.
+  8. *(Chromium)* Under Reduce Motion, the sheet's entrance is a cut, as now. The flood (UX-09b) still opens from the Log button's position.
+- **Test plan:**
+  - New `test-finish-spread.js`: jsdom for criteria 1–3, and Chromium for 4–7 against the real `index.html` (the harness fixture, frozen clock, insets via `Emulation.setSafeAreaInsetsOverride`, the audit from `spread-render.js`).
+  - Guards: `test-finish-sheet.js`, `test-weekly-recap.js`, `test-cover-finish.js`, `test-session-share.js` (the picker), `test-duo-posture-continuity.js` and `test-open-screen-2-0.js`.
+  - Harness: `node tools/visual/harness.js --base <commit>` (402 states unchanged), plus `--duo` with the spread shot. Add `finish-{dark,light}-duo` and `recap-{dark,light}-duo` to `buildDuoStates`, so the geometry report covers them.
+  - **Sabotage 1:** move a spread rule outside `[OPEN POSTURE]`, and criteria 3 and 4 fail.
+  - **Sabotage 2:** drop the close's absolute position, and criterion 5 fails (Done is in the left page).
+  - **Sabotage 3:** remove the preview's draw call, and criterion 2 fails.
+- **Files:** `index.html` (the two sheets' markup, the [OPEN POSTURE] block near the v3.505 sheet rules ~6085, `openFinishSheet` ~37498, `openRecapSheet` ~58551, the preview helper beside `sharePickerPrepare` ~38800, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-finish-spread.js` and `tools/visual/harness.js` (the duo states).
+- **Risk:** low to medium.
+  - **Seven lifts don't fit beside the card.** Next time scrolls inside its region, with four of seven rows visible. The alternative is a smaller card.
+  - **`display:contents` wrappers:** they carry no role, so VoiceOver order is DOM order (title, Done, the left page, the right page), as now.
+  - **The finish sheet has no week strip.** The vision's "week strip" on the finish is content, so it's left out here (owner question).
+  - **Noticed, not in scope:** the recap's week card says "15 PRs this week" (`weekShareTrainingStats`), while the sheet lists 3 new records (`reconstructAllPRs`, one per lift, 3 max). The two counts are defined differently. Flagged for whoever owns MKT-03/UX-11.
+- **Status:** ready (owner approved the render 2026-12-21, relayed by the coordinator: "render approved"; no week strip on the finish sheet, and no separate item for one unless he asks; the card stays at 108×192, so on a long day Next time shows 4 rows and scrolls for the rest). Rendered 2026-12-21 (design-engineer, against v3.853; `tools/design/foldable/renders/ux-90-render-sheet.png`). Not a stored-data change. The "15 PRs" vs 3 records flag in Risk stays as noted. History: owner yes 2026-11-30 to a render, after UX-80 shipped.
 
 ### UX-91: Bench mode, "Prop it up", on the open Today (F20) — **done (v3.851, PR #485)**
 - **Why:** for the Duo stood half-open on a bench like a book. iOS gives no posture or hinge API, so it can only be offered, not detected (`design-vision.md` §10.6). The left page becomes the next set at full height with the rest countdown; the right becomes the cues and the form video; Screen Wake Lock if it works in a home-screen app (unverified).
