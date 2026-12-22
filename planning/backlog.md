@@ -8978,7 +8978,7 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   2. Every other existing prescription returns the same unit as v3.798 (a snapshot over all programs).
 - **Status:** done (v3.827, PR on #459). **Owner, 2026-12-14 (relayed by the coordinator, from AskUserQuestion): "Keep reps".** Unweighted distance rows say m/km; weighted rows (Farmer's Carry (Heavy), Suitcase Carry, any weighted distance row) keep the "reps" box unchanged, so nothing new is stored. A distance box for weighted carries is BL-157 (later). **Slot 97k23.**
 
-### BL-157: A distance box for weighted carries (scoped 2026-12-22)
+### BL-157: A distance box for weighted carries (scoped 2026-12-22) — **done (v3.856, PR #493)**
 - **Why (owner, 2026-12-14, from BL-145):** a weighted carry ("Farmers Carry (Heavy) 3×30m") logs weight × "reps", so the distance has nowhere honest to go: typed as reps it would feed e1RM, volume and PRs.
 - **Measured at v3.853 (scoping, owner "Scope it" 2026-12-21, relayed):**
   - **Who's affected:** the loaded carries prescribed by distance. Farmer's Carry (4×30yd, 3×30yd and 4×40yd, in about 25 program days and variants), Farmers Carry (Heavy) (3×30m and 4×40m, 9 rows), and Suitcase Carry (3×20yd/side and 4×25yd/side, 7 rows). Their category is `core`, so `isDistanceExercise` (cardio only) gives them no distance field.
@@ -9008,7 +9008,14 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   3. **Timed loaded holds** (Farmer's 3×30s and so on): keep them out of e1RM and records too, in the same change (their seconds sit in the reps box today). **Recommended.** They keep their seconds field; only the strength maths ignores them.
 - **Stored data:** a new use of the set's existing `distance` field on carry rows (Change 3). It needs the owner's own "Go" typed in the builder session before it's built.
 - **Owner's answers (2026-12-22, relayed by the coordinator):** 1. "Leave as typed": no migration, and old carry logs stop counting toward e1RM, records and rep volume. 2. "Heaviest load": a carry's record is the heaviest load over the prescribed distance. 3. "Fix together": timed loaded holds are kept out of the strength maths in the same change.
-- **Status:** needs-owner (scoped 2026-12-22, against v3.853; scope answered 2026-12-22). It becomes `ready` once the owner gives his own "Go" typed in the builder session for the stored-data change (the relay isn't that Go). Not slotted. Suggested slot: after UX-90 and the swap-icon fix.
+- **As built (v3.856, owner 2026-12-22):** the owner typed "Go" in the builder session, then chose **"Keep it simple"** over the scoped new field, so **no stored-data change**. Carries keep their number where it's saved today (the reps box).
+  - **One rule, by name:** `nonRepLoadInfo(name)`. It's true when every loaded, non-cardio row of a lift in the built-in tables is prescribed by distance or time. It feeds `estimated1RM(w, r, name)`, `volumeOf(entry, name)`, the year's load, records, and `carryRecordType`.
+  - **The box:** a known carry's box reads its unit ("yd" or "m") on the row, the set sheet and the cover. Any other weighted row, custom ones included, keeps "reps".
+  - **Records:** a carry's record is the heaviest load, "Heaviest carry yet", with no distance threshold. Distances are prescribed in yards, metres or seconds across programs, so a threshold judged one unit against another; it was dropped in review.
+  - **Volume:** "Vol 0" is hidden, and the weekly chart keeps a muscle group that had only carry sets.
+- **Correction to the scoping above:** `estimated1RM` already returns null above 15 reps, so 70 lb × 30 yd never read as a 140 lb e1RM. The strength harm was limited to carries or holds typed at 15 or under. The wide harm was rep volume, which counted 70 lb × 30 yd as 2,100 lb.
+- **Known limit:** it works by name, so a custom routine that prescribes a built-in carry by reps also loses its e1RM and volume.
+- **Status:** done (v3.856, PR #493). Owner's own "Go" in the builder session (2026-12-22), and the simple way (no new stored field).
 
 ## Hybrid Movement: kettlebells, full range and athleticism (exercise-auditor, 2026-12-13, against v3.798)
 
