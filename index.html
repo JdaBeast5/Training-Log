@@ -8425,10 +8425,11 @@
   </div>
 </div>
 
-<!-- Large, low-churn static content — split out of index.html to avoid forcing a
-     full re-fetch/re-cache of this data on every version bump (see sw.js comments
-     on the network-first shell / cache-first same-origin strategy). Must load
-     before the main inline <script> below, which references these globals. -->
+<!-- Large static content, kept out of index.html to keep that file editable. sw.js
+     precaches these three as essential and serves them network-first with the shell
+     (v3.858, ENG-4), so the app starts offline after an update and the content always
+     matches the shell's build. Must load before the main inline <script> below, which
+     references these globals. -->
 <script src="./content-masterclasses.js"></script>
 <script src="./content-citations.js"></script>
 <script src="./content-exercises.js"></script>
@@ -8571,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.857';
+const APP_VERSION = '3.858';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11012,6 +11013,9 @@ const WHATS_NEW = {
   ]},
   '3.857': { headline: 'A full phone can\'t lose a restore', points: [
     'If your phone runs out of space while restoring a backup, the app now says so and stays put, instead of saying "Restored" and reloading, which lost what didn\'t fit. Free some space and restore again.',
+  ]},
+  '3.858': { headline: 'Offline after an update just works', points: [
+    'The exercise guides, masterclasses and sources are now saved for offline use with the rest of the app, and they update together with it. Before, opening the app offline right after an update could fail to start.',
   ]},
 };
 

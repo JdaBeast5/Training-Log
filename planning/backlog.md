@@ -9666,7 +9666,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S. **Stored data:** no new key, field or shape, but it edits existing migration steps. Because migrations are stored-data code, **the owner's own "Go" in the builder session is asked for before building it**.
 - **Status:** ready (owner "Before the 7 fixes", 2026-12-22; build 2, after his Go in the builder session).
 
-### ENG-4: The content files are precached, so the app starts offline after an update
+### ENG-4: The content files are precached, so the app starts offline after an update — **done (v3.858, PR #497)**
 - **Why:** report ENG-4. The `content-*.js` files aren't precached, and `activate` deletes the old cache. An offline launch after an update fails (`POSE_DETAILS is not defined`). Online, the shell and content can come from different builds.
 - **Change:**
   - The three content files are added to `PRECACHE_ESSENTIAL`.
