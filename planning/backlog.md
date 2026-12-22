@@ -8978,11 +8978,36 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   2. Every other existing prescription returns the same unit as v3.798 (a snapshot over all programs).
 - **Status:** done (v3.827, PR on #459). **Owner, 2026-12-14 (relayed by the coordinator, from AskUserQuestion): "Keep reps".** Unweighted distance rows say m/km; weighted rows (Farmer's Carry (Heavy), Suitcase Carry, any weighted distance row) keep the "reps" box unchanged, so nothing new is stored. A distance box for weighted carries is BL-157 (later). **Slot 97k23.**
 
-### BL-157: A distance box for weighted carries
+### BL-157: A distance box for weighted carries (scoped 2026-12-22)
 - **Why (owner, 2026-12-14, from BL-145):** a weighted carry ("Farmers Carry (Heavy) 3×30m") logs weight × "reps", so the distance has nowhere honest to go: typed as reps it would feed e1RM, volume and PRs.
-- **Change (to scope):** give weighted distance rows their own distance field, stored as `distance` like cardio rows, and keep carries out of e1RM, rep-volume and rep PRs (a carry PR is load × distance).
-- **Stored data:** a new use of the set's `distance` field on non-cardio rows. **Needs the owner's yes in the builder session**, plus the auditor's view on how a carry should count in volume.
-- **Status:** not ready (needs scoping and the owner's confirmation). Not slotted.
+- **Measured at v3.853 (scoping, owner "Scope it" 2026-12-21, relayed):**
+  - **Who's affected:** the loaded carries prescribed by distance. Farmer's Carry (4×30yd, 3×30yd and 4×40yd, in about 25 program days and variants), Farmers Carry (Heavy) (3×30m and 4×40m, 9 rows), and Suitcase Carry (3×20yd/side and 4×25yd/side, 7 rows). Their category is `core`, so `isDistanceExercise` (cardio only) gives them no distance field.
+  - **Already fine:** Sled Push and Sled Pull are `cardio`, so they already log a distance.
+  - **The harm today:** a carry's distance is typed into the reps box. `reconstructAllPRs` then runs `estimated1RM(weight, reps)` on it. 70 lb carried 30 yd reads as an estimated 1RM of 140 lb and can be listed as a "Best estimated 1RM yet" record. It also feeds rep volume.
+  - **Related, same harm:** loaded holds prescribed by time ("Farmer's Carry 3×30s", "Suitcase Carry 3×30s/side", "Bottoms-Up Kettlebell Carry 3×30s/side") put seconds in the reps box. See question 3.
+- **Change:**
+  1. **One predicate, `loadedNonRepRow(name, sets)`.** It's true for a row with a weight field (not `noWeight`, not cardio) whose prescription unit isn't reps: a distance (`isDistanceUnit`), and seconds if question 3 says yes. It lives beside `isDistanceExercise`, and every place below reads it. No second copy.
+  2. **The row (distance carries only):** weight plus a distance box. It's the same `.ex-distance` input cardio rows use, labelled in the prescription's unit (yd or m), and it replaces the reps box, so a carry is load × distance. The cover, the set sheet (its existing distance step) and the set chips read it as they read a cardio distance ("70 lb · 30 yd"). Rest and progression are unchanged.
+  3. **Stored:** a new carry set saves `{weight, distance}`, the same field cardio sets already use, with `reps` left empty. **This is the stored-data change.** It's a new use of an existing field on non-cardio rows, with no new key and no migration (question 1).
+  4. **Kept out of strength maths:** `estimated1RM` callers (`reconstructAllPRs`, the e1RM chart, the exercise detail's best) and rep-volume totals skip rows where `loadedNonRepRow` is true. That applies to new entries and to old entries that typed the distance as reps.
+  5. **A carry's record:** the heaviest load carried over at least the prescribed distance. It shows as "Heaviest carry yet · 90 lb × 30 yd", through the one record labeller (summit R6 wording). No load × distance "work" number (question 2).
+  6. **Volume:** a carry set still counts as one hard set toward its muscle groups, as now. It adds nothing to tonnage or rep volume.
+- **Acceptance criteria:**
+  1. *(jsdom)* `loadedNonRepRow` is true for every distance-prescribed carry row in `programs` (counted from the tables, not listed by hand) and false for sleds, cardio, bodyweight and rep rows.
+  2. *(Chromium)* A Farmer's Carry 4×30yd row shows weight and a distance box labelled "yd", and no reps box. Logging 70 and 30 stores `{weight:70, distance:30}` with no reps.
+  3. *(jsdom, real `reconstructAllPRs`)* Carry history produces no strength (e1RM) record. A heavier carry over the prescribed distance produces "Heaviest carry yet". An old entry with 30 in reps produces neither an e1RM record nor a carry record.
+  4. *(jsdom)* A carry set adds 1 to its muscle groups' set counts and 0 to tonnage and rep volume.
+  5. *(Chromium)* The cover and set sheet log a carry's distance in one tap, as for a cardio distance. Sled rows are byte-for-byte unchanged.
+  6. **Guards:** BL-145's tests (`test-distance-label.js` and related), `test-set-sheet.js`, `test-today-cover.js`, `test-weekly-recap.js` (records), and `test-pr-*`.
+- **Test plan:** new `test-carry-distance.js` (jsdom plus Chromium on the real app). **Sabotage:** drop the predicate from the PR path, and criterion 3 fails. Restore the reps box, and criterion 2 fails.
+- **Files:** `index.html` (`loadedNonRepRow` beside `isDistanceExercise` ~43241, the set-row fields in `renderWorkout`, `reconstructAllPRs` ~53815, the e1RM and volume callers, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-carry-distance.js`.
+- **Effort:** M to L (one PR; the PR and volume callers need re-grepping).
+- **Questions for the owner (recommendations first):**
+  1. **Old carry logs:** leave them as typed, and simply stop counting them in e1RM, records and rep volume, with no migration. **Recommended.** The alternative is a migration that moves the reps number into distance, which needs `SCHEMA_VERSION`.
+  2. **A carry's record:** the heaviest load over the prescribed distance. **Recommended.** The alternative is a load × distance "work" number.
+  3. **Timed loaded holds** (Farmer's 3×30s and so on): keep them out of e1RM and records too, in the same change (their seconds sit in the reps box today). **Recommended.** They keep their seconds field; only the strength maths ignores them.
+- **Stored data:** a new use of the set's existing `distance` field on carry rows (Change 3). It needs the owner's own "Go" typed in the builder session before it's built.
+- **Status:** needs-owner (scoped 2026-12-22, against v3.853). It becomes `ready` when the owner approves this scope, answers the three questions, and gives his own "Go" in the builder session for the stored-data change. Not slotted. Suggested slot: after UX-90 and the swap-icon fix.
 
 ## Hybrid Movement: kettlebells, full range and athleticism (exercise-auditor, 2026-12-13, against v3.798)
 
