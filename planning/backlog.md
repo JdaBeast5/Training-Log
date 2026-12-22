@@ -9677,7 +9677,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S. **Stored data:** none.
 - **Status:** ready (owner "Save them", 2026-12-22; build 3).
 
-### ENG-3: Resuming the next day moves Today to today — **done (v3.859, PR #499)** · follow-up v3.861 (short resume past midnight, focus, schedule)
+### ENG-3: Resuming the next day moves Today to today — **done (v3.859, PR #499)** · follow-up v3.861 (PR #502: short resume past midnight, focus, schedule)
 - **Why:** report ENG-3. `refreshOnResume` re-renders on a day rollover but leaves `selectedLogDate` on yesterday. Sets then log to yesterday under a "Today" label, and the rest timer is suppressed.
 - **Change:** when the date moved and `selectedLogDate === lastKnownDateKey` (the user wasn't backdating), call `setLogDate(nowKey)` before rendering. A deliberate backdate is left alone.
 - **Acceptance criteria:** Playwright clock: open at 23:00, then resume at 18:00 the next day. `selectedLogDate` is today, nothing is backdated, and the rest timer runs. A deliberate backdate survives a resume.
