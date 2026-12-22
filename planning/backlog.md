@@ -3503,7 +3503,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - **First screen:** 5 lines at 320 px, 4 at 402 px (was 4 and 3); no horizontal overflow. Screenshots sent.
   - **Order (builder's own slip):** this item reached slot 72f1 with #316 before BL-52 was picked, so BL-52, BL-37 and BL-38 were built ahead of it.
 
-### BIZ-36: The clinical programs wait for their review ("coming soon"), without moving anyone off theirs
+### BIZ-36: The clinical programs wait for their review ("coming soon"), without moving anyone off theirs — **dropped (owner 2026-12-22)**
 - **Why:** the owner chose slimmer reviews on 2026-11-30 ("As you recommend"), so the clinician can't hold up the 19 January 2027 launch. If no physical therapist or doctor is booked by about 15 December, the medically modified programs and Senior Strength & Balance launch unreviewed unless they're held back. The fallback holds them back from **new** selection only. **Hiding them outright would interrupt existing users** (the owner's friends in the soft launch, and anyone on `medical` or `senior` today), because `renderProgramSelector` (`index.html:17010`) builds the only list a user can stay on.
 - **Change:**
   - Add a constant `CLINICAL_REVIEW_PENDING` next to `APP_NAME`.
@@ -3523,7 +3523,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - A user who leaves `medical` or `senior` while the flag is on can't pick it again until the review. The line says why, and their logs stay. Accepted: the alternative, reading history to decide visibility, adds a corpus pass to the picker.
   - `whats-free.md` still names these programs as free forever, which stays true, because they're held back, not paid. BIZ-18 ships unchanged.
   - Guarded by `test-program-recommendation.js` and `test-free-list-guard.js`.
-- **Status:** ready, **conditional** (owner "As you recommend", 2026-11-30). **Roadmap slot 89b** (Phase 5, after BIZ-15). **A run skips it unless the owner records "fallback on" here.** He does that if no clinician is booked by about 15 December. If the review is booked, or passes, before 19 January, this item is dropped.
+- **Status:** dropped (owner "Drop it", 2026-12-22, relayed by the coordinator): the clinician review is booked for 8 January 2027, so the clinical programs are not held back. It can return, as written, if that review falls through. Was: ready, conditional (owner "As you recommend", 2026-11-30), roadmap slot 89b, built only if the owner recorded "fallback on".
 
 ## Marketing (MKT): added by marketing-manager, 2026-11-07
 
@@ -9479,3 +9479,164 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Test plan:** `test-hold-steppers.js` (Chromium, the real app, Playwright's clock).
 - **Files:** `index.html`, `sw.js`, `test-hold-steppers.js`.
 - **Status:** done (v3.853, PR #487). Unverified on an iPhone: the touch capture release (sliding off) and the feel of the timings.
+
+## Next items without launch setup (project manager, 2026-12-22, against v3.856)
+
+**Summary (owner picks; recommended build order, best value for effort first).** 1. **BL-162** No "one more rep" in a deload week (S, build it). 2. **UX-125** The set sheet counts seconds on a hold (S, build it). 3. **BL-163** Typing "ohp" or "rdl" finds the lift (S, build it). 4. **BL-164** Weekly set changes leave speed and technique work alone (S, build it). 5. **BL-165** The week's record count matches its list (S, build it; one question). 6. **BL-166** A share card's lead lift is a set you made (S, build it). 7. **BL-167** Start saves your routine once (S, build it). 8. **BL-168** Carries in your own routine count as carries (M, build later). None needs launch setup, a new service, money or the owner's accounts, and none changes stored data. Each card was checked against v3.856 (`APP_VERSION` at `index.html:8574`). Line numbers are v3.856's, so re-grep them before editing. Considered and left off: the food log's portion −/+ held stepping (UX-124's flag). The portions run 1 to 20 (`FOOD_QTY_MAX`, 48576), and every tap saves and rebuilds the list (`adjustFoodLogQty` from the handler at 49067), so a hold needs delegated wiring and a deferred save for little gain. Card it if the owner asks. `planning/research.md` and `planning/program-audit.md` were last changed on 2026-12-08, before v3.856. These items come from the code, the build log's "Flagged" column and the HANDOFF-v59 addenda, not from a fresh research or audit pass.
+
+### BL-162: No "one more rep" in a deload week
+- **Why:**
+  - In a deload week the app tells bodyweight lifts to stop 3 to 4 reps short ("Deload week: stop 3–4 reps short", `index.html:34807`). The same row can still say "Every set hit the top twice: try 13 reps per set." That badge comes from `suggestRepProgression` (35255) at 36586, and the same number goes into the reps placeholder at 36798.
+  - BL-155 (v3.837) held back only the "harder variation" half (`!(inDeloadWeek && repSug.harder)`). The build log flagged this half ("BL-11's 'try N reps per set' still shows in a deload week", 2026-12-20).
+  - A deload is a planned period of reduced training stress, to limit fatigue and aid recovery ([Bell et al. 2023, Delphi consensus, *Sports Medicine – Open* 9:87](https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/)). Asking for more reps that week works against it.
+- **Change:** in `renderWorkout`, a deload week drops the whole of `repSug`, not only its `harder` half. No badge, and the reps placeholder falls through to last time's reps (`placeholderSet`), then to the unit label, as it does with no suggestion. `suggestRepProgression` itself is unchanged, so `ladderStep`'s down step and its existing deload rule stay as they are.
+- **Acceptance criteria:**
+  1. *(jsdom, real `renderWorkout`)* A weightless row whose last two sessions hit the top of the range: with `isDeloadWeek` true, the row has no `.progress-badge` containing "try", and its `.ex-reps` placeholder is last time's reps, not top + 1.
+  2. The same fixture with `isDeloadWeek` false keeps today's badge and placeholder (top + 1), byte for byte.
+  3. A hold row (seconds) behaves the same way: no "+5 s" in a deload week.
+  4. "One step easier" (the ladder's down step) still shows in a deload week (BL-155 criterion unchanged).
+- **Test plan:** extend `test-bodyweight-progression.js` (or `test-deload-ladder.js`). **Sabotage:** restore the `repSug.harder` condition, and criterion 1 fails.
+- **Files:** `index.html` (`renderWorkout` at 36571–36586 and 36798, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Guards: `test-deload-ladder.js`, `test-bodyweight-progression.js`, `test-placeholder-targets.js`, `test-progress-badge-deload-red.js`.
+- **Effort:** S.
+- **Recommendation:** build it. It's a one-condition fix that makes the deload week say one thing.
+- **Stored data:** none.
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 1 of 7, one PR each, stacked in this order).
+
+### UX-125: The set sheet counts seconds on a hold
+- **Why:**
+  - On a timed row ("Plank 3×45s", "Suitcase Carry 3×30s/side"), the cover's steppers already say "Seconds", step by 5 s and read "Less time" / "More time" (`renderCoverSteppers` 40477–40484, `stepCoverField` 40496–40499; v3.677).
+  - The set sheet, the quick logger behind every set chip, does neither:
+    - `stepSetSheet` (41444) steps reps by 1, so a 45 s hold takes 15 taps (or a long hold since UX-124) to change by 15 s.
+    - The unit under the number (`setSheetRepsUnit`, 41210) reads the row's placeholder, but once the row has history the placeholder is last time's number. The line then falls back to "reps" unless the prescription is a distance, so a plank with history reads "45 reps".
+    - The buttons keep "One rep fewer" / "One more rep" for VoiceOver (8101–8103).
+  - That's the timed-hold leftover from BL-157 (v3.856): carries and holds left the strength maths, but the sheet still shows their seconds as reps.
+- **Change:** in `openSetSheet`, when the prescription's unit (the `prescUnit` already computed at 41209) is `sec` or `min`, the unit line reads "s" or "min", and the reps −/+ get "Less time" / "More time" aria-labels. `stepSetSheet('reps', …)` steps by 5 for `sec` and by 1 for `min`, the cover's own rule (one shared helper for the step, read by both `stepCoverField` and `stepSetSheet`, not a second copy). The held repeat (`wireHoldRepeat`) goes through `stepSetSheet`, so it picks this up as is.
+- **Acceptance criteria:**
+  1. *(jsdom, real `openSetSheet`)* A "3×45s" row with last time's 40 as the placeholder: `#setSheetRepsUnit` reads "s", not "reps".
+  2. A tap of + on that sheet moves 40 to 45; − from 5 goes to 0 and no lower.
+  3. The reps −/+ aria-labels are "Less time" and "More time" on a timed row, and "One rep fewer" / "One more rep" on a "3×8-10" row.
+  4. A rep row and a distance carry (Farmer's Carry 4×30yd, "yd") keep today's unit and a step of 1.
+  5. The cover's seconds step is still 5 (`test-hold-steppers.js`, unchanged).
+- **Test plan:** extend `test-set-sheet.js`. **Sabotage:** drop the timed branch in the unit line, and criterion 1 fails. Step by 1, and criterion 2 fails.
+- **Files:** `index.html` (`openSetSheet` 41207–41210, `stepSetSheet` 41444, `stepCoverField` 40499 for the shared step, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Guards: `test-set-sheet.js`, `test-hold-steppers.js`, `test-carry-strength.js` (the "yd" sheet unit).
+- **Effort:** S.
+- **Recommendation:** build it. It's a daily logging speed-up for every plank, hang and loaded hold.
+- **Stored data:** none.
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 2 of 7, one PR each, stacked in this order).
+
+### BL-163: Typing "ohp" or "rdl" finds the lift
+- **Why:**
+  - Every "add an exercise" box goes through `matchExerciseNames` (56728): the routine builder (19830), the add-exercise form (57353), Care, the coach and the parser's candidates (20651, 56848). It matches only word starts of library names.
+  - The short names lifters type find nothing, measured at v3.856 against `content-exercises.js`: "ohp", "bss", "hlr", "skulls", "pullup", "chins", "farmers walk" and "military press" all return []. "rdl" returns only Single-Leg RDL, not Romanian Deadlift.
+  - The app already has the answers in `EXERCISE_ALIASES` (52873, BL-144), but only the importers read it. The routine-import spec §3.3 (`planning/specs/routine-import-spec.md:226`) said `matchExerciseNames` should read it too ("Typing 'ohp' in the builder then finds Overhead Press"), and the build log flagged it as not done (BL-140, v3.819).
+- **Change:** `matchExerciseNames` first looks the whole query up in `EXERCISE_ALIASES`, trimmed, lower-cased, with spaces and hyphens collapsed as the table's phrases are written. The alias's library name(s) lead the list: one for `sure` and `likely`, all of them for `related` ("row"). Today's word-start matches follow, without duplicates, under the same limit. Also extend `EXERCISE_NAME_ALIASES` with the spec's two-way tokens (kb↔kettlebell, ext↔extension, sl↔single-leg, bw↔bodyweight). Nothing else reads either table differently.
+- **Acceptance criteria:**
+  1. *(jsdom, real `matchExerciseNames` over the real library)* "ohp" → Overhead Press first. "rdl" → Romanian Deadlift first, with Single-Leg RDL still in the list. "chins" → Chin-up. "farmers walk" → Farmer's Carry.
+  2. "row" lists Rowing Machine and Barbell Row (the `related` entry) ahead of the other rows.
+  3. "kb swing" finds Kettlebell Swing through the token alias.
+  4. Every query in `test-custom-exercise-names.js` returns what it does today, in the same order (no alias applies).
+  5. The limit holds: never more than `EXERCISE_SUGGEST_LIMIT` (or the caller's limit) names.
+- **Test plan:** extend `test-custom-exercise-names.js` (BL-90's suite). **Sabotage:** skip the alias lookup, and criterion 1 fails.
+- **Files:** `index.html` (`matchExerciseNames` 56728, `EXERCISE_NAME_ALIASES` 56727, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low to medium. The parser's `candidatesInclude` (20651) uses the same matcher, so `planning/specs/routine-parse-fixtures.json` may need a re-pin where a candidate list gains an alias target. Flag it in the PR, as the spec says. Guards: `test-custom-exercise-names.js`, `test-routine-parse.js` (the fixtures), `test-library-common-lifts.js`, `test-routine-builder.js`, `test-strong-hevy-import.js` (alias targets exist).
+- **Effort:** S.
+- **Recommendation:** build it. It makes adding a lift faster, and the table already exists.
+- **Stored data:** none.
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 3 of 7, one PR each, stacked in this order).
+
+### BL-164: Weekly set changes leave speed and technique work alone
+- **Why:**
+  - BL-20's set autoregulation (`applyMuscleSetAdjust`, 33109) adds or removes sets on "each muscle's first primary exercise of the day". It skips warm-ups and cool-downs but not technique work.
+  - On Powerlifting's Speed & Technique day (`index.html:22649–22655`: Squat (Speed) 6×3, Bench Press (Speed) 6×3, Deadlift (Light/Technique) 4×2), those rows are the day's first quads, chest and hamstring rows in `EXERCISE_MUSCLES` (58880). So "+1 set: every quads set hit its target" lands on Squat (Speed), and a fall takes a set off it.
+  - Those lifts are `technique: true` (`content-exercises.js:322–324`). The app's own rule since BL-58 (v3.642) is that technique and speed work holds its dose: no load suggestion, no progression badge (`index.html:34503`, 35202, 35347, 35473). BL-148's review flagged the same gap for technique rows (build log, 2026-12-20).
+- **Change:** `applyMuscleSetAdjust`'s row search also skips rows whose `exerciseInfo[name].technique` is true, so the change goes to the muscle's first non-technique primary row that day. If the day has none (the speed day), that muscle's change skips the day. `computeMuscleSetAdjust`, the stored map and the ledger counts are unchanged.
+- **Acceptance criteria:**
+  1. *(jsdom, real `applyMuscleSetAdjust`)* The Speed & Technique day with `{quads: 1, chest: -1}`: every row's `sets` is unchanged and no row has `muscleAdjusted`.
+  2. A day with Squat (Speed) then Leg Press, with `{quads: 1}`: Leg Press gains the set, not Squat (Speed).
+  3. Strength and Bodybuilding days with no technique rows give the same output as v3.856 (snapshot over every day of the four `VOLUME_MODIFIER_PROGRAMS`, all day counts, with a fixed `adj`).
+- **Test plan:** extend `test-muscle-set-autoreg.js`. **Sabotage:** drop the technique check, and criterion 1 fails.
+- **Files:** `index.html` (`applyMuscleSetAdjust` 33109, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Only rows flagged `technique` change. Guards: `test-muscle-set-autoreg.js`, `test-muscle-ledger.js`.
+- **Effort:** S.
+- **Recommendation:** build it. It keeps dynamic-effort work at its prescribed dose, as the rest of the engine already does.
+- **Stored data:** none.
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 4 of 7, one PR each, stacked in this order).
+
+### BL-165: The week's record count matches its list
+- **Why:**
+  - Noted during UX-90 (backlog 7023): the weekly recap's share card said "15 PRs this week" while the sheet listed 3 new records.
+  - The card's number is `weekShareTrainingStats` (58559): every record event in the week, `reconstructAllPRs(...).length`. A lift that set records on two days counts twice, and every lift's first-ever logged weight counts as one (`reconstructAllPRs` 53868: `runningMaxWeight === null` is a weight record).
+  - The sheet's "New records" (`weeklyRecapModel` 58700–58705, `openRecapSheet` 58758) keeps one per lift and shows at most 3, with no word about the rest.
+  - The same card number is used by "Save this week" (58815) and the week card (`weekShareCardData`, 58576).
+- **Change:** one count for both. `weeklyRecapModel` keeps the full per-lift list (`bests`) and its length. `weekShareTrainingStats` returns `prs` as the number of distinct lifts with a non-imported record that week, which is the same rule. The sheet lists 3 and adds "and n more" when there are more. The card's label stays "PRs THIS WEEK".
+- **Question for the owner (recommendation first):** do a lift's first-ever logged weights count as records in the week's number? **(a) Yes, as today (recommended).** That's the app's one rule: the PR list says "your first logged weight on any exercise is one" (`renderPrTimeline`), and the finish sheet agrees. (b) No, in the recap and the card only: a first week then shows few or no records.
+- **Acceptance criteria:**
+  1. *(jsdom, real `weekShareTrainingStats` and `weeklyRecapModel`, stubbed `reconstructAllPRs`)* 5 events in the week on 3 lifts (one lift with 3 events): `prs` is 3, and `bests` has 3 names.
+  2. 6 lifts with records: the card's value is "6", the sheet lists 3, and the text "and 3 more" is present once.
+  3. Imported events (`imported: true`) count in neither.
+  4. 0 records: the card falls back to SETS, as today.
+- **Test plan:** extend `test-weekly-recap.js`. Re-pin the MKT-02 card test only where its fixture puts 2 events on one lift. **Sabotage:** count events, not lifts, and criterion 1 fails.
+- **Files:** `index.html` (`weekShareTrainingStats` 58559, `weeklyRecapModel` 58684, `openRecapSheet` 58758, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. The shared card's number goes down for anyone who set several records on one lift. Guards: `test-weekly-recap.js`, `test-finish-spread.js` (recap layout).
+- **Effort:** S.
+- **Recommendation:** build it, with (a). A shared number that disagrees with the screen beside it costs trust.
+- **Stored data:** none.
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 5 of 7, one PR each, stacked in this order). Answer: "Yes, count them", option (a): first-ever logged weights count as records.
+
+### BL-166: A share card's lead lift is a set you made
+- **Why:**
+  - `bibLeadLift` (37952) picks the share cards' lead lift and its top weight. The Poster, Plates, Steps and Bib cards all read it through `share.bib.lead` (37547).
+  - It keeps any set with a weight and a reps value, so a missed attempt logged as 0 reps (BL-42's miss rule) becomes the top weight: "235 × 0". The Steps card already leaves misses out ("a miss is never a step", `liftStepToday`; `liftHistorySteps` 38409). The build log flagged this as pre-existing (MKT-28, v3.831).
+  - Since BL-157 (v3.856), a carry or timed hold (`nonRepLoad`, 43290) is no strength lift, but `bibLeadLift` can still lead with one, showing yards or seconds as reps.
+- **Change:** `bibLeadLift` keeps sets with `Number(reps) > 0` and skips exercises where `nonRepLoad(name)` is true. It moves on to the next exercise when nothing is left. The Receipt's line items (`receiptItems`, which list the heaviest miss on purpose) are unchanged.
+- **Acceptance criteria:**
+  1. *(jsdom, real `bibLeadLift`)* Bench 235×0 and 215×5, 215×5: lead `{topLb: 215, reps: ['5','5']}`.
+  2. A session whose only Bench sets are misses leads with the next lift that has a made set, or null.
+  3. Farmer's Carry logged before Squat: the lead is Squat.
+  4. A session with no misses and no carries gives the same lead as v3.856 (fixture snapshot).
+- **Test plan:** extend `test-poster-card.js` (or `test-bib-card.js`). **Sabotage:** drop the reps filter, and criterion 1 fails.
+- **Files:** `index.html` (`bibLeadLift` 37952, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. Guards: `test-poster-card.js`, `test-plates-card.js`, `test-steps-card.js`, `test-bib-card.js`, `test-share-picker.js`, `test-receipt-card.js`.
+- **Effort:** S.
+- **Recommendation:** build it. The card people share should never show a miss as their best.
+- **Stored data:** none.
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 6 of 7, one PR each, stacked in this order).
+
+### BL-167: Start saves your routine once
+- **Why:**
+  - The routine builder's week screen saves through `#rbStart`, "Start" or "Save changes" (19928–19929, handler at 20831 → `startRoutine` 20083). Nothing stops a second tap while the first save is still awaiting.
+  - `createCustomProgram` reads the stored map, then writes it back with the new key added. Two overlapping taps both read the old map, so the second write drops the first routine from storage. The first one's exercise lists (`custom-ex:` keys) and `programs[key]` are left behind for the rest of the session: a routine that's gone after a reload.
+  - The review screen's Start already disables itself for the save (`startRoutineFromReview` 20669–20673). The week screen's doesn't. Build log flag: "week Start double-tap" (UX-118, v3.820).
+- **Change:** the `rbStart` handler disables the button for the save and re-enables it if the save fails and the button is still connected, as `startRoutineFromReview` does. No change to `startRoutine`'s logic or to what it saves.
+- **Acceptance criteria:**
+  1. *(jsdom, real builder wiring, `window.storage` stubbed with a delayed `set`)* Two clicks on `#rbStart` in the same tick: `createCustomProgram` runs once (spy), and the stored custom-program map holds exactly one new key.
+  2. A save that fails (a duplicate name) leaves `#rbStart` enabled, with the error shown.
+  3. Edit mode ("Save changes") behaves the same: `updateCustomProgram` runs once on a double tap.
+- **Test plan:** extend `test-routine-week.js`. **Sabotage:** remove the disable, and criterion 1 fails.
+- **Files:** `index.html` (the `rbStart` branch at 20831, `APP_VERSION`, `WHATS_NEW` if any), `sw.js`, the test.
+- **Risk:** low. Guards: `test-routine-builder.js`, `test-routine-week.js`, `test-routine-import-review.js`.
+- **Effort:** S.
+- **Recommendation:** build it. It stops a routine vanishing after a quick double tap.
+- **Stored data:** none. It prevents a bad write but changes no shape.
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 7 of 7, one PR each, stacked in this order).
+
+### BL-168: Carries in your own routine count as carries
+- **Why:**
+  - BL-157 (v3.856) keeps carries and timed loaded holds out of e1RM, rep volume and records through `nonRepLoadInfo(name)` (43267). It reads only the built-in tables, because a custom program's `days` hold `exercises: []` and its rows live in `custom-ex:` lists (`buildExerciseLocationIndex` 33606).
+  - So a carry the library doesn't know, written in your own routine ("Sandbag Carry 4×40m", "Yoke Walk 3×20m", "Overhead Carry 3×30s"), keeps a "reps" box (`setFieldLabel` 32440). Its yards or seconds then feed rep volume (70 lb × 40 = 2,800 lb) and, at 15 or under, e1RM records. That's the harm BL-157 fixed for the built-in carries.
+  - BL-157's recorded known limit ("by name") is the other half: a custom routine that prescribes a built-in carry by reps is treated as a carry. This item leaves that half as it is.
+- **Change:** `nonRepLoadInfo` also knows custom-routine rows. They're loaded once into the same cache by the async pass that builds the exercise location index (which already reads every `custom-ex:` list) and cleared where that index is cleared (`saveCustomExercises` 43019, create, update, delete). A custom row counts only when its name is not in the built-in tables, its row has a weight field, and every one of its prescriptions is by distance or time. Built-in names keep exactly today's answer.
+- **Acceptance criteria:**
+  1. *(jsdom)* A custom routine with "Sandbag Carry 4×40m" (weighted): after the index builds, `nonRepLoad('Sandbag Carry')` is true, its box label is "m", and `volumeOf` for 70 × 40 is 0.
+  2. "Sandbag Carry 3×8" in another custom routine makes it false (same every-row rule).
+  3. `nonRepLoadInfo` for every built-in name is unchanged (snapshot), with custom routines present or not.
+  4. Saving the routine with the row changed to "3×8" clears the cached answer.
+- **Test plan:** extend `test-carry-strength.js`. **Sabotage:** skip the custom rows, and criterion 1 fails.
+- **Files:** `index.html` (`nonRepLoadInfo` 43267, `buildExerciseLocationIndex` 33606, the cache clears, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** medium. The strength maths is synchronous and the custom lists are read asynchronously, so a render before the index builds sees the old answer for one frame. The builder must show that the first Today render after boot uses the built index, or accept that and say so in the PR. Guards: `test-carry-strength.js`, `test-set-field-distance.js`, `test-muscle-ledger.js`.
+- **Effort:** M.
+- **Recommendation:** build later. It's real but rare (a custom-named weighted carry), and the async cache needs care.
+- **Stored data:** none (read-only over existing `custom-ex:` lists).
+- **Status:** needs-owner: "Later" (owner 2026-12-22, relayed); stays on the list, not slotted.
