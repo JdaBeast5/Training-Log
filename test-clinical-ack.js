@@ -164,12 +164,13 @@ test('BL-134 criterion 5: on app open, an existing Senior user sees it once; a m
 });
 
 test('BL-134: the boot sequence calls the open-time check exactly once, after What\'s New (real calls, not comments)', (assert)=>{
+  // v3.862 (ENG-8): the boot tail's steps run through step(name, fn); re-pinned to that form.
   const code = src.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   const calls = code.match(/await maybeShowProgramAckOnOpen\(\)/g) || [];
   assert.strictEqual(calls.length, 1, 'anchor: one call site');
   const i = code.indexOf('await maybeShowProgramAckOnOpen()');
-  assert.ok(code.lastIndexOf('await checkWhatsNew();', i) > code.lastIndexOf('await loadActiveProgram();', i), 'after the program is loaded and What\'s New is checked');
-  assert.ok(code.indexOf('await maybeStartQuickStart();', i) > i, 'before quick start');
+  assert.ok(code.lastIndexOf("await step('whats new', checkWhatsNew);", i) > code.lastIndexOf('await loadActiveProgram();', i), 'after the program is loaded and What\'s New is checked');
+  assert.ok(code.indexOf("await step('quick start', maybeStartQuickStart);", i) > i, 'before quick start');
 });
 
 test('BL-134: quick start that lands on Senior stores it, opens the note, and the reloaded app asks again until tapped', async (assert)=>{

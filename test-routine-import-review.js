@@ -23,7 +23,7 @@ const DEP_C = ['EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'DUMBBELL_LIFTS', 'BAR_
   'SUB_FLOOR_RAISE', 'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF',
   'RB_WD_KEYS', 'RB_SVG', 'RB_IMPORT_ICON', 'RB_ROW_STATUS', 'RB_FLAG_TEXT', 'RB_WARNING_TEXT', 'RB_FILE_ACCEPT' /* v3.822 (BL-141): the entry's file input */, 'DOCX_WRAPPERS', 'DOCX_SKIP'];
 const DEP_F = ['getApiKey' /* v3.824 (BL-142) */, 'canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits', 'matchImportName', 'isBarbellExercise', 'regionsForExercise',
-  'suggestSubstitute', 'getRestingRegions',
+  'suggestSubstitute', 'readStoredList' /* v3.862 (ENG-7): getRestingRegions reads through it */, 'getRestingRegions',
   'routineRowState', 'routineReviewRows', 'routineReviewCounts', 'routineClinicalLabel', 'routineClinicalCheck', 'routineReviewFrom', 'routineReadPaste',
   'routineExerciseFromRow', 'routineDraftFromReview', 'routineRowRx', 'routineReviewRowHtml', 'routineSearchHtml', 'renderRoutineImport', 'renderRoutinePaste',
   'renderRoutineReview', 'openRoutineImportFromWeek', 'openRoutineImport', 'routineIsIOS', 'routineLiveTextHelp', 'routinePasteCopied', 'routineReviewClick', 'routineSetReviewWeekday', 'startRoutineFromReview'];

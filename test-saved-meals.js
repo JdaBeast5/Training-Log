@@ -185,7 +185,7 @@ test('REAL source: My Foods lists meals first; Save as meal hides while the log 
   const render = extractFunction(src, 'renderFoodItems');
   assert.match(render, /activeCat === '📁 My Foods' \? savedMeals\.filter\(m => !savedMealHidden\(m\)\)[\s\S]*buildSavedMealBtn\(meal\)[\s\S]*const items = activeCat/, 'meals before the foods, hide filter applied');
   assert.match(src, /\.food-log-list:has\(> \.empty-note\) ~ #saveMealBtn/);
-  assert.match(src, /await loadCustomFoods\(\);\n\s*await loadSavedMeals\(\);/);
+  assert.match(src, /await step\('custom foods', loadCustomFoods\);\n\s*await step\('saved meals', loadSavedMeals\);/); // v3.862 (ENG-8): through step()
 });
 
 run();

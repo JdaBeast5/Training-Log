@@ -20,7 +20,7 @@ function extractStatement(source, startText){
   return source.slice(startIdx, endIdx + 4);
 }
 
-const loadGroceryListSrc = extractFunction(src, 'loadGroceryList');
+const loadGroceryListSrc = (extractFunction(src, 'readStoredList') + '\n' + extractFunction(src, 'loadGroceryList')) /* v3.862 ENG-7 */;
 const saveGroceryListSrc = extractFunction(src, 'saveGroceryList');
 const addGroceryItemsSrc = extractFunction(src, 'addGroceryItems');
 const renderGroceryListSrc = extractFunction(src, 'renderGroceryList');
