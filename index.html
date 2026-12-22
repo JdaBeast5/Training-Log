@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.860';
+const APP_VERSION = '3.861';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11022,6 +11022,9 @@ const WHATS_NEW = {
   ]},
   '3.860': { headline: 'Day counts survive the clock change', points: [
     'From March to November, the training block\'s week, the cycle day and the check-in and weigh-in reminders ran one day behind, because of the daylight-saving change. They now count whole days.',
+  ]},
+  '3.861': { headline: 'The next-day fix, finished', points: [
+    'Two cases the last update missed: a quick look at the phone just after midnight no longer keeps the next day logging to yesterday, and a workout that runs past midnight stays on its day even if you never put the phone down.',
   ]},
 };
 
@@ -61486,19 +61489,23 @@ if(activeUserId){
   // view, not just the streak, since the active day's rest-checkbox state,
   // warm-up ramps, and today's-log state are all stale too at that point.
   let lastKnownDateKey = getTodayKey();
-  async function refreshOnResume(){
+  async function refreshOnResume(afterAway){
     const nowKey = getTodayKey();
-    if(nowKey === lastKnownDateKey){
+    // v3.859 (ENG-3): a log date that was following "today" moves to the new
+    // today; left on yesterday, sets logged there under a "Today" label and the
+    // rest timer stayed off. A day picked on purpose is kept, and so is a session
+    // that ran past midnight: only after the BL-138 time away (2 h hidden).
+    // v3.861: only on a return from hidden (a focus while visible would read an old
+    // hide time), and checked on a same-day resume too, so a short resume past
+    // midnight doesn't leave the date stuck on yesterday for the rest of the day.
+    const moveLogDate = afterAway === true && logDateFollowsToday && selectedLogDate !== nowKey && scheduleResumeAllowed(Date.now());
+    if(nowKey === lastKnownDateKey && !moveLogDate){
       // Same day — still worth a quick streak refresh in case a rest day
       // got marked done or a set got logged from another tab/device.
       renderStreak();
       return;
     }
-    // v3.859 (ENG-3): a log date that was following "today" moves to the new
-    // today; left on yesterday, sets logged there under a "Today" label and the
-    // rest timer stayed off. A day picked on purpose is kept, and so is a session
-    // that ran past midnight: only after the BL-138 time away (2 h hidden).
-    const moveLogDate = logDateFollowsToday && selectedLogDate !== nowKey && scheduleResumeAllowed(Date.now());
+    const dateMoved = nowKey !== lastKnownDateKey;
     lastKnownDateKey = nowKey;
     if(moveLogDate){
       selectedLogDate = nowKey;
@@ -61506,15 +61513,15 @@ if(activeUserId){
       if(document.getElementById('todayView').style.display === 'none') refreshForLogDate(); // Today re-renders below
     }
     renderStreak();
-    if(scheduleResumeAllowed(Date.now()) && await applyScheduledDay()) renderTabs(); // v3.813 (BL-138): the new day's scheduled workout, after a long time away
+    if((dateMoved || moveLogDate) && scheduleResumeAllowed(Date.now()) && await applyScheduledDay()) renderTabs(); // v3.813 (BL-138): the new day's scheduled workout, after a long time away
     renderWorkout();
     renderTodayInsights();
   }
   document.addEventListener('visibilitychange', ()=>{
     if(document.visibilityState === 'hidden') scheduleHiddenAt = Date.now(); // v3.813 (BL-138)
-    if(document.visibilityState === 'visible') refreshOnResume();
+    if(document.visibilityState === 'visible') refreshOnResume(true);
   });
-  window.addEventListener('focus', refreshOnResume);
+  window.addEventListener('focus', ()=>refreshOnResume(false));
 }
 
 // Outside the activeUserId gate on purpose, and outside init()'s async chain.

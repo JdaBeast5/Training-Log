@@ -168,7 +168,8 @@ test('loadDayOrder ignores a saved order that names a day the routine no longer 
 test('anchor: the boot, resume, enter and tab paths each call the schedule once (real calls, not comments)', (assert)=>{
   const code = html.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   assert.strictEqual((code.match(/await applyScheduledDay\(\);/g) || []).length, 2, 'boot and enterProgram');
-  assert.strictEqual((code.match(/if\(scheduleResumeAllowed\(Date\.now\(\)\) && await applyScheduledDay\(\)\) renderTabs\(\);/g) || []).length, 1, 'resume, after a long time away');
+  // v3.861 (ENG-3 follow-up): the resume call also needs the date to have moved or the log date to move (a same-day resume can now move it).
+  assert.strictEqual((code.match(/if\(\(dateMoved \|\| moveLogDate\) && scheduleResumeAllowed\(Date\.now\(\)\) && await applyScheduledDay\(\)\) renderTabs\(\);/g) || []).length, 1, 'resume, after a long time away');
   assert.strictEqual((code.match(/scheduleHiddenAt = Date\.now\(\);/g) || []).length, 1, 'the time away is noted when the app is hidden');
   // v3.825 (UX-121): the day sheet's Mon-Sun list is a hand pick too.
   assert.strictEqual((code.match(/noteSchedulePick\(\);/g) || []).length, 2, 'the tab handler and the sheet\'s week');
