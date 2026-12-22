@@ -9722,3 +9722,299 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **ENG-16:** stale comments (S).
 - **S2–S9:** see the report. S1 is part of ENG-7, and S3 part of ENG-6.
 - **Status:** needs-owner (not picked 2026-12-22). Each is S unless noted, with its evidence and fix in the report.
+
+## QA and design review fixes (QA tester and UI/UX designer, 2026-12-22, against v3.856)
+
+Reports: `planning/reviews/qa-report-2026-12-22.md` and `planning/reviews/design-review-2026-12-22.md`. Every card below was re-checked against `index.html` on Branch-1 at v3.856 (commit 86cf8d2) before it was written. Line numbers are approximate, so go by the function names.
+
+**Owner's picks (2026-12-22, relayed by the coordinator):**
+- Fix all 4 QA majors, one PR each.
+- Fix the QA minors and cosmetics, "Fix all, after majors", in a few grouped PRs. Skip QA-12, which follows BL-152 v2.
+- Build UXR-1, 2, 8 and 10 (faster and calmer), UXR-4, 5 and 6 (unblock and reach), and UXR-3 and 7 (food and volume).
+- UXR-9 wasn't picked.
+
+**Build order:**
+1. The ENG queue: ENG-3, ENG-6, ENG-7/8, plus ENG-2 once the owner gives his Go.
+2. QA-1, QA-2, QA-3, QA-4.
+3. BL-162, UX-125, BL-163, BL-164, BL-165, BL-166, BL-167.
+4. QA-MIN-A to QA-MIN-D.
+5. UXR-6, UXR-10, UXR-1, UXR-2, UXR-8, UXR-5, UXR-4, UXR-3, UXR-7.
+
+The design order is the owner's groups, with three small changes. UXR-2 goes before UXR-8, because both touch the toast's transition and UXR-8 then retires the spring everywhere. UXR-6 and UXR-10 come first because they're the smallest. UXR-4 comes after QA-MIN-B, which gives the list's swap glyph its button and 44 pt hit area.
+
+**Stored data.** None of these cards adds a stored key or a data shape, or needs a migration, under automation.md §4a ("Still stops for the owner").
+- **QA-1** fixes a label. The value is already converted and stored in metres, as before.
+- **QA-4** stops the quick start writing a goal nobody picked, into the same `bodyGoal` field. The gym programs read the saved goal, which comes from the same profile key.
+- **Repairing entries already stored wrong** would be a stored-data change. That means distances logged under the "m" label, and "Lean & Toned" already saved by the quick start. It isn't in these cards. QA-R: the owner said "Leave them", so there's no migration.
+
+### QA-1: The distance box names the unit it stores
+- **Why:** QA-1, re-verified.
+  - The cover's distance field (`#upNextDistanceUnit`, about line 6594) and every exercise's inline logger (`exLoggerHtml`, about 40711) hard-code the label `m`. `fillSetLogger` relabels the reps box but never the distance one.
+  - The typed value is read in `distanceUnit` (`mi` by default, `km` if chosen), so 5 under "m" is stored as 8046.72 m (5 miles).
+  - The set sheet already says `distanceUnit` (`setSheetDistanceUnit`, about 41199), so the two loggers contradict each other.
+- **Change:**
+  - Every place the distance field's label is filled reads `distanceUnit` (the cover and `fillSetLogger`), and so does its aria-label.
+  - It updates when the Settings distance unit changes (`distanceUnitSelect` handler).
+  - No conversion changes.
+- **Acceptance criteria:**
+  1. *(Chromium, real UI)* Running, Easy Run, with the distance unit at `mi`: the logger's distance label reads "mi". Type 5 and log: it's stored as 8046.72 and shown "5 mi", as today.
+  2. With `km`, the label reads "km", and 5 is stored as 5000.
+  3. The cover's `#upNextDistanceUnit` matches in both cases, and after a change in Settings without a reload.
+  4. The set sheet is unchanged.
+- **Test plan:** a new `test-distance-label.js`. **Sabotage:** put the literal `m` back, and criteria 1 and 2 fail.
+- **Files:** `index.html` (cover markup, `exLoggerHtml`, `fillSetLogger`, the distance-unit change handler, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. **Effort:** S. **Visual:** a contact sheet of the Running logger.
+- **Stored data:** none (a label; the stored metres are unchanged).
+- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 1 of 4).
+
+### QA-2: A hold or tempo inside brackets doesn't turn reps into seconds
+- **Why:** QA-2, re-verified.
+  - `getSetFieldUnit` (about 32413) returns `sec` for any "5s" in the string when the word "reps" is absent. So "3×10 (5s hold)", "3×12 (5s hold)", "3×10, 5s hold" and "3×15/leg (… 3s eccentric lower)" log as seconds.
+  - These are clinical rows: Rehab ACL Quad Set, Rehab Shoulder Scapular Retraction, Rehab General day 4, and Rehab Achilles Eccentric Heel Drop.
+  - The cover then says "Log 15 s" with a Sec field, and the Quad Set shows 15 s against a prescription of 10 reps.
+- **Change:**
+  - When the count right after "×" is a bare number not followed by a time unit ("×10 (", "×15/leg", "×10,"), the unit is reps.
+  - A time later in a qualifier (in brackets or after a comma) is the hold's length, not the set's unit.
+  - "3×45s", "3×20-30s", "8×2min rounds" and the distances keep today's units.
+- **Acceptance criteria:**
+  1. *(jsdom, real `getSetFieldUnit`)* The 4 rows read `reps`.
+  2. A sweep over every built-in prescription (the QA `units.js` method) changes only rows whose count after "×" is a bare number with a time in a qualifier. The test lists them, and the list is exactly those rows.
+  3. *(Chromium)* Rehab Achilles day 1: the cover shows 15 reps and "Log set", with a Reps field.
+- **Test plan:** a new `test-unit-qualifier.js`. **Sabotage:** drop the bare-count rule, and criteria 1 and 3 fail.
+- **Files:** `index.html` (`getSetFieldUnit`, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** medium: every row's unit goes through this function. The sweep is the guard, along with `test-hold-steppers.js` and `test-carry-strength.js`.
+- **Effort:** S.
+- **Stored data:** none (reps were already stored as `reps`).
+- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 2 of 4).
+
+### QA-3: The cover's big number is the count, not the whole qualifier
+- **Why:** QA-3, re-verified.
+  - The cover numeral (about 40276) sets the parsed target reps as the giant figure, qualifier and all. That's "10 (comfortable depth)" on Obesity day 2 and "12 (moderate pace, controlled)" on Hypertension day 2.
+  - It runs off the right edge, and the page scrolls sideways (scrollWidth 514 at 390 and 402 wide).
+- **Change:**
+  - The numeral takes only the leading count, or the range ("10", "8-10", "AMRAP").
+  - The qualifier keeps its place in the prescription text and the chips. QA-MIN-A ellipsizes the chips.
+- **Acceptance criteria:**
+  1. *(Chromium, real UI at 390 and 402)* Obesity day 2: the numeral reads "10".
+  2. `document.documentElement.scrollWidth` ≤ the viewport width.
+  3. The per-day layout sweep over every program and style (the QA `proglayout.js` method) has no horizontal scroll.
+- **Test plan:** a new `test-cover-qualifier.js`. **Sabotage:** keep the full string, and criteria 1 and 2 fail.
+- **Files:** `index.html` (the numeral's reps text in the cover render, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. **Effort:** S. **Visual:** a contact sheet of Obesity day 2 and Hypertension day 2 at 390 and 402.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 3 of 4).
+
+### QA-4: No body-goal rows until a body goal is chosen
+- **Why:** QA-4, re-verified.
+  - `focusBodyGoalFor` (about 42984) reads the saved goal only on the home programs. Gym programs (the rest of `FOCUS_ELIGIBLE_PROGRAMS`) read `userProfile.bodyGoal`, which the profile form fills with its first option, "Lean & Toned".
+  - So after Skip, or a Muscle Gain quick start, Today adds "Toning Focus — added for your body goal" rows: Bodyweight Squat 3×20 and Push-up 3×12-15.
+  - `finishQuickStart` (about 12425) then calls `saveProfile`, which stores that default for someone who never picked it.
+- **Change:**
+  - `focusBodyGoalFor` returns the saved goal (`savedBodyGoal`) for every program.
+  - The quick start saves the body goal only if it was chosen, which it never is, so the field stays empty.
+  - The profile form's displayed default is unchanged. Saving the form still stores what it shows, which is the existing behaviour.
+- **Acceptance criteria:**
+  1. *(Chromium)* Fresh device, then Skip: Strength & Size Today has no "Toning Focus" rows.
+  2. Fresh device, then quick start Muscle Gain / 3 days / gym / 1–3 years: no focus rows, and the stored profile's `bodyGoal` is "".
+  3. Settings, pick "Maximum Muscle", then Save: its focus rows appear on a gym program, as today.
+  4. The home programs are unchanged (`test-body-goal-focus*.js`, or the v3.739 test).
+- **Test plan:** a new `test-body-goal-default.js`. **Sabotage:** read `userProfile.bodyGoal` for gym programs again, and criteria 1 and 2 fail.
+- **Files:** `index.html` (`focusBodyGoalFor`, `finishQuickStart` or `saveProfile`'s body-goal line, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low. **Effort:** S.
+- **Stored data:** no new key or shape. The quick start stops writing an unchosen value. Existing saved defaults stay (QA-R: owner "Leave them").
+- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 4 of 4).
+
+### QA-R: Repair what QA-1 and QA-4 already stored wrong?
+- **Question:** should a migration repair distances logged under the old "m" label, or clear "Lean & Toned" saved by a quick start?
+- **Recommendation:** no, for both. A stored distance can't tell 5 miles typed as "5 m" from a real 5-mile run. A saved "Lean & Toned" can't tell a real choice from the old default. A migration would guess either way. Anyone affected can edit a set, or pick their goal in Settings.
+- **Stored data:** yes. A repair is a migration.
+- **Status:** done, no migration (owner "Leave them", 2026-12-22, relayed). Values already stored wrong stay as they are.
+
+### QA-MIN-A: Today details: the sled's distance, one set count, chips that fit
+- **Covers:** QA-5, QA-11 and QA-14.
+- **QA-5 (re-verified):**
+  - Sled Push "4×20yd" or "5×20m" and Sprint Intervals "6×40yd" show weight, a distance box and Reps, with "20yd" as the Reps placeholder.
+  - Sled Push isn't in the carry list (`nonRepLoad`), so 90×1 gives "Est. 1RM ~93 lb".
+  - **Change:** the prescribed distance prefills the distance box rather than the Reps placeholder, and a sled push or pull is a non-rep load, like the carries in BL-157 (`carryRecordType`).
+- **QA-11:**
+  - Progress's lead card says "held there until all 4 sets reach 6", while Today prescribes 7×4-6 this week (the block's extra set).
+  - **Change:** the card's set count reads the same week-adjusted count Today uses.
+- **QA-14:**
+  - Long prescriptions in cover chips are clipped at both ends ("-60s attem").
+  - **Change:** the chip text is left-aligned with `text-overflow: ellipsis`, and the full text stays in its aria-label.
+- **Acceptance criteria:**
+  1. *(Chromium)* Athletic day 6, Sled Push: the distance box holds 20 and the Reps placeholder is a number. After 90×1 there's no Est. 1RM.
+  2. On the fixture's Bench Press, Progress and Today name the same set count.
+  3. Calisthenics day 6 chips: `scrollWidth > clientWidth` only with an ellipsis and a left edge in view.
+- **Test plan:** a new `test-qa-today-minors.js`. **Sabotage:** one per criterion.
+- **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+
+### QA-MIN-B: Keyboard and screen-reader reach
+- **Covers:** QA-8, QA-9, QA-10, QA-13 and QA-16.
+- **QA-8 (re-verified):** the food result row's add control is `<div class="fi-plus">` (about 48291). The meal-row one (about 46173) is already a named `<button>`. **Change:** make it the same button, with "Add {food} to the log".
+- **QA-9 (re-verified):**
+  - The swap glyph is `<span class="ex-swap-icon">` (about 36894). **Change:** a `<button>` named "Swap {exercise}".
+  - The row header `div[role=button]` contains the "Mark complete" checkbox (axe nested-interactive). **Change:** the checkbox comes out of the role=button element and becomes its sibling, with the same layout.
+- **QA-10 (re-verified ids):** the collapsed Describe and Recipes panels keep 5 focusable controls. **Change:** `inert` on a collapsed panel, removed when it opens.
+- **QA-13:** the checkbox's hit area is 23×23, and the swap glyph's is 21×29. **Change:** a 44 pt `::after` hit area, the `.fi-star` pattern.
+- **QA-16:** the swap sheet's selected "Last:" line measures 2.17:1, and the set sheet's unit labels 3.49:1 in light. **Change:** use the tokens that reach 4.5:1.
+- **Acceptance criteria:**
+  1. *(Chromium + axe-core 4.10)* Today and Food have 0 nested-interactive and 0 color-contrast results, in light and dark at 402.
+  2. Tab from the food search reaches a result's add button before any hidden control.
+  3. `elementFromPoint` 12 px outside the glyph and the checkbox still hits them.
+  4. Swap, mark complete and add-food work by keyboard.
+- **Test plan:** a new `test-a11y-reach.js`. **Sabotage:** one per criterion.
+- **Risk:** medium: the row header's markup is read by several suites. Re-pin readers, don't weaken them. **Effort:** M. **Visual:** a contact sheet, which should look unchanged.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+
+### QA-MIN-C: Profile and import say what happened
+- **Covers:** QA-6 and QA-7.
+- **QA-6 (re-verified):** "Reading backup file…" (about 45304) stays after you cancel the confirm. **Change:** a cancel clears it to "Nothing was changed."
+- **QA-7 (re-verified):**
+  - `readValidAge` (about 44975) keeps the old age for -5, but the status still says "Saved". It accepts 0, and 7 is stored too, which feeds BMR and the calorie targets.
+  - **Change:** an age outside 13–100 isn't saved. The status names the field ("Age wasn't saved: enter 13 to 100"), and the rest of the profile saves.
+  - The bound of 13 is a recommendation: the BMR formulas are for adults and teens. The owner can change it in the PR.
+- **Acceptance criteria:**
+  1. *(Chromium)* Cancel on the restore confirm: the status reads "Nothing was changed."
+  2. Age -5, 0 or 7, then Save: the stored age is unchanged and the status names Age. Age 31 saves.
+- **Test plan:** a new `test-profile-import-status.js`. **Sabotage:** one per criterion.
+- **Risk:** low. **Effort:** S.
+- **Stored data:** none. Bad input is refused; nothing stored changes.
+- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+
+### QA-MIN-D: The food row's chevron stays on its line
+- **Covers:** QA-15, plus the design review's matching §3 nit.
+- "Chicken burrito bowl" wraps its `›` alone onto a second line. **Change:** the chevron is kept with the macro line (`white-space: nowrap` on the last word plus the chevron, or a flex row).
+- **Acceptance criteria:** *(Chromium at 402 and 320)* the chevron's top equals the macro line's top.
+- **Test plan:** in `test-qa-today-minors.js` or its own test. **Sabotage:** remove the rule, and it fails.
+- **Risk:** low. **Effort:** S. **Visual:** a contact sheet.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+
+### UXR-6: Search and Coach keep one place on every tab
+- **Why:** the header reads Search, Coach, Settings on Today, but Coach, Search, Settings on Food, Progress and History (`syncTodayChrome`, about 50680, moves them).
+- **Change:** one order everywhere: Search, then Coach, as on Today and the Duo rail.
+- **Acceptance criteria:** *(Chromium)* on each of the 4 tabs, Search's x is less than Coach's x, and the x values are the same on every tab.
+- **Test plan:** in a new `test-header-order.js`. **Sabotage:** the old append order fails it.
+- **Risk:** low. **Effort:** S. **Visual:** a contact sheet (tiny).
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed).
+
+### UXR-10: Log set without a forced layout
+- **Why:** `applyRestTimerCollapsedWidth` (about 39095) reads `offsetWidth` on every log: 18.7 ms of forced layout at 1× in a 45 ms tap. It measures the rest pill, which is hidden while the cover is in view.
+- **Change:** skip the measurement while `body.cover-in-view`, and measure on the next `requestAnimationFrame` when the pill shows.
+- **Acceptance criteria:**
+  1. *(Chromium)* With the cover in view, a Log tap makes no `offsetWidth` read in `applyRestTimerCollapsedWidth` (spy).
+  2. The pill's collapsed width is still correct when the cover leaves view (the existing rest-pill tests).
+- **Test plan:** extend the rest-pill test. **Sabotage:** an unconditional measurement fails criterion 1.
+- **Risk:** low. **Effort:** S. **Visual:** none.
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed).
+
+### UXR-1: Tab switches settle in under 200 ms
+- **Why:** `switchView` (about 50708) fades the old view out (150 ms), then the new one in with a slide (320 ms), and every `.card` restarts a 420 ms stagger. That's up to 61 animations at once on Food, settling at 400–600 ms. The vision (§3.8) says a 160 ms cross-fade with no slide.
+- **Change:**
+  - No exit phase. The new view shows at once, with one opacity fade of 120–160 ms on the view only.
+  - The card stagger runs only on a tab's first visit in a session.
+  - The forced `void viewEl.offsetWidth` goes.
+- **Acceptance criteria:**
+  1. *(Chromium)* After a tab tap, `document.getAnimations()` is empty within 200 ms. The new view is visible from the first frame.
+  2. A second visit to a tab has no card animations.
+  3. Reduce Motion is still instant.
+- **Test plan:** update `test-view-switch-crossfade.js` deliberately, with a dated note. **Sabotage:** put the exit phase back, and criterion 1 fails.
+- **Risk:** medium: view routing (`VIEW_RENDERERS` / `showView`) must not be fragmented; change only the animation. **Effort:** S. **Visual:** motion only; record the timings in the PR.
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed).
+
+### UXR-2: The Undo toast appears in place, and names a PR
+- **Why:**
+  - After each set, the toast flies about 320 px up from the bottom, animating `bottom` with the spring overshoot. That's a CLS of 0.074 at 4× CPU.
+  - A PR only shows as a small "PR" superscript in a chip.
+- **Change:**
+  - Compute the clearance slot (`syncUndoToastClearance`) first, then show the toast there with an opacity fade and a 6–8 px translate (`--ease-out`, `--dur-ui`). `bottom` comes out of the transition.
+  - When the set is a record, the toast's text says so, "Heaviest yet · Bench 230×6", using `bestLabel`'s wording.
+- **Acceptance criteria:**
+  1. *(Chromium)* The toast's first visible frame is at its final `top` ±8 px.
+  2. Layout shift for a Log tap is 0.
+  3. A PR set's toast names the record, and a normal set's toast is unchanged.
+  4. Reduce Motion is instant.
+- **Test plan:** extend the toast clearance test. **Sabotage:** `bottom` back in the transition fails criterion 1; drop the PR branch, and criterion 3 fails.
+- **Risk:** low. **Effort:** S. **Visual:** a contact sheet of rest after a PR at 402, 375 and 320.
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed). Build before UXR-8.
+
+### UXR-8: One motion vocabulary for sheets
+- **Why:** the vision's tokens exist (`--dur-sheet` 420 ms, `--ease-drawer`, about line 175), but nothing uses them. A count on v3.856: `--ease-drawer` 0, `--dur-sheet` 0, `--dur-ui` 1, `--ease-smooth` 202, `--ease-spring` 12. The set sheet rises on Material ease, and the other sheets bounce.
+- **Change:**
+  - Every bottom sheet uses `transform var(--dur-sheet) var(--ease-drawer)`.
+  - Entrances use `--ease-out` with `--dur-ui`.
+  - `--ease-spring` is retired: toast, sheets and rest pill.
+  - A mechanical pass, then the review-animations skill on the diff.
+- **Acceptance criteria:**
+  1. *(static count + Chromium)* `var(--ease-spring)` 0.
+  2. Each sheet's computed `transition` names 420 ms and `cubic-bezier(0.32, 0.72, 0, 1)`.
+  3. Reduce Motion is still instant.
+- **Test plan:** a new `test-motion-tokens.js` (computed style per sheet, not text matching). **Sabotage:** one sheet left on the spring fails it.
+- **Risk:** low–medium: many rules. **Effort:** S–M. **Visual:** motion only; before and after timings in the PR.
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed).
+
+### UXR-5: The streak milestone never covers Log, and a tap dismisses it
+- **Why:** on a milestone week's first open, `#celebrateBanner` (about 8008) covers the cover's Log set for about 5 s. It has no dismiss, only Share.
+- **Change:**
+  - A tap on the banner outside Share dismisses it.
+  - While the cover is in view, it sits clear of the cover's button row, by the lowest-free-slot rule the toast uses (UX-99).
+- **Acceptance criteria:**
+  1. *(Chromium, fixture in a milestone week)* `elementFromPoint` at `#upNextLog`'s centre returns the button at 0, 2 and 4 s.
+  2. A tap on the banner hides it, and Share still opens the share sheet.
+- **Test plan:** a new `test-milestone-clear.js`. **Sabotage:** the old position fails criterion 1.
+- **Risk:** low. **Effort:** S. **Visual:** a contact sheet at 402 and on the Duo.
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed).
+
+### UXR-4: Swap the lift from the cover
+- **Why:** the cover has no swap. Swapping its lift takes a scroll of about 880 px and the list's 20×28 glyph.
+- **Change:**
+  - The cover's exercise name becomes a button with the ⇄ glyph after it, and opens the existing swap sheet (`subModalOverlay`) for that row.
+  - The list glyph's 44 pt hit area comes from QA-MIN-B.
+- **Acceptance criteria:**
+  1. *(Chromium)* A tap on the cover's name opens the swap sheet for that lift. Choosing an option swaps the row, as the list glyph does.
+  2. `test-tap-counts.js` gains a "swap the cover lift: 2 taps" case.
+  3. A lift with no options shows no glyph and no button role.
+- **Test plan:** `test-tap-counts.js` plus a new case in the swap tests. **Sabotage:** a name without the handler fails criterion 1.
+- **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet of the cover.
+- **Stored data:** none (the existing swap write).
+- **Status:** ready (owner pick, 2026-12-22, relayed). Build after QA-MIN-B.
+
+### UXR-3: On the phone, "Add a food" sits right under the day's numbers
+- **Why:** at 402 wide, `#foodSearchInput` sits partly under the tab bar, and the recents chips fully under it. The results land below the fold, and the keyboard covers them. Each eaten item pushes the field lower. The Duo already puts search first.
+- **Change:** at phone width, the "Add a food" block (search, recents, Photo, Barcode, Describe) moves directly under the nutrition summary, above Eaten, which is the Duo's order. The change is markup order or CSS `order`, not new markup.
+- **Acceptance criteria:**
+  1. *(Chromium at 402, fixture)* The search field's bottom is above the tab bar's top.
+  2. After typing "chicken", the first result is above the fold.
+  3. The Duo layout is unchanged (`--duo` geometry checks).
+- **Test plan:** a new `test-food-search-position.js`. **Sabotage:** the old order fails criterion 1.
+- **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet of Food at 402, light and dark.
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed).
+
+### UXR-7: Weekly Volume doesn't alarm on a Monday
+- **Why:** `volumeStatus` (about 58402) says "0 sets/wk — below the typical 10-20 range for growth" in amber on every group from Monday, and the change shows as −87% or −100%. The week has only just started.
+- **Change:** while the week is in progress:
+  - the change compares with last week to the same weekday;
+  - the line reads neutrally in `--text-2` ("2 sets so far · aim 10–20");
+  - the amber "below" verdict waits until the week has ended.
+- **Acceptance criteria:**
+  1. *(jsdom or Chromium, fixture's Monday)* No group shows the amber "below" text, and no −100%.
+  2. With the clock on the next Monday, a finished week under range still shows "below".
+- **Test plan:** a new `test-volume-week-progress.js`. **Sabotage:** the old text fails criterion 1.
+- **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet of Progress.
+- **Stored data:** none.
+- **Status:** ready (owner pick, 2026-12-22, relayed).
+
+### UXR-9: "Last time" on the phone cover
+- See the design review, UXR-9. One quiet line under the reason line, "Last time 35×12, 35×12, 35×11 · Oct 26", from the history the Duo's right page already reads.
+- **Status:** needs-owner (not picked 2026-12-22).
