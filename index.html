@@ -45373,12 +45373,14 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   // v3.857 (ENG-1): a write that only reached memory (storage full: set() returns
   // {degraded:true} rather than throwing) is a failure, not a restore. A reload
   // would lose it, so any failure keeps the page (and the storage banner) up.
-  // A value that isn't a string (a hand-edited file) is skipped and counted. A
+  // A number or true/false (a hand-edited file) is kept as text, as before; any
+  // other value that isn't a string is skipped and counted. A
   // schema version that isn't a whole number would stop every migration (NaN), and
   // leaving none would re-run them all, so it's stamped with the backup's own
   // whole-number schemaVersion, else this app's.
   let restored = 0, failed = 0, full = 0;
   for(let [key, value] of restoreEntries){
+    if(typeof value === 'number' && isFinite(value) || typeof value === 'boolean') value = String(value);
     if(key === 'meta:schemaVersion' && !/^\d+$/.test(String(value))) value = String(Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : SCHEMA_VERSION);
     if(typeof value !== 'string'){ failed++; continue; }
     try{

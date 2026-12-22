@@ -80,6 +80,13 @@ test('a non-string value is skipped and counted; a non-integer schema version is
   assert.strictEqual(r.read, '15', 'the schema stamp is the backup\'s whole number');
 });
 
+test('review fix: a number or true/false is kept as text, so a numeric schema version keeps its stamp (no re-run migrations)', async (assert)=>{
+  // One object value makes it stop (no reload), so the stamp is read as restored, before any migration.
+  const r = await restore({exportedAt: '2026-11-01T12:00:00Z', data: {'meta:schemaVersion': 15, 'weekly-recap-seen': '2026-11-02', 'some-flag': true, 'grocery-list': {not: 'a string'}}}, {quota: false, read: 'meta:schemaVersion'});
+  assert.match(r.status, /Restored 3 items, but 1 failed/, 'only the object failed: ' + r.status);
+  assert.strictEqual(r.read, '15', 'stored as the text "15"');
+});
+
 test('storage full and other failures are counted apart, and it says not to log until restored again', async (assert)=>{
   const r = await restore({exportedAt: '2026-11-01T12:00:00Z', data: {'progress-photo:legacy1': BIG, 'grocery-list': {not: 'a string'}, 'weekly-recap-seen': '2026-11-02'}});
   assert.match(r.status, /1 couldn't be saved because this device's storage is full and 1 more failed/, r.status);
