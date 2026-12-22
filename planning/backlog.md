@@ -9745,7 +9745,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 **Stored data.** None of these cards adds a stored key or a data shape, or needs a migration, under automation.md §4a ("Still stops for the owner").
 - **QA-1** fixes a label. The value is already converted and stored in metres, as before.
 - **QA-4** stops the quick start writing a goal nobody picked, into the same `bodyGoal` field. The gym programs read the saved goal, which comes from the same profile key.
-- **Repairing entries already stored wrong** would be a stored-data change. That means distances logged under the "m" label, and "Lean & Toned" already saved by the quick start. It isn't in these cards; it's question QA-R below.
+- **Repairing entries already stored wrong** would be a stored-data change. That means distances logged under the "m" label, and "Lean & Toned" already saved by the quick start. It isn't in these cards. QA-R: the owner said "Leave them", so there's no migration.
 
 ### QA-1: The distance box names the unit it stores
 - **Why:** QA-1, re-verified.
@@ -9821,14 +9821,14 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-body-goal-default.js`. **Sabotage:** read `userProfile.bodyGoal` for gym programs again, and criteria 1 and 2 fail.
 - **Files:** `index.html` (`focusBodyGoalFor`, `finishQuickStart` or `saveProfile`'s body-goal line, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. **Effort:** S.
-- **Stored data:** no new key or shape. The quick start stops writing an unchosen value. Existing saved defaults stay (see QA-R).
+- **Stored data:** no new key or shape. The quick start stops writing an unchosen value. Existing saved defaults stay (QA-R: owner "Leave them").
 - **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 4 of 4).
 
 ### QA-R: Repair what QA-1 and QA-4 already stored wrong?
 - **Question:** should a migration repair distances logged under the old "m" label, or clear "Lean & Toned" saved by a quick start?
 - **Recommendation:** no, for both. A stored distance can't tell 5 miles typed as "5 m" from a real 5-mile run. A saved "Lean & Toned" can't tell a real choice from the old default. A migration would guess either way. Anyone affected can edit a set, or pick their goal in Settings.
 - **Stored data:** yes. A repair is a migration.
-- **Status:** needs-owner.
+- **Status:** done, no migration (owner "Leave them", 2026-12-22, relayed). Values already stored wrong stay as they are.
 
 ### QA-MIN-A: Today details: the sled's distance, one set count, chips that fit
 - **Covers:** QA-5, QA-11 and QA-14.
