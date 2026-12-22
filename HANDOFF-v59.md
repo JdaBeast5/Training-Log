@@ -2195,3 +2195,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.854 UX-90 (PR #489):** the finish sheet and weekly recap as a two-page spread on the open phone. Unverified on the Duo (951×669 inferred) and in iOS Safari (:has, display:contents).
 - **v3.855 (PR #490, stacked on #489):** the swap icon stays beside a long name; full name on .ex-name data-name. Unverified: iOS wrapping.
 - **v3.856 BL-157 (PR #493):** carries and timed holds out of e1RM, volume and records; "yd"/"m" box; "Heaviest carry yet". No stored-data change (owner chose the simple way). Known limit: by name.
+- **v3.857 ENG-1 (PR #496, stacked on #495):** restore under quota fails honestly, no reload. Next: ENG-2 (needs the owner's Go here).

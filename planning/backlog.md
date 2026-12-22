@@ -9647,7 +9647,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 
 **Owner's picks (2026-12-22, relayed by the coordinator):** build ENG-1 and ENG-2 **before the 7 fixes**. ENG-4 is "Save them": it reverses HANDOFF-v59's "Don't add them to sw.js PRECACHE". Then ENG-3, ENG-6, and ENG-7 with ENG-8. ENG-5 wasn't picked. **Build order:** ENG-1 → ENG-2 → ENG-4 → ENG-3 → ENG-6 → ENG-7/8 → then BL-162, UX-125, BL-163, BL-164, BL-165, BL-166, BL-167. One PR each, stacked.
 
-### ENG-1: A backup restore can't lose data and still say "Restored"
+### ENG-1: A backup restore can't lose data and still say "Restored" — **done (v3.857, PR #496)**
 - **Why:** report ENG-1. Under a storage quota, `window.storage.set` spills to memory and returns `{degraded:true}`. The restore counts that as restored, reloads, and the spilled keys are gone.
 - **Change:**
   - A degraded write counts as failed: `failed++`, and the key is listed.
@@ -9656,7 +9656,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Acceptance criteria:** with a quota stub that spills, the restore reports the failure, doesn't reload, and the message isn't "Restored N items". A good restore is unchanged.
 - **Test plan:** a new test of the real restore under a quota stub (the `import-quota.js` pattern), with sabotage: count a degraded write as restored and the test fails.
 - **Effort:** S. **Stored data:** changes the failure handling, not the data shape.
-- **Status:** ready (owner "Before the 7 fixes", 2026-12-22; build 1).
+- **Status:** done (v3.857, PR #496). Review fixes: the storage-full and other failures are counted apart; a "don't log" instruction; a bad schema version is stamped, never left empty.
 
 ### ENG-2: Schema moves never delete the source after a write that only reached memory
 - **Why:** report ENG-2. The v3, v7, v9, v11 and v12–v17 moves write the backup and the destination, then delete the source. A spilled write doesn't throw, and `get()` returns the spilled copy, so the backup check passes. On a full device, the source is deleted and the destination is gone after a reload.
