@@ -192,7 +192,7 @@
 // background/border/gradient rgba() literals (red/green/orange/teal/purple).
 // Purely internal (same computed colors); doesn't touch this file directly,
 // but the version still has to move.
-const VERSION = '3.857';
+const VERSION = '3.858';
 const CACHE = 'training-log-v' + VERSION;
 
 // index.html is the entire app; the rest is shell metadata. Everything else the
@@ -218,6 +218,13 @@ const CACHE = 'training-log-v' + VERSION;
 const PRECACHE_ESSENTIAL = [
   './',
   './index.html',
+  // v3.858 (ENG-4; owner "Save them", 2026-12-22, reversing HANDOFF-v59's "don't
+  // precache them"): the app can't run without these (the main script reads their
+  // globals), and activate deletes the old cache, so an offline start after an
+  // update failed with "POSE_DETAILS is not defined". Essential, like the shell.
+  './content-masterclasses.js',
+  './content-citations.js',
+  './content-exercises.js',
 ];
 
 const PRECACHE_OPTIONAL = [
@@ -320,22 +327,34 @@ self.addEventListener('fetch', (event)=>{
   // the trap that motivated this rewrite. Network-first means an online user
   // always gets the current build on a reload, and the cache exists purely so
   // the app still opens on a plane or a subway.
+  // v3.858 (ENG-4): the content files go network-first with the shell, so online
+  // the shell and its content always come from the same deploy (cache-first read
+  // them from the old build's cache while an update waited).
+  const isContent = /\/content-[a-z]+\.js$/.test(url.pathname);
   const isShell = req.mode === 'navigate' ||
                   url.pathname.endsWith('/') ||
-                  url.pathname.endsWith('/index.html');
+                  url.pathname.endsWith('/index.html') || isContent;
 
   if(isShell){
     event.respondWith((async ()=>{
       try{
-        const fresh = await fetch(req);
+        // A content file revalidates past the HTTP cache (Pages sends max-age=600):
+        // a stale copy from before the deploy would otherwise land in this build's cache.
+        const fresh = await fetch(isContent ? new Request(req, {cache:'no-cache'}) : req);
         // Only successful, non-opaque responses are worth storing.
         if(fresh && fresh.ok){
           const cache = await caches.open(CACHE);
-          cache.put('./index.html', fresh.clone());
+          cache.put(isContent ? req : './index.html', fresh.clone());
         }
         return fresh;
       }catch(e){
-        const cached = await caches.match('./index.html', {ignoreSearch:true});
+        // Offline: this build's own copy (CACHE), never another build's.
+        const cache = await caches.open(CACHE);
+        if(isContent){
+          const own = await cache.match(req, {ignoreSearch:true});
+          return own || new Response('', {status:504});
+        }
+        const cached = await cache.match('./index.html', {ignoreSearch:true}) || await caches.match('./index.html', {ignoreSearch:true});
         // The literal last resort — offline AND nothing cached. Plain text
         // rather than styled HTML, because if the shell isn't cached then no
         // stylesheet is either and a half-rendered page reads as a crash.
@@ -348,9 +367,10 @@ self.addEventListener('fetch', (event)=>{
     return;
   }
 
-  // CACHE-FIRST for same-origin static assets (icons, manifest). These are
-  // versioned by the cache name, so a stale one can only survive as long as the
-  // build it shipped with.
+  // CACHE-FIRST for same-origin static assets (icons, manifest, fonts). Note
+  // caches.match reads every cache, so while an update waits this can serve the
+  // previous build's copy; that's harmless for these files, which is why the
+  // content files (which must match the shell) aren't served here (ENG-4).
   event.respondWith((async ()=>{
     const cached = await caches.match(req);
     if(cached) return cached;
