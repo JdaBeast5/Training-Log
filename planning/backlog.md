@@ -9685,7 +9685,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S. **Stored data:** none.
 - **Status:** ready (owner, 2026-12-22; build 4).
 
-### ENG-6: Day counts across daylight saving are rounded, not floored
+### ENG-6: Day counts across daylight saving are rounded, not floored — **done (v3.860, PR pending)**
 - **Why:** report ENG-6. Four sites floor `(today - start) / 86400000` on local midnights (`getMesocycleWeek`'s `daysSince`, `computeCyclePhase`, and two reminders). From March to November, the block week and cycle day are one day behind.
 - **Change:** one `daysBetween(aKey, bKey)` helper (`Math.round` on local midnights) beside `parseDateKey`, used at the four floor sites (streamlining S3, limited to those four). The stale "Rounded, not floored" comment is then true.
 - **Acceptance criteria:** `getMesocycleWeek` with the cycle starting on 2 March 2026, run under `TZ=America/New_York` across 8 March, gives week 2 on 9 March and week 3 on 16 March. The cycle-phase day matches the calendar.
