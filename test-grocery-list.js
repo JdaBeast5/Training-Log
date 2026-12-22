@@ -18,7 +18,7 @@ const { readIndexSource, extractFunction, runJsdom, makeRunner } = require('./te
 const src = readIndexSource();
 
 const scriptChunks = [
-  extractFunction(src, 'loadGroceryList'),
+  (extractFunction(src, 'readStoredList') + '\n' + extractFunction(src, 'loadGroceryList')) /* v3.862 ENG-7 */,
   extractFunction(src, 'saveGroceryList'),
   // renderGroceryList is called at the end of addGroceryItems, but its own
   // DOM-building work (buildSwipeItem/makeSwipeable/icon) is a separate

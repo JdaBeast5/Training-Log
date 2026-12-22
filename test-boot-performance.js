@@ -32,8 +32,8 @@ const runDiagnosticsSrc = extractFunction(src, 'runDiagnostics');
 
 const { test, run } = makeRunner('test-boot-performance.js');
 
-test('sabotage-relevant: bootMark(name) has exactly 3 real call sites (scriptEnd, initStart, initEnd) — the 4th mark, scriptStart, is set inline in the BOOT_MARKS literal itself, not via bootMark()', (assert)=>{
-  assert.strictEqual(countCallSites(src, 'bootMark'), 3, 'a future refactor that drops a call site (or adds an untracked one) should be caught here, not discovered by the boot-time row silently going blank');
+test('sabotage-relevant: bootMark(name) has exactly 4 real call sites (scriptEnd, initStart, initEnd, and since v3.862 ENG-8 initError) — the 4th mark, scriptStart, is set inline in the BOOT_MARKS literal itself, not via bootMark()', (assert)=>{
+  assert.strictEqual(countCallSites(src, 'bootMark'), 4, 'a future refactor that drops a call site (or adds an untracked one) should be caught here, not discovered by the boot-time row silently going blank');
   assert.ok(/scriptStart:\s*\(typeof performance/.test(bootMarksConstSrc), 'BOOT_MARKS.scriptStart must still be captured inline at const-declaration time, not via a bootMark() call, since nothing has run yet at that point');
 });
 

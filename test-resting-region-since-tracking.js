@@ -22,7 +22,7 @@ const src = readIndexSource();
 const { test, run } = makeRunner('test-resting-region-since-tracking.js');
 
 const chunks = [
-  extractFunction(src, 'getRestingRegions'),
+  (extractFunction(src, 'readStoredList') + '\n' + extractFunction(src, 'getRestingRegions')) /* v3.862 ENG-7 */,
   extractFunction(src, 'setRestingRegions'),
   extractFunction(src, 'addRestingRegion'),
   extractFunction(src, 'removeRestingRegion'),

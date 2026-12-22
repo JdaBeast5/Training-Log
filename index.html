@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.861';
+const APP_VERSION = '3.862';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11025,6 +11025,9 @@ const WHATS_NEW = {
   ]},
   '3.861': { headline: 'The next-day fix, finished', points: [
     'Two cases the last update missed: a quick look at the phone just after midnight no longer keeps the next day logging to yesterday, and a workout that runs past midnight stays on its day even if you never put the phone down.',
+  ]},
+  '3.862': { headline: 'A damaged backup can\'t break the app', points: [
+    'If a backup file was edited by hand or came from another app, a value in the wrong form could stop the app partway through opening, so Today could show no exercises or the Food tab never loaded. That value is now read as empty, and the rest of the app opens as normal.',
   ]},
 };
 
@@ -17161,7 +17164,7 @@ async function recordActivity(dateKey){
   let dates = [];
   try{
     const res = await window.storage.get('activity-dates');
-    if(res && res.value) dates = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
   }catch(e){} // expected on the very first call ever — dates correctly stays []
   if(!dates.includes(dateKey)){
     dates.push(dateKey);
@@ -17223,8 +17226,8 @@ async function isPastPrNotificationWindow(){
   let dates = [];
   try{
     const res = await window.storage.get('activity-dates');
-    dates = res && res.value ? JSON.parse(res.value) : [];
-  }catch(e){ return false; }
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
+  }catch(e){}
   if(!dates.length) return false; // no tracking history yet — definitely too early
   const earliest = dates[0]; // activity-dates is kept sorted ascending (see recordActivity)
   const cutoff = dateKeyMinusDays(getTodayKey(), PR_NOTIFICATION_MIN_DAYS);
@@ -17235,8 +17238,8 @@ async function computeStreak(){
   let dates = [];
   try{
     const res = await window.storage.get('activity-dates');
-    dates = res && res.value ? JSON.parse(res.value) : [];
-  }catch(e){ return 0; }
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
+  }catch(e){}
   if(!dates.length) return 0;
   const dateSet = new Set(dates);
   const today = getTodayKey();
@@ -17260,8 +17263,8 @@ async function computeWeekStreak(){
   let dates = [];
   try{
     const res = await window.storage.get('activity-dates');
-    dates = res && res.value ? JSON.parse(res.value) : [];
-  }catch(e){ return 0; }
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
+  }catch(e){}
   if(!dates.length) return 0;
   const need = weekStreakNeed();
   const perWeek = weekTrainingCounts(dates);
@@ -17612,7 +17615,7 @@ async function getBackupReminderInsight(){
   let dates = [];
   try{
     const res = await window.storage.get('activity-dates');
-    if(res && res.value) dates = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
   }catch(e){} // no activity logged yet — nothing to protect, stay quiet
 
   let lastBackup = null;
@@ -17995,7 +17998,7 @@ async function computeYearRecap(year){
   let dates = [], corpus = [];
   try{
     const res = await window.storage.get('activity-dates');
-    if(res && res.value) dates = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
   }catch(e){}
   try{ corpus = await readExCorpus(); }catch(e){}
   return yearRecapFrom(year, dates, corpus);
@@ -18117,7 +18120,7 @@ async function computeYearRecapCards(year){
   let dates = [], corpus = [];
   try{
     const res = await window.storage.get('activity-dates');
-    if(res && res.value) dates = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
   }catch(e){}
   try{ corpus = await readExCorpus(); }catch(e){}
   const r = yearRecapFrom(year, dates, corpus);
@@ -18517,6 +18520,17 @@ function validateCustomProgramName(name, existingLabels){
   return {ok:true, value:s};
 }
 
+// v3.862 (ENG-7): a stored list, only if it is one. Valid JSON of
+// the wrong shape (null, or an object where a list is expected, from a hand-edited
+// backup) used to crash its reader, and some of those stopped boot. Bad JSON or a
+// storage error reads as empty, as before.
+async function readStoredList(key){
+  try{
+    const res = await window.storage.get(key);
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) return v; }
+  }catch(e){}
+  return [];
+}
 async function readCustomPrograms(){
   try{
     const res = await window.storage.get(CUSTOM_PROGRAM_KEY);
@@ -18735,7 +18749,7 @@ async function getMesocycleWeek(){
   let dates = [];
   try{
     const res = await window.storage.get('activity-dates');
-    if(res && res.value) dates = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); if(Array.isArray(v)) dates = v; } // v3.862 (ENG-7)
   }catch(e){}
   const perBlock = new Array(completedBlocks).fill(0);
   for(const d of Array.isArray(dates) ? dates : []){
@@ -31970,7 +31984,7 @@ async function loadWeekProgress(){
   weekProgress = {};
   try{
     const res = await window.storage.get(`week-progress:${activeProgram}`);
-    if(res && res.value) weekProgress = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); if(v && typeof v === 'object' && !Array.isArray(v)) weekProgress = v; } // v3.862 (ENG-7)
   }catch(e){}
   if(typeof loadScheduleWeekLogged === 'function') await loadScheduleWeekLogged(); // v3.825 (UX-121); the typeof keeps fixtures that load weekProgress alone as they were
 }
@@ -46074,7 +46088,7 @@ let currentSearchTerm = '';
 async function loadFavorites(){
   try{
     const res = await window.storage.get('food-favorites');
-    if(res && res.value) favoriteFoods = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); favoriteFoods = Array.isArray(v) ? v : []; } // v3.862 (ENG-7): a list, or nothing
   }catch(e){ favoriteFoods = []; }
 }
 
@@ -46103,7 +46117,7 @@ let customFoods = [];
 async function loadCustomFoods(){
   try{
     const res = await window.storage.get('custom-foods');
-    if(res && res.value) customFoods = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); customFoods = Array.isArray(v) ? v : []; } // v3.862 (ENG-7)
   }catch(e){ customFoods = []; }
   invalidateFlatFoodsCache();
 }
@@ -46732,12 +46746,7 @@ document.getElementById('recipeFinderInput').addEventListener('keydown', (e)=>{
 // Recipe Finder results, though "Add ingredients to grocery list" on a
 // recipe card is the main way it gets populated in practice.
 // [GROCERY LIST] ----------------------------------------------------------------
-async function loadGroceryList(){
-  try{
-    const res = await window.storage.get('grocery-list');
-    return res && res.value ? JSON.parse(res.value) : [];
-  }catch(e){ return []; }
-}
+async function loadGroceryList(){ return readStoredList('grocery-list'); } // v3.862 (ENG-7)
 
 async function saveGroceryList(list){
   try{ await window.storage.set('grocery-list', JSON.stringify(list)); }catch(e){}
@@ -46850,6 +46859,7 @@ async function loadMySupplements(){
     const res = await window.storage.get('my-supplements');
     list = res && res.value ? JSON.parse(res.value) : [];
   }catch(e){ return []; }
+  if(!Array.isArray(list)) return []; // v3.862 (ENG-7)
   // Legacy shape was a bare array of name strings (pre-dosing-frequency) —
   // normalized to {name, frequency} on every read, same transparent-upgrade
   // treatment as the exercise-log v2 migration. saveMySupplements always
@@ -48594,7 +48604,7 @@ let usageCounts = {};
 async function loadUsageCounts(){
   try{
     const res = await window.storage.get('food-usage-counts');
-    if(res && res.value) usageCounts = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); usageCounts = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } // v3.862 (ENG-7)
   }catch(e){ usageCounts = {}; }
 }
 
@@ -48948,8 +48958,8 @@ async function saveFoodLog(){
 async function loadFoodLog(){
   try{
     const res = await window.storage.get(`foodlog:${selectedLogDate}`);
-    if(res && res.value) todaysFoodLog = JSON.parse(res.value);
-    else todaysFoodLog = [];
+    const v = res && res.value ? JSON.parse(res.value) : [];
+    todaysFoodLog = Array.isArray(v) ? v : []; // v3.862 (ENG-7): a list, or nothing
   }catch(e){ todaysFoodLog = []; }
   renderFoodLog();
   updateRepeatYesterdayVisibility();
@@ -50233,13 +50243,7 @@ function compressImageFile(file, maxDim, quality){
   });
 }
 
-async function getPhotoIndex(){
-  try{
-    const res = await window.storage.get('progress-photo-index');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function getPhotoIndex(){ return readStoredList('progress-photo-index'); } // v3.862 (ENG-7)
 async function setPhotoIndex(index){
   try{ await window.storage.set('progress-photo-index', JSON.stringify(index)); }catch(e){}
 }
@@ -51948,37 +51952,13 @@ function fmtWeekLabel(mondayStr){
 
 // [DATA ACCESS (fetch*)] --------------------------------------------------------
 // Every bulk read used by Analysis/History. Add new bulk reads here.
-async function fetchAllWeightEntries(){
-  try{
-    const res = await window.storage.get('weight-log');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function fetchAllWeightEntries(){ return readStoredList('weight-log'); } // v3.862 (ENG-7)
 
-async function fetchBPEntries(){
-  try{
-    const res = await window.storage.get('bp-log');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function fetchBPEntries(){ return readStoredList('bp-log'); } // v3.862 (ENG-7)
 
-async function fetchGlucoseEntries(){
-  try{
-    const res = await window.storage.get('glucose-log');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function fetchGlucoseEntries(){ return readStoredList('glucose-log'); } // v3.862 (ENG-7)
 
-async function fetchAllMeasurements(){
-  try{
-    const res = await window.storage.get('measurements-log');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function fetchAllMeasurements(){ return readStoredList('measurements-log'); } // v3.862 (ENG-7)
 
 async function fetchWorkoutDates(){
   const dates = new Set();
@@ -51991,13 +51971,7 @@ async function fetchWorkoutDates(){
   return dates;
 }
 
-async function fetchSleepEntries(){
-  try{
-    const res = await window.storage.get('sleep-log');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function fetchSleepEntries(){ return readStoredList('sleep-log'); } // v3.862 (ENG-7)
 
 async function fetchWaterDays(){
   const dayTotals = {}; // date -> oz
@@ -55216,7 +55190,7 @@ const COACH_CHAT_MAX_STORED = 100;
 async function loadCoachChatHistory(){
   try{
     const res = await window.storage.get('coach-chat-history');
-    if(res && res.value) coachChatHistory = JSON.parse(res.value);
+    if(res && res.value){ const v = JSON.parse(res.value); coachChatHistory = Array.isArray(v) ? v : []; } // v3.862 (ENG-7)
   }catch(e){ coachChatHistory = []; }
 }
 
@@ -55946,13 +55920,7 @@ function extractVideoFrames(file, frameCount, onProgress){
   });
 }
 
-async function getCoachLog(){
-  try{
-    const res = await window.storage.get('coach-log');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function getCoachLog(){ return readStoredList('coach-log'); } // v3.862 (ENG-7)
 
 async function saveCoachEntry(entry){
   const log = await getCoachLog();
@@ -56566,13 +56534,7 @@ function renderPainTrend(painDays){
   });
 }
 
-async function getInjuryLog(){
-  try{
-    const res = await window.storage.get('injury-log');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function getInjuryLog(){ return readStoredList('injury-log'); } // v3.862 (ENG-7)
 
 async function saveInjuryEntry(entry){
   const log = await getInjuryLog();
@@ -56580,13 +56542,7 @@ async function saveInjuryEntry(entry){
   try{ await window.storage.set('injury-log', JSON.stringify(log)); }catch(e){}
 }
 
-async function getRestingRegions(){
-  try{
-    const res = await window.storage.get('resting-regions');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function getRestingRegions(){ return readStoredList('resting-regions'); } // v3.862 (ENG-7)
 
 async function setRestingRegions(regions){
   try{ await window.storage.set('resting-regions', JSON.stringify(regions)); }catch(e){}
@@ -58443,13 +58399,7 @@ function volumeLandmarkLabel(group, sets){
   return {status:'within', text:`${sets} sets/wk — within the typical ${lo}-${hi} range`};
 }
 
-async function getWeekArchive(){
-  try{
-    const res = await window.storage.get('week-archive');
-    if(res && res.value) return JSON.parse(res.value);
-  }catch(e){}
-  return [];
-}
+async function getWeekArchive(){ return readStoredList('week-archive'); } // v3.862 (ENG-7)
 
 // A short, personalized reflection on the week just finished — reuses the
 // same persona already built for form-feedback coaching, and only ever
@@ -61431,51 +61381,68 @@ if(activeUserId){
     renderWorkout();
     renderDaysPerWeekWarning();
     setupStickyDayHeaderObserver();
-    await loadFavorites();
-    await loadCustomFoods();
-    await loadSavedMeals(); // v3.636 (BL-28)
-    await loadUsageCounts();
-    await loadHideAvoidedPref();
-    const savedKey = await getApiKey();
-    if(savedKey){
-      showApiKeyConnected();
-    }
-    updateHideAvoidedToggleVisibility();
-    await loadActiveCat();
-    renderFoodCats();
-    renderFoodItems();
-    document.getElementById('usdaKeySettingsSlot').appendChild(buildUsdaKeyUpgradePrompt());
-    initDescribeFoodVoice();
-    loadFoodLog();
-    await renderGroceryList();
-    loadWeights();
-    toggleConditionTrackerCards();
-    renderMySupplements();
-    loadSleep();
-    loadMeasurements();
-    loadProgressPhotos();
-    renderWater();
-    renderCycleTracking();
-    await loadCoachChatHistory();
+    // v3.862 (ENG-8): the steps from here on don't depend on each other, so one that
+    // throws or rejects (a wrong-shaped value, a missing element) is caught and noted
+    // in BOOT_MARKS.stepErrors, and the rest still run: before, the food UI, the rest
+    // timer, What's New and the quick start were all skipped, silently.
+    const noteStepError = (name, e) => { (BOOT_MARKS.stepErrors = BOOT_MARKS.stepErrors || []).push(name + ': ' + (e && e.message || e)); };
+    const step = async (name, fn) => { try{ await fn(); }catch(e){ noteStepError(name, e); } };
+    // Started, not waited for (as before, so first paint isn't held up); a failure is still noted.
+    const startStep = (name, fn) => { try{ Promise.resolve(fn()).catch(e => noteStepError(name, e)); }catch(e){ noteStepError(name, e); } };
+    await step('favorites', loadFavorites);
+    await step('custom foods', loadCustomFoods);
+    await step('saved meals', loadSavedMeals); // v3.636 (BL-28)
+    await step('usage counts', loadUsageCounts);
+    await step('hide avoided', loadHideAvoidedPref);
+    await step('api key', async () => {
+      const savedKey = await getApiKey();
+      if(savedKey){
+        showApiKeyConnected();
+      }
+    });
+    await step('food picker', async () => {
+      updateHideAvoidedToggleVisibility();
+      await loadActiveCat();
+      renderFoodCats();
+      renderFoodItems();
+    });
+    await step('usda prompt', () => document.getElementById('usdaKeySettingsSlot').appendChild(buildUsdaKeyUpgradePrompt()));
+    await step('voice', initDescribeFoodVoice);
+    startStep('food log', loadFoodLog);
+    await step('grocery', renderGroceryList);
+    startStep('weights', loadWeights);
+    await step('condition cards', toggleConditionTrackerCards);
+    startStep('supplements', renderMySupplements);
+    startStep('sleep', loadSleep);
+    startStep('measurements', loadMeasurements);
+    startStep('photos', loadProgressPhotos);
+    await step('water', renderWater);
+    await step('cycle', renderCycleTracking);
+    await step('coach history', loadCoachChatHistory);
     // Storage health. requestPersistentStorage is fire-and-forget — its result
     // isn't acted on (see the function), so it must not delay first paint.
-    requestPersistentStorage();
-    renderStorageUsage();
-    renderStorageBanner();
-    refreshImportedControls(); // v3.637 (BL-29): Remove imported history, when there is any
-    await restoreActiveView();
-    restoreRestTimer();
+    startStep('persistent storage', requestPersistentStorage);
+    startStep('storage usage', renderStorageUsage);
+    await step('storage banner', renderStorageBanner);
+    await step('imported controls', refreshImportedControls); // v3.637 (BL-29): Remove imported history, when there is any
+    await step('active view', restoreActiveView);
+    await step('rest timer', restoreRestTimer);
     // v3.586 (UX-16): the coach button no longer moves, so a position saved
     // by an older version is removed once (no schema bump).
     try{ await window.storage.delete('coach-fab-position'); }catch(e){}
-    await checkWhatsNew();
+    await step('whats new', checkWhatsNew);
     // v3.811 (BL-134): anyone already on Senior sees its one-time note on the
     // next open (choosing it shows it through saveActiveProgram). The medical
     // note keeps its v3.768 behaviour: shown only when chosen.
-    if(typeof maybeShowProgramAckOnOpen === 'function') await maybeShowProgramAckOnOpen();
-    await maybeStartQuickStart(); // v3.626 (BIZ-01)
+    await step('program note', async () => { if(typeof maybeShowProgramAckOnOpen === 'function') await maybeShowProgramAckOnOpen(); });
+    await step('quick start', maybeStartQuickStart); // v3.626 (BIZ-01)
     bootMark('initEnd');
-  })();
+  })().catch(e => {
+    // v3.862 (ENG-8): a step before the isolated tail failed. Noted, never thrown away silently.
+    bootMark('initError');
+    BOOT_MARKS.initErrorMessage = String(e && e.message || e);
+    try{ renderStorageBanner(); }catch(_){}
+  });
 
   // --- Resume / day-rollover refresh -------------------------------------
   // Everything above only runs once, when the script first loads. As a PWA,

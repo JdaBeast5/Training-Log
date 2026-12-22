@@ -49,8 +49,8 @@ test('criterion 2: no script declares or calls the Gym mode functions, or reads 
 test('criterion 3: boot never reads gym-session or gym-auto, so stored values (a live session, auto-enter on) change nothing', (assert)=>{
   const start = src.indexOf('(async function init(){');
   assert.ok(start > 0, 'anchor: init found');
-  const init = src.slice(start, src.indexOf('\n  })();', start));
-  assert.match(init, /await restoreActiveView\(\);/, 'anchor: the boot sequence');
+  const init = src.slice(start, src.indexOf('\n  })()', start));
+  assert.match(init, /await step\('active view', restoreActiveView\);/, 'anchor: the boot sequence (v3.862 ENG-8: through step())');
   assert.ok(!/restoreGymMode|loadGymPrefs|wireGymMode/.test(init), 'init calls none of them');
   assert.strictEqual((code.match(/'gym-session'|'gym-auto'|GYM_SESSION_KEY|GYM_AUTO_KEY/g) || []).length, 0, 'no reader of either key anywhere');
   // A set logged on Today offers nothing: the save path's offer call is gone.
