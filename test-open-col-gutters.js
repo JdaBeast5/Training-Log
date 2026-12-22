@@ -80,8 +80,9 @@ test('criterion 2: at the Duo (951, right inset 84) the panes are 379.5 and the 
 // 2026-12-01 (v3.723, UX-82): -2, the tab bar is the rail now (no left/width from the column);
 // +2, the sticky day header ends at the left pane's own edge (--open-col-left + --open-col-w).
 // 2026-12-01 (v3.726, UX-79): +2, the header and the date stepper sit on the left page (--open-col-w).
-test('criterion 3: the chrome still reads the column tokens: var(--open-col uses are 21 (v3.701\'s 17, + UX-78\'s banner, - the bar that became the rail, + the sticky header, + UX-79\'s header and date stepper)', (assert)=>{
-  assert.strictEqual((src.match(/var\(--open-col/g) || []).length, 21);
+// 2026-12-22 (v3.854, UX-90): +5, the two-page finish and recap sheets (the overlay's left edge, the spread's width, each page's width, the right page's own).
+test('criterion 3: the chrome still reads the column tokens: var(--open-col uses are 26 (v3.701\'s 17, + UX-78\'s banner, - the bar that became the rail, + the sticky header, + UX-79\'s header and date stepper, + UX-90\'s two-page sheets)', (assert)=>{
+  assert.strictEqual((src.match(/var\(--open-col/g) || []).length, 26);
 });
 
 run();

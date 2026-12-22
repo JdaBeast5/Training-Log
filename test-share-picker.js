@@ -63,7 +63,7 @@ function mount(patch = s => s, store = {}){
       return window.__shareFails ? Promise.reject(new Error('nope')) : Promise.resolve(); };
     var APP_NAME = 'Platestep';`,
     [extractConst(src, 'SHARE_STYLE_KEY'), extractConst(src, 'SHARE_CARD_LOOKS'), 'let sharePickerState = null, sharePickerSharing = false;',
-     ...['escapeHtml', 'appSlug', 'platesCardFits', 'stepsCardFits', 'shareStylesFor', 'openSharePicker', 'sharePickerGo', 'sharePickerSync', 'sharePickerPrepare', 'sharePickerShare', 'closeSharePicker', 'shareCelebrationCard'].map(f => patch(extractFunction(src, f))),
+     ...['escapeHtml', 'appSlug', 'platesCardFits', 'stepsCardFits', 'shareStylesFor', 'openSharePicker', 'sharePickerGo', 'sharePickerSync', 'sharePickerPrepare', 'drawShareCardPreview' /* v3.854 (UX-90): the preview draw, shared with the finish and recap sheets */, 'sharePickerShare', 'closeSharePicker', 'shareCelebrationCard'].map(f => patch(extractFunction(src, f))),
      ...WIRE]);
   const settle = async () => { for(let i = 0; i < 10; i++) await new Promise(r => window.setTimeout(r, 0)); };
   return {window, $: id => window.document.getElementById(id), settle, store: () => window.eval('Object.fromEntries(__store)')};
@@ -178,7 +178,7 @@ test('criterion 5 (Chromium): each preview is its full-size card scaled down (wi
   const DATA = ['programs', 'DAY_INKS', 'CUSTOM_PLATES', 'SHARE_CARD_INKS', 'SASH_ORDER', 'APP_NAME', 'APP_SLOGAN', 'PLATE_INKS', 'STEP_UP_CHEER'].map(c => extractConst(src, c));
   const FNS = ['appSlug', 'dayInk', 'wrapCanvasText', 'celebrationIconPath', 'shareCardFootRow', 'drawSashMark', 'drawShareCardFoot', 'drawBibCard', 'drawPosterCard', 'shareCardPaper', 'platesCardFits', 'platesLoadLine', 'drawPlatesCard', 'stepsCardFits', 'drawStepsCard', 'drawStoryCard', 'plateCaption', 'trimUnitNum'].map(f => extractFunction(src, f));
   FNS.push(extractConst(src, 'ordinalSuffix'));
-  const prep = extractFunction(src, 'sharePickerPrepare');
+  const prep = extractFunction(src, 'sharePickerPrepare') + '\n' + extractFunction(src, 'drawShareCardPreview'); // v3.854 (UX-90): the shared preview draw
   const browser = await chromium.launch();
   try{
     const page = await browser.newPage();

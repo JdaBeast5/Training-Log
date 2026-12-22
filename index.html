@@ -1036,6 +1036,10 @@
   .finish-next-why{font-size:13px; font-weight:400; color:var(--text-2); margin-top:2px;}
   .finish-next-load{font-family:var(--font-sans); font-size:16px; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums;}
   .finish-actions{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:12px; margin-top:18px;}
+  /* v3.854 (UX-90): the two-page wrappers and the card preview do nothing on a
+     phone; [OPEN POSTURE] lays them out. */
+  .sheet-page{display:contents;}
+  .finish-card{display:none;}
   .finish-share{min-height:48px;} /* v3.687 (UX-53): the secondary control (above), at the sheet's 48px */
   .finish-share[hidden]{display:none;}
   .finish-photo{display:block; width:100%; margin-top:10px;}
@@ -1702,6 +1706,7 @@
      actions' owner label — was four colours (yellow, green, blue, purple)
      competing with the set chips for attention. */
   .ex-name .super-tag{font-size:12px; font-weight:400; color:var(--text-muted); display:block; font-family:var(--font-sans); font-variant-numeric:tabular-nums; margin-top:2px;}
+  .ex-name-tail{white-space:nowrap;} /* v3.855: the last word and the swap glyph wrap together */
   .ex-swap-icon{display:inline-block; font-size:12px; color:var(--text-3); opacity:1; margin-left:2px; padding:6px 4px; margin-block:-6px; cursor:pointer;}
   .ex-delete-custom-btn{
     flex:0 0 auto; background:none; border:none; color:var(--text-muted); font-size:0;
@@ -6110,6 +6115,69 @@
       padding-bottom:18px;
       transform:translateY(calc(100% + 24px));
     }
+    /* v3.854 (UX-90; owner approved the render 2026-12-21): the finish sheet and
+       the weekly recap as a two-page spread, overriding the right-column docking
+       above for these two. Left page: the result. Right page: what's next, beside
+       the card Share sends (#finishCard/#recapCard). Nothing crosses the 24px gap,
+       the crease band. Done (the header's close) sits at the right page's top
+       right; its DOM place, so the focus and VoiceOver order, is unchanged. */
+    .finish-sheet{ padding-left:var(--open-col-left); justify-content:flex-start; }
+    .finish-sheet > .sub-modal-sheet{
+      width:calc(var(--open-col-w) + var(--pane-gap) + var(--open-col2-w));
+      height:calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      max-height:none; overflow:visible;
+      display:flex; gap:var(--pane-gap);
+      background:none; border:0; box-shadow:none; padding:0;
+    }
+    .finish-sheet > .sub-modal-sheet::before{ display:none; }
+    .finish-sheet .sheet-page{
+      display:flex; flex-direction:column; flex:0 0 var(--open-col-w); min-width:0; min-height:0;
+      padding:20px; border-radius:var(--radius-lg); border:1px solid rgba(var(--surface-white-rgb),0.07);
+      background:linear-gradient(90deg, transparent, var(--sheen-strong) 40%, var(--sheen-strong) 60%, transparent) 14px 0 / calc(100% - 28px) 1px no-repeat, var(--surface-1);
+      box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.03) inset, 0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6);
+    }
+    .finish-sheet .sub-modal-header{ min-height:44px; }
+    .finish-sheet .sub-modal-close{ position:absolute; top:20px; right:20px; z-index:1; }
+    /* Left page: the result; the totals on the page's foot, level with Done. */
+    .finish-sheet .finish-day{ font-size:40px; margin-top:4px; }
+    .finish-sheet .finish-totals{ margin-top:auto; }
+    .finish-sheet .finish-total-v{ font-size:40px; line-height:1.1; }
+    .finish-sheet .finish-total-v small{ font-size:22px; }
+    .finish-sheet .finish-total-l{ font-size:14px; }
+    #finishSheet .finish-best{ margin-top:18px; padding:18px; }
+    #finishSheet .finish-best-w{ font-size:104px; }
+    #finishSheet .finish-best-x{ font-size:40px; }
+    #finishSheet .finish-best-u{ font-size:18px; }
+    #finishSheet .finish-best-label{ font-size:16px; font-weight:600; }
+    /* No record (most days): the three numbers are the hero. */
+    #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-totals{ border:0; grid-auto-flow:row; grid-auto-columns:auto; }
+    #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total{ display:flex; align-items:baseline; justify-content:space-between; padding:14px 0; border-top:1px solid var(--rule); }
+    #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total + .finish-total{ padding-left:0; border-left:0; }
+    #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total-v{ font-size:72px; line-height:.95; order:2; }
+    #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total-v small{ font-size:32px; }
+    #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total-l{ font-size:16px; font-weight:600; color:var(--text-2); }
+    /* Right page: what's next (scrolls inside itself on a long day), then the card beside its buttons. */
+    .finish-sheet .sheet-page-l{ overflow-y:auto; overscroll-behavior:contain; } /* a short open screen: the page scrolls, never spills */
+    .finish-sheet .sheet-page-r{ flex-basis:var(--open-col2-w); display:grid; grid-template-columns:108px 1fr; grid-template-rows:minmax(0,1fr) auto auto auto; column-gap:14px; row-gap:10px; }
+    .finish-sheet .sheet-page-r > .finish-next{ grid-column:1 / -1; grid-row:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+      -webkit-mask-image:linear-gradient(#000 calc(100% - 56px), transparent); mask-image:linear-gradient(#000 calc(100% - 56px), transparent); padding-bottom:28px; }
+    .finish-sheet .finish-next-head{ margin:0 0 6px; min-height:44px; display:flex; align-items:center; font-size:16.5px; font-weight:700; letter-spacing:-0.01em; }
+    .finish-sheet .finish-next-row{ padding:9px 0; }
+    .finish-sheet .finish-next-load{ font-family:var(--font-display); font-stretch:84%; font-size:20px; font-weight:700; }
+    .finish-sheet .finish-actions{ display:contents; }
+    .finish-sheet .finish-card{ display:block; grid-column:1; grid-row:2 / 5; align-self:end; width:108px; height:192px; border-radius:10px;
+      box-shadow:0 0 0 1px rgba(var(--surface-white-rgb),0.10), 0 10px 24px -10px rgba(var(--overlay-black-rgb),.55); }
+    .finish-sheet .finish-card[hidden]{ display:none; }
+    .finish-sheet .finish-share, .finish-sheet .finish-done{ grid-column:2; margin:0; align-self:end; }
+    #finishShare{ grid-row:2; } #finishPhoto{ grid-row:3; } #finishDone{ grid-row:4; }
+    #recapShare{ grid-row:3; } #recapDone{ grid-row:4; }
+    .finish-sheet .sheet-page-r:not(:has(.finish-card:not([hidden]))) :is(.finish-share, .finish-done){ grid-column:1 / -1; } /* inside .finish-actions (display:contents), so not a child */
+    /* The recap: the week as tall plates on the left; next week beside the card on the right. */
+    #recapSheet .recap-title{ font-size:56px; margin:4px 0 18px; }
+    #recapSheet .recap-block{ height:188px; font-size:28px; padding-bottom:14px; border-radius:12px; }
+    #recapSheet .recap-strip{ gap:7px; }
+    #recapSheet .recap-missed{ font-size:16px; margin-top:16px; }
+    #recapSheet .recap-next{ grid-column:2; grid-row:2; align-self:start; margin:0; font-size:15px; line-height:1.4; }
     /* v3.721 (UX-78): the milestone banner docks to the right page, as the
        sheets do, rather than spanning both pages across the crease. Its
        bottom offset and its motion are the phone's. */
@@ -8241,6 +8309,9 @@
      session (renderWorkout) in place of the "Session complete!" toast. -->
 <div class="sub-modal-overlay finish-sheet" id="finishSheet" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
   <div class="sub-modal-sheet">
+    <!-- v3.854 (UX-90): two pages unfolded (the result | what's next, beside the card
+         Share sends); on a phone the wrappers are display:contents, so nothing changes. -->
+    <div class="sheet-page sheet-page-l">
     <div class="sub-modal-header">
       <div class="sub-modal-title" id="finishTitle">Session complete</div>
       <button type="button" class="sub-modal-close" id="finishClose" aria-label="Close the session summary">Done</button>
@@ -8249,13 +8320,17 @@
     <div class="finish-number" id="finishNumber" hidden></div>
     <div class="finish-best" id="finishBest" hidden></div>
     <div class="finish-totals" id="finishTotals"></div>
+    </div>
+    <div class="sheet-page sheet-page-r">
     <div class="finish-next" id="finishNext"></div>
+    <canvas class="finish-card" id="finishCard" width="270" height="480" role="img" aria-label="The card, as Share will send it" hidden></canvas>
     <div class="finish-actions">
       <button type="button" class="finish-share" id="finishShare" hidden>Share</button>
       <button type="button" class="save-btn finish-done" id="finishDone">Done</button>
     </div>
     <button type="button" class="finish-share finish-photo" id="finishPhoto" hidden>Pin on a photo</button>
     <input type="file" id="finishPhotoInput" accept="image/*" hidden>
+    </div>
   </div>
 </div>
 
@@ -8278,6 +8353,7 @@
      (maybeShowWeeklyRecap). Filled by openRecapSheet. -->
 <div class="sub-modal-overlay finish-sheet recap-sheet" id="recapSheet" role="dialog" aria-modal="true" aria-labelledby="recapTitle">
   <div class="sub-modal-sheet">
+    <div class="sheet-page sheet-page-l"><!-- v3.854 (UX-90), as the finish sheet's -->
     <div class="sub-modal-header">
       <div class="recap-range" id="recapRange"></div>
       <button type="button" class="sub-modal-close" id="recapClose" aria-label="Close last week's recap">Done</button>
@@ -8286,11 +8362,15 @@
     <div class="recap-strip" id="recapStrip" role="img"></div>
     <p class="recap-missed" id="recapMissed"></p>
     <div class="finish-totals" id="recapTotals"></div>
+    </div>
+    <div class="sheet-page sheet-page-r">
     <div class="finish-next" id="recapBests"></div>
     <p class="recap-next" id="recapNext"></p>
+    <canvas class="finish-card" id="recapCard" width="270" height="480" role="img" aria-label="The week card, as Share will send it" hidden></canvas>
     <div class="finish-actions">
       <button type="button" class="finish-share" id="recapShare" hidden>Share</button>
       <button type="button" class="save-btn finish-done" id="recapDone">Done</button>
+    </div>
     </div>
   </div>
 </div>
@@ -8491,7 +8571,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.853';
+const APP_VERSION = '3.855';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -10920,6 +11000,12 @@ const WHATS_NEW = {
   ]},
   '3.853': { headline: 'Hold − or + to keep going', points: [
     'When you set a weight or reps, hold the − or + button and it keeps stepping until you let go, speeding up the longer you hold. A tap still moves one step, and weights still land on plates or bells you can actually load.',
+  ]},
+  '3.854': { headline: 'Your finish and weekly recap, on two pages', points: [
+    'With your phone open, the end-of-workout summary and the weekly recap now fill both sides: your result on the left, what\'s next on the right, beside a preview of the card Share will send. Everything fits on screen, buttons included. On a closed phone nothing changes.',
+  ]},
+  '3.855': { headline: 'Long exercise names wrap neatly', points: [
+    'A long exercise name like Bottoms-Up Kettlebell Carry now wraps between its words, and the swap icon stays beside the last word instead of dropping onto a line of its own.',
   ]},
 };
 
@@ -35906,6 +35992,18 @@ function getExerciseIcon(exName, category){
 // The escaping pass found the two in Care and Learn; this one was only found
 // because the assertion counted rather than checking the two it knew about.
 // Same treatment: cues are text, iconSvg is markup, query is already encoded.
+// v3.855 (owner 2026-12-21: "Fix it", the swap glyph alone on a line under
+// "Bottoms-Up Kettlebell Carry"): the name's last word and the swap glyph wrap
+// as one, so a long name breaks between its words and the glyph stays beside
+// it. The full name is on .ex-name's data-name for readers.
+function exNameWithSwapHtml(name, swapIconHtml){
+  const n = String(name || '');
+  if(!swapIconHtml) return escapeHtml(n);
+  const m = n.match(/^([\s\S]*\s)?(\S+)$/);
+  if(!m) return escapeHtml(n) + swapIconHtml;
+  return `${escapeHtml(m[1] || '')}<span class="ex-name-tail">${escapeHtml(m[2])}${swapIconHtml}</span>`;
+}
+
 function buildDetailsHtml(ex, named){
   const info = exerciseInfo[ex.name];
   if(!info) return '';
@@ -36788,7 +36886,7 @@ async function renderWorkout(){
         <input type="checkbox" data-idx="${i}" ${checked} aria-label="Mark ${escapeHtml(ex.name)} complete">
         ${thumbHtml}
         <div class="ex-name-wrap">
-          <div class="ex-name ${completed[i]?'done':''} ${hasSubs ? 'ex-name-swappable' : ''}">${escapeHtml(ex.name)}${swapIconHtml}${focusHtml}${subTagHtml}${ex.isCustom ? '<span class="super-tag custom-tag">Custom</span>' : ''}</div>
+          <div class="ex-name ${completed[i]?'done':''} ${hasSubs ? 'ex-name-swappable' : ''}" data-name="${escapeHtml(ex.name)}">${exNameWithSwapHtml(ex.name, swapIconHtml)}${focusHtml}${subTagHtml}${ex.isCustom ? '<span class="super-tag custom-tag">Custom</span>' : ''}</div>
           ${ex.muscleAdjusted ? `<div class="ex-adjust-note">${escapeHtml(ex.muscleAdjusted.reason)}</div>` : ''}
           ${ex.note && String(ex.note).trim() ? `<div class="ex-adjust-note ex-row-note">${escapeHtml(Array.from(String(ex.note).trim()).slice(0, 140).join(''))}</div>` : ''}<!-- v3.815 (BL-139): the row's own note -->
         </div>
@@ -37530,6 +37628,7 @@ function openFinishSheet(model){
   fresh.hidden = !model.share;
   if(model.share){ preloadShareCardFont(); fresh.addEventListener('click', ()=> openSharePicker(model.share)); } // v3.829 (MKT-25): the picker (straight to share when one style fits)
   wireFinishPhoto(model.share);
+  if(typeof paintSheetCardPreview === 'function') paintSheetCardPreview(document.getElementById('finishCard'), model.share, true); // v3.854 (UX-90); guarded for suites' sandboxes
   sheet.classList.add('active');
   // v3.603 (UX-22): focusVisible:false, so a tap doesn't paint the keyboard ring (a keyboard still shows it).
   setTimeout(()=>{ const d = document.getElementById('finishDone'); if(d && sheet.classList.contains('active')) d.focus({preventScroll:true, focusVisible:false}); }, 0);
@@ -38816,10 +38915,44 @@ function sharePickerPrepare(i){
   const done = b => { if(sharePickerState === st){ st.blobs[sty.id] = b || false; sharePickerSync(); } };
   waitForShareCardFont(1500).then(() => {
     if(sharePickerState !== st) return null;
-    const cv = document.querySelector(`#spStrip .sp-item[data-i="${i}"] canvas`), ctx = cv && cv.getContext && cv.getContext('2d');
-    if(ctx){ ctx.save(); ctx.scale(cv.width / 1080, cv.height / 1920); drawStoryCard(ctx, card, 1080, 1920); ctx.restore(); }
+    drawShareCardPreview(document.querySelector(`#spStrip .sp-item[data-i="${i}"] canvas`), card);
     return buildShareCardBlob(card);
   }).then(done, () => done(false));
+}
+// A card drawn into a preview canvas at the canvas's scale, by the same
+// drawStoryCard that makes the shared image (the picker; v3.854, the sheets).
+function drawShareCardPreview(cv, card){
+  const ctx = cv && cv.getContext && cv.getContext('2d');
+  if(!ctx) return false;
+  ctx.save(); ctx.scale(cv.width / 1080, cv.height / 1920); drawStoryCard(ctx, card, 1080, 1920); ctx.restore();
+  return true;
+}
+// v3.854 (UX-90): a sheet's preview of the card its Share sends, shown beside
+// the buttons when unfolded (hidden by CSS on a phone; drawn on every open, so
+// it's ready if the phone opens with the sheet up). Hidden with no share. The
+// finish shows the style the picker opens on (the last shared, else the first).
+async function paintSheetCardPreview(cv, share, pickStyle){
+  if(!cv) return;
+  const token = cv._paint = (cv._paint || 0) + 1;
+  cv._share = share; cv._pickStyle = pickStyle;
+  const ctx = cv.getContext && cv.getContext('2d');
+  if(ctx) ctx.clearRect(0, 0, cv.width, cv.height); // never the last sheet's card while this one draws
+  cv.hidden = !share;
+  if(!share) return;
+  let card = share, name = null;
+  if(pickStyle){
+    const styles = shareStylesFor(share);
+    if(styles.length){
+      let last = null;
+      try{ const r = await window.storage.get(SHARE_STYLE_KEY); last = r && r.value; }catch(e){}
+      const st = styles.find(x => x.id === last) || styles[0];
+      card = Object.assign({}, share, {style: st.id}); name = st.name;
+    }
+  }
+  cv.setAttribute('aria-label', name ? `${name} card, as Share will send it` : 'The card, as Share will send it');
+  try{ await waitForShareCardFont(1500); }catch(e){}
+  if(cv._paint !== token) return; // reopened meanwhile: the newer open draws
+  drawShareCardPreview(cv, card);
 }
 function sharePickerShare(){
   const st = sharePickerState;
@@ -38833,7 +38966,13 @@ function sharePickerShare(){
   const btn = document.getElementById('spShare');
   Promise.resolve(shareCelebrationCard(Object.assign({}, st.card, {style: sty.id}, blob ? {blob} : {}), 'spShare')).then(shared => {
     // The style you shared last: a cancelled or failed share isn't one.
-    if(shared) try{ const p = window.storage.set(SHARE_STYLE_KEY, sty.id); if(p && p.catch) p.catch(() => {}); }catch(e){}
+    if(shared) try{
+      const p = window.storage.set(SHARE_STYLE_KEY, sty.id);
+      // v3.854 (UX-90): the open finish sheet's preview follows, since its Share now opens on this style.
+      const repaint = () => { const fc = document.getElementById('finishCard'), sh = document.getElementById('finishSheet');
+        if(fc && fc._share && sh && sh.classList.contains('active') && typeof paintSheetCardPreview === 'function') paintSheetCardPreview(fc, fc._share, true); };
+      if(p && p.then) p.then(repaint, () => {}); else repaint();
+    }catch(e){}
     // Afterwards the label is the style in view's, not the one shared (a "try again" stays its 2 s).
     const done = () => { sharePickerSharing = false; sharePickerSync(); }; // syncs the picker open now, if any
     if(/^Couldn/.test(btn.textContent)) setTimeout(done, 2100); else done();
@@ -40746,7 +40885,7 @@ function renderSetChips(blockEl, glowRow){
     if(cb && sets) rangeFor[cb.dataset.idx] = (sets.textContent.split('×')[1] || '').trim();
   });
   // Named from the real headers (setAttribute needs no escaping).
-  const names = [...blockEl.querySelectorAll('.exercise .ex-name')].map(n => (n.firstChild && n.firstChild.textContent || '').trim()).filter(Boolean);
+  const names = [...blockEl.querySelectorAll('.exercise .ex-name')].map(n => (n.dataset.name || n.firstChild && n.firstChild.textContent || '').trim()).filter(Boolean); // v3.855: data-name (the tail span splits the text)
   strip.setAttribute('aria-label', 'Sets for ' + names.join(' and '));
   strip.innerHTML = '';
   // v3.850: in a superset or round group the chips are a grid, so the rounds
@@ -40773,7 +40912,7 @@ function renderSetChips(blockEl, glowRow){
       const presc = (blockEl.querySelector(`.exercise input[type=checkbox][data-idx="${ex}"]`) || {closest:()=>null}).closest('.exercise');
       const sets = presc && presc.querySelector('.ex-sets > span') ? presc.querySelector('.ex-sets > span').textContent : '';
       // v3.765 (BL-42): on an Olympic lift, today's misses decide first.
-      const exName = presc && presc.querySelector('.ex-name') ? (presc.querySelector('.ex-name').firstChild || {}).textContent : '';
+      const exName = presc && presc.querySelector('.ex-name') ? (presc.querySelector('.ex-name').dataset.name || (presc.querySelector('.ex-name').firstChild || {}).textContent) : ''; // v3.855: data-name
       const miss = presc && presc.dataset.olyBand ? olyMissAdvice(doneFor[ex] || [], sets, (exName || '').trim()) : null;
       if(miss){ if(miss.weight != null){ v.weight = trimUnitNum(miss.weight); v.trend = 'down'; } v.why = miss.why; v.suggested = true; }
       // v3.846 (BL-158): on a kettlebell, "go up" is the next owned bell within reach (as between sessions), else none.
@@ -41096,7 +41235,7 @@ function setSheetExercise(row){
   // A set added with "+ Add set" has no owner label: the exercise's header names it.
   const exName = head && head.querySelector('.ex-name');
   const name = ((row.querySelector('.set-row-owner') || {}).textContent || '').trim()
-    || (exName && exName.firstChild ? exName.firstChild.textContent.trim() : '');
+    || (exName ? (exName.dataset.name || (exName.firstChild ? exName.firstChild.textContent : '')).trim() : ''); // v3.855: data-name (a tail span holds the last word)
   return {name, sets: presc ? presc.textContent.trim() : ''};
 }
 // v3.743 (BL-117): with both weights known, the cue states the real drop,
@@ -58570,6 +58709,7 @@ function openRecapSheet(m){
   shareBtn.parentNode.replaceChild(fresh, shareBtn);
   fresh.hidden = !m.share;
   if(m.share){ preloadShareCardFont(); fresh.addEventListener('click', () => shareCelebrationCard(m.share, 'recapShare')); }
+  if(typeof paintSheetCardPreview === 'function') paintSheetCardPreview(document.getElementById('recapCard'), m.share, false); // v3.854 (UX-90); guarded for suites' sandboxes
   sheet.classList.add('active');
   setTimeout(() => { const d = document.getElementById('recapDone'); if(d && sheet.classList.contains('active')) d.focus({preventScroll: true, focusVisible: false}); }, 0);
 }

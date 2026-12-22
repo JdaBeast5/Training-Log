@@ -564,6 +564,9 @@ function buildDuoStates(){
   // The 8-week streak milestone as it opens on load: the one state where
   // check 6 (#celebrateBanner inside the right column, D8) has a banner to measure.
   both(th => `tday-milestone-${th}-duo`, { view: 'today', storage: {} });
+  // v3.854 (UX-90): the finish sheet and the weekly recap as their two-page spread.
+  both(th => `finish-${th}-duo`, { view: 'today', finish: true });
+  both(th => `recap-${th}-duo`, { view: 'today', recap: true, storage: { ...SEEN_MILESTONE, 'week-streak-last-celebrated': '8' } });
   return states;
 }
 
