@@ -179,7 +179,7 @@ async function bootApp(extra = {}){
       rowLabel: (document.querySelector('#exerciseList .ex-rir') || {}).textContent || null,
       listNote: (document.querySelector('#exerciseList .ex-row-note') || {}).textContent || null,
       groups: document.querySelectorAll('#exerciseList .round-group').length,
-      groupNames: [...document.querySelectorAll('#exerciseList .round-group .ex-name')].map(e => e.firstChild.textContent.trim())}));
+      groupNames: [...document.querySelectorAll('#exerciseList .round-group .ex-name')].map(e => (e.dataset.name || e.firstChild.textContent).trim())})); // v3.855: the full name (a tail span holds the last word)
     r.errors = errors;
     await context.close();
     return r;

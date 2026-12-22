@@ -94,7 +94,7 @@ test('review fix (Chromium): the swapped row says why, and its swap sheet never 
     await page.goto(origin + '/index.html', {waitUntil: 'load'});
     await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
     await page.evaluate(async () => { activeDay = 'd4'; await renderWorkout(); });
-    const r = await page.evaluate(() => ({names: [...document.querySelectorAll('#exerciseList .ex-name')].map(e => e.firstChild.textContent.trim()),
+    const r = await page.evaluate(() => ({names: [...document.querySelectorAll('#exerciseList .ex-name')].map(e => (e.dataset.name || e.firstChild.textContent).trim()), // v3.855: data-name
       tag: [...document.querySelectorAll('#exerciseList .sub-tag')].map(e => e.textContent.trim())}));
     assert.ok(r.names.includes('Single-Leg RDL') && !r.names.includes('Jefferson Curl'), JSON.stringify(r.names));
     assert.ok(r.tag.some(t => /Swapped from Jefferson Curl \(osteoporosis in your profile\)/.test(t)), JSON.stringify(r.tag));

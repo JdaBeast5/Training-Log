@@ -1706,6 +1706,7 @@
      actions' owner label — was four colours (yellow, green, blue, purple)
      competing with the set chips for attention. */
   .ex-name .super-tag{font-size:12px; font-weight:400; color:var(--text-muted); display:block; font-family:var(--font-sans); font-variant-numeric:tabular-nums; margin-top:2px;}
+  .ex-name-tail{white-space:nowrap;} /* v3.855: the last word and the swap glyph wrap together */
   .ex-swap-icon{display:inline-block; font-size:12px; color:var(--text-3); opacity:1; margin-left:2px; padding:6px 4px; margin-block:-6px; cursor:pointer;}
   .ex-delete-custom-btn{
     flex:0 0 auto; background:none; border:none; color:var(--text-muted); font-size:0;
@@ -8570,7 +8571,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.854';
+const APP_VERSION = '3.855';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11002,6 +11003,9 @@ const WHATS_NEW = {
   ]},
   '3.854': { headline: 'Your finish and weekly recap, on two pages', points: [
     'With your phone open, the end-of-workout summary and the weekly recap now fill both sides: your result on the left, what\'s next on the right, beside a preview of the card Share will send. Everything fits on screen, buttons included. On a closed phone nothing changes.',
+  ]},
+  '3.855': { headline: 'Long exercise names wrap neatly', points: [
+    'A long exercise name like Bottoms-Up Kettlebell Carry now wraps between its words, and the swap icon stays beside the last word instead of dropping onto a line of its own.',
   ]},
 };
 
@@ -35988,6 +35992,18 @@ function getExerciseIcon(exName, category){
 // The escaping pass found the two in Care and Learn; this one was only found
 // because the assertion counted rather than checking the two it knew about.
 // Same treatment: cues are text, iconSvg is markup, query is already encoded.
+// v3.855 (owner 2026-12-21: "Fix it", the swap glyph alone on a line under
+// "Bottoms-Up Kettlebell Carry"): the name's last word and the swap glyph wrap
+// as one, so a long name breaks between its words and the glyph stays beside
+// it. The full name is on .ex-name's data-name for readers.
+function exNameWithSwapHtml(name, swapIconHtml){
+  const n = String(name || '');
+  if(!swapIconHtml) return escapeHtml(n);
+  const m = n.match(/^([\s\S]*\s)?(\S+)$/);
+  if(!m) return escapeHtml(n) + swapIconHtml;
+  return `${escapeHtml(m[1] || '')}<span class="ex-name-tail">${escapeHtml(m[2])}${swapIconHtml}</span>`;
+}
+
 function buildDetailsHtml(ex, named){
   const info = exerciseInfo[ex.name];
   if(!info) return '';
@@ -36870,7 +36886,7 @@ async function renderWorkout(){
         <input type="checkbox" data-idx="${i}" ${checked} aria-label="Mark ${escapeHtml(ex.name)} complete">
         ${thumbHtml}
         <div class="ex-name-wrap">
-          <div class="ex-name ${completed[i]?'done':''} ${hasSubs ? 'ex-name-swappable' : ''}">${escapeHtml(ex.name)}${swapIconHtml}${focusHtml}${subTagHtml}${ex.isCustom ? '<span class="super-tag custom-tag">Custom</span>' : ''}</div>
+          <div class="ex-name ${completed[i]?'done':''} ${hasSubs ? 'ex-name-swappable' : ''}" data-name="${escapeHtml(ex.name)}">${exNameWithSwapHtml(ex.name, swapIconHtml)}${focusHtml}${subTagHtml}${ex.isCustom ? '<span class="super-tag custom-tag">Custom</span>' : ''}</div>
           ${ex.muscleAdjusted ? `<div class="ex-adjust-note">${escapeHtml(ex.muscleAdjusted.reason)}</div>` : ''}
           ${ex.note && String(ex.note).trim() ? `<div class="ex-adjust-note ex-row-note">${escapeHtml(Array.from(String(ex.note).trim()).slice(0, 140).join(''))}</div>` : ''}<!-- v3.815 (BL-139): the row's own note -->
         </div>
@@ -40869,7 +40885,7 @@ function renderSetChips(blockEl, glowRow){
     if(cb && sets) rangeFor[cb.dataset.idx] = (sets.textContent.split('×')[1] || '').trim();
   });
   // Named from the real headers (setAttribute needs no escaping).
-  const names = [...blockEl.querySelectorAll('.exercise .ex-name')].map(n => (n.firstChild && n.firstChild.textContent || '').trim()).filter(Boolean);
+  const names = [...blockEl.querySelectorAll('.exercise .ex-name')].map(n => (n.dataset.name || n.firstChild && n.firstChild.textContent || '').trim()).filter(Boolean); // v3.855: data-name (the tail span splits the text)
   strip.setAttribute('aria-label', 'Sets for ' + names.join(' and '));
   strip.innerHTML = '';
   // v3.850: in a superset or round group the chips are a grid, so the rounds
@@ -40896,7 +40912,7 @@ function renderSetChips(blockEl, glowRow){
       const presc = (blockEl.querySelector(`.exercise input[type=checkbox][data-idx="${ex}"]`) || {closest:()=>null}).closest('.exercise');
       const sets = presc && presc.querySelector('.ex-sets > span') ? presc.querySelector('.ex-sets > span').textContent : '';
       // v3.765 (BL-42): on an Olympic lift, today's misses decide first.
-      const exName = presc && presc.querySelector('.ex-name') ? (presc.querySelector('.ex-name').firstChild || {}).textContent : '';
+      const exName = presc && presc.querySelector('.ex-name') ? (presc.querySelector('.ex-name').dataset.name || (presc.querySelector('.ex-name').firstChild || {}).textContent) : ''; // v3.855: data-name
       const miss = presc && presc.dataset.olyBand ? olyMissAdvice(doneFor[ex] || [], sets, (exName || '').trim()) : null;
       if(miss){ if(miss.weight != null){ v.weight = trimUnitNum(miss.weight); v.trend = 'down'; } v.why = miss.why; v.suggested = true; }
       // v3.846 (BL-158): on a kettlebell, "go up" is the next owned bell within reach (as between sessions), else none.
@@ -41219,7 +41235,7 @@ function setSheetExercise(row){
   // A set added with "+ Add set" has no owner label: the exercise's header names it.
   const exName = head && head.querySelector('.ex-name');
   const name = ((row.querySelector('.set-row-owner') || {}).textContent || '').trim()
-    || (exName && exName.firstChild ? exName.firstChild.textContent.trim() : '');
+    || (exName ? (exName.dataset.name || (exName.firstChild ? exName.firstChild.textContent : '')).trim() : ''); // v3.855: data-name (a tail span holds the last word)
   return {name, sets: presc ? presc.textContent.trim() : ''};
 }
 // v3.743 (BL-117): with both weights known, the cue states the real drop,

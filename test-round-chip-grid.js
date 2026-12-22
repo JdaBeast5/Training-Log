@@ -54,7 +54,7 @@ async function readDay(browser, origin, program, day){
   const blocks = await page.evaluate(() => [...document.querySelectorAll('#exerciseList .superset-pair')].map(b => ({
     kind: b.dataset.groupKind || 'superset',
     members: [...b.querySelectorAll(':scope > .superset-member')].map(m => m.dataset.exIdx),
-    names: [...b.querySelectorAll(':scope > .superset-member .ex-name')].map(n => (n.firstChild.textContent || '').trim()),
+    names: [...b.querySelectorAll(':scope > .superset-member .ex-name')].map(n => (n.dataset.name || n.firstChild.textContent || '').trim()), // v3.855: data-name
     chips: [...b.querySelectorAll(':scope > .set-chips .set-chip')].map(c => { const r = c.getBoundingClientRect(); return {ex: c.dataset.exIdx, set: Number(c.dataset.setIdx), top: Math.round(r.top), left: Math.round(r.left), w: r.width, tag: !!c.querySelector('.set-chip-tag')}; }),
     stripWidth: b.querySelector(':scope > .set-chips').getBoundingClientRect().width,
     summaries: [...b.querySelectorAll('.ex-details > summary')].map(s => s.textContent.trim()),
