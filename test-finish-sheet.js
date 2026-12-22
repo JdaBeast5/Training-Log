@@ -421,7 +421,11 @@ test('UX-22 criterion 4: no :focus-only ring on the finish sheet\'s Done; it is 
   assert.deepStrictEqual(bad.map(r => r.selectorText), []);
   // 2026-11-25 (v3.662, UX-41): every sheet's Done is in the ink now, so the finish
   // sheet's own override went: the base rule carries it (test-ink-affordances.js).
-  assert.ok(!rules.some(r => r.selectorText === '.finish-sheet .sub-modal-close'), 'the override is gone');
+  // 2026-12-22 (v3.854, UX-90): an open-posture rule places Done on the right page (position only), so the check
+  // is that no rule colours it.
+  const closeRules = rules.filter(r => r.selectorText === '.finish-sheet .sub-modal-close');
+  assert.ok(closeRules.every(r => !r.style.getPropertyValue('color')), 'the override is gone: nothing colours the finish sheet\'s Done');
+  assert.ok(closeRules.every(r => r.style.getPropertyValue('position') === 'absolute'), 'anchor: the only such rule is UX-90\'s placement (' + closeRules.length + ')');
   assert.strictEqual(rules.find(r => r.selectorText === '.sub-modal-close').style.getPropertyValue('color'), 'var(--text)');
   const ui = mount();
   let opts = null;
