@@ -9007,7 +9007,8 @@ The owner's two phone screenshots of Today resting: "is the color difference at 
   2. **A carry's record:** the heaviest load over the prescribed distance. **Recommended.** The alternative is a load × distance "work" number.
   3. **Timed loaded holds** (Farmer's 3×30s and so on): keep them out of e1RM and records too, in the same change (their seconds sit in the reps box today). **Recommended.** They keep their seconds field; only the strength maths ignores them.
 - **Stored data:** a new use of the set's existing `distance` field on carry rows (Change 3). It needs the owner's own "Go" typed in the builder session before it's built.
-- **Status:** needs-owner (scoped 2026-12-22, against v3.853). It becomes `ready` when the owner approves this scope, answers the three questions, and gives his own "Go" in the builder session for the stored-data change. Not slotted. Suggested slot: after UX-90 and the swap-icon fix.
+- **Owner's answers (2026-12-22, relayed by the coordinator):** 1. "Leave as typed": no migration, and old carry logs stop counting toward e1RM, records and rep volume. 2. "Heaviest load": a carry's record is the heaviest load over the prescribed distance. 3. "Fix together": timed loaded holds are kept out of the strength maths in the same change.
+- **Status:** needs-owner (scoped 2026-12-22, against v3.853; scope answered 2026-12-22). It becomes `ready` once the owner gives his own "Go" typed in the builder session for the stored-data change (the relay isn't that Go). Not slotted. Suggested slot: after UX-90 and the swap-icon fix.
 
 ## Hybrid Movement: kettlebells, full range and athleticism (exercise-auditor, 2026-12-13, against v3.798)
 
