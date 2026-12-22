@@ -2196,4 +2196,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.855 (PR #490, stacked on #489):** the swap icon stays beside a long name; full name on .ex-name data-name. Unverified: iOS wrapping.
 - **v3.856 BL-157 (PR #493):** carries and timed holds out of e1RM, volume and records; "yd"/"m" box; "Heaviest carry yet". No stored-data change (owner chose the simple way). Known limit: by name.
 - **v3.857 ENG-1 (PR #496, stacked on #495):** restore under quota fails honestly, no reload. Next: ENG-2 (needs the owner's Go here).
-- **v3.858 ENG-4 (stacked on #496):** the content files are precached and network-first; offline after an update boots. Test drives the real sw.js in Chromium. Unverified in iOS Safari. Also on #496: numbers and true/false in a backup restore as text (review fix).
+- **v3.858 ENG-4 (PR #497, stacked on #496):** the content files are precached and network-first; offline after an update boots. Test drives the real sw.js in Chromium. Unverified in iOS Safari. Also on #496: numbers and true/false in a backup restore as text (review fix).
