@@ -26,7 +26,7 @@ const src = readIndexSource();
 const getCyclePhaseNutritionInsightSrc = extractFunction(src, 'getCycleInsight');
 const isCycleTrackingEnabledSrc = extractFunction(src, 'isCycleTrackingEnabled');
 const cyclePhasesSrc = extractConst(src, 'CYCLE_PHASES');
-const computeCyclePhaseSrc = extractFunction(src, 'computeCyclePhase');
+const computeCyclePhaseSrc = (extractFunction(src, 'parseDateKey') + '\n' + extractFunction(src, 'daysBetween') + '\n' + extractFunction(src, 'computeCyclePhase')) /* v3.860 ENG-6: daysBetween */;
 const getTodayKeySrc = extractFunction(src, 'getTodayKey');
 // 2026-10-26 (v3.383): each row is a swipe item that hides until tomorrow, so
 // the renderer brings its hidden-rows store and the shared swipe row with it.

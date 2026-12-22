@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.859';
+const APP_VERSION = '3.860';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11019,6 +11019,9 @@ const WHATS_NEW = {
   ]},
   '3.859': { headline: 'Back the next day, logging to the right day', points: [
     'If the app stayed open overnight, coming back to it the next day now logs to today. Before, sets went to yesterday while the screen still said "Today", and the rest timer didn\'t start. A day you picked on purpose stays picked.',
+  ]},
+  '3.860': { headline: 'Day counts survive the clock change', points: [
+    'From March to November, the training block\'s week, the cycle day and the check-in and weigh-in reminders ran one day behind, because of the daylight-saving change. They now count whole days.',
   ]},
 };
 
@@ -17105,6 +17108,12 @@ function dateKeyMinusDays(key, n){
 function parseDateKey(dateKey){
   return new Date(dateKey+'T00:00:00');
 }
+// v3.860 (ENG-6): whole days from one date key to another. Rounded, not floored:
+// local midnights are 23 or 25 hours apart across a daylight-saving change, so a
+// floor ran a day behind from March to November.
+function daysBetween(fromKey, toKey){
+  return Math.round((parseDateKey(toKey) - parseDateKey(fromKey)) / 86400000);
+}
 function formatDate(date, opts){
   return date.toLocaleDateString('en-US', opts);
 }
@@ -17683,10 +17692,9 @@ async function getStaleRestingRegionInsight(){
     if(res && res.value) since = JSON.parse(res.value);
   }catch(e){ return null; }
 
-  const today = new Date(getTodayKey()+'T00:00:00');
   const stale = regions.filter(r=>{
     if(!since[r]) return false;
-    const days = Math.floor((today - new Date(since[r]+'T00:00:00'))/86400000);
+    const days = daysBetween(since[r], getTodayKey());
     return days >= STALE_RESTING_DAYS;
   });
   if(!stale.length) return null;
@@ -17702,7 +17710,7 @@ async function getWeighInReminderInsight(){
   const entries = await fetchAllWeightEntries();
   if(!entries.length) return null;
   const sorted = [...entries].sort((a,b)=> new Date(b.date+'T00:00:00') - new Date(a.date+'T00:00:00'));
-  const daysSince = Math.floor((new Date(getTodayKey()+'T00:00:00') - new Date(sorted[0].date+'T00:00:00'))/86400000);
+  const daysSince = daysBetween(sorted[0].date, getTodayKey());
   if(daysSince < STALE_WEIGHIN_DAYS) return null;
   return `<b>Weigh-in reminder:</b> It's been ${daysSince} days since your last weight log — logging one keeps your Goal Progress Check accurate.`;
 }
@@ -18718,8 +18726,7 @@ async function getMesocycleWeek(){
     if(res && res.value) startDate = res.value;
   }catch(e){}
   const start = new Date(startDate+'T00:00:00');
-  const today = new Date(getTodayKey()+'T00:00:00');
-  const daysSince = Math.max(0, Math.floor((today-start)/86400000));
+  const daysSince = Math.max(0, daysBetween(startDate, getTodayKey()));
   const completedBlocks = Math.floor(daysSince/7);
   if(completedBlocks === 0) return 1;
   let dates = [];
@@ -50475,9 +50482,7 @@ const CYCLE_PHASES = [
 
 // [CYCLE TRACKING] --------------------------------------------------------------
 function computeCyclePhase(lastPeriodStr, cycleLength){
-  const last = new Date(lastPeriodStr+'T00:00:00');
-  const today = new Date(getTodayKey()+'T00:00:00');
-  const daysSince = Math.floor((today - last) / 86400000);
+  const daysSince = daysBetween(lastPeriodStr, getTodayKey());
   const dayInCycle = ((daysSince % cycleLength) + cycleLength) % cycleLength + 1; // 1-indexed, handles dates before "last period" too
 
   const ovulationDay = Math.max(10, cycleLength - 14); // luteal phase is ~14 days regardless of total cycle length

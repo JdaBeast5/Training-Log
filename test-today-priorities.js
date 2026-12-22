@@ -74,7 +74,7 @@ test('REAL invocation (v3.382): the cycle phase is one row carrying both its tra
   const { window } = runJsdom('', `
     window.storage = { get: async k => k === 'cycle-data' ? { value: JSON.stringify({ lastPeriod: '${last}', cycleLength: 28 }) } : null };
     function isCycleTrackingEnabled(){ return true; }
-  `, [extractConst(src, 'CYCLE_PHASES'), extractFunction(src, 'getTodayKey'), extractFunction(src, 'computeCyclePhase'), extractFunction(src, 'getCycleInsight')]);
+  `, [extractConst(src, 'CYCLE_PHASES'), extractFunction(src, 'getTodayKey'), (extractFunction(src, 'parseDateKey') + '\n' + extractFunction(src, 'daysBetween') + '\n' + extractFunction(src, 'computeCyclePhase')) /* v3.860 ENG-6: daysBetween */, extractFunction(src, 'getCycleInsight')]);
   const row = await window.getCycleInsight();
   assert.strictEqual((row.match(/Luteal Phase/g) || []).length, 1, 'the phase is named once');
   // v3.533 (BL-13): the training advice is the evidence line, not phase-based training.

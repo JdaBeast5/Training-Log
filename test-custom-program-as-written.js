@@ -88,7 +88,7 @@ async function deloadFor(program, manual){
     const __s = ${JSON.stringify(store)};
     window.storage = { get: async k => { if(k in __s) return {value: __s[k]}; throw new Error('no key'); } };
     function getTodayKey(){ return ${JSON.stringify(dayKey(0))}; }
-  `, [...MOD, extractFunction(src, 'getMesocycleWeek'), extractFunction(src, 'isDeloadWeek'),
+  `, [...MOD, (extractFunction(src, 'parseDateKey') + '\n' + extractFunction(src, 'daysBetween') + '\n' + extractFunction(src, 'getMesocycleWeek')) /* v3.860 ENG-6: daysBetween */, extractFunction(src, 'isDeloadWeek'),
     'window.__w = getMesocycleWeek; window.__d = isDeloadWeek;']);
   return { week: await window.__w(), deload: await window.__d() };
 }

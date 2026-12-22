@@ -14,7 +14,7 @@ const src = readIndexSource();
 const chunks = [
   extractFunction(src, 'getTodayKey'),
   extractConst(src, 'CYCLE_PHASES'),
-  extractFunction(src, 'computeCyclePhase'),
+  (extractFunction(src, 'parseDateKey') + '\n' + extractFunction(src, 'daysBetween') + '\n' + extractFunction(src, 'computeCyclePhase')) /* v3.860 ENG-6: daysBetween */,
 ];
 
 function dateOffset(days){
