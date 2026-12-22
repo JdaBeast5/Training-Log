@@ -9747,7 +9747,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **QA-4** stops the quick start writing a goal nobody picked, into the same `bodyGoal` field. The gym programs read the saved goal, which comes from the same profile key.
 - **Repairing entries already stored wrong** would be a stored-data change. That means distances logged under the "m" label, and "Lean & Toned" already saved by the quick start. It isn't in these cards. QA-R: the owner said "Leave them", so there's no migration.
 
-### QA-1: The distance box names the unit it stores
+### QA-1: The distance box names the unit it stores — **done (v3.863, PR pending)**
 - **Why:** QA-1, re-verified.
   - The cover's distance field (`#upNextDistanceUnit`, about line 6594) and every exercise's inline logger (`exLoggerHtml`, about 40711) hard-code the label `m`. `fillSetLogger` relabels the reps box but never the distance one.
   - The typed value is read in `distanceUnit` (`mi` by default, `km` if chosen), so 5 under "m" is stored as 8046.72 m (5 miles).
