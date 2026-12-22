@@ -109,4 +109,52 @@ test('review: a day picked on purpose after midnight (Today, then Previous) surv
   assert.strictEqual(r.after.date, '2026-11-02', 'still Monday, as picked');
 });
 
+// A day of hides, resumes and focus events; returns the log date at the end.
+async function sequence(openAt, steps, {schedule = false} = {}){
+  const { chromium } = require('playwright');
+  const server = await serve();
+  const browser = await chromium.launch();
+  try{
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const seed = {};
+    for(const [k, v] of Object.entries(FIX)) seed[k] = v === '__APP_VERSION__' ? APP_VERSION : v;
+    Object.assign(seed, {[NS + 'active-view']: 'today', [NS + 'weekly-recap-seen']: '2026-11-02'});
+    const context = await browser.newContext({viewport: {width: 402, height: 874}, serviceWorkers: 'block', reducedMotion: 'reduce', timezoneId: 'America/New_York'});
+    await context.route('**/*', r => (r.request().url().startsWith(origin) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
+    await context.addInitScript(s => { try{ if(!sessionStorage.getItem('__seeded')){ localStorage.clear(); for(const k of Object.keys(s)) localStorage.setItem(k, s[k]); sessionStorage.setItem('__seeded', '1'); } sessionStorage.setItem('launch-played', '1'); }catch(e){} }, seed);
+    const page = await context.newPage();
+    await page.clock.install({time: new Date(openAt)});
+    await page.goto(origin + '/index.html', {waitUntil: 'load'});
+    await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
+    // A routine with a weekday schedule (BL-138): Monday d1, Tuesday d2.
+    if(schedule) await page.evaluate(() => { const def = programs[activeProgram]; def.schedule = {mode: 'weekdays', week: ['d1', 'd2', null, null, null, null, null]}; });
+    const vis = v => page.evaluate(v => { Object.defineProperty(document, 'visibilityState', {value: v, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); }, v);
+    for(const st of steps){
+      if(st.at) await page.clock.setSystemTime(new Date(st.at));
+      if(st.do === 'hide') await vis('hidden');
+      if(st.do === 'show') await vis('visible');
+      if(st.do === 'focus') await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await page.clock.runFor(300);
+    }
+    return await page.evaluate(() => ({date: selectedLogDate, day: activeDay}));
+  }finally{ await browser.close(); server.close(); }
+}
+
+test('review (v3.861): a short resume just past midnight doesn\'t leave the date stuck; the next long resume that day moves it', async (assert)=>{
+  const date = await sequence('2026-11-03T04:50:00Z', [ // 23:50 Mon
+    {do: 'hide', at: '2026-11-03T05:05:00Z'}, {do: 'show', at: '2026-11-03T05:10:00Z'}, // 00:05 to 00:10 Tue: the session keeps Monday
+    {do: 'hide', at: '2026-11-03T05:30:00Z'}, {do: 'show', at: '2026-11-03T23:00:00Z'}, // 00:30 to 18:00 Tue
+  ], {schedule: true});
+  assert.strictEqual(date.date, '2026-11-03');
+  assert.strictEqual(date.day, 'd2', 'and Tuesday\'s scheduled workout opens (the schedule ran)');
+});
+
+test('review (v3.861): a focus past midnight in a session that never hid doesn\'t read an old hide time', async (assert)=>{
+  const date = await sequence('2026-11-02T18:00:00Z', [ // 13:00 Mon
+    {do: 'hide', at: '2026-11-02T19:00:00Z'}, {do: 'show', at: '2026-11-02T22:00:00Z'}, // hidden 14:00 to 17:00 Mon
+    {do: 'focus', at: '2026-11-03T05:20:00Z'}, // 00:20 Tue, still in the session, never hidden since
+  ]);
+  assert.strictEqual(date.date, '2026-11-02', 'the session keeps Monday');
+});
+
 run();
