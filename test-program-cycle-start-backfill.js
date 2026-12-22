@@ -89,7 +89,7 @@ async function meso({today, dates, manual = false, noStart = false}){
     const __s = ${JSON.stringify(store)};
     window.storage = { get: async k => { if(k in __s) return {value: __s[k]}; throw new Error('no key'); } };
     function getTodayKey(){ return ${JSON.stringify(dayKey(today))}; }
-  `, ['const DELOAD_CYCLE_WEEKS = 5;', extractFunction(src, 'getMesocycleWeek'),
+  `, ['const DELOAD_CYCLE_WEEKS = 5;', (extractFunction(src, 'parseDateKey') + '\n' + extractFunction(src, 'daysBetween') + '\n' + extractFunction(src, 'getMesocycleWeek')) /* v3.860 ENG-6: daysBetween */,
     // 2026-11-30 (v3.704, BL-88): isDeloadWeek reads customRunsAsWritten(activeProgram); a built-in program here.
     "var activeProgram = 'strength'; var programs = {};", extractConst(src, 'VOLUME_MODIFIER_PROGRAMS'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
     extractFunction(src, 'isCustomProgramKey'), extractFunction(src, 'volumeModifiersApply'), extractFunction(src, 'customRunsAsWritten'),
