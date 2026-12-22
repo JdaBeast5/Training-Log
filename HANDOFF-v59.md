@@ -2193,3 +2193,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.852 (PR, owner's bug report):** the tab bar stuck partway up after the keyboard (an iOS Home Screen bug). healViewport re-measures (probe, then body reflow) once the keyboard settles. Unverified on device; pane-scroll and focus restore are WebKit safety nets that Chromium can't exercise.
 - **v3.853 UX-124 (PR, stacked on #486):** hold − or + to keep stepping (owner request, relayed). Unverified: touch slide-off on iPhone, timings' feel.
 - **v3.854 UX-90 (PR #489):** the finish sheet and weekly recap as a two-page spread on the open phone. Unverified on the Duo (951×669 inferred) and in iOS Safari (:has, display:contents).
+- **v3.855 (PR #490, stacked on #489):** the swap icon stays beside a long name; full name on .ex-name data-name. Unverified: iOS wrapping.
