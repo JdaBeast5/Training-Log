@@ -48,7 +48,10 @@ async function poll(page, fn, label, ms = 20000){
 }
 const booted = page => page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
 
-test('an update: online the shell and its content come from the same build; offline after the update, the app still starts', async (assert)=>{
+// mode 'button': the user taps Reload now online, then goes offline.
+// mode 'closed': the app is closed while the update waits and opened again offline,
+// so the new build's content can only come from its install (the precache).
+async function scenario(assert, mode){
   const { chromium } = require('playwright');
   BUILD = 'A';
   const server = await serve();
@@ -85,25 +88,38 @@ test('an update: online the shell and its content come from the same build; offl
     const online = await page.evaluate(() => ({app: APP_VERSION, content: window.__contentBuild}));
     assert.deepStrictEqual(online, {app: '9.999', content: 'B'}, 'the shell and its content are the same build while the update waits');
 
-    // "Reload now" (the app's own banner): the waiting worker takes over, the old
-    // cache is deleted, and the page reloads onto build B. Then the device goes offline.
-    await page.waitForSelector('#updateReloadBtn', {timeout: 20000});
-    await Promise.all([page.waitForEvent('load', {timeout: 20000}), page.click('#updateReloadBtn')]);
-    await booted(page);
-    await poll(page, async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active && !r.waiting) && (await caches.keys()).filter(k => /^training-log-v/.test(k)).length === 1; }, 'worker B active, old cache gone');
-    await page.waitForTimeout(500);
+    if(mode === 'button'){
+      // "Reload now" (the app's own banner): the waiting worker takes over, the old
+      // cache is deleted, and the page reloads onto build B. Then the device goes offline.
+      await page.waitForSelector('#updateReloadBtn', {timeout: 20000});
+      await Promise.all([page.waitForEvent('load', {timeout: 20000}), page.click('#updateReloadBtn')]);
+      await booted(page);
+      await poll(page, async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active && !r.waiting) && (await caches.keys()).filter(k => /^training-log-v/.test(k)).length === 1; }, 'worker B active, old cache gone');
+      await page.waitForTimeout(500);
+    }
     await context.setOffline(true);
     errors.length = 0;
-    await page.reload({waitUntil: 'load'});
+    if(mode === 'button') await page.reload({waitUntil: 'load'});
+    else{
+      // The last tab closes, so the waiting worker activates (and deletes the old cache).
+      await page.close(); await new Promise(r => setTimeout(r, 1500));
+      page = await context.newPage();
+      page.on('pageerror', e => errors.push(String(e.message || e)));
+      await page.goto(origin + '/index.html', {waitUntil: 'load'}).catch(() => {});
+    }
     await booted(page);
-    const offline = await page.evaluate(() => ({app: APP_VERSION, content: window.__contentBuild, exercises: document.querySelectorAll('#exerciseList .exercise').length, caches: null}));
+    const offline = await page.evaluate(() => ({app: APP_VERSION, content: window.__contentBuild, today: (()=>{ const v = document.getElementById('todayView'); return !!v && v.offsetHeight > 0 && v.innerText.trim().length > 0; })(), caches: null}));
     offline.caches = await page.evaluate(async () => (await caches.keys()).filter(k => /^training-log-v/.test(k)));
     assert.deepStrictEqual(offline.caches, ['training-log-v9.999'], 'anchor: only the new build\'s cache is left');
     assert.strictEqual(offline.app, '9.999');
     assert.strictEqual(offline.content, 'B', 'offline, the content comes from the new build\'s cache');
+    assert.strictEqual(offline.today, true, 'Today renders offline');
     assert.deepStrictEqual(errors, [], 'no boot error offline (was "POSE_DETAILS is not defined")');
     await context.close();
   }finally{ await browser.close(); server.close(); }
-});
+}
+
+test('an update: online the shell and its content come from the same build; after "Reload now", offline, the app still starts', assert => scenario(assert, 'button'));
+test('an update waits, the app is closed and reopened offline: the new build starts with its own precached content', assert => scenario(assert, 'closed'));
 
 run();
