@@ -1,0 +1,468 @@
+{
+ "appVersion": "3.853",
+ "finish": {
+  "model": {
+   "key": "2026-11-02|d1",
+   "day": "Upper · Strength",
+   "sets": 2,
+   "planned": 40,
+   "lifts": 1,
+   "minutes": 14,
+   "best": {
+    "name": "Bench Press",
+    "weight": 185,
+    "reps": 5,
+    "type": "weight",
+    "prior": {
+     "weight": 182.5,
+     "reps": 5,
+     "date": "2026-10-26"
+    }
+   },
+   "next": [
+    {
+     "name": "Bench Press",
+     "weight": 185,
+     "reps": 5,
+     "reason": "hold",
+     "words": "Hold until every set reaches the top of the range."
+    }
+   ],
+   "share": {
+    "icon": "flag",
+    "headline": "SESSION COMPLETE",
+    "stats": [
+     {
+      "value": "2",
+      "label": "SETS"
+     },
+     {
+      "value": "1",
+      "label": "LIFTS"
+     },
+     {
+      "value": "14",
+      "label": "MIN"
+     },
+     {
+      "value": "1",
+      "label": "PRS"
+     }
+    ],
+    "kind": "session",
+    "dayId": "d1",
+    "bib": {
+     "number": 33,
+     "milestone": 0,
+     "program": "Strength & Size",
+     "week": 4,
+     "weeks": 5,
+     "dateLabel": "Mon, Nov 2",
+     "sets": "2",
+     "lifts": "1",
+     "minutes": "14",
+     "lead": {
+      "name": "Bench Press",
+      "reps": [
+       "5",
+       "5"
+      ],
+      "weightLabel": "185 lb",
+      "unit": "lb",
+      "note": "Hold until every set reaches the top of the range.",
+      "stepUp": null,
+      "plates": [
+       45,
+       25
+      ],
+      "bar": 45,
+      "remainder": 0,
+      "history": [
+       {
+        "date": "2026-09-07",
+        "w": 165,
+        "label": "Sep 7"
+       },
+       {
+        "date": "2026-09-14",
+        "w": 170,
+        "label": "Sep 14"
+       },
+       {
+        "date": "2026-09-21",
+        "w": 170,
+        "label": "Sep 21"
+       },
+       {
+        "date": "2026-09-28",
+        "w": 175,
+        "label": "Sep 28"
+       },
+       {
+        "date": "2026-10-05",
+        "w": 175,
+        "label": "Oct 5"
+       },
+       {
+        "date": "2026-10-12",
+        "w": 175,
+        "label": "Oct 12"
+       },
+       {
+        "date": "2026-10-19",
+        "w": 180,
+        "label": "Oct 19"
+       },
+       {
+        "date": "2026-10-26",
+        "w": 182.5,
+        "label": "Oct 26"
+       }
+      ],
+      "stepToday": {
+       "w": 185,
+       "reps": "5"
+      }
+     },
+     "items": [
+      {
+       "name": "Bench Press",
+       "value": "185 × 5",
+       "weighted": true
+      }
+     ],
+     "unit": "lb",
+     "run": null
+    }
+   },
+   "clinical": false,
+   "number": 33,
+   "milestone": 0,
+   "dateKey": "2026-11-02"
+  },
+  "shown": "Session complete\nDone\nUpper · Strength\nNo. 33 · your 33rd training day on the log\nHeaviest weight yet · Bench Press\n185\nlb\n×5\n+2.5 lb on your best, 182.5 lb × 5 on Mon, Oct 26\n45 · 25 each side\n2/40\nSets\n1\nLifts\n14\nMinutes\nNext time\nBench Press\nHold until every set reaches the top of the range.\n185 lb × 5\nShare\nDone\nPin on a photo",
+  "card": {
+   "style": "poster",
+   "styles": [
+    "Poster",
+    "Plates",
+    "Steps",
+    "Receipt"
+   ],
+   "file": "renders/finish-share-card.png"
+  }
+ },
+ "audit": {
+  "finish-before-dark.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": [
+    {
+     "t": "Share",
+     "top": 650.6,
+     "bottom": 669.6
+    },
+    {
+     "t": "Done",
+     "top": 649.6,
+     "bottom": 670.6
+    },
+    {
+     "t": "Pin on a photo",
+     "top": 709.1,
+     "bottom": 728.1
+    }
+   ],
+   "sheet": {
+    "l": 487.5,
+    "r": 867,
+    "t": 12,
+    "b": 623,
+    "scrollH": 750,
+    "clientH": 609
+   }
+  },
+  "finish-before-light.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": [
+    {
+     "t": "Share",
+     "top": 650.6,
+     "bottom": 669.6
+    },
+    {
+     "t": "Done",
+     "top": 649.6,
+     "bottom": 670.6
+    },
+    {
+     "t": "Pin on a photo",
+     "top": 709.1,
+     "bottom": 728.1
+    }
+   ],
+   "sheet": {
+    "l": 487.5,
+    "r": 867,
+    "t": 12,
+    "b": 623,
+    "scrollH": 750,
+    "clientH": 609
+   }
+  },
+  "recap-before-dark.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": [
+    {
+     "t": "Next:",
+     "top": 662.2,
+     "bottom": 681.2
+    },
+    {
+     "t": "Week 4 of 5 · Accumulation. One more set",
+     "top": 662.2,
+     "bottom": 681.2
+    },
+    {
+     "t": "Week 4 of 5 · Accumulation. One more set",
+     "top": 683.2,
+     "bottom": 702.2
+    },
+    {
+     "t": "Share",
+     "top": 736.2,
+     "bottom": 755.2
+    },
+    {
+     "t": "Done",
+     "top": 735.2,
+     "bottom": 756.2
+    }
+   ],
+   "sheet": {
+    "l": 487.5,
+    "r": 867,
+    "t": 12,
+    "b": 623,
+    "scrollH": 777,
+    "clientH": 609
+   }
+  },
+  "recap-before-light.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": [
+    {
+     "t": "Next:",
+     "top": 662.2,
+     "bottom": 681.2
+    },
+    {
+     "t": "Week 4 of 5 · Accumulation. One more set",
+     "top": 662.2,
+     "bottom": 681.2
+    },
+    {
+     "t": "Week 4 of 5 · Accumulation. One more set",
+     "top": 683.2,
+     "bottom": 702.2
+    },
+    {
+     "t": "Share",
+     "top": 736.2,
+     "bottom": 755.2
+    },
+    {
+     "t": "Done",
+     "top": 735.2,
+     "bottom": 756.2
+    }
+   ],
+   "sheet": {
+    "l": 487.5,
+    "r": 867,
+    "t": 12,
+    "b": 623,
+    "scrollH": 777,
+    "clientH": 609
+   }
+  },
+  "finish-spread-dark.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": []
+  },
+  "finish-spread-light.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": []
+  },
+  "recap-spread-dark.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": []
+  },
+  "recap-spread-light.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": []
+  },
+  "finish-spread-full-dark.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": []
+  },
+  "finish-spread-long-dark.png": {
+   "crease": [],
+   "inset": [],
+   "clipped": [],
+   "below": []
+  }
+ },
+ "recap": {
+  "model": {
+   "weekStartKey": "2026-10-26",
+   "end": "2026-11-01",
+   "program": "Strength & Size",
+   "strip": [
+    {
+     "id": "d1",
+     "label": "Day 1",
+     "sub": "Upper · Strength",
+     "plateNum": "25",
+     "plate": "p-red",
+     "ink": "red",
+     "state": "trained"
+    },
+    {
+     "id": "d2",
+     "label": "Day 2",
+     "sub": "Lower · Strength",
+     "plateNum": "20",
+     "plate": "p-blue",
+     "ink": "blue",
+     "state": "trained"
+    },
+    {
+     "id": "d3",
+     "label": "Day 3",
+     "sub": "Rest / Cardio",
+     "plateNum": "—",
+     "plate": "p-white",
+     "ink": "white",
+     "state": "rest"
+    },
+    {
+     "id": "d4",
+     "label": "Day 4",
+     "sub": "Upper · Hypertrophy",
+     "plateNum": "15",
+     "plate": "p-yellow",
+     "ink": "yellow",
+     "state": "trained"
+    },
+    {
+     "id": "d5",
+     "label": "Day 5",
+     "sub": "Lower · Hypertrophy",
+     "plateNum": "10",
+     "plate": "p-green",
+     "ink": "green",
+     "state": "trained"
+    },
+    {
+     "id": "d6",
+     "label": "Day 6",
+     "sub": "Active Recovery",
+     "plateNum": "5",
+     "plate": "p-off",
+     "ink": "off",
+     "state": "missed"
+    },
+    {
+     "id": "d7",
+     "label": "Day 7",
+     "sub": "Full Rest",
+     "plateNum": "OFF",
+     "plate": "p-off",
+     "ink": "off",
+     "state": "rest"
+    }
+   ],
+   "missed": [
+    {
+     "id": "d6",
+     "label": "Day 6",
+     "sub": "Active Recovery",
+     "plateNum": "5",
+     "plate": "p-off",
+     "ink": "off",
+     "state": "missed"
+    }
+   ],
+   "sessions": 4,
+   "planned": 5,
+   "sets": 71,
+   "minutes": 248,
+   "bests": [
+    {
+     "name": "Hip Thrust",
+     "label": "Heaviest weight yet",
+     "weight": 245,
+     "reps": 10
+    },
+    {
+     "name": "Leg Extension",
+     "label": "Best estimated 1RM yet",
+     "weight": 130,
+     "reps": 14
+    },
+    {
+     "name": "Bulgarian Split Squat",
+     "label": "Best estimated 1RM yet",
+     "weight": 50,
+     "reps": 12
+    }
+   ],
+   "title": "Week 3, done",
+   "next": "Week 4 of 5 · Accumulation. One more set on your first 2 compound lifts.",
+   "share": {
+    "icon": "flag",
+    "headline": "WEEK COMPLETE",
+    "stats": [
+     {
+      "value": "4",
+      "label": "WORKOUTS"
+     },
+     {
+      "value": "Strength & Size",
+      "label": "PROGRAM"
+     },
+     {
+      "value": "15",
+      "label": "PRs THIS WEEK"
+     }
+    ],
+    "kind": "week",
+    "dayId": "d5"
+   }
+  },
+  "shown": "Oct 26 – Nov 1 · Strength & Size\nDone\nWeek 3, done\n25\nD1\n20\nD2\n—\nD3\n15\nD4\n10\nD5\n5\nD6\nOFF\nD7\n\nDay 6's Active Recovery was skipped. Everything else ran as planned.\n\n4 / 5\nSessions\n71\nSets\n248 min\nTime\nNew records\nHip Thrust\nHeaviest weight yet\n245 lb × 10\nLeg Extension\nBest estimated 1RM yet\n130 lb × 14\nBulgarian Split Squat\nBest estimated 1RM yet\n50 lb × 12\n\nNext: Week 4 of 5 · Accumulation. One more set on your first 2 compound lifts.\n\nShare\nDone",
+  "card": {
+   "style": "week",
+   "styles": [],
+   "file": "renders/recap-share-card.png"
+  }
+ }
+}

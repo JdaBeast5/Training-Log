@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- UX-90 (design-vision §10.6 P1): the finish sheet as a two-page spread on the unfolded iPhone Duo.
+     Dev tooling only; nothing here is loaded by the app. Rendered by spread-render.js.
+     Geometry: 951x669 CSS px, the status column (right inset 84) and the home indicator (bottom 34), the crease at 50vw.
+     The markup is #finishSheet's own (index.html ~8242, filled as openFinishSheet fills it), plus the two page wrappers
+     and the card preview the proposal adds. Content: the harness fixture's session as the live sheet shows it
+     (renders/finish-before-*.png, spread-data.json), and the Poster card its Share makes (drawStoryCard).
+     ?theme=dark|light   ?v=fixture (default) | full (a full seven-lift Day 1 with no record: sample loads, for the fit check)
+     | long (the fixture with a long record figure, 227.5 lb x 12, for the fit check). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=951">
+<title>Platestep, finish sheet as a spread (UX-90)</title>
+<link rel="stylesheet" href="spread.css">
+</head>
+<body>
+<div class="sub-modal-overlay finish-sheet active" id="finishSheet" role="dialog" aria-modal="true" aria-labelledby="finishTitle">
+  <div class="sub-modal-sheet spread">
+    <div class="sheet-page sheet-page-l">
+      <div class="sub-modal-header">
+        <div class="sub-modal-title" id="finishTitle">Session complete</div>
+        <button type="button" class="sub-modal-close" id="finishClose" aria-label="Close the session summary">Done</button>
+      </div>
+      <div class="finish-day" id="finishDay">Upper · Strength</div>
+      <div class="finish-number" id="finishNumber">No. 33 · your 33rd training day on the log</div>
+      <div class="finish-best finish-flood" id="finishBest"><div class="finish-best-label">Heaviest weight yet · Bench Press</div>
+        <div class="finish-best-fig"><span class="finish-best-w">185</span><span class="finish-best-u">lb</span><span class="finish-best-x">×5</span></div>
+        <div class="finish-best-was">+2.5 lb on your best, 182.5 lb × 5 on Mon, Oct 26</div><div class="cover-bar"><svg viewBox="0 0 362 80" aria-hidden="true" focusable="false">
+        <rect class="bar-steel" x="1" y="34" width="117" height="12" rx="2"></rect><rect class="bar-steel" x="244" y="34" width="117" height="12" rx="2"></rect>
+        <rect class="bar-steel" x="116" y="36.5" width="130" height="7"></rect>
+        <rect class="bar-collar" x="110" y="26" width="8" height="28" rx="1"></rect><rect class="bar-collar" x="244" y="26" width="8" height="28" rx="1"></rect>
+        <rect class="bar-plate ink-blue" x="86.0" y="1.0" width="24.0" height="78" rx="3"></rect><rect class="bar-plate ink-blue" x="252.0" y="1.0" width="24.0" height="78" rx="3"></rect><rect class="bar-plate ink-green" x="67.0" y="7.0" width="19.0" height="66" rx="3"></rect><rect class="bar-plate ink-green" x="276.0" y="7.0" width="19.0" height="66" rx="3"></rect></svg><div class="cover-bar-cap"><span>45 · 25 each side</span></div></div></div>
+      <div class="finish-totals" id="finishTotals"><div class="finish-total"><div class="finish-total-v">2<small>/40</small></div><div class="finish-total-l">Sets</div></div><div class="finish-total"><div class="finish-total-v">1</div><div class="finish-total-l">Lifts</div></div><div class="finish-total"><div class="finish-total-v">14</div><div class="finish-total-l">Minutes</div></div></div>
+    </div>
+    <div class="sheet-page sheet-page-r">
+      <div class="finish-next" id="finishNext"><h3 class="finish-next-head">Next time</h3><div class="finish-next-row"><div class="finish-next-name">Bench Press<div class="finish-next-why">Hold until every set reaches the top of the range.</div></div><div class="finish-next-load">185 lb × 5</div></div></div>
+      <img class="finish-card" id="finishCard" src="renders/finish-share-card.png" alt="Poster card, as Share will send it" width="108" height="192">
+      <div class="finish-actions">
+        <button type="button" class="finish-share" id="finishShare">Share</button>
+        <button type="button" class="save-btn finish-done" id="finishDone">Done</button>
+      </div>
+      <button type="button" class="finish-share finish-photo" id="finishPhoto">Pin on a photo</button>
+    </div>
+  </div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.documentElement.dataset.theme = q.get('theme') || 'dark';
+document.body.style.setProperty('--behind', `url(renders/today-behind-${q.get('theme') || 'dark'}.png)`);
+const v = q.get('v');
+if(v === 'long'){
+  document.querySelector('.finish-best-w').textContent = '227.5';
+  document.querySelector('.finish-best-x').textContent = '×12';
+}
+if(v === 'full'){
+  // Sample loads for the rest of Day 1 (programs.strength d1), plausible for the fixture's lifter; no record today.
+  const best = document.getElementById('finishBest'); best.hidden = true; best.innerHTML = '';
+  document.getElementById('finishNumber').textContent = 'No. 33 · your 33rd training day on the log';
+  document.getElementById('finishTotals').innerHTML = [['26<small>/26</small>', 'Sets'], ['7', 'Lifts'], ['68', 'Minutes']]
+    .map(([a, b]) => `<div class="finish-total"><div class="finish-total-v">${a}</div><div class="finish-total-l">${b}</div></div>`).join('');
+  const H = 'Hold until every set reaches the top of the range.', U = 'Every set reached the top of the range: up a step.', D = 'Reps fell short: a little lighter.';
+  const rows = [['Bench Press', H, '185 lb × 5'], ['Barbell Row', U, '160 lb × 6'], ['Overhead Press', H, '105 lb × 8'], ['Lat Pulldown', U, '135 lb × 10'],
+    ['DB Curl', H, '30 lb × 10'], ['Triceps Pushdown', D, '50 lb × 10'], ['Lateral Raise', H, '20 lb × 12']];
+  document.getElementById('finishNext').innerHTML = '<h3 class="finish-next-head">Next time</h3>' + rows.map(([n, w, l]) =>
+    `<div class="finish-next-row"><div class="finish-next-name">${n}<div class="finish-next-why">${w}</div></div><div class="finish-next-load">${l}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

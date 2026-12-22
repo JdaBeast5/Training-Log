@@ -1,0 +1,193 @@
+/* UX-90 mock-ups (design-vision §10.6 P1): the finish sheet and the weekly recap as a
+   two-page spread on the unfolded iPhone Duo. Dev tooling only; nothing here ships.
+   Used by finish-spread.html and recap-spread.html, rendered by spread-render.js.
+
+   Two layers:
+   1. APP BASE: the sheets' own rules, copied from index.html at v3.853 (lines ~1008-1058,
+      1242-1256, 1718-1760, 2838, 666 and the [OPEN POSTURE] sheet rules ~6085), with the
+      tokens as Chromium computes them at 951x669 (dark, and light under [data-theme=light]).
+   2. UX-90 PROPOSAL: the rules the build adds inside the [OPEN POSTURE] @media block.
+      Everything there is scoped to .finish-sheet / .recap-sheet, so phones (402x874) and every
+      other sheet are untouched. The only markup change it needs is two page wrappers
+      (.sheet-page-l, .sheet-page-r; display:contents outside the open posture) and the
+      card preview (.finish-card, hidden outside the open posture). */
+
+/* ---- 1. APP BASE ------------------------------------------------------------------------ */
+@font-face{ font-family:'Geist'; font-weight:100 900; src:url(../../../fonts/geist-latin-wght-normal.woff2) format('woff2'); }
+@font-face{ font-family:'Archivo'; font-weight:100 900; font-stretch:62% 125%; src:url(../../../fonts/archivo-latin-wdth-wght-v1.woff2) format('woff2'); }
+:root{
+  --font-sans:'Geist',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-display:'Archivo','Geist',-apple-system,BlinkMacSystemFont,sans-serif;
+  --ground:#0C0C0D; --surface-1:#151516; --surface-2:#1E1E20; --rule:#29292C; --rule-strong:#3A3A3E;
+  --text:#F2F2F0; --text-2:#A6A6A2; --text-3:#82827E;
+  --spot-red:#D42F25; --spot-blue:#2C5BD8; --spot-yellow:#F2C200; --spot-green:#1E9E4A; --spot-white:#E6E6E2; --spot-off:#3A3A3D;
+  --on-red:#FFFFFF; --on-blue:#FFFFFF; --on-yellow:#0C0C0D; --on-green:#0C0C0D; --on-white:#0C0C0D; --on-off:#FFFFFF;
+  --spot:var(--spot-red); --on-spot:#FFFFFF; /* body.day-red: Day 1's plate */
+  --r-control:14px; --radius-lg:18px; --meta-on-spot:15px;
+  --surface-white-rgb:255,255,255; --overlay-black-rgb:0,0,0;
+  --sheen-strong:rgba(255,255,255,.12);
+  /* The Duo's open screen at 951x669 with insets right 84 / bottom 34 (harness DUO), as the
+     app computes [OPEN POSTURE]'s tokens there: rail 0-72, left column 84-463.5, crease gap
+     463.5-487.5 (the crease at 475.5 = 50vw), right column 487.5-867, status column 867-951. */
+  --open-col-left:84px; --open-col-w:379.5px; --pane-gap:24px; --open-col2-left:487.5px; --open-col2-w:379.5px;
+  --inset-b:34px;
+}
+[data-theme=light]{
+  --ground:#F3F3F1; --surface-1:#FFFFFF; --surface-2:#E9E9E6; --rule:#DADAD6; --rule-strong:#C4C4BF;
+  --text:#111112; --text-2:#52524E; --text-3:#686863; --spot-blue:#3A57E0; --spot-off:#2E2E31;
+  --surface-white-rgb:17,18,22; --sheen-strong:rgba(255,255,255,.9);
+}
+*{box-sizing:border-box;}
+html,body{margin:0; width:951px; height:669px; overflow:hidden;}
+body{position:relative; font-family:var(--font-sans); color:var(--text); -webkit-font-smoothing:antialiased;
+  background:var(--ground) var(--behind) 0 0 / 951px 669px no-repeat;}
+button{font:inherit; color:inherit;}
+h2,h3,p{margin:0;}
+
+.sub-modal-overlay{ position:fixed; inset:0; background:rgba(var(--overlay-black-rgb),0.6); display:flex; align-items:flex-end; z-index:120; }
+.sub-modal-sheet{ position:relative; background:var(--surface-1); border:1px solid rgba(var(--surface-white-rgb),0.07);
+  padding:20px; box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.03) inset, 0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6); }
+.sub-modal-sheet::before{ content:''; position:absolute; top:0; left:14px; right:14px; height:1px;
+  background:linear-gradient(90deg, transparent, var(--sheen-strong) 40%, var(--sheen-strong) 60%, transparent); }
+.sub-modal-header{display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;}
+.sub-modal-title{font-weight:700; font-size:16.5px; letter-spacing:-0.01em; color:var(--text);}
+.sub-modal-close{ background:none; border:none; color:var(--text); font-size:16px; font-weight:600; line-height:1; padding:10px 4px; min-height:44px; }
+.save-btn{ width:100%; padding:14px; border:none; border-radius:var(--r-control); min-height:52px; background:var(--text); color:var(--ground); font-weight:600; font-size:16px; letter-spacing:-0.005em; }
+.finish-share{ min-height:48px; background:var(--surface-2); border:1px solid var(--rule); border-radius:var(--r-control); color:var(--text); font-size:15px; font-weight:600; }
+.finish-sheet .finish-done{margin:0; min-height:48px;}
+.finish-actions{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:12px; margin-top:18px;}
+.finish-photo{display:block; width:100%; margin-top:10px;}
+
+.finish-day{font-family:var(--font-display); font-stretch:68%; font-size:30px; font-weight:800; line-height:1.05; margin-top:6px; color:var(--text);}
+.finish-number{font-size:14px; font-weight:600; color:var(--text-2); margin-top:4px; font-variant-numeric:tabular-nums;}
+.finish-best{margin-top:16px; padding:16px; border-radius:var(--r-control); background:var(--surface-2); color:var(--text);}
+.finish-flood{background:var(--spot); color:var(--on-spot);}
+.finish-flood .finish-best-label, .finish-flood .finish-best-was{color:inherit;}
+.finish-best-label, .finish-best-was{font-size:15px; color:var(--text-2);}
+.finish-best-fig{display:flex; align-items:baseline; gap:6px; font-family:var(--font-display); font-stretch:68%; margin:4px 0;}
+.finish-best-w{font-size:64px; font-weight:800; line-height:.9;}
+.finish-best-x{font-size:30px; font-weight:700;}
+.finish-best-u{font-family:var(--font-sans); font-size:16px; font-weight:600;}
+.finish-best .cover-bar{margin-top:10px;}
+.cover-bar svg{display:block; width:100%; height:auto; overflow:visible;}
+.cover-bar .bar-steel{fill:#BDBDB8; stroke:#0C0C0D; stroke-width:2;}
+.cover-bar .bar-collar{fill:#1B1B1D;}
+.cover-bar .bar-plate{stroke:#0C0C0D; stroke-width:2;}
+.cover-bar .ink-blue{fill:var(--spot-blue);} .cover-bar .ink-green{fill:var(--spot-green);}
+.cover-bar-cap{display:flex; justify-content:space-between; gap:12px; margin-top:4px; font-size:15px; font-weight:600;}
+.finish-totals{display:grid; grid-auto-flow:column; grid-auto-columns:1fr; margin-top:16px; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule);}
+.finish-total{padding:12px 0; text-align:left;}
+.finish-total + .finish-total{padding-left:12px; border-left:1px solid var(--rule);}
+.finish-total-v{font-family:var(--font-display); font-stretch:84%; font-size:30px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums;}
+.finish-total-v small{font-size:18px; color:var(--text-2); font-weight:600;}
+.finish-total-l{font-size:13px; color:var(--text-2);}
+.finish-next-head{font-size:15px; font-weight:600; color:var(--text); margin:18px 0 4px;}
+.finish-next-row{display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid var(--rule);}
+.finish-next-name{font-size:16px; font-weight:600; color:var(--text); min-width:0;}
+.finish-next-why{font-size:13px; font-weight:400; color:var(--text-2); margin-top:2px;}
+.finish-next-load{font-size:16px; color:var(--text); white-space:nowrap; font-variant-numeric:tabular-nums;}
+
+.recap-range{font-size:14px; color:var(--text-2); align-self:center;}
+.recap-title{font-size:44px; margin:2px 0 14px;}
+.recap-strip{display:grid; grid-template-columns:repeat(7, 1fr); gap:6px;}
+.recap-block{height:112px; border-radius:10px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:10px;
+  font-family:var(--font-display); font-stretch:68%; font-weight:800; font-size:22px; font-variant-numeric:tabular-nums;}
+.recap-block.is-trained.ink-red{background:var(--spot-red); color:var(--on-red);}
+.recap-block.is-trained.ink-blue{background:var(--spot-blue); color:var(--on-blue);}
+.recap-block.is-trained.ink-yellow{background:var(--spot-yellow); color:var(--on-yellow);}
+.recap-block.is-trained.ink-green{background:var(--spot-green); color:var(--on-green);}
+.recap-block.is-rest{background:var(--spot-off); color:var(--on-off);}
+.recap-block.is-missed{background:repeating-linear-gradient(135deg, transparent 0 9px, var(--rule-strong) 9px 10px); box-shadow:inset 0 0 0 2px var(--rule-strong); color:var(--text-2);}
+.recap-day-label{text-align:center; font-size:13px; color:var(--text-2); margin-top:6px;}
+.recap-missed{font-size:15px; line-height:1.4; color:var(--text); margin:14px 0 6px;}
+.recap-next{font-size:15px; line-height:1.4; color:var(--text); margin:16px 0 4px;}
+
+/* ---- 2. UX-90 PROPOSAL: inside [OPEN POSTURE] ------------------------------------------- */
+/* Outside the open posture the wrappers vanish (the phone sheet is byte-for-byte the same
+   layout) and the preview is not drawn on screen. */
+.sheet-page{display:contents;}
+.finish-card{display:none;}
+
+/* @media [OPEN POSTURE] { */
+  /* The spread: the overlay starts at the left column instead of the right one (v3.505's
+     rule docks every sheet to the right column), and the sheet is the two columns. */
+  .finish-sheet{ padding-left:var(--open-col-left); justify-content:flex-start; }
+  .finish-sheet > .sub-modal-sheet{
+    width:calc(var(--open-col-w) + var(--pane-gap) + var(--open-col2-w));
+    height:calc(100dvh - 24px - var(--inset-b)); margin-bottom:calc(12px + var(--inset-b));
+    max-height:none; overflow:visible;
+    display:flex; gap:var(--pane-gap);
+    background:none; border:0; box-shadow:none; padding:0;
+  }
+  .finish-sheet > .sub-modal-sheet::before{display:none;}
+  /* Each page: a phone-width panel, the sheet's own surface, rule and sheen. Nothing crosses
+     the gap, so the crease band (50vw +/- 12) holds only the scrim. */
+  .finish-sheet .sheet-page{
+    display:flex; flex-direction:column; flex:0 0 var(--open-col-w); min-width:0; min-height:0;
+    padding:20px; border-radius:var(--radius-lg); border:1px solid rgba(var(--surface-white-rgb),0.07);
+    /* the sheet's sheen line, as a background layer: a page is not positioned, so the sheet
+       stays the containing block for Done (below) */
+    background:linear-gradient(90deg, transparent, var(--sheen-strong) 40%, var(--sheen-strong) 60%, transparent) 14px 0 / calc(100% - 28px) 1px no-repeat, var(--surface-1);
+    box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.03) inset, 0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6);
+  }
+  /* Done (the header's close) sits at the right page's top right: the sheet is its
+     containing block, and the sheet's right edge is the right page's. Its DOM place (and so
+     the focus and VoiceOver order) doesn't change. */
+  .finish-sheet .sub-modal-header{min-height:44px;}
+  .finish-sheet .sub-modal-close{position:absolute; top:20px; right:20px; z-index:1;}
+
+  /* LEFT PAGE: the result. The totals sit on the page's foot, level with the right page's
+     Done, so the two pages end on one line. */
+  .finish-sheet .finish-day{font-size:40px; margin-top:4px;}
+  .finish-sheet .finish-totals{margin-top:auto;}
+  .finish-sheet .finish-total-v{font-size:40px; line-height:1.1;}
+  .finish-sheet .finish-total-v small{font-size:22px;}
+  .finish-sheet .finish-total-l{font-size:14px;}
+  /* The best set, huge: 64 -> 104 (the cover's numeral scale at pane width), stepped down
+     for a long figure so it never wraps or clips. */
+  #finishSheet .finish-best{margin-top:18px; padding:18px;}
+  #finishSheet .finish-best-w{font-size:var(--best-w, 104px);}
+  #finishSheet .finish-best-x{font-size:40px;}
+  #finishSheet .finish-best-u{font-size:18px;}
+  #finishSheet .finish-best-label{font-size:16px; font-weight:600;}
+  /* No record (most days): the three numbers are the hero. */
+  #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-totals{margin-top:auto; border:0; grid-auto-flow:row; grid-auto-columns:auto;}
+  #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total{display:flex; align-items:baseline; justify-content:space-between; padding:14px 0; border-top:1px solid var(--rule);}
+  #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total + .finish-total{padding-left:0; border-left:0;}
+  #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total-v{font-size:72px; line-height:.95; order:2;}
+  #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total-v small{font-size:32px;}
+  #finishSheet .sheet-page-l:not(:has(.finish-best:not([hidden]))) .finish-total-l{font-size:16px; font-weight:600; color:var(--text-2);}
+
+  /* RIGHT PAGE: what's next, then the card as it will be shared, beside its buttons. */
+  .finish-sheet .sheet-page-r{ display:grid; grid-template-columns:108px 1fr; grid-template-rows:minmax(0,1fr) auto auto auto; column-gap:14px; row-gap:10px; }
+  .finish-sheet .sheet-page-r > .finish-next{ grid-column:1 / -1; grid-row:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    /* the list's foot fades when it scrolls (a full seven-lift day) */
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 56px), transparent); mask-image:linear-gradient(#000 calc(100% - 56px), transparent); padding-bottom:28px; }
+  .finish-sheet .finish-next-head{margin:0 0 6px; min-height:44px; display:flex; align-items:center; font-size:16.5px; font-weight:700; letter-spacing:-0.01em;}
+  .finish-sheet .finish-next-row{padding:9px 0;}
+  .finish-sheet .finish-next-load{font-family:var(--font-display); font-stretch:84%; font-size:20px; font-weight:700;}
+  .finish-sheet .finish-actions{display:contents;}
+  .finish-sheet .finish-card{ display:block; grid-column:1; grid-row:2 / 5; align-self:end; width:108px; height:192px; border-radius:10px;
+    box-shadow:0 0 0 1px rgba(var(--surface-white-rgb),0.10), 0 10px 24px -10px rgba(0,0,0,.55); }
+  .finish-sheet .finish-share, .finish-sheet .finish-done{grid-column:2; margin:0; align-self:end;}
+  #finishShare{grid-row:2;} #finishPhoto{grid-row:3;} #finishDone{grid-row:4;}
+  #recapShare{grid-row:3;} #recapDone{grid-row:4;}
+  /* With no card (a clinical program shares nothing), the buttons take the page's width. */
+  .finish-sheet .sheet-page-r:not(:has(.finish-card:not([hidden]))) > :is(.finish-share, .finish-done){grid-column:1 / -1;}
+
+  /* The recap's left page: the week strip as tall plates, the totals on the foot. */
+  #recapSheet .recap-title{font-size:56px; margin:4px 0 18px;}
+  #recapSheet .recap-block{height:188px; font-size:28px; padding-bottom:14px; border-radius:12px;}
+  #recapSheet .recap-strip{gap:7px;}
+  #recapSheet .recap-missed{font-size:16px; margin-top:16px;}
+  /* The recap's right page: the records, then next week beside the card, over its buttons. */
+  #recapSheet .recap-next{grid-column:2; grid-row:2; align-self:start; margin:0; font-size:15px; line-height:1.4;}
+  #recapSheet .sheet-page-r{grid-template-rows:minmax(0,1fr) auto auto auto;}
+/* } */
+
+/* ---- The owner's check: guides (spread-render.js adds html.guides for the *-guides.png) ---- */
+html.guides body::after{ content:''; position:fixed; inset:0; pointer-events:none; z-index:999;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 12px), rgba(255,0,170,.28) calc(50% - 12px) calc(50% + 12px), transparent calc(50% + 12px)),
+    linear-gradient(90deg, transparent calc(100% - 84px), rgba(0,200,255,.28) calc(100% - 84px)),
+    linear-gradient(0deg, rgba(0,200,255,.28) 34px, transparent 34px); }

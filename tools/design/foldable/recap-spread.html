@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- UX-90 (design-vision §10.6 P1): the weekly recap as a two-page spread on the unfolded iPhone Duo.
+     Dev tooling only; nothing here is loaded by the app. Rendered by spread-render.js.
+     Geometry: 951x669 CSS px, the status column (right inset 84) and the home indicator (bottom 34), the crease at 50vw.
+     The markup is #recapSheet's own (index.html ~8279, filled as openRecapSheet fills it), plus the two page wrappers
+     and the card preview the proposal adds. Content: the harness fixture's last week (Oct 26 - Nov 1) as the live
+     sheet shows it (renders/recap-before-*.png, spread-data.json), and the week card its Share makes (drawStoryCard).
+     ?theme=dark|light -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=951">
+<title>Platestep, weekly recap as a spread (UX-90)</title>
+<link rel="stylesheet" href="spread.css">
+</head>
+<body>
+<div class="sub-modal-overlay finish-sheet recap-sheet active" id="recapSheet" role="dialog" aria-modal="true" aria-labelledby="recapTitle">
+  <div class="sub-modal-sheet spread">
+    <div class="sheet-page sheet-page-l">
+      <div class="sub-modal-header">
+        <div class="recap-range" id="recapRange">Oct 26 – Nov 1 · Strength &amp; Size</div>
+        <button type="button" class="sub-modal-close" id="recapClose" aria-label="Close last week's recap">Done</button>
+      </div>
+      <h2 class="finish-day recap-title" id="recapTitle">Week 3, done</h2>
+      <div class="recap-strip" id="recapStrip" role="img" aria-label="Last week: Day 1, trained; Day 2, trained; Day 3, rest; Day 4, trained; Day 5, trained; Day 6, missed; Day 7, rest">
+        <div class="recap-day"><div class="recap-block is-trained ink-red p-red"><span>25</span></div><div class="recap-day-label">D1</div></div>
+        <div class="recap-day"><div class="recap-block is-trained ink-blue p-blue"><span>20</span></div><div class="recap-day-label">D2</div></div>
+        <div class="recap-day"><div class="recap-block is-rest ink-white p-white"><span>—</span></div><div class="recap-day-label">D3</div></div>
+        <div class="recap-day"><div class="recap-block is-trained ink-yellow p-yellow"><span>15</span></div><div class="recap-day-label">D4</div></div>
+        <div class="recap-day"><div class="recap-block is-trained ink-green p-green"><span>10</span></div><div class="recap-day-label">D5</div></div>
+        <div class="recap-day"><div class="recap-block is-missed ink-off p-off"><span>5</span></div><div class="recap-day-label">D6</div></div>
+        <div class="recap-day"><div class="recap-block is-rest ink-off p-off"><span>OFF</span></div><div class="recap-day-label">D7</div></div>
+      </div>
+      <p class="recap-missed" id="recapMissed">Day 6's Active Recovery was skipped. Everything else ran as planned.</p>
+      <div class="finish-totals" id="recapTotals"><div class="finish-total"><div class="finish-total-v">4<small> / 5</small></div><div class="finish-total-l">Sessions</div></div><div class="finish-total"><div class="finish-total-v">71</div><div class="finish-total-l">Sets</div></div><div class="finish-total"><div class="finish-total-v">248<small> min</small></div><div class="finish-total-l">Time</div></div></div>
+    </div>
+    <div class="sheet-page sheet-page-r">
+      <div class="finish-next" id="recapBests"><h3 class="finish-next-head">New records</h3><div class="finish-next-row"><div class="finish-next-name">Hip Thrust<div class="finish-next-why">Heaviest weight yet</div></div><div class="finish-next-load">245 lb × 10</div></div><div class="finish-next-row"><div class="finish-next-name">Leg Extension<div class="finish-next-why">Best estimated 1RM yet</div></div><div class="finish-next-load">130 lb × 14</div></div><div class="finish-next-row"><div class="finish-next-name">Bulgarian Split Squat<div class="finish-next-why">Best estimated 1RM yet</div></div><div class="finish-next-load">50 lb × 12</div></div></div>
+      <p class="recap-next" id="recapNext"><b>Next:</b> Week 4 of 5 · Accumulation. One more set on your first 2 compound lifts.</p>
+      <img class="finish-card" id="recapCard" src="renders/recap-share-card.png" alt="Week card, as Share will send it" width="108" height="192">
+      <div class="finish-actions">
+        <button type="button" class="finish-share" id="recapShare">Share</button>
+        <button type="button" class="save-btn finish-done" id="recapDone">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+document.documentElement.dataset.theme = q.get('theme') || 'dark';
+document.body.style.setProperty('--behind', `url(renders/today-behind-${q.get('theme') || 'dark'}.png)`);
+</script>
+</body>
+</html>
