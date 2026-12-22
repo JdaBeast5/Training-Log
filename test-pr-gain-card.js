@@ -59,7 +59,7 @@ test('a gain too small to show is no gain: no "+0 lb over" the same number', asy
 
 test('REAL source: the PR celebration and its share card both use prGainDetail with saveExSet\'s priorMax', (assert)=>{
   assert.match(src, /const prDetail = prGainDetail\(ex\.name, toCanonicalLb\(weightValRaw\), result\.priorMax\);/);
-  assert.match(src, /triggerCelebration\('trophy', bestLabel\('weight'\), prDetail, true,[^\n]*\n\s*\{icon:'trophy', headline:'NEW PR', detail: prDetail, kind:'pr'/);
+  assert.match(src, /triggerCelebration\('trophy', bestLabel\(typeof carryRecordType === 'function' \? carryRecordType\(ex\.name\) : 'weight'\), prDetail, true,[^\n]*\n\s*\{icon:'trophy', headline:'NEW PR', detail: prDetail, kind:'pr'/);
 });
 
 const SERIES_LOG = [

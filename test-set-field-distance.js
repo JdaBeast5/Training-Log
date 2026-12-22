@@ -29,7 +29,7 @@ test('criterion 1: "4×400m" labels its field m, "1×5km" km; yards and miles to
 test('a row with its own distance field keeps "reps" on its rep field; logic counts a distance as reps', (assert)=>{
   assert.strictEqual(now.setFieldLabel('4×400m', true), 'reps', 'cardio repeats: 400 belongs in the distance field');
   assert.strictEqual(now.setFieldLabel('4×20m', false, false), 'm', 'nothing else to log: the field is the metres');
-  assert.strictEqual(now.setFieldLabel('3×30m', false, true), 'reps', 'a weighted carry keeps reps (owner, 2026-12-14)');
+  assert.strictEqual(now.setFieldLabel('3×30m', false, true), 'reps', 'a weighted row keeps reps unless it is a known carry (owner, 2026-12-14; BL-157 names a known carry\'s distance, see test-carry-strength.js)');
   assert.strictEqual(now.setFieldLabel('3×45s', true), 'sec');
   assert.deepStrictEqual(['reps', 'm', 'km', 'sec', 'min', 'rounds'].map(now.setUnitCountsReps), [true, true, true, false, false, false]);
   // Every logic site reads the unit through setUnitCountsReps (real calls, not comments).

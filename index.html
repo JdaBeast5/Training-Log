@@ -8571,7 +8571,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.855';
+const APP_VERSION = '3.856';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11006,6 +11006,9 @@ const WHATS_NEW = {
   ]},
   '3.855': { headline: 'Long exercise names wrap neatly', points: [
     'A long exercise name like Bottoms-Up Kettlebell Carry now wraps between its words, and the swap icon stays beside the last word instead of dropping onto a line of its own.',
+  ]},
+  '3.856': { headline: 'Carries count as carries', points: [
+    'A loaded carry like Farmer\'s Carry now asks for its distance in yards or metres, and carries and timed holds no longer count toward your estimated 1RM, your volume or your strength records. A heavier carry gets its own record: Heaviest carry yet. What you\'ve already logged stays as it is.',
   ]},
 };
 
@@ -17946,7 +17949,8 @@ function yearRecapFrom(year, dates, corpus){
   const inYear = (d) => typeof d === 'string' && d.startsWith(prefix);
   const setDates = new Set();
   let sets = 0, load = 0;
-  for(const {log} of corpus || []){
+  for(const {exDef, log} of corpus || []){
+    const carry = !!(exDef && exDef.name && typeof nonRepLoad === 'function' && nonRepLoad(exDef.name)); // v3.856 (BL-157): no load from a carry or hold
     for(const entry of log || []){
       if(!entry || !inYear(entry.date)) continue;
       for(const st of entry.sets || []){
@@ -17954,7 +17958,7 @@ function yearRecapFrom(year, dates, corpus){
         sets++;
         setDates.add(entry.date);
         const w = Number(st.weight), r = Number(st.reps);
-        if(st.weight != null && st.reps != null && w > 0 && r > 0) load += w * r;
+        if(!carry && st.weight != null && st.reps != null && w > 0 && r > 0) load += w * r;
       }
     }
   }
@@ -18036,7 +18040,7 @@ function yearRecapDetailsFrom(year, dates, corpus){
     const name = exDef && exDef.name;
     const info = (name && exerciseInfo[name]) || {};
     const group = MUSCLE_GROUP_MAP[info.category];
-    const e1rmOk = !!name && !YEAR_RECAP_NO_E1RM.includes(info.category);
+    const e1rmOk = !!name && !YEAR_RECAP_NO_E1RM.includes(info.category) && !(typeof nonRepLoad === 'function' && nonRepLoad(name)); // v3.856 (BL-157)
     let first = null, best = null;
     const entries = (log || []).filter(e => e && inYear(e.date)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
     for(const entry of entries){
@@ -32433,9 +32437,13 @@ function setUnitCountsReps(unit){ return unit === 'reps' || isDistanceUnit(unit)
 // as a rep count, and so does a weighted row (owner, 2026-12-14: "Keep reps"), because what's
 // typed there is stored as reps and feeds e1RM, volume and PRs. A distance box for weighted
 // carries is its own later item.
-function setFieldLabel(setsStr, hasDistanceField, hasWeightField){
+function setFieldLabel(setsStr, hasDistanceField, hasWeightField, name){
   const u = getSetFieldUnit(setsStr);
-  return (hasDistanceField || hasWeightField) && isDistanceUnit(u) ? 'reps' : u;
+  // v3.856 (BL-157): a weighted carry's box reads its distance ("yd") when the lift is a known carry
+  // (nonRepLoad: what's typed there no longer feeds e1RM, volume or records). Any other weighted row,
+  // a custom one included, keeps "reps", as does a row with its own distance field.
+  const carry = !!name && typeof nonRepLoad === 'function' && nonRepLoad(name);
+  return (hasDistanceField || (hasWeightField && !carry)) && isDistanceUnit(u) ? 'reps' : u;
 }
 
 function parseSetCount(setsStr){
@@ -33865,7 +33873,8 @@ function dropVolumeOf(set){
   return (set.drops||[]).reduce((sum,d)=> sum + (d.weight!=null && d.reps!=null ? d.weight*d.reps : 0), 0);
 }
 
-function volumeOf(entry){
+function volumeOf(entry, name){
+  if(name && typeof nonRepLoad === 'function' && nonRepLoad(name)) return 0; // v3.856 (BL-157): a carry's "reps" are distance or time
   return (entry.sets||[]).reduce((sum,s)=>
     sum + (s.weight!=null && s.reps!=null ? s.weight*s.reps : 0) + dropVolumeOf(s), 0);
 }
@@ -34338,7 +34347,9 @@ function recentBestE1RM(pastSessions, opts){
   return best;
 }
 
-function estimated1RM(weight, reps){
+// v3.856 (BL-157): given the lift's name, none for a carry or hold (its "reps" are distance or time).
+function estimated1RM(weight, reps, name){
+  if(name && typeof nonRepLoad === 'function' && nonRepLoad(name)) return null;
   if(weight==null || reps==null || reps<=0) return null;
   if(reps>15) return null; // Epley gets unreliable at high rep counts
   return Math.round(weight * (1 + reps/30));
@@ -36785,7 +36796,7 @@ async function renderWorkout(){
         const repsPlaceholder = suggested && suggested.reps!=null
           ? suggested.reps
           : (repSug && repSug.value != null && !savedSet) ? repSug.value
-          : (placeholderSet && placeholderSet.reps!=null ? placeholderSet.reps : setFieldLabel(ex.sets, showDistance, showWeight));
+          : (placeholderSet && placeholderSet.reps!=null ? placeholderSet.reps : setFieldLabel(ex.sets, showDistance, showWeight, ex.name));
         const sugClass = suggested ? ` ex-input-suggested ex-suggested-${suggested.reason}` : '';
         // The aria-label carries the reason in words. A colour shift on ghost
         // text is invisible to a screen reader, and "62.5" read out with no
@@ -36832,9 +36843,9 @@ async function renderWorkout(){
         `;
       });
 
-      const todayVolume = todayEntry ? volumeOf(todayEntry) : 0;
+      const todayVolume = todayEntry ? volumeOf(todayEntry, ex.name) : 0;
       const todayTop = todayEntry ? topSetOf(todayEntry) : null;
-      const oneRM = todayTop ? estimated1RM(todayTop.weight, todayTop.reps) : null;
+      const oneRM = todayTop ? estimated1RM(todayTop.weight, todayTop.reps, ex.name) : null;
       // Kept in step with refreshSessionSummary — this builds the summary on
       // first render, that one rebuilds it after each save, and the two must
       // agree or the line would change shape the moment you logged a set.
@@ -37367,7 +37378,7 @@ function showFoodAddedPop(){
 let celebrateTimeout = null;
 // v3.611 (UX-30): one labeller for a best, so the mid-session record and the
 // finish sheet say it the same way.
-function bestLabel(type){ return type === 'weight' ? 'Heaviest weight yet' : 'Best estimated 1RM yet'; }
+function bestLabel(type){ return type === 'carry' ? 'Heaviest carry yet' : type === 'weight' ? 'Heaviest weight yet' : 'Best estimated 1RM yet'; } // v3.856 (BL-157): a carry's record
 
 // v3.639 (MKT-07): a weight record says what it beat: "Bench Press — 225 lb ·
 // +10 lb over 215 lb". It sits under "Heaviest weight yet", which names the
@@ -37514,7 +37525,7 @@ async function finishSheetModel(listEl, dateKey, program){
     const events = await reconstructAllPRs();
     const today = events.filter(e=> e.date === dateKey && !e.imported); // v3.637 (BL-29): today's records are ones set here
     if(today.length){
-      const top = today.find(e=> e.type === 'weight') || today[0];
+      const top = today.find(e=> e.type === 'weight' || e.type === 'carry') || today[0]; // v3.856 (BL-157): a carry's is a load record too
       const before = events.find(e=> e.name === top.name && e.date < dateKey);
       best = {name: top.name, weight: top.weight, reps: top.reps, type: top.type,
         prior: before ? {weight: before.weight, reps: before.reps, date: before.date} : null};
@@ -37606,7 +37617,7 @@ function openFinishSheet(model){
   const best = document.getElementById('finishBest');
   if(model.best){
     const b = model.best;
-    const gain = b.prior && b.type === 'weight' ? ` · +${fmtWeight(b.weight - b.prior.weight)} on your best, ${fmtWeight(b.prior.weight)} × ${b.prior.reps} on ${fmtDayLabel(b.prior.date)}` : '';
+    const gain = b.prior && (b.type === 'weight' || b.type === 'carry') ? ` · +${fmtWeight(b.weight - b.prior.weight)} on your best, ${fmtWeight(b.prior.weight)} × ${b.prior.reps} on ${fmtDayLabel(b.prior.date)}` : '';
     best.innerHTML = `<div class="finish-best-label">${bestLabel(b.type)} · ${escapeHtml(b.name)}</div>
       <div class="finish-best-fig"><span class="finish-best-w">${escapeHtml(trimUnitNum(toDisplayWeight(b.weight)))}</span><span class="finish-best-u">${escapeHtml(weightUnit)}</span><span class="finish-best-x">×${escapeHtml(String(b.reps))}</span></div>
       <div class="finish-best-was">${escapeHtml(gain.replace(/^ · /, '') || (b.prior ? `Your best before: ${fmtWeight(b.prior.weight)} × ${b.prior.reps} on ${fmtDayLabel(b.prior.date)}` : 'Your first record on this lift.'))}</div>`
@@ -40620,7 +40631,7 @@ function fillSetLogger(panel, n, chip, target){
     const range = target ? (target.textContent.split('×')[1] || '').trim() : '';
     input.placeholder = field === 'reps' && range ? range : field === 'rpe' ? carried : ''; // v3.292: no '–' filler — the label already names the tile
   }
-  const distLabel = isDistanceUnit(unit) && !n.row.querySelector('.ex-distance') && !n.row.querySelector('.ex-weight') ? unit : null; // v3.827 (BL-145): a row with a distance or weight field keeps Reps (setFieldLabel)
+  const distLabel = isDistanceUnit(unit) && !n.row.querySelector('.ex-distance') && (!n.row.querySelector('.ex-weight') || (typeof nonRepLoad === 'function' && nonRepLoad(String(n.name || (typeof setSheetExercise === 'function' ? setSheetExercise(n.row).name : '') || '').trim()))) /* an added set has no owner label: the header names it */ ? unit : null; // v3.827 (BL-145): a row with a distance field keeps Reps; v3.856 (BL-157): a weighted carry names its distance too (setFieldLabel)
   panel.querySelector('.up-next-field[data-field="reps"] small').textContent = distLabel || (unit === 'sec' ? 'Sec' : unit === 'min' ? 'Min' : unit === 'breaths' ? 'Breaths' : unit === 'rounds' ? 'Rounds' : 'Reps'); // v3.714 (BL-100)
   const w = n.row.querySelector('.ex-weight');
   if(w) panel.querySelector('.up-next-field[data-field="weight"] small').textContent = /^\d/.test(w.placeholder) ? weightUnit : w.placeholder;
@@ -41194,7 +41205,9 @@ function openSetSheet(row, chip){
   const jumpUnit = document.getElementById('setSheetJumpUnit');
   if(jumpUnit && typeof jumpUnitLabel === 'function') jumpUnit.textContent = jumpUnitLabel() + ', best jump';
   const r = row.querySelector('.ex-reps');
-  document.getElementById('setSheetRepsUnit').textContent = r && r.placeholder && !/^[\d.\s-]+$/.test(r.placeholder) ? r.placeholder : 'reps';
+  // v3.856 (BL-157): with last time's number as the placeholder, the prescription names the unit (a carry's "yd").
+  const prescUnit = presc && typeof setFieldLabel === 'function' ? setFieldLabel(presc.textContent.trim(), has('distance'), has('weight'), owner || (typeof setSheetExercise === 'function' ? setSheetExercise(row).name : '')) : 'reps'; // an added set has no owner label
+  document.getElementById('setSheetRepsUnit').textContent = r && r.placeholder && !/^[\d.\s-]+$/.test(r.placeholder) ? r.placeholder : (isDistanceUnit(prescUnit) ? prescUnit : 'reps');
   const rpeNow = has('rpe') ? row.querySelector('.ex-rpe').value : '';
   sheet.querySelector('.set-sheet-rpe').hidden = !has('rpe');
   sheet.querySelectorAll('.set-sheet-rpe [data-rpe]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.rpe === rpeNow)));
@@ -41829,7 +41842,7 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
   // scrolling.
   const chrono = [...sessions].reverse();
   const e1rmSeries = chrono
-    .map(e=>{ const t = topSetOf(e); return t ? {date:e.date, v: estimated1RM(t.weight, t.reps)} : null; })
+    .map(e=>{ const t = topSetOf(e); return t ? {date:e.date, v: estimated1RM(t.weight, t.reps, ex.name)} : null; })
     .filter(x=> x && x.v != null);
 
   let chartHtml = '';
@@ -41884,7 +41897,7 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
         if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(s.distance))}${distanceUnit}${s.reps!=null ? ' @ '+s.reps : ''}`;
         return `${s.weight!=null ? trimUnitNum(toDisplayWeight(s.weight)) : '—'}×${s.reps ?? '—'}`;
       }).join(', ');
-    const vol = volumeOf(e);
+    const vol = volumeOf(e, ex.name);
     // Notes are the reason a session looked the way it did — the main thing
     // worth scrolling back for, so they are not truncated here.
     const noted = (e.sets||[]).map((s,i)=> ({i, note:s.note})).filter(x=> x.note);
@@ -42158,9 +42171,9 @@ async function checkWhatsNew(){
 async function refreshSessionSummary(row, exIdx, ex){
   const log = await getExLog(activeDay, slotIdOf(ex, exIdx), subVariantOf(ex)); // v3.561 (BL-72)
   const todayEntry = log.find(e=>e.date===selectedLogDate);
-  const todayVolume = todayEntry ? volumeOf(todayEntry) : 0;
+  const todayVolume = todayEntry ? volumeOf(todayEntry, ex.name) : 0;
   const todayTop = todayEntry ? topSetOf(todayEntry) : null;
-  const oneRM = todayTop ? estimated1RM(todayTop.weight, todayTop.reps) : null;
+  const oneRM = todayTop ? estimated1RM(todayTop.weight, todayTop.reps, ex.name) : null;
   const todayDistance = todayEntry ? distanceOf(todayEntry) : 0;
   const todayMinutes = todayEntry ? durationMinutesOf(todayEntry, ex) : null;
   const pace = todayDistance > 0 ? computePace(todayDistance, todayMinutes) : null;
@@ -42550,7 +42563,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
           prCelebrated.add(prKey);
           // v3.639 (MKT-07): the detail says the gain over the previous best (saveExSet's priorMax).
           const prDetail = prGainDetail(ex.name, toCanonicalLb(weightValRaw), result.priorMax);
-          triggerCelebration('trophy', bestLabel('weight'), prDetail, true, // v3.611 (UX-30): saveExSet's isPR is a weight record
+          triggerCelebration('trophy', bestLabel(typeof carryRecordType === 'function' ? carryRecordType(ex.name) : 'weight'), prDetail, true, /* v3.856 (BL-157) */ // v3.611 (UX-30): saveExSet's isPR is a weight record
             {icon:'trophy', headline:'NEW PR', detail: prDetail, kind:'pr', dayId: activeDay});
         }
       } else {
@@ -42830,7 +42843,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         <span class="ex-x">@</span>` : ''}
         ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight" aria-label="Set ${newIdx+1} weight in ${weightUnit}" placeholder="${weightUnit}" value="">
         <span class="ex-x">×</span>` : ''}
-        <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps" aria-label="Set ${newIdx+1} reps" placeholder="${setFieldLabel(ex.sets, showDistance, showWeight)}" value="">
+        <input type="number" inputmode="numeric" enterkeyhint="next" class="ex-input ex-reps" aria-label="Set ${newIdx+1} reps" placeholder="${setFieldLabel(ex.sets, showDistance, showWeight, ex.name)}" value="">
         ${typeof measureFieldFor === 'function' && measureFieldFor(ex.name) ? `<input type="hidden" class="ex-${measureFieldFor(ex.name)}" value="">` : ''}
         <input type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="5" max="10" class="ex-input ex-rpe" aria-label="Set ${newIdx+1} RPE, 5 to 10" placeholder="RPE" value="">
         ${dropOk ? `<button type="button" class="set-drop-btn" aria-label="Add a drop set under set ${newIdx+1}"></button>` : ''}
@@ -43238,6 +43251,46 @@ function fmtPace(minPerUnit){
 // jump-rope drills lose the field. A row without the field never erases a
 // distance already saved on that set (saveExSet keeps it).
 const DISTANCE_EXERCISE_NAME_RE = /run|jog|ride|spin|swim|walk|row|skierg|erg\b|sled|strides|repeats|bike|cycl|hike|paddle/i;
+// [CARRIES AND HOLDS] (v3.856, BL-157; owner 2026-12-22: "Leave as typed",
+// "Heaviest load", "Fix together", and the simple way: no new stored field).
+// A loaded carry or hold is prescribed by distance or time ("Farmer's Carry
+// 4×30yd", "Suitcase Carry 3×30s/side"), so the number in its reps box is yards,
+// metres or seconds, never reps. Such an exercise is left out of every
+// strength figure (estimated 1RM and its records, rep volume, the year's
+// load); its record is the heaviest load ("Heaviest load"), "Heaviest carry
+// yet" for a carry. Known limit: by name, so a custom routine that prescribes
+// the same lift by reps is treated as a carry too.
+// Read from the built-in tables (every day and day-count variant): a name
+// qualifies when every loaded, non-cardio row of it is prescribed by distance
+// or time, and none by reps. Cardio (sleds) has its own distance field.
+let _nonRepLoad = null;
+function nonRepLoadInfo(name){
+  if(!_nonRepLoad){
+    _nonRepLoad = new Map();
+    const reps = new Set();
+    const see = ex => {
+      if(!ex || !ex.name || ex.noWeight || !ex.sets) return;
+      if(((typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name]) || {}).category === 'cardio') return;
+      const u = getSetFieldUnit(ex.sets);
+      if(u === 'reps'){ reps.add(ex.name); return; }
+      if(!(isDistanceUnit(u) || u === 'sec' || u === 'min')) return;
+      const cur = _nonRepLoad.get(ex.name) || {carry: false};
+      if(isDistanceUnit(u)) cur.carry = true;
+      _nonRepLoad.set(ex.name, cur);
+    };
+    const days = d => Object.values(d || {}).forEach(day => (day && day.exercises || []).forEach(see));
+    for(const [k, prog] of Object.entries(typeof programs !== 'undefined' ? programs : {})){
+      days(prog && prog.days);
+      Object.values((typeof PROGRAM_DAY_COUNT_VARIANTS !== 'undefined' && PROGRAM_DAY_COUNT_VARIANTS[k]) || {}).forEach(v => days(v && v.days));
+    }
+    reps.forEach(n => _nonRepLoad.delete(n));
+  }
+  return _nonRepLoad.get(name) || null;
+}
+function nonRepLoad(name){ return !!nonRepLoadInfo(name); }
+// A weight record's kind: a distance carry's is "Heaviest carry yet" (bestLabel('carry')).
+function carryRecordType(name){ return typeof nonRepLoadInfo === 'function' && (nonRepLoadInfo(name) || {}).carry ? 'carry' : 'weight'; }
+
 function isDistanceExercise(exName, setsStr){
   const info = exerciseInfo[exName];
   if(!info || info.category !== 'cardio') return false;
@@ -53560,7 +53613,7 @@ async function collectLiftE1RMs(){
       if(!entry || !entry.date) return;
       if(new Date(entry.date+'T00:00:00') < cutoff) return;
       (entry.sets || []).forEach(s=>{
-        const e = estimated1RM(s.weight, s.reps);
+        const e = estimated1RM(s.weight, s.reps, exDef && exDef.name); // v3.856 (BL-157)
         if(e != null && (best[liftKey] == null || e > best[liftKey])) best[liftKey] = e;
       });
     });
@@ -53738,8 +53791,8 @@ async function renderExerciseProgress(){
       && (latestEntry.sets||[]).filter(s=> s.weight === latest.weight && s.reps != null).every(s=> s.reps >= topRep)
       && !(typeof exerciseInfo !== 'undefined' && (exerciseInfo[group.name] || {}).technique); // v3.642 (BL-58): technique work never reads as ready to go up
     const bestEver = maxWeightEver(log, null);
-    const latestVolume = volumeOf(latestEntry);
-    const latest1RM = latest ? estimated1RM(latest.weight, latest.reps) : null;
+    const latestVolume = volumeOf(latestEntry, group.name);
+    const latest1RM = latest ? estimated1RM(latest.weight, latest.reps, group.name) : null;
 
     rows.push({
       name: group.name, dayLabel: describeExercisePlaces(group),
@@ -53772,7 +53825,7 @@ async function renderExerciseProgress(){
           <span class="prog-current">${r.latest && r.latest.weight!=null ? trimUnitNum(toDisplayWeight(r.latest.weight)) : '—'} ${weightUnit} × ${r.latest ? r.latest.reps ?? '—' : '—'}</span>
         </div>
         <div class="prog-stats">
-          <span>Vol ${toDisplayWeight(r.latestVolume).toLocaleString()} ${weightUnit}${r.latest1RM ? ` · Est. 1RM ~${toDisplayWeight(r.latest1RM)} ${weightUnit}` : ''}</span>
+          <span>${r.latestVolume > 0 ? `Vol ${toDisplayWeight(r.latestVolume).toLocaleString()} ${weightUnit}` : ''}${r.latestVolume > 0 && r.latest1RM ? ' · ' : ''}${r.latest1RM ? `Est. 1RM ~${toDisplayWeight(r.latest1RM)} ${weightUnit}` : ''}</span>
           ${bestHtml}
         </div>
         ${deltaHtml ? `<div class="prog-stats"><span></span>${deltaHtml}</div>` : ''}
@@ -53831,7 +53884,7 @@ async function reconstructAllPRs(){
       const top = topSetOf(entry);
       if(!top || top.weight == null) return;
       const isWeightPR = runningMaxWeight === null || top.weight > runningMaxWeight;
-      const e1rm = estimated1RM(top.weight, top.reps);
+      const e1rm = estimated1RM(top.weight, top.reps, group.name); // v3.856 (BL-157): none for a carry or hold
       const isE1RMPR = e1rm != null && (runningMaxE1RM === null || e1rm > runningMaxE1RM);
       // A weight PR and a strength (est. 1RM) PR can happen on the same
       // session — that's one meaningful moment, not two, so only one event
@@ -53842,7 +53895,7 @@ async function reconstructAllPRs(){
       // entirely, since it only ever checked whether raw top-set weight
       // itself had increased.
       if(isWeightPR || isE1RMPR){
-        events.push({date: entry.date, name: group.name, dayLabel: group.entryLabels[i], weight: top.weight, reps: top.reps, type: isWeightPR ? 'weight' : 'strength', e1rm, ...(entry.src ? {imported: true} : {})}); // v3.637 (BL-29): imported history is marked
+        events.push({date: entry.date, name: group.name, dayLabel: group.entryLabels[i], weight: top.weight, reps: top.reps, type: isWeightPR ? (typeof carryRecordType === 'function' ? carryRecordType(group.name) : 'weight') : 'strength', e1rm, ...(entry.src ? {imported: true} : {})}); // v3.637 (BL-29): imported history is marked
       }
       if(isWeightPR) runningMaxWeight = top.weight;
       if(isE1RMPR) runningMaxE1RM = e1rm;
@@ -57864,7 +57917,7 @@ async function buildDayLog(){
     log.forEach((entry, i)=>{
       const day = ensureDay(entry.date);
       const top = sessionTopOf(entry); // v3.537 (BL-77)
-      const vol = volumeOf(entry);
+      const vol = volumeOf(entry, exDef && exDef.name);
       let deltaWeight = null, deltaReps = null;
       if(i>0){
         const prevTop = sessionTopOf(log[i-1]);
@@ -58128,7 +58181,7 @@ function buildHistoryDayCardHtml(date){
             <span class="day-ex-name">${escapeHtml(ex.name)}</span>
             <span class="day-ex-changes">${changes}</span>
             ${dayLabelHtml}
-            <span class="day-ex-sets">${setsStr} <span class="day-ex-vol">· Vol ${ex.volume.toLocaleString()}</span></span>
+            <span class="day-ex-sets">${setsStr}${ex.volume > 0 ? ` <span class="day-ex-vol">· Vol ${ex.volume.toLocaleString()}</span>` : ''}</span>
             ${notesHtml}
           </div>
         `;
@@ -58579,7 +58632,7 @@ async function blockRecap(cycleStart, weekStartKey, end, plannedPerWeek){
         if(!e || !inBlock(e.date)) continue;
         if((e.sets || []).some(st => st && (st.weight != null || st.reps != null || st.distance != null))) days.add(e.date);
         let best = null;
-        for(const st of e.sets || []){ if(!st || st.weight == null || isMissedSet(st)) continue; const v = estimated1RM(st.weight, st.reps); if(v != null && (best == null || v > best)) best = v; }
+        for(const st of e.sets || []){ if(!st || st.weight == null || isMissedSet(st)) continue; const v = estimated1RM(st.weight, st.reps, c.exDef && c.exDef.name); if(v != null && (best == null || v > best)) best = v; }
         if(best == null) continue;
         if(!byName.has(c.exDef.name)) byName.set(c.exDef.name, []);
         byName.get(c.exDef.name).push({date: e.date, v: best});
@@ -58949,20 +59002,21 @@ async function renderVolumeTrend(){
 
     log.forEach(entry=>{
       const entryDate = new Date(entry.date+'T00:00:00');
-      const vol = volumeOf(entry);
+      const vol = volumeOf(entry, exDef.name);
       const sets = setCountOf(entry);
       if(vol <= 0 && sets <= 0) return;
       if(!groupVolumes[group]) groupVolumes[group] = {thisWeek:0, lastWeek:0, setsThisWeek:0};
       if(entryDate >= thisWeekStart){
         groupVolumes[group].thisWeek += vol;
         groupVolumes[group].setsThisWeek += sets;
+        if(typeof nonRepLoad === 'function' && nonRepLoad(exDef.name)) groupVolumes[group].carrySets = (groupVolumes[group].carrySets || 0) + sets; // v3.856 (BL-157)
       } else if(entryDate >= lastWeekStart && entryDate < lastWeekEnd){
         groupVolumes[group].lastWeek += vol;
       }
     });
   }
 
-  const groups = Object.keys(groupVolumes).filter(g=> groupVolumes[g].thisWeek>0 || groupVolumes[g].lastWeek>0);
+  const groups = Object.keys(groupVolumes).filter(g=> groupVolumes[g].thisWeek>0 || groupVolumes[g].lastWeek>0 || groupVolumes[g].carrySets>0); // v3.856 (BL-157): a carry's sets keep its group (no load); bodyweight-only groups stay hidden, as before
   if(groups.length === 0){
     el.innerHTML = '<div class="empty-note">Log sets with weight and reps to see weekly volume by muscle group.</div>';
     return;
@@ -61011,10 +61065,10 @@ let progressLeadLift = null;
 // One point per session with a top set: topSetOf + estimated1RM, oldest first.
 // A weightless top set (bodyweight, 0 lb) has no estimated max; one lift logged
 // twice on one date (two slots) is one session, at its higher estimate.
-function progressLeadSeries(log){
+function progressLeadSeries(log, name){
   const byDate = new Map();
   for(const e of (log || []).map(normalizeExEntry)){
-    const t = topSetOf(e), v = t ? estimated1RM(t.weight, t.reps) : null;
+    const t = topSetOf(e), v = t ? estimated1RM(t.weight, t.reps, name) : null; // v3.856 (BL-157)
     if(!(v > 0)) continue;
     const had = byDate.get(e.date);
     if(!had || v > had.v) byDate.set(e.date, {date: e.date, v});
@@ -61036,7 +61090,7 @@ function progressLeadHome(corpus, name){
 // lift has been logged.
 function progressLeadLifts(corpus){
   const all = groupCorpusByExercise(corpus || [])
-    .map(g => ({g, series: progressLeadSeries(g.log)}))
+    .map(g => ({g, series: progressLeadSeries(g.log, g.name)}))
     .filter(x => x.series.length);
   const compound = all.filter(x => { const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[x.g.name] : null; return !!info && COMPOUND_CATEGORIES.has(info.category); });
   return (compound.length ? compound : all)

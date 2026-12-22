@@ -357,7 +357,7 @@ test('09b criterion 4: the PR celebration still fires once per PR, at its one si
   const code = strip(src);
   assert.ok(code.includes('function drawStoryCard(') && code.includes('function renderAppFooter('), 'anchor: the stripped source keeps the whole app');
   // 2026-11-22 (v3.611, UX-30): the PR moment's words come from bestLabel now ("Heaviest weight yet", not "New PR!").
-  assert.strictEqual((code.match(/triggerCelebration\('trophy', bestLabel\('weight'\)/g) || []).length, 1, 'one PR celebration site');
+  assert.strictEqual((code.match(/triggerCelebration\('trophy', bestLabel\(typeof carryRecordType === 'function' \? carryRecordType\(ex\.name\) : 'weight'\)/g /* v3.856 (BL-157): a carry's record names itself */) || []).length, 1, 'one PR celebration site');
   for(const f of ['finishSheetModel', 'openFinishSheet', 'playFinishFlood', 'finishPlatesHtml', 'closeFinishSheet', 'nextTimeSuggestion']){
     assert.ok(!/\btriggerCelebration\(/.test(strip(extractFunction(src, f))), f + ' raises no celebration');
   }
