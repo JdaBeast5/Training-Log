@@ -9501,7 +9501,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It's a one-condition fix that makes the deload week say one thing.
 - **Stored data:** none.
-- **Status:** needs-owner (owner picks from this list).
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 1 of 7, one PR each, stacked in this order).
 
 ### UX-125: The set sheet counts seconds on a hold
 - **Why:**
@@ -9524,7 +9524,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It's a daily logging speed-up for every plank, hang and loaded hold.
 - **Stored data:** none.
-- **Status:** needs-owner (owner picks from this list).
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 2 of 7, one PR each, stacked in this order).
 
 ### BL-163: Typing "ohp" or "rdl" finds the lift
 - **Why:**
@@ -9544,7 +9544,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It makes adding a lift faster, and the table already exists.
 - **Stored data:** none.
-- **Status:** needs-owner (owner picks from this list).
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 3 of 7, one PR each, stacked in this order).
 
 ### BL-164: Weekly set changes leave speed and technique work alone
 - **Why:**
@@ -9562,7 +9562,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It keeps dynamic-effort work at its prescribed dose, as the rest of the engine already does.
 - **Stored data:** none.
-- **Status:** needs-owner (owner picks from this list).
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 4 of 7, one PR each, stacked in this order).
 
 ### BL-165: The week's record count matches its list
 - **Why:**
@@ -9583,7 +9583,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it, with (a). A shared number that disagrees with the screen beside it costs trust.
 - **Stored data:** none.
-- **Status:** needs-owner (owner picks from this list, and answers the question).
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 5 of 7, one PR each, stacked in this order). Answer: "Yes, count them", option (a): first-ever logged weights count as records.
 
 ### BL-166: A share card's lead lift is a set you made
 - **Why:**
@@ -9602,7 +9602,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. The card people share should never show a miss as their best.
 - **Stored data:** none.
-- **Status:** needs-owner (owner picks from this list).
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 6 of 7, one PR each, stacked in this order).
 
 ### BL-167: Start saves your routine once
 - **Why:**
@@ -9620,7 +9620,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It stops a routine vanishing after a quick double tap.
 - **Stored data:** none. It prevents a bad write but changes no shape.
-- **Status:** needs-owner (owner picks from this list).
+- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 7 of 7, one PR each, stacked in this order).
 
 ### BL-168: Carries in your own routine count as carries
 - **Why:**
@@ -9639,4 +9639,4 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** M.
 - **Recommendation:** build later. It's real but rare (a custom-named weighted carry), and the async cache needs care.
 - **Stored data:** none (read-only over existing `custom-ex:` lists).
-- **Status:** needs-owner (owner picks from this list).
+- **Status:** needs-owner: "Later" (owner 2026-12-22, relayed); stays on the list, not slotted.
