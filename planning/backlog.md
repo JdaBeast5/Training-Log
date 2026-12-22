@@ -9640,3 +9640,85 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Recommendation:** build later. It's real but rare (a custom-named weighted carry), and the async cache needs care.
 - **Stored data:** none (read-only over existing `custom-ex:` lists).
 - **Status:** needs-owner: "Later" (owner 2026-12-22, relayed); stays on the list, not slotted.
+
+## Engineering review: robustness fixes (senior engineer, 2026-12-22, against v3.856)
+
+**Source:** `planning/reviews/eng-review-2026-12-22.md` (commit 4d9c842 on `claude/planning-eng-review-report`). Each finding there has its evidence, a script that reproduces it, and a minimal fix. **Line numbers there are v3.856's: every build re-greps and re-verifies the finding against the current code first.**
+
+**Owner's picks (2026-12-22, relayed by the coordinator):** build ENG-1 and ENG-2 **before the 7 fixes**. ENG-4 is "Save them": it reverses HANDOFF-v59's "Don't add them to sw.js PRECACHE". Then ENG-3, ENG-6, and ENG-7 with ENG-8. ENG-5 wasn't picked. **Build order:** ENG-1 → ENG-2 → ENG-4 → ENG-3 → ENG-6 → ENG-7/8 → then BL-162, UX-125, BL-163, BL-164, BL-165, BL-166, BL-167. One PR each, stacked.
+
+### ENG-1: A backup restore can't lose data and still say "Restored"
+- **Why:** report ENG-1. Under a storage quota, `window.storage.set` spills to memory and returns `{degraded:true}`. The restore counts that as restored, reloads, and the spilled keys are gone.
+- **Change:**
+  - A degraded write counts as failed: `failed++`, and the key is listed.
+  - When anything failed, there's no reload, and the storage banner stays up.
+  - Non-string values are skipped and counted, and a non-integer `meta:schemaVersion` is rejected.
+- **Acceptance criteria:** with a quota stub that spills, the restore reports the failure, doesn't reload, and the message isn't "Restored N items". A good restore is unchanged.
+- **Test plan:** a new test of the real restore under a quota stub (the `import-quota.js` pattern), with sabotage: count a degraded write as restored and the test fails.
+- **Effort:** S. **Stored data:** changes the failure handling, not the data shape.
+- **Status:** ready (owner "Before the 7 fixes", 2026-12-22; build 1).
+
+### ENG-2: Schema moves never delete the source after a write that only reached memory
+- **Why:** report ENG-2. The v3, v7, v9, v11 and v12–v17 moves write the backup and the destination, then delete the source. A spilled write doesn't throw, and `get()` returns the spilled copy, so the backup check passes. On a full device, the source is deleted and the destination is gone after a reload.
+- **Change:** in each move, a degraded write (`r && r.degraded`) stops the move before any delete and returns false. The `heldSchemaStamp()` retry re-runs it on the next launch. The backup check also checks `storageHealth.spilled.has(backupKey)`. The comment at the move ("never loses an entry") is corrected.
+- **Acceptance criteria:** under a quota stub, every move leaves the source in place when its destination or backup spills, and after a simulated reload, no entry is lost. Moves that fit behave as now.
+- **Test plan:** a new test of the real storage layer and moves over a byte-quota localStorage (the `spill-move.js` pattern), with sabotage: remove the degraded check and entries are lost.
+- **Effort:** S. **Stored data:** no new key, field or shape, but it edits existing migration steps. Because migrations are stored-data code, **the owner's own "Go" in the builder session is asked for before building it**.
+- **Status:** ready (owner "Before the 7 fixes", 2026-12-22; build 2, after his Go in the builder session).
+
+### ENG-4: The content files are precached, so the app starts offline after an update
+- **Why:** report ENG-4. The `content-*.js` files aren't precached, and `activate` deletes the old cache. An offline launch after an update fails (`POSE_DETAILS is not defined`). Online, the shell and content can come from different builds.
+- **Change:**
+  - The three content files are added to `PRECACHE_ESSENTIAL`.
+  - They're routed network-first like the shell (`isShell` widened to `/content-[a-z]+\.js$/`).
+  - The comment at the content `<script>` tags and the `sw.js` cache-first comment are corrected, and HANDOFF-v59's rule is updated (owner "Save them").
+- **Acceptance criteria:** a real service worker (Chromium, workers not blocked): after an update and going offline, the app boots and Today renders. Online, the content always matches the shell's build.
+- **Test plan:** a new real-service-worker Playwright test (the `sw-skew.js` pattern), with sabotage: take the files out of the precache list and the offline boot fails.
+- **Effort:** S. **Stored data:** none.
+- **Status:** ready (owner "Save them", 2026-12-22; build 3).
+
+### ENG-3: Resuming the next day moves Today to today
+- **Why:** report ENG-3. `refreshOnResume` re-renders on a day rollover but leaves `selectedLogDate` on yesterday. Sets then log to yesterday under a "Today" label, and the rest timer is suppressed.
+- **Change:** when the date moved and `selectedLogDate === lastKnownDateKey` (the user wasn't backdating), call `setLogDate(nowKey)` before rendering. A deliberate backdate is left alone.
+- **Acceptance criteria:** Playwright clock: open at 23:00, then resume at 18:00 the next day. `selectedLogDate` is today, nothing is backdated, and the rest timer runs. A deliberate backdate survives a resume.
+- **Test plan:** a new Playwright clock test, with sabotage.
+- **Effort:** S. **Stored data:** none.
+- **Status:** ready (owner, 2026-12-22; build 4).
+
+### ENG-6: Day counts across daylight saving are rounded, not floored
+- **Why:** report ENG-6. Four sites floor `(today - start) / 86400000` on local midnights (`getMesocycleWeek`'s `daysSince`, `computeCyclePhase`, and two reminders). From March to November, the block week and cycle day are one day behind.
+- **Change:** one `daysBetween(aKey, bKey)` helper (`Math.round` on local midnights) beside `parseDateKey`, used at the four floor sites (streamlining S3, limited to those four). The stale "Rounded, not floored" comment is then true.
+- **Acceptance criteria:** `getMesocycleWeek` with the cycle starting on 2 March 2026, run under `TZ=America/New_York` across 8 March, gives week 2 on 9 March and week 3 on 16 March. The cycle-phase day matches the calendar.
+- **Test plan:** a new test run under a `TZ` override (child_process), with sabotage: restore the floor and it fails.
+- **Effort:** S. **Stored data:** none.
+- **Status:** ready (owner, 2026-12-22; build 5).
+
+### ENG-7/8: Wrong-shaped stored values can't stop boot
+- **Why:** report ENG-7 and ENG-8.
+  - Valid JSON of the wrong shape (`null`, or an object where a list is expected) crashes the 11 list loaders and several object loaders. Four of them stop `init()` partway, so Today can show no exercises.
+  - `init()` has no error boundary, so one failing step skips every step after it, silently.
+- **Change:**
+  - One `readStoredList(key)` that returns `[]` unless the value is an array, with the 11 loaders as one-line wrappers (S1). The object loaders get the `readCustomPrograms` shape guard.
+  - `init()`'s independent tail steps are each isolated with the file's existing `Promise.resolve(p).catch` or try idiom, and the IIFE gets a `.catch` that marks `initError`.
+- **Acceptance criteria:** with `null` or the opposite container written into each of the report's 29 key families, boot reaches `initEnd`, Today renders its exercises, and each tab opens without an error.
+- **Test plan:** a new corrupt-value fuzz test (the `corrupt-fuzz.js` pattern), with sabotage.
+- **Effort:** M (one PR: the loaders and the boot boundary). **Stored data:** none (reads only).
+- **Status:** ready (owner, 2026-12-22; build 6).
+
+### ENG-5: Week keys in local time, so the trends work east of Greenwich
+- **Why:** report ENG-5. `computeWeeklyRpeAvg`, `computeWeeklyCardio` and the Week-over-Week table key weeks with `toISOString()`, in UTC. In UTC+1 and further east, the RPE trend is all empty and the cardio trend is all zero.
+- **Change:** a local `localDateKey(d)` at all three sites (S2).
+- **Effort:** S. **Recommendation:** build. It's wrong for every user east of UTC.
+- **Status:** needs-owner (not picked 2026-12-22).
+
+### ENG-9 to ENG-16, and the streamlining candidates (S2 to S9)
+- **ENG-9:** timezone, DST, service-worker and quota suites (M). Partly covered by the tests ENG-1, 2, 4 and 6 add.
+- **ENG-10:** two wake locks from quick saves (S).
+- **ENG-11:** a 10 s timeout on the food, barcode and supplement lookups (S).
+- **ENG-12:** the RPE-mode e1RM still counts carries and holds (S). It's the one path BL-157 missed; `recentBestE1RM` gets the name.
+- **ENG-13:** the app name hard-coded in two places (S).
+- **ENG-14:** the pre-multi-user migration can throw (S).
+- **ENG-15:** `LB_PER_KG` renamed `KG_PER_LB` (S).
+- **ENG-16:** stale comments (S).
+- **S2–S9:** see the report. S1 is part of ENG-7, and S3 part of ENG-6.
+- **Status:** needs-owner (not picked 2026-12-22). Each is S unless noted, with its evidence and fix in the report.
