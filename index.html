@@ -8571,7 +8571,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.856';
+const APP_VERSION = '3.857';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11009,6 +11009,9 @@ const WHATS_NEW = {
   ]},
   '3.856': { headline: 'Carries count as carries', points: [
     'A loaded carry like Farmer\'s Carry now asks for its distance in yards or metres, and carries and timed holds no longer count toward your estimated 1RM, your volume or your strength records. A heavier carry gets its own record: Heaviest carry yet. What you\'ve already logged stays as it is.',
+  ]},
+  '3.857': { headline: 'A full phone can\'t lose a restore', points: [
+    'If your phone runs out of space while restoring a backup, the app now says so and stays put, instead of saying "Restored" and reloading, which lost what didn\'t fit. Free some space and restore again.',
   ]},
 };
 
@@ -45363,10 +45366,20 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   }catch(e){}
 
   statusEl.textContent = 'Restoring…';
-  let restored = 0, failed = 0;
-  for(const [key, value] of restoreEntries){
+  // v3.857 (ENG-1): a write that only reached memory (storage full: set() returns
+  // {degraded:true} rather than throwing) is a failure, not a restore. A reload
+  // would lose it, so any failure keeps the page (and the storage banner) up.
+  // A value that isn't a string (a hand-edited file) is skipped and counted. A
+  // schema version that isn't a whole number would stop every migration (NaN), and
+  // leaving none would re-run them all, so it's stamped with the backup's own
+  // whole-number schemaVersion, else this app's.
+  let restored = 0, failed = 0, full = 0;
+  for(let [key, value] of restoreEntries){
+    if(key === 'meta:schemaVersion' && !/^\d+$/.test(String(value))) value = String(Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : SCHEMA_VERSION);
+    if(typeof value !== 'string'){ failed++; continue; }
     try{
-      await window.storage.set(key, value);
+      const res = await window.storage.set(key, value);
+      if(res && res.degraded){ failed++; full++; continue; }
       restored++;
     }catch(err){
       failed++;
@@ -45391,7 +45404,11 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   }
 
   if(failed > 0){
-    statusEl.textContent = `Restored ${restored} item${restored===1?'':'s'}, but ${failed} failed — you may want to try again.`;
+    const other = failed - full;
+    statusEl.textContent = full
+      ? `Restored ${restored} item${restored===1?'':'s'}, but ${full} couldn't be saved because this device's storage is full${other ? ` and ${other} more failed` : ''}. Don't log or change anything yet: free some space (Settings, Storage), then restore this backup again.`
+      : `Restored ${restored} item${restored===1?'':'s'}, but ${failed} failed — you may want to try again.`;
+    if(typeof renderStorageBanner === 'function') try{ renderStorageBanner(); }catch(e){} // v3.857 (ENG-1): keep the storage warning up
     return;
   }
 
