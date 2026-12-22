@@ -9693,7 +9693,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S. **Stored data:** none.
 - **Status:** ready (owner, 2026-12-22; build 5).
 
-### ENG-7/8: Wrong-shaped stored values can't stop boot
+### ENG-7/8: Wrong-shaped stored values can't stop boot — **done (v3.862, PR pending)**
 - **Why:** report ENG-7 and ENG-8.
   - Valid JSON of the wrong shape (`null`, or an object where a list is expected) crashes the 11 list loaders and several object loaders. Four of them stop `init()` partway, so Today can show no exercises.
   - `init()` has no error boundary, so one failing step skips every step after it, silently.
