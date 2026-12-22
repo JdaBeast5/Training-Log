@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.858';
+const APP_VERSION = '3.859';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11016,6 +11016,9 @@ const WHATS_NEW = {
   ]},
   '3.858': { headline: 'Offline after an update just works', points: [
     'The exercise guides, masterclasses and sources are now saved for offline use with the rest of the app, and they update together with it. Before, opening the app offline right after an update could fail to start.',
+  ]},
+  '3.859': { headline: 'Back the next day, logging to the right day', points: [
+    'If the app stayed open overnight, coming back to it the next day now logs to today. Before, sets went to yesterday while the screen still said "Today", and the rest timer didn\'t start. A day you picked on purpose stays picked.',
   ]},
 };
 
@@ -17068,6 +17071,10 @@ function getTodayKey(){
 // the UI and isBackdating() below for the one-line check every save handler
 // that writes date-keyed data uses to decide whether it's "today" or not.
 let selectedLogDate = getTodayKey();
+// v3.859 (ENG-3): true while the log date is today because it was left on today
+// (boot, or Today picked), false once a day is picked on purpose. A resume the
+// next day moves only a date that was following today.
+let logDateFollowsToday = true;
 function isBackdating(){ return selectedLogDate !== getTodayKey(); }
 
 // "Today's" or "Tuesday's". Every control that writes to the food log says which
@@ -51161,6 +51168,7 @@ function setLogDate(newDate){
   const today = getTodayKey();
   if(newDate > today) newDate = today; // never allow logging for the future
   selectedLogDate = newDate;
+  logDateFollowsToday = newDate === today;
   renderLogDateBar();
   refreshForLogDate();
 }
@@ -61481,7 +61489,17 @@ if(activeUserId){
       renderStreak();
       return;
     }
+    // v3.859 (ENG-3): a log date that was following "today" moves to the new
+    // today; left on yesterday, sets logged there under a "Today" label and the
+    // rest timer stayed off. A day picked on purpose is kept, and so is a session
+    // that ran past midnight: only after the BL-138 time away (2 h hidden).
+    const moveLogDate = logDateFollowsToday && selectedLogDate !== nowKey && scheduleResumeAllowed(Date.now());
     lastKnownDateKey = nowKey;
+    if(moveLogDate){
+      selectedLogDate = nowKey;
+      renderLogDateBar();
+      if(document.getElementById('todayView').style.display === 'none') refreshForLogDate(); // Today re-renders below
+    }
     renderStreak();
     if(scheduleResumeAllowed(Date.now()) && await applyScheduledDay()) renderTabs(); // v3.813 (BL-138): the new day's scheduled workout, after a long time away
     renderWorkout();
