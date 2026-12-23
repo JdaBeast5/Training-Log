@@ -9884,7 +9884,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - It applies to the set row's value and hint, Exercise History, the Receipt, both Distance summaries (`shownDistanceOf`) and Same as Last, which logs the re-read value as a normal new set.
   - History's day cards don't know the row's plan: that's QA-5c.
 
-### QA-5c: History's day cards read a yd or m row in mi or km — **done (v3.886)**
+### QA-5c: History's day cards read a yd or m row in mi or km — **done (v3.886, PR #528)**
 - **Why:** found in the QA-5b review. History's day cards and the History export show a 40 yd sprint as "0.02mi", because they have only the logged entry, not its prescription, and one name can be yd in one program and m in another ("Sled Push": Athletic 20 yd, Hyrox 20 m).
 - **Question for the owner (recommendation first):**
   - **(a) Show a distance under 0.1 mi or km in m (or yd, in miles mode) (recommended).** It's one rule in one shared formatter. No stored data changes.
