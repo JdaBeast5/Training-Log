@@ -44,8 +44,8 @@ const NOTE = callSource(html, '(function wireCustomExNameNote(){', 0).replace(/;
 const CHUNKS = [
   extractConst(src, 'exerciseInfo'), 'let _exNameIndex = null;',
   ...['EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS', 'EXERCISE_NAME_ALIASES', 'COMPOUND_CATEGORIES', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES',
-    'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME'].map(c => extractConst(src, c)),
-  ...['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'closeExerciseSuggest', 'wireExerciseSuggest', 'escapeHtml',
+    'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'EXERCISE_ALIASES', 'EXERCISE_TYPED_TOKENS' /* v3.871 (BL-163) */].map(c => extractConst(src, c)),
+  ...['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'rtSingular', 'rtKey' /* v3.871 (BL-163) */, 'closeExerciseSuggest', 'wireExerciseSuggest', 'escapeHtml',
     'hasNumericSetPrefix' /* 2026-11-30 (v3.707, BL-91): the submit handler checks the sets */, 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'getRepRangeTier', 'targetRirLabel']
     .map(f => extractFunction(src, f)),
 ].join('\n');
@@ -64,7 +64,7 @@ function boot(stored){
     function renderWorkout(){ repaints++; }
     function legacyEntriesUnambiguous(){ return true; }
     ${CHUNKS}
-    window.__limit = EXERCISE_SUGGEST_LIMIT; window.__info = exerciseInfo;
+    window.__limit = EXERCISE_SUGGEST_LIMIT; window.__info = exerciseInfo; window.__aliases = EXERCISE_ALIASES; // v3.871 (BL-163)
     wireExerciseSuggest('customExName', 'customExNameSuggest');
     ${NOTE};
     ${SUBMIT}
@@ -190,6 +190,71 @@ test('the PR check and History\'s label compare by library spelling too (real so
   assert.match(save, /canonicalExerciseName\(owner\) !== canonicalExerciseName\(stampName\)/);
   const hist = extractFunction(src, 'buildExerciseHistoryHtml').replace(/\/\/.*$/gm, '');
   assert.match(hist, /canonicalExerciseName\(entryOwnerName\(e\)\) !== canonicalExerciseName\(ex\.name\)/);
+});
+
+// v3.871 (BL-163): a typed shorthand finds its lift through EXERCISE_ALIASES.
+test('BL-163 criterion 1: "ohp", "rdl", "chins", "farmers walk", "pullup", "bss", "hlr", "skulls", "military press" lead with their lift', (assert)=>{
+  const { w } = boot();
+  const m = (q, n) => JSON.parse(w.eval(`JSON.stringify(matchExerciseNames(${JSON.stringify(q)}, ${n || 50}))`));
+  assert.strictEqual(m('ohp')[0], 'Overhead Press');
+  const rdl = m('rdl');
+  assert.strictEqual(rdl[0], 'Romanian Deadlift'); assert.ok(rdl.includes('Single-Leg RDL'), 'the word match stays: ' + rdl.join(' | '));
+  assert.strictEqual(m('chins')[0], 'Chin-up');
+  assert.strictEqual(m('farmers walk')[0], "Farmer's Carry");
+  assert.strictEqual(m('pullup')[0], 'Pull-ups (or assisted)');
+  assert.strictEqual(m('Pull-Up')[0], 'Pull-ups (or assisted)', 'case and hyphens as the table writes them');
+  assert.strictEqual(m('bss')[0], 'Bulgarian Split Squat');
+  assert.strictEqual(m('hlr')[0], 'Hanging Leg Raise');
+  assert.strictEqual(m('skulls')[0], 'Skull Crushers');
+  assert.strictEqual(m('  military   press ')[0], 'Overhead Press');
+});
+
+test('BL-163 criterion 2: "row" leads with both related lifts, then the other rows, with no repeats', (assert)=>{
+  const { w } = boot();
+  const row = JSON.parse(w.eval('JSON.stringify(matchExerciseNames("row", 50))'));
+  assert.deepStrictEqual(row.slice(0, 2), ['Rowing Machine', 'Barbell Row']);
+  assert.ok(row.length > 2, 'the other rows follow: ' + row.join(' | '));
+  assert.strictEqual(new Set(row).size, row.length, 'no duplicates');
+});
+
+test('BL-163 criterion 3: "kb swing" finds Kettlebell Swing, and the kb token alone finds kettlebell lifts', (assert)=>{
+  const { w } = boot();
+  const m = q => JSON.parse(w.eval(`JSON.stringify(matchExerciseNames(${JSON.stringify(q)}, 50))`));
+  assert.ok(m('kb swing').includes('Kettlebell Swing'), 'through the alias table');
+  // Not alias phrases, so only the kb <-> kettlebell token can find it.
+  assert.ok(!('kb sw' in w.__aliases) && !('kb' in w.__aliases), 'anchor: neither is an alias phrase');
+  assert.ok(m('kb sw').includes('Kettlebell Swing'), 'through the token: ' + m('kb sw').join(' | '));
+  assert.ok(m('kb').includes('Kettlebell Swing'));
+});
+
+test('BL-163 criteria 4 and 5: none of this suite\'s earlier queries is an alias phrase (so their results are as before), and the limit holds', (assert)=>{
+  const { w } = boot();
+  const aliases = Object.keys(w.__aliases);
+  for(const q of ['lat', 'dumbbell', 'db curl', 'incline db', 'squat', 'benc', 'bench press']) assert.ok(!aliases.includes(q), q);
+  const limit = w.__limit;
+  assert.ok(JSON.parse(w.eval('JSON.stringify(matchExerciseNames("row"))')).length <= limit, 'the default limit');
+  assert.deepStrictEqual(JSON.parse(w.eval('JSON.stringify(matchExerciseNames("row", 1))')), ['Rowing Machine'], 'a caller\'s limit of 1');
+});
+
+test('BL-163 review: a library name typed in full comes first ("cable row" stays Cable Row), and the import parser\'s plain search is as before', (assert)=>{
+  const { w } = boot();
+  const m = (q, n, plain) => JSON.parse(w.eval(`JSON.stringify(matchExerciseNames(${JSON.stringify(q)}, ${n || 50}${plain ? ', {plain: true}' : ''}))`));
+  if(w.__info['Cable Row']) assert.strictEqual(m('cable row')[0], 'Cable Row', 'the exact name, not the alias\'s Seated Cable Row');
+  if(w.__info['Flat Bench Press']) assert.strictEqual(m('flat bench press')[0], 'Flat Bench Press');
+  // {plain: true}: no alias lead and the old tokens only (the parser's P3 counts this list).
+  assert.deepStrictEqual(m('bike', 6, true), m('bike', 6, true).filter(n => /bike/i.test(n)), 'bike: word matches only');
+  assert.ok(!m('bike', 6, true).includes('Endurance Ride (Zone 2)'), 'no related lead in plain mode');
+  assert.deepStrictEqual(m('bw', 6, true), [], 'bw is no token in plain mode');
+  assert.deepStrictEqual(m('ohp', 6, true), [], 'no alias in plain mode');
+});
+
+test('BL-163 review: plurals and apostrophes read as the import parser reads the table ("push ups", "Farmer\'s walk", "rdls", "chin ups")', (assert)=>{
+  const { w } = boot();
+  const m = q => JSON.parse(w.eval(`JSON.stringify(matchExerciseNames(${JSON.stringify(q)}, 50))`));
+  assert.strictEqual(m('push ups')[0], 'Push-up');
+  assert.strictEqual(m("Farmer's walk")[0], "Farmer's Carry");
+  assert.strictEqual(m('rdls')[0], 'Romanian Deadlift');
+  assert.strictEqual(m('chin ups')[0], 'Chin-up');
 });
 
 run();

@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.870';
+const APP_VERSION = '3.871';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11052,6 +11052,9 @@ const WHATS_NEW = {
   ]},
   '3.870': { headline: 'The set sheet counts seconds on a hold', points: [
     'On a plank or another hold, the set sheet now says "s" under the number and its − and + move by 5 seconds, as the cover\'s steppers do. Before, it could say "45 reps" and needed 15 taps to add 15 seconds.',
+  ]},
+  '3.871': { headline: 'Typing "ohp" finds the lift', points: [
+    'When you add an exercise, short names lifters type now find the lift: "ohp" finds Overhead Press, "rdl" Romanian Deadlift, "bss" Bulgarian Split Squat, "farmers walk" Farmer\'s Carry, and "kb" kettlebell lifts.',
   ]},
 };
 
@@ -20732,7 +20735,7 @@ function routineReviewClick(t){
     const s = rv.skipped[Number(t.dataset.i)];
     s.added = true;
     if(!rv.days.length) rv.days.push({label: null, weekdays: [], rows: []});
-    rv.days[rv.days.length - 1].rows.push({r: {text: s.text, match: null, status: 'unrecognised', candidatesInclude: matchExerciseNames(s.text, 5), sets: null, perSide: null, rest: null,
+    rv.days[rv.days.length - 1].rows.push({r: {text: s.text, match: null, status: 'unrecognised', candidatesInclude: matchExerciseNames(s.text, 5, {plain: true}), sets: null, perSide: null, rest: null,
       effort: null, load: null, tempo: null, note: null, group: null, flags: [], review: []}, pick: null, own: false, out: false, search: null});
     const last = rv.days.length - 1;
     refocus(`.rv-search[data-d="${last}"][data-k="${rv.days[last].rows.length - 1}"]`); return true;
@@ -56815,21 +56818,45 @@ const EXERCISE_SUGGEST_LIMIT = 8;
 // name with "lat" inside a word. "dumbbell" and "DB", "barbell" and "BB" are
 // the same word. Names starting with the whole query come first.
 const EXERCISE_NAME_ALIASES = {dumbbell: 'db', db: 'dumbbell', barbell: 'bb', bb: 'barbell'};
-function matchExerciseNames(query, limit){
+// v3.871 (BL-163): in a box someone types into, kb, ext, bw and sl too (the routine-import
+// spec's tokens), and a typed shorthand ("ohp", "rdl", "farmers walk") leads with its
+// EXERCISE_ALIASES lift(s). The routine-import parser asks for {plain: true}: its own alias
+// steps run first, and its "one search result" rule (P3) must see the search as it was.
+const EXERCISE_TYPED_TOKENS = Object.assign({}, EXERCISE_NAME_ALIASES, {kettlebell: 'kb', kb: 'kettlebell',
+  extension: 'ext', ext: 'extension', bodyweight: 'bw', bw: 'bodyweight', single: 'sl'});
+function matchExerciseNames(query, limit, opts){
   const q = String(query || '').trim().toLowerCase();
   if(!q) return [];
+  const max = limit == null ? EXERCISE_SUGGEST_LIMIT : limit;
+  const plain = !!(opts && opts.plain);
+  const tokens = !plain && typeof EXERCISE_TYPED_TOKENS === 'object' ? EXERCISE_TYPED_TOKENS : EXERCISE_NAME_ALIASES;
+  // The whole query as the alias table writes its phrases (spaces and hyphens collapsed):
+  // one lift for 'sure' and 'likely', every one for 'related' ("row"), each a library name.
+  // A library name typed in full comes first all the same ("cable row" stays Cable Row).
+  const phrase = q.replace(/[\s\-]+/g, ' ');
+  let hit = !plain && typeof EXERCISE_ALIASES === 'object' && Object.prototype.hasOwnProperty.call(EXERCISE_ALIASES, phrase) ? EXERCISE_ALIASES[phrase] : null;
+  // Read as the import parser reads the table (rtKey: plurals singular, punctuation gone), so
+  // "push ups", "Farmer's walk" and "rdls" find their lift too.
+  if(!plain && !hit && typeof EXERCISE_ALIASES === 'object' && typeof rtKey === 'function'){
+    const k = rtKey(q), ph = Object.keys(EXERCISE_ALIASES).find(p => rtKey(p) === k);
+    if(ph) hit = EXERCISE_ALIASES[ph];
+  }
+  const exact = Object.keys(exerciseInfo).find(n => n.toLowerCase() === q);
+  const lead = (exact ? [exact] : []).concat(hit ? [].concat(hit[0]).filter(n => n !== exact && Object.prototype.hasOwnProperty.call(exerciseInfo, n)) : []);
   const qWords = q.split(/[\s\-()\/,]+/).filter(Boolean);
   const wordsOf = name => name.toLowerCase().split(/[\s\-()\/,]+/).filter(Boolean);
   const starts = (words, w) => words.some(x => x.startsWith(w)
-    || (EXERCISE_NAME_ALIASES[x] && EXERCISE_NAME_ALIASES[x].startsWith(w)));
+    || (tokens[x] && tokens[x].startsWith(w)));
   return Object.keys(exerciseInfo)
     .filter(name => { const ws = wordsOf(name); return qWords.every(w => starts(ws, w)); })
+    .filter(name => !lead.includes(name))
     .sort((a, b) => {
       const as = a.toLowerCase().startsWith(q), bs = b.toLowerCase().startsWith(q);
       if(as !== bs) return as ? -1 : 1;
       return a.localeCompare(b);
     })
-    .slice(0, limit == null ? EXERCISE_SUGGEST_LIMIT : limit);
+    .reduce((out, name) => (out.push(name), out), lead.slice())
+    .slice(0, max);
 }
 
 // [ROUTINE TEXT PARSER] ---------------------------------------------------------
@@ -56935,7 +56962,7 @@ function rtResolveName(text, idx){
     if(close.length === 1 && near.length === 1) return {status: 'probable', match: close[0][1], candidates: []};
   }
   // P3: the builder's own search returns exactly one name
-  const found = typeof matchExerciseNames === 'function' ? matchExerciseNames(raw, 6) : [];
+  const found = typeof matchExerciseNames === 'function' ? matchExerciseNames(raw, 6, {plain: true}) : []; // v3.871 (BL-163): as before the alias lead
   if(found.length === 1) return {status: 'probable', match: found[0], candidates: []};
   // unrecognised: up to 5 candidates, never pre-selected
   const cands = [];
@@ -56944,9 +56971,9 @@ function rtResolveName(text, idx){
   found.forEach(push);
   if(typeof matchExerciseNames === 'function'){
     const singular = raw.split(/\s+/).map(w => rtSingular(w.toLowerCase())).join(' ');
-    if(singular !== raw.toLowerCase()) matchExerciseNames(singular, 6).forEach(push);
+    if(singular !== raw.toLowerCase()) matchExerciseNames(singular, 6, {plain: true}).forEach(push);
     const words = raw.split(/\s+/);
-    if(words.length > 1) words.forEach((_, i) => matchExerciseNames(words.filter((__, j) => j !== i).join(' '), 3).forEach(push));
+    if(words.length > 1) words.forEach((_, i) => matchExerciseNames(words.filter((__, j) => j !== i).join(' '), 3, {plain: true}).forEach(push));
   }
   if(alias && alias[1] === 'related') [].concat(alias[0]).forEach(push);
   return {status: 'unrecognised', match: null, candidates: cands};
