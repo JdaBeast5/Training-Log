@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.873';
+const APP_VERSION = '3.874';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11061,6 +11061,9 @@ const WHATS_NEW = {
   ]},
   '3.873': { headline: 'One record count for the week', points: [
     'The week\'s share card counted every record, so a lift that set records on two days counted twice and the card could say "15 PRs" beside a sheet listing 3. It now counts lifts with a record, the same as the sheet, and the sheet says how many more there are when it lists 3.',
+  ]},
+  '3.874': { headline: 'Share cards lead with a set you made', points: [
+    'The Poster, Plates, Steps and Bib cards no longer lead with a missed attempt (like "235 × 0") or with a carry or timed hold. They show your heaviest set with reps, from the first strength lift of the session that has one.',
   ]},
 };
 
@@ -38055,10 +38058,14 @@ async function checkNumberMilestone(model){
 
 // The session's lead lift for the bib: the first exercise with a weighted
 // set today; its top weight and the reps of the sets at that weight.
+// v3.874 (BL-166): only sets made (reps > 0: a miss logged as 0 is never the card's best), and
+// never a carry or timed hold (nonRepLoad, BL-157): yards or seconds aren't reps. The Receipt
+// lists the heaviest miss on purpose (receiptItems), unchanged.
 function bibLeadLift(inputs, dateKey){
   for(const inp of inputs || []){
+    if(typeof nonRepLoad === 'function' && inp.ex && nonRepLoad(inp.ex.name)) continue;
     const today = (inp.log || []).find(e => e.date === dateKey);
-    const sets = ((today && today.sets) || []).filter(st => st && st.weight != null && st.weight !== '' && st.reps != null && st.reps !== '');
+    const sets = ((today && today.sets) || []).filter(st => st && st.weight != null && st.weight !== '' && st.reps != null && st.reps !== '' && Number(st.reps) > 0);
     if(!sets.length) continue;
     const top = Math.max(...sets.map(st => Number(st.weight)));
     return {name: inp.ex.name, topLb: top, reps: sets.filter(st => Number(st.weight) === top).map(st => String(st.reps))};
@@ -38086,6 +38093,7 @@ function bibRunLead(inputs, dateKey){
   for(const inp of inputs || []){
     const e = (inp.log || []).find(x => x && x.date === dateKey);
     if(!entryHasLoggedSet(e) || BIB_RUN_SKIP_RE.test(inp.ex.name)) continue;
+    if(typeof nonRepLoad === 'function' && nonRepLoad(inp.ex.name)) continue; // v3.874 (BL-166): a carry's distance isn't a run
     const metres = distanceOf(e), minutes = durationMinutesOf(e, inp.ex);
     if(((exerciseInfo[inp.ex.name] || {}).category) !== 'cardio' && !(metres > 0)) continue;
     if(!(metres > 0) && !(minutes > 0)) continue; // nothing to put on the bib: look further
