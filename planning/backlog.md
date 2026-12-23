@@ -9997,7 +9997,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.889):** as written. The width was already cached once measured, so the cost fell on the first log of a session rather than on every log.
 
-### UXR-1: Tab switches settle in under 200 ms — **done (v3.890)**
+### UXR-1: Tab switches settle in under 200 ms — **done (v3.890, PR #532)**
 - **Why:** `switchView` (about 50708) fades the old view out (150 ms), then the new one in with a slide (320 ms), and every `.card` restarts a 420 ms stagger. That's up to 61 animations at once on Food, settling at 400–600 ms. The vision (§3.8) says a 160 ms cross-fade with no slide.
 - **Change:**
   - No exit phase. The new view shows at once, with one opacity fade of 120–160 ms on the view only.
