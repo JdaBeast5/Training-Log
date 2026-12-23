@@ -9830,7 +9830,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** yes. A repair is a migration.
 - **Status:** done, no migration (owner "Leave them", 2026-12-22, relayed). Values already stored wrong stay as they are.
 
-### QA-MIN-A: Today details: the sled's distance, one set count, chips that fit — **done (v3.876, PR pending), except the sled's distance box (QA-5b)**
+### QA-MIN-A: Today details: the sled's distance, one set count, chips that fit — **done (v3.876, PR #518), except the sled's distance box (QA-5b)**
 - **Covers:** QA-5, QA-11 and QA-14.
 - **QA-5 (re-verified):**
   - Sled Push "4×20yd" or "5×20m" and Sprint Intervals "6×40yd" show weight, a distance box and Reps, with "20yd" as the Reps placeholder.
