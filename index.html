@@ -2650,15 +2650,20 @@
      --r-control, the float shadow. The message is one line (a long name
      ellipsizes); Undo is the ink, a 44 x 64 target behind a 1px rule. */
   .undo-toast{
-    position:fixed; bottom:calc(var(--above-bar) + 12px); left:50%; transform:translateX(-50%) translateY(80px);
+    position:fixed; bottom:calc(var(--above-bar) + 12px); left:50%; transform:translateX(-50%) translateY(8px); /* v3.891 (UXR-2): 8 px, was 80 */
     background:var(--surface-1);
     border:1px solid var(--rule-strong); border-radius:var(--r-control);
     padding:0 0 0 16px; display:flex; align-items:center; gap:12px; z-index:60;
     box-shadow:var(--float-shadow); opacity:0; pointer-events:none;
-    transition:transform 0.25s var(--ease-spring), opacity 0.2s var(--ease-smooth), bottom var(--dur-ui) var(--ease-out);
+    /* v3.891 (UXR-2): it appears in place: an opacity fade and an 8 px rise, no spring, and
+       no transition on bottom (that flew it about 320 px up after each set: CLS 0.074). */
+    transition:transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
     max-width:calc(100vw - 32px);
   }
   .undo-toast.active{transform:translateX(-50%) translateY(0); opacity:1; pointer-events:auto;}
+  /* v3.891 (UXR-2): once shown and placed, it glides out of the cover controls' way again
+     (UX-99) as the cover scrolls or re-lays out; only its entrance never animates bottom. */
+  .undo-toast.active.placed{transition:transform var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out), bottom var(--dur-ui) var(--ease-out);}
   .undo-toast span{font-size:15px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
   .undo-toast button{
     background:none; border:none; border-left:1px solid var(--rule); color:var(--text); font-weight:700; font-size:15px;
@@ -8584,7 +8589,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.890';
+const APP_VERSION = '3.891';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11129,6 +11134,10 @@ const WHATS_NEW = {
   ]},
   '3.890': { headline: 'Quicker tab switches', points: [
     'Switching tabs now settles in under a fifth of a second: the new tab appears at once with a short fade, without the old one fading out first, a slide, or every row rising in again.',
+  ]},
+  '3.891': { headline: 'Undo appears in place, and names a record', points: [
+    'After a set, the Undo message appears right where it stays, with a short fade, instead of flying up the screen.',
+    'When the set is a record, the message says so, like "Heaviest weight yet · Bench Press 230×6".',
   ]},
 };
 
@@ -37472,6 +37481,7 @@ async function renderWorkout(){
 // time; triggering a new one cancels whatever undo window was still open
 // for the previous one, since only the most recent action is undoable.
 let undoToastTimeout = null;
+let undoToastSetRow = null; // v3.891 (UXR-2): the set row the showing toast is about (commitSet), so a record can name itself
 // v3.731 (UX-99): while the cover is in view, the undo pill takes the lowest
 // slot above its usual place that no visible cover control crosses: it starts
 // 12 above the tab bar (or the screen's foot) and, while a control's box
@@ -37516,14 +37526,18 @@ function showUndoToast(message, undoFn){
   const btn = document.getElementById('undoToastBtn');
 
   if(undoToastTimeout) clearTimeout(undoToastTimeout);
+  if(typeof undoToastSetRow !== 'undefined') undoToastSetRow = null; // v3.891: commitSet sets it after this
   textEl.textContent = message;
   syncUndoToastClearance(); // v3.731 (UX-99)
+  const wasShowing = toast.classList.contains('active');
   toast.classList.add('active');
   // The Log that called this also starts the rest, which re-lays the cover out
-  // after this returns: measure again once it has.
-  setTimeout(syncUndoToastClearance, 0);
+  // after this returns: measure again once it has. v3.891 (UXR-2): bottom doesn't
+  // transition until .placed, so that re-measure lands before the fade shows it.
+  if(!wasShowing) toast.classList.remove('placed');
+  setTimeout(()=>{ syncUndoToastClearance(); setTimeout(()=>{ if(toast.classList.contains('active')) toast.classList.add('placed'); }, 50); }, 0);
 
-  const hide = ()=> toast.classList.remove('active');
+  const hide = ()=>{ toast.classList.remove('active', 'placed'); if(typeof undoToastSetRow !== 'undefined') undoToastSetRow = null; }; // v3.891: the record link goes with it
   const onClick = async ()=>{
     hide();
     if(undoToastTimeout) clearTimeout(undoToastTimeout);
@@ -41322,6 +41336,7 @@ function commitSet(row, values, force){
   const verb = (before.reps || '') === '' ? 'Logged' : (values.reps || '') === '' ? 'Cleared' : 'Updated';
   const what = verb === 'Cleared' ? `set ${Number(row.dataset.setIdx) + 1}` : setChipLabel(values, row);
   showUndoToast(`${verb} ${owner} ${what}`, ()=>{
+    if(typeof undoToastSetRow !== 'undefined') undoToastSetRow = null;
     writeSetToRow(row, before, true);
     if(lastLoggedSetRow === row && (before.reps || '') === '') lastLoggedSetRow = null; // v3.733 (BL-108)
     const now = liftBox();
@@ -41335,6 +41350,7 @@ function commitSet(row, values, force){
     }
     renderAllSetChips();
   });
+  if(typeof undoToastSetRow !== 'undefined') undoToastSetRow = row; // v3.891 (UXR-2): its save may find a record
 }
 function logSetChip(chip, row){ commitSet(row, chip._values); }
 
@@ -42796,6 +42812,12 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         const wasMarked = setRow.dataset.pr === '1';
         setRow.dataset.pr = '1';
         if(!wasMarked){ renderAllSetChips(); renderUpNext(); }
+        // v3.891 (UXR-2): the toast about this set names the record ("Heaviest weight yet · Bench Press 230×6").
+        if(typeof undoToastSetRow !== 'undefined' && undoToastSetRow === setRow){
+          const tt = document.getElementById('undoToastText');
+          const saved = {weight: weightValRaw, reps: rInput.value, distance: dInput ? dInput.value : ''}; // the values just saved, not the toast's old text
+          if(tt) tt.textContent = `${bestLabel(typeof carryRecordType === 'function' ? carryRecordType(ex.name) : 'weight')} · ${ex.name} ${setChipLabel(saved, setRow)}`;
+        }
         // While today's session is under way the mark is the moment (the
         // finish sheet shows today's records). A backdated PR celebrates,
         // once per lift per day.
