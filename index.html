@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.869';
+const APP_VERSION = '3.871';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11049,6 +11049,9 @@ const WHATS_NEW = {
   ]},
   '3.869': { headline: 'Saving Settings doesn\'t pick a body goal', points: [
     'Saving your profile for another reason, like your weight or name, no longer saves the body goal the menu shows by default. A body goal is saved once you pick one.',
+  ]},
+  '3.871': { headline: 'Typing "ohp" finds the lift', points: [
+    'When you add an exercise, short names lifters type now find the lift: "ohp" finds Overhead Press, "rdl" Romanian Deadlift, "bss" Bulgarian Split Squat, "farmers walk" Farmer\'s Carry, and "kb" kettlebell lifts.',
   ]},
 };
 
@@ -56803,22 +56806,33 @@ const EXERCISE_SUGGEST_LIMIT = 8;
 // word of the name, so "lat" finds Lat Pulldown and Lateral Raise but never a
 // name with "lat" inside a word. "dumbbell" and "DB", "barbell" and "BB" are
 // the same word. Names starting with the whole query come first.
-const EXERCISE_NAME_ALIASES = {dumbbell: 'db', db: 'dumbbell', barbell: 'bb', bb: 'barbell'};
+// v3.871 (BL-163): kb, ext, bw and sl too (the routine-import spec's tokens), and a typed
+// shorthand ("ohp", "rdl", "farmers walk") leads with its EXERCISE_ALIASES lift(s).
+const EXERCISE_NAME_ALIASES = {dumbbell: 'db', db: 'dumbbell', barbell: 'bb', bb: 'barbell', kettlebell: 'kb', kb: 'kettlebell',
+  extension: 'ext', ext: 'extension', bodyweight: 'bw', bw: 'bodyweight', single: 'sl'};
 function matchExerciseNames(query, limit){
   const q = String(query || '').trim().toLowerCase();
   if(!q) return [];
+  const max = limit == null ? EXERCISE_SUGGEST_LIMIT : limit;
+  // The whole query as the alias table writes its phrases (spaces and hyphens collapsed):
+  // one lift for 'sure' and 'likely', every one for 'related' ("row"), each a library name.
+  const phrase = q.replace(/[\s\-]+/g, ' ');
+  const hit = typeof EXERCISE_ALIASES === 'object' && Object.prototype.hasOwnProperty.call(EXERCISE_ALIASES, phrase) ? EXERCISE_ALIASES[phrase] : null;
+  const lead = hit ? [].concat(hit[0]).filter(n => Object.prototype.hasOwnProperty.call(exerciseInfo, n)) : [];
   const qWords = q.split(/[\s\-()\/,]+/).filter(Boolean);
   const wordsOf = name => name.toLowerCase().split(/[\s\-()\/,]+/).filter(Boolean);
   const starts = (words, w) => words.some(x => x.startsWith(w)
     || (EXERCISE_NAME_ALIASES[x] && EXERCISE_NAME_ALIASES[x].startsWith(w)));
   return Object.keys(exerciseInfo)
     .filter(name => { const ws = wordsOf(name); return qWords.every(w => starts(ws, w)); })
+    .filter(name => !lead.includes(name))
     .sort((a, b) => {
       const as = a.toLowerCase().startsWith(q), bs = b.toLowerCase().startsWith(q);
       if(as !== bs) return as ? -1 : 1;
       return a.localeCompare(b);
     })
-    .slice(0, limit == null ? EXERCISE_SUGGEST_LIMIT : limit);
+    .reduce((out, name) => (out.push(name), out), lead.slice())
+    .slice(0, max);
 }
 
 // [ROUTINE TEXT PARSER] ---------------------------------------------------------
@@ -56925,7 +56939,10 @@ function rtResolveName(text, idx){
   }
   // P3: the builder's own search returns exactly one name
   const found = typeof matchExerciseNames === 'function' ? matchExerciseNames(raw, 6) : [];
-  if(found.length === 1) return {status: 'probable', match: found[0], candidates: []};
+  // v3.871 (BL-163): the search now leads with an alias's lift(s); a 'related' one is a
+  // candidate, never a match, so it can't make the one result that P3 accepts.
+  const relatedOnly = alias && alias[1] === 'related' && found.length === 1 && [].concat(alias[0]).includes(found[0]);
+  if(found.length === 1 && !relatedOnly) return {status: 'probable', match: found[0], candidates: []};
   // unrecognised: up to 5 candidates, never pre-selected
   const cands = [];
   const push = n => { if(n && !cands.includes(n) && cands.length < 5) cands.push(n); };
