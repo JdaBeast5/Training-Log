@@ -188,4 +188,54 @@ test('review fixes: the reason never claims a met week that didn\'t happen, and 
   assert.deepStrictEqual(r.two, {n: 2, reason: '+2 sets: every chest set hit its target at RPE 8 or less'});
 });
 
+// v3.872 (BL-164): speed and technique work holds its dose under BL-20's weekly set change.
+test('BL-164 criterion 1: the Speed & Technique day with {quads: +1, chest: -1}: every row\'s sets unchanged, none muscleAdjusted', (assert)=>{
+  const [out] = runIt(`
+    const speed = [{name:'Squat (Speed)', sets:'6×3'}, {name:'Bench Press (Speed)', sets:'6×3'}, {name:'Deadlift (Light/Technique)', sets:'4×2'}, {name:'Plank', sets:'3×45s', noWeight:true}];
+    const flags = speed.slice(0, 3).map(e => !!(exerciseInfo[e.name] && exerciseInfo[e.name].technique));
+    const res = applyMuscleSetAdjust(speed, {quads: 1, chest: -1, hamstrings: 1}, 'powerlifting');
+    __capture.push({flags, sets: res.map(e => e.sets), adjusted: res.filter(e => e.muscleAdjusted).length});`);
+  assert.deepStrictEqual(out.flags, [true, true, true], 'anchor: the three lifts are technique: true');
+  assert.deepStrictEqual(out.sets, ['6×3', '6×3', '4×2', '3×45s']);
+  assert.strictEqual(out.adjusted, 0);
+});
+
+test('BL-164 criterion 2: Squat (Speed) then Leg Press with {quads: +1}: Leg Press gains the set', (assert)=>{
+  const [out] = runIt(`
+    const res = applyMuscleSetAdjust([{name:'Squat (Speed)', sets:'6×3'}, {name:'Leg Press', sets:'3×10-12'}], {quads: 1}, 'powerlifting');
+    __capture.push(res.map(e => [e.name, e.sets, !!e.muscleAdjusted]));`);
+  assert.deepStrictEqual(out, [['Squat (Speed)', '6×3', false], ['Leg Press', '4×10-12', true]]);
+});
+
+test('BL-164 criterion 3: every day of the four volume programs, at every day count, with no technique row gives the same output as before', (assert)=>{
+  const OLD = extractFunction(src, 'applyMuscleSetAdjust').replace(/\n\s*&& !\(typeof exerciseInfo === 'object' && exerciseInfo\[ex\.name\] && exerciseInfo\[ex\.name\]\.technique\)/, '').replace('function applyMuscleSetAdjust(', 'function applyMuscleSetAdjustOld(');
+  if(OLD === extractFunction(src, 'applyMuscleSetAdjust').replace('function applyMuscleSetAdjust(', 'function applyMuscleSetAdjustOld(')) throw new Error('anchor: the technique check was found and removed for the old function');
+  const [out] = runSandbox(CHUNKS.concat([extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), OLD]), `
+    const adj = {}; LEDGER_MUSCLES.forEach((m, k) => { adj[m] = k % 3 === 0 ? -1 : 1; });
+    let days = 0, same = 0, techniqueDays = 0; const diff = [];
+    for(const p of VOLUME_MODIFIER_PROGRAMS){
+      const sets = [programs[p].days].concat(Object.values(PROGRAM_DAY_COUNT_VARIANTS[p] || {}).map(v => v.days || {}));
+      for(const ds of sets) for(const [d, def] of Object.entries(ds)){
+        const ex = (def && def.exercises) || []; if(!ex.length) continue; days++;
+        if(ex.some(e => exerciseInfo[e.name] && exerciseInfo[e.name].technique)){ techniqueDays++; continue; }
+        const a = JSON.stringify(applyMuscleSetAdjust(ex, adj, p)), b = JSON.stringify(applyMuscleSetAdjustOld(ex, adj, p));
+        if(a === b) same++; else diff.push(p + ' ' + d);
+      }
+    }
+    __capture.push({days, same, techniqueDays, diff});`);
+  assert.ok(out.days > 40 && out.techniqueDays >= 1, 'anchor: the sweep saw the days: ' + JSON.stringify(out));
+  assert.deepStrictEqual(out.diff, []);
+  assert.strictEqual(out.same, out.days - out.techniqueDays);
+});
+
+test('BL-164 review: a speed lift\'s fewer reps don\'t make a quads -1 for the next lift (it neither takes nor decides the change)', (assert)=>{
+  const corpus = [
+    {exDef: {name: 'Squat (Speed)', sets: '6×3'}, log: [day(BEFORE, [set(185, 3), set(185, 3)]), day(LAST, [set(185, 2), set(185, 2)])]},
+    {exDef: {name: 'Leg Press', sets: '3×10-12'}, log: [day(BEFORE, [set(300, 12, 7), set(300, 12, 7)]), day(LAST, [set(300, 12, 7), set(300, 12, 7)])]}];
+  const [out] = runIt(`const corpus = ${JSON.stringify(corpus)};
+    __capture.push({both: muscleWeekVerdict(corpus, '${LAST}', 'quads', 'powerlifting'), speed: muscleWeekVerdict(corpus.slice(0, 1), '${LAST}', 'quads', 'powerlifting')});`);
+  assert.notStrictEqual(out.both.v, -1, 'no fall from the speed lift: ' + JSON.stringify(out.both));
+  assert.strictEqual(out.speed.v, 0, 'the speed lift alone decides nothing: ' + JSON.stringify(out.speed));
+});
+
 run();
