@@ -109,13 +109,17 @@ test('criterion 4: a profile saved with bodyGoal "", after the real loadProfile 
   assert.strictEqual(w.eval('focusBodyGoalFor("bodyweight")'), '');
   const rows = json(w, `${DAYS}('bodyweight').flatMap(([, d]) => getBodyGoalFocusExercises(focusBodyGoalFor('bodyweight'), 'bodyweight', d))`);
   assert.deepStrictEqual(rows, []);
-  // Saving the profile makes it the saved goal: rows follow it.
+  // v3.867 (QA-4): a save outside the form (the quick start, a weigh-in) stores no goal;
+  // the form's Save (saveProfile(true)) makes it the saved goal, and rows follow it.
   await w.eval('saveProfile()');
+  assert.strictEqual(w.eval('focusBodyGoalFor("bodyweight")'), '');
+  await w.eval('saveProfile(true)');
   assert.strictEqual(w.eval('focusBodyGoalFor("bodyweight")'), w.eval('userProfile.bodyGoal'));
-  // Strength reads the in-memory goal, as before.
+  // v3.867 (QA-4): Strength reads the saved goal too now (it read the in-memory default and
+  // added Toning Focus rows nobody chose).
   const fresh = page({'user-profile': JSON.stringify({name: 'Sam', gender: 'male', bodyGoal: ''})});
   await fresh.eval('loadProfile()'); fresh.eval('populateProfileForm()');
-  assert.strictEqual(fresh.eval('focusBodyGoalFor("strength")'), fresh.eval('userProfile.bodyGoal'));
+  assert.strictEqual(fresh.eval('focusBodyGoalFor("strength")'), '');
 });
 
 test('one reader: renderWorkout\'s focus call reads focusBodyGoalFor(activeProgram)', (assert)=>{

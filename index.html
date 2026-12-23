@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.866';
+const APP_VERSION = '3.867';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11041,6 +11041,9 @@ const WHATS_NEW = {
   '3.866': { headline: 'The big number fits', points: [
     'On rows with a note, like "2×10 (comfortable depth)" on the Medically Modified programs, the cover\'s big number could show the whole note, run off the screen and make the page slide sideways. It now shows just the count, and the note stays in the line above it.',
   ]},
+  '3.867': { headline: 'No body-goal rows you didn\'t ask for', points: [
+    'If you skipped the quick start, or answered it without choosing a body goal, gym programs added two "Toning Focus" rows anyway, and the quick start saved "Lean & Toned" as your goal. Now those rows appear only once you choose a body goal in Settings. If you were doing them and want them back, choose your goal there; what you logged is kept.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12480,7 +12483,7 @@ async function finishQuickStart(){
   userProfile.goal = a.goal;
   if(a.experience) userProfile.experience = a.experience; // v3.755 (BL-86)
   if(a.where) userProfile.trainingPlace = a.where; // v3.849 (BL-161, owner's Go in the builder session): 'gym' | 'home' | 'kettlebell', optional
-  await saveProfile();
+  await saveProfile(); // v3.867 (QA-4): stores no body goal (none was asked)
   const days = quickStartDays(a.days, a.experience);
   await saveDaysPerWeekPref(days);
   activeProgram = await quickStartProgram(userProfile, days, a.where, a.experience);
@@ -43079,8 +43082,10 @@ const HOME_BODY_GOAL_FOCUS = {
 // profile form's in-memory default (updateBodyGoalOptions fills an empty goal
 // with the first option) never adds rows by itself.
 let savedBodyGoal = '';
+// v3.867 (QA-4): every program, not only the home ones: gym programs read the form's
+// in-memory default ("Lean & Toned") and added Toning Focus rows nobody chose.
 function focusBodyGoalFor(program){
-  return HOME_SWAP_PROGRAMS.includes(program) ? savedBodyGoal : userProfile.bodyGoal;
+  return savedBodyGoal;
 }
 
 // Custom exercises are scoped per program+day, same as the built-in list
@@ -43185,8 +43190,12 @@ async function loadProfile(){
   }catch(e){}
 }
 
-async function saveProfile(){
-  try{ await window.storage.set('user-profile', JSON.stringify(userProfile)); savedBodyGoal = userProfile.bodyGoal || ''; }catch(e){} // v3.739 (BL-112)
+// v3.867 (QA-4): a body goal is stored only once it's chosen: by the profile form's Save
+// (fromForm), or one already saved. Other saves (the quick start, a weigh-in, a name)
+// used to store the form's in-memory default ("Lean & Toned") for someone who never chose it.
+async function saveProfile(fromForm){
+  const bodyGoal = fromForm === true || (typeof savedBodyGoal !== 'undefined' && savedBodyGoal) ? (userProfile.bodyGoal || '') : '';
+  try{ await window.storage.set('user-profile', JSON.stringify({...userProfile, bodyGoal})); savedBodyGoal = bodyGoal; }catch(e){} // v3.739 (BL-112)
 }
 
 // --- Weight unit preference (lb/kg) ----------------------------------------
@@ -45113,7 +45122,7 @@ document.getElementById('pfSave').addEventListener('click', async ()=>{
     },
     avoidFoods: document.getElementById('pfAvoidFoods').value.trim(),
   };
-  await saveProfile();
+  await saveProfile(true); // v3.867 (QA-4): the form's Save chooses the body goal
   // v3.573 (BIZ-03): the person has saved their body, so the target is theirs.
   profileBodySaved = true;
   try{ await window.storage.set('profile-body-saved', '1'); }catch(e){}
