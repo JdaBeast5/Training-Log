@@ -9604,7 +9604,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Stored data:** none.
 - **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 6 of 7, one PR each, stacked in this order).
 
-### BL-167: Start saves your routine once
+### BL-167: Start saves your routine once — **done (v3.875, PR pending)**
 - **Why:**
   - The routine builder's week screen saves through `#rbStart`, "Start" or "Save changes" (19928–19929, handler at 20831 → `startRoutine` 20083). Nothing stops a second tap while the first save is still awaiting.
   - `createCustomProgram` reads the stored map, then writes it back with the new key added. Two overlapping taps both read the old map, so the second write drops the first routine from storage. The first one's exercise lists (`custom-ex:` keys) and `programs[key]` are left behind for the rest of the session: a routine that's gone after a reload.
