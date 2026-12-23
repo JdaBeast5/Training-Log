@@ -1,4 +1,8 @@
 'use strict';
+// 2026-12-23 (v3.890, UXR-1, owner pick; design vision §3.8) — DELIBERATE RE-PIN: a tab
+// switch settles in under 200 ms. The exit fade below (H1.3) is gone: the old view hides at
+// once, the new one shows at once with one 140 ms opacity fade (.view-enter, no slide), and
+// switchView no longer forces a reflow or replays the card stagger. The H1.3 history:
 // Behavioral coverage for Phase H1.3: switchView's outgoing-view exit fade.
 // Previously the outgoing view's display:none was applied synchronously in
 // the same tick the incoming view started its enter animation — a hard cut
@@ -12,8 +16,6 @@ const src = readIndexSource();
 // 2026-10-28 (v3.482): switchView wires clearViewEnter (test-analysis-index-visual-weight.js).
 // 2026-11-06 (v3.509): switchView scrolls to the top through scrollAppToTop, which also resets an open foldable's two panes.
 const switchViewSrc = extractFunction(src, 'clearViewEnter') + '\n' + extractFunction(src, 'scrollAppToTop') + '\n' + extractFunction(src, 'switchView') + '\n' + extractConst(src, 'TODAY_CHROME_MOVES') + '\n' + extractFunction(src, 'syncTodayChrome') + '\n' + extractFunction(src, 'syncAppFooter') /* 2026-12-06 (v3.728, UX-84) */ /* 2026-11-17 (v3.601, UX-20): switchView folds Today's chrome into the cover */;
-const staggerMaxSrc = extractConst(src, 'STAGGER_MAX_STEPS');
-const staggerStepSrc = extractConst(src, 'STAGGER_STEP_MS');
 // Tab-layout audit (v3.160): switchView reads this to decide when the
 // "More" pill (navCare/navCoach/navLearn's new home) should show as
 // active — a real dependency, not incidental, so it's extracted alongside
@@ -49,64 +51,116 @@ function globals(){
   `;
 }
 
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const ROOT = __dirname, NS = 'trainingLog_usr1:';
+const FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/visual/fixture.json'), 'utf8'));
+const APP_VERSION = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/const APP_VERSION\s*=\s*'([^']+)'/)[1];
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'};
+function serve(){
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); if(p.endsWith('/')) p += 'index.html';
+    const file = path.join(ROOT, path.normalize(p));
+    if(!file.startsWith(ROOT + path.sep)){ res.writeHead(403); res.end(); return; }
+    fs.readFile(file, (err, buf) => { if(err){ res.writeHead(404); res.end(); return; } res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store'}); res.end(buf); });
+  });
+  return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
+}
+async function app({scheme = 'dark', width = 402, view = 'today', motion = 'reduce'} = {}, fn){
+  const { chromium } = require('playwright');
+  const server = await serve(); const browser = await chromium.launch();
+  try{
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const seed = {};
+    for(const [k, v] of Object.entries(FIX)) seed[k] = v === '__APP_VERSION__' ? APP_VERSION : v;
+    Object.assign(seed, {[NS + 'active-view']: view, [NS + 'weekly-recap-seen']: '2026-11-02'});
+    const context = await browser.newContext({viewport: {width, height: 874}, serviceWorkers: 'block', reducedMotion: motion, colorScheme: scheme});
+    await context.route('**/*', r => (r.request().url().startsWith(origin) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
+    await context.addInitScript(s => { try{ localStorage.clear(); for(const k of Object.keys(s)) localStorage.setItem(k, s[k]); sessionStorage.setItem('launch-played', '1'); }catch(e){} }, seed);
+    const page = await context.newPage(); page.on('dialog', d => (page.__dialog = d.message(), page.__accept ? d.accept() : d.dismiss()));
+    const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
+    await page.goto(origin + '/index.html', {waitUntil: 'load'});
+    await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
+    await page.evaluate(() => { const c = document.getElementById('celebrateBanner'); if(c) c.style.display = 'none'; });
+    return await fn(page, errors);
+  }finally{ await browser.close(); server.close(); }
+}
+
+
+
 const { test, run } = makeRunner('test-view-switch-crossfade.js');
 
-test('switching views: the OUTGOING view gets .view-exit, not an immediate display:none', (assert)=>{
-  const { document, window: win } = runJsdom(bodyHtml, globals(), [staggerMaxSrc, staggerStepSrc, movedToMoreSrc, switchViewSrc, `
-    document.getElementById('todayView').style.display = '';
-    switchView('log');
+function sw(extra, reduce){
+  return runJsdom(bodyHtml, globals() + (reduce ? 'window.matchMedia = ()=> ({matches:true});' : ''), [movedToMoreSrc, switchViewSrc, `
+    window.__reads = 0;
+    const d = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, 'offsetWidth');
+    Object.defineProperty(window.HTMLElement.prototype, 'offsetWidth', {configurable: true, get(){ window.__reads++; return d ? d.get.call(this) : 0; }});
+    ${extra}
   `]);
-  const today = document.getElementById('todayView');
-  assert.strictEqual(today.style.display, '', 'the outgoing view must NOT be hidden synchronously');
-  assert.ok(today.classList.contains('view-exit'), 'the outgoing view must be marked for exit-fade');
-  const log = document.getElementById('logView');
-  assert.strictEqual(log.style.display, '', 'the incoming view must be shown');
-  assert.ok(log.classList.contains('view-enter'), 'the incoming view must get its enter animation');
+}
+
+test('v3.890: the outgoing view is hidden at once (no .view-exit, no timeout); the incoming one shows with .view-enter', (assert)=>{
+  const { document } = sw(`switchView('today'); switchView('log');`);
+  const today = document.getElementById('todayView'), log = document.getElementById('logView');
+  assert.strictEqual(today.style.display, 'none', 'the old view is hidden at once');
+  assert.strictEqual(today.classList.contains('view-exit'), false, 'no exit phase');
+  assert.strictEqual(log.style.display, '', 'the new view shows at once');
+  assert.strictEqual(log.classList.contains('view-enter'), true, 'with its short fade');
 });
 
-test('REAL invocation: after the fade timeout, the outgoing view actually gets display:none', async (assert)=>{
-  const { document } = runJsdom(bodyHtml, globals(), [staggerMaxSrc, staggerStepSrc, movedToMoreSrc, switchViewSrc, `
-    document.getElementById('todayView').style.display = '';
-    switchView('log');
-  `]);
-  await new Promise(res=> setTimeout(res, 220));
-  const today = document.getElementById('todayView');
-  assert.strictEqual(today.style.display, 'none', 'the outgoing view must be hidden once the fade timeout has actually elapsed');
+test('v3.890: switchView forces no layout (no offsetWidth read) and adds no card stagger', (assert)=>{
+  const { document, window: win } = sw(`document.getElementById('logView').innerHTML = '<div class="card"></div><div class="card"></div>'; switchView('today'); switchView('log');`);
+  assert.strictEqual(win.__reads, 0, 'no forced reflow');
+  assert.strictEqual(document.querySelectorAll('#logView .card-stagger').length, 0, 'no card stagger');
 });
 
-test('sabotage-relevant: a view already hidden (display:none) does not get the exit-fade treatment', (assert)=>{
-  const { document } = runJsdom(bodyHtml, globals(), [staggerMaxSrc, staggerStepSrc, movedToMoreSrc, switchViewSrc, `
-    document.getElementById('todayView').style.display = 'none';
-    document.getElementById('careView').style.display = 'none';
-    switchView('log');
-  `]);
-  const care = document.getElementById('careView');
-  assert.strictEqual(care.style.display, 'none', 'an already-hidden view stays hidden');
-  assert.ok(!care.classList.contains('view-exit'), 'an already-hidden view must not be animated — nothing was visible to fade');
+test('rapid re-switch: back to a view at once leaves it shown, and the other hidden', (assert)=>{
+  const { document } = sw(`switchView('today'); switchView('log'); switchView('today');`);
+  assert.strictEqual(document.getElementById('todayView').style.display, '');
+  assert.strictEqual(document.getElementById('logView').style.display, 'none');
 });
 
-test('rapid re-switch guard: switching BACK to a view mid-fade cancels the stale hide instead of yanking it away again', async (assert)=>{
-  const { document } = runJsdom(bodyHtml, globals(), [staggerMaxSrc, staggerStepSrc, movedToMoreSrc, switchViewSrc, `
-    document.getElementById('todayView').style.display = '';
-    switchView('log');   // todayView starts fading out (view-exit, 150ms timer running)
-    switchView('today'); // switch back to today BEFORE that timer fires
-  `]);
-  const today = document.getElementById('todayView');
-  assert.ok(!today.classList.contains('view-exit'), 'switching back to this view must clear the pending exit state');
-  assert.strictEqual(today.style.display, '', 'the view must be visible again immediately');
-  await new Promise(res=> setTimeout(res, 220));
-  assert.strictEqual(today.style.display, '', 'the STALE timeout from the first switch must NOT hide this view after it was reclaimed as active');
+test('reduced motion: instant: no .view-enter, the outgoing view hidden at once', (assert)=>{
+  const { document } = sw(`switchView('today'); switchView('log');`, true);
+  assert.strictEqual(document.getElementById('logView').classList.contains('view-enter'), false);
+  assert.strictEqual(document.getElementById('todayView').style.display, 'none');
 });
 
-test('reduced motion: the outgoing view is hidden immediately, no exit-fade class, matching the pre-existing enter-animation skip', (assert)=>{
-  const { document } = runJsdom(bodyHtml, globals(), [staggerMaxSrc, staggerStepSrc, movedToMoreSrc, switchViewSrc, `
-    window.matchMedia = ()=> ({matches:true});
-    document.getElementById('todayView').style.display = '';
-    switchView('log');
-  `]);
-  const today = document.getElementById('todayView');
-  assert.strictEqual(today.style.display, 'none', 'reduced motion must hide the outgoing view synchronously, same as before this change');
-  assert.ok(!today.classList.contains('view-exit'), 'reduced motion must not add the fade class at all');
+test('v3.890 (Chromium): after a tab tap no animation is left by 200 ms, the new view is visible on its first frame, and a second visit runs no card animation', async (assert)=>{
+  const r = await app({motion: 'no-preference'}, async page => {
+    const tap = async (id, view) => page.evaluate(async ([id, view]) => {
+      document.getElementById(id).click(); const t0 = performance.now(); // review: from the end of the tap's own (synchronous) work; the window is about animation
+      await new Promise(r => requestAnimationFrame(() => r()));
+      const v = document.getElementById(view), firstOpacity = Number(getComputedStyle(v).opacity), shown = getComputedStyle(v).display !== 'none';
+      await new Promise(r => setTimeout(r, Math.max(0, 200 - (performance.now() - t0))));
+      const left = document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && (a.effect.target === v || v.contains(a.effect.target)));
+      const cardAnims = document.getAnimations().filter(a => a.playState === 'running' && a.animationName === 'cardRise' && a.effect && a.effect.target && v.contains(a.effect.target) && a.effect.target.matches('.card'));
+      const viewAnims = document.getAnimations().filter(a => a.effect && a.effect.target === v).map(a => a.animationName);
+      return {shown, firstOpacity, left: left.map(a => a.animationName || a.constructor.name), cardAnims: cardAnims.length, viewAnims};
+    }, [id, view]);
+    await page.evaluate(async () => { await addFoodToLog({name: 'Apple', cal: 95, pro: 0, carb: 25, fat: 0}); await new Promise(r => setTimeout(r, 600)); }); // a row Food rebuilds on each visit
+    const first = await tap('navLog', 'logView');
+    await tap('navToday', 'todayView');
+    const second = await tap('navLog', 'logView');
+    // review: a row added after the switch's render still rises
+    const added = await page.evaluate(async () => { await new Promise(r => setTimeout(r, 100)); await addFoodToLog({name: 'Banana', cal: 105, pro: 1, carb: 27, fat: 0}); await new Promise(r => setTimeout(r, 300));
+      return document.querySelectorAll('#logView .swipe-item.card-stagger').length; });
+    // review: a fade cancelled mid-way (the view hidden by other code) doesn't leave .view-enter on
+    const cancelled = await page.evaluate(async () => { document.getElementById('navToday').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('navAnalysis').click();
+      const v = document.getElementById('analysisView'); await new Promise(r => requestAnimationFrame(r)); const had = v.classList.contains('view-enter'); v.style.display = 'none'; await new Promise(r => setTimeout(r, 200));
+      document.getElementById('navToday').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('navAnalysis').click(); await new Promise(r => setTimeout(r, 300));
+      return {had, after: v.classList.contains('view-enter')}; }); // the next visit leaves no stuck class
+    return {first, second, added, cancelled};
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.added >= 1, 'a row added after the switch still rises: ' + r.added);
+  assert.deepStrictEqual(r.cancelled, {had: true, after: false}, 'a fade cut off mid-way leaves no .view-enter (and its will-change) after the next visit');
+  for(const [k, x] of Object.entries({first: r.first, second: r.second})){
+    assert.ok(x.shown && x.firstOpacity >= 0.4, k + ': visible from the first frame: ' + JSON.stringify(x));
+    assert.deepStrictEqual(x.left, [], k + ': settled within 200 ms');
+  }
+  assert.strictEqual(r.second.cardAnims, 0, 'criterion 2: no card animations on a second visit');
 });
 
 run();
