@@ -413,4 +413,48 @@ test('UX-120 sabotage: a Cancel that saves fails criterion 2', async (assert)=>{
 });
 
 module.exports = { buildWeekPPL };
+// v3.875 (BL-167): Start saves once per tap.
+async function oneDayRoutine(b){
+  b.tap(b.$('buildRoutineBtn'));
+  b.tap(q(b, '.rb-wk-open[data-day="0"]'));
+  await fillDay(b, PLAN[0].chip, PLAN[0].q); b.tap(b.$('rbFinish'));
+}
+function spy(b, fn){ b.w.eval(`window.__calls = window.__calls || {}; window.__calls.${fn} = 0; { const real = ${fn}; ${fn} = async function(){ window.__calls.${fn}++; await new Promise(r => setTimeout(r, 30)); return real.apply(this, arguments); }; }`); }
+test('BL-167 criterion 1: two taps on Start in the same tick save the routine once', async (assert)=>{
+  const b = boot();
+  await oneDayRoutine(b);
+  spy(b, 'createCustomProgram');
+  const start = b.$('rbStart');
+  start.click(); start.click();
+  await new Promise(r => setTimeout(r, 200)); await b.settle();
+  assert.strictEqual(b.w.__calls.createCustomProgram, 1, 'createCustomProgram once');
+  assert.strictEqual(Object.keys(JSON.parse(b.store.get('custom-programs'))).length, 1, 'one routine stored');
+});
+
+test('BL-167 criterion 2: a save that fails (a name already taken) leaves Start enabled, with the error shown', async (assert)=>{
+  const b = boot();
+  await oneDayRoutine(b);
+  const taken = b.w.eval('programs.strength.label');
+  const name = b.$('rbName'); if(name){ name.value = taken; name.dispatchEvent(new b.w.Event('input', {bubbles: true})); }
+  b.$('rbStart').click();
+  await new Promise(r => setTimeout(r, 100)); await b.settle();
+  const err = b.$('rbError');
+  assert.ok(err && err.textContent.trim(), 'the error shows: ' + (err && err.textContent));
+  assert.strictEqual(b.$('rbStart').disabled, false, 'Start can be tapped again');
+});
+
+test('BL-167 criterion 3: "Save changes" on a double tap updates once', async (assert)=>{
+  const b = boot();
+  await oneDayRoutine(b);
+  b.tap(b.$('rbStart')); await b.settle();
+  const {key} = saved(b);
+  b.w.eval(`openRoutineBuilder('settings', ${JSON.stringify(key)})`); await b.settle();
+  spy(b, 'updateCustomProgram');
+  const save = b.$('rbStart');
+  assert.strictEqual(save.textContent, 'Save changes', 'anchor: edit mode');
+  save.click(); save.click();
+  await new Promise(r => setTimeout(r, 200)); await b.settle();
+  assert.strictEqual(b.w.__calls.updateCustomProgram, 1);
+});
+
 if(require.main === module) run();
