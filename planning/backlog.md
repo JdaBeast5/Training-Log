@@ -10038,7 +10038,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - The record text is "Heaviest yet · …", the card's short form of `bestLabel`, built from the saved values. A record toast may wrap to two lines, is re-measured as it grows, and reverts if the set stops being a record.
   - Measured: the first visible frame is 6 px from its final top (43 px before), with no layout shift.
 
-### UXR-8: One motion vocabulary for sheets — **done (v3.893)**
+### UXR-8: One motion vocabulary for sheets — **done (v3.893, PR #535)**
 - **Why:** the vision's tokens exist (`--dur-sheet` 420 ms, `--ease-drawer`, about line 175), but nothing uses them. A count on v3.856: `--ease-drawer` 0, `--dur-sheet` 0, `--dur-ui` 1, `--ease-smooth` 202, `--ease-spring` 12. The set sheet rises on Material ease, and the other sheets bounce.
 - **Change:**
   - Every bottom sheet uses `transform var(--dur-sheet) var(--ease-drawer)`.
