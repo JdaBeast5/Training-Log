@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.865';
+const APP_VERSION = '3.866';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11037,6 +11037,9 @@ const WHATS_NEW = {
   ]},
   '3.865': { headline: 'Updates never lose history on a full phone', points: [
     'When an update reorganises saved history, it now checks that every copy really reached the phone\'s storage before it removes the old one. If the phone is full, it waits and tries again the next time you open the app, so nothing is lost.',
+  ]},
+  '3.866': { headline: 'The big number fits', points: [
+    'On rows with a note, like "2×10 (comfortable depth)" on the Medically Modified programs, the cover\'s big number could show the whole note, run off the screen and make the page slide sideways. It now shows just the count, and the note stays in the line above it.',
   ]},
 };
 
@@ -40129,7 +40132,11 @@ function renderUpNext(){
   // v3.671 (UX-72): a bodyweight lift's weight is what's added ("BW", "BW +25").
   card._bw = !!n.row.querySelector('.ex-weight') && isBodyweightLoadable(n.name.trim());
   if(card._bw) card.querySelector('.up-next-field[data-field="weight"] small').textContent = 'Added weight';
-  card._range = target ? (target.textContent.split('×')[1] || '').trim() : '';
+  // v3.866 (QA-3): without a qualifier in brackets or after a comma ("10 (comfortable depth)"
+  // was set as the giant figure and ran off the screen). An attached unit or side ("30yd",
+  // "8-10/side", "10 steps") stays: it's part of the prescription, not a note.
+  // A comma inside a number ("1,5 min", "1,000m") isn't a note; nothing left falls back to it all.
+  card._range = target ? ((after)=> after.replace(/\s*(?:\(|,\s).*$/, '').trim() || after.trim())(target.textContent.split('×')[1] || '') : '';
   card._exName = n.name.trim(); // v3.596 (UX-07): the plate stack is for barbell lifts only
   card._row = n.row; card._prev = n.prev; /* v3.733 (BL-108) */ card._rirWords = rir ? rir.getAttribute('aria-label') : ''; // v3.597 (UX-08): the rest steppers
   renderCoverWarmup(card, block); // v3.656 (UX-62): before the numeral, whose plate stack follows the step
@@ -40350,7 +40357,13 @@ function renderCoverNumeral(card){
   const added = bw ? parseFloat(v.weight) || 0 : 0;
   if(bw && v.reps){ w.textContent = 'BW'; u.textContent = added > 0 ? '+' + trimUnitNum(added) : ''; x.textContent = '×' + reps; }
   else if(hasWeight && v.weight && !bw){ w.textContent = v.weight; u.textContent = unit; x.textContent = reps ? '×' + reps : ''; }
-  else { w.textContent = reps; u.textContent = reps && !/^AMRAP$/i.test(reps) && !(/^(?:m|km|mi|yd)$/.test(repsUnit) && /[a-z]$/i.test(reps)) ? repsUnit : ''; x.textContent = ''; } // v3.827 (BL-145): "400m", not "400m m"
+  else {
+    // v3.866 (QA-3): a per-side count keeps its number big and puts the side with the unit
+    // ("10 reps/side"): "10/side reps" ran off a 390-wide screen.
+    const side = /^(.*\d)\s*(\/\s*[a-z]+)$/i.exec(reps);
+    const figure = side ? side[1] : reps;
+    w.textContent = figure; u.textContent = (figure && !/^AMRAP$/i.test(figure) && !(/^(?:m|km|mi|yd)$/.test(repsUnit) && /[a-z]$/i.test(figure)) ? repsUnit : '') + (side ? side[2].replace(/\s+/g, '') : ''); x.textContent = '';
+  } // v3.827 (BL-145): "400m", not "400m m"
   // v3.603 (UX-22): sized by its length, so "182.5 ×6" stays on one line.
   const len = w.textContent.length;
   el.classList.toggle('is-m', len >= 4 && len <= 5);
