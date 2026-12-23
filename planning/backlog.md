@@ -9985,7 +9985,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.888):** the order wasn't `syncTodayChrome`. The absolute header's `right` offsets put Coach before Search (search 34px, coach 78px). They're swapped. test-tab-header and test-header-open-inset are re-pinned.
 
-### UXR-10: Log set without a forced layout — **done (v3.889)**
+### UXR-10: Log set without a forced layout — **done (v3.889, PR #531)**
 - **Why:** `applyRestTimerCollapsedWidth` (about 39095) reads `offsetWidth` on every log: 18.7 ms of forced layout at 1× in a 45 ms tap. It measures the rest pill, which is hidden while the cover is in view.
 - **Change:** skip the measurement while `body.cover-in-view`, and measure on the next `requestAnimationFrame` when the pill shows.
 - **Acceptance criteria:**
