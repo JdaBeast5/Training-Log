@@ -214,7 +214,8 @@ test('QA-5b: the helpers: yd and m only, "reps" or a km/mi prescription leaves t
     reps: prescribedDistance('3×10 reps'), rest: prescribedDistance('3×8, 2m rest'), none: prescribedDistance('4×6-8'),
     oldReceipt: receiptItems([{ex: {name: 'Sprint Intervals', sets: '6×40yd'}, log: [{date: '2026-11-03', sets: [{distance: 64373.76, reps: 1}]}]}], '2026-11-03'),
     receipt: receiptItems([{ex: {name: 'Sprint Intervals', sets: '6×40yd'}, log: [{date: '2026-11-03', sets: [{distance: 36.576, reps: 1}]}]}, {ex: {name: 'Easy Run', sets: '1×3mi'}, log: [{date: '2026-11-03', sets: [{distance: 4828.032, reps: 1}]}]}], '2026-11-03'),
-    shown: [shownMetres(32186.88, {value: 20, unit: 'yd'}), shownMetres(32186.88, {value: 20, unit: 'm'}), shownMetres(2000, {value: 2000, unit: 'm'}), shownMetres(5000, {value: 400, unit: 'm'}), shownMetres(18.288, {value: 20, unit: 'yd'}), shownMetres(32186.88, null), shownMetres(1500, {value: 50, unit: 'm'})],
+    shown: [shownMetres(32186.88, {value: 20, unit: 'yd'}, '2026-12-01'), shownMetres(32186.88, {value: 20, unit: 'm'}, '2026-12-23'), shownMetres(2000, {value: 2000, unit: 'm'}, '2026-12-01'), shownMetres(5000, {value: 400, unit: 'm'}, '2026-12-01'), shownMetres(18.288, {value: 20, unit: 'yd'}, '2026-12-01'), shownMetres(32186.88, null, '2026-12-01'), shownMetres(1500, {value: 50, unit: 'm'}, '2026-12-01')],
+    shownDated: [shownMetres(32186.88, {value: 20, unit: 'yd'}, '2026-12-24'), shownMetres(32186.88, {value: 20, unit: 'yd'}), shownMetres(2000, {value: 10, unit: 'm'}, '2027-01-05')],
     back: toDisplayDistance(toCanonicalMetres('20', 'yd'), 'yd'), miDefault: Math.round(toCanonicalMetres('1')), unchangedMi: toDisplayDistance(1609.344)
   })));
   assert.deepStrictEqual(r.yd, {value: 20, unit: 'yd'}); assert.deepStrictEqual(r.m, {value: 400, unit: 'm'});
@@ -228,6 +229,7 @@ test('QA-5b: the helpers: yd and m only, "reps" or a km/mi prescription leaves t
   assert.strictEqual(r.km, null); assert.strictEqual(r.reps, null); assert.strictEqual(r.rest, null); assert.strictEqual(r.none, null);
   assert.strictEqual(r.back, 20);
   assert.deepStrictEqual(r.shown.map(x => Math.round(x * 1000) / 1000), [18.288, 20, 2000, 5000, 18.288, 32186.88, 1500], 'v3.885 (owner: Fix on display): 20 typed as miles reads 20 yd or 20 m; a real 2,000 m, a borrowed 5,000 m, a 1,500 m swim (under a mile) and a mi row are left alone');
+  assert.deepStrictEqual(r.shownDated, [32186.88, 32186.88, 2000], 'v3.885 review: only entries dated up to 2026-12-23 (the old box) are re-read; no date, none; a 2,000 m logged later on a 10 m row stays 2,000');
   assert.deepStrictEqual(r.receipt.map(x => x.value), ['40 yd', '3 mi'], 'review: the Receipt reads the row\'s yd; a mi row stays mi');
   assert.deepStrictEqual(r.oldReceipt.map(x => x.value), ['40 yd'], 'v3.885: an old 40-mile sprint reads 40 yd on the Receipt'); assert.strictEqual(r.miDefault, 1609); assert.strictEqual(r.unchangedMi, 1);
 });
