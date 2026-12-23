@@ -9865,7 +9865,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - The "Reps placeholder shows 20yd" line was stale: the Reps box already read "reps".
 - **Not built:** History's day cards still read these distances in mi or km (QA-5c).
 
-### QA-5b follow-up (v3.883): from the QA-9b review — **done (PR pending)**
+### QA-5b follow-up (v3.883): from the QA-9b review — **done (PR #525)**
 - **Built:**
   - The row's own Distance summary (on render and on save) reads in its yd or m.
   - Same as Last copies the hint's prescription for an over-10× distance in this slot's own last session (an old mi-box entry). A borrowed entry from another program is copied as it is.
