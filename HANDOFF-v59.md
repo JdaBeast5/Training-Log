@@ -2213,3 +2213,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.872 BL-164 (PR #514):** `applyMuscleSetAdjust` and `muscleWeekVerdict` skip `exerciseInfo[name].technique` rows (the card kept the verdict unchanged; the review showed they must agree).
 - **v3.873 BL-165 (PR #515):** the week's PR count is distinct lifts (`weekShareTrainingStats`); `weeklyRecapModel.bests` is the full list, the sheet shows 3 and "and n more".
 - **v3.874 BL-166 (PR #516):** `bibLeadLift` keeps reps > 0 and skips `nonRepLoad` lifts; `bibRunLead` skips carries. A carry-only session gets no lead or run (the Receipt). `receiptItems` still lists the heaviest miss on purpose.
+- **v3.875 BL-167 (PR #517):** the builder's `#rbStart` disables itself for the save (re-enabled if still connected). All 7 BL items are now built; next are QA-MIN-A to D, then QA-BG, then the design items.

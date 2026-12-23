@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.874';
+const APP_VERSION = '3.875';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11064,6 +11064,9 @@ const WHATS_NEW = {
   ]},
   '3.874': { headline: 'Share cards lead with a set you made', points: [
     'The Poster, Plates, Steps and Bib cards no longer lead with a missed attempt (like "235 × 0") or with a carry or timed hold. They show your heaviest set with reps, from the first strength lift of the session that has one.',
+  ]},
+  '3.875': { headline: 'A quick double tap can\'t lose a routine', points: [
+    'In the routine builder, Start and Save changes now save once per tap. A fast double tap could save twice at the same moment, and the second save dropped the routine you had just made.',
   ]},
 };
 
@@ -20924,7 +20927,13 @@ function wireRoutineBuilder(){
       routineScreen = {view: 'day', day: routineAddDay()};
       return renderRoutineBuilder();
     }
-    if(t.id === 'rbStart') return startRoutine();
+    if(t.id === 'rbStart'){
+      // v3.875 (BL-167): one save per tap, as the review screen's Start (startRoutineFromReview):
+      // a second tap while the first save awaits read the same stored map and dropped the first routine.
+      if(t.disabled) return;
+      t.disabled = true;
+      return Promise.resolve(startRoutine()).finally(() => { if(t.isConnected) t.disabled = false; }); // a failed save can be tried again
+    }
     if(t.id === 'rbDelete'){
       const key = routineDraft.key, label = programs[key] ? programs[key].label : 'this routine';
       if(!confirm(`Delete "${label}"? Any exercises you added to its days go with it. Sets you have already logged are not deleted.`)) return;
