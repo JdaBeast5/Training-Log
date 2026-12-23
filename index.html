@@ -8593,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.885';
+const APP_VERSION = '3.886';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11123,6 +11123,9 @@ const WHATS_NEW = {
   ]},
   '3.885': { headline: 'Old sled and sprint distances read right', points: [
     'Before v3.881 a sled or sprint distance box counted in miles, so 20 meant as 20 yards was saved as 20 miles. Those entries now show as the 20 you typed, in yards or metres, in the box, Exercise History and the Receipt. Nothing saved is changed.',
+  ]},
+  '3.886': { headline: 'Short distances in History', points: [
+    'History and the printed report show a short distance in yards (or metres, if you use km), like "40yd", instead of "0.02mi".',
   ]},
 };
 
@@ -43467,6 +43470,15 @@ function toCanonicalMetres(displayVal, unit){
   if(isNaN(n)) return null;
   return n * metresPerDisplayUnit(unit);
 }
+// v3.886 (QA-5c, owner: "Show in yd/m"): History's day cards and the print report know
+// only the logged set, not its plan, so a short distance reads in yd (miles mode) or m
+// (km mode) rather than "0.02mi". Compact, as those lines were: "40yd", "3.11mi".
+function fmtHistoryDistance(metres){
+  const n = Number(metres), d = toDisplayDistance(n);
+  if(d == null) return '';
+  if(n > 0 && d < 0.1) return distanceUnit === 'km' ? `${Math.round(n)}m` : `${Math.round(n / 0.9144)}yd`;
+  return `${trimUnitNum(d)}${distanceUnit}`;
+}
 function fmtDistance(metres, unit){
   const d = toDisplayDistance(metres, unit);
   return d == null ? null : `${trimUnitNum(d)} ${unit || distanceUnit}`;
@@ -58425,7 +58437,7 @@ function buildHistoryDayCardHtml(date){
     const repsDeltaHtml = deltaSpan(ex.deltaReps, ' reps', 'up');
     const setsStr = (ex.sets||[]).filter(s=>s.weight!=null||s.reps!=null||s.distance!=null)
       .map(s=> {
-        if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(s.distance))}${distanceUnit}${s.reps!=null ? ' @ '+s.reps : ''}`;
+        if(s.distance!=null && s.weight==null) return `${typeof fmtHistoryDistance === 'function' ? fmtHistoryDistance(s.distance) : trimUnitNum(toDisplayDistance(s.distance)) + distanceUnit}${s.reps!=null ? ' @ '+s.reps : ''}`; // v3.886 (QA-5c); typeof: suites extract this alone
         return `${s.weight!=null ? trimUnitNum(toDisplayWeight(s.weight)) : '—'}×${s.reps ?? '—'}`;
       }).join(', ');
     // Notes are the reason a bad session looked the way it did, so they belong
@@ -58501,7 +58513,7 @@ async function buildPrintReport(rangeDays){
     const exRows = (day.exercises||[]).map(ex=>{
       const setsStr = (ex.sets||[]).filter(s=> s.weight!=null || s.reps!=null || s.distance!=null)
         .map(s=>{
-          if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(s.distance))}${distanceUnit}${s.reps!=null ? ' @ '+s.reps : ''}`;
+          if(s.distance!=null && s.weight==null) return `${typeof fmtHistoryDistance === 'function' ? fmtHistoryDistance(s.distance) : trimUnitNum(toDisplayDistance(s.distance)) + distanceUnit}${s.reps!=null ? ' @ '+s.reps : ''}`; // v3.886 (QA-5c); typeof: suites extract this alone
           return `${s.weight!=null ? trimUnitNum(toDisplayWeight(s.weight)) : '—'}×${s.reps ?? '—'}`;
         }).join(', ');
       const noted = (ex.sets||[]).map((s,i)=> ({i, note:s.note})).filter(x=> x.note);
