@@ -52,11 +52,13 @@ test('QA-9b: no role=button in the workout list wraps a control, and every swapp
     const nested = [...list.querySelectorAll('[role=button]')].filter(el => el.querySelector('input, button, select, textarea, a[href], [tabindex]:not([tabindex="-1"])')).map(el => el.className);
     const swaps = [...list.querySelectorAll('.ex-swap-btn')].filter(b => b.getClientRects().length).map(b => ({tag: b.tagName, label: b.getAttribute('aria-label'), w: Math.round(b.getBoundingClientRect().width), h: Math.round(b.getBoundingClientRect().height), name: b.closest('.exercise').querySelector('.ex-name').dataset.name}));
     const chevs = [...list.querySelectorAll('.exercise .ex-chevron')].map(c => ({tag: c.tagName, exp: c.getAttribute('aria-expanded'), ctl: !!document.getElementById(c.getAttribute('aria-controls') || '-')}));
-    return {nested, swaps, chevs, headers: list.querySelectorAll('.exercise').length};
+    const cs = getComputedStyle(list.querySelector('.exercise'));
+    return {nested, swaps, chevs, headers: list.querySelectorAll('.exercise').length, tap: [cs.webkitTapHighlightColor, cs.touchAction]};
   }));
   assert.ok(r.headers >= 3 && r.swaps.length >= 1, 'anchor: rows and at least one swappable: ' + JSON.stringify({h: r.headers, s: r.swaps.length}));
   assert.deepStrictEqual(r.nested, [], 'nested-interactive');
   for(const s of r.swaps){ assert.strictEqual(s.tag, 'BUTTON'); assert.strictEqual(s.label, 'Swap ' + s.name); assert.ok(s.w >= 44 && s.h >= 44, JSON.stringify(s)); }
+  assert.deepStrictEqual(r.tap, ['rgba(0, 0, 0, 0)', 'manipulation'], 'review: the row keeps the no-highlight, no-zoom-delay tap it had as a role=button');
   for(const c of r.chevs){ assert.strictEqual(c.tag, 'BUTTON'); assert.ok(c.exp === 'false' || c.exp === 'true'); assert.ok(c.ctl, 'aria-controls resolves'); }
 });
 
