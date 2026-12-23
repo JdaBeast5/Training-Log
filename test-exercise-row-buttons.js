@@ -71,8 +71,9 @@ test('QA-9b: by keyboard, Enter and Space on the chevron open and close the row 
     // Hardened (2026-12-23): wait for the outcome, not a fixed delay (a miss still fails the assertions below).
     const until = cond => page.waitForFunction(([i, c]) => { const blk = document.querySelectorAll('#exerciseList .exercise-block')[i];
       return c === 'open' ? blk.querySelector('.ex-chevron').getAttribute('aria-expanded') === 'true' : c === 'closed' ? blk.querySelector('.ex-chevron').getAttribute('aria-expanded') === 'false'
-        : c === 'sheet' ? !!document.querySelector('#subModalOverlay.active') : blk.querySelector('.exercise input[type=checkbox]').checked; }, [idx, cond], {timeout: 5000}).catch(() => {});
-    await focus('.ex-chevron'); await page.keyboard.press('Enter'); await until('open'); await page.waitForTimeout(100); out.afterEnter = await state();
+        : c === 'sheet' ? !!document.querySelector('#subModalOverlay.active') : blk.querySelector('.exercise input[type=checkbox]').checked; }, [idx, cond], {timeout: 5000}).catch(() => {})
+      .then(() => page.waitForTimeout(250)); // review: settle, so a late wrong toggle is still caught
+    await focus('.ex-chevron'); await page.keyboard.press('Enter'); await until('open'); out.afterEnter = await state();
     await page.keyboard.press(' '); await until('closed'); out.afterSpace = await state();
     await focus('.ex-swap-btn'); await page.keyboard.press('Enter'); await until('sheet'); out.afterSwap = await state();
     await page.evaluate(() => { const o = document.getElementById('subModalOverlay'); if(o) o.classList.remove('active'); });
@@ -96,6 +97,7 @@ test('QA-9b: a tap on the name still opens the row (the whole row is the target)
     await page.evaluate(() => { const b = [...document.querySelectorAll('#exerciseList .ex-swap-btn')].find(x => x.getClientRects().length); const blk = b.closest('.exercise-block'); setExerciseBlockOpen(blk, false); blk.id = '__t'; });
     await page.locator('#__t .ex-swap-btn').first().click();
     await page.waitForSelector('#subModalOverlay.active', {timeout: 5000}).catch(() => {});
+    await page.waitForTimeout(250); // review: settle, so a late row-open from the same tap is still caught
     const afterSwap = await page.evaluate(() => ({open: document.getElementById('__t').classList.contains('open'), sheet: !!document.querySelector('#subModalOverlay.active')}));
     await page.evaluate(() => document.getElementById('subModalOverlay').classList.remove('active'));
     await page.locator('#__t .ex-name').first().click({position: {x: 10, y: 8}});
