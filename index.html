@@ -8593,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.883';
+const APP_VERSION = '3.884';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11117,6 +11117,9 @@ const WHATS_NEW = {
     'A sled or sprint row\'s Distance line now reads in yards or metres too, like its boxes.',
     'Same as Last Time no longer copies a distance typed into the old miles box (20 meaning 20 yards was saved as 20 miles) from this exercise\'s own last session. It copies what the box shows as its hint.',
     'A plan written as "1×10,000m" reads ten thousand metres.',
+  ]},
+  '3.884': { headline: 'Body goal: Not set', points: [
+    'The body goal in your profile now starts at "Not set". Until you choose one, nothing adjusts your targets, program suggestions or coach for a goal you never picked. A goal you already saved stays.',
   ]},
 };
 
@@ -44866,8 +44869,11 @@ function readConditionSelections(){
 function updateBodyGoalOptions(){
   const sel = document.getElementById('pfBodyGoal');
   const options = BODY_GOALS[userProfile.gender] || BODY_GOALS.other;
-  sel.innerHTML = options.map(o=>`<option value="${o}" ${o===userProfile.bodyGoal?'selected':''}>${o}</option>`).join('');
-  if(!options.includes(userProfile.bodyGoal)) userProfile.bodyGoal = options[0];
+  // v3.884 (QA-BG, owner: "Add 'Not set'"): a first "Not set" option, kept when no goal is
+  // chosen. It used to fill the first goal ("Lean & Toned") in memory, which the macro
+  // nudge, the recommender and the coach prompt then read as a goal nobody chose.
+  if(!options.includes(userProfile.bodyGoal)) userProfile.bodyGoal = '';
+  sel.innerHTML = `<option value="" ${userProfile.bodyGoal ? '' : 'selected'}>Not set</option>` + options.map(o=>`<option value="${o}" ${o===userProfile.bodyGoal?'selected':''}>${o}</option>`).join('');
   renderBodyGoalEffect(sel.value);
 }
 
@@ -44901,6 +44907,8 @@ function describeBodyGoalEffects(bodyGoal, goal){
 function renderBodyGoalEffect(bodyGoal){
   const el = document.getElementById('bodyGoalEffect');
   if(!el) return;
+  // v3.884 (QA-BG): "Not set" says so.
+  if(!bodyGoal){ el.textContent = 'No body goal set: your targets and program come from your primary goal, height, weight and activity.'; return; }
   const {nutrition, training} = describeBodyGoalEffects(bodyGoal || '', userProfile.goal);
   if(nutrition.length === 0 && training.length === 0){
     el.textContent = 'No aesthetic adjustment — your targets and program come purely from your primary goal, height, weight and activity. A perfectly good choice.';
@@ -45193,20 +45201,16 @@ document.getElementById('profileHeader').addEventListener('click', ()=>{
   document.getElementById('profileExpandWrap').classList.toggle('open');
 });
 
-// v3.869 (QA-4 follow-up): the body goal counts as chosen once the menu is touched; a Save
-// for anything else (weight, name) doesn't store the menu's default for the person.
-var bodyGoalPicked = false;
+// v3.884 (QA-BG): v3.869's bodyGoalPicked rule is gone: the menu shows "Not set" until a
+// goal is chosen, so Save stores whatever it shows.
 document.getElementById('pfGender').addEventListener('change', (e)=>{
   userProfile.gender = e.target.value;
   updatePfCycleTrackingRowVisibility();
   updateBodyGoalOptions();
-  bodyGoalPicked = false; // the menu was rebuilt with its first goal: not chosen yet
   toggleCycleCard();
 });
 
-document.getElementById('pfBodyGoal').addEventListener('change', (e)=>{ bodyGoalPicked = true; renderBodyGoalEffect(e.target.value); });
-// Tapping the menu counts too: keeping the goal it already shows doesn't fire 'change'.
-document.getElementById('pfBodyGoal').addEventListener('focus', ()=>{ bodyGoalPicked = true; });
+document.getElementById('pfBodyGoal').addEventListener('change', (e)=>{ renderBodyGoalEffect(e.target.value); });
 
 // Age feeds straight into computeTargets' BMR formula as `-5*age`. A
 // negative age doesn't crash anything there — Number(-5) is truthy, so it
@@ -45271,7 +45275,7 @@ document.getElementById('pfSave').addEventListener('click', async ()=>{
     },
     avoidFoods: document.getElementById('pfAvoidFoods').value.trim(),
   };
-  await saveProfile(typeof bodyGoalPicked !== 'undefined' && bodyGoalPicked); // v3.867 (QA-4); v3.869: only a goal picked in the select (or one already saved, see saveProfile); typeof: suites extract this alone
+  await saveProfile(true); // v3.884 (QA-BG): the menu's value, "Not set" included (was v3.869's bodyGoalPicked)
   // v3.573 (BIZ-03): the person has saved their body, so the target is theirs.
   profileBodySaved = true;
   try{ await window.storage.set('profile-body-saved', '1'); }catch(e){}
