@@ -9897,7 +9897,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none.
 - **Status:** needs-owner.
 
-### QA-MIN-C: Profile and import say what happened
+### QA-MIN-C: Profile and import say what happened — **done (v3.879)**
 - **Covers:** QA-6 and QA-7.
 - **QA-6 (re-verified):** "Reading backup file…" (about 45304) stays after you cancel the confirm. **Change:** a cancel clears it to "Nothing was changed."
 - **QA-7 (re-verified):**
@@ -9911,6 +9911,15 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low. **Effort:** S.
 - **Stored data:** none. Bad input is refused; nothing stored changes.
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+- **Built (v3.879):** as written. A refused age leaves the form open with "Saved, but Age wasn't: enter 13 to 100." A second save now cancels the first one's 900 ms close timer (from the review). Two older suites pinned 0 as a valid age; both were re-pinned (`test-profile-age-validation.js`, `test-profile-save-zero-value.js`).
+
+### QA-7b: An age already stored outside 13 to 100
+- **Why:** found in the QA-MIN-C review. A profile saved before v3.879 can hold 0, 7 or 150. The form shows it, so every save says "Saved, but Age wasn't" until a real age is typed, and the stored value keeps feeding BMR until then.
+- **Question for the owner (recommendation first):**
+  - **(a) Leave stored ages alone (recommended).** The message already tells the person what to fix, and nothing changes without them.
+  - **(b)** A migration resets a stored age outside 13 to 100 to the default (30).
+- **Stored data:** (b) changes it and needs the owner's Go. (a) changes nothing.
+- **Status:** needs-owner.
 
 ### QA-MIN-D: The food row's chevron stays on its line
 - **Covers:** QA-15, plus the design review's matching §3 nit.
