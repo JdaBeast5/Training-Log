@@ -10091,7 +10091,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** needs-owner (not picked 2026-12-22).
 
 
-### QA-BG: A "Not set" body goal, so nothing reads a goal nobody chose — **done (v3.884)**
+### QA-BG: A "Not set" body goal, so nothing reads a goal nobody chose — **done (v3.884, PR #526)**
 - **Why:** found while building QA-4 (v3.867) and its follow-up (v3.869).
   - The profile form's body-goal menu has no empty option. `updateBodyGoalOptions` fills an unchosen goal with the menu's first option ("Lean & Toned", or "Lean & Athletic (Men's Physique style)" for men), in memory.
   - QA-4 and v3.869 stopped that default from adding Toning Focus rows and from being saved. Three features still read it, though:
