@@ -4738,7 +4738,9 @@
   .food-log-item .fl-name{font-size:15px; font-weight:500; color:var(--text);}
   .food-log-item .fl-macro{
     font-variant-numeric:tabular-nums; font-size:12.5px; color:var(--text-2);
-    display:flex; align-items:center; gap:4px; flex-wrap:wrap;
+    /* v3.880 (QA-15): inline text, not a wrapping flex row. As a flex row the
+       text was one item, so a long line pushed the chevron onto a line alone.
+       Inline, the chevron follows "fat" with no space, so the two never part. */
   }
   .food-log-item .fl-remove{
     background:none; border:none; color:var(--text-muted); font-size:16px; cursor:pointer; padding:0 2px; line-height:1;
@@ -4752,7 +4754,7 @@
      makeSwipeable's own movement-threshold logic (see its DRAG_THRESHOLD
      comment), same as every other row in this list. */
   .food-log-item .fl-chevron{
-    display:inline-block; font-size:11px; color:var(--text-muted);
+    display:inline-block; font-size:11px; color:var(--text-muted); margin-left:4px; vertical-align:middle; /* v3.880: was the flex gap */
     transition:transform 0.22s var(--ease-smooth);
   }
   .food-log-item.open .fl-chevron{transform:rotate(90deg);}
@@ -8587,7 +8589,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.879';
+const APP_VERSION = '3.880';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11096,6 +11098,9 @@ const WHATS_NEW = {
   ]},  '3.879': { headline: 'Profile and restore say what happened', points: [
     'Cancelling a backup restore now says "Nothing was changed." instead of "Reading backup file…" forever.',
     'An age outside 13 to 100 isn\'t saved any more, since it feeds your calorie targets. The profile says "Saved, but Age wasn\'t" and stays open, and everything else you changed is saved.',
+  ]},
+  '3.880': { headline: 'The food row\'s arrow stays put', points: [
+    'On a long logged food, the open arrow no longer drops onto a line of its own. It stays right after the macros, at any screen width.',
   ]},
 };
 
