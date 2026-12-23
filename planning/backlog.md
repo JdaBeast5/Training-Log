@@ -9884,13 +9884,14 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - It applies to the set row's value and hint, Exercise History, the Receipt, both Distance summaries (`shownDistanceOf`) and Same as Last, which logs the re-read value as a normal new set.
   - History's day cards don't know the row's plan: that's QA-5c.
 
-### QA-5c: History's day cards read a yd or m row in mi or km
+### QA-5c: History's day cards read a yd or m row in mi or km — **done (v3.886)**
 - **Why:** found in the QA-5b review. History's day cards and the History export show a 40 yd sprint as "0.02mi", because they have only the logged entry, not its prescription, and one name can be yd in one program and m in another ("Sled Push": Athletic 20 yd, Hyrox 20 m).
 - **Question for the owner (recommendation first):**
   - **(a) Show a distance under 0.1 mi or km in m (or yd, in miles mode) (recommended).** It's one rule in one shared formatter. No stored data changes.
   - **(b)** Store the unit with each set from now on (a stored-data change: needs the owner's Go).
 - **Owner's answer (2026-12-23, relayed):** (a) "Show in yd/m". Slotted after QA-9b; built after QA-MIBOX.
 - **Status:** ready.
+- **Built (v3.886):** `fmtHistoryDistance(metres)`: under 0.1 mi it reads yd, and under 0.1 km it reads m. It's compact ("40yd", "3.11mi"), as those lines were. History's day card and the print report use it. QA-MIBOX (#527) also gained the review's date cutoff: only entries dated up to 2026-12-23 are re-read.
 
 ### QA-MIN-B: Keyboard and screen-reader reach — **done (v3.878, PR #520), except QA-9 and the swap glyph's hit area (QA-9b)**
 - **Covers:** QA-8, QA-9, QA-10, QA-13 and QA-16.
