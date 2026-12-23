@@ -10038,7 +10038,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - The record text is "Heaviest yet · …", the card's short form of `bestLabel`, built from the saved values. A record toast may wrap to two lines, is re-measured as it grows, and reverts if the set stops being a record.
   - Measured: the first visible frame is 6 px from its final top (43 px before), with no layout shift.
 
-### UXR-8: One motion vocabulary for sheets
+### UXR-8: One motion vocabulary for sheets — **done (v3.893, PR #535)**
 - **Why:** the vision's tokens exist (`--dur-sheet` 420 ms, `--ease-drawer`, about line 175), but nothing uses them. A count on v3.856: `--ease-drawer` 0, `--dur-sheet` 0, `--dur-ui` 1, `--ease-smooth` 202, `--ease-spring` 12. The set sheet rises on Material ease, and the other sheets bounce.
 - **Change:**
   - Every bottom sheet uses `transform var(--dur-sheet) var(--ease-drawer)`.
@@ -10053,6 +10053,11 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low–medium: many rules. **Effort:** S–M. **Visual:** motion only; before and after timings in the PR.
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Built (v3.893):**
+  - Five sheets now use `--dur-sheet` with `--ease-drawer`. Eight spring uses went to `--ease-out`, and the token is gone.
+  - The four sheet overlays hide after `--dur-sheet`.
+  - The routine builder's sheet has no transition and was left as it is.
+  - The review-animations skill isn't installed, so the code-review skill ran instead.
 
 ### UXR-5: The streak milestone never covers Log, and a tap dismisses it
 - **Why:** on a milestone week's first open, `#celebrateBanner` (about 8008) covers the cover's Log set for about 5 s. It has no dismiss, only Share.
