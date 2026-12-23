@@ -9857,9 +9857,10 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - **(a) The distance box on a sled (and any row whose prescription names yd or m) counts in that unit and converts to metres on save (recommended).** It's prefilled with the prescription (20), and the Reps placeholder becomes a number. Stored data stays metres.
   - **(b)** Leave the box in mi/km and only fix the Reps placeholder.
 - **Stored data:** none (metres either way). **Effort:** S–M. **Visual:** yes.
-- **Status:** needs-owner.
+- **Owner's answer (2026-12-23, relayed):** (a), "Count in yd/m".
+- **Status:** ready. Build after QA-MIN-D.
 
-### QA-MIN-B: Keyboard and screen-reader reach
+### QA-MIN-B: Keyboard and screen-reader reach — **done (v3.878), except QA-9 and the swap glyph's hit area (QA-9b)**
 - **Covers:** QA-8, QA-9, QA-10, QA-13 and QA-16.
 - **QA-8 (re-verified):** the food result row's add control is `<div class="fi-plus">` (about 48291). The meal-row one (about 46173) is already a named `<button>`. **Change:** make it the same button, with "Add {food} to the log".
 - **QA-9 (re-verified):**
@@ -9877,6 +9878,24 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** medium: the row header's markup is read by several suites. Re-pin readers, don't weaken them. **Effort:** M. **Visual:** a contact sheet, which should look unchanged.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+- **Built (v3.878):**
+  - QA-8 as written. The shared `.food-item-btn .fi-plus` rule also gets `border:0; padding:0`, which removes the default button ring the saved-meal row's + already had.
+  - QA-10 uses `visibility:hidden` on the closed form's content (after its .32 s close), not `inert`. The effect on Tab and screen readers is the same, and the CSS stays in one place.
+  - QA-13: the checkbox only (a 44 px `::before`; `::after` is its tick). It covers the row's own padding and the page margin, and stops short of the thumbnail.
+  - QA-16: the selected "Last:" line. The set sheet's unit labels measure 7.47:1 dark and 7.85:1 light at 402 and 951, so the 3.49:1 couldn't be reproduced and nothing changed there.
+  - axe-core isn't in the repo, so criterion 1 is checked directly: contrast from the rendered colours, and hit-testing.
+- **Not built:** QA-9 and the swap glyph's hit area. See QA-9b.
+
+### QA-9b: The exercise row's header: real buttons inside it
+- **Why:** QA-9 (axe nested-interactive) and the rest of QA-13. Found building QA-MIN-B:
+  - The swap glyph sits inline right after the name. A 44 px box around it covers the name's last letters, so a tap there would open Swap instead of the row. That is the regression the note at the swap listener records (from a real walkthrough). The code review caught it; it was taken out.
+  - The row is a documented convention: `.exercise` is the `role=button` collapsible, and it wraps the real controls. CLAUDE.md says not to relitigate conventions, so changing that is the owner's call.
+- **Question for the owner (recommendation first):**
+  - **(a) The chevron becomes the row's toggle `<button>` (with `aria-expanded` and `aria-controls`), and `.exercise` loses its role and tab stop (recommended).** A tap anywhere on the row still opens it. The checkbox and a new swap `<button>` ("Swap {exercise}") then sit beside it, not inside it. The swap button moves to the row's right edge, where a 44 pt area covers nothing.
+  - **(b)** Keep the row as it is: no swap hit area, and the nested-interactive result stays.
+- **Risk:** medium: several suites read the row header's markup. Re-pin them, don't weaken them. **Effort:** M. **Visual:** yes (the swap glyph moves).
+- **Stored data:** none.
+- **Status:** needs-owner.
 
 ### QA-MIN-C: Profile and import say what happened
 - **Covers:** QA-6 and QA-7.
@@ -9987,7 +10006,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Why:** the cover has no swap. Swapping its lift takes a scroll of about 880 px and the list's 20×28 glyph.
 - **Change:**
   - The cover's exercise name becomes a button with the ⇄ glyph after it, and opens the existing swap sheet (`subModalOverlay`) for that row.
-  - The list glyph's 44 pt hit area comes from QA-MIN-B.
+  - The list glyph's 44 pt hit area was planned in QA-MIN-B; it moved to QA-9b (needs-owner). UXR-4 doesn't depend on it.
 - **Acceptance criteria:**
   1. *(Chromium)* A tap on the cover's name opens the swap sheet for that lift. Choosing an option swaps the row, as the list glyph does.
   2. `test-tap-counts.js` gains a "swap the cover lift: 2 taps" case.
