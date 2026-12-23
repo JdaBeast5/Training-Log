@@ -109,9 +109,15 @@ async function saveWith(fieldValues){
   return window.userProfile;
 }
 
-test('REAL invocation: entering 0 for age is saved as 0, not silently kept at the old value', async (assert)=>{
-  const profile = await saveWith({ pfAge: '0', pfHeightFt: '5', pfHeightIn: '10', pfWeight: '180' });
-  assert.strictEqual(profile.age, 0, 'age=0 must actually save as 0 — the old bug kept it at the previous age (30) instead');
+// v3.879 (QA-7) re-pin: the zero-value fix no longer applies to age. Ages run 13
+// to 100, so 0 keeps the old age and the status names Age (test-profile-import-status.js).
+// What this case still guards: a typed age goes through the gate rather than the old
+// `value || fallback` (13, a valid edge, is saved as typed).
+test('REAL invocation: a typed age goes through readValidAge: 13 saves as 13; 0 keeps the old age (v3.879)', async (assert)=>{
+  const profile = await saveWith({ pfAge: '13', pfHeightFt: '5', pfHeightIn: '10', pfWeight: '180' });
+  assert.strictEqual(profile.age, 13);
+  const kept = await saveWith({ pfAge: '0', pfHeightFt: '5', pfHeightIn: '10', pfWeight: '180' });
+  assert.strictEqual(kept.age, 30, 'age=0 is refused now and the previous age (30) is kept');
 });
 
 test('REAL invocation: entering 0 for height (ft) is saved as 0, not silently kept at the old value', async (assert)=>{
