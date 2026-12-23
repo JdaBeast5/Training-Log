@@ -9975,7 +9975,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
 - **Built (v3.880):** a flex row, but the other way round: `.fl-macro` is inline text, and the chevron follows "fat" with no space. `nowrap` turned out to be unnecessary; a 160–360 px sweep proves it. Noticed: "38g" and "fat" can still split across lines (before and after); not carded.
 
-### UXR-6: Search and Coach keep one place on every tab
+### UXR-6: Search and Coach keep one place on every tab — **done (v3.888)**
 - **Why:** the header reads Search, Coach, Settings on Today, but Coach, Search, Settings on Food, Progress and History (`syncTodayChrome`, about 50680, moves them).
 - **Change:** one order everywhere: Search, then Coach, as on Today and the Duo rail.
 - **Acceptance criteria:** *(Chromium)* on each of the 4 tabs, Search's x is less than Coach's x, and the x values are the same on every tab.
@@ -9983,6 +9983,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet (tiny).
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Built (v3.888):** the order wasn't `syncTodayChrome`. The absolute header's `right` offsets put Coach before Search (search 34px, coach 78px). They're swapped. test-tab-header and test-header-open-inset are re-pinned.
 
 ### UXR-10: Log set without a forced layout
 - **Why:** `applyRestTimerCollapsedWidth` (about 39095) reads `offsetWidth` on every log: 18.7 ms of forced layout at 1× in a 45 ms tap. It measures the rest pill, which is hidden while the cover is in view.
