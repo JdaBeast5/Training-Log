@@ -37545,9 +37545,14 @@ document.addEventListener('scroll', ()=>{
 // v3.892 (UXR-2 follow-up): the person scrolling (a touch drag or a wheel, not a scroll the
 // page makes itself, like the keyboard closing) is when the toast glides out of the cover's
 // way (.placed brings bottom's transition back); until then it only ever snaps into place.
-for(const type of ['touchmove', 'wheel']) document.addEventListener(type, ()=>{
+// A touch only counts once something scrolls under it: a tap's jitter or a row swipe moves
+// the finger but not the page.
+let undoToastUserScroll = false;
+document.addEventListener('touchstart', ()=>{ undoToastUserScroll = false; }, {passive: true, capture: true});
+for(const type of ['touchmove', 'wheel']) document.addEventListener(type, ()=>{ undoToastUserScroll = true; }, {passive: true, capture: true});
+document.addEventListener('scroll', ()=>{
   const toast = document.getElementById('undoToast');
-  if(toast && toast.classList.contains('active')) toast.classList.add('placed');
+  if(undoToastUserScroll && toast && toast.classList.contains('active')) toast.classList.add('placed');
 }, {passive: true, capture: true});
 function showUndoToast(message, undoFn){
   const toast = document.getElementById('undoToast');
@@ -42846,7 +42851,8 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         statusEl.textContent = ''; statusEl.className='set-status';
         // v3.892 (UXR-2 follow-up): the toast about this row goes when the row is emptied (a
         // record's, or one already reverted from a record by clearing one field first).
-        if(typeof undoToastSetRow !== 'undefined' && undoToastSetRow === setRow){ const ut = document.getElementById('undoToast'); if(ut) ut.classList.remove('active', 'placed', 'is-record'); }
+        // Not a "Cleared … set N" toast: emptying the row is what that one is about, and its Undo is the way back.
+        if(typeof undoToastSetRow !== 'undefined' && undoToastSetRow === setRow){ const ut = document.getElementById('undoToast'); if(ut && !/^Cleared /.test(ut._baseText || '')) ut.classList.remove('active', 'placed', 'is-record'); }
         return;
       }
       // v3.665 (BL-82): the PR reaction runs on the save that makes the row a
