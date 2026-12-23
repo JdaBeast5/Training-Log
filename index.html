@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.868';
+const APP_VERSION = '3.869';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11042,10 +11042,13 @@ const WHATS_NEW = {
     'On rows with a note, like "2×10 (comfortable depth)" on the Medically Modified programs, the cover\'s big number could show the whole note, run off the screen and make the page slide sideways. It now shows just the count, and the note stays in the line above it.',
   ]},
   '3.867': { headline: 'No body-goal rows you didn\'t ask for', points: [
-    'If you skipped the quick start, or answered it without choosing a body goal, gym programs added two "Toning Focus" rows anyway, and the quick start saved "Lean & Toned" as your goal. Now those rows appear only once you choose a body goal in Settings. If you were doing them and want them back, choose your goal there; what you logged is kept.',
+    'If you skipped the quick start, or answered it without choosing a body goal, gym programs added two "Toning Focus" rows anyway, and the quick start saved "Lean & Toned" as your goal. Now those rows appear only once you choose a body goal in Settings. If you were doing them and want them back, choose your goal there; what you logged is kept. A goal already saved before this update stays as it is: change it in Settings if it isn\'t yours.',
   ]},
   '3.868': { headline: 'A deload week says one thing', points: [
     'In a deload week, bodyweight and hold rows no longer suggest adding a rep or 5 seconds ("try 11 reps per set"), and the reps box shows last time\'s number instead. The week\'s advice is just to stop a few reps short.',
+  ]},
+  '3.869': { headline: 'Saving Settings doesn\'t pick a body goal', points: [
+    'Saving your profile for another reason, like your weight or name, no longer saves the body goal the menu shows by default. A body goal is saved once you pick one.',
   ]},
 };
 
@@ -43199,7 +43202,8 @@ async function loadProfile(){
 // (fromForm), or one already saved. Other saves (the quick start, a weigh-in, a name)
 // used to store the form's in-memory default ("Lean & Toned") for someone who never chose it.
 async function saveProfile(fromForm){
-  const bodyGoal = fromForm === true || (typeof savedBodyGoal !== 'undefined' && savedBodyGoal) ? (userProfile.bodyGoal || '') : '';
+  // v3.869: a saved goal carries over only while it's still the one set (a gender change resets it).
+  const bodyGoal = fromForm === true || (typeof savedBodyGoal !== 'undefined' && savedBodyGoal && userProfile.bodyGoal === savedBodyGoal) ? (userProfile.bodyGoal || '') : '';
   try{ await window.storage.set('user-profile', JSON.stringify({...userProfile, bodyGoal})); savedBodyGoal = bodyGoal; }catch(e){} // v3.739 (BL-112)
 }
 
@@ -45062,14 +45066,20 @@ document.getElementById('profileHeader').addEventListener('click', ()=>{
   document.getElementById('profileExpandWrap').classList.toggle('open');
 });
 
+// v3.869 (QA-4 follow-up): the body goal counts as chosen once the menu is touched; a Save
+// for anything else (weight, name) doesn't store the menu's default for the person.
+var bodyGoalPicked = false;
 document.getElementById('pfGender').addEventListener('change', (e)=>{
   userProfile.gender = e.target.value;
   updatePfCycleTrackingRowVisibility();
   updateBodyGoalOptions();
+  bodyGoalPicked = false; // the menu was rebuilt with its first goal: not chosen yet
   toggleCycleCard();
 });
 
-document.getElementById('pfBodyGoal').addEventListener('change', (e)=> renderBodyGoalEffect(e.target.value));
+document.getElementById('pfBodyGoal').addEventListener('change', (e)=>{ bodyGoalPicked = true; renderBodyGoalEffect(e.target.value); });
+// Tapping the menu counts too: keeping the goal it already shows doesn't fire 'change'.
+document.getElementById('pfBodyGoal').addEventListener('focus', ()=>{ bodyGoalPicked = true; });
 
 // Age feeds straight into computeTargets' BMR formula as `-5*age`. A
 // negative age doesn't crash anything there — Number(-5) is truthy, so it
@@ -45127,7 +45137,7 @@ document.getElementById('pfSave').addEventListener('click', async ()=>{
     },
     avoidFoods: document.getElementById('pfAvoidFoods').value.trim(),
   };
-  await saveProfile(true); // v3.867 (QA-4): the form's Save chooses the body goal
+  await saveProfile(typeof bodyGoalPicked !== 'undefined' && bodyGoalPicked); // v3.867 (QA-4); v3.869: only a goal picked in the select (or one already saved, see saveProfile); typeof: suites extract this alone
   // v3.573 (BIZ-03): the person has saved their body, so the target is theirs.
   profileBodySaved = true;
   try{ await window.storage.set('profile-body-saved', '1'); }catch(e){}

@@ -48,7 +48,7 @@ async function fresh(answers, after){
     const r = await page.evaluate(() => {
       const raw = (() => { for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(/:user-profile$/.test(k)) return localStorage.getItem(k); } return null; })();
       return {program: activeProgram, focusRows: document.body.innerText.match(/Toning Focus|added for your body goal/g) || [],
-        storedGoal: raw ? (JSON.parse(raw).bodyGoal || '') : null, goal: raw ? JSON.parse(raw).goal : null};
+        storedGoal: raw ? (JSON.parse(raw).bodyGoal || '') : null, goal: raw ? JSON.parse(raw).goal : null, shownGoal: window.__shownGoal};
     });
     return {...r, errors};
   }finally{ await browser.close(); server.close(); }
@@ -71,16 +71,15 @@ test('quick start Muscle Gain / 3 days / gym / 1-3 years: no focus rows, and the
 
 test('a body goal picked and saved in Settings still adds its rows on a gym program', async (assert)=>{
   const r = await fresh(null, async page => {
-    await page.evaluate(async () => {
-      document.getElementById('pfBodyGoal').innerHTML = '<option value="Lean & Toned">Lean & Toned</option>';
-      document.getElementById('pfBodyGoal').value = 'Lean & Toned'; document.getElementById('pfBodyGoal').dispatchEvent(new Event('change', {bubbles: true}));
-      document.getElementById('pfSave').click();
-    });
+    // v3.869 review: a real tap on the menu, keeping the goal it shows ("Lean & Toned"), then Save.
+    await page.evaluate(() => { window.__shownGoal = document.getElementById('pfBodyGoal').value;
+      document.getElementById('pfBodyGoal').dispatchEvent(new FocusEvent('focus')); // the tap (Settings isn't on screen, so focus() wouldn't fire it)
+      document.getElementById('pfSave').click(); });
     await page.waitForTimeout(500);
     await page.evaluate(() => renderWorkout());
     await page.waitForTimeout(300);
   });
-  assert.strictEqual(r.storedGoal, 'Lean & Toned', 'anchor: saved through the form');
+  assert.ok(r.storedGoal && r.storedGoal === r.shownGoal, 'the goal the menu showed is stored: ' + JSON.stringify([r.storedGoal, r.shownGoal]));
   assert.ok(r.focusRows.length > 0, 'its focus rows appear');
 });
 
@@ -91,6 +90,27 @@ test('review: a weigh-in (or any save outside the profile form) doesn\'t store t
   });
   assert.strictEqual(r.storedGoal, '', 'still no body goal stored');
   assert.deepStrictEqual(r.focusRows, []);
+});
+
+test('v3.869 review: saving the profile form for another reason (weight) doesn\'t store the select\'s default goal', async (assert)=>{
+  const r = await fresh(null, async page => {
+    await page.evaluate(() => { const w = document.getElementById('pfWeight'); if(w){ w.value = '180'; w.dispatchEvent(new Event('input', {bubbles: true})); } document.getElementById('pfSave').click(); });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => renderWorkout());
+    await page.waitForTimeout(300);
+  });
+  assert.strictEqual(r.storedGoal, '', 'no body goal stored by a Save that didn\'t touch it');
+  assert.deepStrictEqual(r.focusRows, []);
+});
+
+test('v3.869 review: a gender change after a pick resets it, so Save doesn\'t store the new menu\'s first goal', async (assert)=>{
+  const r = await fresh(null, async page => {
+    await page.evaluate(() => { const g = document.getElementById('pfBodyGoal'); g.focus(); g.dispatchEvent(new Event('change', {bubbles: true}));
+      const sex = document.getElementById('pfGender'); sex.value = sex.value === 'female' ? 'male' : 'female'; sex.dispatchEvent(new Event('change', {bubbles: true}));
+      document.getElementById('pfSave').click(); });
+    await page.waitForTimeout(500);
+  });
+  assert.strictEqual(r.storedGoal, '', 'not chosen after the reset');
 });
 
 run();
