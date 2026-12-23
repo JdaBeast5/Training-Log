@@ -6591,7 +6591,7 @@
       <div>
         <div class="up-next-fields" id="upNextFields">
           <label class="up-next-field" data-field="weight"><small id="upNextWeightUnit">lb</small><input type="number" inputmode="decimal" id="upNextWeight" aria-label="Weight for the next set"></label>
-          <label class="up-next-field" data-field="distance"><small id="upNextDistanceUnit">m</small><input type="number" inputmode="decimal" step="0.01" min="0" id="upNextDistance" aria-label="Distance for the next set"></label>
+          <label class="up-next-field" data-field="distance"><small id="upNextDistanceUnit">mi</small><input type="number" inputmode="decimal" step="0.01" min="0" id="upNextDistance" aria-label="Distance for the next set"></label>
           <label class="up-next-field" data-field="reps"><small>Reps</small><input type="number" inputmode="numeric" id="upNextReps" aria-label="Reps for the next set"></label>
           <label class="up-next-field" data-field="rpe"><small>RPE</small><input type="number" inputmode="decimal" step="0.5" min="5" max="10" id="upNextRpe" aria-label="RPE for the next set, 5 to 10"></label>
         </div>
@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.862';
+const APP_VERSION = '3.863';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11028,6 +11028,9 @@ const WHATS_NEW = {
   ]},
   '3.862': { headline: 'A damaged backup can\'t break the app', points: [
     'If a backup file was edited by hand or came from another app, a value in the wrong form could stop the app partway through opening, so Today could show no exercises or the Food tab never loaded. That value is now read as empty, and the rest of the app opens as normal.',
+  ]},
+  '3.863': { headline: 'The distance box says miles (or km)', points: [
+    'The distance box on the cover and in each exercise\'s logger said "m", but it counted in your distance unit, miles unless you chose km. It now says "mi" or "km", matching the set sheet. Distances you already logged are unchanged.',
   ]},
 };
 
@@ -40673,6 +40676,14 @@ function fillSetLogger(panel, n, chip, target){
   panel.querySelector('.up-next-field[data-field="reps"] small').textContent = distLabel || (unit === 'sec' ? 'Sec' : unit === 'min' ? 'Min' : unit === 'breaths' ? 'Breaths' : unit === 'rounds' ? 'Rounds' : 'Reps'); // v3.714 (BL-100)
   const w = n.row.querySelector('.ex-weight');
   if(w) panel.querySelector('.up-next-field[data-field="weight"] small').textContent = /^\d/.test(w.placeholder) ? weightUnit : w.placeholder;
+  // v3.863 (QA-1): the distance box names the unit it's read in (distanceUnit: mi or
+  // km, stored as metres). It said "m", so 5 typed as metres was stored as 5 miles.
+  const dist = panel.querySelector('.up-next-field[data-field="distance"]');
+  if(dist){
+    dist.querySelector('small').textContent = distanceUnit;
+    const di = dist.querySelector('input');
+    di.setAttribute('aria-label', (di.getAttribute('aria-label') || 'Distance').replace(/ in (?:mi|km)$/, '') + ' in ' + distanceUnit);
+  }
 }
 // v3.670 (UX-71): the unit a set's middle field counts (getSetFieldUnit), from the
 // prescription span ('reps' without one), and the time it prescribes ("3×45-60s"
@@ -40746,7 +40757,7 @@ function exLoggerHtml(){
     <div class="up-next-why ex-logger-why" hidden></div>
     <div class="up-next-fields">
       <label class="up-next-field" data-field="weight"><small>lb</small><input type="number" inputmode="decimal" aria-label="Weight"></label>
-      <label class="up-next-field" data-field="distance"><small>m</small><input type="number" inputmode="decimal" step="0.01" min="0" aria-label="Distance"></label>
+      <label class="up-next-field" data-field="distance"><small>mi</small><input type="number" inputmode="decimal" step="0.01" min="0" aria-label="Distance"></label>
       <label class="up-next-field" data-field="reps"><small>Reps</small><input type="number" inputmode="numeric" aria-label="Reps"></label>
       <label class="up-next-field" data-field="rpe"><small>RPE</small><input type="number" inputmode="decimal" step="0.5" min="5" max="10" aria-label="RPE, 5 to 10"></label>
     </div>
@@ -40767,7 +40778,7 @@ function renderExerciseLogger(blockEl){
   const name = n.name.trim();
   for(const f of ['weight', 'distance', 'reps', 'rpe']){
     const input = panel.querySelector(`.up-next-field[data-field="${f}"] input`);
-    input.setAttribute('aria-label', `${f === 'rpe' ? 'RPE, 5 to 10' : f[0].toUpperCase() + f.slice(1)} for ${name} set ${n.setNum}`);
+    input.setAttribute('aria-label', `${f === 'rpe' ? 'RPE, 5 to 10' : f[0].toUpperCase() + f.slice(1)} for ${name} set ${n.setNum}${f === 'distance' ? ' in ' + distanceUnit : ''}`); // v3.863 (QA-1): the unit, on every render
   }
   if(panel.dataset.rowKey === key) return;
   const chip = blockEl.querySelector(`.set-chip[data-ex-idx="${n.row.dataset.exIdx}"][data-set-idx="${n.row.dataset.setIdx}"]`);
