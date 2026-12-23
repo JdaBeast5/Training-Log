@@ -9503,7 +9503,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Stored data:** none.
 - **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 1 of 7, one PR each, stacked in this order).
 
-### UX-125: The set sheet counts seconds on a hold — **done (v3.870, PR pending)**
+### UX-125: The set sheet counts seconds on a hold — **done (v3.870, PR #512)**
 - **Why:**
   - On a timed row ("Plank 3×45s", "Suitcase Carry 3×30s/side"), the cover's steppers already say "Seconds", step by 5 s and read "Less time" / "More time" (`renderCoverSteppers` 40477–40484, `stepCoverField` 40496–40499; v3.677).
   - The set sheet, the quick logger behind every set chip, does neither:
