@@ -50,7 +50,8 @@ test('criterion 1: off Today the three buttons are bare: no fill, no border, 44 
     assert.strictEqual(r[r.length - 1].style.getPropertyValue('width'), '21px', sel + ': the cover\'s glyph size');
   }
   const pos = id => ({right: parseFloat(cs(id).right), top: cs(id).top});
-  assert.deepStrictEqual([pos('settingsCog'), pos('globalSearchBtn'), pos('coachFab')], [{right: -10, top: '-2px'}, {right: 34, top: '-2px'}, {right: 78, top: '-2px'}], 'one row, 44px apart, the cog at right:-10px');
+  // v3.888 (UXR-6) re-pin: Search, then Coach, then Settings, as on Today's cover (search 78, coach 34).
+  assert.deepStrictEqual([pos('settingsCog'), pos('globalSearchBtn'), pos('coachFab')], [{right: -10, top: '-2px'}, {right: 78, top: '-2px'}, {right: 34, top: '-2px'}], 'one row, 44px apart, the cog at right:-10px');
   assert.strictEqual(cs('settingsCog').getPropertyValue('box-shadow') || 'none', 'none');
   const active = rules.find(r => r.selectorText === '.settings-cog:active');
   assert.strictEqual(active.style.getPropertyValue('transform'), 'rotate(35deg)', 'the cog still turns when pressed');
