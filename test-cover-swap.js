@@ -112,4 +112,29 @@ test('UXR-4 review: in a superset, the cover only ever swaps its own lift; witho
   assert.ok(r.memberLookupMissed, 'anchor: the cover lift has no member row in that block');
   assert.deepStrictEqual({button: r.button, decoy: r.decoy}, {button: false, decoy: 0}, 'no button, and another member\'s swap never opens');
 });
+for(const [W, H, at] of [[402, 874, 'bottom'], [375, 667, 'bottom'], [375, 560, 'bottom']])
+test(`UXR-4 review: the Undo pill never covers the name button (${W}x${H}, cover's ${at} in view, with and without a rest)`, async (assert)=>{
+  const r = await app({width: W}, async page => {
+    await page.setViewportSize({width: W, height: H}); await page.waitForTimeout(300);
+    // scrolled to the cover's foot, its tightest (the cover heads Today, so its name never nears the tab bar;
+    // this pins the invariant: the pill steps over every cover button, the name's included)
+    await page.evaluate((at) => { const c = document.getElementById('upNext'), r = c.getBoundingClientRect();
+      window.scrollTo(0, at === 'top' ? Math.max(0, r.top + scrollY - innerHeight + Math.max(260, r.height * 0.3)) : Math.max(0, r.bottom + scrollY - innerHeight + 90)); }, at);
+    await page.waitForTimeout(300);
+    return page.evaluate(async () => {
+      const out = [];
+      for(const rest of [false, true]){
+        if(rest){ if(!restTimerEndsAt) startRestTimer(90); } else if(restTimerEndsAt) document.getElementById('restTimerClose').click();
+        await new Promise(r => setTimeout(r, 200));
+        showUndoToast('Logged Bench Press 185×5', () => {}); await new Promise(r => setTimeout(r, 400));
+        const t = document.getElementById('undoToast').getBoundingClientRect(), btn = document.querySelector('#upNextLift .cover-lift-swap');
+        const b = btn.getBoundingClientRect();
+        out.push({rest, inView: document.body.classList.contains('cover-in-view'), overlap: t.top < b.bottom && t.bottom > b.top && t.left < b.right && t.right > b.left, t: [Math.round(t.top), Math.round(t.bottom)], b: [Math.round(b.top), Math.round(b.bottom)]});
+      }
+      return out;
+    });
+  });
+  console.log('    ' + JSON.stringify(r));
+  for(const x of r) assert.strictEqual(x.overlap, false, 'the pill clears the name button: ' + JSON.stringify(x));
+});
 run();

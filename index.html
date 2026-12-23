@@ -37532,7 +37532,7 @@ function syncUndoToastClearance(el, prop, fallbackH){
     // Log drop (UX-104), so the pill steps over them too, into the free space above.
     const card = document.getElementById('upNext');
     // v3.894 (UXR-5, review): the streak banner steps over a showing Undo pill too (it sits on top, z 150).
-    const sel = (card && card.classList.contains('is-drop-offer') ? '#upNext button:not(.cover-lift-swap), #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button:not(.cover-lift-swap)') // v3.895: the lift's name (UXR-4) isn't one of them
+    const sel = (card && card.classList.contains('is-drop-offer') ? '#upNext button, #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button') // v3.895: the lift's name (UXR-4) is a button too, so the pill never covers it
       + (propName === '--celebrate-clear' ? ', #undoToast.active' : '');
     const boxes = [...document.querySelectorAll(sel)].filter(el => !el.closest('[hidden]')).map(el => {
       const r = el.getBoundingClientRect();
