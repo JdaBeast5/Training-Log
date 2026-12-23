@@ -30,8 +30,15 @@ test('REAL invocation: a negative age keeps the old value, not the entered negat
   assert.strictEqual(run_readValidAge('-5', 30), 30, 'a negative age must not be saved — it must fall back to the old age');
 });
 
-test('REAL invocation: 0 is a valid age and is NOT treated as "blank" or "invalid" — same non-negative-is-fine rule, matching the sibling zero-value fix', (assert)=>{
-  assert.strictEqual(run_readValidAge('0', 30), 0, 'age=0 is non-negative and must be accepted, consistent with the other profile fields\' zero-value fix');
+// v3.879 (QA-7) re-pin: ages run 13 to 100 now. 0 used to be accepted (the
+// zero-value fix); for age it fed BMR a 0, so it's refused like -5. Blank still
+// keeps the old value, and the save handler names Age (test-profile-import-status.js).
+test('REAL invocation: 0, 7 and 101 are refused (13 to 100), keeping the old age; 13 and 100 are kept', (assert)=>{
+  assert.strictEqual(run_readValidAge('0', 30), 30);
+  assert.strictEqual(run_readValidAge('7', 30), 30);
+  assert.strictEqual(run_readValidAge('101', 30), 30);
+  assert.strictEqual(run_readValidAge('13', 30), 13);
+  assert.strictEqual(run_readValidAge('100', 30), 100);
 });
 
 test('REAL invocation: a genuinely blank field keeps the old value', (assert)=>{

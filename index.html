@@ -8587,7 +8587,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.878';
+const APP_VERSION = '3.879';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11093,6 +11093,9 @@ const WHATS_NEW = {
     'The closed Describe and Recipes forms no longer catch Tab presses with controls you can\'t see.',
     'In the swap list, the selected option\'s "Last" line is now readable, light or dark.',
     'The row checkbox reacts to a tap a little outside it, as Apple\'s 44 pt guideline asks.',
+  ]},  '3.879': { headline: 'Profile and restore say what happened', points: [
+    'Cancelling a backup restore now says "Nothing was changed." instead of "Reading backup file…" forever.',
+    'An age outside 13 to 100 isn\'t saved any more, since it feeds your calorie targets. The profile says "Saved, but Age wasn\'t" and stays open, and everything else you changed is saved.',
   ]},
 };
 
@@ -45171,14 +45174,21 @@ function readGoalWeight(rawValue){
   return rawValue !== '' && Number.isFinite(n) && n > 0 ? toCanonicalLb(rawValue) : null;
 }
 
+// v3.879 (QA-7): 13 to 100 only. 0, 7 or -5 used to be kept (or the old age
+// kept) under a "Saved", and the age feeds BMR and the calorie targets. The
+// formulas are for teens and adults, hence 13. The save handler names Age when
+// a typed value is refused (ageRejectedOnSave). Literals, not consts: suites
+// extract this function on its own.
 function readValidAge(rawValue, fallback){
   if(rawValue === '') return fallback;
   const n = Number(rawValue);
-  return (Number.isFinite(n) && n >= 0) ? n : fallback;
+  return (Number.isFinite(n) && n >= 13 && n <= 100) ? n : fallback;
 }
+function ageRejectedOnSave(rawValue){ return rawValue !== '' && readValidAge(rawValue, null) === null; }
 
 document.getElementById('pfSave').addEventListener('click', async ()=>{
   invalidateFoodPrefCache(); // dietary preference, flags and avoid list all live on userProfile
+  const ageRejected = typeof ageRejectedOnSave === 'function' && ageRejectedOnSave(document.getElementById('pfAge').value); // v3.879 (QA-7); typeof: suites extract this handler alone
   // Conditions live here too now, and they decide which tracker cards exist —
   // so the visibility pass has to re-run on save, not only on a program switch.
   userProfile = {
@@ -45248,8 +45258,16 @@ document.getElementById('pfSave').addEventListener('click', async ()=>{
     }
   }
 
-  document.getElementById('pfStatus').textContent = 'Saved';
-  setTimeout(()=>{
+  // v3.879 (QA-7): a refused age says so, and the form stays open to fix it.
+  // The status element carries the close timer, so a second save cancels the first's.
+  const pfStatusEl = document.getElementById('pfStatus');
+  clearTimeout(pfStatusEl._closeTimer);
+  if(ageRejected){
+    pfStatusEl.textContent = 'Saved, but Age wasn\'t: enter 13 to 100.';
+    return;
+  }
+  pfStatusEl.textContent = 'Saved';
+  pfStatusEl._closeTimer = setTimeout(()=>{
     document.getElementById('pfStatus').textContent = '';
     document.getElementById('profileHeader').classList.remove('open');
     document.getElementById('profileExpandWrap').classList.remove('open');
@@ -45537,7 +45555,7 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
     `Restore backup${profileNote} (${keyCount} item${keyCount===1?'':'s'}, exported ${parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleDateString() : 'unknown date'})?\n\n`+
     `This REPLACES everything currently stored on this device for this profile — training log, nutrition, measurements, everything. This can't be undone. Saved API keys on this device are kept; any keys in the file are ignored.${schemaNote}`
   );
-  if(!confirmed) return;
+  if(!confirmed){ statusEl.textContent = 'Nothing was changed.'; return; } // v3.879 (QA-6): not "Reading backup file…" forever
 
   // The confirm above promises this REPLACES everything on the device — but
   // only writing the keys present in the backup file left anything logged
