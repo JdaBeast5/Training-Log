@@ -68,11 +68,15 @@ test('QA-9b: by keyboard, Enter and Space on the chevron open and close the row 
     const state = () => page.evaluate(i => { const blk = document.querySelectorAll('#exerciseList .exercise-block')[i]; return {open: blk.classList.contains('open'), exp: blk.querySelector('.ex-chevron').getAttribute('aria-expanded'), sheet: !!document.querySelector('#subModalOverlay.active'), checked: blk.querySelector('.exercise input[type=checkbox]').checked}; }, idx);
     const focus = sel => page.evaluate(([i, sel]) => document.querySelectorAll('#exerciseList .exercise-block')[i].querySelector(sel).focus(), [idx, sel]);
     const out = {};
-    await focus('.ex-chevron'); await page.keyboard.press('Enter'); await page.waitForTimeout(300); out.afterEnter = await state();
-    await page.keyboard.press(' '); await page.waitForTimeout(300); out.afterSpace = await state();
-    await focus('.ex-swap-btn'); await page.keyboard.press('Enter'); await page.waitForTimeout(400); out.afterSwap = await state();
+    // Hardened (2026-12-23): wait for the outcome, not a fixed delay (a miss still fails the assertions below).
+    const until = cond => page.waitForFunction(([i, c]) => { const blk = document.querySelectorAll('#exerciseList .exercise-block')[i];
+      return c === 'open' ? blk.querySelector('.ex-chevron').getAttribute('aria-expanded') === 'true' : c === 'closed' ? blk.querySelector('.ex-chevron').getAttribute('aria-expanded') === 'false'
+        : c === 'sheet' ? !!document.querySelector('#subModalOverlay.active') : blk.querySelector('.exercise input[type=checkbox]').checked; }, [idx, cond], {timeout: 5000}).catch(() => {});
+    await focus('.ex-chevron'); await page.keyboard.press('Enter'); await until('open'); await page.waitForTimeout(100); out.afterEnter = await state();
+    await page.keyboard.press(' '); await until('closed'); out.afterSpace = await state();
+    await focus('.ex-swap-btn'); await page.keyboard.press('Enter'); await until('sheet'); out.afterSwap = await state();
     await page.evaluate(() => { const o = document.getElementById('subModalOverlay'); if(o) o.classList.remove('active'); });
-    await focus('.exercise input[type=checkbox]'); await page.keyboard.press(' '); await page.waitForTimeout(400); out.afterCheck = await state();
+    await focus('.exercise input[type=checkbox]'); await page.keyboard.press(' '); await until('checked'); out.afterCheck = await state();
     out.tabOrder = await page.evaluate(i => { const h = document.querySelectorAll('#exerciseList .exercise-block')[i].querySelector('.exercise'); return [...h.querySelectorAll('input, button')].map(e => e.className || e.type); }, idx);
     return out;
   });
@@ -86,11 +90,16 @@ test('QA-9b: by keyboard, Enter and Space on the chevron open and close the row 
 
 test('QA-9b: a tap on the name still opens the row (the whole row is the target), and a tap on swap doesn\'t', async (assert)=>{
   const r = await app({}, async page => {
-    const box = await page.evaluate(() => { const b = [...document.querySelectorAll('#exerciseList .ex-swap-btn')].find(x => x.getClientRects().length); const blk = b.closest('.exercise-block'); setExerciseBlockOpen(blk, false); blk.scrollIntoView({block: 'center'}); blk.id = '__t'; const n = blk.querySelector('.ex-name').getBoundingClientRect(), s = b.getBoundingClientRect(); return {nx: n.left + 10, ny: n.top + n.height / 2, sx: s.left + s.width / 2, sy: s.top + s.height / 2}; });
-    await page.mouse.click(box.sx, box.sy); await page.waitForTimeout(300);
+    // Hardened (coordinator, 2026-12-23: once flaky under load): mark the row, then let
+    // Playwright's locator click wait for the target to be stable and on screen, and wait
+    // for the outcome itself rather than a fixed delay.
+    await page.evaluate(() => { const b = [...document.querySelectorAll('#exerciseList .ex-swap-btn')].find(x => x.getClientRects().length); const blk = b.closest('.exercise-block'); setExerciseBlockOpen(blk, false); blk.id = '__t'; });
+    await page.locator('#__t .ex-swap-btn').first().click();
+    await page.waitForSelector('#subModalOverlay.active', {timeout: 5000}).catch(() => {});
     const afterSwap = await page.evaluate(() => ({open: document.getElementById('__t').classList.contains('open'), sheet: !!document.querySelector('#subModalOverlay.active')}));
     await page.evaluate(() => document.getElementById('subModalOverlay').classList.remove('active'));
-    await page.mouse.click(box.nx, box.ny); await page.waitForTimeout(300);
+    await page.locator('#__t .ex-name').first().click({position: {x: 10, y: 8}});
+    await page.waitForFunction(() => document.getElementById('__t').classList.contains('open'), null, {timeout: 5000}).catch(() => {});
     const afterName = await page.evaluate(() => document.getElementById('__t').classList.contains('open'));
     return {afterSwap, afterName};
   });
