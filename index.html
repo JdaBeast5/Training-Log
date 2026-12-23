@@ -2095,6 +2095,9 @@
     transition:opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
   }
   .celebrate-banner.active{transform:none; opacity:1; pointer-events:auto; transition:opacity 220ms var(--ease-out), transform 220ms var(--ease-out);}
+  /* v3.894 (UXR-5): with the cover in view it sits clear of the cover's buttons, by the
+     toast's lowest-free-slot rule (syncCelebrateClearance sets --celebrate-clear); a tap dismisses it. */
+  body.cover-in-view .celebrate-banner{bottom:var(--celebrate-clear, calc(var(--above-bar) + 12px)); cursor:pointer;}
   body.day-red .celebrate-banner{--spot-ink:var(--block-on-red);}
   body.day-green .celebrate-banner{--spot-ink:var(--block-on-green);}
   body.day-yellow .celebrate-banner{--spot-ink:var(--block-on-yellow);}
@@ -8593,7 +8596,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.893';
+const APP_VERSION = '3.894';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11149,6 +11152,9 @@ const WHATS_NEW = {
   ]},
   '3.893': { headline: 'Sheets move as one', points: [
     'Every sheet that slides up (the set sheet, Swap, More, the calendar, Coach and Settings) now moves the same way: a smooth glide in, with no bounce.',
+  ]},
+  '3.894': { headline: 'Streak banners stay off Log', points: [
+    'A streak milestone\'s banner no longer covers Log set: it sits above the cover\'s buttons. Tap it to put it away; Share still works.',
   ]},
 };
 
@@ -37500,11 +37506,13 @@ let undoToastSetRow = null; // v3.891 (UXR-2): the set row the showing toast is 
 // --undo-clear on <body> (the distance from the screen's foot); with no
 // control in the way, or no free slot, the property is removed and the pill
 // keeps its place. Controls hidden or off screen don't count.
-function syncUndoToastClearance(){
-  const toast = document.getElementById('undoToast');
+// v3.894 (UXR-5): the milestone banner uses the same search, passing its own element, the
+// property it reads (--celebrate-clear) and its usual height; the defaults are the toast's.
+function syncUndoToastClearance(el, prop, fallbackH){
+  const toast = (el && el.nodeType === 1) ? el : document.getElementById('undoToast'), propName = prop || '--undo-clear'; // an element only (never a timer's argument)
   let clear = null;
   if(toast && document.body.classList.contains('cover-in-view')){
-    const H = window.innerHeight, h = toast.offsetHeight || 46;
+    const H = window.innerHeight, h = toast.offsetHeight || fallbackH || 46;
     const bar = document.querySelector('.nav-pills'), barTop = bar ? bar.getBoundingClientRect().top : H;
     const start = (barTop > H / 2 && barTop < H ? barTop : H) - 12;
     const tr = toast.getBoundingClientRect(), across = tr.width > 0 ? [tr.left, tr.right] : [-Infinity, Infinity];
@@ -37522,14 +37530,17 @@ function syncUndoToastClearance(){
     }
     if(bottom !== start && bottom - h >= 0) clear = Math.round(H - bottom);
   }
-  if(clear == null) document.body.style.removeProperty('--undo-clear');
-  else document.body.style.setProperty('--undo-clear', clear + 'px');
+  if(clear == null) document.body.style.removeProperty(propName);
+  else document.body.style.setProperty(propName, clear + 'px');
 }
+function syncCelebrateClearance(){ syncUndoToastClearance(document.getElementById('celebrateBanner'), '--celebrate-clear', 120); } // v3.894 (UXR-5)
 // Scrolling moves the cover under the pill: measure again while it's up
 // (capture, so a pane's own scroll counts too, unfolded).
 document.addEventListener('scroll', ()=>{
   const toast = document.getElementById('undoToast');
   if(toast && toast.classList.contains('active')) syncUndoToastClearance();
+  const cb = document.getElementById('celebrateBanner'); // v3.894 (UXR-5)
+  if(cb && cb.classList.contains('active')) syncCelebrateClearance();
 }, {passive: true, capture: true});
 // v3.892 (UXR-2 follow-up): the person scrolling (a touch drag or a wheel, not a scroll the
 // page makes itself, like the keyboard closing) is when the toast glides out of the cover's
@@ -37655,6 +37666,12 @@ document.addEventListener('click', (e)=>{
 // v3.665 (BL-82): lifts whose PR has had its one moment this session (an
 // exKey plus the date). In memory only.
 const prCelebrated = new Set();
+// v3.894 (UXR-5): a tap on the banner, anywhere but Share, dismisses it.
+document.getElementById('celebrateBanner').addEventListener('click', (e)=>{
+  if(e.target.closest && e.target.closest('.celebrate-share-btn')) return;
+  if(celebrateTimeout) clearTimeout(celebrateTimeout);
+  e.currentTarget.classList.remove('active');
+});
 function triggerCelebration(iconName, text, sub, big, shareData){
   const banner = document.getElementById('celebrateBanner');
   // v3.665 (BL-82): never over Undo or the finish sheet (its Share). Held,
@@ -37694,6 +37711,7 @@ function triggerCelebration(iconName, text, sub, big, shareData){
 
   if(celebrateTimeout) clearTimeout(celebrateTimeout);
   banner.classList.toggle('big', !!big);
+  if(typeof syncCelebrateClearance === 'function'){ syncCelebrateClearance(); setTimeout(syncCelebrateClearance, 0); } // v3.894 (UXR-5): clear of the cover's buttons
   banner.classList.add('active');
   // Longer hold when there's something to tap — 2.8s was tuned for a glance,
   // not for finding and pressing a button. Dismissal is still automatic
