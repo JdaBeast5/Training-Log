@@ -9898,7 +9898,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - axe-core isn't in the repo, so criterion 1 is checked directly: contrast from the rendered colours, and hit-testing.
 - **Not built:** QA-9 and the swap glyph's hit area. See QA-9b.
 
-### QA-9b: The exercise row's header: real buttons inside it
+### QA-9b: The exercise row's header: real buttons inside it — **done (v3.882, PR #524)**
 - **Owner's answer (2026-12-23, relayed):** (a), "Own button at right": swap becomes its own full-size button at the row's right edge, and the chevron becomes the toggle button. He wants a contact sheet before approving the look. Build after QA-5b, before the design items.
 - **Why:** QA-9 (axe nested-interactive) and the rest of QA-13. Found building QA-MIN-B:
   - The swap glyph sits inline right after the name. A 44 px box around it covers the name's last letters, so a tap there would open Swap instead of the row. That is the regression the note at the swap listener records (from a real walkthrough). The code review caught it; it was taken out.
@@ -9909,6 +9909,16 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** medium: several suites read the row header's markup. Re-pin them, don't weaken them. **Effort:** M. **Visual:** yes (the swap glyph moves).
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-23, relayed).
+- **Built (v3.882):** (a) as described.
+  - `.exercise` has no role, tab stop or `aria-expanded`. The `.ex-chevron` `<button>` carries `aria-expanded` and `aria-controls` (`__PANEL__` filled by each of the three assemblers), and `setExerciseBlockOpen` keeps it in step.
+  - Swap is a named 44 pt `.ex-swap-btn` in its own grid column before the chevron. `exNameWithSwapHtml` and `.ex-name-tail` are gone.
+  - The shared Enter/Space listener no longer takes `.exercise`.
+  - Nine suites were re-pinned, and test-swap-icon-wrap now guards the new column.
+- **Review findings, all about QA-5b (merged as #523), so they go in a follow-up, QA-5c-fix:**
+  - Same as Last Time can relog an old mi-box distance.
+  - The row's own Distance summary reads mi under yd boxes.
+  - "Row 2000m", with no ×, isn't recognised.
+  - Old mi-box entries now read as 35,200 yd in History. Needs the owner (a migration).
 
 ### QA-MIN-C: Profile and import say what happened — **done (v3.879, PR #521)**
 - **Covers:** QA-6 and QA-7.
