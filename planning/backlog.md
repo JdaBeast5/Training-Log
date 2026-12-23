@@ -9830,7 +9830,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** yes. A repair is a migration.
 - **Status:** done, no migration (owner "Leave them", 2026-12-22, relayed). Values already stored wrong stay as they are.
 
-### QA-MIN-A: Today details: the sled's distance, one set count, chips that fit
+### QA-MIN-A: Today details: the sled's distance, one set count, chips that fit — **done (v3.876, PR #518), except the sled's distance box (QA-5b)**
 - **Covers:** QA-5, QA-11 and QA-14.
 - **QA-5 (re-verified):**
   - Sled Push "4×20yd" or "5×20m" and Sprint Intervals "6×40yd" show weight, a distance box and Reps, with "20yd" as the Reps placeholder.
@@ -9850,6 +9850,14 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+
+### QA-5b: The sled's distance box counts in the prescription's unit
+- **Why:** found building QA-MIN-A. A sled row ("Sled Push 4×20yd", "5×20m") has its own distance box, but that box counts in your distance unit (mi or km) and stores metres. So the prescription's 20 can't simply be prefilled: 20 there is 20 miles. Today the Reps box shows "20yd" as its placeholder, so people type the distance into Reps.
+- **Question for the owner (recommendation first):**
+  - **(a) The distance box on a sled (and any row whose prescription names yd or m) counts in that unit and converts to metres on save (recommended).** It's prefilled with the prescription (20), and the Reps placeholder becomes a number. Stored data stays metres.
+  - **(b)** Leave the box in mi/km and only fix the Reps placeholder.
+- **Stored data:** none (metres either way). **Effort:** S–M. **Visual:** yes.
+- **Status:** needs-owner.
 
 ### QA-MIN-B: Keyboard and screen-reader reach
 - **Covers:** QA-8, QA-9, QA-10, QA-13 and QA-16.

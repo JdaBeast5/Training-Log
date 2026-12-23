@@ -799,6 +799,9 @@
   .set-chips.is-rounds{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0, 1fr));}
   .set-chips.is-rounds .set-chip{min-width:0; max-width:none; padding:0 6px;}
   .set-chips.is-rounds .set-chip-val{overflow:hidden; text-overflow:ellipsis;}
+  /* v3.876 (QA-14): a long target ("4×30-60s attempts") ends in an ellipsis with its start in view,
+     not cut at both ends; the chip's aria-label keeps the whole of it. */
+  .set-chip-val{min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:1.3;} /* line-height: overflow:hidden would cut descenders at the chip's 1 */
   .set-chips.is-rounds[hidden]{display:none;}
   .set-chips.is-rounds.is-tight{gap:4px;}
   .set-chips.is-rounds.is-tight .set-chip{padding:0 3px; gap:2px; font-size:13px;}
@@ -1265,6 +1268,7 @@
   .cover-chip.is-done{background:var(--cover-action); color:var(--on-cover-action); border-color:transparent;}
   .cover-chip.is-ready{border:2.5px solid currentColor;}
   .cover-chip svg{width:15px; height:15px; flex:0 0 auto;}
+  .cover-chip > span{min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:1.3;} /* v3.876 (QA-14): an ellipsis, start in view, not cut at both ends */
   .cover-caution{display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-weight:500;}
   .cover-caution svg{width:18px; height:18px; flex:0 0 auto; margin-top:1px;}
   .cover-why{margin-top:12px;}
@@ -8572,7 +8576,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.875';
+const APP_VERSION = '3.876';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11067,6 +11071,9 @@ const WHATS_NEW = {
   ]},
   '3.875': { headline: 'A quick double tap can\'t lose a routine', points: [
     'In the routine builder, Start and Save changes now save once per tap. A fast double tap could save twice at the same moment, and the second save dropped the routine you had just made.',
+  ]},
+  '3.876': { headline: 'Today\'s small fixes', points: [
+    'A sled push or pull no longer shows an estimated 1RM (90 lb × 1 isn\'t a 93 lb max). Progress\'s "held there until" line no longer names a set count that disagrees with Today. And long set targets in the chips end in "…" instead of being cut at both ends.',
   ]},
 };
 
@@ -34466,6 +34473,9 @@ function recentBestE1RM(pastSessions, opts){
 // v3.856 (BL-157): given the lift's name, none for a carry or hold (its "reps" are distance or time).
 function estimated1RM(weight, reps, name){
   if(name && typeof nonRepLoad === 'function' && nonRepLoad(name)) return null;
+  // v3.876 (QA-5): nor a cardio lift with a load (a sled: 90 lb × 1 isn't a 93 lb max). Only the
+  // estimate: its volume, records and share cards are as before.
+  if(name && typeof exerciseInfo !== 'undefined' && (exerciseInfo[name] || {}).category === 'cardio') return null;
   if(weight==null || reps==null || reps<=0) return null;
   if(reps>15) return null; // Epley gets unreliable at high rep counts
   return Math.round(weight * (1 + reps/30));
@@ -61246,7 +61256,8 @@ function progressLeadNextLine(g, lastDate, program, inDeload, week){
   const load = `${trimUnitNum(s.weight)}${s.reps != null ? ` × ${s.reps}` : ''}`;
   if(s.reason === 'hold'){
     const n = parseSetCount(g.exDef && g.exDef.sets), m = /×\s*\d+\s*-\s*(\d+)/.exec((g.exDef && g.exDef.sets) || '');
-    if(n && m) return `Next session ${load}, held there until all ${n} sets reach ${m[1]}.`;
+    // v3.876 (QA-11): no set count: the written one ("all 4 sets") disagreed with Today's week-adjusted 7×4-6.
+    if(n && m) return `Next session ${load}, held there until every set reaches ${m[1]}.`;
   }
   return `Next session ${load}. ${s.words}`;
 }

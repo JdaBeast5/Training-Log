@@ -145,7 +145,8 @@ test('criterion 6: "Next session …" prints the real computeSuggestedSet result
   assert.strictEqual(real.reason, 'hold', 'anchor: the real suggestion holds');
   assert.strictEqual(real.weight, 160);
   const next = lead(w).querySelector('.pl-next').textContent;
-  assert.match(next, new RegExp(`Next session 160 × ${real.reps}, held there until all 4 sets reach 6\\.$`));
+  // v3.876 (QA-11): no set count (the written 4 disagreed with Today's week-adjusted count).
+  assert.match(next, new RegExp(`Next session 160 × ${real.reps}, held there until every set reaches 6\\.$`));
   assert.match(next, /^About \+\d+(\.\d)? lb a week\. /, 'the rate per week first');
 });
 
