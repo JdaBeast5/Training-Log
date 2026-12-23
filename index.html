@@ -11050,6 +11050,9 @@ const WHATS_NEW = {
   '3.869': { headline: 'Saving Settings doesn\'t pick a body goal', points: [
     'Saving your profile for another reason, like your weight or name, no longer saves the body goal the menu shows by default. A body goal is saved once you pick one.',
   ]},
+  '3.870': { headline: 'The set sheet counts seconds on a hold', points: [
+    'On a plank or another hold, the set sheet now says "s" under the number and its − and + move by 5 seconds, as the cover\'s steppers do. Before, it could say "45 reps" and needed 15 taps to add 15 seconds.',
+  ]},
   '3.871': { headline: 'Typing "ohp" finds the lift', points: [
     'When you add an exercise, short names lifters type now find the lift: "ohp" finds Overhead Press, "rdl" Romanian Deadlift, "bss" Bulgarian Split Squat, "farmers walk" Farmer\'s Carry, and "kb" kettlebell lifts.',
   ]},
@@ -41319,7 +41322,14 @@ function openSetSheet(row, chip){
   const r = row.querySelector('.ex-reps');
   // v3.856 (BL-157): with last time's number as the placeholder, the prescription names the unit (a carry's "yd").
   const prescUnit = presc && typeof setFieldLabel === 'function' ? setFieldLabel(presc.textContent.trim(), has('distance'), has('weight'), owner || (typeof setSheetExercise === 'function' ? setSheetExercise(row).name : '')) : 'reps'; // an added set has no owner label
-  document.getElementById('setSheetRepsUnit').textContent = r && r.placeholder && !/^[\d.\s-]+$/.test(r.placeholder) ? r.placeholder : (isDistanceUnit(prescUnit) ? prescUnit : 'reps');
+  // v3.870 (UX-125): a hold counts time, as the cover does: "s" or "min" under the number,
+  // "Less time" / "More time" on the -/+, and seconds step by 5 (stepSetSheet).
+  const timed = prescUnit === 'sec' || prescUnit === 'min';
+  setSheetState.timeUnit = timed ? prescUnit : null;
+  document.getElementById('setSheetRepsUnit').textContent = timed ? (prescUnit === 'sec' ? 's' : 'min')
+    : r && r.placeholder && !/^[\d.\s-]+$/.test(r.placeholder) ? r.placeholder : (isDistanceUnit(prescUnit) ? prescUnit : 'reps');
+  sheet.querySelector('.set-sheet-pm[data-field="reps"][data-dir="-1"]').setAttribute('aria-label', timed ? 'Less time' : 'One rep fewer');
+  sheet.querySelector('.set-sheet-pm[data-field="reps"][data-dir="1"]').setAttribute('aria-label', timed ? 'More time' : 'One more rep');
   const rpeNow = has('rpe') ? row.querySelector('.ex-rpe').value : '';
   sheet.querySelector('.set-sheet-rpe').hidden = !has('rpe');
   sheet.querySelectorAll('.set-sheet-rpe [data-rpe]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.rpe === rpeNow)));
@@ -41556,7 +41566,8 @@ function holdPastLastBell(name, from, dir){
 function stepSetSheet(field, dir, input){
   input = input || document.getElementById('setSheet' + field[0].toUpperCase() + field.slice(1));
   const cur = parseFloat(input.value);
-  const step = field === 'weight' ? setSheetWeightStep(setSheetState.row, isNaN(cur) ? 0 : cur, dir) : 1;
+  const step = field === 'weight' ? setSheetWeightStep(setSheetState.row, isNaN(cur) ? 0 : cur, dir)
+    : field === 'reps' && setSheetState.timeUnit === 'sec' ? 5 : 1; // v3.870 (UX-125): seconds by 5, as on the cover
   const next = Math.max(0, (isNaN(cur) ? 0 : cur) + dir * step);
   input.value = trimUnitNum(Math.round(next * 100) / 100);
 }

@@ -2208,3 +2208,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.867 QA-4 (PR #508):** `focusBodyGoalFor` reads `savedBodyGoal` on every program; `saveProfile(fromForm)` stores a body goal only from the form's Save or one already saved. Flagged, not changed: the macro nudge (`computeTargets`), the program recommendation score and the coach prompt still read the form's in-memory default.
 - **v3.868 BL-162 (PR #509):** `repSug` is null in a deload week (no "try N", the reps box shows last time).
 - **v3.869 QA-4 follow-up (PR #510, stacked on #509):** the profile form's Save stores a body goal only once `#pfBodyGoal` is touched (`bodyGoalPicked`, change or focus; reset on a gender change). A goal saved before v3.867 stays (owner "Leave them").
+- **v3.870 UX-125 (PR #512):** the set sheet reads the prescription's unit (`setSheetState.timeUnit`): "s"/"min", Less/More time, seconds step by 5.
