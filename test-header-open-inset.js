@@ -46,8 +46,8 @@ test('criterion 1 (v3.723): unfolded, the header buttons sit in the rail (fixed,
   for(const sel of BUTTONS) assert.strictEqual(openRules(sel).filter(r => /^-?\d/.test(r.style.getPropertyValue('right'))).length, 0, sel + ' has no right offset unfolded');
 });
 
-test('criterion 2: on the phone (outside the open block) the cog is still right:-10px, search 34px, coach 78px', (assert)=>{
-  assert.deepStrictEqual(BUTTONS.map(sel => last(topRules(sel), 'right')), ['-10px', '34px', '78px']);
+test('criterion 2: on the phone (outside the open block) the cog is still right:-10px, search 78px, coach 34px (v3.888, UXR-6: Search before Coach)', (assert)=>{
+  assert.deepStrictEqual(BUTTONS.map(sel => last(topRules(sel), 'right')), ['-10px', '78px', '34px']);
   assert.strictEqual(last(topRules('.eyebrow-row'), 'padding-right'), '126px');
 });
 

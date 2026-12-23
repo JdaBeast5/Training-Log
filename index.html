@@ -2444,7 +2444,7 @@
      (.cover-icons > button): no fill, ring or shadow; one row, the cog at
      right:-10px (its icon sits on the gutter), search and coach 44px apart. */
   .header-search{
-    position:absolute; top:-2px; right:34px; z-index:5;
+    position:absolute; top:-2px; right:78px; z-index:5; /* v3.888 (UXR-6): Search, then Coach, as on Today's cover and the rail (was 34px, after Coach) */
     width:44px; height:44px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
     background:none; border:0; color:var(--text);
@@ -3260,7 +3260,7 @@
      content, draggable, with a tuck-away on scroll). Same circle as Search
      and Settings; 44px, so it is centred 2px above their 40px row. */
   .coach-fab{
-    position:absolute; top:-2px; right:78px; z-index:5; overflow:hidden; /* v3.686 (UX-52): bare, as Search and Settings */
+    position:absolute; top:-2px; right:34px; z-index:5; overflow:hidden; /* v3.686 (UX-52): bare, as Search and Settings; v3.888 (UXR-6): beside Settings (was 78px) */
     width:44px; height:44px; border-radius:50%;
     display:flex; align-items:center; justify-content:center;
     background:none; border:0; color:var(--text);
@@ -8593,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.887';
+const APP_VERSION = '3.888';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11129,6 +11129,9 @@ const WHATS_NEW = {
   ]},
   '3.887': { headline: 'Steadier checks', points: [
     'A check behind the exercise row\'s buttons waits for the result instead of a fixed pause (no visible change).',
+  ]},
+  '3.888': { headline: 'Search and Coach stay put', points: [
+    'Search, then Coach, then Settings, in the same places on every tab. On Food, Progress and History, Search and Coach had swapped places.',
   ]},
 };
 
