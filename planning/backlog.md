@@ -9564,7 +9564,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Stored data:** none.
 - **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 4 of 7, one PR each, stacked in this order).
 
-### BL-165: The week's record count matches its list
+### BL-165: The week's record count matches its list — **done (v3.873, PR pending)**
 - **Why:**
   - Noted during UX-90 (backlog 7023): the weekly recap's share card said "15 PRs this week" while the sheet listed 3 new records.
   - The card's number is `weekShareTrainingStats` (58559): every record event in the week, `reconstructAllPRs(...).length`. A lift that set records on two days counts twice, and every lift's first-ever logged weight counts as one (`reconstructAllPRs` 53868: `runningMaxWeight === null` is a weight record).
