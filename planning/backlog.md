@@ -9897,7 +9897,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none.
 - **Status:** needs-owner.
 
-### QA-MIN-C: Profile and import say what happened — **done (v3.879)**
+### QA-MIN-C: Profile and import say what happened — **done (v3.879, PR #521)**
 - **Covers:** QA-6 and QA-7.
 - **QA-6 (re-verified):** "Reading backup file…" (about 45304) stays after you cancel the confirm. **Change:** a cancel clears it to "Nothing was changed."
 - **QA-7 (re-verified):**
