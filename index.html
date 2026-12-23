@@ -8589,7 +8589,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.880';
+const APP_VERSION = '3.881';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11101,6 +11101,9 @@ const WHATS_NEW = {
   ]},
   '3.880': { headline: 'The food row\'s arrow stays put', points: [
     'On a long logged food, the open arrow no longer drops onto a line of its own. It stays right after the macros, at any screen width.',
+  ]},
+  '3.881': { headline: 'Sled and track distances in yards or metres', points: [
+    'A sled push or pull, a sprint, a swim set or a 400 m repeat now takes its distance in the unit the plan names (yd or m), not miles. The plan\'s distance, like 20, shows as the hint, so you can log it as written.',
   ]},
 };
 
@@ -36660,6 +36663,11 @@ async function renderWorkout(){
     // matching how the number is actually spoken: a distance covered in a time.
     // Only for cardio rows where distance is the measure (v3.544, BL-55).
     const showDistance = isDistanceExercise(ex.name, ex.sets);
+    // v3.881 (QA-5b): the box counts in the prescription's yd or m (owner: "Count in yd/m").
+    const rowDist = showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
+    const rowDistUnit = rowDist ? rowDist.unit : showDistance ? distanceUnit : '';
+    // Its ghost is last time's distance, unless that's over 10× the prescription: a value
+    // typed into the old mi box (20 → 32 km), which would read 35200 yd and log on one tap.
     let sameAsLastHtml = '';
     let warmupHtml = '';
     let setRowHtmlArr = [];
@@ -36984,7 +36992,7 @@ async function renderWorkout(){
             <div class="swipe-content set-row-content">
               <span class="set-num">${setIdx+1}</span>
               <span class="set-row-owner">${escapeHtml(ex.name)}</span>
-              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" aria-label="Set ${setIdx+1} distance in ${distanceUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null ? trimUnitNum(toDisplayDistance(placeholderSet.distance)) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance(savedSet.distance)) : ''}">
+              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && toDisplayDistance(placeholderSet.distance, rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance(placeholderSet.distance, rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance(savedSet.distance, rowDistUnit)) : ''}">
               <span class="ex-x">@</span>` : ''}
               ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight${sugClass}" aria-label="Set ${setIdx+1} weight in ${weightUnit}${sugAria}" placeholder="${weightPlaceholder}" value="${savedSet && savedSet.weight!=null ? trimUnitNum(toDisplayWeight(savedSet.weight)) : ''}">
               <span class="ex-x">×</span>` : ''}
@@ -38679,7 +38687,7 @@ function receiptItems(inputs, dateKey){
     let value = null, weighted = false;
     if(made.length){ weighted = true; const top = made.reduce((a, st) => Number(st.weight) > Number(a.weight) || (Number(st.weight) === Number(a.weight) && Number(st.reps) > Number(a.reps)) ? st : a);
       value = `${trimUnitNum(toDisplayWeight(Number(top.weight)))} × ${Number(top.reps)}`; }
-    else if(dist.length) value = fmtDistance(Math.max(...dist.map(st => Number(st.distance))));
+    else if(dist.length){ const pd = typeof prescribedDistance === 'function' && inp.ex ? prescribedDistance(inp.ex.sets) : null; value = fmtDistance(Math.max(...dist.map(st => Number(st.distance))), pd ? pd.unit : undefined); } // v3.881 (QA-5b): in the row's yd or m
     else if(misses.length){ weighted = true; value = `${trimUnitNum(toDisplayWeight(Math.max(...misses.map(st => Number(st.weight)))))} × 0`; }
     else if(bw.length) value = `BW × ${Math.max(...bw.map(st => Number(st.reps)))}`;
     if(value) out.push(weighted ? {name: inp.ex.name, value, weighted} : {name: inp.ex.name, value});
@@ -40817,9 +40825,10 @@ function fillSetLogger(panel, n, chip, target){
   // km, stored as metres). It said "m", so 5 typed as metres was stored as 5 miles.
   const dist = panel.querySelector('.up-next-field[data-field="distance"]');
   if(dist){
-    dist.querySelector('small').textContent = distanceUnit;
+    const dU = ((n.row.querySelector('.ex-distance') || {dataset: {}}).dataset.distUnit) || distanceUnit; // v3.881 (QA-5b): the row's yd or m
+    dist.querySelector('small').textContent = dU;
     const di = dist.querySelector('input');
-    di.setAttribute('aria-label', (di.getAttribute('aria-label') || 'Distance').replace(/ in (?:mi|km)$/, '') + ' in ' + distanceUnit);
+    di.setAttribute('aria-label', (di.getAttribute('aria-label') || 'Distance').replace(/ in (?:mi|km|yd|m)$/, '') + ' in ' + dU);
   }
 }
 // v3.670 (UX-71): the unit a set's middle field counts (getSetFieldUnit), from the
@@ -40915,7 +40924,7 @@ function renderExerciseLogger(blockEl){
   const name = n.name.trim();
   for(const f of ['weight', 'distance', 'reps', 'rpe']){
     const input = panel.querySelector(`.up-next-field[data-field="${f}"] input`);
-    input.setAttribute('aria-label', `${f === 'rpe' ? 'RPE, 5 to 10' : f[0].toUpperCase() + f.slice(1)} for ${name} set ${n.setNum}${f === 'distance' ? ' in ' + distanceUnit : ''}`); // v3.863 (QA-1): the unit, on every render
+    input.setAttribute('aria-label', `${f === 'rpe' ? 'RPE, 5 to 10' : f[0].toUpperCase() + f.slice(1)} for ${name} set ${n.setNum}${f === 'distance' ? ' in ' + (((n.row.querySelector('.ex-distance') || {dataset: {}}).dataset.distUnit) || distanceUnit) : ''}`); // v3.863 (QA-1): the unit, on every render; v3.881 (QA-5b): the row's own
   }
   if(panel.dataset.rowKey === key) return;
   const chip = blockEl.querySelector(`.set-chip[data-ex-idx="${n.row.dataset.exIdx}"][data-set-idx="${n.row.dataset.setIdx}"]`);
@@ -41042,11 +41051,12 @@ function recommendNextSet(prev, setsStr, step, inDeload, topSingle){
 function setChipLabel(v, row){
   const r = row.querySelector('.ex-reps');
   const unit = r && r.placeholder && !/^[\d.\s-]+$/.test(r.placeholder) ? r.placeholder : 'reps';
-  if(!v.reps) return v.weight || (v.distance ? `${v.distance} ${distanceUnit}` : '');
+  const dU = ((row.querySelector('.ex-distance') || {dataset: {}}).dataset.distUnit) || distanceUnit; // v3.881 (QA-5b)
+  if(!v.reps) return v.weight || (v.distance ? `${v.distance} ${dU}` : '');
   // v3.678: a bodyweight lift (renderWorkout's data-bw) reads "BW×11", or "BW+25×8" with added weight, not "0×11".
   if(row.dataset && row.dataset.bw) return parseFloat(v.weight) > 0 ? `BW+${v.weight}×${v.reps}` : `BW×${v.reps}`;
   if(v.weight) return `${v.weight}×${v.reps}`;
-  if(v.distance) return `${v.distance} ${distanceUnit} × ${v.reps}`;
+  if(v.distance) return `${v.distance} ${dU} × ${v.reps}`;
   return `${v.reps} ${unit}`;
 }
 
@@ -41382,7 +41392,7 @@ function openSetSheet(row, chip){
   }
   const w = row.querySelector('.ex-weight');
   document.getElementById('setSheetWeightUnit').textContent = w && !/^\d/.test(w.placeholder) ? w.placeholder : weightUnit;
-  document.getElementById('setSheetDistanceUnit').textContent = distanceUnit;
+  document.getElementById('setSheetDistanceUnit').textContent = ((row.querySelector('.ex-distance') || {dataset: {}}).dataset.distUnit) || distanceUnit; // v3.881 (QA-5b)
   for(const f of ['jump', 'secs']){ // v3.767 (BL-45): shown only on a row that measures it (guarded: suites extract this with older markup)
     const src = row.querySelector('.ex-' + f), step = sheet.querySelector(`.set-sheet-step[data-field="${f}"]`), input = document.getElementById(f === 'jump' ? 'setSheetJump' : 'setSheetSecs');
     if(step) step.hidden = !src;
@@ -42073,12 +42083,14 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
     if(t && t.weight != null && (!best || t.weight > best.weight)) best = {...t, date: e.date};
   });
   const totalDistance = sessions.reduce((sum,e)=> sum + distanceOf(e), 0);
+  const hDist = typeof prescribedDistance === 'function' && ex ? prescribedDistance(ex.sets) : null; // v3.881 (QA-5b): the row's yd or m
+  const hU = hDist ? hDist.unit : distanceUnit;
 
   const statsHtml = `
     <div class="exh-stats">
       <div><b>${sessions.length}</b><span>session${sessions.length===1?'':'s'}</span></div>
       ${best ? `<div><b>${trimUnitNum(toDisplayWeight(best.weight))}</b><span>best ${weightUnit}</span></div>` : ''}
-      ${totalDistance > 0 ? `<div><b>${trimUnitNum(toDisplayDistance(totalDistance))}</b><span>total ${distanceUnit}</span></div>` : ''}
+      ${totalDistance > 0 ? `<div><b>${trimUnitNum(toDisplayDistance(totalDistance, hU))}</b><span>total ${hU}</span></div>` : ''}
     </div>
   `;
 
@@ -42088,7 +42100,7 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
     const setsStr = (e.sets||[])
       .filter(s=> s.weight!=null || s.reps!=null || s.distance!=null)
       .map(s=>{
-        if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(s.distance))}${distanceUnit}${s.reps!=null ? ' @ '+s.reps : ''}`;
+        if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(s.distance, hU))}${hU}${s.reps!=null ? ' @ '+s.reps : ''}`;
         return `${s.weight!=null ? trimUnitNum(toDisplayWeight(s.weight)) : '—'}×${s.reps ?? '—'}`;
       }).join(', ');
     const vol = volumeOf(e, ex.name);
@@ -42725,7 +42737,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       const distValRaw = dInput ? dInput.value : '';
       // v3.544 (BL-55): no distance box on this row means "not given", so a
       // distance saved earlier on this set is kept rather than erased.
-      const distValM = !dInput ? undefined : (distValRaw === '' ? '' : toCanonicalMetres(distValRaw));
+      const distValM = !dInput ? undefined : (distValRaw === '' ? '' : toCanonicalMetres(distValRaw, dInput.dataset.distUnit)); // v3.881 (QA-5b): the box's own unit
       const noteVal = nInput ? nInput.value : '';
       const jIn = setRow.querySelector('.ex-jump'), sIn = setRow.querySelector('.ex-secs'); // v3.767 (BL-45)
       const extra = (jIn || sIn) ? {jump: jIn ? jumpToCm(jIn.value) : undefined, secs: sIn ? sIn.value : undefined} : undefined;
@@ -43023,6 +43035,8 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
     const dropOk = existingRows.length ? !!block.querySelector(`.set-row[data-ex-idx="${exIdx}"] .set-drop-btn`) : dropSetEligible(ex, activeProgram, false);
     const div = document.createElement('div');
     div.className = 'set-row swipe-item';
+    const addDist = showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null; // v3.881 (QA-5b)
+    const addDistUnit = addDist ? addDist.unit : showDistance ? distanceUnit : ''; // only read on a distance row (suites extract this without it)
     div.dataset.setIdx = newIdx;
     div.dataset.exIdx = exIdx;
     if(existingRows[0] && existingRows[0].dataset.bw) div.dataset.bw = '1'; // v3.678: bodyweight chips (setChipLabel)
@@ -43033,7 +43047,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       <div class="swipe-delete-bg">🗑️</div>
       <div class="swipe-content set-row-content">
         <span class="set-num">${newIdx+1}</span>
-        ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" aria-label="Set ${newIdx+1} distance in ${distanceUnit}" placeholder="${distanceUnit}" value="">
+        ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${addDistUnit}" aria-label="Set ${newIdx+1} distance in ${addDistUnit}" placeholder="${addDist ? trimUnitNum(addDist.value) : distanceUnit}" value="">
         <span class="ex-x">@</span>` : ''}
         ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight" aria-label="Set ${newIdx+1} weight in ${weightUnit}" placeholder="${weightUnit}" value="">
         <span class="ex-x">×</span>` : ''}
@@ -43384,23 +43398,35 @@ async function saveDistanceUnit(unit){
   try{ await window.storage.set('distance-unit-pref', distanceUnit); }catch(e){}
 }
 
-function metresPerDisplayUnit(){ return distanceUnit === 'km' ? M_PER_KM : M_PER_MI; }
+// v3.881 (QA-5b): a row whose prescription is in yd or m ("Sled Push 4×20yd", "6×400m")
+// counts its distance box in that unit (prescribedDistance; the box carries it as
+// data-dist-unit). Stored values stay metres either way.
+function metresPerDisplayUnit(unit){
+  const u = unit || distanceUnit;
+  return u === 'yd' ? 0.9144 : u === 'm' ? 1 : u === 'km' ? M_PER_KM : M_PER_MI;
+}
+// After a × (or an x after the set count, or alone), a number or a range (its lower
+// bound) and yd/yards or m/metres/meters: what isDistanceExercise lets through.
+function prescribedDistance(setsStr){
+  const m = /(?:^|×|\d\s*[xX])\s*(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(yd|yards?|m|met(?:er|re)s?)\b/i.exec(String(setsStr || ''));
+  return m && !/\breps?\b/i.test(setsStr) ? {value: Number(m[1].replace(',', '.')), unit: /^y/i.test(m[2]) ? 'yd' : 'm'} : null;
+}
 
 // Two decimals: 0.1 mi is 160 m, which is too coarse for a track session, and
 // three would imply a precision no phone GPS or treadmill actually delivers.
-function toDisplayDistance(metres){
+function toDisplayDistance(metres, unit){
   if(metres == null || isNaN(metres)) return null;
-  return Math.round((metres / metresPerDisplayUnit()) * 100) / 100;
+  return Math.round((metres / metresPerDisplayUnit(unit)) * 100) / 100;
 }
-function toCanonicalMetres(displayVal){
+function toCanonicalMetres(displayVal, unit){
   if(displayVal === '' || displayVal == null) return null;
   const n = Number(displayVal);
   if(isNaN(n)) return null;
-  return n * metresPerDisplayUnit();
+  return n * metresPerDisplayUnit(unit);
 }
-function fmtDistance(metres){
-  const d = toDisplayDistance(metres);
-  return d == null ? null : `${trimUnitNum(d)} ${distanceUnit}`;
+function fmtDistance(metres, unit){
+  const d = toDisplayDistance(metres, unit);
+  return d == null ? null : `${trimUnitNum(d)} ${unit || distanceUnit}`;
 }
 
 // Pace, the number the whole feature exists to produce. Returned as
