@@ -9865,6 +9865,17 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - The "Reps placeholder shows 20yd" line was stale: the Reps box already read "reps".
 - **Not built:** History's day cards still read these distances in mi or km (QA-5c).
 
+### QA-5b follow-up (v3.883): from the QA-9b review — **done (PR #525)**
+- **Built:**
+  - The row's own Distance summary (on render and on save) reads in its yd or m.
+  - Same as Last copies the hint's prescription for an over-10× distance in this slot's own last session (an old mi-box entry). A borrowed entry from another program is copied as it is.
+  - "1×10,000m" reads ten thousand; a "100,200,400m" ladder isn't read as one number.
+- **Not built, after review rounds:**
+  - A plan with no × ("Row 2000m") keeps the app's unit, because "20m" after a space can mean minutes.
+  - Pace stays as it was: no yd or m row has a time box, so it never shows there.
+- **Existing behaviour, noted:** a borrowed entry's distance never reaches the box's hint (`priorSetForSlot`), so for those the hint shows the prescription while Same as Last copies the real value.
+- **Needs the owner:** entries typed into the old mi box before v3.881 read as 35,200 yd in History. Cleaning them is a stored-data migration.
+
 ### QA-5c: History's day cards read a yd or m row in mi or km
 - **Why:** found in the QA-5b review. History's day cards and the History export show a 40 yd sprint as "0.02mi", because they have only the logged entry, not its prescription, and one name can be yd in one program and m in another ("Sled Push": Athletic 20 yd, Hyrox 20 m).
 - **Question for the owner (recommendation first):**

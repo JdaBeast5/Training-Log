@@ -8593,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.882';
+const APP_VERSION = '3.883';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11112,6 +11112,11 @@ const WHATS_NEW = {
   '3.882': { headline: 'Swap has its own button', points: [
     'Swap now sits at the right of each exercise, just before the arrow, as a full-size button. A tap on the name opens the exercise, as always, and never opens Swap by mistake.',
     'With a keyboard or VoiceOver, the arrow is the button that opens an exercise, and Swap and the checkbox are their own buttons beside it.',
+  ]},
+  '3.883': { headline: 'Yards and metres, all the way through', points: [
+    'A sled or sprint row\'s Distance line now reads in yards or metres too, like its boxes.',
+    'Same as Last Time no longer copies a distance typed into the old miles box (20 meaning 20 yards was saved as 20 miles) from this exercise\'s own last session. It copies what the box shows as its hint.',
+    'A plan written as "1×10,000m" reads ten thousand metres.',
   ]},
 };
 
@@ -36663,8 +36668,10 @@ async function renderWorkout(){
     // v3.881 (QA-5b): the box counts in the prescription's yd or m (owner: "Count in yd/m").
     const rowDist = showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
     const rowDistUnit = rowDist ? rowDist.unit : showDistance ? distanceUnit : '';
-    // Its ghost is last time's distance, unless that's over 10× the prescription: a value
-    // typed into the old mi box (20 → 32 km), which would read 35200 yd and log on one tap.
+    // Its ghost is last time's distance, unless that's this slot's own and over 10× the
+    // prescription: a value typed into the old mi box (20 → 32 km), which would read 35200 yd
+    // and log on one tap. A borrowed entry from another program shows as it is, as Same as
+    // Last copies it (v3.883).
     let sameAsLastHtml = '';
     let warmupHtml = '';
     let setRowHtmlArr = [];
@@ -36989,7 +36996,7 @@ async function renderWorkout(){
             <div class="swipe-content set-row-content">
               <span class="set-num">${setIdx+1}</span>
               <span class="set-row-owner">${escapeHtml(ex.name)}</span>
-              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && toDisplayDistance(placeholderSet.distance, rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance(placeholderSet.distance, rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance(savedSet.distance, rowDistUnit)) : ''}">
+              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && !priorIsCrossProgram && toDisplayDistance(placeholderSet.distance, rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance(placeholderSet.distance, rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance(savedSet.distance, rowDistUnit)) : ''}">
               <span class="ex-x">@</span>` : ''}
               ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight${sugClass}" aria-label="Set ${setIdx+1} weight in ${weightUnit}${sugAria}" placeholder="${weightPlaceholder}" value="${savedSet && savedSet.weight!=null ? trimUnitNum(toDisplayWeight(savedSet.weight)) : ''}">
               <span class="ex-x">×</span>` : ''}
@@ -37022,7 +37029,7 @@ async function renderWorkout(){
         <div class="session-summary" data-ex-idx="${i}">
           ${todayVolume>0 ? `<span>Volume: <b>${toDisplayWeight(todayVolume).toLocaleString()} ${weightUnit}</b></span>` : ''}
           ${oneRM ? `<span>Est. 1RM: <b>~${toDisplayWeight(oneRM)} ${weightUnit}</b></span>` : ''}
-          ${todayDistance>0 ? `<span>Distance: <b>${fmtDistance(todayDistance)}</b></span>` : ''}
+          ${todayDistance>0 ? `<span>Distance: <b>${fmtDistance(todayDistance, rowDist ? rowDist.unit : undefined)}</b></span>` : ''}
           ${todayPace ? `<span>Pace: <b>${fmtPace(todayPace)}</b></span>` : ''}
         </div>
       ` : '';
@@ -42384,6 +42391,7 @@ async function refreshSessionSummary(row, exIdx, ex){
   const todayDistance = todayEntry ? distanceOf(todayEntry) : 0;
   const todayMinutes = todayEntry ? durationMinutesOf(todayEntry, ex) : null;
   const pace = todayDistance > 0 ? computePace(todayDistance, todayMinutes) : null;
+  const sumDist = typeof prescribedDistance === 'function' && ex && isDistanceExercise(ex.name, ex.sets) ? prescribedDistance(ex.sets) : null; // v3.883: the row's yd or m, as its boxes (only a row that has them, as renderWorkout)
 
   // Scoped by data-ex-idx: a superset pair's shared block can hold summaries
   // for TWO exercises after the one shared .sets-block — an unscoped lookup
@@ -42398,7 +42406,7 @@ async function refreshSessionSummary(row, exIdx, ex){
     const html = `
       ${todayVolume > 0 ? `<span>Volume: <b>${toDisplayWeight(todayVolume).toLocaleString()} ${weightUnit}</b></span>` : ''}
       ${oneRM ? `<span>Est. 1RM: <b>~${toDisplayWeight(oneRM)} ${weightUnit}</b></span>` : ''}
-      ${todayDistance > 0 ? `<span>Distance: <b>${fmtDistance(todayDistance)}</b></span>` : ''}
+      ${todayDistance > 0 ? `<span>Distance: <b>${fmtDistance(todayDistance, sumDist ? sumDist.unit : undefined)}</b></span>` : ''}
       ${pace ? `<span>Pace: <b>${fmtPace(pace)}</b></span>` : ''}
     `;
     if(!summaryEl){
@@ -42579,6 +42587,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         if(item && item.value) log = entriesForExercise(JSON.parse(item.value), ex.name); // v3.535 (BL-51)
       }catch(e){ log = []; }
       let prior = [...log].filter(e=>e.date!==selectedLogDate).sort((a,b)=> new Date(b.date+'T00:00:00')-new Date(a.date+'T00:00:00'))[0];
+      const ownPrior = !!prior; // v3.883: the 10× rule below is for this slot's own last session, as the ghost's
       if(!prior){
         // Nothing logged at this exact slot — fall back to the same lift's
         // most recent session anywhere else in the app (typically a
@@ -42599,8 +42608,14 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         prior = fallbackEntry;
       }
       if(!prior) return;
+      // v3.883 (QA-5b review): Same as Last copies what the box's ghost previews. In this
+      // slot's own last session, a distance over 10× its yd/m prescription (likely typed into
+      // the old mi box: 20 → 32 km) is copied as the prescription; a borrowed entry from
+      // another program is copied as it is (a real 400 m stays 400 m).
+      const pdSame = ownPrior && showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
       for(let setIdx=0; setIdx<prior.sets.length; setIdx++){
-        const s = prior.sets[setIdx];
+        const s0 = prior.sets[setIdx];
+        const s = pdSame && s0 && s0.distance != null && toDisplayDistance(s0.distance, pdSame.unit) > pdSame.value * 10 ? {...s0, distance: toCanonicalMetres(pdSame.value, pdSame.unit)} : s0; // the ghost's number
         // A cardio set may carry only a distance, so distance joins the
         // "is there anything worth copying?" test — otherwise Same as Last
         // would skip every run and swim in the log.
@@ -43407,10 +43422,15 @@ function metresPerDisplayUnit(unit){
   return u === 'yd' ? 0.9144 : u === 'm' ? 1 : u === 'km' ? M_PER_KM : M_PER_MI;
 }
 // After a × (or an x after the set count, or alone), a number or a range (its lower
-// bound) and yd/yards or m/metres/meters: what isDistanceExercise lets through.
+// bound) and yd/yards or m/metres/meters. "10,000" is ten thousand (v3.883). A plan with
+// no × ("Row 2000m") keeps the app's unit: "20m" after a space can mean minutes.
 function prescribedDistance(setsStr){
-  const m = /(?:^|×|\d\s*[xX])\s*(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(yd|yards?|m|met(?:er|re)s?)\b/i.exec(String(setsStr || ''));
-  return m && !/\breps?\b/i.test(setsStr) ? {value: Number(m[1].replace(',', '.')), unit: /^y/i.test(m[2]) ? 'yd' : 'm'} : null;
+  const str = String(setsStr || '');
+  if(/\breps?\b/i.test(str)) return null;
+  const m = /(?:^|×|\d\s*[xX])\s*(\d{1,3},\d{3}(?![,\d])|\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(yd|yards?|m|met(?:er|re)s?)\b/i.exec(str);
+  if(!m) return null;
+  const raw = /^\d{1,3},\d{3}$/.test(m[1]) ? m[1].replace(',', '') : m[1].replace(',', '.');
+  return {value: Number(raw), unit: /^y/i.test(m[2]) ? 'yd' : 'm'};
 }
 
 // Two decimals: 0.1 mi is 160 m, which is too coarse for a track session, and

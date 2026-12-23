@@ -61,10 +61,14 @@ async function sledRun(prog, name, typed){
     document.querySelectorAll('.set-sheet-overlay.active, .modal-overlay.active').forEach(o => o.classList.remove('active'));
     const values = {distance: typed, reps: '1', weight: row.querySelector('.ex-weight') ? '90' : '', rpe: ''};
     commitSet(row, values); await new Promise(r => setTimeout(r, 700));
+    const liveEl = document.querySelector(`#exerciseList .session-summary[data-ex-idx="${row.dataset.exIdx}"]`); // refreshSessionSummary, before any re-render
+    const summaryLive = liveEl ? liveEl.textContent.replace(/\s+/g, ' ').trim() : null;
     const stored = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith('trainingLog_usr1:ex:' + prog + ':')) stored.push(localStorage.getItem(k)); }
     const dist = stored.map(v => { try{ const e = JSON.parse(v); const last = e[e.length - 1]; return last && last.sets && last.sets.find(s => s && s.distance != null); }catch(e){ return null; } }).filter(Boolean)[0] || null;
     await renderWorkout(); await new Promise(r => setTimeout(r, 300));
     const again = rows()[0].querySelector('.ex-distance').value;
+    const sumEl = document.querySelector(`#exerciseList .session-summary[data-ex-idx="${row.dataset.exIdx}"]`);
+    const summary = sumEl ? sumEl.textContent.replace(/\s+/g, ' ').trim() : null;
     const chip = document.querySelector(`.set-chip[data-ex-idx="${row.dataset.exIdx}"][data-set-idx="0"]`);
     const hist = await buildExerciseHistoryHtml(Number(row.dataset.exIdx), ex);
     // review: an old entry typed into the mi box (20 mi = 32186.88 m), dated earlier, isn't offered as 35200 yd.
@@ -72,11 +76,19 @@ async function sledRun(prog, name, typed){
       try{ const e = JSON.parse(localStorage.getItem(k)); const last = e[e.length - 1]; if(last && last.sets && last.sets.some(st => st && st.distance != null)){ last.date = '2026-10-01'; last.sets.forEach(st => { if(st && st.distance != null) st.distance = 32186.88; }); localStorage.setItem(k, JSON.stringify(e)); } }catch(err){} }
     await renderWorkout(); await new Promise(r => setTimeout(r, 300));
     const oldGhost = rows()[0].querySelector('.ex-distance').placeholder;
+    // v3.883 (review): Same as Last doesn't copy that old distance either.
+    const same = document.querySelector(`#exerciseList .set-actions[data-ex-idx="${rows()[0].dataset.exIdx}"] .same-as-last-btn`);
+    let sameDist = 'no button';
+    if(same){ same.click(); await new Promise(r => setTimeout(r, 700));
+      const st = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith('trainingLog_usr1:ex:' + prog + ':')) st.push(localStorage.getItem(k)); }
+      sameDist = st.map(v => { try{ const e = JSON.parse(v); const t = e.find(x => x.date !== '2026-10-01'); return t ? t.sets.map(z => z && z.distance) : null; }catch(err){ return null; } }).filter(Boolean)[0] || null;
+      await renderWorkout(); await new Promise(r => setTimeout(r, 300)); }
     const r0 = rows()[0], exI = r0.dataset.exIdx, holder = r0.parentElement; const byIdx = () => [...holder.querySelectorAll(`.set-row[data-ex-idx="${exI}"]`)];
     const n0 = byIdx().length; const add = holder.querySelector('.add-set-btn') || (r0.closest('.exercise-block') || holder).querySelector('.add-set-btn');
     if(add) add.click(); await new Promise(r => setTimeout(r, 200));
     const added = byIdx().length > n0 ? byIdx()[byIdx().length - 1].querySelector('.ex-distance') : null;
     return {...before, storedM: dist && dist.distance, again, chip: chip ? chip.textContent.trim() : null, mi: distanceUnit,
+      summary, summaryLive, sameDist,
       hist: hist.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), oldGhost,
       added: added ? {unit: added.dataset.distUnit, ghost: added.placeholder, aria: added.getAttribute('aria-label')} : null};
   }, [prog, name, typed]));
@@ -94,6 +106,9 @@ test('QA-5b: Athletic\'s "Sled Push 4×20yd" counts in yd: ghost 20, labels yd e
   assert.strictEqual(r.again, '20', 'shown again in yd');
   assert.match(r.hist, /20 total yd/, 'review: Exercise History totals in yd: ' + r.hist.slice(0, 120));
   assert.strictEqual(r.oldGhost, '20', 'review: a 20-mile entry from the old box falls back to the prescription');
+  assert.match(r.summary || '', /Distance: 20 yd/, 'v3.883: the row\'s own summary in yd: ' + r.summary);
+  assert.match(r.summaryLive || '', /Distance: 20 yd/, 'v3.883: and as it updates on save: ' + r.summaryLive);
+  assert.ok(Array.isArray(r.sameDist) && r.sameDist.length && r.sameDist.every(d => Math.abs(d - 18.288) < 0.001), 'v3.883: Same as Last copies the ghost\'s 20 yd, not the 20-mile distance: ' + JSON.stringify(r.sameDist));
   assert.deepStrictEqual(r.added, {unit: 'yd', ghost: '20', aria: 'Set 5 distance in yd'}, 'an added set counts in yd too');
 });
 
@@ -107,16 +122,71 @@ test('QA-5b: Hyrox\'s "Sled Push 5×20m" counts in m (20 stored as 20); Running\
   assert.match(b.hist, /400m @ 1/, 'review: the history row reads 400m: ' + b.hist.slice(0, 160));
 });
 
+test('v3.883 review: Same as Last copies a borrowed entry from another program as it is (the 10× rule is for this slot\'s own history): 30 m and 500 m', async (assert)=>{
+  const r = await app({}, page => page.evaluate(async () => {
+    const rowsOf = name => [...document.querySelectorAll('#exerciseList .set-row')].filter(r => (r.querySelector('.set-row-owner') || {}).textContent === name);
+    const dayOf = (prog, name) => Object.keys(programs[prog].days).find(k => (programs[prog].days[k].exercises || []).some(e => e.name === name));
+    await enterProgram('hyrox'); activeDay = dayOf('hyrox', 'Sled Push'); await renderWorkout(); await new Promise(r => setTimeout(r, 300));
+    commitSet(rowsOf('Sled Push')[0], {distance: '30', reps: '1', weight: '90', rpe: ''}); await new Promise(r => setTimeout(r, 500));
+    commitSet(rowsOf('Sled Push')[1], {distance: '500', reps: '1', weight: '90', rpe: ''}); await new Promise(r => setTimeout(r, 700));
+    // dated last week, so it's "last time" from Athletic
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k.startsWith('trainingLog_usr1:ex:hyrox:')) continue; try{ const e = JSON.parse(localStorage.getItem(k)); e.forEach(x => { x.date = '2026-10-27'; }); localStorage.setItem(k, JSON.stringify(e)); }catch(err){} }
+    await enterProgram('athletic'); activeDay = dayOf('athletic', 'Sled Push'); await renderWorkout(); await new Promise(r => setTimeout(r, 400));
+    const row = rowsOf('Sled Push')[0];
+    const btn = document.querySelector(`#exerciseList .set-actions[data-ex-idx="${row.dataset.exIdx}"] .same-as-last-btn`);
+    if(!btn) return {btn: false};
+    const ghosts = rowsOf('Sled Push').slice(0, 2).map(x => x.querySelector('.ex-distance').placeholder);
+    btn.click(); await new Promise(r => setTimeout(r, 800));
+    const st = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith('trainingLog_usr1:ex:athletic:')) st.push(localStorage.getItem(k)); }
+    const sets = st.map(v => { try{ const e = JSON.parse(v); return e[e.length - 1] && e[e.length - 1].sets; }catch(err){ return null; } }).filter(Boolean)[0] || null;
+    return {btn: true, label: btn.textContent.trim(), dist: sets && sets.map(x => x && x.distance), ghosts};
+  }));
+  assert.ok(r.btn, 'anchor: Athletic\'s Sled Push offers Same as Last from Hyrox: ' + JSON.stringify(r));
+  assert.ok(Math.abs(r.dist[0] - 30) < 0.001, 'the borrowed 30 m is copied: ' + JSON.stringify(r));
+  assert.ok(Math.abs(r.dist[1] - 500) < 0.001, 'the borrowed 500 m is copied as it is: ' + JSON.stringify(r));
+});
+
+test('v3.883 review: an unweighted borrowed entry (Hyrox\'s 400m Repeats → Running\'s) is shown in the hint and copied by Same as Last as it is, even over 10×', async (assert)=>{
+  const r = await app({}, page => page.evaluate(async () => {
+    const rowsOf = name => [...document.querySelectorAll('#exerciseList .set-row')].filter(r => (r.querySelector('.set-row-owner') || {}).textContent === name);
+    const dayOf = (prog, name) => Object.keys(programs[prog].days).find(k => (programs[prog].days[k].exercises || []).some(e => e.name === name));
+    await enterProgram('hyrox'); activeDay = dayOf('hyrox', '400m Repeats'); await renderWorkout(); await new Promise(r => setTimeout(r, 300));
+    commitSet(rowsOf('400m Repeats')[0], {distance: '5000', reps: '1', weight: '', rpe: ''}); await new Promise(r => setTimeout(r, 700));
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k.startsWith('trainingLog_usr1:ex:hyrox:')) continue; try{ const e = JSON.parse(localStorage.getItem(k)); e.forEach(x => { x.date = '2026-10-27'; }); localStorage.setItem(k, JSON.stringify(e)); }catch(err){} }
+    await enterProgram('running'); activeDay = dayOf('running', '400m Repeats'); await renderWorkout(); await new Promise(r => setTimeout(r, 400));
+    const row = rowsOf('400m Repeats')[0];
+    const ghost = row.querySelector('.ex-distance').placeholder;
+    const btn = document.querySelector(`#exerciseList .set-actions[data-ex-idx="${row.dataset.exIdx}"] .same-as-last-btn`);
+    if(!btn) return {ghost, btn: false};
+    btn.click(); await new Promise(r => setTimeout(r, 800));
+    const st = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith('trainingLog_usr1:ex:running:')) st.push(localStorage.getItem(k)); }
+    const sets = st.map(v => { try{ const e = JSON.parse(v); return e[e.length - 1] && e[e.length - 1].sets; }catch(err){ return null; } }).filter(Boolean)[0] || null;
+    return {ghost, btn: true, dist: sets && sets[0] && sets[0].distance};
+  }));
+  assert.ok(r.btn, 'anchor: Same as Last offered from Hyrox: ' + JSON.stringify(r));
+  assert.strictEqual(r.ghost, '5000', 'the hint shows the borrowed 5000 m');
+  assert.ok(Math.abs(r.dist - 5000) < 0.001, 'and Same as Last copies it: ' + JSON.stringify(r));
+});
+
 test('QA-5b: the helpers: yd and m only, "reps" or a km/mi prescription leaves the app\'s unit', async (assert)=>{
   const r = await app({}, page => page.evaluate(() => ({
     yd: prescribedDistance('4×20yd'), m: prescribedDistance('6×400m'), km: prescribedDistance('1×5km'), side: prescribedDistance('3×20yd/side'),
+    row: prescribedDistance('Row 2000m'), runMin: prescribedDistance('Easy run 20m'), cool: prescribedDistance('20 min, 500m cooldown'), easy: prescribedDistance('30 min easy'),
+    restX: prescribedDistance('6×400m rest 90s'), rest1: prescribedDistance('4×200m rest 1 min'),
+    pace5k: prescribedDistance('6×400m @ 5k pace'), mile: prescribedDistance('4×400m (1 mile)'), tenKx: prescribedDistance('1×10,000m'), ladder: prescribedDistance('1×100,200,400m'), dec: prescribedDistance('4×12,5m'),
+    strides: prescribedDistance('1×3mi + 4 strides 100m'), kmWalk: prescribedDistance('1×5km then 200m walk'), recov: prescribedDistance('6×1 min, 2m recovery'), cooldownMi: prescribedDistance('Run 3 mi, 400m cooldown'),
     x: prescribedDistance('4x20yd'), words: prescribedDistance('3×20 yards'), metres: prescribedDistance('2×100 metres'), range: prescribedDistance('4×20-30m'), mins: prescribedDistance('3×20min'),
     reps: prescribedDistance('3×10 reps'), rest: prescribedDistance('3×8, 2m rest'), none: prescribedDistance('4×6-8'),
     receipt: receiptItems([{ex: {name: 'Sprint Intervals', sets: '6×40yd'}, log: [{date: '2026-11-03', sets: [{distance: 36.576, reps: 1}]}]}, {ex: {name: 'Easy Run', sets: '1×3mi'}, log: [{date: '2026-11-03', sets: [{distance: 4828.032, reps: 1}]}]}], '2026-11-03'),
     back: toDisplayDistance(toCanonicalMetres('20', 'yd'), 'yd'), miDefault: Math.round(toCanonicalMetres('1')), unchangedMi: toDisplayDistance(1609.344)
   })));
   assert.deepStrictEqual(r.yd, {value: 20, unit: 'yd'}); assert.deepStrictEqual(r.m, {value: 400, unit: 'm'});
-  assert.deepStrictEqual(r.x, {value: 20, unit: 'yd'}, 'review: an ASCII x'); assert.deepStrictEqual(r.words, {value: 20, unit: 'yd'}, 'review: yards spelled out');
+  assert.deepStrictEqual(r.x, {value: 20, unit: 'yd'}, 'review: an ASCII x');
+  assert.deepStrictEqual([r.row, r.runMin, r.easy], [null, null, null], 'v3.883 review 4: no × keeps the app\'s unit ("Easy run 20m" can be minutes)');
+  assert.deepStrictEqual([r.cool, r.strides, r.kmWalk, r.recov, r.cooldownMi], [null, null, null, null, null], 'v3.883 review: a side figure on a timed or mi/km plan leaves the app\'s unit');
+  assert.deepStrictEqual([r.restX, r.rest1], [{value: 400, unit: 'm'}, {value: 200, unit: 'm'}], 'v3.883 review 3: "rest" after a × distance doesn\'t hide it');
+  assert.deepStrictEqual([r.pace5k, r.mile], [{value: 400, unit: 'm'}, {value: 400, unit: 'm'}], 'v3.883 review 2: a × distance in m stays m whatever else the plan names');
+  assert.deepStrictEqual([r.tenKx, r.dec, r.ladder], [{value: 10000, unit: 'm'}, {value: 12.5, unit: 'm'}, null], 'v3.883 review 2: 10,000 is ten thousand; 12,5 a decimal; a 100,200,400 ladder isn\'t one number'); assert.deepStrictEqual(r.words, {value: 20, unit: 'yd'}, 'review: yards spelled out');
   assert.deepStrictEqual(r.metres, {value: 100, unit: 'm'}); assert.deepStrictEqual(r.range, {value: 20, unit: 'm'}, 'review: a range, its lower bound'); assert.strictEqual(r.mins, null);
   assert.strictEqual(r.km, null); assert.strictEqual(r.reps, null); assert.strictEqual(r.rest, null); assert.strictEqual(r.none, null);
   assert.strictEqual(r.back, 20);
