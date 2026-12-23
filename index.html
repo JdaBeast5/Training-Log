@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.863';
+const APP_VERSION = '3.864';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11031,6 +11031,9 @@ const WHATS_NEW = {
   ]},
   '3.863': { headline: 'The distance box says miles (or km)', points: [
     'The distance box on the cover and in each exercise\'s logger said "m", but it counted in your distance unit, miles unless you chose km. It now says "mi" or "km", matching the set sheet. Distances you already logged are unchanged.',
+  ]},
+  '3.864': { headline: 'Rehab holds count reps', points: [
+    'On the rehab programs, rows like "3×10 (5s hold)" and "3×15/leg (3s eccentric lower)" asked for seconds instead of reps. They now count the reps you were prescribed, and one tap logs them. The hold or tempo is still in the prescription.',
   ]},
 };
 
@@ -32453,6 +32456,12 @@ function parseBottomRep(setsStr){
 // unit wins.
 function getSetFieldUnit(setsStr){
   if(/\bbreaths?\b/i.test(setsStr)) return 'breaths';
+  // v3.864 (QA-2): sets × a count of 2 or more, then a qualifier that names a hold or a
+  // tempo ("3×10 (5s hold)", "3×15/leg (… 3s eccentric lower)", "3×10, 5s hold"), is reps:
+  // that time is the hold or tempo, not the set's unit. These rehab rows logged as seconds.
+  // A time written first ("20-30s ×2/side") or a unit in brackets ("3×30 (sec)") is unchanged.
+  const heldCount = /^\s*\d+\s*×\s*(\d+)(?:\s*[-–]\s*\d+)?\s*(?:\/\s*[a-z]+\s*)?[(,]/i.exec(setsStr);
+  if(heldCount && +heldCount[1] >= 2 && /\b(?:hold|eccentric|tempo|pause|lower|squeeze)\b/i.test(setsStr)) return 'reps';
   // v3.735 (BL-109): a time written before "rounds" is the round's length:
   // "8×2min rounds" is eight 2-minute rounds (each row one round of 2 min),
   // not rows of "2 rounds". "8 rounds" with no time stays rounds (BL-100).
@@ -39896,7 +39905,8 @@ function logCoverRound(){
     const target = head && head.closest('.exercise') && head.closest('.exercise').querySelector('.ex-sets > span');
     if(!target) return null;
     if(!setUnitCountsReps(coverSetUnit(target))) return {reps: String(coverTimedValue(target) || '')};
-    const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*$/i.exec(target.textContent.split('×')[1] || '');
+    // v3.864 (QA-2): a qualifier after the count ("3×15/leg (… 3s eccentric lower)") still counts, as in fillSetLogger.
+    const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*(?:[(,].*)?$/i.exec(target.textContent.split('×')[1] || '');
     return one && !r.querySelector('.ex-weight') ? {reps: one[1]} : null;
   };
   for(const r of st.left){
@@ -40043,7 +40053,7 @@ function renderUpNext(){
   const amrap = /^(\d+)\s*×\s*AMRAP$/i.exec(presc);
   const coverHold = /×/.test(presc) ? holdTargetText(presc.split('×')[1]) : null;
   document.getElementById('upNextTarget').textContent = target
-    ? (amrap ? `${amrap[1]} sets · as many reps as you can` : setUnit === 'reps' ? `${presc} reps`
+    ? (amrap ? `${amrap[1]} sets · as many reps as you can` : setUnit === 'reps' ? presc.replace(/^([^(,]*?)\s*([(,].*)?$/, (m, head, q) => head + ' reps' + (q ? (q[0] === ',' ? '' : ' ') + q : '')) // v3.864 (QA-2): "3×10 reps (5s hold)", reps before a qualifier
       : isDistanceUnit(setUnit) ? presc.replace(/\s*×\s*/, ' × ') // v3.827 (BL-145): "4 × 400m", not "4×400m reps"
       // v3.715 (UX-93): a hold ends in words ("3 × 20-30 s each side"); minutes read "1 min".
       : coverHold ? `${presc.split('×')[0].trim()} × ${coverHold.words}`
@@ -40665,7 +40675,8 @@ function fillSetLogger(panel, n, chip, target){
     // bodyweight row) and one written rep count ("4×10", "3×15/side") logs
     // that count in one tap. A range, AMRAP or a weighted row keeps its prompt.
     if(field === 'reps' && input.value === '' && setUnitCountsReps(unit) && (!n.row.querySelector('.ex-weight') || n.row.dataset.bw === '1')){
-      const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*$/i.exec(target ? (target.textContent.split('×')[1] || '') : '');
+      // v3.864 (QA-2): a qualifier after the count ("3×15/leg (… 3s eccentric lower)", "3×10, 5s hold") still counts.
+      const one = /^\s*(\d+)\s*(?:\/\s*[a-z]+|(?:each|per)\s+[a-z]+)?\s*(?:[(,].*)?$/i.exec(target ? (target.textContent.split('×')[1] || '') : '');
       if(one) input.value = one[1];
     }
     // Empty tiles still guide: reps shows the prescribed range ("6-8"), the rest a dash.

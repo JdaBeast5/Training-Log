@@ -9767,7 +9767,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none (a label; the stored metres are unchanged).
 - **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 1 of 4).
 
-### QA-2: A hold or tempo inside brackets doesn't turn reps into seconds
+### QA-2: A hold or tempo inside brackets doesn't turn reps into seconds — **done (v3.864, PR #505)**
 - **Why:** QA-2, re-verified.
   - `getSetFieldUnit` (about 32413) returns `sec` for any "5s" in the string when the word "reps" is absent. So "3×10 (5s hold)", "3×12 (5s hold)", "3×10, 5s hold" and "3×15/leg (… 3s eccentric lower)" log as seconds.
   - These are clinical rows: Rehab ACL Quad Set, Rehab Shoulder Scapular Retraction, Rehab General day 4, and Rehab Achilles Eccentric Heel Drop.
