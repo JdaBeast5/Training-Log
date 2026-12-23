@@ -10045,4 +10045,4 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low–medium. Suites pin the body-goal menu and the macro numbers (re-pin, don't weaken). **Effort:** S. **Visual:** a contact sheet of Settings.
 - **Stored data:** none. No new key or shape: `bodyGoal: ""` is already a stored value. Goals already saved stay (owner "Leave them").
 - **Recommendation:** build it after the QA minors. It removes the last reads of a goal nobody chose.
-- **Status:** needs-owner (carded on the owner's "Yes", 2026-12-23; where it goes in the order is his call).
+- **Status:** ready (owner "Add 'Not set'", 2026-12-23, relayed; built after the QA minors, QA-MIN-A to D, and before the design items).
