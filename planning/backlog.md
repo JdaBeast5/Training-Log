@@ -9804,7 +9804,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 3 of 4).
 
-### QA-4: No body-goal rows until a body goal is chosen — **done (v3.867, PR #508)**
+### QA-4: No body-goal rows until a body goal is chosen — **done (v3.867, PR #508)** · follow-up v3.869 (a form Save for other fields doesn't store the default)
 - **Why:** QA-4, re-verified.
   - `focusBodyGoalFor` (about 42984) reads the saved goal only on the home programs. Gym programs (the rest of `FOCUS_ELIGIBLE_PROGRAMS`) read `userProfile.bodyGoal`, which the profile form fills with its first option, "Lean & Toned".
   - So after Skip, or a Muscle Gain quick start, Today adds "Toning Focus — added for your body goal" rows: Bodyweight Squat 3×20 and Push-up 3×12-15.
