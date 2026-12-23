@@ -27,7 +27,8 @@ const { test, run } = makeRunner('test-set-sheet.js');
 const src = readIndexSource();
 const FNS = ['escapeHtml', 'trimUnitNum', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'commitSet',
   'setSheetWeightStep', 'loadStepFor', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'stepSetSheet',
-  'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow'].map(n => extractFunction(src, n)); // v3.651 (BL-79): the sheet's drop lines
+  'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow',
+  'getSetFieldUnit', 'isDistanceUnit', 'setFieldLabel' /* v3.870 (UX-125): the prescription's unit */].map(n => extractFunction(src, n)); // v3.651 (BL-79): the sheet's drop lines
 const STATE0 = 'const setSheetState = {row:null, chip:null};';
 if(!src.includes(STATE0)) throw new Error('setSheetState not found');
 const STATE = STATE0 + '\n' + require('./testHelpers.js').extractConst(src, 'DROP_SET_MAX');
@@ -39,10 +40,10 @@ const WIRE = (()=>{
 })();
 const SHEET = extractElementById(src, 'setSheetScrim') + extractElementById(src, 'setSheet');
 
-function row(name, {w = '', r = '', rpe = '', wp = 'lb', rp = 'reps', note = ''} = {}){
-  return `<div class="exercise-block"><div class="exercise"><input type="checkbox" data-idx="1"><div class="ex-name">${name}</div><div class="ex-sets"><span>4×6-8</span></div></div>
+function row(name, {w = '', r = '', rpe = '', wp = 'lb', rp = 'reps', note = '', presc = '4×6-8', weight = true} = {}){
+  return `<div class="exercise-block"><div class="exercise"><input type="checkbox" data-idx="1"><div class="ex-name">${name}</div><div class="ex-sets"><span>${presc}</span></div></div>
     <div class="sets-block"><div class="set-row" data-set-idx="1" data-ex-idx="1"><span class="set-row-owner">${name}</span>
-    <input class="ex-input ex-weight" placeholder="${wp}" value="${w}"><input class="ex-input ex-reps" placeholder="${rp}" value="${r}">
+    ${weight ? `<input class="ex-input ex-weight" placeholder="${wp}" value="${w}">` : ''}<input class="ex-input ex-reps" placeholder="${rp}" value="${r}">
     <input class="ex-input ex-rpe" placeholder="RPE" value="${rpe}"><button class="set-drop-btn"></button>
     <div class="set-note-wrap"><input class="set-note-input" value="${note}"></div></div></div></div>`;
 }
@@ -235,6 +236,43 @@ test('BIZ-05 criterion 5: renderWorkout sets data-first-time at exactly one site
   assert.strictEqual((body.match(/dataset\.firstTime\s*=/g) || []).length, 1);
   assert.match(body, /if\(piece\.noPrior\) row\.dataset\.firstTime = '1';/);
   assert.strictEqual((body.match(/noPrior = !prior;/g) || []).length, 1);
+});
+
+// v3.870 (UX-125): a hold counts time on the sheet as it does on the cover.
+test('UX-125: a "3×45s" hold with last time\'s 40 as the placeholder reads "s", steps by 5, and names its buttons Less/More time', (assert)=>{
+  const ui = mount(row('Plank', {presc: '3×45s', rp: '40', weight: false}));
+  ui.open({done:false, reps:'40'});
+  assert.strictEqual(ui.$('setSheetRepsUnit').textContent, 's', 'not "reps"');
+  const btn = d => ui.window.document.querySelector(`.set-sheet-pm[data-field="reps"][data-dir="${d}"]`);
+  assert.strictEqual(btn(-1).getAttribute('aria-label'), 'Less time');
+  assert.strictEqual(btn(1).getAttribute('aria-label'), 'More time');
+  btn(1).click();
+  assert.strictEqual(ui.$('setSheetReps').value, '45', '40 + 5');
+  ui.$('setSheetReps').value = '5'; btn(-1).click();
+  assert.strictEqual(ui.$('setSheetReps').value, '0'); btn(-1).click();
+  assert.strictEqual(ui.$('setSheetReps').value, '0', 'never below 0');
+});
+
+test('UX-125: a rep row opened after a hold, on the same sheet, gets "reps", a step of 1 and the rep labels back', (assert)=>{
+  const ui = mount(row('Plank', {presc: '3×45s', rp: '40', weight: false}) + row('Barbell Row', {presc: '3×8-10'}));
+  const rows = ui.window.document.querySelectorAll('.set-row');
+  ui.window.__open(rows[0], {_values: {done:false, reps:'40'}, dataset: {exIdx:'1', setIdx:'1'}});
+  assert.strictEqual(ui.$('setSheetRepsUnit').textContent, 's', 'anchor: the hold first');
+  ui.window.__open(rows[1], {_values: {done:false, weight:'135', reps:'8'}, dataset: {exIdx:'1', setIdx:'1'}});
+  assert.strictEqual(ui.$('setSheetRepsUnit').textContent, 'reps');
+  const btn = d => ui.window.document.querySelector(`.set-sheet-pm[data-field="reps"][data-dir="${d}"]`);
+  assert.strictEqual(btn(-1).getAttribute('aria-label'), 'One rep fewer');
+  assert.strictEqual(btn(1).getAttribute('aria-label'), 'One more rep');
+  btn(1).click();
+  assert.strictEqual(ui.$('setSheetReps').value, '9', 'a step of 1, not the hold\'s 5');
+});
+
+test('UX-125: a minutes row reads "min" and steps by 1', (assert)=>{
+  const ui = mount(row('Bike', {presc: '1×20 min', rp: '18', weight: false}));
+  ui.open({done:false, reps:'18'});
+  assert.strictEqual(ui.$('setSheetRepsUnit').textContent, 'min');
+  ui.window.document.querySelector('.set-sheet-pm[data-field="reps"][data-dir="1"]').click();
+  assert.strictEqual(ui.$('setSheetReps').value, '19');
 });
 
 run();
