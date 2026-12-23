@@ -375,4 +375,31 @@ test('MKT-05 criterion 5: the opened sheet (real openRecapSheet) shows exactly o
   assert.match(w.document.getElementById('recapMissed').textContent, /^Last week: /, 'the strip and its line are last week\'s');
 });
 
+// v3.873 (BL-165): the week's record count is the number of lifts, as the sheet lists them.
+const PR = (date, name, weight, extra) => Object.assign({date, name, weight, reps: 5, type: 'weight'}, extra || {});
+test('BL-165 criterion 1: 5 record events on 3 lifts (one lift with 3): the card\'s count is 3, and the sheet\'s model has 3 lifts', async (assert)=>{
+  const w = sheetWindow({prs: [PR('2026-11-09', 'Bench Press', 160), PR('2026-11-11', 'Bench Press', 162.5), PR('2026-11-13', 'Bench Press', 165),
+    PR('2026-11-10', 'Squat', 245), PR('2026-11-12', 'Deadlift', 315)]});
+  const stats = await w.weekShareTrainingStats('2026-11-09');
+  assert.strictEqual(stats.prs, 3, 'lifts, not events (was 5)');
+  const m = await w.weeklyRecapModel('2026-11-09');
+  assert.strictEqual(JSON.stringify(m.bests.map(b => b.name).sort()), JSON.stringify(['Bench Press', 'Deadlift', 'Squat']));
+});
+
+test('BL-165 criterion 2: 6 lifts with records: the count is 6, the sheet lists 3 and says "and 3 more" once', async (assert)=>{
+  const names = ['Bench Press', 'Squat', 'Deadlift', 'Overhead Press', 'Barbell Row', 'Pull-ups (or assisted)'];
+  const w = sheetWindow({prs: names.map((n, k) => PR('2026-11-' + String(9 + (k % 5)).padStart(2, '0'), n, 100 + k))});
+  assert.strictEqual((await w.weekShareTrainingStats('2026-11-09')).prs, 6);
+  w.VIEW_RENDERERS.today(); await tick();
+  assert.strictEqual(w.document.querySelectorAll('#recapBests .finish-next-row').length, 3);
+  const text = w.document.getElementById('recapBests').textContent;
+  assert.strictEqual((text.match(/and 3 more/g) || []).length, 1, text);
+});
+
+test('BL-165 criteria 3 and 4: imported records count in neither; with none, the count is 0 (the card falls back to sets, as before)', async (assert)=>{
+  const w = sheetWindow({prs: [PR('2026-11-10', 'Squat', 245, {imported: true}), PR('2026-11-11', 'Squat', 250, {imported: true})]});
+  assert.strictEqual((await w.weekShareTrainingStats('2026-11-09')).prs, 0);
+  assert.strictEqual((await w.weeklyRecapModel('2026-11-09')).bests.length, 0);
+});
+
 run();

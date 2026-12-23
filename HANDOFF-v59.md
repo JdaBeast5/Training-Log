@@ -2211,3 +2211,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.870 UX-125 (PR #512):** the set sheet reads the prescription's unit (`setSheetState.timeUnit`): "s"/"min", Less/More time, seconds step by 5.
 - **v3.871 BL-163 (PR #513):** `matchExerciseNames` in typed boxes leads with a full library name, then `EXERCISE_ALIASES` lifts (raw key, then `rtKey`), then word matches; `EXERCISE_TYPED_TOKENS` adds kb/ext/bw/sl. The import parser calls it with `{plain: true}` (as before) so its P3 and fixtures are unchanged; keep that.
 - **v3.872 BL-164 (PR #514):** `applyMuscleSetAdjust` and `muscleWeekVerdict` skip `exerciseInfo[name].technique` rows (the card kept the verdict unchanged; the review showed they must agree).
+- **v3.873 BL-165 (PR #515):** the week's PR count is distinct lifts (`weekShareTrainingStats`); `weeklyRecapModel.bests` is the full list, the sheet shows 3 and "and n more".
