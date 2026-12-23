@@ -36,9 +36,10 @@ const BODY = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, '')).window.do
 const NAMES = ['Bench Press', 'DB Curl', 'Pushdown'];
 const ROW = (ex, set, wv = '', rv = '') => `<div class="set-row" data-set-idx="${set}" data-ex-idx="${ex}"><span class="set-row-owner">${NAMES[ex]}</span>
   <input class="ex-input ex-weight" placeholder="lb" value="${wv}"><input class="ex-input ex-reps" placeholder="reps" value="${rv}"><input class="ex-input ex-rpe" placeholder="RPE" value=""></div>`;
-const HEAD = (i, name) => `<div class="exercise" role="button" tabindex="0"><input type="checkbox" data-idx="${i}" aria-label="Mark ${name} complete">
-  <div class="ex-thumb"><svg></svg></div><div class="ex-name-wrap"><div class="ex-name">${name}<span class="ex-swap-icon">⇄</span></div></div>
-  <div class="ex-sets"><span>4×4-6</span><span class="ex-rir" aria-label="2–3 reps short">2–3 RIR</span></div><span class="ex-chevron" aria-hidden="true"></span></div>`;
+// v3.882 (QA-9b): the header as renderWorkout builds it now (swap and the chevron are buttons).
+const HEAD = (i, name) => `<div class="exercise"><input type="checkbox" data-idx="${i}" aria-label="Mark ${name} complete">
+  <div class="ex-thumb"><svg></svg></div><div class="ex-name-wrap"><div class="ex-name">${name}</div></div>
+  <div class="ex-sets"><span>4×4-6</span><span class="ex-rir" aria-label="2–3 reps short">2–3 RIR</span></div><button type="button" class="ex-swap-btn" aria-label="Swap ${name}">⇄</button><button type="button" class="ex-chevron" aria-expanded="false"></button></div>`;
 const LIST = `<div class="exercise-block">${HEAD(0, 'Bench Press')}<div class="set-chips" role="group"></div>
     <div class="expand-wrap"><div><div class="sets-block">${ROW(0, 0, '185', '5')}${ROW(0, 1, '185', '5')}${ROW(0, 2)}${ROW(0, 3)}</div></div></div></div>
   <div class="exercise-block superset-pair"><div class="superset-tag"><span class="superset-tag-link"></span>Superset</div>

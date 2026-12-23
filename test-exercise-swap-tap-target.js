@@ -70,8 +70,9 @@ function buildFixture(){
     <div id="row">
       <div class="exercise">
         <div class="ex-name-wrap">
-          <div class="ex-name ex-name-swappable">Bench Press<span class="ex-swap-icon">⇄</span></div>
+          <div class="ex-name ex-name-swappable">Bench Press</div>
         </div>
+        <button type="button" class="ex-swap-btn" aria-label="Swap Bench Press">⇄</button><!-- v3.882 (QA-9b): its own button at the row's right -->
       </div>
       <div class="expand-wrap"></div>
     </div>
@@ -118,7 +119,7 @@ test('clicking the swap icon opens the swap modal and does NOT expand the row', 
   const { document, window: win } = runJsdom(buildFixture(), globalsFor(true), [
     openHelperSrc, headerDeclSrc, wiringSrc,
     `
-      row.querySelector('.ex-swap-icon').dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
+      row.querySelector('.ex-swap-btn').dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
     `
   ]);
   assert.strictEqual(JSON.stringify(win.__modalCalls), JSON.stringify([[0, 'Bench Press']]), 'a tap on the swap icon must open the swap modal for this exercise');
@@ -130,7 +131,7 @@ test('when the exercise has no substitutes (hasSubs false), the swap icon is nev
   const { document, window: win } = runJsdom(buildFixture(), globalsFor(false), [
     openHelperSrc, headerDeclSrc, wiringSrc,
     `
-      row.querySelector('.ex-swap-icon').dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
+      row.querySelector('.ex-swap-btn').dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
     `
   ]);
   assert.strictEqual(JSON.stringify(win.__modalCalls), JSON.stringify([]), 'with hasSubs false, no swap binding exists, so no modal call');

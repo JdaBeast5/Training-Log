@@ -34,9 +34,9 @@ const NOW_LINE = (()=>{
 const NAMES = ['Bench Press', 'DB Curl', 'Pushdown'];
 const ROW = (ex, set, wv = '', rv = '') => `<div class="set-row" data-set-idx="${set}" data-ex-idx="${ex}"><span class="set-row-owner">${NAMES[ex]}</span>
   <input class="ex-input ex-weight" placeholder="lb" value="${wv}"><input class="ex-input ex-reps" placeholder="reps" value="${rv}"><input class="ex-input ex-rpe" placeholder="RPE" value=""></div>`;
-const HEAD = (i, name) => `<div class="exercise" role="button" tabindex="0"><input type="checkbox" data-idx="${i}" aria-label="Mark ${name} complete">
-  <div class="ex-thumb"><svg></svg></div><div class="ex-name-wrap"><div class="ex-name">${name}<span class="ex-swap-icon">⇄</span></div><div class="ex-adjust-note">+1 set: every set hit its target</div></div>
-  <div class="ex-sets"><span>4×4-6</span><span class="ex-rir">2–3 RIR</span></div>${NOW_LINE}<span class="ex-chevron" aria-hidden="true"></span></div>`;
+const HEAD = (i, name) => `<div class="exercise"><input type="checkbox" data-idx="${i}" aria-label="Mark ${name} complete">
+  <div class="ex-thumb"><svg></svg></div><div class="ex-name-wrap"><div class="ex-name">${name}</div><div class="ex-adjust-note">+1 set: every set hit its target</div></div>
+  <div class="ex-sets"><span>4×4-6</span><span class="ex-rir">2–3 RIR</span></div>${NOW_LINE}<button type="button" class="ex-swap-btn" aria-label="Swap ${name}">⇄</button><button type="button" class="ex-chevron" aria-expanded="false"></button></div>`; // v3.882 (QA-9b): the header's own buttons
 const LIST = `<div class="exercise-block">${HEAD(0, 'Bench Press')}<div class="set-chips" role="group"></div>
     <div class="expand-wrap"><div><div class="sets-block">${ROW(0, 0, '185', '5')}${ROW(0, 1)}${ROW(0, 2)}</div></div></div></div>
   <div class="exercise-block">${HEAD(1, 'DB Curl')}<div class="set-chips" role="group"></div>
@@ -86,7 +86,7 @@ test('criterion 1: exactly one row is "now": no visible chips or prescription, i
   const meta = b.querySelector('.ex-now-meta');
   assert.ok(ui.shown(meta) && meta.textContent === 'On the cover', 'the meta line');
   assert.strictEqual(ui.cs(meta).color, 'var(--text-2)');
-  for(const sel of ['input[type=checkbox]', '.ex-thumb', '.ex-name', '.ex-swap-icon', '.ex-chevron']) assert.ok(ui.shown(b.querySelector(sel)), sel + ' stays');
+  for(const sel of ['input[type=checkbox]', '.ex-thumb', '.ex-name', '.ex-swap-btn', '.ex-chevron']) assert.ok(ui.shown(b.querySelector(sel)), sel + ' stays');
   // Every other row: chips as many as before the change, the meta line hidden.
   const others = blocks(ui).filter(x => x !== b);
   assert.deepStrictEqual(others.map(x => visibleChips(ui, x)), blocks(before).slice(1).map(x => visibleChips(before, x)));
@@ -163,7 +163,8 @@ test('REAL source: renderWorkout\'s row header carries the line once (lone rows 
   const body = extractFunction(src, 'renderWorkout');
   assert.strictEqual((body.match(/<div class="ex-now-meta">On the cover<\/div>/g) || []).length, 1);
   assert.match(body, /const headerInnerHtml = `[\s\S]*?ex-now-meta[\s\S]*?`;/);
-  assert.match(body, /const memberHtml = \(piece\)=> `[\s\S]*?\$\{piece\.headerInnerHtml\}/, 'superset members use the same header');
+  // v3.882 (QA-9b): the header fills its chevron's panel id (__PANEL__) per wrapper.
+  assert.match(body, /const memberHtml = \(piece\)=> `[\s\S]*?\$\{piece\.headerInnerHtml\.replace\('__PANEL__', /, 'superset members use the same header');
 });
 
 run();

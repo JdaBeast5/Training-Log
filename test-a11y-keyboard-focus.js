@@ -11,6 +11,12 @@
 //      measureHeader, …) was already a role="button" + tabindex="0" div with a
 //      real Enter/Space handler; this brings the exercise header onto that same
 //      pattern rather than inventing a second one.
+//      v3.882 (QA-9b, owner: "Own button at right") re-pin: the header held real
+//      controls (the checkbox, the swap glyph), which axe calls nested-interactive.
+//      The toggle is now the chevron, a real <button> with aria-expanded and
+//      aria-controls; the header div has no role or tab stop, and a tap anywhere on
+//      it still opens the row. Enter and Space on the button are native clicks, so
+//      the shared keydown listener no longer takes the header (it would double-toggle).
 //   2. renderTabs() and renderFoodCats() both replace their container's whole
 //      innerHTML on activation, destroying the focused node and dropping focus
 //      to <body> — so every day switch and every food-category switch threw a
@@ -87,7 +93,7 @@ const headerWiringSrc = extractBetween(
 // other keydown listeners exist), then taken from its own
 // `document.addEventListener(` back to the `});` that closes it at column 0.
 const keydownListenerSrc = (()=>{
-  const marker = src.indexOf("'.nutrition-header, .exercise, .food-log-item'");
+  const marker = src.indexOf("'.nutrition-header, .food-log-item'"); // v3.882 (QA-9b): .exercise left it
   if(marker === -1) throw new Error('delegated collapsible keydown listener: selector marker not found');
   const start = src.lastIndexOf("document.addEventListener('keydown'", marker);
   if(start === -1) throw new Error('delegated collapsible keydown listener: no enclosing keydown listener');
@@ -114,7 +120,7 @@ const iconsRegistrySrc = extractBetween('ICONS registry', 'const ICONS = {', '\n
 const ROW_GLOBALS = extractFunction(src, 'exLoggerHtml') + `
   window.i = 3;
   window.piece = {
-    headerInnerHtml: '<input type="checkbox" data-idx="3"><div class="ex-name-wrap"><div class="ex-name">Back Squat</div></div><div class="ex-sets"><span>3×8</span></div><span class="ex-chevron" aria-hidden="true">›</span>',
+    headerInnerHtml: '<input type="checkbox" data-idx="3"><div class="ex-name-wrap"><div class="ex-name">Back Squat</div></div><div class="ex-sets"><span>3×8</span></div><button type="button" class="ex-chevron" aria-expanded="false" aria-controls="exSetsPanel__PANEL__" aria-label="Sets for Back Squat">›</button>',
     cautionHtml: '',
     detailsHtml: '',
   };
@@ -131,68 +137,67 @@ const { test, run } = makeRunner('test-a11y-keyboard-focus.js');
 
 // ── 1. Exercise header: keyboard + ARIA ─────────────────────────────────────
 
-test('REAL markup: the shipped exercise header is a role="button" with tabindex, aria-expanded and an aria-controls pointing at the real sets panel', (assert)=>{
+test('REAL markup (v3.882): the header is no role=button; its chevron is a real <button> with aria-expanded and an aria-controls that resolves to the real sets panel', (assert)=>{
   const { document } = runJsdom('<div id="row" class="exercise-block"></div>', ROW_GLOBALS, [rowTemplateSrc]);
   const header = document.querySelector('.exercise');
+  const chev = header.querySelector('.ex-chevron');
   const panel = document.querySelector('.expand-wrap');
-  assert.strictEqual(header.getAttribute('role'), 'button', 'header must announce itself as a button');
-  assert.strictEqual(header.getAttribute('tabindex'), '0', 'header must be reachable by Tab / switch control');
-  assert.strictEqual(header.getAttribute('aria-expanded'), 'false', 'a freshly rendered row starts collapsed and says so');
-  const controls = header.getAttribute('aria-controls');
-  assert.ok(controls && controls.length > 0, 'header must name the region it controls');
-  assert.strictEqual(panel.id, controls, 'aria-controls must resolve to the real sets panel, not a dangling id');
-  assert.strictEqual(document.getElementById(controls), panel, 'the id must actually be findable in the document');
-  // The decorative chevron inside the header is hidden, so the header's
-  // accessible name is not polluted by a "›" glyph.
-  assert.strictEqual(document.querySelector('.ex-chevron').getAttribute('aria-hidden'), 'true');
+  assert.strictEqual(header.getAttribute('role'), null, 'the header wraps real controls, so it is not itself a button');
+  assert.strictEqual(header.getAttribute('tabindex'), null, 'no tab stop on the wrapper');
+  assert.strictEqual(header.getAttribute('aria-expanded'), null);
+  assert.strictEqual(chev.tagName, 'BUTTON', 'the toggle is a real button: natively focusable, Enter and Space click it');
+  assert.strictEqual(chev.getAttribute('type'), 'button');
+  assert.strictEqual(chev.getAttribute('aria-expanded'), 'false', 'a freshly rendered row starts collapsed and says so');
+  assert.strictEqual(chev.getAttribute('aria-label'), 'Sets for Back Squat');
+  const controls = chev.getAttribute('aria-controls');
+  assert.strictEqual(panel.id, controls, 'aria-controls resolves to the real sets panel (the __PANEL__ slot filled by the assembler)');
+  assert.strictEqual(document.getElementById(controls), panel);
 });
 
-test('REAL invocation: a pointer click on the header expands the row AND flips aria-expanded, and a second click collapses both again', (assert)=>{
+test('REAL invocation: a pointer click anywhere on the header expands the row AND flips the chevron\'s aria-expanded, and a second click collapses both again', (assert)=>{
   const { window: win } = runJsdom('<div id="row" class="exercise-block"></div>', ROW_GLOBALS,
     [rowTemplateSrc, openHelperSrc, nextExerciseBlockSrc, headerWiringSrc, `
       var header = document.querySelector('.exercise');
       function snapshot(){
-        return [row.classList.contains('open'), row.querySelector('.expand-wrap').classList.contains('open'), header.getAttribute('aria-expanded')];
+        return [row.classList.contains('open'), row.querySelector('.expand-wrap').classList.contains('open'), header.querySelector('.ex-chevron').getAttribute('aria-expanded')];
       }
-      header.dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
+      header.querySelector('.ex-name').dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
       window.__afterFirst = snapshot();
       header.dispatchEvent(new window.MouseEvent('click', {bubbles: true}));
       window.__afterSecond = snapshot();
     `]);
   assert.strictEqual(JSON.stringify(win.__afterFirst), JSON.stringify([true, true, 'true']),
-    'one click opens the row and the announced state agrees with what is on screen');
+    'a tap on the name opens the row and the announced state agrees with what is on screen');
   assert.strictEqual(JSON.stringify(win.__afterSecond), JSON.stringify([false, false, 'false']),
     'a second click closes it and the announced state follows it back');
 });
 
-test('THE FIX: a keyboard-only Enter on the focused exercise header opens the set list — previously impossible, there was no key handler at all', (assert)=>{
+test('THE FIX, re-pinned (v3.882): the chevron button is focusable, and its click (what Enter or Space does to a focused button) opens the set list once', (assert)=>{
   const { document, window: win } = runJsdom('<div id="row" class="exercise-block"></div>', ROW_GLOBALS,
     [rowTemplateSrc, openHelperSrc, nextExerciseBlockSrc, headerWiringSrc, keydownListenerSrc, `
-      var header = document.querySelector('.exercise');
-      header.focus();
-      window.__wasFocused = (document.activeElement === header);
-      var ev = new window.KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true});
-      header.dispatchEvent(ev);
-      window.__defaultPrevented = ev.defaultPrevented;
+      var chev = document.querySelector('.exercise .ex-chevron');
+      chev.focus();
+      window.__wasFocused = (document.activeElement === chev);
+      // A browser fires keydown, then the button's own click; both bubble.
+      chev.dispatchEvent(new window.KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}));
+      chev.click();
     `]);
-  assert.strictEqual(win.__wasFocused, true, 'the header must be focusable in the first place (tabindex="0") or nothing else here matters');
-  assert.strictEqual(document.getElementById('row').classList.contains('open'), true, 'Enter must expand the row');
+  assert.strictEqual(win.__wasFocused, true, 'the toggle must be focusable');
+  assert.strictEqual(document.getElementById('row').classList.contains('open'), true, 'Enter opens the row');
   assert.strictEqual(document.querySelector('.expand-wrap').classList.contains('open'), true);
-  assert.strictEqual(document.querySelector('.exercise').getAttribute('aria-expanded'), 'true');
+  assert.strictEqual(document.querySelector('.exercise .ex-chevron').getAttribute('aria-expanded'), 'true', 'once, not opened and shut again by the shared listener');
 });
 
-test('THE FIX: Space does the same, and its default scroll is prevented (a role="button" that scrolls the page instead of activating is its own bug)', (assert)=>{
+test('GUARD (v3.882): the shared Enter/Space listener no longer takes the exercise header (its chevron is a native button), so a keydown on the header itself does nothing', (assert)=>{
   const { document, window: win } = runJsdom('<div id="row" class="exercise-block"></div>', ROW_GLOBALS,
     [rowTemplateSrc, openHelperSrc, nextExerciseBlockSrc, headerWiringSrc, keydownListenerSrc, `
       var header = document.querySelector('.exercise');
-      header.focus();
       var ev = new window.KeyboardEvent('keydown', {key: ' ', bubbles: true, cancelable: true});
       header.dispatchEvent(ev);
       window.__defaultPrevented = ev.defaultPrevented;
     `]);
-  assert.strictEqual(document.getElementById('row').classList.contains('open'), true, 'Space must expand the row');
-  assert.strictEqual(document.querySelector('.exercise').getAttribute('aria-expanded'), 'true');
-  assert.strictEqual(win.__defaultPrevented, true, 'Space must not also scroll the page');
+  assert.strictEqual(document.getElementById('row').classList.contains('open'), false);
+  assert.strictEqual(win.__defaultPrevented, false, 'the listener left it alone');
 });
 
 test('GUARD: Enter pressed on the completion checkbox INSIDE the header belongs to the checkbox — it must not also toggle the row open', (assert)=>{
@@ -204,16 +209,16 @@ test('GUARD: Enter pressed on the completion checkbox INSIDE the header belongs 
     `]);
   assert.strictEqual(document.getElementById('row').classList.contains('open'), false,
     'a keypress that started inside a nested control must not reach the header toggle');
-  assert.strictEqual(document.querySelector('.exercise').getAttribute('aria-expanded'), 'false');
+  assert.strictEqual(document.querySelector('.exercise .ex-chevron').getAttribute('aria-expanded'), 'false');
 });
 
-test('REAL invocation: setExerciseBlockOpen is the single writer of open state — class on the block, class on the wrap, and aria-expanded on the header, in both directions', (assert)=>{
+test('REAL invocation: setExerciseBlockOpen is the single writer of open state — class on the block, class on the wrap, and aria-expanded on the chevron, in both directions', (assert)=>{
   const { document, window: win } = runJsdom('<div id="row" class="exercise-block"></div>', ROW_GLOBALS,
     [rowTemplateSrc, openHelperSrc, `
       setExerciseBlockOpen(row, true);
-      window.__afterOpen = [row.classList.contains('open'), row.querySelector('.expand-wrap').classList.contains('open'), row.querySelector('.exercise').getAttribute('aria-expanded')];
+      window.__afterOpen = [row.classList.contains('open'), row.querySelector('.expand-wrap').classList.contains('open'), row.querySelector('.exercise .ex-chevron').getAttribute('aria-expanded')];
       setExerciseBlockOpen(row, false);
-      window.__afterClose = [row.classList.contains('open'), row.querySelector('.expand-wrap').classList.contains('open'), row.querySelector('.exercise').getAttribute('aria-expanded')];
+      window.__afterClose = [row.classList.contains('open'), row.querySelector('.expand-wrap').classList.contains('open'), row.querySelector('.exercise .ex-chevron').getAttribute('aria-expanded')];
       // A block with no header/wrap at all must not throw — gym mode calls this
       // against whatever is in the list.
       window.__bareThrew = false;
