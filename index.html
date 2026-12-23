@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.872';
+const APP_VERSION = '3.873';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11058,6 +11058,9 @@ const WHATS_NEW = {
   ]},
   '3.872': { headline: 'Speed work keeps its sets', points: [
     'The weekly set change (+1 set when every set hit its target, −1 when reps fell) no longer lands on speed and technique lifts like Squat (Speed). It goes to the next lift for that muscle, or skips a day that has none, so speed work keeps the dose it was written with.',
+  ]},
+  '3.873': { headline: 'One record count for the week', points: [
+    'The week\'s share card counted every record, so a lift that set records on two days counted twice and the card could say "15 PRs" beside a sheet listing 3. It now counts lifts with a record, the same as the sheet, and the sheet says how many more there are when it lists 3.',
   ]},
 };
 
@@ -58679,7 +58682,9 @@ async function weekShareTrainingStats(weekStartKey){
   const endKey = dateKeyMinusDays(weekStartKey, -6);
   const inWeek = (d) => d >= weekStartKey && d <= endKey;
   let prs = 0, sets = 0;
-  try{ prs = (await reconstructAllPRs()).filter(ev => inWeek(ev.date) && !ev.imported).length; }catch(e){}
+  // v3.873 (BL-165): lifts with a record this week, one each, as the recap sheet lists them
+  // (it counted every record event: one lift on two days was 2). First logged weights count (owner (a)).
+  try{ prs = new Set((await reconstructAllPRs()).filter(ev => inWeek(ev.date) && !ev.imported).map(ev => ev.name)).size; }catch(e){}
   try{
     for(const {log} of await readExCorpus()){
       for(const entry of log || []){
@@ -58841,13 +58846,13 @@ async function weeklyRecapModel(weekStartKey){
     Object.keys(dayDefs).filter(id => dayDefs[id] && !dayDefs[id].rest).length) : null;
   if(block){
     return {weekStartKey, end, program: programLabel, strip, missed: strip.filter(d => d.state === 'missed'),
-      sessions: stats.workoutsCount, planned, sets: training.sets, minutes, bests: bests.slice(0, 3), title: 'Block complete',
+      sessions: stats.workoutsCount, planned, sets: training.sets, minutes, bests: bests /* v3.873 (BL-165): all of them; the sheet lists 3 and says how many more */, title: 'Block complete',
       next: `${tag}.` + (adds ? ` One more set on your first ${adds === 1 ? 'compound lift' : adds + ' compound lifts'}.` : ''),
       block, share: blockShareCardData(block, programLabel, lastDay)};
   }
   return {weekStartKey, end, program: programLabel, strip, missed: strip.filter(d => d.state === 'missed'),
     sessions: stats.workoutsCount, planned, sets: training.sets, minutes,
-    bests: bests.slice(0, 3), title: first ? 'Your first week, done' : counted && !customRunsAsWritten(program) ? `Week ${cycleWeekOf(mesoWeek - 1)}, done` : 'Last week, done',
+    bests: bests /* v3.873 (BL-165): all of them; the sheet lists 3 and says how many more */, title: first ? 'Your first week, done' : counted && !customRunsAsWritten(program) ? `Week ${cycleWeekOf(mesoWeek - 1)}, done` : 'Last week, done',
     // v3.704 (BL-88): a program run as written has no phase to name.
     next: (tag ? `${tag}.` : 'Your program, as you wrote it.') + (adds ? ` One more set on your first ${adds === 1 ? 'compound lift' : adds + ' compound lifts'}.` : ''),
     share: clinical ? null : weekShareCardData(stats.workoutsCount, training, lastDay)};
@@ -58874,7 +58879,8 @@ function openRecapSheet(m){
   if(!m.block && m.minutes > 0) totals.push([`${m.minutes}<small> min</small>`, 'Time']);
   document.getElementById('recapTotals').innerHTML = totals.map(([v, l]) => `<div class="finish-total"><div class="finish-total-v">${v}</div><div class="finish-total-l">${l}</div></div>`).join('');
   const gainRow = g => `<div class="finish-next-row"><div class="finish-next-name">${escapeHtml(g.name)}<div class="finish-next-why">Estimated 1RM ${escapeHtml(trimUnitNum(toDisplayWeight(g.from)))} → ${escapeHtml(trimUnitNum(toDisplayWeight(g.to)))} ${escapeHtml(weightUnit)}</div></div><div class="finish-next-load">+${escapeHtml(blockGainShown(g))} ${escapeHtml(weightUnit)}</div></div>`;
-  document.getElementById('recapBests').innerHTML = m.block ? (m.block.gains.length ? `<h3 class="finish-next-head">Biggest gains</h3>` + m.block.gains.map(gainRow).join('') : '') : m.bests.length ? `<h3 class="finish-next-head">New records</h3>` + m.bests.map(b => `<div class="finish-next-row"><div class="finish-next-name">${escapeHtml(b.name)}<div class="finish-next-why">${escapeHtml(b.label)}</div></div><div class="finish-next-load">${escapeHtml(trimUnitNum(toDisplayWeight(b.weight)))} ${escapeHtml(weightUnit)}${b.reps != null ? ` × ${escapeHtml(String(b.reps))}` : ''}</div></div>`).join('') : '';
+  document.getElementById('recapBests').innerHTML = m.block ? (m.block.gains.length ? `<h3 class="finish-next-head">Biggest gains</h3>` + m.block.gains.map(gainRow).join('') : '') : m.bests.length ? `<h3 class="finish-next-head">New records</h3>` + m.bests.slice(0, 3).map(b => `<div class="finish-next-row"><div class="finish-next-name">${escapeHtml(b.name)}<div class="finish-next-why">${escapeHtml(b.label)}</div></div><div class="finish-next-load">${escapeHtml(trimUnitNum(toDisplayWeight(b.weight)))} ${escapeHtml(weightUnit)}${b.reps != null ? ` × ${escapeHtml(String(b.reps))}` : ''}</div></div>`).join('')
+    + (m.bests.length > 3 ? `<p class="finish-next-why recap-bests-more">and ${m.bests.length - 3} more</p>` : '') : ''; // v3.873 (BL-165)
   document.getElementById('recapNext').innerHTML = `<b>Next:</b> ${escapeHtml(m.next)}`;
   const shareBtn = document.getElementById('recapShare');
   const fresh = shareBtn.cloneNode(true);
