@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.867';
+const APP_VERSION = '3.868';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11043,6 +11043,9 @@ const WHATS_NEW = {
   ]},
   '3.867': { headline: 'No body-goal rows you didn\'t ask for', points: [
     'If you skipped the quick start, or answered it without choosing a body goal, gym programs added two "Toning Focus" rows anyway, and the quick start saved "Lean & Toned" as your goal. Now those rows appear only once you choose a body goal in Settings. If you were doing them and want them back, choose your goal there; what you logged is kept.',
+  ]},
+  '3.868': { headline: 'A deload week says one thing', points: [
+    'In a deload week, bodyweight and hold rows no longer suggest adding a rep or 5 seconds ("try 11 reps per set"), and the reps box shows last time\'s number instead. The week\'s advice is just to stop a few reps short.',
   ]},
 };
 
@@ -36649,7 +36652,9 @@ async function renderWorkout(){
       const tsCtx = topSingle ? {e1rmLb: rpeCtx.e1rm, exName: ex.name, bottomRep: parseBottomRep(ex.sets) || topRep, singleRpe, phase: peakPhase,
         lastSingleLb: ownPriorSingle != null ? Number(ownPriorSingle) : null, todaySingleLb: todaySingle != null ? Number(todaySingle) : null} : null;
       // v3.560 (BL-11): weightless rows progress by reps or seconds.
-      const repSug = suggestRepProgression(ownLogs[i], ex, activeProgram, (roundGroups.find(g => i >= g.start && i < g.start + g.size) || {}).kind); // v3.750 (BL-102)
+      // v3.868 (BL-162): none in a deload week, so no "try N reps per set" badge and no top + 1
+      // in the reps box; the week says one thing ("stop 3–4 reps short"). The ladder's down step stays.
+      const repSug = inDeloadWeek ? null : suggestRepProgression(ownLogs[i], ex, activeProgram, (roundGroups.find(g => i >= g.start && i < g.start + g.size) || {}).kind); // v3.750 (BL-102)
       const sourceNote = priorIsCrossProgram ? ` <span style="opacity:0.7; font-weight:400;">— ${escapeHtml(priorSourceLabel)}</span>` : '';
 
       // Progression badges, the warm-up ramp, and the volume/1RM summary are
@@ -36663,8 +36668,8 @@ async function renderWorkout(){
         : topSingle ? topSingleBadgeHtml(ex, tsCtx) : badgeInfo.html; // v3.763 (BL-41)
       const rung = ladderStep(ex, ownLogs[i], activeProgram, inDeloadWeek); // v3.766 (BL-44): name the next rung; v3.837 (BL-155): none up in a deload week
       if(!badge && rung) badge = `<div class="progress-badge">${escapeHtml(ladderStepWords(rung))}</div>`;
-      // v3.837 (BL-155): nor BL-11's "Ready for a harder variation" in a deload week.
-      if(!badge && repSug && !(inDeloadWeek && repSug.harder)) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
+      // v3.837 (BL-155): nor BL-11's "Ready for a harder variation" in a deload week (v3.868: repSug is null then).
+      if(!badge && repSug) badge = `<div class="progress-badge">${repSug.harder ? escapeHtml(repSug.words) : `Every set hit the top twice: try ${repSug.value} ${repSug.unit === 's' ? 's' : 'reps'} per set.`}</div>`;
       if(!badge && activeProgram === 'running') badge = runningProgressionBadge(ex, {week: mesoWeek, inDeloadWeek, longestM: runLongestM, prior}); // v3.578 (BL-43)
       // v3.767 (BL-45): a measured row's session average, and the quality stop.
       const measure = measureFieldFor(ex.name);

@@ -59,8 +59,10 @@ test('renderWorkout wiring: its one ladderStep call passes inDeloadWeek, and the
   const code = stripLineComments(indexOnly);
   const calls = [...code.matchAll(/(?<!function )\bladderStep\(([^)]*)\)/g)].map(m => m[1].trim());
   assert.deepStrictEqual(calls, ['ex, ownLogs[i], activeProgram, inDeloadWeek']);
-  assert.strictEqual((code.match(/if\(!badge && repSug && !\(inDeloadWeek && repSug\.harder\)\) badge =/g) || []).length, 1);
-  assert.strictEqual((code.match(/if\(!badge && repSug\) badge =/g) || []).length, 0, 'no unguarded copy left');
+  // v3.868 (BL-162): the whole suggestion is held back in a deload week, not only its harder half.
+  assert.strictEqual((code.match(/const repSug = inDeloadWeek \? null : suggestRepProgression\(/g) || []).length, 1);
+  assert.strictEqual((code.match(/if\(!badge && repSug\) badge =/g) || []).length, 1);
+  // (The old 'no unguarded copy left' check is gone: the guard is now on repSug itself, above.)
 });
 
 run();
