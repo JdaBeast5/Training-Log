@@ -9851,7 +9851,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
 
-### QA-5b: The sled's distance box counts in the prescription's unit
+### QA-5b: The sled's distance box counts in the prescription's unit — **done (v3.881, PR #523)**
 - **Why:** found building QA-MIN-A. A sled row ("Sled Push 4×20yd", "5×20m") has its own distance box, but that box counts in your distance unit (mi or km) and stores metres. So the prescription's 20 can't simply be prefilled: 20 there is 20 miles. Today the Reps box shows "20yd" as its placeholder, so people type the distance into Reps.
 - **Question for the owner (recommendation first):**
   - **(a) The distance box on a sled (and any row whose prescription names yd or m) counts in that unit and converts to metres on save (recommended).** It's prefilled with the prescription (20), and the Reps placeholder becomes a number. Stored data stays metres.
@@ -9859,6 +9859,18 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none (metres either way). **Effort:** S–M. **Visual:** yes.
 - **Owner's answer (2026-12-23, relayed):** (a), "Count in yd/m".
 - **Status:** ready. Build after QA-MIN-D.
+- **Built (v3.881):**
+  - Every row with its own distance box whose prescription names yd or m counts in that unit: the sleds, sprints, swim sets, 400 m repeats and rows. The set row, an added set, the inline logger and cover, the set sheet, the chip and aria labels, Exercise History and the Receipt all follow it.
+  - The ghost is the prescription's number, or last time's distance unless that's over 10× the prescription (an entry typed into the old mi box).
+  - The "Reps placeholder shows 20yd" line was stale: the Reps box already read "reps".
+- **Not built:** History's day cards still read these distances in mi or km (QA-5c).
+
+### QA-5c: History's day cards read a yd or m row in mi or km
+- **Why:** found in the QA-5b review. History's day cards and the History export show a 40 yd sprint as "0.02mi", because they have only the logged entry, not its prescription, and one name can be yd in one program and m in another ("Sled Push": Athletic 20 yd, Hyrox 20 m).
+- **Question for the owner (recommendation first):**
+  - **(a) Show a distance under 0.1 mi or km in m (or yd, in miles mode) (recommended).** It's one rule in one shared formatter. No stored data changes.
+  - **(b)** Store the unit with each set from now on (a stored-data change: needs the owner's Go).
+- **Status:** needs-owner.
 
 ### QA-MIN-B: Keyboard and screen-reader reach — **done (v3.878, PR #520), except QA-9 and the swap glyph's hit area (QA-9b)**
 - **Covers:** QA-8, QA-9, QA-10, QA-13 and QA-16.
@@ -9887,6 +9899,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Not built:** QA-9 and the swap glyph's hit area. See QA-9b.
 
 ### QA-9b: The exercise row's header: real buttons inside it
+- **Owner's answer (2026-12-23, relayed):** (a), "Own button at right": swap becomes its own full-size button at the row's right edge, and the chevron becomes the toggle button. He wants a contact sheet before approving the look. Build after QA-5b, before the design items.
 - **Why:** QA-9 (axe nested-interactive) and the rest of QA-13. Found building QA-MIN-B:
   - The swap glyph sits inline right after the name. A 44 px box around it covers the name's last letters, so a tap there would open Swap instead of the row. That is the regression the note at the swap listener records (from a real walkthrough). The code review caught it; it was taken out.
   - The row is a documented convention: `.exercise` is the `role=button` collapsible, and it wraps the real controls. CLAUDE.md says not to relitigate conventions, so changing that is the owner's call.
@@ -9895,7 +9908,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - **(b)** Keep the row as it is: no swap hit area, and the nested-interactive result stays.
 - **Risk:** medium: several suites read the row header's markup. Re-pin them, don't weaken them. **Effort:** M. **Visual:** yes (the swap glyph moves).
 - **Stored data:** none.
-- **Status:** needs-owner.
+- **Status:** ready (owner pick, 2026-12-23, relayed).
 
 ### QA-MIN-C: Profile and import say what happened — **done (v3.879, PR #521)**
 - **Covers:** QA-6 and QA-7.
@@ -9913,13 +9926,13 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
 - **Built (v3.879):** as written. A refused age leaves the form open with "Saved, but Age wasn't: enter 13 to 100." A second save now cancels the first one's 900 ms close timer (from the review). Two older suites pinned 0 as a valid age; both were re-pinned (`test-profile-age-validation.js`, `test-profile-save-zero-value.js`).
 
-### QA-7b: An age already stored outside 13 to 100
+### QA-7b: An age already stored outside 13 to 100 — **decided: (a) leave them (owner, 2026-12-23, relayed). Nothing to build.**
 - **Why:** found in the QA-MIN-C review. A profile saved before v3.879 can hold 0, 7 or 150. The form shows it, so every save says "Saved, but Age wasn't" until a real age is typed, and the stored value keeps feeding BMR until then.
 - **Question for the owner (recommendation first):**
   - **(a) Leave stored ages alone (recommended).** The message already tells the person what to fix, and nothing changes without them.
   - **(b)** A migration resets a stored age outside 13 to 100 to the default (30).
 - **Stored data:** (b) changes it and needs the owner's Go. (a) changes nothing.
-- **Status:** needs-owner.
+- **Status:** decided (a), no work.
 
 ### QA-MIN-D: The food row's chevron stays on its line — **done (v3.880, PR #522)**
 - **Covers:** QA-15, plus the design review's matching §3 nit.
