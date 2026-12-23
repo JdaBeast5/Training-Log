@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.864';
+const APP_VERSION = '3.865';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11035,6 +11035,9 @@ const WHATS_NEW = {
   '3.864': { headline: 'Rehab holds count reps', points: [
     'On the rehab programs, rows like "3×10 (5s hold)" and "3×15/leg (3s eccentric lower)" asked for seconds instead of reps. They now count the reps you were prescribed, and one tap logs them. The hold or tempo is still in the prescription.',
   ]},
+  '3.865': { headline: 'Updates never lose history on a full phone', points: [
+    'When an update reorganises saved history, it now checks that every copy really reached the phone\'s storage before it removes the old one. If the phone is full, it waits and tries again the next time you open the app, so nothing is lost.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11142,8 +11145,12 @@ let wallSquatMovePending = false; // v3.759 (BL-40): set by runMigrations, clear
 let bodyweightRebuildMovePending = false; // v3.778 (BL-119): set by runMigrations, cleared by finishBodyweightRebuildMove
 let bodyweight7MovePending = false; // v3.788 (BL-126): set by runMigrations, cleared by finishBodyweight7Move
 // The stamp a launch may write: held below each move still to run, so the
-// next launch retries it (v9: 8, v11: 10, v12: 11).
+// next launch retries it (v9: 8, v11: 10, v12: 11; v3.865: a spilled v3/v4/v7 move too).
+// v3.865 (ENG-2): the earliest v3, v4 or v7 move whose write only reached memory this
+// launch (0: none). Its source stayed; the stamp stays below it so the move runs again.
+let legacyMoveHeldAt = 0;
 function heldSchemaStamp(){
+  if(typeof legacyMoveHeldAt !== 'undefined' && legacyMoveHeldAt) return Math.min(SCHEMA_VERSION, legacyMoveHeldAt - 1); // typeof: suites extract this alone
   if(trailingSlotsMovePending) return Math.min(SCHEMA_VERSION, 8);
   if(variantKeysMovePending) return Math.min(SCHEMA_VERSION, 10);
   if(lowVariantsMovePending) return Math.min(SCHEMA_VERSION, 11);
@@ -11156,6 +11163,20 @@ function heldSchemaStamp(){
 }
 async function runMigrations(){
   let version = 0;
+  // v3.865 (ENG-2, owner's Go in the builder session): a write that only reached memory
+  // (storage full: set() returns {degraded:true} and doesn't throw) isn't a move. The
+  // source stays, and the stamp is held below that version (heldSchemaStamp) so the
+  // next launch runs the move again. Every migration here is idempotent (see below).
+  // A re-run never overwrites a destination already on disk: after a spill, it can hold
+  // sets logged since. The source then stays where it is, so nothing is lost either way.
+  const moveKey = async (from, to, value, v)=>{
+    let there = null;
+    try{ there = await window.storage.get(to); }catch(e){}
+    if(there && there.value != null) return;
+    const r = await window.storage.set(to, value);
+    if(r && r.degraded){ legacyMoveHeldAt = legacyMoveHeldAt ? Math.min(legacyMoveHeldAt, v) : v; return; }
+    await window.storage.delete(from);
+  };
   try{
     const res = await window.storage.get('meta:schemaVersion');
     if(res && res.value) version = Number(res.value);
@@ -11181,8 +11202,7 @@ async function runMigrations(){
           try{
             const item = await window.storage.get(key);
             if(item && item.value){
-              await window.storage.set(`ex:combat:kickboxing:${dayId}:${idx}`, item.value);
-              await window.storage.delete(key);
+              await moveKey(key, `ex:combat:kickboxing:${dayId}:${idx}`, item.value, 3);
             }
           }catch(e){}
         }
@@ -11198,8 +11218,7 @@ async function runMigrations(){
           try{
             const item = await window.storage.get(key);
             if(item && item.value){
-              await window.storage.set(`workout:${date}:combat:kickboxing:${dayId}`, item.value);
-              await window.storage.delete(key);
+              await moveKey(key, `workout:${date}:combat:kickboxing:${dayId}`, item.value, 3);
             }
           }catch(e){}
         }
@@ -11272,8 +11291,7 @@ async function runMigrations(){
                 const [, , dayId, idx] = parts;
                 newKey = `ex:medical:${newStyle}:${dayId}:${idx}`;
               } else continue; // already migrated / unrecognized shape
-              await window.storage.set(newKey, item.value);
-              await window.storage.delete(key);
+              await moveKey(key, newKey, item.value, 4);
             }catch(e){}
           }
         }
@@ -11295,22 +11313,21 @@ async function runMigrations(){
                 const [, date, , dayId] = parts;
                 newKey = `workout:${date}:medical:${newStyle}:${dayId}`;
               } else continue;
-              await window.storage.set(newKey, item.value);
-              await window.storage.delete(key);
+              await moveKey(key, newKey, item.value, 4);
             }catch(e){}
           }
         }
       }catch(e){}
       // day-order/active-day were per-program only (no style segment) —
       // just rename the program segment. If more than one legacy program
-      // had a saved order/day, last one processed wins; loadDayOrder()'s
+      // had a saved order/day, the first one processed wins (v3.865, moveKey never
+      // overwrites a destination; the others stay under their old keys); loadDayOrder()'s
       // length-guard means a mismatched leftover is silently ignored anyway.
       for(const prefix of ['day-order', 'active-day']){
         try{
           const res = await window.storage.get(`${prefix}:${oldProgram}`);
           if(res && res.value){
-            await window.storage.set(`${prefix}:medical`, res.value);
-            await window.storage.delete(`${prefix}:${oldProgram}`);
+            await moveKey(`${prefix}:${oldProgram}`, `${prefix}:medical`, res.value, 4);
           }
         }catch(e){}
       }
@@ -11442,8 +11459,7 @@ async function runMigrations(){
             try{
               const item = await window.storage.get(key);
               if(item && item.value){
-                await window.storage.set(`custom-ex:${program}:${CUSTOM_EX_DEFAULT_STYLE[program]}:${dayId}`, item.value);
-                await window.storage.delete(key);
+                await moveKey(key, `custom-ex:${program}:${CUSTOM_EX_DEFAULT_STYLE[program]}:${dayId}`, item.value, 7);
               }
             }catch(e){}
           }
@@ -11809,14 +11825,17 @@ async function relocateStampedEntries(scopes, backupKey){
   { const v = await get(backupKey); try{ backup = v ? JSON.parse(v) : {}; }catch(e){ backup = {}; } }
   for(const k of writes.keys()) if(!(k in backup)) backup[k] = original.has(k) ? original.get(k) : await get(k);
   try{
-    await window.storage.set(backupKey, JSON.stringify(backup));
-    if(await get(backupKey) == null) return false;
+    const saved = await window.storage.set(backupKey, JSON.stringify(backup));
+    // v3.865 (ENG-2): a backup that only reached memory isn't one (get() reads the spilled copy).
+    if(saved && saved.degraded || await get(backupKey) == null || typeof storageHealth !== 'undefined' && storageHealth.spilled.has(backupKey)) return false;
   }catch(e){ return false; }
-  // Destinations first, then sources, so an interrupted move never loses an entry.
+  // Destinations first, then sources, so an interrupted move never loses an entry. v3.865
+  // (ENG-2): a destination that only reached memory stops the move before any source is
+  // deleted; the move is still pending, so the next launch runs it again.
   const order = [...writes.keys()].sort((a, b)=> sources.has(a) - sources.has(b));
   for(const k of order){
     const v = writes.get(k);
-    try{ if(v == null) await window.storage.delete(k); else await window.storage.set(k, v); }catch(e){ return false; }
+    try{ if(v == null) await window.storage.delete(k); else { const r = await window.storage.set(k, v); if(r && r.degraded) return false; } }catch(e){ return false; }
   }
   return true;
 }
@@ -11957,14 +11976,17 @@ async function migrateVariantKeysV11(){
   { const v = await get(MIGRATION_BACKUP_V11_KEY); try{ backup = v ? JSON.parse(v) : {}; }catch(e){ backup = {}; } }
   for(const k of writes.keys()) if(!(k in backup)) backup[k] = original.has(k) ? original.get(k) : await get(k);
   try{
-    await window.storage.set(MIGRATION_BACKUP_V11_KEY, JSON.stringify(backup));
-    if(await get(MIGRATION_BACKUP_V11_KEY) == null) return false;
+    const saved = await window.storage.set(MIGRATION_BACKUP_V11_KEY, JSON.stringify(backup));
+    // v3.865 (ENG-2): a backup that only reached memory isn't one (get() reads the spilled copy).
+    if(saved && saved.degraded || await get(MIGRATION_BACKUP_V11_KEY) == null || typeof storageHealth !== 'undefined' && storageHealth.spilled.has(MIGRATION_BACKUP_V11_KEY)) return false;
   }catch(e){ return false; }
-  // Destinations first, then sources, so an interrupted move never loses an entry.
+  // Destinations first, then sources, so an interrupted move never loses an entry. v3.865
+  // (ENG-2): a destination that only reached memory stops the move before any source is
+  // deleted; the move is still pending, so the next launch runs it again.
   const order = [...writes.keys()].sort((a, b)=> sources.has(a) - sources.has(b));
   for(const k of order){
     const v = writes.get(k);
-    try{ if(v == null) await window.storage.delete(k); else await window.storage.set(k, v); }catch(e){ return false; }
+    try{ if(v == null) await window.storage.delete(k); else { const r = await window.storage.set(k, v); if(r && r.degraded) return false; } }catch(e){ return false; }
   }
   return true;
 }
@@ -12030,8 +12052,9 @@ async function migrateTrailingSlotsV9(){
   { const v = await get(MIGRATION_BACKUP_V9_KEY); try{ backup = v ? JSON.parse(v) : {}; }catch(e){ backup = {}; } }
   for(const step of plan){ const v = await get(step.src); if(v != null && !(step.src in backup)) backup[step.src] = v; }
   try{
-    await window.storage.set(MIGRATION_BACKUP_V9_KEY, JSON.stringify(backup));
-    if(await get(MIGRATION_BACKUP_V9_KEY) == null) return false;
+    const saved = await window.storage.set(MIGRATION_BACKUP_V9_KEY, JSON.stringify(backup));
+    // v3.865 (ENG-2): a backup that only reached memory isn't one (get() reads the spilled copy).
+    if(saved && saved.degraded || await get(MIGRATION_BACKUP_V9_KEY) == null || typeof storageHealth !== 'undefined' && storageHealth.spilled.has(MIGRATION_BACKUP_V9_KEY)) return false;
   }catch(e){ return false; }
 
   for(const step of plan){
@@ -12039,7 +12062,7 @@ async function migrateTrailingSlotsV9(){
       const raw = await get(step.src);
       if(raw == null) continue;
       if(step.kind === 'selection'){
-        if(await get(step.dst) == null) await window.storage.set(step.dst, raw);
+        if(await get(step.dst) == null){ const r = await window.storage.set(step.dst, raw); if(r && r.degraded) return false; } // v3.865 (ENG-2)
         await window.storage.delete(step.src);
         continue;
       }
@@ -12052,8 +12075,10 @@ async function migrateTrailingSlotsV9(){
       const others = src.filter(e=> e && !(e.n == null || slugifyExerciseName(e.n) === step.slug));
       const have = new Set(dst.map(e=> e && e.date));
       const merged = [...dst, ...mine.filter(e=> !have.has(e.date))].sort((a, b)=> a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-      await window.storage.set(step.dst, JSON.stringify(merged));
-      if(others.length) await window.storage.set(step.src, JSON.stringify(others));
+      // v3.865 (ENG-2): stop, before the source changes, if the merged list only reached memory.
+      const r = await window.storage.set(step.dst, JSON.stringify(merged));
+      if(r && r.degraded) return false;
+      if(others.length){ const r2 = await window.storage.set(step.src, JSON.stringify(others)); if(r2 && r2.degraded) return false; } // v3.865 (ENG-2)
       else await window.storage.delete(step.src);
     }catch(e){}
   }
