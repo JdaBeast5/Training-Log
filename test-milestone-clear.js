@@ -79,4 +79,67 @@ test('UXR-5 criterion 2: a tap on the banner (not Share) hides it; Share still o
   assert.strictEqual(r.afterTap, false, 'a tap elsewhere on it dismisses it');
 });
 
+// (A banner never starts while the pill is up: triggerCelebration waits for it. A pill can start under a banner.)
+for(const order of ['banner first', 'banner first, rest running'])
+test(`UXR-5 review: the banner and a showing Undo pill don't overlap (${order})`, async (assert)=>{
+  const r = await app({}, async page => {
+    await page.waitForFunction(() => document.body.classList.contains('cover-in-view'), null, {timeout: 5000}).catch(() => {});
+    return page.evaluate(async (order) => {
+      window.shareCelebrationCard = () => {}; document.getElementById('celebrateBanner').style.display = '';
+      const toast = () => showUndoToast('Logged Bench Press 185×5', () => {});
+      const banner = () => triggerCelebration('flame', '8-week streak', 'Eight weeks in a row', true, {kind: 'streak'});
+      if(/rest/.test(order)){ if(!restTimerEndsAt) startRestTimer(90); } else if(restTimerEndsAt) document.getElementById('restTimerClose').click();
+      await new Promise(r => setTimeout(r, 300));
+      if(order === 'toast first'){ toast(); await new Promise(r => setTimeout(r, 50)); banner(); } else { banner(); await new Promise(r => setTimeout(r, 50)); toast(); }
+      await new Promise(r => setTimeout(r, 400));
+      const a = document.getElementById('celebrateBanner').getBoundingClientRect(), b = document.getElementById('undoToast').getBoundingClientRect();
+      const log = document.getElementById('upNextLog').getBoundingClientRect(), hit = document.elementFromPoint(log.left + log.width / 2, log.top + log.height / 2);
+      return {up: document.getElementById('celebrateBanner').classList.contains('active') && document.getElementById('undoToast').classList.contains('active'),
+        overlap: a.top < b.bottom + 8 && a.bottom > b.top - 8 && a.left < b.right && a.right > b.left, onLog: !!hit && hit.closest('#upNextLog') !== null, a: [a.top, a.bottom], b: [b.top, b.bottom]};
+    }, order);
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.up, 'anchor: both are up');
+  assert.strictEqual(r.overlap, false, 'the banner sits clear of the Undo pill, 8 px apart');
+  assert.ok(r.onLog, 'Log set stays reachable');
+});
+test('UXR-5 review: the banner re-measures when the cover re-lays out (a rest starting)', async (assert)=>{
+  const r = await app({}, async page => {
+    await page.waitForFunction(() => document.body.classList.contains('cover-in-view'), null, {timeout: 5000}).catch(() => {});
+    return page.evaluate(async () => {
+      window.shareCelebrationCard = () => {}; document.getElementById('celebrateBanner').style.display = '';
+      if(restTimerEndsAt) document.getElementById('restTimerClose').click();
+      triggerCelebration('flame', '8-week streak', 'Eight weeks in a row', true, {kind: 'streak'});
+      await new Promise(r => setTimeout(r, 100));
+      const before = document.body.style.getPropertyValue('--celebrate-clear');
+      startRestTimer(90); await new Promise(r => setTimeout(r, 400));
+      const after = document.body.style.getPropertyValue('--celebrate-clear');
+      const a = document.getElementById('celebrateBanner').getBoundingClientRect();
+      const hits = [...document.querySelectorAll('#upNext button')].filter(el => !el.closest('[hidden]')).map(el => el.getBoundingClientRect()).filter(b => b.height > 0 && a.top < b.bottom && a.bottom > b.top && a.left < b.right && a.right > b.left).length;
+      return {before, after, hits, up: document.getElementById('celebrateBanner').classList.contains('active')};
+    });
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.up && r.before !== r.after, 'anchor: the rest moved the cover, and the banner with it');
+  assert.strictEqual(r.hits, 0, 'the banner covers none of the cover\'s buttons');
+});
+test('UXR-5 review: with no free slot over the cover (a short screen), the banner goes to the top', async (assert)=>{
+  const r = await app({width: 375}, async page => {
+    await page.setViewportSize({width: 375, height: 280}); await page.waitForTimeout(300);
+    return page.evaluate(async () => {
+      window.shareCelebrationCard = () => {}; document.getElementById('celebrateBanner').style.display = '';
+      document.getElementById('upNextLog').scrollIntoView({block: 'end'}); await new Promise(r => setTimeout(r, 300));
+      document.body.classList.add('cover-in-view'); // the cover is part-hidden at this height; the rule applies whenever it counts as in view
+      triggerCelebration('flame', '8-week streak', 'Eight weeks in a row', true, {kind: 'streak'});
+      await new Promise(r => setTimeout(r, 400));
+      const a = document.getElementById('celebrateBanner').getBoundingClientRect();
+      const log = document.getElementById('upNextLog').getBoundingClientRect(), hit = document.elementFromPoint(log.left + log.width / 2, log.top + log.height / 2);
+      return {top: document.body.classList.contains('celebrate-top'), bannerTop: Math.round(a.top), logOnScreen: log.top >= 0 && log.bottom <= innerHeight, onLog: !!hit && hit.closest('#upNextLog') !== null};
+    });
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.top && r.logOnScreen, 'anchor: no slot fits, and Log is on screen: ' + JSON.stringify(r));
+  assert.ok(r.bannerTop >= 0 && r.bannerTop < 80, 'the banner is at the top');
+  assert.ok(r.onLog, 'Log set stays reachable');
+});
 run();
