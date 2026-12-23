@@ -8593,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.884';
+const APP_VERSION = '3.885';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11120,6 +11120,9 @@ const WHATS_NEW = {
   ]},
   '3.884': { headline: 'Body goal: Not set', points: [
     'The body goal in your profile now starts at "Not set". Until you choose one, nothing adjusts your targets, program suggestions or coach for a goal you never picked. A goal you already saved stays.',
+  ]},
+  '3.885': { headline: 'Old sled and sprint distances read right', points: [
+    'Before v3.881 a sled or sprint distance box counted in miles, so 20 meant as 20 yards was saved as 20 miles. Those entries now show as the 20 you typed, in yards or metres, in the box, Exercise History and the Receipt. Nothing saved is changed.',
   ]},
 };
 
@@ -36999,7 +37002,7 @@ async function renderWorkout(){
             <div class="swipe-content set-row-content">
               <span class="set-num">${setIdx+1}</span>
               <span class="set-row-owner">${escapeHtml(ex.name)}</span>
-              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && !priorIsCrossProgram && toDisplayDistance(placeholderSet.distance, rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance(placeholderSet.distance, rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance(savedSet.distance, rowDistUnit)) : ''}">
+              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && !priorIsCrossProgram && toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(placeholderSet.distance, rowDist) : placeholderSet.distance), rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(placeholderSet.distance, rowDist) : placeholderSet.distance), rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(savedSet.distance, rowDist) : savedSet.distance), rowDistUnit)) : ''}">
               <span class="ex-x">@</span>` : ''}
               ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight${sugClass}" aria-label="Set ${setIdx+1} weight in ${weightUnit}${sugAria}" placeholder="${weightPlaceholder}" value="${savedSet && savedSet.weight!=null ? trimUnitNum(toDisplayWeight(savedSet.weight)) : ''}">
               <span class="ex-x">×</span>` : ''}
@@ -37025,7 +37028,7 @@ async function renderWorkout(){
       // Kept in step with refreshSessionSummary — this builds the summary on
       // first render, that one rebuilds it after each save, and the two must
       // agree or the line would change shape the moment you logged a set.
-      const todayDistance = todayEntry ? distanceOf(todayEntry) : 0;
+      const todayDistance = todayEntry ? (typeof shownDistanceOf === 'function' ? shownDistanceOf(todayEntry, rowDist) : distanceOf(todayEntry)) : 0; // v3.885: old mi-box entries read as typed
       const todayMinutes = todayEntry ? durationMinutesOf(todayEntry, ex) : null;
       const todayPace = todayDistance > 0 ? computePace(todayDistance, todayMinutes) : null;
       summaryHtml = (todayVolume>0 || todayDistance>0) ? `
@@ -38698,7 +38701,7 @@ function receiptItems(inputs, dateKey){
     let value = null, weighted = false;
     if(made.length){ weighted = true; const top = made.reduce((a, st) => Number(st.weight) > Number(a.weight) || (Number(st.weight) === Number(a.weight) && Number(st.reps) > Number(a.reps)) ? st : a);
       value = `${trimUnitNum(toDisplayWeight(Number(top.weight)))} × ${Number(top.reps)}`; }
-    else if(dist.length){ const pd = typeof prescribedDistance === 'function' && inp.ex ? prescribedDistance(inp.ex.sets) : null; value = fmtDistance(Math.max(...dist.map(st => Number(st.distance))), pd ? pd.unit : undefined); } // v3.881 (QA-5b): in the row's yd or m
+    else if(dist.length){ const pd = typeof prescribedDistance === 'function' && inp.ex ? prescribedDistance(inp.ex.sets) : null; value = fmtDistance(Math.max(...dist.map(st => Number(typeof shownMetres === 'function' ? shownMetres(st.distance, pd) : st.distance))), pd ? pd.unit : undefined); } // v3.885: old mi-box entries read as typed // v3.881 (QA-5b): in the row's yd or m
     else if(misses.length){ weighted = true; value = `${trimUnitNum(toDisplayWeight(Math.max(...misses.map(st => Number(st.weight)))))} × 0`; }
     else if(bw.length) value = `BW × ${Math.max(...bw.map(st => Number(st.reps)))}`;
     if(value) out.push(weighted ? {name: inp.ex.name, value, weighted} : {name: inp.ex.name, value});
@@ -42093,8 +42096,8 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
     const t = topSetOf(e);
     if(t && t.weight != null && (!best || t.weight > best.weight)) best = {...t, date: e.date};
   });
-  const totalDistance = sessions.reduce((sum,e)=> sum + distanceOf(e), 0);
   const hDist = typeof prescribedDistance === 'function' && ex ? prescribedDistance(ex.sets) : null; // v3.881 (QA-5b): the row's yd or m
+  const totalDistance = sessions.reduce((sum,e)=> sum + (typeof shownDistanceOf === 'function' ? shownDistanceOf(e, hDist) : distanceOf(e)), 0); // v3.885: old mi-box entries read as typed (typeof: suites extract this alone)
   const hU = hDist ? hDist.unit : distanceUnit;
 
   const statsHtml = `
@@ -42111,7 +42114,7 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
     const setsStr = (e.sets||[])
       .filter(s=> s.weight!=null || s.reps!=null || s.distance!=null)
       .map(s=>{
-        if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(s.distance, hU))}${hU}${s.reps!=null ? ' @ '+s.reps : ''}`;
+        if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(typeof shownMetres === 'function' ? shownMetres(s.distance, hDist) : s.distance, hU))}${hU}${s.reps!=null ? ' @ '+s.reps : ''}`;
         return `${s.weight!=null ? trimUnitNum(toDisplayWeight(s.weight)) : '—'}×${s.reps ?? '—'}`;
       }).join(', ');
     const vol = volumeOf(e, ex.name);
@@ -42391,10 +42394,10 @@ async function refreshSessionSummary(row, exIdx, ex){
   const todayVolume = todayEntry ? volumeOf(todayEntry, ex.name) : 0;
   const todayTop = todayEntry ? topSetOf(todayEntry) : null;
   const oneRM = todayTop ? estimated1RM(todayTop.weight, todayTop.reps, ex.name) : null;
-  const todayDistance = todayEntry ? distanceOf(todayEntry) : 0;
+  const sumDist = typeof prescribedDistance === 'function' && ex && isDistanceExercise(ex.name, ex.sets) ? prescribedDistance(ex.sets) : null;
+  const todayDistance = todayEntry ? (typeof shownDistanceOf === 'function' ? shownDistanceOf(todayEntry, sumDist) : distanceOf(todayEntry)) : 0; // v3.885: old mi-box entries read as typed
   const todayMinutes = todayEntry ? durationMinutesOf(todayEntry, ex) : null;
-  const pace = todayDistance > 0 ? computePace(todayDistance, todayMinutes) : null;
-  const sumDist = typeof prescribedDistance === 'function' && ex && isDistanceExercise(ex.name, ex.sets) ? prescribedDistance(ex.sets) : null; // v3.883: the row's yd or m, as its boxes (only a row that has them, as renderWorkout)
+  const pace = todayDistance > 0 ? computePace(todayDistance, todayMinutes) : null; // v3.883: the row's yd or m, as its boxes (only a row that has them, as renderWorkout)
 
   // Scoped by data-ex-idx: a superset pair's shared block can hold summaries
   // for TWO exercises after the one shared .sets-block — an unscoped lookup
@@ -42615,10 +42618,11 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       // slot's own last session, a distance over 10× its yd/m prescription (likely typed into
       // the old mi box: 20 → 32 km) is copied as the prescription; a borrowed entry from
       // another program is copied as it is (a real 400 m stays 400 m).
-      const pdSame = ownPrior && showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
+      const pdSame = showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
       for(let setIdx=0; setIdx<prior.sets.length; setIdx++){
         const s0 = prior.sets[setIdx];
-        const s = pdSame && s0 && s0.distance != null && toDisplayDistance(s0.distance, pdSame.unit) > pdSame.value * 10 ? {...s0, distance: toCanonicalMetres(pdSame.value, pdSame.unit)} : s0; // the ghost's number
+        const d1 = pdSame && s0 && s0.distance != null ? Number(shownMetres(s0.distance, pdSame)) : null; // v3.885: an old mi-box entry as typed (20 yd), as the ghost shows it
+        const s = d1 == null ? s0 : {...s0, distance: ownPrior && toDisplayDistance(d1, pdSame.unit) > pdSame.value * 10 ? toCanonicalMetres(pdSame.value, pdSame.unit) : d1}; // the ghost's number (the 10× fallback for this slot's own, as the ghost)
         // A cardio set may carry only a distance, so distance joins the
         // "is there anything worth copying?" test — otherwise Same as Last
         // would skip every run and swim in the log.
@@ -43434,6 +43438,21 @@ function prescribedDistance(setsStr){
   if(!m) return null;
   const raw = /^\d{1,3},\d{3}$/.test(m[1]) ? m[1].replace(',', '') : m[1].replace(',', '.');
   return {value: Number(raw), unit: /^y/i.test(m[2]) ? 'yd' : 'm'};
+}
+// v3.885 (owner: "Fix on display", 2026-12-23, relayed): before v3.881 a yd/m row's box
+// counted in miles, so 20 meant as 20 yd was stored as 20 mi (32,187 m). Shown, such a
+// distance is read as the number typed, in the prescription's unit. Display only: nothing
+// stored changes. It applies when the stored distance is over a mile and over 10× the
+// prescription, and the number typed is within 10× of it either way (a real 2,000 m, or a
+// borrowed 5,000 m on a 400 m row, stays as it is).
+function shownMetres(metres, pd){
+  const n = Number(metres);
+  if(!pd || !(n > M_PER_MI)) return metres;
+  const prescribedM = pd.value * metresPerDisplayUnit(pd.unit), typed = n / M_PER_MI;
+  return n > prescribedM * 10 && typed >= pd.value / 10 && typed <= pd.value * 10 ? typed * metresPerDisplayUnit(pd.unit) : metres;
+}
+function shownDistanceOf(entry, pd){ // v3.885: distanceOf, each set as shownMetres reads it
+  return pd ? (entry.sets||[]).reduce((t, st)=> t + (st.distance!=null ? Number(shownMetres(st.distance, pd)) : 0), 0) : distanceOf(entry);
 }
 
 // Two decimals: 0.1 mi is 160 m, which is too coarse for a track session, and
