@@ -10017,7 +10017,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - What really ran past 200 ms was the list rows' `cardRise`: rows built while the view was hidden, and rows its render rebuilds. Those are quieted (a pending rise is stripped on show, and `quietRowRise` covers two frames). A row added later still rises.
   - Timings: before, a 150 ms exit, then a 320 ms slide-in and 420 ms row rises, settling at 400–600 ms. After, a 140 ms fade, with nothing left by 200 ms after the tap's handler returns.
 
-### UXR-2: The Undo toast appears in place, and names a PR
+### UXR-2: The Undo toast appears in place, and names a PR — **done (v3.891, PR #533)**
 - **Why:**
   - After each set, the toast flies about 320 px up from the bottom, animating `bottom` with the spring overshoot. That's a CLS of 0.074 at 4× CPU.
   - A PR only shows as a small "PR" superscript in a chip.
@@ -10033,6 +10033,10 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet of rest after a PR at 402, 375 and 320.
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed). Build before UXR-8.
+- **Built (v3.891):**
+  - The toast enters with an opacity fade and an 8 px rise, and only its entrance leaves `bottom` out of the transition: once `.placed` it glides out of the cover's way again (UX-99).
+  - The record text is "Heaviest yet · …", the card's short form of `bestLabel`, built from the saved values. A record toast may wrap to two lines, is re-measured as it grows, and reverts if the set stops being a record.
+  - Measured: the first visible frame is 6 px from its final top (43 px before), with no layout shift.
 
 ### UXR-8: One motion vocabulary for sheets
 - **Why:** the vision's tokens exist (`--dur-sheet` 420 ms, `--ease-drawer`, about line 175), but nothing uses them. A count on v3.856: `--ease-drawer` 0, `--dur-sheet` 0, `--dur-ui` 1, `--ease-smooth` 202, `--ease-spring` 12. The set sheet rises on Material ease, and the other sheets bounce.
