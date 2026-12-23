@@ -9526,7 +9526,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Stored data:** none.
 - **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 2 of 7, one PR each, stacked in this order).
 
-### BL-163: Typing "ohp" or "rdl" finds the lift — **done (v3.871, PR pending)**
+### BL-163: Typing "ohp" or "rdl" finds the lift — **done (v3.871, PR #513)**
 - **Why:**
   - Every "add an exercise" box goes through `matchExerciseNames` (56728): the routine builder (19830), the add-exercise form (57353), Care, the coach and the parser's candidates (20651, 56848). It matches only word starts of library names.
   - The short names lifters type find nothing, measured at v3.856 against `content-exercises.js`: "ohp", "bss", "hlr", "skulls", "pullup", "chins", "farmers walk" and "military press" all return []. "rdl" returns only Single-Leg RDL, not Romanian Deadlift.
