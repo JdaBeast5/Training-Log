@@ -9860,7 +9860,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Owner's answer (2026-12-23, relayed):** (a), "Count in yd/m".
 - **Status:** ready. Build after QA-MIN-D.
 
-### QA-MIN-B: Keyboard and screen-reader reach — **done (v3.878), except QA-9 and the swap glyph's hit area (QA-9b)**
+### QA-MIN-B: Keyboard and screen-reader reach — **done (v3.878, PR #520), except QA-9 and the swap glyph's hit area (QA-9b)**
 - **Covers:** QA-8, QA-9, QA-10, QA-13 and QA-16.
 - **QA-8 (re-verified):** the food result row's add control is `<div class="fi-plus">` (about 48291). The meal-row one (about 46173) is already a named `<button>`. **Change:** make it the same button, with "Add {food} to the log".
 - **QA-9 (re-verified):**
