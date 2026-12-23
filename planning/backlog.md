@@ -10072,7 +10072,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed).
 
-### UXR-4: Swap the lift from the cover
+### UXR-4: Swap the lift from the cover — **done (v3.895, PR #537)**
 - **Why:** the cover has no swap. Swapping its lift takes a scroll of about 880 px and the list's 20×28 glyph.
 - **Change:**
   - The cover's exercise name becomes a button with the ⇄ glyph after it, and opens the existing swap sheet (`subModalOverlay`) for that row.

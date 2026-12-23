@@ -1119,6 +1119,12 @@
   .cover-note[hidden]{display:none;}
   .cover-lift{font-size:22px; font-weight:600; letter-spacing:-0.01em; line-height:1.2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .cover-of{font-size:var(--meta-on-spot); font-weight:600; white-space:nowrap;}
+  /* v3.895 (UXR-4): the name as the swap button; a 44 pt target that doesn't move the row. */
+  .cover-lift-swap{position:relative; z-index:1; display:inline-flex; align-items:center; gap:6px; max-width:100%; min-height:44px; margin-block:-9px; padding:0; border:0; background:none; font:inherit; color:inherit; letter-spacing:inherit; text-align:left; cursor:pointer;}
+  .cover-lift:has(.cover-lift-swap){overflow:visible;} /* the 44 pt target isn't clipped; the name inside ellipsizes */
+  .cover-lift-name{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .cover-lift-glyph{flex:0 0 auto; display:flex; opacity:0.7;}
+  .cover-lift-glyph > svg{display:block; width:18px; height:18px;}
   /* v3.669 (UX-70): "Target" over a numeral that is the prescription, not a set to log. */
   .cover-target-label{display:block; margin-top:10px; font-size:var(--meta-on-spot); font-weight:600;} /* the .cover-of style; no forced caps (test-label-floor) */
   .cover-target-label[hidden], .cover.is-rest .cover-target-label, .cover.is-done .cover-target-label, .cover.is-resting .cover-target-label{display:none;} /* v3.796 (UX-111): resting, the numeral it names is hidden */
@@ -8599,7 +8605,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.894';
+const APP_VERSION = '3.895';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11158,6 +11164,9 @@ const WHATS_NEW = {
   ]},
   '3.894': { headline: 'Streak banners stay off Log', points: [
     'A streak milestone\'s banner no longer covers Log set: it sits above the cover\'s buttons and the Undo pill, or at the top of a short screen. Tap it to put it away; Share still works.',
+  ]},
+  '3.895': { headline: 'Swap a lift from the cover', points: [
+    'The lift\'s name on Today\'s cover now opens its swap options, when it has any, so you no longer scroll down to the list to change it.',
   ]},
 };
 
@@ -37523,7 +37532,7 @@ function syncUndoToastClearance(el, prop, fallbackH){
     // Log drop (UX-104), so the pill steps over them too, into the free space above.
     const card = document.getElementById('upNext');
     // v3.894 (UXR-5, review): the streak banner steps over a showing Undo pill too (it sits on top, z 150).
-    const sel = (card && card.classList.contains('is-drop-offer') ? '#upNext button, #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button')
+    const sel = (card && card.classList.contains('is-drop-offer') ? '#upNext button:not(.cover-lift-swap), #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button:not(.cover-lift-swap)') // v3.895: the lift's name (UXR-4) isn't one of them
       + (propName === '--celebrate-clear' ? ', #undoToast.active' : '');
     const boxes = [...document.querySelectorAll(sel)].filter(el => !el.closest('[hidden]')).map(el => {
       const r = el.getBoundingClientRect();
@@ -40259,7 +40268,20 @@ function renderUpNext(){
     return;
   }
   document.getElementById('upNextLabel').textContent = `Set ${n.setNum} of ${n.setCount}`;
-  document.getElementById('upNextLift').textContent = n.name;
+  // v3.895 (UXR-4): a lift with swap options gets its name as a button, the swap glyph after
+  // it, that hands the tap to the list row's own swap button (the same sheet, the same write).
+  { const liftEl = document.getElementById('upNextLift'), swapSrc = nowRow && (nowRow.classList.contains('superset-member') || !nowRow.querySelector('.superset-member')) ? nowRow.querySelector('.ex-swap-btn') : null; // only the cover lift's own (a superset block without its member: none)
+    liftEl.textContent = '';
+    if(swapSrc){
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cover-lift-swap';
+      b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-controls', 'subModalOverlay');
+      const name = document.createElement('span'); name.className = 'cover-lift-name'; name.textContent = n.name;
+      const glyph = document.createElement('span'); glyph.className = 'cover-lift-glyph'; glyph.setAttribute('role', 'img'); glyph.setAttribute('aria-label', 'swap');
+      glyph.innerHTML = typeof icon === 'function' ? icon('swap') : '';
+      b.append(name, glyph);
+      b.addEventListener('click', ()=>{ if(swapSrc.isConnected) swapSrc.click(); });
+      liftEl.append(b);
+    } else liftEl.textContent = n.name; }
   syncStickyDayTitle(); // v3.605 (UX-24): "Set 3 of 6 · Bench Press"
   const exIdx = n.row.dataset.exIdx;
   const block = n.row.closest('.exercise-block');

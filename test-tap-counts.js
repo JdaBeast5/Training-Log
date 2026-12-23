@@ -38,7 +38,10 @@ const PARENT_TAPS = {logRecentFood: 1, logReadySet: 1,
   buildRoutine4x6: 40,
   // 2026-12-14 (v3.814, UX-116): a 3-workout PPL over 6 days (3 workouts of 6 lifts, each copied once as the same
   // workout) from "Build a new routine" to saved. A new action; the spec's ceiling is 40. Measured: 36.
-  buildWeekPPL: 40};
+  buildWeekPPL: 40,
+  // 2026-12-23 (v3.895, UXR-4): swapping the cover's lift. Before it: a scroll of about 880 px to the list's
+  // glyph, then the glyph and an option. Now the cover's name and an option: 2.
+  swapCoverLift: 2};
 
 function statement(startText){
   const i = src.indexOf(startText);
@@ -107,6 +110,37 @@ test('log the ready set: one tap on the cover\'s Log button commits exactly the 
   assert.ok(taps <= PARENT_TAPS.logReadySet, `taps ${taps} > parent ${PARENT_TAPS.logReadySet}`);
   if(withMoment) assert.ok(window.document.querySelector('#celebrateBanner.active'), 'anchor: a moment was showing');
   }
+});
+
+test('UXR-4: swapping the cover\'s lift takes 2 taps: its name, then an option (the real renderUpNext hands the tap to the row\'s swap button)', (assert)=>{
+  const FNS = ['escapeHtml', 'findNextSetRow', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText', 'setChipOwnerTag',
+    'renderSetChips', 'renderAllSetChips', 'commitSet', 'renderExerciseLogger', 'renderWarmupChips', 'trimUnitNum', 'parseTopRep', 'parseBottomRep',
+    'recommendNextSet', 'setSheetWeightStep', 'loadStepFor', 'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle',
+    'readSetLogger', 'logUpNext', 'setCoverAdjust', 'firstSetHint', 'targetRirLabel', 'getRepRangeTier'].map(f => extractFunction(src, f));
+  const row = i => `<div class="set-row" data-set-idx="${i}" data-ex-idx="0"><span class="set-row-owner">Bench Press</span>
+    <input class="ex-input ex-weight" placeholder="lb" value=""><input class="ex-input ex-reps" placeholder="reps" value=""><input class="ex-input ex-rpe" placeholder="RPE" value=""></div>`;
+  const list = `<div class="exercise-block"><div class="exercise"><input type="checkbox" data-idx="0"><div class="ex-name">Bench Press</div>
+    <button type="button" class="ex-swap-btn" aria-label="Swap Bench Press"></button><div class="ex-sets"><span>4×4-6</span></div></div><div class="set-chips" role="group"></div>
+    <div class="expand-wrap"><div><div class="sets-block">${row(0)}${row(1)}</div></div></div></div>`;
+  const cover = new JSDOM(html).window.document.getElementById('upNext').outerHTML;
+  const { window } = runJsdom(cover + `<div id="exerciseList">${list}</div><div id="subModalOptions"></div>`, `
+    var distanceUnit = 'km', weightUnit = 'lb', activeProgram = 'strength', exerciseDetailPinned = true, exerciseInfo = {};
+    function getEquipment(){ return {bar:45, plates:[45, 25, 10, 5, 2.5], dbIncrement:5}; }
+    function isBarbellExercise(){ return true; } function isDumbbellExercise(){ return false; }
+    function showUndoToast(){} function icon(){ return '<svg></svg>'; } function renderCoverBar(){} function renderExerciseDetailBar(){}`,
+    [...FNS,
+     // the list glyph's own handler, as renderWorkout binds it: it opens the sheet, whose option swaps the row
+     "window.__opened = 0; window.__swapped = null; document.querySelector('.ex-swap-btn').addEventListener('click', (e)=>{ e.stopPropagation(); window.__opened++;" +
+       " const o = document.createElement('div'); o.className = 'sub-option'; o.dataset.name = 'Incline DB Press'; o.addEventListener('click', ()=>{ window.__swapped = o.dataset.name; }); document.getElementById('subModalOptions').append(o); });",
+     'renderAllSetChips(); renderUpNext();']);
+  const name = window.document.querySelector('#upNextLift .cover-lift-swap');
+  assert.ok(name, 'anchor: the cover\'s name is a button for a lift with options');
+  let taps = 0;
+  name.click(); taps++;
+  assert.strictEqual(window.__opened, 1, 'the name opens the swap sheet, through the row\'s own swap button');
+  window.document.querySelector('#subModalOptions .sub-option').click(); taps++;
+  assert.strictEqual(window.__swapped, 'Incline DB Press', 'the option swaps the lift');
+  assert.ok(taps <= PARENT_TAPS.swapCoverLift, `swapCoverLift: ${taps} > ${PARENT_TAPS.swapCoverLift}`);
 });
 
 // v3.601 (UX-20): the date controls and the three header buttons move onto the
