@@ -9985,7 +9985,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.888):** the order wasn't `syncTodayChrome`. The absolute header's `right` offsets put Coach before Search (search 34px, coach 78px). They're swapped. test-tab-header and test-header-open-inset are re-pinned.
 
-### UXR-10: Log set without a forced layout
+### UXR-10: Log set without a forced layout — **done (v3.889)**
 - **Why:** `applyRestTimerCollapsedWidth` (about 39095) reads `offsetWidth` on every log: 18.7 ms of forced layout at 1× in a 45 ms tap. It measures the rest pill, which is hidden while the cover is in view.
 - **Change:** skip the measurement while `body.cover-in-view`, and measure on the next `requestAnimationFrame` when the pill shows.
 - **Acceptance criteria:**
@@ -9995,6 +9995,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low. **Effort:** S. **Visual:** none.
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Built (v3.889):** as written. The width was already cached once measured, so the cost fell on the first log of a session rather than on every log.
 
 ### UXR-1: Tab switches settle in under 200 ms
 - **Why:** `switchView` (about 50708) fades the old view out (150 ms), then the new one in with a slide (320 ms), and every `.card` restarts a 420 ms stagger. That's up to 61 animations at once on Food, settling at 400–600 ms. The vision (§3.8) says a 160 ms cross-fade with no slide.
