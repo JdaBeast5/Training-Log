@@ -1,5 +1,5 @@
 'use strict';
-// v3.892 (UXR-8, owner pick 2026-12-22, relayed): one motion vocabulary for sheets. The
+// v3.893 (UXR-8, owner pick 2026-12-22, relayed): one motion vocabulary for sheets. The
 // vision's tokens (--dur-sheet 420 ms, --ease-drawer) were unused; the set sheet rose on
 // Material ease and the others bounced on --ease-spring. Every bottom sheet now moves on
 // transform var(--dur-sheet) var(--ease-drawer), and --ease-spring is retired. Chromium.
@@ -72,6 +72,13 @@ test('UXR-8 criterion 1: no rule in the stylesheet uses var(--ease-spring), and 
 test('UXR-8 criterion 3: under Reduce Motion the sheets move instantly', async (assert)=>{
   const r = await app({}, probe);
   for(const x of r) assert.ok(parseFloat(x.dur) <= 0.01, x.sel + ': ' + x.dur);
+});
+
+test('UXR-8 review: the overlays that hold a sheet stay visible until its 420 ms close ends (their visibility waits --dur-sheet)', async (assert)=>{
+  const r = await app({motion: 'no-preference'}, page => page.evaluate(() => ['.sub-modal-overlay', '.settings-modal', '.coach-fab-modal', '.calendar-modal-overlay'].map(sel => {
+    const cs = getComputedStyle(document.querySelector(sel)), props = cs.transitionProperty.split(',').map(x => x.trim()), delays = cs.transitionDelay.split(',').map(x => x.trim());
+    return {sel, delay: delays[props.indexOf('visibility')]}; })));
+  for(const x of r) assert.strictEqual(x.delay, '0.42s', x.sel + ': ' + JSON.stringify(x));
 });
 
 run();

@@ -288,7 +288,7 @@
     --sheen:rgba(var(--surface-white-rgb),0.06);
     --sheen-strong:rgba(var(--surface-white-rgb),0.12);
     --ease-smooth:cubic-bezier(0.4,0,0.2,1);
-    /* --ease-spring retired in v3.892 (UXR-8): sheets use --ease-drawer, entrances and presses --ease-out. */
+    /* --ease-spring retired in v3.893 (UXR-8): sheets use --ease-drawer, entrances and presses --ease-out. */
     /* --ease-loop exists so the symmetric easing used by infinite
        breathing/shimmer/pulse animations is a deliberate, named choice
        rather than looking like a stray hand-written value. --ease-smooth is
@@ -838,7 +838,7 @@
     padding:8px 18px calc(18px + env(safe-area-inset-bottom, 0px));
     border-radius:28px 28px 0 0; border-top:1px solid var(--glass-hair);
     background:var(--surface-1);
-    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */ outline:none;
+    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.893 (UXR-8): the one sheet motion */ outline:none;
   }
   .set-sheet.open{transform:translateY(0);}
   .set-sheet-grab{width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),.25); margin:0 auto 6px;}
@@ -1730,7 +1730,7 @@
     position:fixed; inset:0; background:rgba(var(--overlay-black-rgb),0.6);
     z-index:120; display:flex; align-items:flex-end; justify-content:center;
     opacity:0; visibility:hidden; pointer-events:none;
-    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear 0.25s;
+    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear var(--dur-sheet); /* v3.893 (UXR-8): hidden after the sheet's 420 ms close, not at 250 ms */
   }
   .sub-modal-overlay.active{
     opacity:1; visibility:visible; pointer-events:auto;
@@ -1744,7 +1744,7 @@
     border-top-left-radius:var(--radius-lg); border-top-right-radius:var(--radius-lg);
     padding:20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.03) inset, 0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6); /* v3.697 (UX-57): the plate-blue halo layer is gone */
-    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
+    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.893 (UXR-8): the one sheet motion */
     max-height:80vh; overflow-y:auto;
   }
   .sub-modal-sheet::before{
@@ -2464,7 +2464,7 @@
     position:fixed; inset:0; z-index:120;
     display:flex; align-items:flex-start; justify-content:flex-end;
     opacity:0; visibility:hidden; pointer-events:none;
-    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear 0.25s;
+    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear var(--dur-sheet); /* v3.893 (UXR-8): hidden after the sheet's 420 ms close, not at 250 ms */
   }
   .settings-modal.active{
     opacity:1; visibility:visible; pointer-events:auto;
@@ -2504,7 +2504,7 @@
       margin:0; width:100%; max-height:88vh; border-radius:28px 28px 0 0; border-bottom:0;
       padding:8px 18px calc(16px + env(safe-area-inset-bottom, 0px));
       transform:translateY(100%); transform-origin:bottom center;
-      transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
+      transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.893 (UXR-8): the one sheet motion */
     }
     .settings-modal.active .settings-panel{transform:translateY(0);}
     .settings-panel::before{content:''; display:block; flex:0 0 auto; width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),0.25); margin:0 auto 6px;}
@@ -3295,7 +3295,7 @@
     position:fixed; inset:0; z-index:120; /* v3.696 (UX-56): the sheets' layer (.sub-modal-overlay), over the tab bar */
     display:flex; align-items:flex-end; justify-content:center; /* v3.696 (UX-56): a bottom sheet, centred, not a corner card */
     opacity:0; visibility:hidden; pointer-events:none;
-    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear 0.25s;
+    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear var(--dur-sheet); /* v3.893 (UXR-8): hidden after the sheet's 420 ms close, not at 250 ms */
   }
   .coach-fab-modal.active{
     opacity:1; visibility:visible; pointer-events:auto;
@@ -3318,7 +3318,7 @@
     padding:24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     box-shadow:0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6);
     transform:translateY(100%);
-    transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
+    transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.893 (UXR-8): the one sheet motion */
   }
   .coach-fab-panel::before{content:''; position:absolute; top:8px; left:50%; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:var(--rule-strong);} /* the grabber */
   .coach-fab-modal.active .coach-fab-panel{transform:translateY(0);}
@@ -4056,7 +4056,7 @@
     position:fixed; inset:0; background:rgba(var(--overlay-black-rgb),0.6);
     z-index:120; display:flex; align-items:flex-end; justify-content:center;
     opacity:0; visibility:hidden; pointer-events:none;
-    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear 0.25s;
+    transition:opacity 0.25s var(--ease-smooth), visibility 0s linear var(--dur-sheet); /* v3.893 (UXR-8): hidden after the sheet's 420 ms close, not at 250 ms */
   }
   .calendar-modal-overlay.active{
     opacity:1; visibility:visible; pointer-events:auto;
@@ -4070,7 +4070,7 @@
     border-top-left-radius:var(--radius-lg); border-top-right-radius:var(--radius-lg);
     padding:18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
     box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.03) inset, 0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6); /* v3.697 (UX-57): the plate-blue halo layer is gone */
-    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
+    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.893 (UXR-8): the one sheet motion */
   }
   .calendar-modal-sheet::before{
     content:''; position:absolute; top:0; left:14px; right:14px; height:1px;
@@ -8593,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.892';
+const APP_VERSION = '3.893';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11147,7 +11147,7 @@ const WHATS_NEW = {
     'The Undo message no longer slides up if your phone is slow to start the rest after a set; it takes its place at once. It still glides out of the way when you scroll.',
     'A record\'s message goes away if you clear that set.',
   ]},
-  '3.892': { headline: 'Sheets move as one', points: [
+  '3.893': { headline: 'Sheets move as one', points: [
     'Every sheet that slides up (the set sheet, Swap, More, the calendar, Coach and Settings) now moves the same way: a smooth glide in, with no bounce.',
   ]},
 };
