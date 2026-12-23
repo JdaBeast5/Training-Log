@@ -10059,7 +10059,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - The routine builder's sheet has no transition and was left as it is.
   - The review-animations skill isn't installed, so the code-review skill ran instead.
 
-### UXR-5: The streak milestone never covers Log, and a tap dismisses it
+### UXR-5: The streak milestone never covers Log, and a tap dismisses it — **done (v3.894, PR #536)**
 - **Why:** on a milestone week's first open, `#celebrateBanner` (about 8008) covers the cover's Log set for about 5 s. It has no dismiss, only Share.
 - **Change:**
   - A tap on the banner outside Share dismisses it.

@@ -2095,6 +2095,12 @@
     transition:opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
   }
   .celebrate-banner.active{transform:none; opacity:1; pointer-events:auto; transition:opacity 220ms var(--ease-out), transform 220ms var(--ease-out);}
+  /* v3.894 (UXR-5): with the cover in view it sits clear of the cover's buttons, by the
+     toast's lowest-free-slot rule (syncCelebrateClearance sets --celebrate-clear); a tap dismisses it. */
+  body.cover-in-view .celebrate-banner{bottom:var(--celebrate-clear, calc(var(--above-bar) + 12px)); cursor:pointer;}
+  /* No free slot over the cover (a short screen): the top, coming down rather than up. */
+  body.cover-in-view.celebrate-top .celebrate-banner{bottom:auto; top:calc(env(safe-area-inset-top, 0px) + 12px);}
+  body.cover-in-view.celebrate-top .celebrate-banner:not(.active){transform:translateY(-12px);}
   body.day-red .celebrate-banner{--spot-ink:var(--block-on-red);}
   body.day-green .celebrate-banner{--spot-ink:var(--block-on-green);}
   body.day-yellow .celebrate-banner{--spot-ink:var(--block-on-yellow);}
@@ -8593,7 +8599,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.893';
+const APP_VERSION = '3.894';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11149,6 +11155,9 @@ const WHATS_NEW = {
   ]},
   '3.893': { headline: 'Sheets move as one', points: [
     'Every sheet that slides up (the set sheet, Swap, More, the calendar, Coach and Settings) now moves the same way: a smooth glide in, with no bounce.',
+  ]},
+  '3.894': { headline: 'Streak banners stay off Log', points: [
+    'A streak milestone\'s banner no longer covers Log set: it sits above the cover\'s buttons and the Undo pill, or at the top of a short screen. Tap it to put it away; Share still works.',
   ]},
 };
 
@@ -37500,19 +37509,29 @@ let undoToastSetRow = null; // v3.891 (UXR-2): the set row the showing toast is 
 // --undo-clear on <body> (the distance from the screen's foot); with no
 // control in the way, or no free slot, the property is removed and the pill
 // keeps its place. Controls hidden or off screen don't count.
-function syncUndoToastClearance(){
-  const toast = document.getElementById('undoToast');
-  let clear = null;
+// v3.894 (UXR-5): the milestone banner uses the same search, passing its own element, the
+// property it reads (--celebrate-clear) and its usual height; the defaults are the toast's.
+function syncUndoToastClearance(el, prop, fallbackH){
+  const toast = (el && el.nodeType === 1) ? el : document.getElementById('undoToast'), propName = prop || '--undo-clear'; // an element only (never a timer's argument)
+  let clear = null, noRoom = false;
   if(toast && document.body.classList.contains('cover-in-view')){
-    const H = window.innerHeight, h = toast.offsetHeight || 46;
+    const H = window.innerHeight, h = toast.offsetHeight || fallbackH || 46;
     const bar = document.querySelector('.nav-pills'), barTop = bar ? bar.getBoundingClientRect().top : H;
     const start = (barTop > H / 2 && barTop < H ? barTop : H) - 12;
     const tr = toast.getBoundingClientRect(), across = tr.width > 0 ? [tr.left, tr.right] : [-Infinity, Infinity];
     // v3.781: while a drop is offered, its cue, weight and lift name sit right above
     // Log drop (UX-104), so the pill steps over them too, into the free space above.
     const card = document.getElementById('upNext');
-    const sel = card && card.classList.contains('is-drop-offer') ? '#upNext button, #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button';
-    const boxes = [...document.querySelectorAll(sel)].filter(el => !el.closest('[hidden]')).map(el => el.getBoundingClientRect())
+    // v3.894 (UXR-5, review): the streak banner steps over a showing Undo pill too (it sits on top, z 150).
+    const sel = (card && card.classList.contains('is-drop-offer') ? '#upNext button, #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button')
+      + (propName === '--celebrate-clear' ? ', #undoToast.active' : '');
+    const boxes = [...document.querySelectorAll(sel)].filter(el => !el.closest('[hidden]')).map(el => {
+      const r = el.getBoundingClientRect();
+      if(el.id !== 'undoToast') return r;
+      // The pill where it rests, not mid-rise (its 8 px entrance transform), from its bottom and height.
+      const b = H - (parseFloat(getComputedStyle(el).bottom) || 0);
+      return {top: b - el.offsetHeight, bottom: b, left: r.left, right: r.right, height: el.offsetHeight};
+    })
       .filter(r => r.height > 0 && r.bottom > 0 && r.top < H && r.right > across[0] && r.left < across[1]);
     let bottom = start;
     for(let i = 0; i < boxes.length; i++){
@@ -37520,16 +37539,28 @@ function syncUndoToastClearance(){
       if(!hit.length) break;
       bottom = Math.min(...hit.map(r => r.top)) - 8;
     }
-    if(bottom !== start && bottom - h >= 0) clear = Math.round(H - bottom);
+    // The banner keeps 12 px off the top edge (its own top fallback's gap); the pill may touch it.
+    if(bottom !== start && bottom - h >= (propName === '--celebrate-clear' ? 12 : 0)) clear = Math.round(H - bottom);
+    else if(bottom !== start) noRoom = true; // something's in the way and no slot above it fits
   }
-  if(clear == null) document.body.style.removeProperty('--undo-clear');
-  else document.body.style.setProperty('--undo-clear', clear + 'px');
+  if(clear == null) document.body.style.removeProperty(propName);
+  else document.body.style.setProperty(propName, clear + 'px');
+  return noRoom;
 }
+// v3.894 (UXR-5): the banner takes the same lowest free slot; with none (a short screen), the top.
+function syncCelebrateClearance(){
+  const noRoom = syncUndoToastClearance(document.getElementById('celebrateBanner'), '--celebrate-clear', 120);
+  document.body.classList.toggle('celebrate-top', noRoom === true);
+}
+// Measure the banner again while it's up (the cover or the Undo pill under it moved).
+function syncCelebrateIfUp(){ if(typeof syncCelebrateClearance === 'function' && document.querySelector('#celebrateBanner.active')) syncCelebrateClearance(); }
 // Scrolling moves the cover under the pill: measure again while it's up
 // (capture, so a pane's own scroll counts too, unfolded).
 document.addEventListener('scroll', ()=>{
   const toast = document.getElementById('undoToast');
   if(toast && toast.classList.contains('active')) syncUndoToastClearance();
+  const cb = document.getElementById('celebrateBanner'); // v3.894 (UXR-5)
+  if(cb && cb.classList.contains('active')) syncCelebrateClearance();
 }, {passive: true, capture: true});
 // v3.892 (UXR-2 follow-up): the person scrolling (a touch drag or a wheel, not a scroll the
 // page makes itself, like the keyboard closing) is when the toast glides out of the cover's
@@ -37560,7 +37591,7 @@ function showUndoToast(message, undoFn){
   // after this returns: measure again once it has. v3.891 (UXR-2): bottom doesn't
   // transition until .placed, so that re-measure lands before the fade shows it.
   if(!wasShowing) toast.classList.remove('placed');
-  setTimeout(syncUndoToastClearance, 0);
+  setTimeout(()=>{ syncUndoToastClearance(); if(typeof syncCelebrateIfUp === 'function') syncCelebrateIfUp(); }, 0); // v3.894: a banner up steps over it
 
   const hide = ()=>{ toast.classList.remove('active', 'placed'); if(typeof undoToastSetRow !== 'undefined') undoToastSetRow = null; }; // v3.891: the record link goes with it
   const onClick = async ()=>{
@@ -37660,6 +37691,12 @@ document.addEventListener('click', (e)=>{
 // v3.665 (BL-82): lifts whose PR has had its one moment this session (an
 // exKey plus the date). In memory only.
 const prCelebrated = new Set();
+// v3.894 (UXR-5): a tap on the banner, anywhere but Share, dismisses it.
+document.getElementById('celebrateBanner').addEventListener('click', (e)=>{
+  if(e.target.closest && e.target.closest('.celebrate-share-btn')) return;
+  if(celebrateTimeout) clearTimeout(celebrateTimeout);
+  e.currentTarget.classList.remove('active');
+});
 function triggerCelebration(iconName, text, sub, big, shareData){
   const banner = document.getElementById('celebrateBanner');
   // v3.665 (BL-82): never over Undo or the finish sheet (its Share). Held,
@@ -37699,6 +37736,7 @@ function triggerCelebration(iconName, text, sub, big, shareData){
 
   if(celebrateTimeout) clearTimeout(celebrateTimeout);
   banner.classList.toggle('big', !!big);
+  if(typeof syncCelebrateClearance === 'function'){ syncCelebrateClearance(); setTimeout(syncCelebrateClearance, 0); } // v3.894 (UXR-5): clear of the cover's buttons
   banner.classList.add('active');
   // Longer hold when there's something to tap — 2.8s was tuned for a glance,
   // not for finding and pressing a button. Dismissal is still automatic
@@ -40693,6 +40731,7 @@ function syncCoverRest(){
   // move its buttons; the Undo toast takes its slot again then, however slow the save was.
   // It snaps (.placed, the glide, only comes with a scroll).
   if(changed && typeof syncUndoToastClearance === 'function' && document.querySelector('#undoToast.active')) syncUndoToastClearance();
+  if(changed && typeof syncCelebrateIfUp === 'function') syncCelebrateIfUp(); // v3.894 (UXR-5)
   // v3.748 (UX-94): a round group's rest names the round it leads to.
   { const lbl = box.querySelector('.cover-rest-label'), tier = document.getElementById('restTimerPanelTier');
     if(lbl) lbl.textContent = tier && /^Rest before round \d+$/.test(tier.textContent) ? tier.textContent : 'Rest'; }
@@ -41916,6 +41955,7 @@ if(typeof wireHoldRepeat === 'function') wireHoldRepeat(document.getElementById(
     // v3.889 (UXR-10): the pill's width, skipped while the cover hid it, once it can show.
     if(!document.body.classList.contains('cover-in-view') && typeof applyRestTimerCollapsedWidth === 'function' && typeof restTimerCollapsedWidth !== 'undefined' && restTimerCollapsedWidth == null && document.querySelector('#restTimer.active')) requestAnimationFrame(applyRestTimerCollapsedWidth); // typeof: suites extract this alone
     if(document.querySelector('#undoToast.active')) syncUndoToastClearance(); // v3.731 (UX-99): while the pill is up
+    if(typeof syncCelebrateIfUp === 'function') syncCelebrateIfUp(); // v3.894 (UXR-5)
   }, {threshold: [0, 0.25]}).observe(card);
 })();
 (function watchRestForCover(){
@@ -42854,7 +42894,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
           const tt = document.getElementById('undoToastText');
           const saved = {weight: weightValRaw, reps: rInput.value, distance: dInput ? dInput.value : ''}; // the values just saved, not the toast's old text
           // The short form ("Heaviest yet", as the card says) so the set itself fits; it may wrap to two lines (.is-record).
-          if(tt){ tt.textContent = `${bestLabel(typeof carryRecordType === 'function' ? carryRecordType(ex.name) : 'weight').replace('Heaviest weight yet', 'Heaviest yet')} · ${ex.name} ${setChipLabel(saved, setRow)}`; document.getElementById('undoToast').classList.add('is-record'); syncUndoToastClearance(); } // re-measured: it's wider and may be two lines
+          if(tt){ tt.textContent = `${bestLabel(typeof carryRecordType === 'function' ? carryRecordType(ex.name) : 'weight').replace('Heaviest weight yet', 'Heaviest yet')} · ${ex.name} ${setChipLabel(saved, setRow)}`; document.getElementById('undoToast').classList.add('is-record'); syncUndoToastClearance(); if(typeof syncCelebrateIfUp === 'function') syncCelebrateIfUp(); } // re-measured: it's wider and may be two lines
         }
         // While today's session is under way the mark is the moment (the
         // finish sheet shows today's records). A backdated PR celebrates,
@@ -42876,7 +42916,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
           const verb = ((ut._baseText || '').match(/^(Logged|Updated) /) || [, 'Logged'])[1];
           ut.classList.remove('is-record');
           document.getElementById('undoToastText').textContent = `${verb} ${ex.name} ${setChipLabel({weight: weightValRaw, reps: rInput.value, distance: dInput ? dInput.value : ''}, setRow)}`;
-          syncUndoToastClearance();
+          syncUndoToastClearance(); if(typeof syncCelebrateIfUp === 'function') syncCelebrateIfUp();
         }
         // v3.422: the drawn check (was the ✓ glyph).
         statusEl.innerHTML = icon('check');
