@@ -9546,7 +9546,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Stored data:** none.
 - **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 3 of 7, one PR each, stacked in this order).
 
-### BL-164: Weekly set changes leave speed and technique work alone
+### BL-164: Weekly set changes leave speed and technique work alone — **done (v3.872, PR pending)**
 - **Why:**
   - BL-20's set autoregulation (`applyMuscleSetAdjust`, 33109) adds or removes sets on "each muscle's first primary exercise of the day". It skips warm-ups and cool-downs but not technique work.
   - On Powerlifting's Speed & Technique day (`index.html:22649–22655`: Squat (Speed) 6×3, Bench Press (Speed) 6×3, Deadlift (Light/Technique) 4×2), those rows are the day's first quads, chest and hamstring rows in `EXERCISE_MUSCLES` (58880). So "+1 set: every quads set hit its target" lands on Squat (Speed), and a fall takes a set off it.
