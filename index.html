@@ -11115,7 +11115,7 @@ const WHATS_NEW = {
   ]},
   '3.883': { headline: 'Yards and metres, all the way through', points: [
     'A sled or sprint row\'s Distance line now reads in yards or metres too, like its boxes.',
-    'Same as Last Time no longer copies a distance typed into the old miles box (20 meaning 20 yards was saved as 20 miles) from this exercise\'s own last session.',
+    'Same as Last Time no longer copies a distance typed into the old miles box (20 meaning 20 yards was saved as 20 miles) from this exercise\'s own last session. It copies what the box shows as its hint.',
     'A plan written as "1×10,000m" reads ten thousand metres.',
   ]},
 };
@@ -42585,7 +42585,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         if(item && item.value) log = entriesForExercise(JSON.parse(item.value), ex.name); // v3.535 (BL-51)
       }catch(e){ log = []; }
       let prior = [...log].filter(e=>e.date!==selectedLogDate).sort((a,b)=> new Date(b.date+'T00:00:00')-new Date(a.date+'T00:00:00'))[0];
-      const ownPrior = !!prior; // v3.883: the 10× rule below is for this slot's own last session
+      const ownPrior = !!prior; // v3.883: the 10× rule below is for this slot's own last session, as the ghost's
       if(!prior){
         // Nothing logged at this exact slot — fall back to the same lift's
         // most recent session anywhere else in the app (typically a
@@ -42606,12 +42606,14 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         prior = fallbackEntry;
       }
       if(!prior) return;
-      // v3.883 (QA-5b review): a distance over 10× a yd/m prescription is one typed into
-      // the old mi box (20 → 32 km); it isn't copied, as the box's ghost skips it.
-      const pdSame = ownPrior && showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null; // not a borrowed entry from another program
+      // v3.883 (QA-5b review): Same as Last copies what the box's ghost previews. In this
+      // slot's own last session, a distance over 10× its yd/m prescription (likely typed into
+      // the old mi box: 20 → 32 km) is copied as the prescription; a borrowed entry from
+      // another program is copied as it is (a real 400 m stays 400 m).
+      const pdSame = ownPrior && showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
       for(let setIdx=0; setIdx<prior.sets.length; setIdx++){
         const s0 = prior.sets[setIdx];
-        const s = pdSame && s0 && s0.distance != null && toDisplayDistance(s0.distance, pdSame.unit) > pdSame.value * 10 ? {...s0, distance: null} : s0;
+        const s = pdSame && s0 && s0.distance != null && toDisplayDistance(s0.distance, pdSame.unit) > pdSame.value * 10 ? {...s0, distance: toCanonicalMetres(pdSame.value, pdSame.unit)} : s0; // the ghost's number
         // A cardio set may carry only a distance, so distance joins the
         // "is there anything worth copying?" test — otherwise Same as Last
         // would skip every run and swim in the log.
@@ -43423,9 +43425,9 @@ function metresPerDisplayUnit(unit){
 function prescribedDistance(setsStr){
   const str = String(setsStr || '');
   if(/\breps?\b/i.test(str)) return null;
-  const m = /(?:^|×|\d\s*[xX])\s*(\d{1,3}(?:,\d{3})+|\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(yd|yards?|m|met(?:er|re)s?)\b/i.exec(str);
+  const m = /(?:^|×|\d\s*[xX])\s*(\d{1,3},\d{3}(?![,\d])|\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(yd|yards?|m|met(?:er|re)s?)\b/i.exec(str);
   if(!m) return null;
-  const raw = /^\d{1,3}(?:,\d{3})+$/.test(m[1]) ? m[1].replace(/,/g, '') : m[1].replace(',', '.');
+  const raw = /^\d{1,3},\d{3}$/.test(m[1]) ? m[1].replace(',', '') : m[1].replace(',', '.');
   return {value: Number(raw), unit: /^y/i.test(m[2]) ? 'yd' : 'm'};
 }
 
