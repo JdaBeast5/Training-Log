@@ -105,7 +105,9 @@ test('criterion 4: a profile saved with bodyGoal "", after the real loadProfile 
   const w = page({'user-profile': JSON.stringify({name: 'Sam', gender: 'male', bodyGoal: ''})});
   await w.eval('loadProfile()');
   w.eval('populateProfileForm()');
-  assert.ok(w.eval('userProfile.bodyGoal') !== '', 'anchor: the form filled a default in memory (' + w.eval('userProfile.bodyGoal') + ')');
+  // v3.884 (QA-BG) re-pin: the form no longer fills a default in memory; its menu shows "Not set".
+  assert.strictEqual(w.eval('userProfile.bodyGoal'), '', 'no default filled in memory');
+  assert.strictEqual(w.eval("document.getElementById('pfBodyGoal').value"), '', 'the menu shows "Not set"');
   assert.strictEqual(w.eval('focusBodyGoalFor("bodyweight")'), '');
   const rows = json(w, `${DAYS}('bodyweight').flatMap(([, d]) => getBodyGoalFocusExercises(focusBodyGoalFor('bodyweight'), 'bodyweight', d))`);
   assert.deepStrictEqual(rows, []);
