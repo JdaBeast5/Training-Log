@@ -522,7 +522,7 @@
        waiting to see if a tap is really a double-tap-to-zoom. This is the
        single biggest perceived-responsiveness win available here; every
        button in the app was paying that delay. */
-  button, .tab, [role="button"], summary, label, select{
+  button, .tab, [role="button"], summary, label, select, .exercise{ /* v3.882 (QA-9b): .exercise left [role=button] but is still a tap target */
     -webkit-tap-highlight-color:transparent;
     touch-action:manipulation;
   }
