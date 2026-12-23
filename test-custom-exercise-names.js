@@ -45,7 +45,7 @@ const CHUNKS = [
   extractConst(src, 'exerciseInfo'), 'let _exNameIndex = null;',
   ...['EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS', 'EXERCISE_NAME_ALIASES', 'COMPOUND_CATEGORIES', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES',
     'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'EXERCISE_ALIASES', 'EXERCISE_TYPED_TOKENS' /* v3.871 (BL-163) */].map(c => extractConst(src, c)),
-  ...['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'closeExerciseSuggest', 'wireExerciseSuggest', 'escapeHtml',
+  ...['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'rtSingular', 'rtKey' /* v3.871 (BL-163) */, 'closeExerciseSuggest', 'wireExerciseSuggest', 'escapeHtml',
     'hasNumericSetPrefix' /* 2026-11-30 (v3.707, BL-91): the submit handler checks the sets */, 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'getRepRangeTier', 'targetRirLabel']
     .map(f => extractFunction(src, f)),
 ].join('\n');
@@ -246,6 +246,15 @@ test('BL-163 review: a library name typed in full comes first ("cable row" stays
   assert.ok(!m('bike', 6, true).includes('Endurance Ride (Zone 2)'), 'no related lead in plain mode');
   assert.deepStrictEqual(m('bw', 6, true), [], 'bw is no token in plain mode');
   assert.deepStrictEqual(m('ohp', 6, true), [], 'no alias in plain mode');
+});
+
+test('BL-163 review: plurals and apostrophes read as the import parser reads the table ("push ups", "Farmer\'s walk", "rdls", "chin ups")', (assert)=>{
+  const { w } = boot();
+  const m = q => JSON.parse(w.eval(`JSON.stringify(matchExerciseNames(${JSON.stringify(q)}, 50))`));
+  assert.strictEqual(m('push ups')[0], 'Push-up');
+  assert.strictEqual(m("Farmer's walk")[0], "Farmer's Carry");
+  assert.strictEqual(m('rdls')[0], 'Romanian Deadlift');
+  assert.strictEqual(m('chin ups')[0], 'Chin-up');
 });
 
 run();

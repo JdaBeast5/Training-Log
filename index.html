@@ -56834,7 +56834,13 @@ function matchExerciseNames(query, limit, opts){
   // one lift for 'sure' and 'likely', every one for 'related' ("row"), each a library name.
   // A library name typed in full comes first all the same ("cable row" stays Cable Row).
   const phrase = q.replace(/[\s\-]+/g, ' ');
-  const hit = !plain && typeof EXERCISE_ALIASES === 'object' && Object.prototype.hasOwnProperty.call(EXERCISE_ALIASES, phrase) ? EXERCISE_ALIASES[phrase] : null;
+  let hit = !plain && typeof EXERCISE_ALIASES === 'object' && Object.prototype.hasOwnProperty.call(EXERCISE_ALIASES, phrase) ? EXERCISE_ALIASES[phrase] : null;
+  // Read as the import parser reads the table (rtKey: plurals singular, punctuation gone), so
+  // "push ups", "Farmer's walk" and "rdls" find their lift too.
+  if(!plain && !hit && typeof EXERCISE_ALIASES === 'object' && typeof rtKey === 'function'){
+    const k = rtKey(q), ph = Object.keys(EXERCISE_ALIASES).find(p => rtKey(p) === k);
+    if(ph) hit = EXERCISE_ALIASES[ph];
+  }
   const exact = Object.keys(exerciseInfo).find(n => n.toLowerCase() === q);
   const lead = (exact ? [exact] : []).concat(hit ? [].concat(hit[0]).filter(n => n !== exact && Object.prototype.hasOwnProperty.call(exerciseInfo, n)) : []);
   const qWords = q.split(/[\s\-()\/,]+/).filter(Boolean);
