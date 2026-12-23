@@ -6,6 +6,11 @@
 // one. The full name moves to .ex-name's data-name for the readers that took
 // the first text node (the chip strip's name, the miss check). Checked in
 // Chromium on the real app at 402x874, by rendered boxes.
+// v3.882 (QA-9b, owner: "Own button at right") re-pin: the glyph left the name for
+// its own 44 pt button in the row's right column, so the name/glyph tail went
+// (exNameWithSwapHtml is gone). What this guards now: the owner's case still never
+// shows swap alone under the name: the button sits in its own column, left of the
+// chevron, the name never runs under it, and the name reads whole.
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -28,23 +33,16 @@ function serve(){
   return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
 }
 
-test('exNameWithSwapHtml: the last word and the glyph in one tail; no glyph, the name as it was; names are escaped', (assert)=>{
+test('v3.882: exNameWithSwapHtml is gone, and renderWorkout puts no swap glyph inside the name', (assert)=>{
   const src = readIndexSource();
-  const r = runSandbox([extractFunction(src, 'escapeHtml'), extractFunction(src, 'exNameWithSwapHtml')], `
-    const G = '<span class="ex-swap-icon">G</span>';
-    __capture = {
-      long: exNameWithSwapHtml('Bottoms-Up Kettlebell Carry', ' ' + G),
-      one: exNameWithSwapHtml('Squat', ' ' + G),
-      none: exNameWithSwapHtml('Bottoms-Up Kettlebell Carry', ''),
-      esc: exNameWithSwapHtml('A & <B>', ' ' + G),
-    };`);
-  assert.strictEqual(r.long, 'Bottoms-Up Kettlebell <span class="ex-name-tail">Carry <span class="ex-swap-icon">G</span></span>');
-  assert.strictEqual(r.one, '<span class="ex-name-tail">Squat <span class="ex-swap-icon">G</span></span>');
-  assert.strictEqual(r.none, 'Bottoms-Up Kettlebell Carry');
-  assert.strictEqual(r.esc, 'A &amp; <span class="ex-name-tail">&lt;B&gt; <span class="ex-swap-icon">G</span></span>');
+  assert.strictEqual(/function exNameWithSwapHtml\(/.test(src), false);
+  const body = extractFunction(src, 'renderWorkout');
+  assert.match(body, /data-name="\$\{escapeHtml\(ex\.name\)\}">\$\{escapeHtml\(ex\.name\)\}\$\{focusHtml\}/, 'the name is the plain escaped name');
+  assert.strictEqual((body.match(/class="ex-swap-btn"/g) || []).length, 1, 'one swap button builder, in the shared header');
+  void runSandbox;
 });
 
-test('Hybrid Day 2 at 402: every swappable name keeps its glyph on its last line, beside the last word; the names read whole', async (assert)=>{
+test('Hybrid Day 2 at 402 and 320: every swappable row has its swap button in its own column, left of the chevron, clear of the name; the names read whole', async (assert)=>{
   const { chromium } = require('playwright');
   const server = await serve();
   const browser = await chromium.launch();
@@ -64,23 +62,20 @@ test('Hybrid Day 2 at 402: every swappable name keeps its glyph on its last line
     await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
     await page.evaluate(async () => { activeDay = 'd2'; await renderWorkout(); });
     await page.waitForTimeout(400);
-    const r = await page.evaluate(() => [...document.querySelectorAll('#exerciseList .ex-name.ex-name-swappable')].filter(n => n.getClientRects().length).map(n => {
-      const icon = n.querySelector('.ex-swap-icon').getBoundingClientRect();
-      // The last word's own line box.
-      const text = [...n.childNodes].map(c => c.nodeType === 3 ? c : null).filter(Boolean);
-      const tail = n.querySelector('.ex-name-tail');
-      const tailText = tail && tail.firstChild;
-      const range = document.createRange();
-      if(tailText){ range.selectNodeContents(tailText); }
-      const word = tailText ? [...range.getClientRects()].pop() : null;
-      const lines = new Set([...(() => { const rr = document.createRange(); rr.selectNodeContents(n); return rr.getClientRects(); })()].map(b => Math.round(b.top)));
-      return {name: n.dataset.name, iconMid: icon.top + icon.height / 2, wordTop: word && word.top, wordBottom: word && word.bottom, lines: lines.size, lastLineIcon: Math.round(icon.top)};
+    const measure = () => page.evaluate(() => [...document.querySelectorAll('#exerciseList .ex-name.ex-name-swappable')].filter(n => n.getClientRects().length).map(n => {
+      const head = n.closest('.exercise'), btn = head.querySelector('.ex-swap-btn'), chev = head.querySelector('.ex-chevron');
+      const b = btn.getBoundingClientRect(), c = chev.getBoundingClientRect(), h = head.getBoundingClientRect(), nm = n.getBoundingClientRect();
+      return {name: n.dataset.name, text: n.firstChild.textContent, inName: !!n.querySelector('.ex-swap-btn, .ex-swap-icon'), w: Math.round(b.width), hgt: Math.round(b.height),
+        leftOfChevron: b.right <= c.left + 1, clearOfName: nm.right <= b.left + 1, midInRow: (b.top + b.height / 2) > h.top && (b.top + b.height / 2) < h.bottom};
     }));
+    const r = await measure();
     const carry = r.find(x => x.name === 'Bottoms-Up Kettlebell Carry');
     assert.ok(carry, 'anchor: the owner\'s case is on Day 2 (' + r.map(x => x.name) + ')');
     for(const x of r){
-      assert.ok(x.wordTop != null, x.name + ': has its tail');
-      assert.ok(x.iconMid >= x.wordTop && x.iconMid <= x.wordBottom, x.name + ': the glyph sits on the last word\'s line');
+      assert.strictEqual(x.inName, false, x.name + ': no glyph inside the name');
+      assert.strictEqual(x.text, x.name, x.name + ': the name reads whole');
+      assert.ok(x.w >= 44 && x.hgt >= 44, x.name + ': a 44 pt button: ' + x.w + '×' + x.hgt);
+      assert.ok(x.leftOfChevron && x.clearOfName && x.midInRow, x.name + ': in its own column: ' + JSON.stringify(x));
     }
     // The chip strip names its lifts whole (it read the first text node, which the tail now splits).
     const labels = await page.evaluate(() => [...document.querySelectorAll('#exerciseList .set-chips[aria-label]')].map(s => s.getAttribute('aria-label')));
@@ -96,11 +91,11 @@ test('Hybrid Day 2 at 402: every swappable name keeps its glyph on its last line
     });
     assert.strictEqual(sheetName, 'Bottoms-Up Kettlebell Carry', 'the set sheet reads the whole name');
     assert.deepStrictEqual(errors, []);
-    // A narrower screen still keeps it (the name now wraps between its words).
+    // A narrower screen keeps it too.
     await page.setViewportSize({width: 320, height: 700});
     await page.waitForTimeout(200);
-    const narrow = await page.evaluate(() => { const n = [...document.querySelectorAll('#exerciseList .ex-name')].find(e => e.dataset.name === 'Bottoms-Up Kettlebell Carry'); const icon = n.querySelector('.ex-swap-icon').getBoundingClientRect(); const rr = document.createRange(); rr.selectNodeContents(n.querySelector('.ex-name-tail').firstChild); const w = [...rr.getClientRects()].pop(); return {ok: icon.top + icon.height / 2 >= w.top && icon.top + icon.height / 2 <= w.bottom}; });
-    assert.strictEqual(narrow.ok, true, 'at 320 too');
+    const narrow = await measure();
+    for(const x of narrow) assert.ok(x.leftOfChevron && x.clearOfName && x.midInRow, 'at 320 too: ' + JSON.stringify(x));
     await context.close();
   }finally{ await browser.close(); server.close(); }
 });

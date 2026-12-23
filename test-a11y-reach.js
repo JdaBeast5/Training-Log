@@ -3,6 +3,8 @@
 //  - QA-8: a food result's add control was a <div class="fi-plus"> (no role, no
 //    name, not focusable); it's a named <button>, as the meal row's.
 //  - QA-10: the collapsed Describe and Recipes forms kept 5 controls in the Tab order.
+//  - v3.882 (QA-9b): swap is now its own 44 pt button at the row's right edge
+//    (test-exercise-row-buttons.js); the selectors below follow it.
 //  - QA-13: the row checkbox's hit area was 23×23. (The swap glyph's 21×29 stays: a
 //    44 px box there covers the name's last letters, so a name tap would open Swap, the
 //    regression noted at the swap icon's listener. It waits on QA-9's row restructure.)
@@ -58,7 +60,7 @@ test('QA-16: the selected swap option\'s Last line reaches 4.5:1, light and dark
   for(const [scheme, width] of [['dark', 402], ['light', 402], ['light', 951]]){
     const r = await app({scheme, width}, async page => {
       const sub = await page.evaluate(async () => {
-        const icon = document.querySelector('#exerciseList .ex-swap-icon'); if(!icon) return null;
+        const icon = document.querySelector('#exerciseList .ex-swap-btn'); if(!icon) return null;
         icon.click(); await new Promise(r => setTimeout(r, 400));
         const sel = document.querySelector('.sub-option.selected .sub-option-history') || document.querySelector('.sub-option .sub-option-history');
         const out = sel ? {text: sel.textContent.trim(), ratio: __contrast(sel), selected: !!sel.closest('.sub-option.selected')} : null;
@@ -73,22 +75,22 @@ test('QA-16: the selected swap option\'s Last line reaches 4.5:1, light and dark
   }
 });
 
-test('QA-13: 8 px outside the row checkbox still hits it (a 44 pt hit area), and a tap on the name beside the swap glyph still reaches the name', async (assert)=>{
+test('QA-13: 8 px outside the row checkbox still hits it (a 44 pt hit area), and a tap on the name\'s last letters still reaches the name', async (assert)=>{
   const r = await app({}, page => page.evaluate(() => {
     const probe = (el) => { const b = el.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
       return [[cx - b.width / 2 - 8, cy], [cx + b.width / 2 + 8, cy], [cx, cy - b.height / 2 - 8], [cx, cy + b.height / 2 + 8]].map(([x, y]) => { const h = document.elementFromPoint(x, y); return !!h && (h === el || el.contains(h)); }); };
     const cb = [...document.querySelectorAll('#exerciseList .exercise input[type=checkbox]')].find(e => e.offsetParent && e.getBoundingClientRect().top > 60);
-    const sw = [...document.querySelectorAll('#exerciseList .ex-swap-icon')].find(e => e.offsetParent && e.getBoundingClientRect().top > 60);
+    const sw = [...document.querySelectorAll('#exerciseList .ex-swap-btn')].find(e => e.offsetParent && e.getBoundingClientRect().top > 60);
     cb.scrollIntoView({block: 'center'}); const c = probe(cb);
     const thumb = cb.closest('.exercise').querySelector('.ex-thumb'), tb = thumb.getBoundingClientRect(), cbb = cb.getBoundingClientRect();
     const onThumb = document.elementFromPoint(tb.left + 2, cbb.top + cbb.height / 2);
-    sw.scrollIntoView({block: 'center'}); const sb = sw.getBoundingClientRect(), nameHit = document.elementFromPoint(sb.left - 6, sb.top + sb.height / 2);
+    sw.scrollIntoView({block: 'center'}); const nm = sw.closest('.exercise').querySelector('.ex-name'), rg = document.createRange(); rg.selectNodeContents(nm.firstChild); const lr = [...rg.getClientRects()].pop(); const nameHit = document.elementFromPoint(lr.right - 2, lr.top + lr.height / 2);
     return {cbSize: [Math.round(cbb.width), Math.round(cbb.height)], c, thumbStillThumb: !!onThumb && thumb.contains(onThumb), nameNotSwap: !!nameHit && !sw.contains(nameHit) && !!nameHit.closest('.ex-name')};
   }));
   assert.ok(r.cbSize[0] < 44, 'anchor: the box itself is small: ' + r.cbSize);
   assert.deepStrictEqual(r.c, [true, true, true, true], 'checkbox hit 8 px past each edge');
   assert.ok(r.thumbStillThumb, 'the hit area stops short of the thumbnail beside it');
-  assert.ok(r.nameNotSwap, 'a tap 6 px left of the swap glyph lands on the name, not Swap');
+  assert.ok(r.nameNotSwap, 'a tap on the name\'s last letter lands on the name, not Swap');
 });
 
 test('QA-8 and QA-10: a food result\'s add is a named button; Tab from the food search reaches it before any control in the closed Describe or Recipes form', async (assert)=>{

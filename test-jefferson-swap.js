@@ -99,7 +99,7 @@ test('review fix (Chromium): the swapped row says why, and its swap sheet never 
     assert.ok(r.names.includes('Single-Leg RDL') && !r.names.includes('Jefferson Curl'), JSON.stringify(r.names));
     assert.ok(r.tag.some(t => /Swapped from Jefferson Curl \(osteoporosis in your profile\)/.test(t)), JSON.stringify(r.tag));
     const at = r.names.indexOf('Single-Leg RDL');
-    await page.evaluate(async i => { const icons = [...document.querySelectorAll('#exerciseList .ex-name')][i].parentElement.querySelector('.ex-swap-icon') || [...document.querySelectorAll('#exerciseList .ex-swap-icon')].find(x => x.closest('.exercise') && x.closest('.exercise').textContent.includes('Single-Leg RDL')); icons.click(); }, at);
+    await page.evaluate(async i => { const icons = [...document.querySelectorAll('#exerciseList .ex-name')][i].closest('.exercise').querySelector('.ex-swap-btn') || [...document.querySelectorAll('#exerciseList .ex-swap-btn')].find(x => x.closest('.exercise') && x.closest('.exercise').textContent.includes('Single-Leg RDL')); icons.click(); }, at);
     await page.waitForFunction(() => !document.querySelector('#subModalOptions .empty-note'), null, {timeout: 5000});
     const opts = await page.evaluate(() => [...document.querySelectorAll('#subModalOptions .sub-option')].map(o => o.dataset.name));
     assert.ok(opts.length > 0 && !opts.includes('Jefferson Curl'), JSON.stringify(opts));

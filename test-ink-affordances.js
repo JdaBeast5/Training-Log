@@ -171,7 +171,7 @@ test('v3.680: the set sheet\'s Cancel, Back, the swap icon, the supplement links
   const d = new JSDOM(`<div class="card">
     <div class="set-sheet"><button class="set-sheet-cancel" id="cancel">Cancel</button></div>
     <button class="back-btn" id="back">‹ Back</button>
-    <div class="exercise"><span class="ex-swap-icon" id="swap">⇄</span></div>
+    <div class="exercise"><button type="button" class="ex-swap-btn" id="swap">⇄</button></div><!-- v3.882 (QA-9b): the swap button -->
     <div class="supplement-name-wrap"><span class="supplement-frequency" id="freq">Daily</span></div>
     <button class="supplement-benefit-toggle" id="why">Why</button>
     <button class="supplement-ai-insight-btn" id="ai">Ask AI</button>

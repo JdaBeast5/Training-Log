@@ -522,7 +522,7 @@
        waiting to see if a tap is really a double-tap-to-zoom. This is the
        single biggest perceived-responsiveness win available here; every
        button in the app was paying that delay. */
-  button, .tab, [role="button"], summary, label, select{
+  button, .tab, [role="button"], summary, label, select, .exercise{ /* v3.882 (QA-9b): .exercise left [role=button] but is still a tap target */
     -webkit-tap-highlight-color:transparent;
     touch-action:manipulation;
   }
@@ -1718,8 +1718,11 @@
      actions' owner label — was four colours (yellow, green, blue, purple)
      competing with the set chips for attention. */
   .ex-name .super-tag{font-size:12px; font-weight:400; color:var(--text-muted); display:block; font-family:var(--font-sans); font-variant-numeric:tabular-nums; margin-top:2px;}
-  .ex-name-tail{white-space:nowrap;} /* v3.855: the last word and the swap glyph wrap together */
-  .ex-swap-icon{display:inline-block; font-size:12px; color:var(--text-3); opacity:1; margin-left:2px; padding:6px 4px; margin-block:-6px; cursor:pointer;}
+  /* v3.882 (QA-9b): swap is its own 44 pt button at the row's right edge, and the
+     chevron is the row's toggle button (drawn as before: the whole row is its target). */
+  .ex-swap-btn{flex:0 0 auto; display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin-block:-6px; padding:0; border:0; background:none; color:var(--text-3); font-size:13px; cursor:pointer;}
+  .ex-swap-btn > svg{display:block;}
+  button.ex-chevron{padding:0; border:0; background:none; cursor:pointer; line-height:0;}
   .ex-delete-custom-btn{
     flex:0 0 auto; background:none; border:none; color:var(--text-muted); font-size:0;
     cursor:pointer; padding:4px; margin-right:2px;
@@ -5597,18 +5600,19 @@
   /* Rows: the name 16/600, the prescription and effort words under it. */
   :root body #exerciseList .exercise-block{border-bottom:1px solid var(--rule);}
   :root body #exerciseList .exercise-block:last-child{border-bottom:none;}
-  :root body #exerciseList .exercise{display:grid; grid-template-columns:auto auto minmax(0, 1fr) auto auto; column-gap:0; align-items:center;}
+  :root body #exerciseList .exercise{display:grid; grid-template-columns:auto auto minmax(0, 1fr) auto auto auto; column-gap:0; align-items:center;} /* v3.882 (QA-9b): + the swap button's column */
   :root body #exerciseList .exercise > input[type=checkbox]{grid-column:1; grid-row:1 / span 2; margin-right:12px;}
   :root body #exerciseList .exercise > .ex-thumb{grid-column:2; grid-row:1 / span 2; margin-right:12px;}
   :root body #exerciseList .exercise > .ex-name-wrap{grid-column:3; grid-row:1;}
   :root body #exerciseList .exercise > .ex-sets{grid-column:3; grid-row:2; margin:2px 0 0; text-align:left; white-space:normal; font-family:var(--font-sans); font-size:13px; color:var(--text-2);}
   :root body #exerciseList .exercise > .ex-delete-custom-btn{grid-column:4; grid-row:1 / span 2;}
-  :root body #exerciseList .exercise > .ex-chevron{grid-column:5; grid-row:1 / span 2;}
+  :root body #exerciseList .exercise > .ex-swap-btn{grid-column:5; grid-row:1 / span 2;}
+  :root body #exerciseList .exercise > .ex-chevron{grid-column:6; grid-row:1 / span 2;}
   :root body #exerciseList .ex-name{font-size:16px; font-weight:600;}
   :root body #exerciseList .ex-rir{display:inline; max-width:none; margin:0; font-size:13px; color:var(--text-2);}
   :root body #exerciseList .ex-rir::before{content:' · ';}
   :root body #exerciseList .ex-thumb{background:none; border:none;}
-  :root body #exerciseList .ex-swap-icon{color:var(--text-3); opacity:1;}
+  :root body #exerciseList .ex-swap-btn{color:var(--text-3);}
   :root body #exerciseList .exercise input[type=checkbox]{background:none; border:1.5px solid var(--rule-strong); border-radius:4px; box-shadow:none;}
   :root body #exerciseList .exercise input[type=checkbox]:checked{background:var(--text); border-color:var(--text);}
   :root body #exerciseList .exercise input[type=checkbox]:checked::after{border-color:var(--ground);}
@@ -8589,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.881';
+const APP_VERSION = '3.882';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11104,6 +11108,10 @@ const WHATS_NEW = {
   ]},
   '3.881': { headline: 'Sled and track distances in yards or metres', points: [
     'A sled push or pull, a sprint, a swim set or a 400 m repeat now takes its distance in the unit the plan names (yd or m), not miles. The plan\'s distance, like 20, shows as the hint, so you can log it as written.',
+  ]},
+  '3.882': { headline: 'Swap has its own button', points: [
+    'Swap now sits at the right of each exercise, just before the arrow, as a full-size button. A tap on the name opens the exercise, as always, and never opens Swap by mistake.',
+    'With a keyboard or VoiceOver, the arrow is the button that opens an exercise, and Swap and the checkbox are their own buttons beside it.',
   ]},
 };
 
@@ -36165,18 +36173,6 @@ function getExerciseIcon(exName, category){
 // The escaping pass found the two in Care and Learn; this one was only found
 // because the assertion counted rather than checking the two it knew about.
 // Same treatment: cues are text, iconSvg is markup, query is already encoded.
-// v3.855 (owner 2026-12-21: "Fix it", the swap glyph alone on a line under
-// "Bottoms-Up Kettlebell Carry"): the name's last word and the swap glyph wrap
-// as one, so a long name breaks between its words and the glyph stays beside
-// it. The full name is on .ex-name's data-name for readers.
-function exNameWithSwapHtml(name, swapIconHtml){
-  const n = String(name || '');
-  if(!swapIconHtml) return escapeHtml(n);
-  const m = n.match(/^([\s\S]*\s)?(\S+)$/);
-  if(!m) return escapeHtml(n) + swapIconHtml;
-  return `${escapeHtml(m[1] || '')}<span class="ex-name-tail">${escapeHtml(m[2])}${swapIconHtml}</span>`;
-}
-
 function buildDetailsHtml(ex, named){
   const info = exerciseInfo[ex.name];
   if(!info) return '';
@@ -36348,11 +36344,12 @@ function setExerciseBlockOpen(block, isOpen){
   if(wrap) wrap.classList.toggle('open', isOpen);
   // querySelectorAll, not querySelector: a superset pair's shared block
   // carries TWO `.exercise` headers (one per exercise) that open and close
-  // together as one unit — both need aria-expanded kept in sync, not just
+  // together as one unit — both chevrons need aria-expanded kept in sync, not just
   // whichever happens to be first in the DOM. A no-op change for a normal,
   // unpaired exercise, which only ever has the one.
-  block.querySelectorAll('.exercise').forEach(header=>{
-    header.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  // v3.882 (QA-9b): the chevron button is the toggle that carries it now.
+  block.querySelectorAll('.exercise .ex-chevron').forEach(btn=>{
+    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   });
 }
 
@@ -37060,20 +37057,24 @@ async function renderWorkout(){
     const subBaseName = ex.__originalName || ex.name;
     const hasSubs = !!listedSubsFor(subBaseName, activeProgram); // v3.738 (BL-111); v3.766 (BL-44)
     const subTagHtml = ex.__isSubbed ? `<span class="super-tag sub-tag">Swapped from ${escapeHtml(ex.__originalName)}${ex.__conditionSwap ? ` (${escapeHtml(ex.__conditionSwap)} in your profile)` : ''}</span>` : ''; // v3.840 (BL-153): says why
-    const swapIconHtml = hasSubs ? ` <span class="ex-swap-icon">${icon('swap')}</span>` : '';
+    // v3.882 (QA-9b, owner: "Own button at right"): swap is its own 44 pt button at the
+    // row's right edge, before the chevron, not a glyph inside the name (a 44 pt box
+    // there covered the name's last letters).
+    const swapBtnHtml = hasSubs ? `<button type="button" class="ex-swap-btn" aria-label="Swap ${escapeHtml(ex.name)}">${icon('swap')}</button>` : '';
 
     const headerInnerHtml = `
         <input type="checkbox" data-idx="${i}" ${checked} aria-label="Mark ${escapeHtml(ex.name)} complete">
         ${thumbHtml}
         <div class="ex-name-wrap">
-          <div class="ex-name ${completed[i]?'done':''} ${hasSubs ? 'ex-name-swappable' : ''}" data-name="${escapeHtml(ex.name)}">${exNameWithSwapHtml(ex.name, swapIconHtml)}${focusHtml}${subTagHtml}${ex.isCustom ? '<span class="super-tag custom-tag">Custom</span>' : ''}</div>
+          <div class="ex-name ${completed[i]?'done':''} ${hasSubs ? 'ex-name-swappable' : ''}" data-name="${escapeHtml(ex.name)}">${escapeHtml(ex.name)}${focusHtml}${subTagHtml}${ex.isCustom ? '<span class="super-tag custom-tag">Custom</span>' : ''}</div>
           ${ex.muscleAdjusted ? `<div class="ex-adjust-note">${escapeHtml(ex.muscleAdjusted.reason)}</div>` : ''}
           ${ex.note && String(ex.note).trim() ? `<div class="ex-adjust-note ex-row-note">${escapeHtml(Array.from(String(ex.note).trim()).slice(0, 140).join(''))}</div>` : ''}<!-- v3.815 (BL-139): the row's own note -->
         </div>
         <div class="ex-sets"><span class="${ex.__overridden ? 'ex-sets-overridden' : ''}" ${ex.__overridden ? 'title="You changed this from the program default"' : ''}>${escapeHtml(ex.sets)}</span>${loadSuggestionMode === 'rpe' ? '' : rirLabelHtml(ex, activeProgram, inDeloadWeek)}</div>
         <div class="ex-now-meta">On the cover</div><!-- v3.643 (UX-36): shown in place of the chips and prescription while this row is on the cover -->
         ${ex.isCustom ? `<button class="ex-delete-custom-btn" aria-label="Remove custom exercise ${escapeHtml(ex.name)}">🗑️</button>` : ''}
-        <span class="ex-chevron" aria-hidden="true">${icon('chevron')}</span>
+        ${swapBtnHtml}
+        <button type="button" class="ex-chevron" aria-expanded="false" aria-controls="exSetsPanel__PANEL__" aria-label="Sets for ${escapeHtml(ex.name)}">${icon('chevron')}</button><!-- v3.882 (QA-9b): the row's toggle; the row itself is no longer a role=button around real controls -->
     `;
 
     exercisePieces[i] = {
@@ -37123,8 +37124,8 @@ async function renderWorkout(){
     if(group.ready) block.dataset.ready = group.ready.words; // v3.750 (BL-102)
     const memberHtml = (piece)=> `
       <div class="superset-member" data-ex-idx="${piece.i}"${piece.stepUp != null ? ` data-step-up="${piece.stepUp}"` : ''}>
-        <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${first}"${piece.topSingleAttr || ''}>
-          ${piece.headerInnerHtml}
+        <div class="exercise"${piece.topSingleAttr || ''}>
+          ${piece.headerInnerHtml.replace('__PANEL__', first)}
         </div>
         ${piece.cautionHtml}
         ${piece.warmupHtml}
@@ -37178,8 +37179,8 @@ async function renderWorkout(){
         ${piece.badge}
     `;
     row.innerHTML = `
-      <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${i}"${piece.topSingleAttr || ''}>
-        ${piece.headerInnerHtml}
+      <div class="exercise"${piece.topSingleAttr || ''}>
+        ${piece.headerInnerHtml.replace('__PANEL__', i)}
       </div>
       <div class="set-chips" role="group"></div>
       <div class="expand-wrap" id="exSetsPanel${i}">
@@ -37207,8 +37208,8 @@ async function renderWorkout(){
     // exercise's, each labelled with its exercise.
     const memberHtml = (piece)=> `
       <div class="superset-member" data-ex-idx="${piece.i}"${piece.stepUp != null ? ` data-step-up="${piece.stepUp}"` : ''}>
-        <div class="exercise" role="button" tabindex="0" aria-expanded="false" aria-controls="exSetsPanel${t}">
-          ${piece.headerInnerHtml}
+        <div class="exercise">
+          ${piece.headerInnerHtml.replace('__PANEL__', t)}
         </div>
         ${piece.cautionHtml}
         ${piece.warmupHtml}
@@ -37416,7 +37417,7 @@ async function renderWorkout(){
     // a normal tap anywhere on the exercise name opened "Swap Exercise"
     // instead of the header's own expand-to-log toggle. Found via a real
     // golden-path walkthrough, not a hypothetical.
-    const swapIcon = memberEl.querySelector('.ex-swap-icon');
+    const swapIcon = memberEl.querySelector('.ex-swap-btn'); // v3.882 (QA-9b): its own button
     if(piece.hasSubs && swapIcon){
       swapIcon.addEventListener('click', (e)=>{
         e.stopPropagation();
@@ -43599,17 +43600,14 @@ function wireCollapsibleHeaders(){
 // halfway, the headers must still be operable. The function is idempotent.
 wireCollapsibleHeaders();
 
-// `.exercise` rides the same listener rather than getting a second one of its
-// own: it is the identical role="button" collapsible, just rebuilt per render
-// instead of living in the static markup (its role/tabindex/aria-controls are
-// baked into renderWorkout's template for that reason, and its aria-expanded
-// is kept in step by setExerciseBlockOpen). Unlike the card headers it wraps
-// real controls — the completion checkbox, the delete-custom button — and
-// Enter/Space on those belongs to them, so a keypress that started inside one
-// is left alone. `.food-log-item` (renderFoodLog) joins for the same reason —
-// it wraps the qty-stepper buttons the same way .exercise wraps its own.
+// `.food-log-item` (renderFoodLog) rides the same listener: a role="button" row
+// that wraps real controls (the qty-stepper buttons), so Enter/Space that starts
+// inside one of those is left alone. v3.882 (QA-9b, owner): `.exercise` left this
+// listener: it's no longer a role=button around its checkbox and buttons. Its
+// toggle is the `.ex-chevron` <button> (aria-expanded and aria-controls, kept in
+// step by setExerciseBlockOpen); a tap anywhere on the row still opens it.
 document.addEventListener('keydown', (e)=>{
-  const h = e.target.closest && e.target.closest('.nutrition-header, .exercise, .food-log-item');
+  const h = e.target.closest && e.target.closest('.nutrition-header, .food-log-item');
   if(!h) return;
   if(e.target.closest('input, button, select, textarea, a')) return;
   if(e.key === 'Enter' || e.key === ' '){

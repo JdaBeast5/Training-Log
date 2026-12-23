@@ -23,8 +23,11 @@ const { readIndexSource, extractFunction, extractConst, extractElementById, runJ
 const { test, run } = makeRunner('test-round-groups.js');
 const src = readIndexSource();
 
-// sha256 of assembleSupersetPair as v3.709 (f4c2836) wrote it.
-const V3709_PAIR_SHA = '7e8fd0e01d6894d15248ae6270637a15a4f1ec3e21350739facaddff65b9f1a5';
+// sha256 of assembleSupersetPair as v3.709 (f4c2836) wrote it, re-pinned at v3.882
+// (QA-9b, owner "Own button at right"): its member header lost role/tabindex/
+// aria-expanded/aria-controls to the chevron button, and fills that button's panel id
+// (headerInnerHtml.replace('__PANEL__', t)). Nothing else in it changed.
+const V3709_PAIR_SHA = 'c4b5ea3c94270e6918cb48bdb096d0260b2b9b4996e2f0f8e112718ff73e8dc5';
 
 const FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipLabel', 'holdTargetText', 'commitSet', 'findNextSetRow', 'readSetLogger', 'logUpNext',
   'setCoverAdjust', 'isBackdating', 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'syncUndoToastClearance', 'showUndoToast', 'closeFinishSheet', 'showFinishSheet',
