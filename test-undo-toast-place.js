@@ -69,19 +69,22 @@ test('UXR-2 criteria 1 and 2: logging from the cover, the toast\'s first visible
   assert.strictEqual(r.cls, 0, 'criterion 2: no layout shift');
 });
 
-test('UXR-2 criterion 3: a record set\'s toast names it ("Heaviest weight yet · …"); a normal set\'s toast is unchanged', async (assert)=>{
+test('UXR-2 criterion 3: a record set\'s toast names it ("Heaviest yet · …"); a normal set\'s toast is unchanged', async (assert)=>{
   const r = await app({}, page => page.evaluate(async () => {
     const rows = [...document.querySelectorAll('#exerciseList .set-row')].filter(x => (x.querySelector('.set-row-owner') || {}).textContent === 'Bench Press');
     commitSet(rows[0], {weight: '95', reps: '5', distance: '', rpe: ''}); await new Promise(r => setTimeout(r, 900));
     const normal = document.getElementById('undoToastText').textContent;
     commitSet(rows[1], {weight: '400', reps: '5', distance: '', rpe: ''}); await new Promise(r => setTimeout(r, 900));
     const record = document.getElementById('undoToastText').textContent;
-    return {normal, record, pr: rows[1].dataset.pr || ''};
+    const span = document.getElementById('undoToastText');
+    const cut = span.scrollHeight > span.clientHeight + 1 || span.scrollWidth > span.clientWidth + 1;
+    return {normal, record, pr: rows[1].dataset.pr || '', cut};
   }));
   console.log('    ' + JSON.stringify(r));
   assert.match(r.normal, /^Logged Bench Press 95×5$/, 'a normal set reads as before');
   assert.strictEqual(r.pr, '1', 'anchor: the second set is a record');
-  assert.match(r.record, /^Heaviest weight yet · Bench Press 400×5$/, 'the record names itself');
+  assert.match(r.record, /^Heaviest yet · Bench Press 400×5$/, 'the record names itself');
+  assert.strictEqual(r.cut, false, 'the record text shows whole (it may wrap), not cut off');
 });
 
 test('UXR-2 review: editing the logged row\'s weight while its toast shows names the record with the weight saved; once placed, the toast glides (bottom transitions) again', async (assert)=>{
@@ -97,7 +100,29 @@ test('UXR-2 review: editing the logged row\'s weight while its toast shows names
   console.log('    ' + JSON.stringify(r));
   assert.ok(r.placed.cls && /bottom/.test(r.placed.prop), 'placed, it glides again: ' + JSON.stringify(r.placed));
   assert.strictEqual(r.pr, '1', 'anchor: the edit made a record');
-  assert.match(r.text, /^Heaviest weight yet · Bench Press 430×5$/, 'the saved weight, not the toast\'s old 95');
+  assert.match(r.text, /^Heaviest yet · Bench Press 430×5$/, 'the saved weight, not the toast\'s old 95');
+});
+
+test('UXR-2 review 2: a record edited back down stops calling itself one; a stale .placed timer can\'t place the next toast', async (assert)=>{
+  const r = await app({}, page => page.evaluate(async () => {
+    const row = [...document.querySelectorAll('#exerciseList .set-row')].filter(x => (x.querySelector('.set-row-owner') || {}).textContent === 'Bench Press')[1];
+    commitSet(row, {weight: '400', reps: '5', distance: '', rpe: ''}); await new Promise(r => setTimeout(r, 900));
+    const rec = document.getElementById('undoToastText').textContent;
+    const w = row.querySelector('.ex-weight'); w.value = '95'; w.dispatchEvent(new Event('input', {bubbles: true})); w.dispatchEvent(new Event('change', {bubbles: true}));
+    await new Promise(r => setTimeout(r, 1000));
+    const back = {text: document.getElementById('undoToastText').textContent, isRecord: document.getElementById('undoToast').classList.contains('is-record')};
+    // a show, hidden at once, then another within 50 ms: the first's timer mustn't place the second
+    const toast = document.getElementById('undoToast');
+    showUndoToast('one', () => {}); await new Promise(r => setTimeout(r, 5)); toast.classList.remove('active', 'placed'); // hidden at once (not via hide)
+    await new Promise(r => setTimeout(r, 35));
+    showUndoToast('two', () => {}); const t0 = performance.now(); // 'one's timer would fire about 10 ms from here, 'two's own about 50
+    let placedAt = null; while(performance.now() - t0 < 120){ if(toast.classList.contains('placed') && placedAt == null) placedAt = performance.now() - t0; await new Promise(r => setTimeout(r, 2)); }
+    return {rec, back, placedEarly: placedAt != null && placedAt < 30, placedAt: placedAt && Math.round(placedAt)};
+  }));
+  console.log('    ' + JSON.stringify(r));
+  assert.match(r.rec, /^Heaviest yet · Bench Press 400×5$/, 'anchor: it was a record');
+  assert.deepStrictEqual(r.back, {text: 'Logged Bench Press 95×5', isRecord: false}, 'edited down, no longer a record');
+  assert.strictEqual(r.placedEarly, false, 'no stale .placed');
 });
 
 test('UXR-2 criterion 4: under Reduce Motion the toast\'s transition is instant', async (assert)=>{
