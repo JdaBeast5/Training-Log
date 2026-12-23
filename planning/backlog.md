@@ -9921,7 +9921,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** (b) changes it and needs the owner's Go. (a) changes nothing.
 - **Status:** needs-owner.
 
-### QA-MIN-D: The food row's chevron stays on its line
+### QA-MIN-D: The food row's chevron stays on its line — **done (v3.880, PR #522)**
 - **Covers:** QA-15, plus the design review's matching §3 nit.
 - "Chicken burrito bowl" wraps its `›` alone onto a second line. **Change:** the chevron is kept with the macro line (`white-space: nowrap` on the last word plus the chevron, or a flex row).
 - **Acceptance criteria:** *(Chromium at 402 and 320)* the chevron's top equals the macro line's top.
@@ -9929,6 +9929,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+- **Built (v3.880):** a flex row, but the other way round: `.fl-macro` is inline text, and the chevron follows "fat" with no space. `nowrap` turned out to be unnecessary; a 160–360 px sweep proves it. Noticed: "38g" and "fat" can still split across lines (before and after); not carded.
 
 ### UXR-6: Search and Coach keep one place on every tab
 - **Why:** the header reads Search, Coach, Settings on Today, but Coach, Search, Settings on Food, Progress and History (`syncTodayChrome`, about 50680, moves them).
