@@ -10017,7 +10017,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - What really ran past 200 ms was the list rows' `cardRise`: rows built while the view was hidden, and rows its render rebuilds. Those are quieted (a pending rise is stripped on show, and `quietRowRise` covers two frames). A row added later still rises.
   - Timings: before, a 150 ms exit, then a 320 ms slide-in and 420 ms row rises, settling at 400–600 ms. After, a 140 ms fade, with nothing left by 200 ms after the tap's handler returns.
 
-### UXR-2: The Undo toast appears in place, and names a PR — **done (v3.891)**
+### UXR-2: The Undo toast appears in place, and names a PR — **done (v3.891, PR #533)**
 - **Why:**
   - After each set, the toast flies about 320 px up from the bottom, animating `bottom` with the spring overshoot. That's a CLS of 0.074 at 4× CPU.
   - A PR only shows as a small "PR" superscript in a chip.
