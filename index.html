@@ -49959,12 +49959,18 @@ function wireSwipeDeleteList(container, sorted, source, opts){
   });
 }
 
-// v3.890 (UXR-1): rows a tab switch rebuilds (Food's log on every visit) arrive without
-// the rise, so the switch settles in under 200 ms. switchView sets this for two frames,
-// the tab's own render; a row added after that still rises.
-let quietRowRise = false;
+// v3.890 (UXR-1): only a row that's new rises. A rebuild that yields a row first seen
+// more than 600 ms ago (Food's log on every tab visit, any re-render) doesn't replay it, so
+// a tab switch settles in under 200 ms; an added or changed row is new markup and rises,
+// even when two renders build it back to back (the tab's own and the save's).
+const seenSwipeRows = new Map();
 function buildSwipeItem(innerHtml){
-  const quiet = typeof quietRowRise !== 'undefined' && quietRowRise; // typeof: suites extract this alone
+  let quiet = false;
+  if(typeof seenSwipeRows !== 'undefined'){ // typeof: suites extract this alone
+    const now = performance.now(), first = seenSwipeRows.get(innerHtml);
+    quiet = first != null && now - first > 600;
+    if(first == null){ if(seenSwipeRows.size > 2000) seenSwipeRows.clear(); seenSwipeRows.set(innerHtml, now); }
+  }
   // card-stagger (not a new class) — every list this builds rows for
   // (food log, weight/BP/glucose, grocery) currently rebuilds via a full
   // innerHTML replace with zero enter animation, unlike view-level cards.
@@ -51042,10 +51048,6 @@ function switchView(active, opts){
     // reflow. The card stagger this used to replay went too: .card.card-stagger has had
     // animation:none since v3.277, so it only cost a style pass. Reduce Motion: instant.
     if(key === active){
-      if(typeof quietRowRise !== 'undefined' && !quietRowRise){ // buildSwipeItem: rows this switch's render rebuilds don't rise
-        quietRowRise = true;
-        requestAnimationFrame(()=> requestAnimationFrame(()=>{ quietRowRise = false; }));
-      }
       // Rows built while this view was hidden would play their rise on first show: not now.
       const wasHidden = viewEl.style.display === 'none';
       if(wasHidden) viewEl.querySelectorAll('.card-stagger').forEach(r=> r.classList.remove('card-stagger'));

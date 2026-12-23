@@ -146,15 +146,21 @@ test('v3.890 (Chromium): after a tab tap no animation is left by 200 ms, the new
     // review: a row added after the switch's render still rises
     const added = await page.evaluate(async () => { await new Promise(r => setTimeout(r, 100)); await addFoodToLog({name: 'Banana', cal: 105, pro: 1, carb: 27, fat: 0}); await new Promise(r => setTimeout(r, 300));
       return document.querySelectorAll('#logView .swipe-item.card-stagger').length; });
+    // review 2: a row added right after a switch (a flow that opens Food and adds) still rises
+    const sameTick = await page.evaluate(async () => { document.getElementById('navToday').click(); await new Promise(r => setTimeout(r, 200));
+      document.getElementById('navLog').click(); await new Promise(r => setTimeout(r, 50)); // (an add in the very same tick races the tab's own reload of the log: pre-existing, noted in the PR)
+      await addFoodToLog({name: 'Cherries', cal: 50, pro: 1, carb: 12, fat: 0}); await new Promise(r => setTimeout(r, 300));
+      return [...document.querySelectorAll('#logView .swipe-item')].filter(x => /Cherries/.test(x.textContent) && x.classList.contains('card-stagger')).length; });
     // review: a fade cancelled mid-way (the view hidden by other code) doesn't leave .view-enter on
     const cancelled = await page.evaluate(async () => { document.getElementById('navToday').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('navAnalysis').click();
       const v = document.getElementById('analysisView'); await new Promise(r => requestAnimationFrame(r)); const had = v.classList.contains('view-enter'); v.style.display = 'none'; await new Promise(r => setTimeout(r, 200));
       document.getElementById('navToday').click(); await new Promise(r => setTimeout(r, 200)); document.getElementById('navAnalysis').click(); await new Promise(r => setTimeout(r, 300));
       return {had, after: v.classList.contains('view-enter')}; }); // the next visit leaves no stuck class
-    return {first, second, added, cancelled};
+    return {first, second, added, cancelled, sameTick};
   });
   console.log('    ' + JSON.stringify(r));
   assert.ok(r.added >= 1, 'a row added after the switch still rises: ' + r.added);
+  assert.strictEqual(r.sameTick, 1, 'a row added right after the switch still rises');
   assert.deepStrictEqual(r.cancelled, {had: true, after: false}, 'a fade cut off mid-way leaves no .view-enter (and its will-change) after the next visit');
   for(const [k, x] of Object.entries({first: r.first, second: r.second})){
     assert.ok(x.shown && x.firstOpacity >= 0.4, k + ': visible from the first frame: ' + JSON.stringify(x));
