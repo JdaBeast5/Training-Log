@@ -8593,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.888';
+const APP_VERSION = '3.889';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11132,6 +11132,9 @@ const WHATS_NEW = {
   ]},
   '3.888': { headline: 'Search and Coach stay put', points: [
     'Search, then Coach, then Settings, in the same places on every tab. On Food, Progress and History, Search and Coach had swapped places.',
+  ]},
+  '3.889': { headline: 'A quicker Log tap', points: [
+    'Logging a set no longer stops to measure the rest timer while it\'s hidden behind the cover. It\'s measured once it can show.',
   ]},
 };
 
@@ -39290,6 +39293,10 @@ function updateRestTimerRing(){
 // (ring + two buttons) never changes.
 let restTimerCollapsedWidth = null;
 function applyRestTimerCollapsedWidth(){
+  // v3.889 (UXR-10): with the cover in view the pill is hidden, and measuring it forced a
+  // layout inside the Log tap (18.7 ms of 45). It's measured on the next frame after the
+  // cover leaves view instead (watchCoverInView).
+  if(restTimerCollapsedWidth == null && document.body.classList.contains('cover-in-view')) return;
   if(restTimerCollapsedWidth == null){
     const ring = document.querySelector('#restTimer .rest-timer-ring-wrap');
     const add = document.getElementById('restTimerAdd');
@@ -41866,6 +41873,8 @@ if(typeof wireHoldRepeat === 'function') wireHoldRepeat(document.getElementById(
   new IntersectionObserver((entries)=>{
     const e = entries[entries.length - 1];
     document.body.classList.toggle('cover-in-view', !!(e && e.isIntersecting && e.intersectionRatio >= 0.25));
+    // v3.889 (UXR-10): the pill's width, skipped while the cover hid it, once it can show.
+    if(!document.body.classList.contains('cover-in-view') && typeof applyRestTimerCollapsedWidth === 'function' && typeof restTimerCollapsedWidth !== 'undefined' && restTimerCollapsedWidth == null && document.querySelector('#restTimer.active')) requestAnimationFrame(applyRestTimerCollapsedWidth); // typeof: suites extract this alone
     if(document.querySelector('#undoToast.active')) syncUndoToastClearance(); // v3.731 (UX-99): while the pill is up
   }, {threshold: [0, 0.25]}).observe(card);
 })();
