@@ -9997,7 +9997,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.889):** as written. The width was already cached once measured, so the cost fell on the first log of a session rather than on every log.
 
-### UXR-1: Tab switches settle in under 200 ms
+### UXR-1: Tab switches settle in under 200 ms — **done (v3.890)**
 - **Why:** `switchView` (about 50708) fades the old view out (150 ms), then the new one in with a slide (320 ms), and every `.card` restarts a 420 ms stagger. That's up to 61 animations at once on Food, settling at 400–600 ms. The vision (§3.8) says a 160 ms cross-fade with no slide.
 - **Change:**
   - No exit phase. The new view shows at once, with one opacity fade of 120–160 ms on the view only.
@@ -10011,6 +10011,11 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** medium: view routing (`VIEW_RENDERERS` / `showView`) must not be fragmented; change only the animation. **Effort:** S. **Visual:** motion only; record the timings in the PR.
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Built (v3.890):**
+  - No exit phase, no reflow. `.view-enter` is a 140 ms opacity fade from 0.4.
+  - The card stagger was already inert (`.card.card-stagger{animation:none}` since v3.277), so it was removed outright.
+  - What really ran past 200 ms was the list rows' `cardRise`: rows built while the view was hidden, and rows its render rebuilds. Those are quieted (a pending rise is stripped on show, and `quietRowRise` covers two frames). A row added later still rises.
+  - Timings: before, a 150 ms exit, then a 320 ms slide-in and 420 ms row rises, settling at 400–600 ms. After, a 140 ms fade, with nothing left by 200 ms after the tap's handler returns.
 
 ### UXR-2: The Undo toast appears in place, and names a PR
 - **Why:**
