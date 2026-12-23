@@ -9874,14 +9874,23 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - A plan with no × ("Row 2000m") keeps the app's unit, because "20m" after a space can mean minutes.
   - Pace stays as it was: no yd or m row has a time box, so it never shows there.
 - **Existing behaviour, noted:** a borrowed entry's distance never reaches the box's hint (`priorSetForSlot`), so for those the hint shows the prescription while Same as Last copies the real value.
-- **Needs the owner:** entries typed into the old mi box before v3.881 read as 35,200 yd in History. Cleaning them is a stored-data migration.
+- **Old mi-box entries:** the owner answered "Fix on display" (2026-12-23, relayed), with no migration. Built as its own PR, v3.885 (QA-MIBOX).
+
+### QA-MIBOX: Old mi-box distances read as typed — **done (v3.885, PR #527)**
+- **Owner's answer (2026-12-23, relayed):** "Fix on display". No migration and no stored-data change.
+- **Built:**
+  - `shownMetres(metres, pd)`: on a yd/m row, a stored distance over a mile and over 10× the plan, whose typed number (metres ÷ 1609.344) is within 10× of the plan either way, is read as that number in the plan's unit.
+  - The bounds keep a real 2,000 m, or a borrowed 5,000 m on a 400 m row, as they are.
+  - It applies to the set row's value and hint, Exercise History, the Receipt, both Distance summaries (`shownDistanceOf`) and Same as Last, which logs the re-read value as a normal new set.
+  - History's day cards don't know the row's plan: that's QA-5c.
 
 ### QA-5c: History's day cards read a yd or m row in mi or km
 - **Why:** found in the QA-5b review. History's day cards and the History export show a 40 yd sprint as "0.02mi", because they have only the logged entry, not its prescription, and one name can be yd in one program and m in another ("Sled Push": Athletic 20 yd, Hyrox 20 m).
 - **Question for the owner (recommendation first):**
   - **(a) Show a distance under 0.1 mi or km in m (or yd, in miles mode) (recommended).** It's one rule in one shared formatter. No stored data changes.
   - **(b)** Store the unit with each set from now on (a stored-data change: needs the owner's Go).
-- **Status:** needs-owner.
+- **Owner's answer (2026-12-23, relayed):** (a) "Show in yd/m". Slotted after QA-9b; built after QA-MIBOX.
+- **Status:** ready.
 
 ### QA-MIN-B: Keyboard and screen-reader reach — **done (v3.878, PR #520), except QA-9 and the swap glyph's hit area (QA-9b)**
 - **Covers:** QA-8, QA-9, QA-10, QA-13 and QA-16.

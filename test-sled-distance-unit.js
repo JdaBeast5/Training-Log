@@ -71,11 +71,18 @@ async function sledRun(prog, name, typed){
     const summary = sumEl ? sumEl.textContent.replace(/\s+/g, ' ').trim() : null;
     const chip = document.querySelector(`.set-chip[data-ex-idx="${row.dataset.exIdx}"][data-set-idx="0"]`);
     const hist = await buildExerciseHistoryHtml(Number(row.dataset.exIdx), ex);
-    // review: an old entry typed into the mi box (20 mi = 32186.88 m), dated earlier, isn't offered as 35200 yd.
+    // review: an old entry typed into the mi box (25 meant as yd, stored as 25 mi = 40233.6 m), dated earlier, isn't offered as 44000 yd.
     for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k.startsWith('trainingLog_usr1:ex:' + prog + ':')) continue;
-      try{ const e = JSON.parse(localStorage.getItem(k)); const last = e[e.length - 1]; if(last && last.sets && last.sets.some(st => st && st.distance != null)){ last.date = '2026-10-01'; last.sets.forEach(st => { if(st && st.distance != null) st.distance = 32186.88; }); localStorage.setItem(k, JSON.stringify(e)); } }catch(err){} }
+      try{ const e = JSON.parse(localStorage.getItem(k)); const last = e[e.length - 1]; if(last && last.sets && last.sets.some(st => st && st.distance != null)){ last.date = '2026-10-01'; last.sets.forEach(st => { if(st && st.distance != null) st.distance = 40233.6; }); localStorage.setItem(k, JSON.stringify(e)); } }catch(err){} }
     await renderWorkout(); await new Promise(r => setTimeout(r, 300));
     const oldGhost = rows()[0].querySelector('.ex-distance').placeholder;
+    const oldHist = (await buildExerciseHistoryHtml(Number(rows()[0].dataset.exIdx), ex)).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '); // v3.885
+    // v3.885 (review): that date's own summary reads it as typed too.
+    const today0 = selectedLogDate; selectedLogDate = '2026-10-01'; await renderWorkout(); await new Promise(r => setTimeout(r, 300));
+    const oldSumEl = document.querySelector(`#exerciseList .session-summary[data-ex-idx="${rows()[0].dataset.exIdx}"]`); const oldSummary = oldSumEl ? oldSumEl.textContent.replace(/\s+/g, ' ').trim() : null;
+    { const rr = rows()[0]; if(oldSumEl) oldSumEl.textContent = ''; await refreshSessionSummary(rr.closest('.exercise-block'), Number(rr.dataset.exIdx), ex); }
+    const liveOldEl = document.querySelector(`#exerciseList .session-summary[data-ex-idx="${rows()[0].dataset.exIdx}"]`); const oldSummaryLive = liveOldEl ? liveOldEl.textContent.replace(/\s+/g, ' ').trim() : null;
+    selectedLogDate = today0; await renderWorkout(); await new Promise(r => setTimeout(r, 300));
     // v3.883 (review): Same as Last doesn't copy that old distance either.
     const same = document.querySelector(`#exerciseList .set-actions[data-ex-idx="${rows()[0].dataset.exIdx}"] .same-as-last-btn`);
     let sameDist = 'no button';
@@ -88,7 +95,7 @@ async function sledRun(prog, name, typed){
     if(add) add.click(); await new Promise(r => setTimeout(r, 200));
     const added = byIdx().length > n0 ? byIdx()[byIdx().length - 1].querySelector('.ex-distance') : null;
     return {...before, storedM: dist && dist.distance, again, chip: chip ? chip.textContent.trim() : null, mi: distanceUnit,
-      summary, summaryLive, sameDist,
+      summary, summaryLive, sameDist, oldHist, oldSummary, oldSummaryLive,
       hist: hist.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), oldGhost,
       added: added ? {unit: added.dataset.distUnit, ghost: added.placeholder, aria: added.getAttribute('aria-label')} : null};
   }, [prog, name, typed]));
@@ -105,10 +112,14 @@ test('QA-5b: Athletic\'s "Sled Push 4×20yd" counts in yd: ghost 20, labels yd e
   assert.ok(Math.abs(r.storedM - 18.288) < 0.001, 'stored metres: ' + r.storedM);
   assert.strictEqual(r.again, '20', 'shown again in yd');
   assert.match(r.hist, /20 total yd/, 'review: Exercise History totals in yd: ' + r.hist.slice(0, 120));
-  assert.strictEqual(r.oldGhost, '20', 'review: a 20-mile entry from the old box falls back to the prescription');
+  assert.strictEqual(r.oldGhost, '25', 'v3.885: a 25-mile entry from the old box shows as the 25 typed');
+  assert.match(r.oldHist, /25 total yd/, 'v3.885 (Fix on display): History reads the old entry as 25 yd: ' + r.oldHist.slice(0, 120));
+  assert.ok(!/44000|44,000/.test(r.oldHist), 'never 44,000');
+  assert.match(r.oldSummary || '', /Distance: 25 yd/, 'v3.885 review: that date\'s summary too: ' + r.oldSummary);
+  assert.match(r.oldSummaryLive || '', /Distance: 25 yd/, 'and as refreshSessionSummary rebuilds it: ' + r.oldSummaryLive);
   assert.match(r.summary || '', /Distance: 20 yd/, 'v3.883: the row\'s own summary in yd: ' + r.summary);
   assert.match(r.summaryLive || '', /Distance: 20 yd/, 'v3.883: and as it updates on save: ' + r.summaryLive);
-  assert.ok(Array.isArray(r.sameDist) && r.sameDist.length && r.sameDist.every(d => Math.abs(d - 18.288) < 0.001), 'v3.883: Same as Last copies the ghost\'s 20 yd, not the 20-mile distance: ' + JSON.stringify(r.sameDist));
+  assert.ok(Array.isArray(r.sameDist) && r.sameDist.length && r.sameDist.every(d => Math.abs(d - 22.86) < 0.001), 'v3.885: Same as Last copies the ghost\'s 25 yd, not the 25-mile distance: ' + JSON.stringify(r.sameDist));
   assert.deepStrictEqual(r.added, {unit: 'yd', ghost: '20', aria: 'Set 5 distance in yd'}, 'an added set counts in yd too');
 });
 
@@ -129,8 +140,8 @@ test('v3.883 review: Same as Last copies a borrowed entry from another program a
     await enterProgram('hyrox'); activeDay = dayOf('hyrox', 'Sled Push'); await renderWorkout(); await new Promise(r => setTimeout(r, 300));
     commitSet(rowsOf('Sled Push')[0], {distance: '30', reps: '1', weight: '90', rpe: ''}); await new Promise(r => setTimeout(r, 500));
     commitSet(rowsOf('Sled Push')[1], {distance: '500', reps: '1', weight: '90', rpe: ''}); await new Promise(r => setTimeout(r, 700));
-    // dated last week, so it's "last time" from Athletic
-    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k.startsWith('trainingLog_usr1:ex:hyrox:')) continue; try{ const e = JSON.parse(localStorage.getItem(k)); e.forEach(x => { x.date = '2026-10-27'; }); localStorage.setItem(k, JSON.stringify(e)); }catch(err){} }
+    // dated last week, so it's "last time" from Athletic; plus a third set typed into the old mi box (20 → 32,186.88 m)
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k.startsWith('trainingLog_usr1:ex:hyrox:')) continue; try{ const e = JSON.parse(localStorage.getItem(k)); e.forEach(x => { x.date = '2026-10-27'; if(x.sets && x.sets.length >= 2) x.sets[2] = {weight: 90, reps: 1, distance: 32186.88}; }); localStorage.setItem(k, JSON.stringify(e)); }catch(err){} }
     await enterProgram('athletic'); activeDay = dayOf('athletic', 'Sled Push'); await renderWorkout(); await new Promise(r => setTimeout(r, 400));
     const row = rowsOf('Sled Push')[0];
     const btn = document.querySelector(`#exerciseList .set-actions[data-ex-idx="${row.dataset.exIdx}"] .same-as-last-btn`);
@@ -144,6 +155,7 @@ test('v3.883 review: Same as Last copies a borrowed entry from another program a
   assert.ok(r.btn, 'anchor: Athletic\'s Sled Push offers Same as Last from Hyrox: ' + JSON.stringify(r));
   assert.ok(Math.abs(r.dist[0] - 30) < 0.001, 'the borrowed 30 m is copied: ' + JSON.stringify(r));
   assert.ok(Math.abs(r.dist[1] - 500) < 0.001, 'the borrowed 500 m is copied as it is: ' + JSON.stringify(r));
+  assert.ok(Math.abs(r.dist[2] - 18.288) < 0.001, 'v3.885 review: a borrowed old mi-box 20 is copied as the 20 typed (yd here), not 32 km: ' + JSON.stringify(r));
 });
 
 test('v3.883 review: an unweighted borrowed entry (Hyrox\'s 400m Repeats → Running\'s) is shown in the hint and copied by Same as Last as it is, even over 10×', async (assert)=>{
@@ -177,7 +189,10 @@ test('QA-5b: the helpers: yd and m only, "reps" or a km/mi prescription leaves t
     strides: prescribedDistance('1×3mi + 4 strides 100m'), kmWalk: prescribedDistance('1×5km then 200m walk'), recov: prescribedDistance('6×1 min, 2m recovery'), cooldownMi: prescribedDistance('Run 3 mi, 400m cooldown'),
     x: prescribedDistance('4x20yd'), words: prescribedDistance('3×20 yards'), metres: prescribedDistance('2×100 metres'), range: prescribedDistance('4×20-30m'), mins: prescribedDistance('3×20min'),
     reps: prescribedDistance('3×10 reps'), rest: prescribedDistance('3×8, 2m rest'), none: prescribedDistance('4×6-8'),
+    oldReceipt: receiptItems([{ex: {name: 'Sprint Intervals', sets: '6×40yd'}, log: [{date: '2026-11-03', sets: [{distance: 64373.76, reps: 1}]}]}], '2026-11-03'),
     receipt: receiptItems([{ex: {name: 'Sprint Intervals', sets: '6×40yd'}, log: [{date: '2026-11-03', sets: [{distance: 36.576, reps: 1}]}]}, {ex: {name: 'Easy Run', sets: '1×3mi'}, log: [{date: '2026-11-03', sets: [{distance: 4828.032, reps: 1}]}]}], '2026-11-03'),
+    shown: [shownMetres(32186.88, {value: 20, unit: 'yd'}, '2026-12-01'), shownMetres(32186.88, {value: 20, unit: 'm'}, '2026-12-23'), shownMetres(2000, {value: 2000, unit: 'm'}, '2026-12-01'), shownMetres(5000, {value: 400, unit: 'm'}, '2026-12-01'), shownMetres(18.288, {value: 20, unit: 'yd'}, '2026-12-01'), shownMetres(32186.88, null, '2026-12-01'), shownMetres(1500, {value: 50, unit: 'm'}, '2026-12-01')],
+    shownDated: [shownMetres(32186.88, {value: 20, unit: 'yd'}, '2026-12-24'), shownMetres(32186.88, {value: 20, unit: 'yd'}), shownMetres(2000, {value: 10, unit: 'm'}, '2027-01-05')],
     back: toDisplayDistance(toCanonicalMetres('20', 'yd'), 'yd'), miDefault: Math.round(toCanonicalMetres('1')), unchangedMi: toDisplayDistance(1609.344)
   })));
   assert.deepStrictEqual(r.yd, {value: 20, unit: 'yd'}); assert.deepStrictEqual(r.m, {value: 400, unit: 'm'});
@@ -190,7 +205,10 @@ test('QA-5b: the helpers: yd and m only, "reps" or a km/mi prescription leaves t
   assert.deepStrictEqual(r.metres, {value: 100, unit: 'm'}); assert.deepStrictEqual(r.range, {value: 20, unit: 'm'}, 'review: a range, its lower bound'); assert.strictEqual(r.mins, null);
   assert.strictEqual(r.km, null); assert.strictEqual(r.reps, null); assert.strictEqual(r.rest, null); assert.strictEqual(r.none, null);
   assert.strictEqual(r.back, 20);
-  assert.deepStrictEqual(r.receipt.map(x => x.value), ['40 yd', '3 mi'], 'review: the Receipt reads the row\'s yd; a mi row stays mi'); assert.strictEqual(r.miDefault, 1609); assert.strictEqual(r.unchangedMi, 1);
+  assert.deepStrictEqual(r.shown.map(x => Math.round(x * 1000) / 1000), [18.288, 20, 2000, 5000, 18.288, 32186.88, 1500], 'v3.885 (owner: Fix on display): 20 typed as miles reads 20 yd or 20 m; a real 2,000 m, a borrowed 5,000 m, a 1,500 m swim (under a mile) and a mi row are left alone');
+  assert.deepStrictEqual(r.shownDated, [32186.88, 32186.88, 2000], 'v3.885 review: only entries dated up to 2026-12-23 (the old box) are re-read; no date, none; a 2,000 m logged later on a 10 m row stays 2,000');
+  assert.deepStrictEqual(r.receipt.map(x => x.value), ['40 yd', '3 mi'], 'review: the Receipt reads the row\'s yd; a mi row stays mi');
+  assert.deepStrictEqual(r.oldReceipt.map(x => x.value), ['40 yd'], 'v3.885: an old 40-mile sprint reads 40 yd on the Receipt'); assert.strictEqual(r.miDefault, 1609); assert.strictEqual(r.unchangedMi, 1);
 });
 
 run();
