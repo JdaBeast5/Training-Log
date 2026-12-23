@@ -9503,7 +9503,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Stored data:** none.
 - **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 1 of 7, one PR each, stacked in this order).
 
-### UX-125: The set sheet counts seconds on a hold
+### UX-125: The set sheet counts seconds on a hold — **done (v3.870, PR pending)**
 - **Why:**
   - On a timed row ("Plank 3×45s", "Suitcase Carry 3×30s/side"), the cover's steppers already say "Seconds", step by 5 s and read "Less time" / "More time" (`renderCoverSteppers` 40477–40484, `stepCoverField` 40496–40499; v3.677).
   - The set sheet, the quick logger behind every set chip, does neither:
@@ -10018,3 +10018,6 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 ### UXR-9: "Last time" on the phone cover
 - See the design review, UXR-9. One quiet line under the reason line, "Last time 35×12, 35×12, 35×11 · Oct 26", from the history the Duo's right page already reads.
 - **Status:** needs-owner (not picked 2026-12-22).
+
+### QA-BG: A "Not set" body goal
+- See PR #511 for the full card. **Status:** ready (owner "Add 'Not set'", 2026-12-23, relayed; built after the QA minors).
