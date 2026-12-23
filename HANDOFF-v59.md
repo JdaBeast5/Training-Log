@@ -2215,3 +2215,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.874 BL-166 (PR #516):** `bibLeadLift` keeps reps > 0 and skips `nonRepLoad` lifts; `bibRunLead` skips carries. A carry-only session gets no lead or run (the Receipt). `receiptItems` still lists the heaviest miss on purpose.
 - **v3.875 BL-167 (PR #517):** the builder's `#rbStart` disables itself for the save (re-enabled if still connected). All 7 BL items are now built; next are QA-MIN-A to D, then QA-BG, then the design items.
 - **v3.876 QA-MIN-A (PR #518):** `estimated1RM` returns null for a cardio lift (sleds; only the estimate). The lead card says "every set". Chip values end in an ellipsis (`.set-chip-val`, `.cover-chip > span`, line-height 1.3). The sled's distance box is QA-5b (needs-owner).
+- **v3.877 BL-167 follow-up:** `routineSaving` guards both Starts (week and review); `openRoutineBuilder` clears it.
