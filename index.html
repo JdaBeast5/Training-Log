@@ -1601,6 +1601,11 @@
   }
   .smooth-toggle.open{grid-template-rows:1fr; opacity:1;}
   .smooth-toggle > div{overflow:hidden;}
+  /* v3.878 (QA-10): a closed Describe or Recipes form is out of the tab order and the
+     accessibility tree (its five controls took Tab stops while 0 px tall). Hidden only
+     after the closing animation; shown at once when it opens. */
+  .describe-food-form.smooth-toggle:not(.open) > div{visibility:hidden; transition:visibility 0s linear .32s;}
+  .describe-food-form.smooth-toggle.open > div{visibility:visible;}
 
   .view-enter{ animation:viewFadeIn 0.32s var(--ease-smooth); }
   @keyframes viewFadeIn{
@@ -1693,7 +1698,10 @@
   }
   .exercise input[type=checkbox]{
     width:22px; height:22px;
+    position:relative; /* v3.878 (QA-13): for the hit area below */
   }
+  /* v3.878 (QA-13): a 44 pt hit area (the .fi-star pattern). ::before, as the tick is ::after. */
+  .exercise input[type=checkbox]::before{content:''; position:absolute; left:50%; top:50%; width:44px; height:44px; transform:translate(-50%,-50%);}
   .exercise input[type=checkbox]:checked{
     background:var(--spot-blue); border-color:var(--plate-blue);
     box-shadow:var(--cta-gloss-inset);
@@ -1778,6 +1786,8 @@
   .sub-option.selected .sub-option-check{color:var(--surface-1);}
   /* v3.779: the selected row's fill is the ink, so its name takes the surface (it was ink on ink, invisible). */
   .sub-option.selected .sub-option-name{color:var(--surface-1);}
+  /* v3.878 (QA-16): and so do its Last line and Default tag (muted on the ink was 2.2:1). */
+  .sub-option.selected .sub-option-history, .sub-option.selected .sub-option-default-tag{color:var(--surface-1);}
   .sub-option-text{min-width:0;}
   .sub-option-name{font-family:var(--font-sans); font-weight:600; font-size:14px; color:var(--text);}
   .sub-option-default-tag{font-size:11px; color:var(--text-muted); font-weight:700; margin-left:6px;}
@@ -4830,6 +4840,7 @@
   .food-item-btn .fi-plus{
     flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--text);
     color:var(--ground); display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:600;
+    border:0; padding:0; cursor:pointer; /* v3.878 (QA-8): it's a <button> now; drop the default ring */
   }
   .restaurant-btn .ex-chevron{font-size:16px;} /* v3.662 (UX-41): the default --text-3 */
   .back-btn{
@@ -8576,7 +8587,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.877';
+const APP_VERSION = '3.878';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11077,6 +11088,11 @@ const WHATS_NEW = {
   ]},
   '3.877': { headline: 'Start saves once, even after a detour', points: [
     'In the routine builder, opening a day while your routine was saving and then tapping Start again could start a second save. It now waits for the first.',
+  ]},  '3.878': { headline: 'Easier to reach and to read', points: [
+    'A food search result\'s + is now a real button, so a keyboard or VoiceOver reaches it and says what it adds.',
+    'The closed Describe and Recipes forms no longer catch Tab presses with controls you can\'t see.',
+    'In the swap list, the selected option\'s "Last" line is now readable, light or dark.',
+    'The row checkbox reacts to a tap a little outside it, as Apple\'s 44 pt guideline asks.',
   ]},
 };
 
@@ -48483,7 +48499,7 @@ function buildFoodItemBtn(item, showCategory){
       <button class="fi-duplicate" type="button" aria-label="Duplicate and edit ${escapeHtml(item.name)}">✏️</button>
       <button class="fi-star fi-fav ${favorited?'favorited':''}" type="button" aria-pressed="${favorited?'true':'false'}" aria-label="${favorited?'Remove':'Add'} ${escapeHtml(item.name)} ${favorited?'from':'to'} favourites"></button>
       ${isCustom ? `<button class="fi-star fi-delete" type="button" aria-label="Remove ${escapeHtml(item.name)} from My Foods">🗑️</button>` : ''}
-      <div class="fi-plus">+</div>
+      <button class="fi-plus" type="button" aria-label="Add ${escapeHtml(item.name)} to the log">+</button><!-- v3.878 (QA-8): a named button, as the meal row's -->
     </div>
   `;
   btn.querySelector('.fi-plus').addEventListener('click', ()=> addFoodToLog(item));
