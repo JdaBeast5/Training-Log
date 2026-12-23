@@ -10018,3 +10018,31 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 ### UXR-9: "Last time" on the phone cover
 - See the design review, UXR-9. One quiet line under the reason line, "Last time 35×12, 35×12, 35×11 · Oct 26", from the history the Duo's right page already reads.
 - **Status:** needs-owner (not picked 2026-12-22).
+
+
+### QA-BG: A "Not set" body goal, so nothing reads a goal nobody chose
+- **Why:** found while building QA-4 (v3.867) and its follow-up (v3.869).
+  - The profile form's body-goal menu has no empty option. `updateBodyGoalOptions` fills an unchosen goal with the menu's first option ("Lean & Toned", or "Lean & Athletic (Men's Physique style)" for men), in memory.
+  - QA-4 and v3.869 stopped that default from adding Toning Focus rows and from being saved. Three features still read it, though:
+    - the macro nudge in `computeTargets` (`p.bodyGoal`);
+    - the program recommendation score (the `p.bodyGoal` patterns in the recommender);
+    - the coach prompt's "Their specific physique/performance goal" line.
+  - So someone who never chose a goal still gets a small macro nudge, recommendation bonus and coach line for one.
+- **Change:**
+  - The menu gets a first option "Not set" (value `""`).
+  - `updateBodyGoalOptions` keeps `""` when nothing is saved, instead of picking the first goal.
+  - The body-goal effect line reads "No body goal set" for it.
+  - Then the three readers see `""` and add nothing, which is what they already do for an empty goal.
+  - The v3.869 `bodyGoalPicked` rule can then go: Save stores whatever the menu shows, and "Not set" is a real choice.
+- **Acceptance criteria:**
+  1. *(Chromium, fresh device)* Settings shows "Not set".
+  2. `computeTargets` matches a profile with `bodyGoal: ""`, with no nudge.
+  3. The coach prompt has no goal line.
+  4. Picking a goal and saving brings its rows, nudge and line. Picking "Not set" again removes them.
+  5. A goal already saved is shown and kept (QA-R).
+- **Test plan:** extend `test-body-goal-default.js`. **Sabotage:** keep the first-option fill, and criterion 1 fails.
+- **Files:** `index.html` (`updateBodyGoalOptions`, `BODY_GOALS` rendering, the body-goal effect text, the profile Save, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
+- **Risk:** low–medium. Suites pin the body-goal menu and the macro numbers (re-pin, don't weaken). **Effort:** S. **Visual:** a contact sheet of Settings.
+- **Stored data:** none. No new key or shape: `bodyGoal: ""` is already a stored value. Goals already saved stay (owner "Leave them").
+- **Recommendation:** build it after the QA minors. It removes the last reads of a goal nobody chose.
+- **Status:** needs-owner (carded on the owner's "Yes", 2026-12-23; where it goes in the order is his call).
