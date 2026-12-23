@@ -37002,7 +37002,7 @@ async function renderWorkout(){
             <div class="swipe-content set-row-content">
               <span class="set-num">${setIdx+1}</span>
               <span class="set-row-owner">${escapeHtml(ex.name)}</span>
-              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && !priorIsCrossProgram && toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(placeholderSet.distance, rowDist) : placeholderSet.distance), rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(placeholderSet.distance, rowDist) : placeholderSet.distance), rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(savedSet.distance, rowDist) : savedSet.distance), rowDistUnit)) : ''}">
+              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && !priorIsCrossProgram && toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(placeholderSet.distance, rowDist, prior && prior.date) : placeholderSet.distance), rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(placeholderSet.distance, rowDist, prior && prior.date) : placeholderSet.distance), rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance((typeof shownMetres === 'function' ? shownMetres(savedSet.distance, rowDist, selectedLogDate) : savedSet.distance), rowDistUnit)) : ''}">
               <span class="ex-x">@</span>` : ''}
               ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight${sugClass}" aria-label="Set ${setIdx+1} weight in ${weightUnit}${sugAria}" placeholder="${weightPlaceholder}" value="${savedSet && savedSet.weight!=null ? trimUnitNum(toDisplayWeight(savedSet.weight)) : ''}">
               <span class="ex-x">×</span>` : ''}
@@ -38701,7 +38701,7 @@ function receiptItems(inputs, dateKey){
     let value = null, weighted = false;
     if(made.length){ weighted = true; const top = made.reduce((a, st) => Number(st.weight) > Number(a.weight) || (Number(st.weight) === Number(a.weight) && Number(st.reps) > Number(a.reps)) ? st : a);
       value = `${trimUnitNum(toDisplayWeight(Number(top.weight)))} × ${Number(top.reps)}`; }
-    else if(dist.length){ const pd = typeof prescribedDistance === 'function' && inp.ex ? prescribedDistance(inp.ex.sets) : null; value = fmtDistance(Math.max(...dist.map(st => Number(typeof shownMetres === 'function' ? shownMetres(st.distance, pd) : st.distance))), pd ? pd.unit : undefined); } // v3.885: old mi-box entries read as typed // v3.881 (QA-5b): in the row's yd or m
+    else if(dist.length){ const pd = typeof prescribedDistance === 'function' && inp.ex ? prescribedDistance(inp.ex.sets) : null; value = fmtDistance(Math.max(...dist.map(st => Number(typeof shownMetres === 'function' ? shownMetres(st.distance, pd, dateKey) : st.distance))), pd ? pd.unit : undefined); } // v3.885: old mi-box entries read as typed // v3.881 (QA-5b): in the row's yd or m
     else if(misses.length){ weighted = true; value = `${trimUnitNum(toDisplayWeight(Math.max(...misses.map(st => Number(st.weight)))))} × 0`; }
     else if(bw.length) value = `BW × ${Math.max(...bw.map(st => Number(st.reps)))}`;
     if(value) out.push(weighted ? {name: inp.ex.name, value, weighted} : {name: inp.ex.name, value});
@@ -42114,7 +42114,7 @@ async function buildExerciseHistoryHtml(exIdx, ex, opts){
     const setsStr = (e.sets||[])
       .filter(s=> s.weight!=null || s.reps!=null || s.distance!=null)
       .map(s=>{
-        if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(typeof shownMetres === 'function' ? shownMetres(s.distance, hDist) : s.distance, hU))}${hU}${s.reps!=null ? ' @ '+s.reps : ''}`;
+        if(s.distance!=null && s.weight==null) return `${trimUnitNum(toDisplayDistance(typeof shownMetres === 'function' ? shownMetres(s.distance, hDist, e.date) : s.distance, hU))}${hU}${s.reps!=null ? ' @ '+s.reps : ''}`;
         return `${s.weight!=null ? trimUnitNum(toDisplayWeight(s.weight)) : '—'}×${s.reps ?? '—'}`;
       }).join(', ');
     const vol = volumeOf(e, ex.name);
@@ -42621,7 +42621,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       const pdSame = showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
       for(let setIdx=0; setIdx<prior.sets.length; setIdx++){
         const s0 = prior.sets[setIdx];
-        const d1 = pdSame && s0 && s0.distance != null ? Number(shownMetres(s0.distance, pdSame)) : null; // v3.885: an old mi-box entry as typed (20 yd), as the ghost shows it
+        const d1 = pdSame && s0 && s0.distance != null ? Number(shownMetres(s0.distance, pdSame, prior.date)) : null; // v3.885: an old mi-box entry as typed (20 yd), as the ghost shows it
         const s = d1 == null ? s0 : {...s0, distance: ownPrior && toDisplayDistance(d1, pdSame.unit) > pdSame.value * 10 ? toCanonicalMetres(pdSame.value, pdSame.unit) : d1}; // the ghost's number (the 10× fallback for this slot's own, as the ghost)
         // A cardio set may carry only a distance, so distance joins the
         // "is there anything worth copying?" test — otherwise Same as Last
@@ -43444,15 +43444,18 @@ function prescribedDistance(setsStr){
 // distance is read as the number typed, in the prescription's unit. Display only: nothing
 // stored changes. It applies when the stored distance is over a mile and over 10× the
 // prescription, and the number typed is within 10× of it either way (a real 2,000 m, or a
-// borrowed 5,000 m on a 400 m row, stays as it is).
-function shownMetres(metres, pd){
+// borrowed 5,000 m on a 400 m row, stays as it is). Only for an entry dated on or before
+// 2026-12-23, the day the yd/m box shipped (v3.881; that day's entries could be either): a
+// distance logged in the new box is never re-read. No date, no re-read. (A literal, not a
+// const: suites extract this function alone.)
+function shownMetres(metres, pd, date){
   const n = Number(metres);
-  if(!pd || !(n > M_PER_MI)) return metres;
+  if(!pd || !(n > M_PER_MI) || !date || String(date) > '2026-12-23') return metres;
   const prescribedM = pd.value * metresPerDisplayUnit(pd.unit), typed = n / M_PER_MI;
   return n > prescribedM * 10 && typed >= pd.value / 10 && typed <= pd.value * 10 ? typed * metresPerDisplayUnit(pd.unit) : metres;
 }
 function shownDistanceOf(entry, pd){ // v3.885: distanceOf, each set as shownMetres reads it
-  return pd ? (entry.sets||[]).reduce((t, st)=> t + (st.distance!=null ? Number(shownMetres(st.distance, pd)) : 0), 0) : distanceOf(entry);
+  return pd ? (entry.sets||[]).reduce((t, st)=> t + (st.distance!=null ? Number(shownMetres(st.distance, pd, entry.date)) : 0), 0) : distanceOf(entry);
 }
 
 // Two decimals: 0.1 mi is 160 m, which is too coarse for a track session, and
