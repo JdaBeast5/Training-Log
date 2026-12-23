@@ -1,7 +1,7 @@
 'use strict';
 // v3.876 (QA-MIN-A, QA review 2026-12-22): Today details.
-//  - QA-5: a loaded sled row ("Sled Push 4×20yd", 90 lb × 1) gave "Est. 1RM ~93 lb". It's a
-//    non-rep load now (nonRepLoadInfo), so no e1RM, like the carries (BL-157).
+//  - QA-5: a loaded sled row ("Sled Push 4×20yd", 90 lb × 1) gave "Est. 1RM ~93 lb";
+//    estimated1RM skips cardio lifts (only the estimate changes).
 //  - QA-11: the Progress lead card's "held there until all 4 sets" disagreed with Today's
 //    week-adjusted 7×4-6; it says "every set" (test-progress-lead.js).
 //  - QA-14: a long target in a chip ("×10 (comfortable depth)") was cut at both ends; it ends
@@ -44,18 +44,15 @@ async function app(extra, fn){
   }finally{ await browser.close(); server.close(); }
 }
 
-test('QA-5: a loaded sled is a non-rep load (no e1RM from 90 × 1), not a carry; a lift is unchanged', async (assert)=>{
+test('QA-5: a loaded sled gives no estimated 1RM (90 × 1 isn\'t a 93 lb max); it stays out of the carry rule; a lift is unchanged', async (assert)=>{
   const r = await app({}, page => page.evaluate(() => ({
-    sled: nonRepLoadInfo('Sled Push'), sledE1rm: estimated1RM(90, 1, 'Sled Push'), bench: estimated1RM(225, 5, 'Bench Press'),
-    record: carryRecordType('Sled Push'),
-    cardioNonRep: Object.keys(exerciseInfo).filter(n => (exerciseInfo[n] || {}).category === 'cardio' && nonRepLoad(n)).sort(),
+    sledE1rm: estimated1RM(90, 1, 'Sled Push'), pullE1rm: estimated1RM(135, 1, 'Sled Pull'), bench: estimated1RM(225, 5, 'Bench Press'),
+    sledNonRep: nonRepLoadInfo('Sled Push'), noName: estimated1RM(90, 1),
   })));
-  assert.deepStrictEqual(r.sled, {carry: false});
-  assert.strictEqual(r.sledE1rm, null);
+  assert.strictEqual(r.sledE1rm, null); assert.strictEqual(r.pullE1rm, null);
   assert.strictEqual(r.bench, 263, 'Epley as before');
-  assert.strictEqual(r.record, 'weight', 'a weight record, not "Heaviest carry yet"');
-  console.log('    loaded cardio now non-rep: ' + JSON.stringify(r.cardioNonRep));
-  assert.ok(r.cardioNonRep.every(n => /sled|prowler|carry|drag|push|pull/i.test(n)), 'only sled-like loaded cardio rows: ' + JSON.stringify(r.cardioNonRep));
+  assert.strictEqual(r.sledNonRep, null, 'not a carry or hold: its volume, records and cards are as before');
+  assert.strictEqual(r.noName, 93, 'anchor: unnamed, the plain estimate');
 });
 
 test('QA-14: Obesity day 2 chips ("×10 (comfortable depth)"): a long target ends in an ellipsis with its start in view', async (assert)=>{
@@ -63,7 +60,7 @@ test('QA-14: Obesity day 2 chips ("×10 (comfortable depth)"): a long target end
     await page.evaluate(() => { const c = document.getElementById('celebrateBanner'); if(c) c.style.display = 'none'; });
     const out = await page.evaluate(() => [...document.querySelectorAll('#todayView .set-chip .set-chip-val, #upNext .cover-chip > span')].filter(v => v.offsetParent).map(v => {
       const chip = v.closest('.set-chip, .cover-chip'), cs = getComputedStyle(v), a = v.getBoundingClientRect(), b = chip.getBoundingClientRect();
-      return {text: v.textContent, over: v.scrollWidth > v.clientWidth + 1, ellipsis: cs.textOverflow === 'ellipsis', startIn: a.left >= b.left - 0.5, inside: a.right <= b.right + 0.5, aria: chip.getAttribute('aria-label')};
+      return {text: v.textContent, over: v.scrollWidth > v.clientWidth + 1, ellipsis: cs.textOverflow === 'ellipsis', lineOk: parseFloat(cs.lineHeight) >= 1.2 * parseFloat(cs.fontSize), startIn: a.left >= b.left - 0.5, inside: a.right <= b.right + 0.5, aria: chip.getAttribute('aria-label')};
     }));
     return {chips: out, errors};
   });
@@ -71,6 +68,7 @@ test('QA-14: Obesity day 2 chips ("×10 (comfortable depth)"): a long target end
   assert.ok(long.length >= 1, 'anchor: at least one chip is too long for its box: ' + JSON.stringify(r.chips.slice(0, 4)));
   for(const c of long){
     assert.ok(c.ellipsis && c.startIn && c.inside, 'ellipsis, start and end inside the chip: ' + JSON.stringify(c));
+    assert.ok(c.lineOk, 'a line tall enough that descenders aren\'t cut: ' + JSON.stringify(c));
     assert.ok(c.aria && c.aria.length > c.text.length - 1, 'the aria-label keeps the whole target: ' + c.aria);
   }
   assert.deepStrictEqual(r.errors, []);

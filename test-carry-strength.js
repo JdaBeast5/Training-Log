@@ -59,7 +59,7 @@ async function withApp(fn, extraSeed = {}){
   }finally{ await browser.close(); server.close(); }
 }
 
-test('which lifts are carries and holds: read from the real tables; rep lifts and bodyweight holds are not (v3.876: loaded sleds are non-rep, not carries)', async (assert)=>{
+test('which lifts are carries and holds: read from the real tables; sleds, cardio, rep lifts and bodyweight holds are not', async (assert)=>{
   await withApp(async page => {
     const r = await page.evaluate(() => {
       const names = ["Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry', 'Bottoms-Up Kettlebell Carry', 'Sled Push', 'Sled Pull', 'Bench Press', 'Goblet Squat', 'Plank', 'Kettlebell Swing'];
@@ -69,9 +69,7 @@ test('which lifts are carries and holds: read from the real tables; rep lifts an
     assert.deepStrictEqual(r['Farmers Carry (Heavy)'], {carry: true});
     assert.deepStrictEqual(r['Suitcase Carry'], {carry: true});
     assert.deepStrictEqual(r['Bottoms-Up Kettlebell Carry'], {carry: false}, 'a timed hold: out of the strength maths, not a distance carry');
-    // v3.876 (QA-5): a loaded sled is a non-rep load now (no e1RM from 90 lb × 1), but not a carry.
-    for(const n of ['Sled Push', 'Sled Pull']) assert.deepStrictEqual(r[n], {carry: false}, n + ': non-rep, not a carry');
-    for(const n of ['Bench Press', 'Goblet Squat', 'Plank', 'Kettlebell Swing']) assert.strictEqual(r[n], null, n + ' is not');
+    for(const n of ['Sled Push', 'Sled Pull', 'Bench Press', 'Goblet Squat', 'Plank', 'Kettlebell Swing']) assert.strictEqual(r[n], null, n + ' is not');
     // A lift prescribed by reps anywhere stays a lift (no table does that today, so one row is added in the page).
     const mixed = await page.evaluate(() => {
       const before = nonRepLoad("Farmer's Carry");

@@ -801,7 +801,7 @@
   .set-chips.is-rounds .set-chip-val{overflow:hidden; text-overflow:ellipsis;}
   /* v3.876 (QA-14): a long target ("4×30-60s attempts") ends in an ellipsis with its start in view,
      not cut at both ends; the chip's aria-label keeps the whole of it. */
-  .set-chip-val{min-width:0; overflow:hidden; text-overflow:ellipsis;}
+  .set-chip-val{min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:1.3;} /* line-height: overflow:hidden would cut descenders at the chip's 1 */
   .set-chips.is-rounds[hidden]{display:none;}
   .set-chips.is-rounds.is-tight{gap:4px;}
   .set-chips.is-rounds.is-tight .set-chip{padding:0 3px; gap:2px; font-size:13px;}
@@ -1268,7 +1268,7 @@
   .cover-chip.is-done{background:var(--cover-action); color:var(--on-cover-action); border-color:transparent;}
   .cover-chip.is-ready{border:2.5px solid currentColor;}
   .cover-chip svg{width:15px; height:15px; flex:0 0 auto;}
-  .cover-chip > span{min-width:0; overflow:hidden; text-overflow:ellipsis;} /* v3.876 (QA-14): an ellipsis, start in view, not cut at both ends */
+  .cover-chip > span{min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:1.3;} /* v3.876 (QA-14): an ellipsis, start in view, not cut at both ends */
   .cover-caution{display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-weight:500;}
   .cover-caution svg{width:18px; height:18px; flex:0 0 auto; margin-top:1px;}
   .cover-why{margin-top:12px;}
@@ -34473,6 +34473,9 @@ function recentBestE1RM(pastSessions, opts){
 // v3.856 (BL-157): given the lift's name, none for a carry or hold (its "reps" are distance or time).
 function estimated1RM(weight, reps, name){
   if(name && typeof nonRepLoad === 'function' && nonRepLoad(name)) return null;
+  // v3.876 (QA-5): nor a cardio lift with a load (a sled: 90 lb × 1 isn't a 93 lb max). Only the
+  // estimate: its volume, records and share cards are as before.
+  if(name && typeof exerciseInfo !== 'undefined' && (exerciseInfo[name] || {}).category === 'cardio') return null;
   if(weight==null || reps==null || reps<=0) return null;
   if(reps>15) return null; // Epley gets unreliable at high rep counts
   return Math.round(weight * (1 + reps/30));
@@ -43427,7 +43430,7 @@ const DISTANCE_EXERCISE_NAME_RE = /run|jog|ride|spin|swim|walk|row|skierg|erg\b|
 // the same lift by reps is treated as a carry too.
 // Read from the built-in tables (every day and day-count variant): a name
 // qualifies when every loaded, non-cardio row of it is prescribed by distance
-// or time, and none by reps. v3.876 (QA-5): loaded cardio rows (sleds) too; they keep their own distance field.
+// or time, and none by reps. Cardio (sleds) has its own distance field.
 let _nonRepLoad = null;
 function nonRepLoadInfo(name){
   if(!_nonRepLoad){
@@ -43435,14 +43438,12 @@ function nonRepLoadInfo(name){
     const reps = new Set();
     const see = ex => {
       if(!ex || !ex.name || ex.noWeight || !ex.sets) return;
-      // v3.876 (QA-5): a loaded cardio row (a sled push or pull, "4×20yd") counts too: 90 lb × 1
-      // isn't a 93 lb 1RM. It keeps its own distance field, and its record is a weight record, not a carry's.
-      const cardio = ((typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name]) || {}).category === 'cardio';
+      if(((typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name]) || {}).category === 'cardio') return;
       const u = getSetFieldUnit(ex.sets);
       if(u === 'reps'){ reps.add(ex.name); return; }
       if(!(isDistanceUnit(u) || u === 'sec' || u === 'min')) return;
       const cur = _nonRepLoad.get(ex.name) || {carry: false};
-      if(isDistanceUnit(u) && !cardio) cur.carry = true;
+      if(isDistanceUnit(u)) cur.carry = true;
       _nonRepLoad.set(ex.name, cur);
     };
     const days = d => Object.values(d || {}).forEach(day => (day && day.exercises || []).forEach(see));
