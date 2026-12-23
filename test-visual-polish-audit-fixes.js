@@ -116,7 +116,10 @@ test('REAL invocation: getComputedStyle on the actual #describeFoodBtn (the long
 // (calories and the three macros), so it wraps rather than holding one line.
 test('the logged food row\'s second line (.fl-macro, UX-13) may wrap: calories and macros sit under the name', (assert)=>{
   const block = extractRuleBlock(src, '.food-log-item .fl-macro');
-  assert.match(block, /flex-wrap:wrap/);
+  // v3.880 (QA-15) re-pin: it wraps as inline text now, not as a wrapping flex row
+  // (that left the chevron alone on a line). Still no nowrap. The real layout is
+  // measured in test-food-row-chevron.js.
+  assert.doesNotMatch(block, /display:\s*flex/);
   assert.doesNotMatch(block, /white-space:nowrap/);
 });
 
