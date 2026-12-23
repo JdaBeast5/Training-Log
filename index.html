@@ -799,6 +799,9 @@
   .set-chips.is-rounds{display:grid; grid-template-columns:repeat(var(--cols, 2), minmax(0, 1fr));}
   .set-chips.is-rounds .set-chip{min-width:0; max-width:none; padding:0 6px;}
   .set-chips.is-rounds .set-chip-val{overflow:hidden; text-overflow:ellipsis;}
+  /* v3.876 (QA-14): a long target ("4×30-60s attempts") ends in an ellipsis with its start in view,
+     not cut at both ends; the chip's aria-label keeps the whole of it. */
+  .set-chip-val{min-width:0; overflow:hidden; text-overflow:ellipsis;}
   .set-chips.is-rounds[hidden]{display:none;}
   .set-chips.is-rounds.is-tight{gap:4px;}
   .set-chips.is-rounds.is-tight .set-chip{padding:0 3px; gap:2px; font-size:13px;}
@@ -1265,6 +1268,7 @@
   .cover-chip.is-done{background:var(--cover-action); color:var(--on-cover-action); border-color:transparent;}
   .cover-chip.is-ready{border:2.5px solid currentColor;}
   .cover-chip svg{width:15px; height:15px; flex:0 0 auto;}
+  .cover-chip > span{min-width:0; overflow:hidden; text-overflow:ellipsis;} /* v3.876 (QA-14): an ellipsis, start in view, not cut at both ends */
   .cover-caution{display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-weight:500;}
   .cover-caution svg{width:18px; height:18px; flex:0 0 auto; margin-top:1px;}
   .cover-why{margin-top:12px;}
@@ -8572,7 +8576,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.875';
+const APP_VERSION = '3.876';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11067,6 +11071,9 @@ const WHATS_NEW = {
   ]},
   '3.875': { headline: 'A quick double tap can\'t lose a routine', points: [
     'In the routine builder, Start and Save changes now save once per tap. A fast double tap could save twice at the same moment, and the second save dropped the routine you had just made.',
+  ]},
+  '3.876': { headline: 'Today\'s small fixes', points: [
+    'A sled push or pull no longer shows an estimated 1RM (90 lb × 1 isn\'t a 93 lb max). Progress\'s "held there until" line no longer names a set count that disagrees with Today. And long set targets in the chips end in "…" instead of being cut at both ends.',
   ]},
 };
 
@@ -43420,7 +43427,7 @@ const DISTANCE_EXERCISE_NAME_RE = /run|jog|ride|spin|swim|walk|row|skierg|erg\b|
 // the same lift by reps is treated as a carry too.
 // Read from the built-in tables (every day and day-count variant): a name
 // qualifies when every loaded, non-cardio row of it is prescribed by distance
-// or time, and none by reps. Cardio (sleds) has its own distance field.
+// or time, and none by reps. v3.876 (QA-5): loaded cardio rows (sleds) too; they keep their own distance field.
 let _nonRepLoad = null;
 function nonRepLoadInfo(name){
   if(!_nonRepLoad){
@@ -43428,12 +43435,14 @@ function nonRepLoadInfo(name){
     const reps = new Set();
     const see = ex => {
       if(!ex || !ex.name || ex.noWeight || !ex.sets) return;
-      if(((typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name]) || {}).category === 'cardio') return;
+      // v3.876 (QA-5): a loaded cardio row (a sled push or pull, "4×20yd") counts too: 90 lb × 1
+      // isn't a 93 lb 1RM. It keeps its own distance field, and its record is a weight record, not a carry's.
+      const cardio = ((typeof exerciseInfo !== 'undefined' && exerciseInfo[ex.name]) || {}).category === 'cardio';
       const u = getSetFieldUnit(ex.sets);
       if(u === 'reps'){ reps.add(ex.name); return; }
       if(!(isDistanceUnit(u) || u === 'sec' || u === 'min')) return;
       const cur = _nonRepLoad.get(ex.name) || {carry: false};
-      if(isDistanceUnit(u)) cur.carry = true;
+      if(isDistanceUnit(u) && !cardio) cur.carry = true;
       _nonRepLoad.set(ex.name, cur);
     };
     const days = d => Object.values(d || {}).forEach(day => (day && day.exercises || []).forEach(see));
@@ -61246,7 +61255,8 @@ function progressLeadNextLine(g, lastDate, program, inDeload, week){
   const load = `${trimUnitNum(s.weight)}${s.reps != null ? ` × ${s.reps}` : ''}`;
   if(s.reason === 'hold'){
     const n = parseSetCount(g.exDef && g.exDef.sets), m = /×\s*\d+\s*-\s*(\d+)/.exec((g.exDef && g.exDef.sets) || '');
-    if(n && m) return `Next session ${load}, held there until all ${n} sets reach ${m[1]}.`;
+    // v3.876 (QA-11): no set count: the written one ("all 4 sets") disagreed with Today's week-adjusted 7×4-6.
+    if(n && m) return `Next session ${load}, held there until every set reaches ${m[1]}.`;
   }
   return `Next session ${load}. ${s.words}`;
 }
