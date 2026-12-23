@@ -9851,7 +9851,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
 
-### QA-5b: The sled's distance box counts in the prescription's unit — **done (v3.881)**
+### QA-5b: The sled's distance box counts in the prescription's unit — **done (v3.881, PR #523)**
 - **Why:** found building QA-MIN-A. A sled row ("Sled Push 4×20yd", "5×20m") has its own distance box, but that box counts in your distance unit (mi or km) and stores metres. So the prescription's 20 can't simply be prefilled: 20 there is 20 miles. Today the Reps box shows "20yd" as its placeholder, so people type the distance into Reps.
 - **Question for the owner (recommendation first):**
   - **(a) The distance box on a sled (and any row whose prescription names yd or m) counts in that unit and converts to metres on save (recommended).** It's prefilled with the prescription (20), and the Reps placeholder becomes a number. Stored data stays metres.
