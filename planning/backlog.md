@@ -10091,7 +10091,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** needs-owner (not picked 2026-12-22).
 
 
-### QA-BG: A "Not set" body goal, so nothing reads a goal nobody chose
+### QA-BG: A "Not set" body goal, so nothing reads a goal nobody chose — **done (v3.884)**
 - **Why:** found while building QA-4 (v3.867) and its follow-up (v3.869).
   - The profile form's body-goal menu has no empty option. `updateBodyGoalOptions` fills an unchosen goal with the menu's first option ("Lean & Toned", or "Lean & Athletic (Men's Physique style)" for men), in memory.
   - QA-4 and v3.869 stopped that default from adding Toning Focus rows and from being saved. Three features still read it, though:
@@ -10117,3 +10117,4 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none. No new key or shape: `bodyGoal: ""` is already a stored value. Goals already saved stay (owner "Leave them").
 - **Recommendation:** build it after the QA minors. It removes the last reads of a goal nobody chose.
 - **Status:** ready (owner "Add 'Not set'", 2026-12-23, relayed; built after the QA minors, QA-MIN-A to D, and before the design items).
+- **Built (v3.884):** as written. Save calls `saveProfile(true)`, and `saveProfile`'s rule for other callers stays. `focusBodyGoalFor` and the recommender's `lookGoal` still read `savedBodyGoal`, which is now the same thing. test-body-goal-default (7, criteria 1–5) and test-home-focus-rows were re-pinned.
