@@ -92,16 +92,21 @@ test('UXR-2 review: editing the logged row\'s weight while its toast shows names
     const row = [...document.querySelectorAll('#exerciseList .set-row')].filter(x => (x.querySelector('.set-row-owner') || {}).textContent === 'Bench Press')[0];
     commitSet(row, {weight: '95', reps: '5', distance: '', rpe: ''}); await new Promise(r => setTimeout(r, 300));
     const toast = document.getElementById('undoToast');
-    window.scrollBy(0, 40); await new Promise(r => setTimeout(r, 100));
+    window.scrollBy(0, 40); await new Promise(r => setTimeout(r, 900)); // a smooth scroll runs a while
     const afterPageScroll = toast.classList.contains('placed'); // v3.892: a scroll the page makes itself doesn't
-    document.dispatchEvent(new WheelEvent('wheel', {deltaY: 40, bubbles: true})); await new Promise(r => setTimeout(r, 50)); // the person scrolling does
-    const placed = {cls: toast.classList.contains('placed'), prop: getComputedStyle(toast).transitionProperty, afterPageScroll};
+    // review: a touch that scrolls nothing (a tap's jitter, a row swipe) doesn't either
+    document.dispatchEvent(new Event('touchstart', {bubbles: true})); document.dispatchEvent(new Event('touchmove', {bubbles: true})); document.dispatchEvent(new Event('touchend', {bubbles: true}));
+    await new Promise(r => setTimeout(r, 50));
+    const afterJitter = toast.classList.contains('placed');
+    document.dispatchEvent(new Event('touchstart', {bubbles: true}));
+    document.dispatchEvent(new WheelEvent('wheel', {deltaY: 40, bubbles: true})); window.scrollBy(0, -40); await new Promise(r => setTimeout(r, 50)); // the person scrolling does
+    const placed = {cls: toast.classList.contains('placed'), prop: getComputedStyle(toast).transitionProperty, afterPageScroll, afterJitter};
     const w = row.querySelector('.ex-weight'); w.value = '430'; w.dispatchEvent(new Event('input', {bubbles: true})); w.dispatchEvent(new Event('change', {bubbles: true}));
     await new Promise(r => setTimeout(r, 1200));
     return {placed, text: document.getElementById('undoToastText').textContent, pr: row.dataset.pr || ''};
   }));
   console.log('    ' + JSON.stringify(r));
-  assert.ok(r.placed.cls && /bottom/.test(r.placed.prop) && r.placed.afterPageScroll === false, 'a scroll the page makes doesn\'t place it; the person scrolling does, and it glides again: ' + JSON.stringify(r.placed));
+  assert.ok(r.placed.cls && /bottom/.test(r.placed.prop) && r.placed.afterPageScroll === false && r.placed.afterJitter === false, 'a scroll the page makes doesn\'t place it; the person scrolling does, and it glides again: ' + JSON.stringify(r.placed));
   assert.strictEqual(r.pr, '1', 'anchor: the edit made a record');
   assert.match(r.text, /^Heaviest yet · Bench Press 430×5$/, 'the saved weight, not the toast\'s old 95');
 });
@@ -135,6 +140,20 @@ test('UXR-2 review 2: a record edited back down stops calling itself one; no tim
   assert.strictEqual(r.notPlaced, true, 'no timer places it');
   assert.ok(r.moved && r.snap, 'a late rest re-places it (it moves) with a snap, not a glide: ' + JSON.stringify(r));
   assert.ok(r.wasRecord && r.emptiedHidden, 'an emptied record row hides its toast: ' + JSON.stringify(r));
+});
+
+test('UXR-2 review 3: clearing a logged set keeps its "Cleared" toast and its Undo', async (assert)=>{
+  const r = await app({}, page => page.evaluate(async () => {
+    const row = [...document.querySelectorAll('#exerciseList .set-row')].filter(x => (x.querySelector('.set-row-owner') || {}).textContent === 'Bench Press')[0];
+    commitSet(row, {weight: '95', reps: '5', distance: '', rpe: ''}); await new Promise(r => setTimeout(r, 900));
+    commitSet(row, {weight: '', reps: '', distance: '', rpe: ''}, true); await new Promise(r => setTimeout(r, 900)); // as the set sheet's Clear set does
+    const toast = document.getElementById('undoToast');
+    return {text: document.getElementById('undoToastText').textContent, active: toast.classList.contains('active'), reps: row.querySelector('.ex-reps').value, weight: row.querySelector('.ex-weight').value};
+  }));
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.reps === '' && r.weight === '', 'anchor: the row is empty');
+  assert.match(r.text, /^Cleared Bench Press set 1$/, 'anchor: the cleared toast');
+  assert.strictEqual(r.active, true, 'it stays up, Undo with it');
 });
 
 test('UXR-2 criterion 4: under Reduce Motion the toast\'s transition is instant', async (assert)=>{
