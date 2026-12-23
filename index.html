@@ -8576,7 +8576,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.876';
+const APP_VERSION = '3.877';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11074,6 +11074,9 @@ const WHATS_NEW = {
   ]},
   '3.876': { headline: 'Today\'s small fixes', points: [
     'A sled push or pull no longer shows an estimated 1RM (90 lb × 1 isn\'t a 93 lb max). Progress\'s "held there until" line no longer names a set count that disagrees with Today. And long set targets in the chips end in "…" instead of being cut at both ends.',
+  ]},
+  '3.877': { headline: 'Start saves once, even after a detour', points: [
+    'In the routine builder, opening a day while your routine was saving and then tapping Start again could start a second save. It now waits for the first.',
   ]},
 };
 
@@ -19714,6 +19717,7 @@ function routineDoneThisWeek(d, i){
 }
 
 async function openRoutineBuilder(from, key){
+  routineSaving = false; // v3.877: a fresh builder; a save that never settled can't block Start for good
   if(key && programs[key] && isCustomProgramKey(key)){
     const ids = Object.keys(programs[key].days);
     const days = [];
@@ -20772,13 +20776,17 @@ function routineSetReviewWeekday(di, w){
   renderRoutineReview();
   const el = document.querySelector(`.rv-wd[data-d="${di}"]`); if(el) try{ el.focus({preventScroll: true}); }catch(e){}
 }
+// v3.877 (BL-167 follow-up): a routine save is under way (the week's Start), whatever was redrawn since.
+var routineSaving = false;
 async function startRoutineFromReview(){
+  if(typeof routineSaving !== 'undefined' && routineSaving) return; // v3.877: one save at a time, from either Start
+  routineSaving = true;
   const btn = document.getElementById('rvStart');
   if(btn) btn.disabled = true; // one save per tap
   routineDraft = routineDraftFromReview(routineImport.review, routineDraft.from, routineDraft.name);
   try{ await startRoutine(); }
   catch(e){ const err = document.getElementById('rbError'); if(err) err.textContent = "That didn't save. Try again in a moment."; }
-  finally{ if(routineDraft && btn && btn.isConnected) btn.disabled = false; } // a save that failed can be tried again
+  finally{ routineSaving = false; if(routineDraft && btn && btn.isConnected) btn.disabled = false; } // a save that failed can be tried again
   // A name problem can't be fixed here (no name field): the draft goes to the week, with the message and the name.
   const err = document.getElementById('rbError'), msg = err && err.textContent;
   if(routineDraft && msg && routineDraft.name && typeof validateCustomProgramName === 'function'
@@ -20937,9 +20945,10 @@ function wireRoutineBuilder(){
     if(t.id === 'rbStart'){
       // v3.875 (BL-167): one save per tap, as the review screen's Start (startRoutineFromReview):
       // a second tap while the first save awaits read the same stored map and dropped the first routine.
-      if(t.disabled) return;
-      t.disabled = true;
-      return Promise.resolve(startRoutine()).finally(() => { if(t.isConnected) t.disabled = false; }); // a failed save can be tried again
+      // v3.877: routineSaving, not only the button: opening a day mid-save redraws an enabled Start.
+      if(t.disabled || (typeof routineSaving !== 'undefined' && routineSaving)) return; // typeof: suites load the wiring alone
+      t.disabled = true; routineSaving = true;
+      return Promise.resolve(startRoutine()).finally(() => { routineSaving = false; if(t.isConnected) t.disabled = false; }); // a failed save can be tried again
     }
     if(t.id === 'rbDelete'){
       const key = routineDraft.key, label = programs[key] ? programs[key].label : 'this routine';

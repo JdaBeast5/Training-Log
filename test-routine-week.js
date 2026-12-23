@@ -457,4 +457,29 @@ test('BL-167 criterion 3: "Save changes" on a double tap updates once', async (a
   assert.strictEqual(b.w.__calls.updateCustomProgram, 1);
 });
 
+test('BL-167 review: a Start redrawn mid-save (a day opened and closed) doesn\'t start a second save', async (assert)=>{
+  const b = boot();
+  await oneDayRoutine(b);
+  spy(b, 'createCustomProgram');
+  b.$('rbStart').click();
+  b.w.eval('renderRoutineBuilder()'); // what opening a day and coming back does
+  const again = b.$('rbStart');
+  assert.strictEqual(again.disabled, false, 'anchor: the redrawn Start is a new, enabled button');
+  again.click();
+  await new Promise(r => setTimeout(r, 200)); await b.settle();
+  assert.strictEqual(b.w.__calls.createCustomProgram, 1);
+  assert.strictEqual(Object.keys(JSON.parse(b.store.get('custom-programs'))).length, 1);
+});
+
+test('BL-167 review (v3.877): a save in flight stops the review screen\'s Start too; opening the builder clears a save that never settled', async (assert)=>{
+  const { extractFunction } = require('./testHelpers.js');
+  const b = boot(SRC => SRC + '\n' + extractFunction(html, 'startRoutineFromReview')); // the review Start, beside the builder
+  spy(b, 'startRoutine');
+  b.w.eval('routineSaving = true');
+  await b.w.eval('startRoutineFromReview()');
+  assert.strictEqual(b.w.__calls.startRoutine, 0, 'the review Start waits for the save in flight');
+  b.w.eval("openRoutineBuilder('settings')"); await b.settle();
+  assert.strictEqual(b.w.eval('routineSaving'), false, 'a fresh builder starts unblocked');
+});
+
 if(require.main === module) run();
