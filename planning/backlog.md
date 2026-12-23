@@ -9876,7 +9876,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Existing behaviour, noted:** a borrowed entry's distance never reaches the box's hint (`priorSetForSlot`), so for those the hint shows the prescription while Same as Last copies the real value.
 - **Old mi-box entries:** the owner answered "Fix on display" (2026-12-23, relayed), with no migration. Built as its own PR, v3.885 (QA-MIBOX).
 
-### QA-MIBOX: Old mi-box distances read as typed — **done (v3.885)**
+### QA-MIBOX: Old mi-box distances read as typed — **done (v3.885, PR #527)**
 - **Owner's answer (2026-12-23, relayed):** "Fix on display". No migration and no stored-data change.
 - **Built:**
   - `shownMetres(metres, pd)`: on a yd/m row, a stored distance over a mile and over 10× the plan, whose typed number (metres ÷ 1609.344) is within 10× of the plan either way, is read as that number in the plan's unit.
