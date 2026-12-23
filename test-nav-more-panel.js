@@ -84,8 +84,7 @@ const viewsHtml = `
 
 const viewKeysSrc = extractConst(src, 'VIEW_KEYS');
 const movedToMoreSrc = extractConst(src, 'MOVED_TO_MORE');
-const staggerMaxSrc = extractConst(src, 'STAGGER_MAX_STEPS');
-const staggerStepSrc = extractConst(src, 'STAGGER_STEP_MS');
+// v3.890 (UXR-1): switchView no longer uses the card-stagger consts (removed).
 // 2026-10-28 (v3.482): switchView wires clearViewEnter (test-analysis-index-visual-weight.js).
 // 2026-11-06 (v3.509): switchView scrolls to the top through scrollAppToTop, which also resets an open foldable's two panes.
 const switchViewSrc = extractFunction(src, 'clearViewEnter') + '\n' + extractFunction(src, 'scrollAppToTop') + '\n' + extractFunction(src, 'switchView') + '\n' + extractConst(src, 'TODAY_CHROME_MOVES') + '\n' + extractFunction(src, 'syncTodayChrome') + '\n' + extractFunction(src, 'syncAppFooter') /* 2026-12-06 (v3.728, UX-84) */ /* 2026-11-17 (v3.601, UX-20): switchView folds Today's chrome into the cover */;
@@ -128,7 +127,7 @@ function setup(){
     window.Element.prototype.scrollIntoView = function(){}; // jsdom has none
   `;
   const { document, window } = runJsdom(bodyHtml, globalsSetup, [
-    viewKeysSrc, movedToMoreSrc, staggerMaxSrc, staggerStepSrc,
+    viewKeysSrc, movedToMoreSrc,
     switchViewSrc, closeNavMoreOverlaySrc, showViewSrc,
     showViewWiringSrc, navMoreWiringSrc,
   ]);

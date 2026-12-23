@@ -1607,21 +1607,12 @@
   .describe-food-form.smooth-toggle:not(.open) > div{visibility:hidden; transition:visibility 0s linear .32s;}
   .describe-food-form.smooth-toggle.open > div{visibility:visible;}
 
-  .view-enter{ animation:viewFadeIn 0.32s var(--ease-smooth); }
+  /* v3.890 (UXR-1): one 140 ms opacity fade on the view, from 0.4 so it's visible from
+     the first frame; no slide, and no exit phase on the old view (switchView). */
+  .view-enter{ animation:viewFadeIn 0.14s var(--ease-smooth); }
   @keyframes viewFadeIn{
-    from{ opacity:0; transform:translateY(10px); }
-    to{ opacity:1; transform:translateY(0); }
-  }
-  /* The outgoing tab used to vanish via a synchronous display:none in the
-     same tick the incoming tab started fading in — a hard cut underneath a
-     soft entrance. Shorter than .view-enter's 0.32s on purpose: this should
-     read as the old view quickly dissolving out of the way, not as an
-     equal partner in a symmetric crossfade. pointer-events:none so a tap
-     mid-fade can't land on content that's on its way out. */
-  .view-exit{ animation:viewFadeOut 0.15s var(--ease-smooth) forwards; pointer-events:none; }
-  @keyframes viewFadeOut{
-    from{ opacity:1; }
-    to{ opacity:0; }
+    from{ opacity:0.4; }
+    to{ opacity:1; }
   }
   .card-stagger{ opacity:0; transform:translateY(14px); animation:cardRise 0.42s var(--ease-smooth) forwards; }
   @keyframes cardRise{ to{ opacity:1; transform:translateY(0); } }
@@ -5372,7 +5363,7 @@
      AND every rebuilt list row (H1.4), often a dozen-plus elements at once
      on a single render — hinting all of them simultaneously is exactly the
      "broad blanket hint" this section's own convention exists to avoid. */
-  .view-enter, .view-exit{ will-change:opacity, transform; }
+  .view-enter{ will-change:opacity; } /* v3.890 (UXR-1): .view-exit and the slide are gone */
 
   /* --- No-backdrop-filter fallback ----------------------------------
      Twelve surfaces in this app are translucent *because* a blur sits behind
@@ -8593,7 +8584,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.889';
+const APP_VERSION = '3.890';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11135,6 +11126,9 @@ const WHATS_NEW = {
   ]},
   '3.889': { headline: 'A quicker Log tap', points: [
     'Logging a set no longer stops to measure the rest timer while it\'s hidden behind the cover. It\'s measured once it can show.',
+  ]},
+  '3.890': { headline: 'Quicker tab switches', points: [
+    'Switching tabs now settles in under a fifth of a second: the new tab appears at once with a short fade, without the old one fading out first, a slide, or every row rising in again.',
   ]},
 };
 
@@ -49965,7 +49959,18 @@ function wireSwipeDeleteList(container, sorted, source, opts){
   });
 }
 
+// v3.890 (UXR-1): only a row that's new rises. A rebuild that yields a row first seen
+// more than 600 ms ago (Food's log on every tab visit, any re-render) doesn't replay it, so
+// a tab switch settles in under 200 ms; an added or changed row is new markup and rises,
+// even when two renders build it back to back (the tab's own and the save's).
+const seenSwipeRows = new Map();
 function buildSwipeItem(innerHtml){
+  let quiet = false;
+  if(typeof seenSwipeRows !== 'undefined'){ // typeof: suites extract this alone
+    const now = performance.now(), first = seenSwipeRows.get(innerHtml);
+    quiet = first != null && now - first > 600;
+    if(first == null){ if(seenSwipeRows.size > 2000) seenSwipeRows.clear(); seenSwipeRows.set(innerHtml, now); }
+  }
   // card-stagger (not a new class) — every list this builds rows for
   // (food log, weight/BP/glucose, grocery) currently rebuilds via a full
   // innerHTML replace with zero enter animation, unlike view-level cards.
@@ -49974,7 +49979,7 @@ function buildSwipeItem(innerHtml){
   // JS stagger/reflow dance needed, and reduced-motion is already covered
   // by the global `*{animation-duration:0.01ms!important}` rule.
   return `
-    <div class="swipe-item card-stagger">
+    <div class="swipe-item${quiet ? '' : ' card-stagger'}">
       <div class="swipe-delete-bg">🗑️</div>
       <div class="swipe-content">${innerHtml}</div>
     </div>
@@ -50978,15 +50983,6 @@ function clearViewEnter(e){
 // "View in Learn" deep link, which scrolls to a specific card immediately
 // afterwards and would otherwise fight itself.
 // [VIEW ROUTING & SCROLL LOCK] --------------------------------------------------
-// Stagger timing for the card entrance on a tab switch. At the previous 7 steps
-// of 35ms the last card finished 245ms of delay plus the 0.42s cardRise after
-// the tap — long enough to read as the tab being slow rather than as motion.
-// Four steps of 28ms puts the last card in flight at 112ms while keeping the
-// sense of the cards arriving in sequence. This is the one change in this pass
-// that is a judgement about how something looks rather than what it costs, and
-// it is the one to revert first if it reads wrong on a real screen.
-const STAGGER_MAX_STEPS = 4;
-const STAGGER_STEP_MS = 28;
 
 // Tab-layout audit (v3.160, option #2): the tabs relocated into the
 // navMoreOverlay sheet instead of the main rail — read by switchView below
@@ -51046,38 +51042,22 @@ function switchView(active, opts){
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   Object.keys(views).forEach(key=>{
     const viewEl = document.getElementById(views[key]);
+    // v3.890 (UXR-1, owner pick; design vision §3.8): a tab switch settles in under 200 ms.
+    // The new view shows at once with one short opacity fade (.view-enter, 140 ms, no
+    // slide); the old one hides at once (no 150 ms exit phase), and there's no forced
+    // reflow. The card stagger this used to replay went too: .card.card-stagger has had
+    // animation:none since v3.277, so it only cost a style pass. Reduce Motion: instant.
     if(key === active){
-      viewEl.classList.remove('view-exit');
+      // Rows built while this view was hidden would play their rise on first show: not now.
+      const wasHidden = viewEl.style.display === 'none';
+      if(wasHidden) viewEl.querySelectorAll('.card-stagger').forEach(r=> r.classList.remove('card-stagger'));
       viewEl.style.display = '';
-      const cards = viewEl.querySelectorAll('.card');
-      // Both classes come off before the flush so one forced reflow restarts
-      // both animations — this used to cost two synchronous layouts per switch.
-      viewEl.classList.remove('view-enter');
-      cards.forEach(c=> c.classList.remove('card-stagger'));
-      void viewEl.offsetWidth; // force reflow so the animations restart every time
-      viewEl.classList.add('view-enter');
-      viewEl.addEventListener('animationend', clearViewEnter); // same function every time, so added once
-      if(!reduceMotion){
-        cards.forEach((c,i)=>{
-          c.style.animationDelay = (Math.min(i, STAGGER_MAX_STEPS) * STAGGER_STEP_MS)+'ms';
-          c.classList.add('card-stagger');
-        });
+      if(!reduceMotion && !viewEl.classList.contains('view-enter')){
+        viewEl.classList.add('view-enter');
+        viewEl.addEventListener('animationend', clearViewEnter); // same function every time, so added once
       }
-    } else if(viewEl.style.display !== 'none' && !reduceMotion){
-      // Was actually visible a moment ago (not already hidden) — fade it
-      // out instead of an instant cut. Delay the real display:none until
-      // the fade finishes, guarded so a rapid second switch (tap Log then
-      // Analysis before Log's 150ms is up) can't let a stale timeout hide
-      // a view that's since become active again: the active-branch above
-      // always removes 'view-exit' first, so checking the class is still
-      // present at fire time is enough to know nothing reclaimed this view.
-      viewEl.classList.remove('view-enter');
-      void viewEl.offsetWidth;
-      viewEl.classList.add('view-exit');
-      setTimeout(()=>{
-        if(viewEl.classList.contains('view-exit')) viewEl.style.display = 'none';
-      }, 150);
     } else {
+      viewEl.classList.remove('view-enter'); // a fade cut off mid-way can't leave it on (shown again, the fade replays and clears it too)
       viewEl.style.display = 'none';
     }
     const pillEl = document.getElementById(pills[key]);
