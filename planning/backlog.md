@@ -9787,7 +9787,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none (reps were already stored as `reps`).
 - **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 2 of 4).
 
-### QA-3: The cover's big number is the count, not the whole qualifier
+### QA-3: The cover's big number is the count, not the whole qualifier — **done (v3.866, PR pending)**
 - **Why:** QA-3, re-verified.
   - The cover numeral (about 40276) sets the parsed target reps as the giant figure, qualifier and all. That's "10 (comfortable depth)" on Obesity day 2 and "12 (moderate pace, controlled)" on Hypertension day 2.
   - It runs off the right edge, and the page scrolls sideways (scrollWidth 514 at 390 and 402 wide).
