@@ -288,13 +288,13 @@
     --sheen:rgba(var(--surface-white-rgb),0.06);
     --sheen-strong:rgba(var(--surface-white-rgb),0.12);
     --ease-smooth:cubic-bezier(0.4,0,0.2,1);
-    --ease-spring:cubic-bezier(0.34,1.4,0.64,1);
+    /* --ease-spring retired in v3.892 (UXR-8): sheets use --ease-drawer, entrances and presses --ease-out. */
     /* --ease-loop exists so the symmetric easing used by infinite
        breathing/shimmer/pulse animations is a deliberate, named choice
        rather than looking like a stray hand-written value. --ease-smooth is
        intentionally asymmetric (fast out, slow in), which reads as a stutter
        when it loops; a symmetric curve is correct for anything that repeats
-       forever. Non-looping motion still uses --ease-smooth/--ease-spring. */
+       forever. Non-looping motion uses --ease-smooth, --ease-out or --ease-drawer. */
     --ease-loop:cubic-bezier(0.45,0,0.55,1);
     /* Single source of truth for the keyboard focus ring. An outline colour
        rather than a box-shadow: many buttons in this app already carry a
@@ -646,7 +646,7 @@
   }
   .streak-flame{ width:13px; height:13px; flex:0 0 auto; }
   .streak-badge.zero{background:var(--surface2); border-color:var(--line); color:var(--text-muted); font-weight:500; box-shadow:none;}
-  .streak-badge.streak-pulse{ animation:streakPulse 0.7s var(--ease-spring); }
+  .streak-badge.streak-pulse{ animation:streakPulse 0.7s var(--ease-out); }
   @keyframes streakPulse{ 0%{transform:scale(1);} 35%{transform:scale(1.18);} 60%{transform:scale(0.94);} 100%{transform:scale(1);} }
   /* v3.683 (UX-43): state notes are flat: --surface-2, a 4px left bar in the state ink, text in the ink, no glow. */
   .supplement-streak{
@@ -838,7 +838,7 @@
     padding:8px 18px calc(18px + env(safe-area-inset-bottom, 0px));
     border-radius:28px 28px 0 0; border-top:1px solid var(--glass-hair);
     background:var(--surface-1);
-    transform:translateY(100%); transition:transform .32s var(--ease-smooth); outline:none;
+    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */ outline:none;
   }
   .set-sheet.open{transform:translateY(0);}
   .set-sheet-grab{width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),.25); margin:0 auto 6px;}
@@ -1744,7 +1744,7 @@
     border-top-left-radius:var(--radius-lg); border-top-right-radius:var(--radius-lg);
     padding:20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.03) inset, 0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6); /* v3.697 (UX-57): the plate-blue halo layer is gone */
-    transform:translateY(100%); transition:transform 0.32s var(--ease-spring);
+    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
     max-height:80vh; overflow-y:auto;
   }
   .sub-modal-sheet::before{
@@ -1913,7 +1913,7 @@
     width:36px; flex:0 0 auto; font-size:12px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; text-align:center;
   }
   .set-status-saved{color:var(--plate-green);}
-  .set-status-pr{color:var(--plate-yellow); font-weight:700; animation:pr-pop .4s var(--ease-spring);}
+  .set-status-pr{color:var(--plate-yellow); font-weight:700; animation:pr-pop .4s var(--ease-out);}
   @keyframes pr-pop{ 0%{transform:scale(0.6);} 60%{transform:scale(1.25);} 100%{transform:scale(1);} }
   .add-set-btn{
     align-self:flex-start; background:none; border:1px dashed var(--line); color:var(--text-muted);
@@ -2504,6 +2504,7 @@
       margin:0; width:100%; max-height:88vh; border-radius:28px 28px 0 0; border-bottom:0;
       padding:8px 18px calc(16px + env(safe-area-inset-bottom, 0px));
       transform:translateY(100%); transform-origin:bottom center;
+      transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
     }
     .settings-modal.active .settings-panel{transform:translateY(0);}
     .settings-panel::before{content:''; display:block; flex:0 0 auto; width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),0.25); margin:0 auto 6px;}
@@ -2693,7 +2694,7 @@
     border:1px solid var(--line-bright); border-radius:var(--radius-pill-lg);
     padding:8px 20px; font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-weight:700; font-size:15px; color:var(--plate-green);
     box-shadow:0 10px 24px -8px rgba(var(--overlay-black-rgb),0.5);
-    transition:transform 0.25s var(--ease-spring), opacity 0.2s var(--ease-smooth);
+    transition:transform 0.25s var(--ease-out), opacity 0.2s var(--ease-smooth);
   }
   .food-add-pop.active{transform:translate(-50%,-10px) scale(1); opacity:1;}
 
@@ -3317,7 +3318,7 @@
     padding:24px 20px calc(20px + env(safe-area-inset-bottom, 0px));
     box-shadow:0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6);
     transform:translateY(100%);
-    transition:transform 0.32s var(--ease-spring);
+    transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
   }
   .coach-fab-panel::before{content:''; position:absolute; top:8px; left:50%; width:36px; height:4px; margin-left:-18px; border-radius:2px; background:var(--rule-strong);} /* the grabber */
   .coach-fab-modal.active .coach-fab-panel{transform:translateY(0);}
@@ -4069,7 +4070,7 @@
     border-top-left-radius:var(--radius-lg); border-top-right-radius:var(--radius-lg);
     padding:18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
     box-shadow:0 1px 0 rgba(var(--surface-white-rgb),0.03) inset, 0 -20px 50px -20px rgba(var(--overlay-black-rgb),0.6); /* v3.697 (UX-57): the plate-blue halo layer is gone */
-    transform:translateY(100%); transition:transform 0.32s var(--ease-spring);
+    transform:translateY(100%); transition:transform var(--dur-sheet) var(--ease-drawer); /* v3.892 (UXR-8): the one sheet motion */
   }
   .calendar-modal-sheet::before{
     content:''; position:absolute; top:0; left:14px; right:14px; height:1px;
@@ -4450,7 +4451,7 @@
   .app-banner-btn{
     background:var(--surface2); color:var(--text); border:1px solid var(--line-bright); padding:7px 13px;
     border-radius:var(--radius-sm); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font-sans);
-    transition:border-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-spring);
+    transition:border-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-out);
   }
   .app-banner-btn:active{transform:scale(0.96);}
   .app-banner-btn-primary{background:var(--plate-blue); border-color:var(--plate-blue); color:#fff;}
@@ -4484,7 +4485,7 @@
     font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:12.5px; font-weight:600;
     padding:7px 12px; border-radius:var(--radius-sm); cursor:pointer;
     background:var(--glass-fill); color:var(--text-muted); border:1px solid var(--glass-hair);
-    transition:background 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-spring); /* v3.800 (UX-113): background too, so the ink fill and its label change together */
+    transition:background 0.18s var(--ease-smooth), border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-out); /* v3.800 (UX-113): background too, so the ink fill and its label change together */
   }
   .equip-plate:active{transform:scale(0.94);}
   .equip-plate.on{background:var(--text); border-color:var(--text); color:var(--surface-1);} /* v3.800 (UX-113): UX-42's ink selection (was a blue tint and border) */
@@ -4502,7 +4503,7 @@
     background:var(--glass-fill); border:1px solid var(--glass-hair); color:var(--text-muted);
     font-size:13px; line-height:1; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
-    transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-spring);
+    transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-out);
   }
   .set-note-btn:active{transform:scale(0.9);}
   .set-note-btn.has-note{border-color:var(--plate-yellow); color:var(--plate-yellow);}
@@ -4539,7 +4540,7 @@
     background:var(--glass-fill); color:var(--text-muted); border:1px solid var(--glass-hair);
     border-radius:var(--radius-sm); padding:6px 11px; font-size:11.5px; font-weight:600;
     font-family:var(--font-sans); cursor:pointer; margin-left:6px;
-    transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-spring);
+    transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-out);
   }
   .ex-history-btn:active{transform:scale(0.95);}
   .ex-history-btn:hover{border-color:var(--line-bright); color:var(--text);}
@@ -4547,7 +4548,7 @@
     background:var(--glass-fill); color:var(--text-muted); border:1px solid var(--glass-hair);
     border-radius:var(--radius-sm); padding:6px 11px; font-size:11.5px; font-weight:600;
     font-family:var(--font-sans); cursor:pointer; margin-left:6px;
-    transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-spring);
+    transition:border-color 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-out);
   }
   .ex-edit-btn:active{transform:scale(0.95);}
   .ex-edit-btn:hover{border-color:var(--line-bright); color:var(--text);}
@@ -8592,7 +8593,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.891';
+const APP_VERSION = '3.892';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11141,6 +11142,9 @@ const WHATS_NEW = {
   '3.891': { headline: 'Undo appears in place, and names a record', points: [
     'After a set, the Undo message appears right where it stays, with a short fade, instead of flying up the screen.',
     'When the set is a record, the message says so, like "Heaviest weight yet · Bench Press 230×6".',
+  ]},
+  '3.892': { headline: 'Sheets move as one', points: [
+    'Every sheet that slides up (the set sheet, Swap, More, the calendar, Coach and Settings) now moves the same way: a smooth glide in, with no bounce.',
   ]},
 };
 
