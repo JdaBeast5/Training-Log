@@ -8572,7 +8572,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.871';
+const APP_VERSION = '3.872';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11055,6 +11055,9 @@ const WHATS_NEW = {
   ]},
   '3.871': { headline: 'Typing "ohp" finds the lift', points: [
     'When you add an exercise, short names lifters type now find the lift: "ohp" finds Overhead Press, "rdl" Romanian Deadlift, "bss" Bulgarian Split Squat, "farmers walk" Farmer\'s Carry, and "kb" kettlebell lifts.',
+  ]},
+  '3.872': { headline: 'Speed work keeps its sets', points: [
+    'The weekly set change (+1 set when every set hit its target, −1 when reps fell) no longer lands on speed and technique lifts like Squat (Speed). It goes to the next lift for that muscle, or skips a day that has none, so speed work keeps the dose it was written with.',
   ]},
 };
 
@@ -33154,6 +33157,8 @@ function muscleWeekVerdict(corpus, weekStartKey, muscle, program){
   for(const {exDef, log} of corpus || []){
     const m = exDef && EXERCISE_MUSCLES[exDef.name];
     if(!m || !m.p.includes(muscle)) continue;
+    // v3.872 (BL-164): speed and technique work neither takes the change nor decides it.
+    if(typeof exerciseInfo === 'object' && exerciseInfo[exDef.name] && exerciseInfo[exDef.name].technique) continue;
     // Positional keys can hold another lift's entries (BL-51): only this one's.
     const own = entriesForExercise(log, exDef.name);
     const week = own.filter(e => e && e.date >= weekStartKey && e.date < end);
@@ -33205,7 +33210,10 @@ function applyMuscleSetAdjust(exercises, adj, program, why){
   for(const mu of LEDGER_MUSCLES){
     const n = adj[mu];
     if(!n) continue;
+    // v3.872 (BL-164): nor speed and technique work, which holds its dose (BL-58): the
+    // change goes to the muscle's first other primary row, or skips a day that has none.
     const i = exercises.findIndex(ex => !/warm.?up|cool.?down/i.test(ex.name) && hasNumericSetPrefix(ex.sets)
+      && !(typeof exerciseInfo === 'object' && exerciseInfo[ex.name] && exerciseInfo[ex.name].technique)
       && EXERCISE_MUSCLES[ex.name] && EXERCISE_MUSCLES[ex.name].p.includes(mu));
     if(i < 0) continue;
     const cur = byRow.get(i);
