@@ -9658,7 +9658,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S. **Stored data:** changes the failure handling, not the data shape.
 - **Status:** done (v3.857, PR #496). Review fixes: the storage-full and other failures are counted apart; a "don't log" instruction; a bad schema version is stamped, never left empty.
 
-### ENG-2: Schema moves never delete the source after a write that only reached memory — **done (v3.865, PR pending; owner's Go in the builder session, 2026-12-23)**
+### ENG-2: Schema moves never delete the source after a write that only reached memory — **done (v3.865, PR #506; owner's Go in the builder session, 2026-12-23)**
 - **Why:** report ENG-2. The v3, v7, v9, v11 and v12–v17 moves write the backup and the destination, then delete the source. A spilled write doesn't throw, and `get()` returns the spilled copy, so the backup check passes. On a full device, the source is deleted and the destination is gone after a reload.
 - **Change:** in each move, a degraded write (`r && r.degraded`) stops the move before any delete and returns false. The `heldSchemaStamp()` retry re-runs it on the next launch. The backup check also checks `storageHealth.spilled.has(backupKey)`. The comment at the move ("never loses an entry") is corrected.
 - **Acceptance criteria:** under a quota stub, every move leaves the source in place when its destination or backup spills, and after a simulated reload, no entry is lost. Moves that fit behave as now.
