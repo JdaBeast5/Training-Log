@@ -19,7 +19,7 @@ const { test, run } = makeRunner('test-routine-parse.js');
 const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'planning/specs/routine-parse-fixtures.json'), 'utf8'));
 const block = s => s.slice(s.indexOf('// [ROUTINE TEXT PARSER]'), s.indexOf('// [/ROUTINE TEXT PARSER]'));
 
-const C = ['exerciseInfo', 'EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'EXERCISE_NAME_ALIASES', 'EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS',
+const C = ['exerciseInfo', 'EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'EXERCISE_NAME_ALIASES', 'EXERCISE_TYPED_TOKENS' /* v3.871 (BL-163) */, 'EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS',
   'DUMBBELL_LIFTS', 'BAR_OR_DB_LIFTS', 'BARBELL_EXERCISES', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE', 'WARMUP_ELIGIBLE_CATEGORIES',
   'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE',
   'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF'];
@@ -137,6 +137,16 @@ test('review fixes (§3.1): no two library names share a compare key; a planted 
   const [noInfo] = parse(['Mystery Lift 3x5'], `const __mm = matchExerciseNames; matchExerciseNames = (q, n) => /mystery/i.test(q) ? ['Mystery Lift'] : __mm(q, n);`, {context: {restingRegions: ['Knee']}});
   assert.strictEqual(row0(noInfo).match, 'Mystery Lift');
   assert.ok(row0(noInfo).flags.includes('REGION_UNKNOWN'));
+});
+
+// v3.871 (BL-163): the builder search leads with alias lifts and knows kb/bw; the parser's
+// search ({plain: true}) doesn't, so these import rows resolve as they did before.
+test('BL-163 review: "Lunges", "Bike" and "BW" resolve on import as they did before the typed-search aliases', (assert)=>{
+  const [r] = runSandbox(BASE.concat(block(src)), `var programs = {}, importNameIndex = null, _exNameIndex = null; rtBuildIndex();
+    __capture.push(['Lunges', 'Bike', 'BW'].map(t => rtResolveName(t)));`);
+  assert.deepStrictEqual([r[0].status, r[0].match], ['probable', 'Sandbag Lunges'], JSON.stringify(r[0]));
+  assert.deepStrictEqual([r[1].status, r[1].match], ['probable', 'Sprint Intervals (Bike)'], JSON.stringify(r[1]));
+  assert.deepStrictEqual([r[2].status, r[2].match, r[2].candidates], ['unrecognised', null, []], JSON.stringify(r[2]));
 });
 
 run();

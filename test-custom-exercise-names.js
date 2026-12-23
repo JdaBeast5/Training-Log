@@ -44,7 +44,7 @@ const NOTE = callSource(html, '(function wireCustomExNameNote(){', 0).replace(/;
 const CHUNKS = [
   extractConst(src, 'exerciseInfo'), 'let _exNameIndex = null;',
   ...['EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS', 'EXERCISE_NAME_ALIASES', 'COMPOUND_CATEGORIES', 'RIR_TARGETS', 'RIR_SPEED_CATEGORIES',
-    'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'EXERCISE_ALIASES' /* v3.871 (BL-163) */].map(c => extractConst(src, c)),
+    'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'EXERCISE_ALIASES', 'EXERCISE_TYPED_TOKENS' /* v3.871 (BL-163) */].map(c => extractConst(src, c)),
   ...['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'closeExerciseSuggest', 'wireExerciseSuggest', 'escapeHtml',
     'hasNumericSetPrefix' /* 2026-11-30 (v3.707, BL-91): the submit handler checks the sets */, 'customExStorageKey', 'getCustomExercises', 'saveCustomExercises', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'getRepRangeTier', 'targetRirLabel']
     .map(f => extractFunction(src, f)),
@@ -234,6 +234,18 @@ test('BL-163 criteria 4 and 5: none of this suite\'s earlier queries is an alias
   const limit = w.__limit;
   assert.ok(JSON.parse(w.eval('JSON.stringify(matchExerciseNames("row"))')).length <= limit, 'the default limit');
   assert.deepStrictEqual(JSON.parse(w.eval('JSON.stringify(matchExerciseNames("row", 1))')), ['Rowing Machine'], 'a caller\'s limit of 1');
+});
+
+test('BL-163 review: a library name typed in full comes first ("cable row" stays Cable Row), and the import parser\'s plain search is as before', (assert)=>{
+  const { w } = boot();
+  const m = (q, n, plain) => JSON.parse(w.eval(`JSON.stringify(matchExerciseNames(${JSON.stringify(q)}, ${n || 50}${plain ? ', {plain: true}' : ''}))`));
+  if(w.__info['Cable Row']) assert.strictEqual(m('cable row')[0], 'Cable Row', 'the exact name, not the alias\'s Seated Cable Row');
+  if(w.__info['Flat Bench Press']) assert.strictEqual(m('flat bench press')[0], 'Flat Bench Press');
+  // {plain: true}: no alias lead and the old tokens only (the parser's P3 counts this list).
+  assert.deepStrictEqual(m('bike', 6, true), m('bike', 6, true).filter(n => /bike/i.test(n)), 'bike: word matches only');
+  assert.ok(!m('bike', 6, true).includes('Endurance Ride (Zone 2)'), 'no related lead in plain mode');
+  assert.deepStrictEqual(m('bw', 6, true), [], 'bw is no token in plain mode');
+  assert.deepStrictEqual(m('ohp', 6, true), [], 'no alias in plain mode');
 });
 
 run();
