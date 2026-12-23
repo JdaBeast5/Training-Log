@@ -11141,7 +11141,11 @@ const WHATS_NEW = {
   ]},
   '3.891': { headline: 'Undo appears in place, and names a record', points: [
     'After a set, the Undo message appears right where it stays, with a short fade, instead of flying up the screen.',
-    'When the set is a record, the message says so, like "Heaviest weight yet · Bench Press 230×6".',
+    'When the set is a record, the message says so, like "Heaviest yet · Bench Press 230×6".',
+  ]},
+  '3.892': { headline: 'Undo stays put', points: [
+    'The Undo message no longer slides up if your phone is slow to start the rest after a set; it takes its place at once. It still glides out of the way when you scroll.',
+    'A record\'s message goes away if you clear that set.',
   ]},
   '3.892': { headline: 'Sheets move as one', points: [
     'Every sheet that slides up (the set sheet, Swap, More, the calendar, Coach and Settings) now moves the same way: a smooth glide in, with no bounce.',
@@ -37527,6 +37531,13 @@ document.addEventListener('scroll', ()=>{
   const toast = document.getElementById('undoToast');
   if(toast && toast.classList.contains('active')) syncUndoToastClearance();
 }, {passive: true, capture: true});
+// v3.892 (UXR-2 follow-up): the person scrolling (a touch drag or a wheel, not a scroll the
+// page makes itself, like the keyboard closing) is when the toast glides out of the cover's
+// way (.placed brings bottom's transition back); until then it only ever snaps into place.
+for(const type of ['touchmove', 'wheel']) document.addEventListener(type, ()=>{
+  const toast = document.getElementById('undoToast');
+  if(toast && toast.classList.contains('active')) toast.classList.add('placed');
+}, {passive: true, capture: true});
 function showUndoToast(message, undoFn){
   const toast = document.getElementById('undoToast');
   const textEl = document.getElementById('undoToastText');
@@ -37544,10 +37555,9 @@ function showUndoToast(message, undoFn){
   // after this returns: measure again once it has. v3.891 (UXR-2): bottom doesn't
   // transition until .placed, so that re-measure lands before the fade shows it.
   if(!wasShowing) toast.classList.remove('placed');
-  clearTimeout(toast._placeTimer); // a stale timer from an earlier show mustn't place this one mid-entrance
-  setTimeout(()=>{ syncUndoToastClearance(); toast._placeTimer = setTimeout(()=>{ if(toast.classList.contains('active')) toast.classList.add('placed'); }, 50); }, 0);
+  setTimeout(syncUndoToastClearance, 0);
 
-  const hide = ()=>{ clearTimeout(toast._placeTimer); toast.classList.remove('active', 'placed'); if(typeof undoToastSetRow !== 'undefined') undoToastSetRow = null; }; // v3.891: the record link and a pending .placed go with it
+  const hide = ()=>{ toast.classList.remove('active', 'placed'); if(typeof undoToastSetRow !== 'undefined') undoToastSetRow = null; }; // v3.891: the record link goes with it
   const onClick = async ()=>{
     hide();
     if(undoToastTimeout) clearTimeout(undoToastTimeout);
@@ -40671,8 +40681,13 @@ function syncCoverRest(){
   const box = document.getElementById('coverRest');
   if(!card || !box) return;
   const resting = !!restTimerEndsAt && !card.hidden && !card.classList.contains('is-rest');
+  const changed = card.classList.contains('is-resting') !== resting;
   card.classList.toggle('is-resting', resting);
   box.hidden = !resting;
+  // v3.892 (UXR-2 follow-up): a Log's rest starts after its save, and the cover's rest rows
+  // move its buttons; the Undo toast takes its slot again then, however slow the save was.
+  // It snaps (.placed, the glide, only comes with a scroll).
+  if(changed && typeof syncUndoToastClearance === 'function' && document.querySelector('#undoToast.active')) syncUndoToastClearance();
   // v3.748 (UX-94): a round group's rest names the round it leads to.
   { const lbl = box.querySelector('.cover-rest-label'), tier = document.getElementById('restTimerPanelTier');
     if(lbl) lbl.textContent = tier && /^Rest before round \d+$/.test(tier.textContent) ? tier.textContent : 'Rest'; }
@@ -42809,7 +42824,13 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       // A note on its own does not make a set. Deliberately excluded from this
       // test (and from the streak check inside saveExSet) so jotting "shoulder
       // felt off" on a set you never performed doesn't invent a logged set.
-      if(weightValRaw === '' && rInput.value === '' && distValRaw === ''){ statusEl.textContent = ''; statusEl.className='set-status'; return; }
+      if(weightValRaw === '' && rInput.value === '' && distValRaw === ''){
+        statusEl.textContent = ''; statusEl.className='set-status';
+        // v3.892 (UXR-2 follow-up): the toast about this row goes when the row is emptied (a
+        // record's, or one already reverted from a record by clearing one field first).
+        if(typeof undoToastSetRow !== 'undefined' && undoToastSetRow === setRow){ const ut = document.getElementById('undoToast'); if(ut) ut.classList.remove('active', 'placed', 'is-record'); }
+        return;
+      }
       // v3.665 (BL-82): the PR reaction runs on the save that makes the row a
       // real set (reps, and weight where the lift has it), not on each of its
       // fields' changes; a commit fires up to three.
@@ -42822,7 +42843,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         const wasMarked = setRow.dataset.pr === '1';
         setRow.dataset.pr = '1';
         if(!wasMarked){ renderAllSetChips(); renderUpNext(); }
-        // v3.891 (UXR-2): the toast about this set names the record ("Heaviest weight yet · Bench Press 230×6").
+        // v3.891 (UXR-2): the toast about this set names the record ("Heaviest yet · Bench Press 230×6").
         if(typeof undoToastSetRow !== 'undefined' && undoToastSetRow === setRow){
           const tt = document.getElementById('undoToastText');
           const saved = {weight: weightValRaw, reps: rInput.value, distance: dInput ? dInput.value : ''}; // the values just saved, not the toast's old text
