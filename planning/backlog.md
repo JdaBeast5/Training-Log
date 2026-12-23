@@ -9585,7 +9585,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Stored data:** none.
 - **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 5 of 7, one PR each, stacked in this order). Answer: "Yes, count them", option (a): first-ever logged weights count as records.
 
-### BL-166: A share card's lead lift is a set you made — **done (v3.874, PR pending)**
+### BL-166: A share card's lead lift is a set you made — **done (v3.874, PR #516)**
 - **Why:**
   - `bibLeadLift` (37952) picks the share cards' lead lift and its top weight. The Poster, Plates, Steps and Bib cards all read it through `share.bib.lead` (37547).
   - It keeps any set with a weight and a reps value, so a missed attempt logged as 0 reps (BL-42's miss rule) becomes the top weight: "235 × 0". The Steps card already leaves misses out ("a miss is never a step", `liftStepToday`; `liftHistorySteps` 38409). The build log flagged this as pre-existing (MKT-28, v3.831).
