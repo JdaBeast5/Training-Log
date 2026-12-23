@@ -146,6 +146,28 @@ test('v3.883 review: Same as Last copies a borrowed entry from another program a
   assert.ok(Math.abs(r.dist[1] - 500) < 0.001, 'the borrowed 500 m is copied as it is: ' + JSON.stringify(r));
 });
 
+test('v3.883 review: an unweighted borrowed entry (Hyrox\'s 400m Repeats → Running\'s) is shown in the hint and copied by Same as Last as it is, even over 10×', async (assert)=>{
+  const r = await app({}, page => page.evaluate(async () => {
+    const rowsOf = name => [...document.querySelectorAll('#exerciseList .set-row')].filter(r => (r.querySelector('.set-row-owner') || {}).textContent === name);
+    const dayOf = (prog, name) => Object.keys(programs[prog].days).find(k => (programs[prog].days[k].exercises || []).some(e => e.name === name));
+    await enterProgram('hyrox'); activeDay = dayOf('hyrox', '400m Repeats'); await renderWorkout(); await new Promise(r => setTimeout(r, 300));
+    commitSet(rowsOf('400m Repeats')[0], {distance: '5000', reps: '1', weight: '', rpe: ''}); await new Promise(r => setTimeout(r, 700));
+    for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(!k.startsWith('trainingLog_usr1:ex:hyrox:')) continue; try{ const e = JSON.parse(localStorage.getItem(k)); e.forEach(x => { x.date = '2026-10-27'; }); localStorage.setItem(k, JSON.stringify(e)); }catch(err){} }
+    await enterProgram('running'); activeDay = dayOf('running', '400m Repeats'); await renderWorkout(); await new Promise(r => setTimeout(r, 400));
+    const row = rowsOf('400m Repeats')[0];
+    const ghost = row.querySelector('.ex-distance').placeholder;
+    const btn = document.querySelector(`#exerciseList .set-actions[data-ex-idx="${row.dataset.exIdx}"] .same-as-last-btn`);
+    if(!btn) return {ghost, btn: false};
+    btn.click(); await new Promise(r => setTimeout(r, 800));
+    const st = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith('trainingLog_usr1:ex:running:')) st.push(localStorage.getItem(k)); }
+    const sets = st.map(v => { try{ const e = JSON.parse(v); return e[e.length - 1] && e[e.length - 1].sets; }catch(err){ return null; } }).filter(Boolean)[0] || null;
+    return {ghost, btn: true, dist: sets && sets[0] && sets[0].distance};
+  }));
+  assert.ok(r.btn, 'anchor: Same as Last offered from Hyrox: ' + JSON.stringify(r));
+  assert.strictEqual(r.ghost, '5000', 'the hint shows the borrowed 5000 m');
+  assert.ok(Math.abs(r.dist - 5000) < 0.001, 'and Same as Last copies it: ' + JSON.stringify(r));
+});
+
 test('QA-5b: the helpers: yd and m only, "reps" or a km/mi prescription leaves the app\'s unit', async (assert)=>{
   const r = await app({}, page => page.evaluate(() => ({
     yd: prescribedDistance('4×20yd'), m: prescribedDistance('6×400m'), km: prescribedDistance('1×5km'), side: prescribedDistance('3×20yd/side'),

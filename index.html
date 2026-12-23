@@ -36668,8 +36668,10 @@ async function renderWorkout(){
     // v3.881 (QA-5b): the box counts in the prescription's yd or m (owner: "Count in yd/m").
     const rowDist = showDistance && typeof prescribedDistance === 'function' ? prescribedDistance(ex.sets) : null;
     const rowDistUnit = rowDist ? rowDist.unit : showDistance ? distanceUnit : '';
-    // Its ghost is last time's distance, unless that's over 10× the prescription: a value
-    // typed into the old mi box (20 → 32 km), which would read 35200 yd and log on one tap.
+    // Its ghost is last time's distance, unless that's this slot's own and over 10× the
+    // prescription: a value typed into the old mi box (20 → 32 km), which would read 35200 yd
+    // and log on one tap. A borrowed entry from another program shows as it is, as Same as
+    // Last copies it (v3.883).
     let sameAsLastHtml = '';
     let warmupHtml = '';
     let setRowHtmlArr = [];
@@ -36994,7 +36996,7 @@ async function renderWorkout(){
             <div class="swipe-content set-row-content">
               <span class="set-num">${setIdx+1}</span>
               <span class="set-row-owner">${escapeHtml(ex.name)}</span>
-              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && toDisplayDistance(placeholderSet.distance, rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance(placeholderSet.distance, rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance(savedSet.distance, rowDistUnit)) : ''}">
+              ${showDistance ? `<input type="number" inputmode="decimal" enterkeyhint="next" step="0.01" min="0" class="ex-input ex-distance" data-dist-unit="${rowDistUnit}" aria-label="Set ${setIdx+1} distance in ${rowDistUnit}" placeholder="${placeholderSet && placeholderSet.distance!=null && !(rowDist && !priorIsCrossProgram && toDisplayDistance(placeholderSet.distance, rowDistUnit) > rowDist.value * 10) ? trimUnitNum(toDisplayDistance(placeholderSet.distance, rowDistUnit)) : rowDist ? trimUnitNum(rowDist.value) : distanceUnit}" value="${savedSet && savedSet.distance!=null ? trimUnitNum(toDisplayDistance(savedSet.distance, rowDistUnit)) : ''}">
               <span class="ex-x">@</span>` : ''}
               ${showWeight ? `<input type="number" inputmode="decimal" enterkeyhint="next" class="ex-input ex-weight${sugClass}" aria-label="Set ${setIdx+1} weight in ${weightUnit}${sugAria}" placeholder="${weightPlaceholder}" value="${savedSet && savedSet.weight!=null ? trimUnitNum(toDisplayWeight(savedSet.weight)) : ''}">
               <span class="ex-x">×</span>` : ''}
