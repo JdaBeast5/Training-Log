@@ -180,6 +180,29 @@ test('v3.883 review: an unweighted borrowed entry (Hyrox\'s 400m Repeats → Run
   assert.ok(Math.abs(r.dist - 5000) < 0.001, 'and Same as Last copies it: ' + JSON.stringify(r));
 });
 
+test('v3.886 (QA-5c, owner: Show in yd/m): History\'s day card and the print report show a 40 yd sprint as "40yd" (miles) or "37m" (km), not "0.02mi"; long distances read as before', async (assert)=>{
+  const r = await app({}, page => page.evaluate(async () => {
+    const dayOf = (prog, name) => Object.keys(programs[prog].days).find(k => (programs[prog].days[k].exercises || []).some(e => e.name === name));
+    await enterProgram('athletic'); activeDay = dayOf('athletic', 'Sprint Intervals'); await renderWorkout(); await new Promise(r => setTimeout(r, 300));
+    const row = [...document.querySelectorAll('#exerciseList .set-row')].find(x => (x.querySelector('.set-row-owner') || {}).textContent === 'Sprint Intervals');
+    commitSet(row, {distance: '40', reps: '1', weight: '', rpe: ''}); await new Promise(r => setTimeout(r, 700));
+    const txt = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    await renderHistory(); // fills the day map the card reads
+    const card = txt(await buildHistoryDayCardHtml(selectedLogDate)), report = txt(await buildPrintReport(7));
+    const unit0 = distanceUnit; distanceUnit = 'km';
+    const cardKm = txt(await buildHistoryDayCardHtml(selectedLogDate));
+    const fmtKm = [fmtHistoryDistance(36.576), fmtHistoryDistance(5000), fmtHistoryDistance(90)];
+    distanceUnit = unit0;
+    return {card, report, cardKm, fmtMi: [fmtHistoryDistance(36.576), fmtHistoryDistance(4828.032), fmtHistoryDistance(150), fmtHistoryDistance(161)], fmtKm};
+  }));
+  assert.match(r.card, /40yd @ 1/, 'day card: ' + r.card.slice(0, 200));
+  assert.ok(!/0\.02mi/.test(r.card + r.report), 'never 0.02mi');
+  assert.match(r.report, /40yd @ 1/, 'print report');
+  assert.match(r.cardKm, /37m @ 1/, 'km mode: ' + r.cardKm.slice(0, 200));
+  assert.deepStrictEqual(r.fmtMi, ['40yd', '3mi', '164yd', '0.1mi'], 'miles: under 0.1 mi in yd, from 0.1 mi as before');
+  assert.deepStrictEqual(r.fmtKm, ['37m', '5km', '90m'], 'km: under 0.1 km in m');
+});
+
 test('QA-5b: the helpers: yd and m only, "reps" or a km/mi prescription leaves the app\'s unit', async (assert)=>{
   const r = await app({}, page => page.evaluate(() => ({
     yd: prescribedDistance('4×20yd'), m: prescribedDistance('6×400m'), km: prescribedDistance('1×5km'), side: prescribedDistance('3×20yd/side'),
