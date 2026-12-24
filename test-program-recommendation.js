@@ -12,7 +12,7 @@
 // Uses the REAL `programs` table (for real key order and labels) and the
 // REAL PROGRAM_FIT_SCORES/bucket constants — all expected values below were
 // computed numerically before being written into assertions, not guessed.
-const { readIndexSource, extractFunction, extractConst, countCallSites, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, earlyAccessChunks, extractFunction, extractConst, countCallSites, runSandbox, runSandboxAsync, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 
@@ -35,6 +35,7 @@ const chunks = [
   extractConst(src, 'STYLE_KEY_FOR_PROGRAM'),
   extractConst(src, 'STYLE_RECOMMENDATIONS'),
   extractFunction(src, 'recommendStyle'),
+  ...earlyAccessChunks(src), // v3.906 (BIZ-29)
   extractFunction(src, 'recommendProgram'),
 ];
 

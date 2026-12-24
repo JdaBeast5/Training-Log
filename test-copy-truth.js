@@ -18,7 +18,7 @@
 // Sabotage: restore the old bodybuilding deload tip and criteria 1 and 3 fail.
 const fs = require('fs');
 const path = require('path');
-const { readIndexSource, extractConst, extractFunction, runSandbox, runJsdom, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, earlyAccessChunks, extractConst, extractFunction, runSandbox, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -78,7 +78,7 @@ function selectorFor(program){
       'CombatTechniques', 'GrappleTechniques', 'OlyTechniques', 'StrengthTechniques', 'RunningTechniques', 'HyroxTechniques', 'PilatesTechniques',
       'YogaTechniques', 'CalisthenicsTechniques', 'CyclingTechniques', 'PlMeet' /* 2026-12-07 (v3.764, BL-41) */].map(n => `function toggle${n}Card(){}`).join(' ')}`,
     [extractConst(src, 'programs'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'), extractFunction(src, 'isCustomProgramKey'),
-     extractFunction(src, 'renderProgramSelector'), 'window.__done = renderProgramSelector();']);
+     ...earlyAccessChunks(src) /* v3.906 (BIZ-29) */, extractFunction(src, 'renderProgramSelector'), 'window.__done = renderProgramSelector();']);
   return window;
 }
 

@@ -20,6 +20,13 @@
 //   5. The allowlist is exact: the class token usda-key-upgrade-toggle (a
 //      USDA-key panel style reused on 5 buttons). Every match is printed.
 //
+//   6. v3.906 (BIZ-29, criterion 3): outside #plusSection nothing names the
+//      membership: case-sensitive /\bPlus\b/ plus /\b(Platestep Plus|
+//      membership|subscribe|subscription)\b/i, in the static app and the
+//      rendered views. A bare, lower-case "plus" is ordinary copy and allowed.
+//      Allowlisted: #whatsFreeNote (BIZ-18; BIZ-28 adds its support line's id
+//      here when it ships).
+//
 // Sabotage: inject <span class="pro-badge">Pro</span> into the program
 // picker and criterion 1 fails; empty the allowlist and criterion 1 fails on
 // the 5 USDA-toggle buttons.
@@ -59,6 +66,22 @@ function scan(root, allowed = ALLOWED_CLASSES){
   return {count, hits, allowedHits, disabledPaywall};
 }
 
+const PLUS_WORDS = [/\bPlus\b/, /\b(Platestep Plus|membership|subscribe|subscription)\b/i];
+const PLUS_ALLOWED_IDS = ['whatsFreeNote'];
+function scanPlus(root){
+  const hits = [], inside = [];
+  for(const el of root.querySelectorAll('*')){
+    if(el.closest('script, style')) continue;
+    const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ');
+    const attrs = ['aria-label', 'placeholder', 'title', 'alt'].map(a => el.getAttribute(a) || '').concat([...el.attributes].filter(a => a.name.startsWith('data-')).map(a => a.value)).join(' ');
+    const val = own + ' ' + attrs;
+    if(!PLUS_WORDS.some(re => re.test(val))) continue;
+    const where = `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}: ${JSON.stringify(val.trim().slice(0, 80))}`;
+    if(el.closest('#plusSection') || PLUS_ALLOWED_IDS.some(id => el.closest('#' + id))) inside.push(where); else hits.push(where);
+  }
+  return {hits, inside};
+}
+
 function staticBody(markup){
   const doc = new JSDOM(markup).window.document;
   doc.querySelectorAll('script, style').forEach(n => n.remove());
@@ -72,6 +95,17 @@ test('criterion 1 and 5: no lock, upgrade or Pro label anywhere in the static ap
   assert.deepStrictEqual(r.hits, []);
   assert.deepStrictEqual(r.allowedHits.sort(), ['careCancelEdit', 'coachChatClear', 'onboardingDismiss', 'sleepTipsToggle', 'waterTipsToggle']);
   assert.deepStrictEqual(r.disabledPaywall, [], 'criterion 4 (static)');
+});
+
+test('criterion 6 (BIZ-29): outside #plusSection nothing in the static app names Plus or a membership; the scan reaches the section itself', (assert)=>{
+  const r = scanPlus(staticBody(html));
+  assert.ok(r.inside.some(h => /^label: "Platestep Plus"/.test(h)), 'anchor: the scan reaches #plusSection: ' + r.inside.join(' | '));
+  assert.deepStrictEqual(r.hits, []);
+  // Sabotage: a teaser on the program card is caught.
+  const at = html.indexOf('id="programHeader"');
+  const close = html.indexOf('>', at) + 1;
+  assert.ok(scanPlus(staticBody(html.slice(0, close) + '<span>New with Plus</span>' + html.slice(close))).hits.length === 1);
+  assert.ok(scanPlus(staticBody(html.slice(0, close) + '<span>Start your subscription</span>' + html.slice(close))).hits.length === 1);
 });
 
 test('sabotage proof: a Pro badge in the program picker, or an empty allowlist, is caught', (assert)=>{
@@ -118,6 +152,7 @@ test('criteria 2 and 4: the rendered Food log, History, Up next and set sheet ca
   for(const [name, root] of Object.entries(out)){
     const r = scan(root);
     assert.deepStrictEqual(r.hits, [], name);
+    assert.deepStrictEqual(scanPlus(root).hits, [], name + ' (criterion 6, BIZ-29)');
     assert.deepStrictEqual(r.disabledPaywall, [], name + ' (criterion 4)');
   }
 });

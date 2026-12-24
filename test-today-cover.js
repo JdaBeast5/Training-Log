@@ -26,7 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const { readIndexSource, extractConst, extractFunction, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, earlyAccessChunks, extractConst, extractFunction, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const { test, run } = makeRunner('test-today-cover.js');
 const src = readIndexSource();
@@ -561,7 +561,7 @@ async function mountDay(dayDef, {restDone = false} = {}){
     function getDayPlateClass(){ return 'p-off'; } function applyDayInk(){ document.body.classList.add('day-off'); return 'off'; } function dayGlyphSvg(){ return ''; }
     function formatLogDateLabel(){ return 'Today'; }
     function renderCoverBar(){} function focusExerciseDetail(){} /* 2026-11-22 (v3.622, UX-14): renderUpNext refreshes the open-screen pane's plate stack (test-open-screen-2-0.js) */ function renderExerciseDetailBar(){}
-  `, [...FNS, extractFunction(src, 'renderWorkout'), extractFunction(src, 'syncStickyDayTitle'),
+  `, [...FNS, ...earlyAccessChunks(src) /* v3.906 (BIZ-29) */, extractFunction(src, 'renderWorkout'), extractFunction(src, 'syncStickyDayTitle'),
     // A training day carries on past the rest branch into code this fixture
     // doesn't load; everything the rest branch sets happens before that.
     'window.__render = () => renderWorkout().catch(e => { window.__err = e; });', 'window.__done = window.__render();']);
