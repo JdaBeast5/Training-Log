@@ -19,7 +19,7 @@
 //
 // Sabotage: skip the recommendProgram call and criterion 2 fails.
 const { JSDOM } = require('jsdom');
-const { makeRunner, readIndexSource, extractFunction, extractConst, extractElementById } = require('./testHelpers.js');
+const { makeRunner, earlyAccessChunks, readIndexSource, extractFunction, extractConst, extractElementById } = require('./testHelpers.js');
 
 const { test, run } = makeRunner('test-quick-start.js');
 const src = readIndexSource();
@@ -51,6 +51,7 @@ function boot({users = [], create = 'Alex', stored = {}, activityDates = null} =
     ...['rawGet', 'rawSet', 'getUserList', 'setUserList', 'escapeHtml', 'showUserPicker', 'hideUserPicker', 'isCustomProgramKey', 'saveProfile', 'loadProfile',
       'saveDaysPerWeekPref', 'saveActiveProgram', 'scoreAllPrograms', 'recommendStyle', 'recommendProgram',
       'profileJustCreated', 'quickStartSteps', 'quickStartAllows', 'quickStartDays' /* v3.755 (BL-86) */, 'quickStartProgram', 'renderQuickStartStep', 'showQuickStart', 'closeQuickStart', 'maybeStartQuickStart'].map(f => extractFunction(src, f)),
+    ...earlyAccessChunks(src), // v3.906 (BIZ-29)
     CREATE_PATCHED, FINISH_PATCHED, 'let quickStartAnswers = null, profileWasFresh = false;',
     "document.getElementById('quickStartSkip').addEventListener('click', closeQuickStart);",
     `${create && !users.length ? `createNewUser(${JSON.stringify(create)});` : ''}

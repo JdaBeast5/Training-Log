@@ -19,7 +19,7 @@
 //      #martialArtOverview elements, on both initial render and on a style
 //      change — not a reimplementation of that logic.
 const {
-  readIndexSource, extractConst, extractFunction, extractElementById,
+  readIndexSource, earlyAccessChunks, extractConst, extractFunction, extractElementById,
   runSandbox, runJsdom, makeRunner,
 } = require('./testHelpers.js');
 
@@ -172,6 +172,7 @@ function topLevelHarness(){
     `window.programs = programs;`,
     extractConst(src, 'CUSTOM_PROGRAM_PREFIX'),
     extractFunction(src, 'isCustomProgramKey'),
+    ...earlyAccessChunks(src), // v3.906 (BIZ-29)
     extractFunction(src, 'renderProgramSelector'),
     // renderProgramSelector is async (awaits scoreAllPrograms) — runJsdom
     // itself is synchronous, so without stashing the real promise here the

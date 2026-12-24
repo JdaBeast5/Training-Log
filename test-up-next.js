@@ -15,7 +15,7 @@
 // set-row template. Confirmed in Chromium on a seeded session: logging wrote
 // 135 x 8 @ 7 into Barbell Row set 1, started the rest timer, survived a
 // reload, and moved the card to set 2 with 135 / 8 / 7 carried forward.
-const { readIndexSource, extractFunction, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, earlyAccessChunks, extractFunction, extractElementById, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const { test, run } = makeRunner('test-up-next.js');
 const src = readIndexSource();
@@ -186,7 +186,7 @@ test('REAL invocation (v3.391): switching from a training day to a rest day hide
     window.storage = { get: async () => null, set: async () => {} };
     function formatLogDateLabel(){ return 'Today'; }
     function recordActivity(){ return Promise.resolve(); } function renderStreak(){}
-  ` + STUBS, [...FNS, `window.__render = renderUpNext;
+  ` + STUBS, [...FNS, ...earlyAccessChunks(src) /* v3.906 (BIZ-29): the rest branch clears the note */, `window.__render = renderUpNext;
     window.__rest = async function(day){ const list = document.getElementById('exerciseList'); list.innerHTML = '';
       /* 2026-11-22 (v3.606, UX-25): renderWorkout defines the cover's rest slot just above the branch. */
       const restSlot = document.getElementById('coverRestDay'); restSlot.innerHTML = ''; restSlot.hidden = true; ${branch} };`]);

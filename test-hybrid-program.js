@@ -164,7 +164,7 @@ test('BL-150 criterion 5: no two consecutive training days both swing, except th
 // Criterion 7: the real scoring with and without hybrid in the tables.
 const SCORE = ["var activeProgram = 'strength'; var savedBodyGoal = undefined; var userProfile = {}; function getCurrentTrendStatus(){ return Promise.resolve(null); }",
   ...load(['programs', 'PROGRAM_FIT_SCORES', 'HIGH_INTENSITY_PROGRAMS', 'RECOVERY_FRIENDLY_PROGRAMS', 'TREND_INTENSITY_BOOST', 'TREND_INTENSITY_CUT', 'TREND_RECOVERY_BOOST',
-    'CURRENT_PROGRAM_TREND_BOOST', 'CUSTOM_PROGRAM_PREFIX', 'isCustomProgramKey', 'STYLE_KEY_FOR_PROGRAM', 'STYLE_RECOMMENDATIONS', 'recommendStyle', 'scoreAllPrograms', 'recommendProgram', 'QUICK_START_BEGINNER', 'QUICK_START_HOME_PROGRAMS', 'VOLUME_MODIFIER_PROGRAMS', 'quickStartAllows', 'quickStartProgram'])];
+    'CURRENT_PROGRAM_TREND_BOOST', 'CUSTOM_PROGRAM_PREFIX', 'isCustomProgramKey', 'STYLE_KEY_FOR_PROGRAM', 'STYLE_RECOMMENDATIONS', 'recommendStyle', 'scoreAllPrograms', 'isEarlyAccessHidden', 'isRecommendableProgram' /* v3.906 (BIZ-29) */, 'recommendProgram', 'QUICK_START_BEGINNER', 'QUICK_START_HOME_PROGRAMS', 'VOLUME_MODIFIER_PROGRAMS', 'quickStartAllows', 'quickStartProgram'])];
 async function scoring(withHybrid){
   const vm = require('vm');
   const ctx = vm.createContext({console});

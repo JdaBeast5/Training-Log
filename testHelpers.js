@@ -497,7 +497,18 @@ function cssPx(expr, v){
   return Function('const __clamp = (lo, v, hi) => Math.min(Math.max(lo, v), hi); return (' + e + ')')();
 }
 
+// v3.906 (BIZ-29): renderProgramSelector, recommendProgram and
+// quickStartProgram skip a program hidden by earlyAccessUntil, and
+// renderWorkout renders the week's coaching note. A sandbox that extracts any
+// of them adds these real chunks. They read the licence only for a program
+// with the field or a week with a note, and none exists at launch, so no
+// licence state is needed.
+function earlyAccessChunks(src){
+  return [extractConst(src, 'COACHING_NOTES'), ...['isEarlyAccessHidden', 'isRecommendableProgram', 'coachingNoteFor', 'renderCoachingNote'].map(n => extractFunction(src, n))];
+}
+
 module.exports = {
+  earlyAccessChunks,
   importFallbackChunks,
   locationIndexChunks,
   cssPx,

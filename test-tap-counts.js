@@ -17,7 +17,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const { readIndexSource, extractFunction, extractConst, extractIIFE, runJsdom, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, earlyAccessChunks, extractFunction, extractConst, extractIIFE, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -218,7 +218,7 @@ test('UX-25: marking a rest day done takes one tap on the cover (the real render
     function recordActivity(){ return Promise.resolve(); } function renderStreak(){}
     function renderTodayInsights(){} function renderArchiveWeekVisibility(){} function renderDayInsight(){}
     function getDayPlateClass(){ return 'p-off'; } function applyDayInk(){ return 'off'; } function dayGlyphSvg(){ return ''; }
-    function formatLogDateLabel(){ return 'Today'; }`, [...FNS, 'window.__done = renderWorkout();']);
+    function formatLogDateLabel(){ return 'Today'; }`, [...FNS, ...earlyAccessChunks(src) /* v3.906 (BIZ-29) */, 'window.__done = renderWorkout();']);
   await window.__done;
   const cb = window.document.getElementById('restDoneCheckbox');
   assert.ok(cb && cb.closest('#upNext'), 'anchor: the action is on the cover');

@@ -21333,10 +21333,12 @@ function isPlusMember(licence = plusLicence){
 // earlyAccessUntil (YYYY-MM-DD) is for NEW programs only: members see one
 // until that date, everyone after it. No program present at launch has one
 // (test-membership-licence.js guards it).
-function isEarlyAccessHidden(prog, member = isPlusMember(), today = getTodayKey()){
+// The licence and the date are read only for a program that has the field.
+function isEarlyAccessHidden(prog, member, today){
   const until = prog && prog.earlyAccessUntil;
-  if(!until || member) return false;
-  return String(today) < String(until);
+  if(!until) return false;
+  if(member === undefined ? isPlusMember() : member) return false;
+  return String(today === undefined ? getTodayKey() : today) < String(until);
 }
 
 // Recommendations (recommendProgram, the quick start) skip a program the
@@ -21350,13 +21352,15 @@ function isRecommendableProgram(key){
 // content alone, after the exercise-auditor's review. Never for the clinical
 // plans (MEDICAL_STYLES live under the 'medical' program).
 const COACHING_NOTES = {}; // {programKey: {week: {text, cite}}}
-function coachingNoteFor(programKey, week, member = isPlusMember()){
-  if(!member || !programKey || programKey === 'medical') return null;
+// The licence is read only when a note exists.
+function coachingNoteFor(programKey, week, member){
+  if(!programKey || programKey === 'medical') return null;
   const weeks = COACHING_NOTES[programKey];
   const note = weeks && weeks[week];
-  return note && note.text ? note : null;
+  if(!note || !note.text) return null;
+  return (member === undefined ? isPlusMember() : member) ? note : null;
 }
-function renderCoachingNote(programKey, week, member = isPlusMember()){
+function renderCoachingNote(programKey, week, member){
   const slot = document.getElementById('coachingNoteSlot');
   if(!slot) return;
   slot.textContent = '';

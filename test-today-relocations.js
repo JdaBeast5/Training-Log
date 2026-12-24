@@ -15,7 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
-const { readIndexSource, extractConst, extractFunction, extractIIFE, runJsdom, makeRunner } = require('./testHelpers.js');
+const { readIndexSource, earlyAccessChunks, extractConst, extractFunction, extractIIFE, runJsdom, makeRunner } = require('./testHelpers.js');
 
 const { test, run } = makeRunner('test-today-relocations.js');
 const src = readIndexSource();
@@ -39,7 +39,7 @@ function mount({wire = true} = {}){
                      ppl: {label: 'Push Pull Legs', short: 'PPL.', overview: 'Six days.', days: {d1: {label: 'Day 1'}}} };
     var dayDefs = programs.strength.days;
     function restNotificationsSupported(){ return false; } function refreshHealthImportSummary(){} function renderTrainingSince(){} /* v3.633 (BIZ-19) */`,
-    [extractFunction(src, 'renderProgramSelector'), wire ? extractIIFE(src, 'wireSettings') + '\nwireSettings();' : '',
+    [...earlyAccessChunks(src) /* v3.906 (BIZ-29) */, extractFunction(src, 'renderProgramSelector'), wire ? extractIIFE(src, 'wireSettings') + '\nwireSettings();' : '',
      extractConst(src, 'SEARCH_TAB_LABELS'), extractFunction(src, 'collectSearchSections'),
      'window.__ready = renderProgramSelector();']);
   return window;
