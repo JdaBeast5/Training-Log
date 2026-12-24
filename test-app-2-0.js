@@ -126,7 +126,8 @@ test('REAL CSSOM + markup (v3.308): notices share one neutral style with a drawn
 });
 
 test('REAL markup + CSSOM (v3.309): Log quick actions are glass tiles with drawn icons; inline Log/Add is the compact primary; no emoji empty states anywhere', (assert)=>{
-  const row = html.slice(html.indexOf('<div class="quick-add-row">'), html.indexOf('</div>', html.indexOf('<div class="quick-add-row">')));
+  const rowAt = html.indexOf('<div class="quick-add-row"'); // v3.897 (UXR-3): it carries id="foodQuickAdd" now
+  const row = html.slice(rowAt, html.indexOf('</div>', rowAt));
   const btns = row.match(/<button class="quick-add-btn"[\s\S]*?<\/button>/g);
   assert.strictEqual(btns.length, 5);
   for(const b of btns) assert.ok(/<span class="quick-add-icon"><svg aria-hidden="true"/.test(b) && !/\p{Extended_Pictographic}|▦/u.test(b), b.slice(0, 60));
