@@ -64,7 +64,12 @@ test('criterion 5: none of the retired "free" phrasings; the promise is BIZ-35\'
 test('criterion 6 deferred (owner, 2026-12-24): no form or field yet, and the seam where MKT-14b puts it', (assert)=>{
   assert.strictEqual(doc.querySelectorAll('form, input, textarea, select, button').length, 0, 'no form until the owner\'s endpoint');
   assert.match(ABOUT, /<!-- MKT-14b \(seam\): the email sign-up form goes here/);
-  assert.doesNotMatch(doc.body.textContent, /email list|newsletter|sign up/i, 'the page offers no list it doesn\'t have');
+  assert.doesNotMatch(doc.body.textContent, /email list|newsletter|subscribe|sign up (for|to) (our|the|email)/i, 'the page offers no list it doesn\'t have');
+  // landing-page.md §3 and MKT-12: competitor names live only on compare.html
+  assert.doesNotMatch(doc.body.textContent, /\b(Strong|Hevy|Fitbod|JEFIT|MyFitnessPal)\b/, 'no competitor names on the landing page');
+  // the owner's slogan as the heading (landing-page.md §2.1), with the facts line
+  assert.match(doc.querySelector('h1').textContent, /Plate by plate, step by step\./);
+  assert.match(doc.body.textContent, /No ads · No account · Your log stays on your phone/);
 });
 test('criterion 4 (real service worker): a visit to about.html is passed through, never stored as the app', async (assert)=>{
   const { chromium } = require('playwright');

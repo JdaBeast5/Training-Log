@@ -17,8 +17,10 @@
   @media (prefers-color-scheme: dark){ :root{--ink:#eee; --ink-2:#aaa; --rule:#333; --bg:#111;} }
   body{margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;}
   main{max-width:680px; margin:0 auto; padding:36px 20px 64px;}
-  h1{font-size:40px; line-height:1.05; letter-spacing:-0.02em; margin:0 0 6px;}
-  .sub{font-size:19px; color:var(--ink-2); margin:0 0 18px;}
+  h1{font-size:40px; line-height:1.05; letter-spacing:-0.02em; margin:0 0 10px;}
+  .eyebrow{display:block; font-size:16px; letter-spacing:0; color:var(--spot); margin-bottom:8px;}
+  .sub{font-size:19px; color:var(--ink-2); margin:0 0 8px;}
+  .facts{font-size:15px; font-weight:600; margin:0 0 18px;}
   .promise{font-size:20px; line-height:1.45; margin:0 0 24px;}
   .open{display:inline-block; background:var(--spot); color:#fff; text-decoration:none; font-weight:600; padding:13px 22px; border-radius:12px;}
   h2{font-size:21px; margin:38px 0 10px; padding-top:16px; border-top:1px solid var(--rule);}
@@ -29,14 +31,17 @@
 </head>
 <body>
 <main>
-<h1>Platestep</h1>
-<p class="sub">Tells you what to lift next</p>
+<!-- The hero follows planning/store/landing-page.md §2.1 (the owner's slogan, 2026-11-24, as the
+     heading), with the name in it (MKT-14 criterion 1). -->
+<h1><span class="eyebrow">Platestep</span> Plate by plate, step by step.</h1>
+<p class="sub">Platestep tells you what to lift next. Pick a program and it gives you the weight and reps for every set, and logs it in one tap.</p>
+<p class="facts">No ads · No account · Your log stays on your phone</p>
 <p class="promise">Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.</p>
-<p><a class="open" href="index.html">Open Platestep</a></p>
+<p><a class="open" href="index.html">Open Platestep</a> &nbsp; <a href="#install">How to put it on your home screen</a></p>
 
-<h2 id="what">What it does</h2>
+<h2 id="what">Your next set is already there</h2>
 <ul>
-  <li><strong>Your next set, worked out.</strong> It shows the weight and reps for your next set, from what you logged last time and how hard it was.</li>
+  <li><strong>Your next set, worked out.</strong> Open it at the gym and the day's workout is waiting: every set has a target weight and reps, from your program and what you logged last time. Warm-up sets and the plates for the bar are worked out too.</li>
   <li><strong>One tap per set.</strong> The set it suggests is logged with one tap; change it first if you did something else.</li>
   <li><strong>Programs built on published research,</strong> with the sources shown in the app. Or bring your own routine.</li>
   <li><strong>A food log,</strong> with a food search and barcode lookup, beside your training.</li>
@@ -49,15 +54,11 @@
   <li><strong>iPhone or iPad (Safari):</strong> open Platestep, tap Share, then <strong>Add to Home Screen</strong>.</li>
   <li><strong>Android (Chrome):</strong> open Platestep, open the menu, then <strong>Install app</strong> (or <strong>Add to Home screen</strong>).</li>
 </ul>
+<p>Install from the same address every time: your log is stored for that address on your phone, so a copy added from a different link starts empty.</p>
 <p>Already logging in a Safari tab on iPhone or iPad? The home-screen copy keeps its own storage, so move your log across first: in the tab, use <strong>Export my data</strong> in Settings, then add the app and use <strong>Import backup</strong> there.</p>
 
-<h2 id="privacy">Your data</h2>
-<ul>
-  <li><strong>Your log stays on your phone.</strong> There's no account and no server copy.</li>
-  <li><strong>No ads, no analytics, no tracking.</strong></li>
-  <li><strong>Back it up yourself:</strong> Export my data in Settings saves everything to one file, and Import backup restores it.</li>
-  <li><strong>A few features contact outside services, only when you use them:</strong> food search, barcode and supplement lookups, and the optional AI features, which use your own key.</li>
-</ul>
+<h2 id="privacy">No account. No ads. Your log stays on your phone.</h2>
+<p>There's nothing to sign up for. Your training log is stored on your phone, not on a Platestep server, and you can back up the whole thing to a file whenever you like and restore it on a new phone. Food searches go to USDA FoodData Central and Open Food Facts. If you add your own AI key, the AI features send what they need to that AI provider, and nothing goes there without one.</p>
 <p>Every service the app can contact, when, and what it sends: <a href="privacy.html?__diag=1">the privacy policy</a>.</p>
 
 <h2 id="compare">Coming from another app?</h2>
@@ -68,7 +69,7 @@
      https action on buttondown.com, one labelled email input, no tracking fields, no embed script.
      It ships in the same sitting as BIZ-18's "What's free" paragraph. -->
 
-<p class="meta">Platestep · support@platestep.com</p>
+<p class="meta">Platestep is a training log and planner, not medical advice. · <a href="mailto:support@platestep.com">support@platestep.com</a></p>
 </main>
 </body>
 </html>
