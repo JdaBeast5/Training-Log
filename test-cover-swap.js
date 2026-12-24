@@ -112,4 +112,49 @@ test('UXR-4 review: in a superset, the cover only ever swaps its own lift; witho
   assert.ok(r.memberLookupMissed, 'anchor: the cover lift has no member row in that block');
   assert.deepStrictEqual({button: r.button, decoy: r.decoy}, {button: false, decoy: 0}, 'no button, and another member\'s swap never opens');
 });
+for(const [W, H, at] of [[402, 874, 'bottom'], [375, 667, 'bottom'], [375, 560, 'bottom']])
+test(`UXR-4 review: the Undo pill never covers the name button (${W}x${H}, cover's ${at} in view, with and without a rest)`, async (assert)=>{
+  const r = await app({width: W}, async page => {
+    await page.setViewportSize({width: W, height: H}); await page.waitForTimeout(300);
+    // scrolled to the cover's foot, its tightest (the cover heads Today, so its name never nears the tab bar;
+    // this pins the invariant: the pill steps over every cover button, the name's included)
+    await page.evaluate((at) => { const c = document.getElementById('upNext'), r = c.getBoundingClientRect();
+      window.scrollTo(0, at === 'top' ? Math.max(0, r.top + scrollY - innerHeight + Math.max(260, r.height * 0.3)) : Math.max(0, r.bottom + scrollY - innerHeight + 90)); }, at);
+    await page.waitForTimeout(300);
+    return page.evaluate(async () => {
+      const out = [];
+      for(const rest of [false, true]){
+        if(rest){ if(!restTimerEndsAt) startRestTimer(90); } else if(restTimerEndsAt) document.getElementById('restTimerClose').click();
+        await new Promise(r => setTimeout(r, 200));
+        showUndoToast('Logged Bench Press 185×5', () => {}); await new Promise(r => setTimeout(r, 400));
+        const t = document.getElementById('undoToast').getBoundingClientRect(), btn = document.querySelector('#upNextLift .cover-lift-swap');
+        const b = btn.getBoundingClientRect();
+        out.push({rest, inView: document.body.classList.contains('cover-in-view'), overlap: t.top < b.bottom && t.bottom > b.top && t.left < b.right && t.right > b.left, t: [Math.round(t.top), Math.round(t.bottom)], b: [Math.round(b.top), Math.round(b.bottom)]});
+      }
+      return out;
+    });
+  });
+  console.log('    ' + JSON.stringify(r));
+  for(const x of r) assert.strictEqual(x.overlap, false, 'the pill clears the name button: ' + JSON.stringify(x));
+});
+test('UXR-4b review: when no slot above the name fits, the pill rests over the name, never back over Log set', async (assert)=>{
+  const r = await app({}, async page => {
+    await page.evaluate(() => { const c = document.getElementById('upNext'); window.scrollTo(0, Math.max(0, c.getBoundingClientRect().bottom + scrollY - innerHeight + 90)); });
+    await page.waitForTimeout(300);
+    return page.evaluate(async () => {
+      showUndoToast('Logged Bench Press 185×5', () => {}); await new Promise(r => setTimeout(r, 400));
+      const v0 = document.body.style.getPropertyValue('--undo-clear'), t0 = document.getElementById('undoToast').getBoundingClientRect();
+      // A stand-in for a crowded cover: the name's box reaches from the top of the screen into the pill's slot.
+      const name = document.querySelector('#upNextLift .cover-lift-swap');
+      Object.assign(name.style, {position: 'fixed', left: '0', right: '0', top: '0', height: Math.round(t0.top + 10) + 'px', zIndex: '0'});
+      syncUndoToastClearance();
+      const v1 = document.body.style.getPropertyValue('--undo-clear'), t1 = document.getElementById('undoToast').getBoundingClientRect(), log = document.getElementById('upNextLog').getBoundingClientRect();
+      return {v0, v1, overLog: t1.top < log.bottom && t1.bottom > log.top && t1.left < log.right && t1.right > log.left};
+    });
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.v0, 'anchor: the pill had a slot clear of the cover\'s buttons');
+  assert.strictEqual(r.v1, r.v0, 'it keeps that slot (over the name) rather than dropping its clearance');
+  assert.strictEqual(r.overLog, false, 'not over Log set');
+});
 run();
