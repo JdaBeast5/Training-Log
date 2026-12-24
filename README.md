@@ -4,6 +4,8 @@ Programs built on published research that tell you what to lift next, one tap pe
 
 **Open it:** https://jdabeast5.github.io/Training-Log/
 
+**About it:** [what it does, installing it, and your data](https://jdabeast5.github.io/Training-Log/about.html?__diag=1), on one page.
+
 ## Install it on your home screen
 
 Platestep is a web app. Add it to your home screen and it opens full screen, like any other app, and works offline.
