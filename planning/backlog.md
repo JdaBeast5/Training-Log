@@ -10145,3 +10145,63 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Recommendation:** build it after the QA minors. It removes the last reads of a goal nobody chose.
 - **Status:** ready (owner "Add 'Not set'", 2026-12-23, relayed; built after the QA minors, QA-MIN-A to D, and before the design items).
 - **Built (v3.884):** as written. Save calls `saveProfile(true)`, and `saveProfile`'s rule for other callers stays. `focusBodyGoalFor` and the recommender's `lookGoal` still read `savedBodyGoal`, which is now the same thing. test-body-goal-default (7, criteria 1–5) and test-home-focus-rows were re-pinned.
+
+## Web-app work for the store apps (owner, 2026-12-23, relayed from the coordinator session, against v3.899)
+
+The owner's answers after reading the coordinator's Android and iOS plan: **Android first**, then iOS. iOS builds will use **a rented cloud Mac** ("No, rent a cloud Mac"). The Apple developer account **waits for the LLC**, and Play stays personal for now (D9(f)). These three items are `index.html` (and, for BL-169, `sw.js`) work only. The Capacitor shell (`android/`, `capacitor.config.json`, `stage-www.sh`, the `@capacitor/*` packages) stays out of the loop's scope. Each item is its own PR. Roadmap slots 97r, 97s and 97t, after the launch pages.
+
+### BL-169: The rest-timer alert, hardened and tested, and ready for the store app
+- **Why:** the owner wants a real alert when rest ends with the screen locked or the app in the background. **Most of it already exists** (`restNotificationsSupported`, `requestRestNotifications`, `scheduleRestNotification`, `fireRestNotificationNow`, about index.html 39538–39660, and `sw.js`'s `notificationclick`):
+  - The permission is asked from the rest panel's own button (`#restTimerNotifyRow`), at first use, never on launch. If it's blocked, a note says how to turn it back on.
+  - On Chromium with Notification Triggers (`TimestampTrigger`), the alert is scheduled with the browser, so it fires on a locked screen.
+  - Everywhere else, including every iPhone, it fires from `completeRestTimer` when the app next runs, and only while the app is hidden.
+  - **The limit, for the owner:** no web API can reliably wake a locked phone at a set time without a push server, which the app doesn't have and the privacy promise rules out. Notification Triggers, as far as the builder knows, never left Chrome's trial, so on Android Chrome today the alert also lands on resume. *To check when building.* In the store app the real fix is the shell's own local notifications, through BL-170's seam; wiring that plugin is the Capacitor effort's work, not this item's.
+  - None of this has a test today (no suite calls these functions).
+- **Change:**
+  - Tests for what exists, plus small fixes only where the tests find a gap.
+  - Scheduling and cancelling go through one place, so BL-170's seam can take them over in the store app.
+  - The panel's note says plainly what to expect: on iPhone, the alert comes when the app is next in front, and "Keep the screen awake" in Settings is the dependable choice.
+- **Acceptance criteria:**
+  1. *(Chromium)* No permission prompt at launch: `Notification.requestPermission` is never called while the app boots, and is called once by a tap on `#restTimerNotifyRow`'s button.
+  2. With permission granted and a rest running, the alert ("Rest is over") is shown once, with its tag, when the deadline passes while the page is hidden, and not when it's visible.
+  3. Adjusting or closing the timer closes any shown or scheduled alert with that tag.
+  4. Tapping the alert focuses the app (`notificationclick`).
+  5. When BL-170's native sink is present, scheduling and cancelling go to it, and the web path isn't used.
+- **Test plan:** new `test-rest-alert.js`: Chromium, with `Notification` and the service-worker registration stubbed at the browser boundary, the real functions driven through the rest timer. **Sabotage:** request permission at boot, and criterion 1 must fail; drop the cancel, and criterion 3 must fail.
+- **Files:** `index.html`, `sw.js` (only if criterion 4 needs it), the test.
+- **Risk:** low. The limit above is a platform fact; the item must not promise more than the platform gives.
+- **Stored data:** none (the permission belongs to the browser).
+- **Status:** ready (owner 2026-12-23, relayed). Roadmap slot 97r, after the launch pages.
+
+### BL-170: Store-app mode: the web app knows when it runs inside the store app
+- **Why:** inside the native shell, a service worker, the update banner and the "Add to Home Screen" hint are all wrong or pointless: the shell bundles the files and updates through the store. The install hint already checks `window.Capacitor` (`runningInstalled`, about 17832), but only as "the global exists", and nothing else does.
+- **Change:**
+  - One check, `isStoreApp()`: `!!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())`. `runningInstalled` uses it.
+  - In the store app: `sw.js` isn't registered (so no update banner), the install hint doesn't show, and Diagnostics' freshness check, which asks the website for the current version, says it doesn't apply.
+  - A seam for native notifications: one function the rest alert (BL-169) asks for its sink. In the browser, and in the store app until the shell provides a plugin, the sink is the web path. The native implementation is the Capacitor effort's to fill in.
+  - In the browser, nothing changes.
+- **Acceptance criteria:**
+  1. *(jsdom)* With no `window.Capacitor`, or with one whose `isNativePlatform()` returns false, `navigator.serviceWorker.register` is called once at load as today, and the install hint behaves as today.
+  2. With `isNativePlatform()` returning true, `register` is never called, the install hint returns null, and no update banner can show.
+  3. The rest alert's sink is the web path in the browser, and the native sink when the shell provides one (a stub in the test).
+- **Test plan:** new `test-store-app-mode.js`: the real load wiring with `navigator.serviceWorker` stubbed and `window.Capacitor` set three ways. **Sabotage:** register unconditionally, and criterion 2 must fail.
+- **Files:** `index.html`, the test.
+- **Risk:** low. In the browser, the check is false and every path is today's.
+- **Stored data:** none.
+- **Status:** ready (owner 2026-12-23, relayed). Roadmap slot 97s. Build before BL-169's criterion 5, or build BL-169 with its sink check written against this item's function.
+
+### BL-171: Bring your data: the store app's first screen offers the web app's backup
+- **Why:** the store app runs on its own origin, so a log kept in the web app doesn't carry over by itself. The backup already moves it (Export my data, then Import backup), but a new store-app user wouldn't know to look for it.
+- **Change:**
+  - In the store app (BL-170's `isStoreApp()`) with no history (no logged set and no imported history), the quick start's first step offers **"Bring your data from the web app"**, with one line under it: "In the web app, Settings, Export my data, then choose the file here."
+  - Tapping it opens the existing import (`#importDataInput`, the same restore and checks as Settings' Import backup). There's no new format and no new code path for the data.
+  - In the browser, or with any history, nothing changes.
+- **Acceptance criteria:**
+  1. *(jsdom)* In the store app with no history, the quick start shows the option once. In the browser, or with a logged set, it doesn't.
+  2. Tapping it calls the existing import's file picker, and a chosen backup runs through the existing import (the same function as Settings).
+  3. No new storage key: the stored keys after a cancelled pick equal the keys before it.
+- **Test plan:** new `test-store-app-bring-data.js`, with the real quick start and import wiring, and `window.Capacitor` stubbed. **Sabotage:** show the option in the browser, and criterion 1 must fail.
+- **Files:** `index.html`, the test.
+- **Risk:** low. It's an entry point to the existing import.
+- **Stored data:** none new. A chosen backup writes what Import backup writes today.
+- **Status:** ready (after BL-170) (owner 2026-12-23, relayed). Roadmap slot 97t.
