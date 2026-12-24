@@ -96,9 +96,11 @@ function volumeHtml(source){
   return window;
 }
 
+// 2026-12-23 (v3.898, UXR-7, owner pick): the week under way reads "so far · aim" (no amber), and last
+// week's finished "below" follows; the numbers and order are v3.589's. (This fixture's clock is a Thursday.)
 const GROUP_ROWS_V3589 = [
-  'Chest & Shoulders +133% This week: 5,600 lb Last week: 2,400 lb 7 sets/wk — below the typical 10-20 range for growth',
-  'Legs (Quads) new This week: 4,000 lb Last week: 0 lb 5 sets/wk — below the typical 10-20 range for growth',
+  'Chest & Shoulders +133% This week: 5,600 lb Last week: 2,400 lb 7 sets so far · aim 10–20Last week: 3 sets/wk — below the typical 10-20 range for growth',
+  'Legs (Quads) new This week: 4,000 lb Last week: 0 lb 5 sets so far · aim 10–20',
 ];
 test('criterion 6: the group rows render unchanged for the same fixture (their text before and after); the ledger follows them', async (assert)=>{
   const after = volumeHtml(src); await after.__done;
