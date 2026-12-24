@@ -8613,7 +8613,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.900';
+const APP_VERSION = '3.901';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11190,6 +11190,9 @@ const WHATS_NEW = {
   ]},
   '3.900': { headline: 'Ready for the store app', points: [
     'Groundwork for the Android app: inside it, Platestep skips the parts only a website needs, such as the Add to Home Screen hint and the offline cache. Nothing changes in the browser.',
+  ]},
+  '3.901': { headline: 'Rest alerts, tested', points: [
+    'The alert when rest is over is now covered by tests, and right after you allow it, the rest panel says what to expect on phones that can only show it when you next open the app.',
   ]},
 };
 
@@ -39582,6 +39585,8 @@ function refreshRestNotifyControls(){
     note.hidden = true;
     note.textContent = '';
   }
+  // v3.901 (BL-169, review): the row and note change the panel's height; measure it again.
+  if(typeof applyRestTimerExpandHeight === 'function') applyRestTimerExpandHeight();
 }
 
 async function requestRestNotifications(){
@@ -39594,6 +39599,12 @@ async function requestRestNotifications(){
     await Notification.requestPermission();
   }catch(e){}
   refreshRestNotifyControls();
+  // v3.901 (BL-169): where the browser can't schedule the alert ahead (every iPhone), say what to
+  // expect once, right after allowing it: a web app can't wake a locked phone at a set time.
+  if(Notification.permission === 'granted' && !('showTrigger' in Notification.prototype)){
+    const note = document.getElementById('restTimerNotifyNote');
+    if(note){ note.hidden = false; note.textContent = 'On this phone the alert comes when you next open the app, not on a locked screen. "Keep the screen awake" in Settings is the dependable choice.'; if(typeof applyRestTimerExpandHeight === 'function') applyRestTimerExpandHeight(); }
+  }
   // A timer is almost certainly already running — that is why the button was
   // on screen — so honour the permission immediately rather than from the
   // next set.
