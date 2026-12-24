@@ -62732,6 +62732,10 @@ bootMark('scriptEnd');
   // numbers in input fields, and a silent reload between two sets would discard
   // whatever was typed and not yet committed. The update waits for a tap.
   function showUpdateBanner(worker){
+    // v3.899 (BIZ-16, review): until the update activates, the old worker controls this page and
+    // would store the policy (a navigation) as the app's shell; its ?__diag pass-through keeps it out.
+    const policy = document.getElementById('privacyPolicyLink');
+    if(policy) policy.setAttribute('href', 'privacy.html?__diag=1');
     const rail = document.getElementById('appBannerRail');
     const el = document.getElementById('updateBanner');
     if(!rail || !el || el.innerHTML) return;

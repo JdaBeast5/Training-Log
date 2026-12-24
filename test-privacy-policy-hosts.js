@@ -95,7 +95,7 @@ test('criterion 1: privacy.html names every host the app contacts, and the Anthr
   let section = '';
   for(let el = anthropic; el && !(el !== anthropic && /^H[23]$/.test(el.tagName)); el = el.nextElementSibling) section += ' ' + el.textContent;
   section = section.replace(/\s+/g, ' ').toLowerCase();
-  for(const w of ['body weight', 'food intake', 'sleep', 'water', 'rpe', 'pain check-ins', 'personal records', 'body measurements', 'health conditions', 'photos', 'video frames', 'your own key'])
+  for(const w of ['body weight', 'food intake', 'sleep', 'water', 'rpe', 'pain check-ins', 'personal records', 'body measurements', 'health conditions', 'clinical style', 'photos', 'video frames', 'your own key'])
     assert.ok(section.includes(w), 'the Anthropic part names: ' + w);
   // the two that send without a tap on an AI control are flagged as automatic
   assert.match(section, /weekly check-ins[^.]*automatically, when you save the week/);
@@ -179,6 +179,48 @@ test('criterion 3 (offline): with the real service worker, the policy opens onli
     assert.strictEqual(r.shellAfterOnline, true, 'the cached shell is still the app after opening the policy');
     assert.strictEqual(r.offlineH1, 'Platestep privacy policy', 'offline: the policy, not the app');
     assert.strictEqual(r.appBoots, true, 'offline: the app still opens');
+  }finally{ await browser.close(); server.close(); }
+});
+test('review: while an update waits (the old worker in control), the link goes through ?__diag, so the policy is never stored as the app', async (assert)=>{
+  const http = require('http');
+  const { chromium } = require('playwright');
+  let next = false; // serve a newer sw.js once the first worker is in control
+  const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); if(p.endsWith('/')) p += 'index.html';
+    const file = path.join(__dirname, path.normalize(p));
+    if(!file.startsWith(__dirname + path.sep) || !fs.existsSync(file)){ res.writeHead(404); res.end(); return; }
+    let buf = fs.readFileSync(file);
+    if(next && path.basename(file) === 'sw.js') buf = Buffer.from(buf.toString('utf8').replace(/const VERSION = '[^']*'/, "const VERSION = '9.999'"));
+    res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store'}); res.end(buf);
+  });
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const origin = `http://127.0.0.1:${server.address().port}`;
+  const browser = await chromium.launch();
+  try{
+    const context = await browser.newContext({serviceWorkers: 'allow', reducedMotion: 'reduce'});
+    await context.addInitScript(() => { try{ sessionStorage.setItem('launch-played', '1'); }catch(e){} });
+    const page = await context.newPage();
+    await page.goto(origin + '/index.html', {waitUntil: 'load'});
+    const poll = async (fn, label) => { for(let t = 0; t < 160; t++){ const v = await page.evaluate(fn).catch(() => null); if(v) return v; await page.waitForTimeout(250); } throw new Error('timed out: ' + label); };
+    await poll(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); }, 'worker active');
+    await page.reload({waitUntil: 'load'});
+    await poll(() => !!navigator.serviceWorker.controller, 'controlled');
+    const before = await page.evaluate(() => document.getElementById('privacyPolicyLink').getAttribute('href'));
+    next = true;
+    await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
+    await poll(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.waiting); }, 'update waiting');
+    const href = await poll(() => { const h = document.getElementById('privacyPolicyLink').getAttribute('href'); return h !== 'privacy.html' ? h : null; }, 'link switched');
+    const policy = await context.newPage();
+    await policy.goto(origin + '/' + href, {waitUntil: 'load'});
+    const title = await policy.title();
+    const shellIsApp = await page.evaluate(async () => { for(const k of await caches.keys()){ const r = await (await caches.open(k)).match('./index.html'); if(r && !/const APP_VERSION/.test(await r.text())) return false; } return true; });
+    const r = {before, href, title, shellIsApp};
+    console.log('    ' + JSON.stringify(r));
+    assert.strictEqual(r.before, 'privacy.html', 'anchor: no update waiting, the plain address');
+    assert.strictEqual(r.href, 'privacy.html?__diag=1', 'an update waiting: through the pass-through');
+    assert.match(r.title, /privacy policy/i, 'it opens the policy');
+    assert.strictEqual(r.shellIsApp, true, 'no cache holds the policy as index.html');
   }finally{ await browser.close(); server.close(); }
 });
 run();
