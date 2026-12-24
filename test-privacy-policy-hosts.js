@@ -109,12 +109,13 @@ test('criterion 2: privacy.html has no script tag of any kind and loads nothing 
 });
 test('criterion 3: Settings has exactly one link to privacy.html, beside Export and Delete, opening a new tab', (assert)=>{
   const doc = new JSDOM(INDEX.replace(/<script[\s\S]*?<\/script>/g, '')).window.document;
-  const links = [...doc.querySelectorAll('a[href]')].filter(a => a.getAttribute('href') === 'privacy.html');
+  const links = [...doc.querySelectorAll('a[href]')].filter(a => /^privacy\.html(\?|$)/.test(a.getAttribute('href')));
   assert.strictEqual(links.length, 1);
   const a = links[0];
   assert.strictEqual(a.parentElement, doc.getElementById('exportDataBtn').parentElement, 'with the data controls');
   assert.strictEqual(a.parentElement, doc.getElementById('deleteAllDataBtn').parentElement);
   assert.strictEqual(a.textContent.trim(), 'Privacy policy');
+  assert.strictEqual(a.getAttribute('href'), 'privacy.html?__diag=1', 'through the pass-through an older service worker honours');
   assert.strictEqual(a.getAttribute('target'), '_blank', 'a new tab: the installed app keeps its place');
   assert.match(a.getAttribute('rel') || '', /noopener/);
   assert.match(read('README.md'), /\[privacy\.html\]\(privacy\.html\)/, 'the README links it');
@@ -162,12 +163,13 @@ test('criterion 3 (offline): with the real service worker, the policy opens onli
     await poll(() => !!navigator.serviceWorker.controller, 'controlled');
     const shellIsApp = () => page.evaluate(async () => { for(const k of await caches.keys()){ const r = await (await caches.open(k)).match('./index.html'); if(r) return /const APP_VERSION/.test(await r.text()); } return null; });
     const policy = await context.newPage();
-    await policy.goto(origin + '/privacy.html', {waitUntil: 'load'});
+    const linkHref = await page.evaluate(() => document.getElementById('privacyPolicyLink').getAttribute('href'));
+    await policy.goto(origin + '/' + linkHref, {waitUntil: 'load'});
     const onlineTitle = await policy.title();
     const shellAfterOnline = await shellIsApp();
     await context.setOffline(true);
     const offPolicy = await context.newPage();
-    await offPolicy.goto(origin + '/privacy.html', {waitUntil: 'load'});
+    await offPolicy.goto(origin + '/' + linkHref, {waitUntil: 'load'});
     const offlineH1 = await offPolicy.evaluate(() => (document.querySelector('h1') || {}).textContent || document.body.textContent.slice(0, 60));
     const offApp = await context.newPage();
     await offApp.goto(origin + '/index.html', {waitUntil: 'load'});
@@ -181,17 +183,19 @@ test('criterion 3 (offline): with the real service worker, the policy opens onli
     assert.strictEqual(r.appBoots, true, 'offline: the app still opens');
   }finally{ await browser.close(); server.close(); }
 });
-test('review: while an update waits (the old worker in control), the link goes through ?__diag, so the policy is never stored as the app', async (assert)=>{
+test('review: under an older service worker (before v3.899, which stores every navigation as the shell), the link\'s address passes through, so the policy is never stored as the app', async (assert)=>{
   const http = require('http');
   const { chromium } = require('playwright');
-  let next = false; // serve a newer sw.js once the first worker is in control
+  // The older worker: today's sw.js without its privacy branch, as every version before v3.899 was.
+  const current = read('sw.js');
+  const i = current.indexOf('  // v3.899 (BIZ-16): the privacy policy is a page of its own'), j = current.indexOf('    return;\n  }\n', i) + '    return;\n  }\n'.length;
+  const OLD_SW = (current.slice(0, i) + current.slice(j)).replace(/const VERSION = '[^']*'/, "const VERSION = '3.898'");
   const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml'};
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); if(p.endsWith('/')) p += 'index.html';
     const file = path.join(__dirname, path.normalize(p));
     if(!file.startsWith(__dirname + path.sep) || !fs.existsSync(file)){ res.writeHead(404); res.end(); return; }
-    let buf = fs.readFileSync(file);
-    if(next && path.basename(file) === 'sw.js') buf = Buffer.from(buf.toString('utf8').replace(/const VERSION = '[^']*'/, "const VERSION = '9.999'"));
+    const buf = path.basename(file) === 'sw.js' ? Buffer.from(OLD_SW) : fs.readFileSync(file);
     res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store'}); res.end(buf);
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
@@ -203,24 +207,25 @@ test('review: while an update waits (the old worker in control), the link goes t
     const page = await context.newPage();
     await page.goto(origin + '/index.html', {waitUntil: 'load'});
     const poll = async (fn, label) => { for(let t = 0; t < 160; t++){ const v = await page.evaluate(fn).catch(() => null); if(v) return v; await page.waitForTimeout(250); } throw new Error('timed out: ' + label); };
-    await poll(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); }, 'worker active');
+    await poll(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.active); }, 'old worker active');
     await page.reload({waitUntil: 'load'});
     await poll(() => !!navigator.serviceWorker.controller, 'controlled');
-    const before = await page.evaluate(() => document.getElementById('privacyPolicyLink').getAttribute('href'));
-    next = true;
-    await page.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); });
-    await poll(async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.waiting); }, 'update waiting');
-    const href = await poll(() => { const h = document.getElementById('privacyPolicyLink').getAttribute('href'); return h !== 'privacy.html' ? h : null; }, 'link switched');
-    const policy = await context.newPage();
-    await policy.goto(origin + '/' + href, {waitUntil: 'load'});
-    const title = await policy.title();
-    const shellIsApp = await page.evaluate(async () => { for(const k of await caches.keys()){ const r = await (await caches.open(k)).match('./index.html'); if(r && !/const APP_VERSION/.test(await r.text())) return false; } return true; });
-    const r = {before, href, title, shellIsApp};
+    const shellIsApp = () => page.evaluate(async () => { for(const k of await caches.keys()){ const r = await (await caches.open(k)).match('./index.html'); if(r && !/const APP_VERSION/.test(await r.text())) return false; } return true; });
+    const href = await page.evaluate(() => document.getElementById('privacyPolicyLink').getAttribute('href'));
+    const viaLink = await context.newPage();
+    await viaLink.goto(origin + '/' + href, {waitUntil: 'load'});
+    await page.waitForTimeout(300);
+    const afterLink = await shellIsApp();
+    // anchor: the plain address, under that worker, is stored as the app (what the link avoids)
+    const plain = await context.newPage();
+    await plain.goto(origin + '/privacy.html', {waitUntil: 'load'});
+    await page.waitForTimeout(300);
+    const afterPlain = await shellIsApp();
+    const r = {href, title: await viaLink.title(), afterLink, afterPlain};
     console.log('    ' + JSON.stringify(r));
-    assert.strictEqual(r.before, 'privacy.html', 'anchor: no update waiting, the plain address');
-    assert.strictEqual(r.href, 'privacy.html?__diag=1', 'an update waiting: through the pass-through');
-    assert.match(r.title, /privacy policy/i, 'it opens the policy');
-    assert.strictEqual(r.shellIsApp, true, 'no cache holds the policy as index.html');
+    assert.strictEqual(r.afterPlain, false, 'anchor: under the older worker the plain address is stored as the app');
+    assert.match(r.title, /privacy policy/i, 'the link opens the policy');
+    assert.strictEqual(r.afterLink, true, 'the link\'s address leaves the app\'s cached copy alone');
   }finally{ await browser.close(); server.close(); }
 });
 run();
