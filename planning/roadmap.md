@@ -425,7 +425,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
     - BIZ-32: the LLC, tax and accounts before the first sale (owner action O7 in `pitch.md`).
   - **Answered 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`, PR #307):** hybrid C.
     - **Free forever:** logging, your own routines, your data, BYO-key AI, Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance.
-    - **Platestep Plus:** the other 20 built-in programs, after a 14-day trial.
+    - **Platestep Plus:** the other 20 built-in programs, after a 14-day trial *(30 days from 2026-12-24, owner: "30 days"; one Plus that grows, "One Plus, grows"; the 30 November free list unchanged; `business.md` §3)*.
     - **Grandfathering:** anyone who trains before Plus launches keeps every program.
     - **The free list is fixed at launch.**
   - **Answered 2026-11-30 (owner's launch answers, on `launch-checklist.md` §6):**

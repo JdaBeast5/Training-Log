@@ -3353,11 +3353,12 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Test plan:** none; a decision.
 - **Files:** `planning/monetization-2026-11.md`, `planning/business.md`.
 - **Risk:** a price that's too low can't carry hosted AI. BIZ-21's T4 measures AI cost per member before v2, and the list price can still be raised for new members then. Founding prices never change.
+- **Owner, 2026-12-24 (relayed):** one Plus that grows ("One Plus, grows"): the 20 library programs from day one, then coaching notes, early programs, hosted AI and sync in the same membership. One price: $5.99 a month or $39.99 a year, $19.99 a year founding (unchanged). The trial is 30 days.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"; the name **Platestep Plus**, "Call it Plus"). Recorded in monetization §3.3, §3.4 and §6. *Original question:* "$5.99 a month or $39.99 a year list; $19.99 a year founding (locked); v1 at the founding price only; a trial only from v2; no lifetime at launch; and do you want 'Membership' or 'Plus'?" **Recommendation:** yes to the numbers. The name is your call; "Membership" is plainest. *(Superseded: the owner chose "Plus" on 2026-11-23.)*
 - **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Trial terms change; prices don't.**
   - **Prices:** $5.99 a month or $39.99 a year, and $19.99 a year founding, locked.
-  - **The trial:** **14 days of the library from Plus v1,** starting at the first logged set of a paid program. On the web it takes no card: it's an on-device clock read from the log, and nothing converts automatically. On Play it's Play Billing's own trial, with the end date in the same size as the offer.
-  - **Notices:** the end date is shown when the trial starts, with a reminder 2 days before it ends (BIZ-33).
+  - **The trial:** **30 days of the library from Plus v1** *(owner, 2026-12-24: "30 days"; 14 until then)*, starting at the first logged set of a paid program. On the web it takes no card: it's an on-device clock read from the log, and nothing converts automatically. On Play it's Play Billing's own trial, with the end date in the same size as the offer.
+  - **Notices:** the end date is shown when the trial starts, with a reminder 2 days before it ends (BIZ-33). *(Flag, 2026-12-24: the 2-day timing was set for a 14-day trial; BIZ-33 asks whether a 30-day trial wants it unchanged.)*
   - **Superseded:** "none on v1; 7-day trial on the annual plan from v2".
 
 ### BIZ-31: A free membership for anyone who needs it, plus gifted memberships
@@ -3404,11 +3405,12 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 
 ### BIZ-33: The trial notices and the trial-end screen (hybrid C, T1)
 - **Why:**
-  - The owner chose hybrid C on 2026-11-30 ("C"): the 20 library programs are in Platestep Plus after a 14-day trial (`planning/trial-paywall-2026-12.md`; `pitch.md` Owner's answers).
+  - The owner chose hybrid C on 2026-11-30 ("C"): the 20 library programs are in Platestep Plus after a 14-day trial (30 days from 2026-12-24, owner: "30 days") (`planning/trial-paywall-2026-12.md`; `pitch.md` Owner's answers).
   - A trial is "having it yesterday" for every new user. Without a clear start and end it becomes "it was free and then it wasn't" reviews, the MyFitnessPal lesson (business.md §3.2). Monetization §3.3's rule: the end date is stated at the start, in the same size as the offer, with a reminder 2 days before.
   - The mission: someone who can't pay must see the free path at the moment the trial ends. That means the free programs and the free membership (BIZ-31), shown at the same size as "subscribe".
 - **Change** (after BIZ-34; extends Today and the existing sheet pattern; no new abstraction):
   - **Trial start:** on the day of a user's first logged set in a library program, Today shows `#trialNotice`. It's one plain line with the end date: "Free until {date}. After that, this program is part of Platestep Plus. Your logs stay yours either way."
+  - **Reminder (flag for the owner, 2026-12-24):** the 2-day window was chosen for a 14-day trial. On a 30-day trial it still works as a last-call notice, but a longer trial may want an earlier heads-up too (for example 7 days before). Not decided: the spec below keeps 2 days until the owner says otherwise.
   - **Reminder:** on the trial's last 2 days, `#trialNotice` says "Your free trial of this program ends {date}." It isn't modal, and it isn't shown on other days. Nothing is stored to remember it, because the day decides.
   - **Trial end:** opening Today on a closed library program (BIZ-34's `programAccess` says `closed`) shows `#trialEndSheet` with three buttons of one class and the same size, in this order:
     1. "Pick a free program": opens the picker filtered to open programs;
@@ -3419,7 +3421,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - **The launch date:** this item sets `PLUS_LAUNCH_DATE` (a constant next to `APP_NAME`; `null` until now) to the date the owner records below. That's the moment the gate in BIZ-34 starts to apply to new users.
   - **No payment is taken in the app:** on the web, "Join" goes to the Plus section and its Stripe link (BIZ-29). In the native build, Play Billing belongs to the Capacitor track.
 - **Acceptance criteria:**
-  1. With a stubbed date equal to the trial start, the real Today render contains exactly one `#trialNotice`, and its text contains the formatted end date (start + 13 days). On trial days 1–11 it's absent (count 0). On days 12 and 13 it's present and contains "ends".
+  1. With a stubbed date equal to the trial start, the real Today render contains exactly one `#trialNotice`, and its text contains the formatted end date (start + 29 days). On trial days 1–27 it's absent (count 0). On days 28 and 29 it's present and contains "ends". *(30-day trial, owner 2026-12-24; was start + 13, days 1–11 and 12–13. The 2-day window is the flagged question above.)*
   2. With access `closed`, the real Today render shows `#trialEndSheet` with exactly 3 buttons. They share one class and no inline `style`, and their order is free program, Plus, free membership. No button has `autofocus` or a default or primary class that the others lack.
   3. "Pick a free program" opens the picker. Every program it lists is open by `programAccess`, and Strength & Size, Bodyweight and Mobility & Flexibility are among them.
   4. In the mid-block grace (BIZ-34 criterion 4), `#trialEndSheet` is absent.
@@ -3437,7 +3439,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 
 ### BIZ-34: The program gate and the trial clock, read from the log (hybrid C, T2)
 - **Why:**
-  - The owner chose hybrid C on 2026-11-30 ("C"). Free forever: Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance. The other 20 built-in programs are in Platestep Plus after a 14-day trial. Anyone who logs a set before Plus launches keeps everything (`planning/trial-paywall-2026-12.md` §4–§5).
+  - The owner chose hybrid C on 2026-11-30 ("C"). Free forever: Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance. The other 20 built-in programs are in Platestep Plus after a 14-day trial (30 days from 2026-12-24, owner: "30 days"). Anyone who logs a set before Plus launches keeps everything (`planning/trial-paywall-2026-12.md` §4–§5).
   - There are no accounts and no server, so the clock has to come from data the device already holds. Each `ex:` key carries its program (`parseExKey`, `parts[1]`), and `earliestTrainingDate` already reads the first logged set (BIZ-19).
   - Safety is never paid, so the clinical and senior programs must be provably ungateable.
 - **Change** (extends existing functions; no new abstraction):
@@ -3448,11 +3450,11 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
     - **`prelaunch`:** `launchDate` is `null`, so nothing is gated.
     - **`grandfathered`:** `earliestTrainingDate(corpus)` is before `launchDate`.
     - **`member`:** a valid BIZ-29 licence (plan `member` or `community`).
-    - **`trial`:** the trial start is the earliest logged-set date, on or after `launchDate`, in any `ex:` key whose program is a library key. The trial is open for 14 days, from start through start + 13 days.
-    - **`grace`:** after day 14, until the Sunday of the calendar week that holds the trial's last day (the existing `mondayOf` + 6). This is "finish the current week".
+    - **`trial`:** the trial start is the earliest logged-set date, on or after `launchDate`, in any `ex:` key whose program is a library key. The trial is open for 30 days, from start through start + 29 days *(owner, 2026-12-24: "30 days"; was 14, through start + 13)*.
+    - **`grace`:** after day 30, until the Sunday of the calendar week that holds the trial's last day (the existing `mondayOf` + 6). This is "finish the current week".
     - **`closed`:** none of the above.
   - **A user who hasn't started a trial** can start any library program from the picker. Their first logged set starts the clock.
-  - **The picker:** each library key shows one label, "Plus", or "Plus · 14 days free" before a trial starts, and only when `programAccess` isn't open for a reason other than `trial`. Free-forever keys show nothing.
+  - **The picker:** each library key shows one label, "Plus", or "Plus · 30 days free" before a trial starts, and only when `programAccess` isn't open for a reason other than `trial`. Free-forever keys show nothing.
   - **Nothing logged is ever locked.** History, PRs, charts, export and backup read every `ex:` key whatever the access. `closed` only stops new sessions of that program from rendering on Today (BIZ-33's sheet takes their place).
   - **The quick start (BIZ-01)** only defaults to an open program.
   - **The free-list guard** (`test-free-list-guard.js`) gains `FREE_FOREVER` and the picker-label allowlist (BIZ-18a note).
@@ -3462,8 +3464,8 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   2. **Safety is never gated.** For every combination of: no licence; `launchDate` set; a corpus that started a trial 60 days ago; and today far past it, `programAccess` is open for `medical` (each `MEDICAL_STYLES` style key in the corpus), `senior`, `strength`, `bodyweight` and `mobility`. Sabotage: remove `medical` from `FREE_PROGRAM_KEYS`, and this fails; remove `senior`, and it fails.
   3. **Prelaunch:** with `launchDate === null`, all built-in keys are open (count equals `Object.keys(programs).length`).
   4. **The clock:**
-     - a corpus whose first library-program set is on date D (≥ `launchDate`) is open with reason `trial` on D and on D + 13;
-     - it's `grace` on D + 14 when that day falls in the same calendar week as D + 13;
+     - a corpus whose first library-program set is on date D (≥ `launchDate`) is open with reason `trial` on D and on D + 29;
+     - it's `grace` on D + 30 when that day falls in the same calendar week as D + 29;
      - it's `closed` the Monday after that week.
      - Sets with 0 reps (BL-77: not a logged set) don't start the clock.
   5. **Grandfathering:**
