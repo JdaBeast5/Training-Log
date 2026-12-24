@@ -98,14 +98,26 @@ for(const scheme of ['dark', 'light']){
       const view = await page.evaluate(() => { const v = document.getElementById('groceryAddInput').closest('[id$="View"]'); return v && v.id; });
       await page.evaluate(k => showView(k), {logView: 'log', careView: 'care', todayView: 'today'}[view] || 'log');
       await settle(page); await page.waitForTimeout(400);
-      for(const t of ['Oats', 'Eggs']){ await page.fill('#groceryAddInput', t); await page.click('#groceryAddBtn'); await page.waitForTimeout(400); }
-      await page.evaluate(() => document.querySelector('#groceryListItems .grocery-item').click());
+      // Each step waits for its outcome, not a fixed time (it flaked under a loaded check.sh run).
+      const items = () => page.locator('#groceryListItems .grocery-item');
+      for(const [i, t] of ['Oats', 'Eggs'].entries()){
+        await page.fill('#groceryAddInput', t); await page.locator('#groceryAddBtn').click();
+        await page.waitForFunction(n => document.querySelectorAll('#groceryListItems .grocery-item').length >= n, i + 1, {timeout: 10000});
+      }
+      await items().first().click();
+      await page.waitForFunction(() => !!document.querySelector('#groceryListItems .grocery-item.done'), null, {timeout: 10000});
       await page.waitForTimeout(600); // past the 0.2s fill transition
       // The supplement form: open it, pick Weekly, add one.
       await page.evaluate(() => { const h = document.getElementById('mySupplementsHeader'); h.scrollIntoView(); if(!document.getElementById('mySupplementsExpandWrap').classList.contains('open')) h.click(); });
-      await page.waitForTimeout(500);
+      await page.locator('#mySupplementFrequencySelect').waitFor({state: 'visible', timeout: 10000});
       await page.selectOption('#mySupplementFrequencySelect', 'weekly');
-      await page.fill('#mySupplementAddInput', 'Fish Oil'); await page.click('#mySupplementAddBtn'); await page.waitForTimeout(700);
+      await page.fill('#mySupplementAddInput', 'Fish Oil'); await page.locator('#mySupplementAddBtn').click();
+      // the save is async: poll storage for it (waitForFunction doesn't await an async predicate)
+      for(let t = 0; t < 50; t++){
+        const ok = await page.evaluate(async () => { try{ const r = await window.storage.get('my-supplements'); const v = JSON.parse(r && r.value !== undefined ? r.value : r); return Array.isArray(v) && v.some(e => e.name === 'Fish Oil'); }catch(e){ return false; } });
+        if(ok) break;
+        await page.waitForTimeout(200);
+      }
       const m = await page.evaluate(async () => {
         const cs = el => getComputedStyle(el);
         const host = document.getElementById('groceryListItems');
