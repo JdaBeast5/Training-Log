@@ -410,7 +410,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 88d. **BL-45:** Broad Jump distance, optional hand-timed sprint times, quality stop cues, and a ground-contact count on Athletic days. *(owner (a) 2026-11-09: both fields; ready after Phase 3, after BL-55, BL-61)*
 
 ### Phase 5: Public launch (owner yes 2026-11-08, D8: after Phase 3 and its gates; web first, then Play, then the App Store)
-**Every slot below waits for the Phase 3 hard gate** (all of Phase 3 merged, including BL-37 and BL-38, and UX-17 shipped or dropped). Until it holds, a run skips slots 89–99 (including 92a) as if they weren't ready. Slots 89–98 are new numbers (2026-11-08); 92a and 99 were added 2026-11-23. Nothing above was renumbered.
+**Every slot below waits for the Phase 3 hard gate** (all of Phase 3 merged, including BL-37 and BL-38, and UX-17 shipped or dropped).
+- **Gate met (owner, 2026-12-23: "Gate met, go", relayed; re-checked by the builder against Branch-1 v3.898):** every Phase 3 slot is merged except UX-83, the gate's one exception. BL-37 (#320) and BL-38 (#322) are merged, and UX-17a–c shipped (#247, #249, #251). UX-96 is parked and isn't a slot. Slots 89–99 are now buildable in order. Nothing goes public from a build: the owner decides when. **Held:** BIZ-08, MKT-10 and MKT-11 wait for native apps (owner 2026-12-23). Until it held, runs skipped slots 89–99 (including 92a) as if they weren't ready. Slots 89–98 are new numbers (2026-11-08); 92a and 99 were added 2026-11-23. Nothing above was renumbered.
 - **Decisions (no code), answered 2026-11-08:**
   - BIZ-12: go public, web first, then Play, then the App Store (D8);
   - BIZ-11 (the model);
@@ -451,7 +452,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 89. BIZ-15: the clinical acknowledgement and no form-video links on clinical items. A paid clinician reviews all clinical, tip and nutrient copy (D9(e)), outside the loop and before any listing.
 - *(BIZ-35 moved to 72f1 on 2026-11-30, owner "2 yes".)*
 89b. **BIZ-36: the clinical programs wait for their review, as "coming soon" for new selection only;** anyone already on one stays on it *(owner "As you recommend", 2026-11-30; conditional: a run skips it unless the owner records "fallback on", which he does if no clinician is booked by about 15 December)*
-90. BIZ-16: `privacy.html`, listing every host, and the email list (Buttondown) *(after BIZ-35; a run skips it until the owner records the Buttondown form endpoint, 2026-11-30)*
+90. BIZ-16: `privacy.html`, listing every host, and the email list (Buttondown) *(after BIZ-35. It once waited for the Buttondown form endpoint (2026-11-30); the owner shipped it without (2026-12-23, "Yes go now on the privacy page"): the page names Buttondown and buttondown.com, and the endpoint is MKT-14's)*
 91. MKT-14: `about.html` *(after BIZ-16 and BIZ-35)*
 92. BIZ-18: "What's free" (the paragraph in `launch-copy/whats-free.md`, rewritten 2026-11-30 for hybrid C; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
 92a. BIZ-28: the web-only "Support Platestep" Founding Supporter link *(owner yes 2026-11-23; after BIZ-18. A run also skips it until the owner records the Stripe link and that BIZ-32 steps 1–4 and 10 are done.)*
@@ -506,6 +507,10 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 97o. **MKT-28:** style C, steps from the lead lift's history *(ready; owner "Go on the picker", 2026-12-13)*
    - 97p. **MKT-29:** style D, the receipt *(ready; owner "Go on the picker", 2026-12-13)*
    - 97q. **MKT-30:** the bib, for running and cardio days *(ready; owner "Go on the picker", 2026-12-13)*
+   - **Store apps (owner, 2026-12-23, relayed):** Android first, then iOS. iOS builds use a rented cloud Mac, and the Apple account waits for the LLC (Play stays personal, D9(f)). The web-app side is three items; the Capacitor shell stays outside the loop.
+   - 97r. **BL-169:** the rest-timer alert, hardened and tested, through one sink the store app can take over (the web can't wake a locked phone without a push server; the card says so) *(ready; no stored data)*
+   - 97s. **BL-170:** store-app mode: `isStoreApp()`; no service worker, update banner or install hint inside the shell; the notification seam *(ready; no stored data)*
+   - 97t. **BL-171:** bring your data: the store app's first screen offers the web app's backup through the existing import *(ready, after BL-170; no new stored data)*
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)*
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
