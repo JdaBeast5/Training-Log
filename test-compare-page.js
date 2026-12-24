@@ -59,7 +59,7 @@ test('criterion 3: about.html links it, once (past an older service worker, as i
 test('review: every link into the app\'s origin but the app itself carries ?__diag=1 (past an older service worker), on both pages', (assert)=>{
   for(const f of ['compare.html', 'about.html']){
     const d = new JSDOM(read(f)).window.document;
-    const local = [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => !/^(https?:)?\/\//.test(h) && !h.startsWith('mailto:'));
+    const local = [...d.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => !/^(https?:)?\/\//.test(h) && !h.startsWith('mailto:') && !h.startsWith('#')); // an in-page anchor doesn't navigate
     assert.ok(local.length >= 2, 'anchor: ' + f + ' has local links');
     for(const h of local) if(h !== 'index.html') assert.match(h, /\?__diag=1$/, f + ': ' + h);
   }

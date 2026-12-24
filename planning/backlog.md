@@ -3767,7 +3767,7 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Risk:** depends on BIZ-08 and MKT-01. Keep it opt-in and guilt-free: no reminders that shame a missed week.
 - **Status:** ready (after BIZ-08) (owner yes 2026-11-08, "plus-items yes"; also after MKT-01).
 
-### MKT-12: Competitor names in store copy and search pages
+### MKT-12: Competitor names in store copy and search pages — **built (v3.905, PR #549); the facts need re-checking on the day it's published**
 - **Why:** the highest-intent searches are switching searches ("Strong alternative", "Hevy free alternative"; business.md §6). Writing pages or keywords around them uses other companies' trademarks.
 - **Change** (owner yes 2026-11-08, D6: **one** dated, sourced comparison page):
   - One static `compare.html` beside `about.html` (MKT-14), linked from it. Same rules as MKT-14: no framework, no analytics, no third-party requests, not precached by `sw.js`.

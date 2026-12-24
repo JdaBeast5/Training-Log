@@ -23,6 +23,15 @@
   thead th{font-weight:700;}
   tbody th{font-weight:600; width:18%;}
   .src{display:block; margin-top:4px; font-size:12px; color:var(--ink-2);}
+  /* Phones: each row stacks, each app's cell labelled with its name (data-label). */
+  @media (max-width: 640px){
+    table{min-width:0;}
+    thead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);}
+    tbody tr{display:block; padding:10px 0; border-bottom:1px solid var(--rule);}
+    tbody th, tbody td{display:block; width:auto; border:0; padding:4px 0;}
+    tbody th{font-size:16px;}
+    tbody td::before{content:attr(data-label); display:block; font-weight:700; font-size:13px;}
+  }
   a{color:inherit;}
 </style>
 </head>
@@ -44,39 +53,39 @@
   <tbody>
     <tr>
       <th scope="row">Price</th>
-      <td>Free to log and to start, with no ads.</td>
-      <td>A free version. Strong PRO is $4.99 a month or $29.99 a year, as its listing describes (it also lists other plans, up to $99.99 for PRO Forever).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
-      <td>Free, with no ads. Hevy Pro is $2.99 a month (a $3.99 monthly plan is also listed), $23.99 a year or $74.99 for life.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
+      <td data-label="Platestep">Free to log and to start, with no ads.</td>
+      <td data-label="Strong">A free version. Strong PRO is $4.99 a month or $29.99 a year, as its listing describes (it also lists other plans, up to $99.99 for PRO Forever).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
+      <td data-label="Hevy">Free, with no ads. Hevy Pro is $2.99 a month (a $3.99 monthly plan is also listed), $23.99 a year or $74.99 for life.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
     </tr>
     <tr>
       <th scope="row">Free version</th>
-      <td>Every program and routine, with no limit on either.</td>
-      <td>Unlimited workouts, limited to 3 custom routines.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
-      <td>Free to keep using; Pro adds unlimited routines and custom exercises.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
+      <td data-label="Platestep">Every program and routine, with no limit on either.</td>
+      <td data-label="Strong">Unlimited workouts, limited to 3 custom routines.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
+      <td data-label="Hevy">Free to keep using; Pro adds unlimited routines and custom exercises.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
     </tr>
     <tr>
       <th scope="row">Your next weight, suggested</th>
-      <td>Yes, on every set: the weight and reps for your next set, from your last session and how hard it was.</td>
-      <td>Not described on its listing (it describes records, one-rep-max estimates and a warm-up calculator).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
-      <td>Progressive overload in Hevy Trainer, which its listing puts under Hevy Pro.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
+      <td data-label="Platestep">Yes, on every set: the weight and reps for your next set, from your last session and how hard it was.</td>
+      <td data-label="Strong">Not described on its listing (it describes records, one-rep-max estimates and a warm-up calculator).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
+      <td data-label="Hevy">Progressive overload in Hevy Trainer, which its listing puts under Hevy Pro.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
     </tr>
     <tr>
       <th scope="row">Sets per muscle</th>
-      <td>Yes: Progress shows the sets per muscle this week.</td>
-      <td>Not described on its listing (it describes volume and one-rep-max graphs).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
-      <td>Not described on its listing (it describes graphs for every exercise).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
+      <td data-label="Platestep">Yes: Progress shows the sets per muscle this week.</td>
+      <td data-label="Strong">Not described on its listing (it describes volume and one-rep-max graphs).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
+      <td data-label="Hevy">Not described on its listing (it describes graphs for every exercise).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
     </tr>
     <tr>
       <th scope="row">CSV import and export</th>
-      <td>Imports Strong or Hevy history from CSV; exports your workouts as CSV, and everything as a backup file.</td>
-      <td>Exports all your data in CSV format, to Notes or Email.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
-      <td>Not described on its listing (it describes sending workouts to the Health app).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
+      <td data-label="Platestep">Imports Strong or Hevy history from CSV; exports your workouts as CSV, and everything as a backup file.</td>
+      <td data-label="Strong">Exports all your data in CSV format, to Notes or Email.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
+      <td data-label="Hevy">Not described on its listing (it describes sending workouts to the Health app).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
     </tr>
     <tr>
       <th scope="row">Account</th>
-      <td>No account: your log stays on your phone.</td>
-      <td>Not described on its listing.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
-      <td>Not described on its listing (it describes syncing across your devices and following friends).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
+      <td data-label="Platestep">No account: your log stays on your phone.</td>
+      <td data-label="Strong">Not described on its listing.<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/strong-workout-tracker-gym-log/id464254577">Strong on the App Store</a></span></td>
+      <td data-label="Hevy">Not described on its listing (it describes syncing across your devices and following friends).<span class="src">Checked <time datetime="2026-12-24">24 Dec 2026</time>: <a href="https://apps.apple.com/us/app/hevy-workout-tracker-gym-log/id1458862350">Hevy on the App Store</a></span></td>
     </tr>
   </tbody>
 </table>
