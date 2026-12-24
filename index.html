@@ -62712,6 +62712,12 @@ bootMark('scriptEnd');
   // sw.js now keys its cache on APP_VERSION, so publishing a version bump is
   // what invalidates the old cache. This half handles the other side: noticing
   // that a new worker has installed and is waiting, and offering the reload.
+  // v3.900 (BL-170, review): a store-app install from before this version may already have the
+  // worker; it would keep caching and controlling fetches, so it goes, with its caches.
+  if('serviceWorker' in navigator && isStoreApp()){
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(()=>{});
+    if(window.caches) caches.keys().then(keys => keys.filter(k => k.startsWith('training-log-')).forEach(k => caches.delete(k))).catch(()=>{});
+  }
   if('serviceWorker' in navigator && !isStoreApp()){ // v3.900 (BL-170): not in the store app
     window.addEventListener('load', ()=>{
       navigator.serviceWorker.register('./sw.js').then(reg=>{

@@ -35,7 +35,12 @@ async function app(cap, fn){
     await context.addInitScript(([s, cap]) => {
       try{ localStorage.clear(); for(const k of Object.keys(s)) localStorage.setItem(k, s[k]); sessionStorage.setItem('launch-played', '1'); }catch(e){}
       window.__registers = 0;
-      if(navigator.serviceWorker) navigator.serviceWorker.register = function(){ window.__registers++; return new Promise(() => {}); };
+      if(navigator.serviceWorker){
+        navigator.serviceWorker.register = function(){ window.__registers++; return new Promise(() => {}); };
+        // an older version's worker, already registered (review): store-app mode must remove it
+        window.__unregistered = 0;
+        navigator.serviceWorker.getRegistrations = async () => [{unregister: async () => { window.__unregistered++; return true; }}];
+      }
       if(cap === 'native') window.Capacitor = {isNativePlatform: () => true};
       if(cap === 'web') window.Capacitor = {isNativePlatform: () => false};
       if(cap === 'native+alert'){
@@ -55,7 +60,7 @@ async function app(cap, fn){
   }finally{ await browser.close(); server.close(); }
 }
 const probe = page => page.evaluate(async () => ({
-  store: isStoreApp(), registers: window.__registers, installed: runningInstalled(),
+  store: isStoreApp(), registers: window.__registers, unregistered: window.__unregistered, installed: runningInstalled(),
   sw: await checkServiceWorker(), fresh: await checkBuildFreshness(), webAlerts: restNotificationsSupported(), sink: !!restAlertSink(),
 }));
 const { test, run } = makeRunner('test-store-app-mode.js');
@@ -66,6 +71,7 @@ test('BL-170 criterion 1: in a browser (no Capacitor, or one that says it isn\'t
     console.log('    ' + cap + ' ' + JSON.stringify({...r, sw: r.sw.ok, fresh: !!r.fresh}));
     assert.strictEqual(r.store, false, cap + ': not the store app');
     assert.strictEqual(r.registers, 1, cap + ': sw.js registered once');
+    assert.strictEqual(r.unregistered, 0, cap + ': no worker removed');
     assert.strictEqual(r.sink, false, cap + ': the web alert path');
     assert.doesNotMatch(String(r.sw.detail || r.sw.reason || ''), /store app/, cap + ': Diagnostics as before');
     assert.deepStrictEqual(r.errors, []);
@@ -77,6 +83,7 @@ test('BL-170 criterion 2: in the store app, no service worker, no install hint, 
   console.log('    ' + JSON.stringify(r));
   assert.strictEqual(r.store, true, 'anchor: the store app');
   assert.strictEqual(r.registers, 0, 'sw.js is never registered');
+  assert.strictEqual(r.unregistered, 1, 'an older version\'s worker is unregistered');
   assert.strictEqual(r.installed, true);
   assert.strictEqual(r.hint, null, 'no install hint');
   assert.strictEqual(r.banner, false, 'no update banner');

@@ -10177,7 +10177,7 @@ The owner's answers after reading the coordinator's Android and iOS plan: **Andr
 - **Stored data:** none (the permission belongs to the browser).
 - **Status:** ready (owner 2026-12-23, relayed). Roadmap slot 97r, after the launch pages.
 
-### BL-170: Store-app mode: the web app knows when it runs inside the store app
+### BL-170: Store-app mode: the web app knows when it runs inside the store app — **done (v3.900, PR #544)**
 - **Why:** inside the native shell, a service worker, the update banner and the "Add to Home Screen" hint are all wrong or pointless: the shell bundles the files and updates through the store. The install hint already checks `window.Capacitor` (`runningInstalled`, about 17832), but only as "the global exists", and nothing else does.
 - **Change:**
   - One check, `isStoreApp()`: `!!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())`. `runningInstalled` uses it.
