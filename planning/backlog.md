@@ -1201,7 +1201,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
 - **Spec refresh (2026-11-08):** owner decision D4 (2026-11-07) approved this item, so it's `ready` at roadmap slot 9. Added: the library entry, the `jump` category, the `Files:` re-pin and criterion 3. **Open for the owner, not blocking:** the item names only the base days, so people on another day count get the cue but no loggable drill. Covering the 10 variant days would be a follow-up item.
 - **Status:** done (v3.563, PR #139)
 
-### BL-37: Rebuild the low day-count variants (H-3)
+### BL-37: Rebuild the low day-count variants (H-3) — **done (v3.710, PR #320)**
 - **Why:**
   - Measured on the real `PROGRAM_DAY_COUNT_VARIANTS` (16231) at v3.524, direct sets per week:
     - **Bodybuilding 3-day** (16586) is Push/Pull/Legs once through: chest 3, lats 3, hamstrings 2, glutes 0. Every muscle is trained 1×/wk.
@@ -1339,7 +1339,7 @@ Audit keys ([ACSM26], [PEL], [ROB24], etc.) link to sources in `planning/program
   - **Not run:** the `code-review` high pass the Tools line names (flagged in the PR).
   - **Checked in Chromium:** a v3.709 profile on Bodybuilding at 3 days with a stamped Squat on the old Legs slot reloads as Full Body A, the Squat on d1 slot 1 beside the Overhead Press entry, the stale swap gone, the backup written and schema 12.
 
-### BL-38: Bodybuilding d6 becomes "Upper Detail", plus appends (H-4)
+### BL-38: Bodybuilding d6 becomes "Upper Detail", plus appends (H-4) — **done (v3.711, PR #322)**
 - **Why:**
   - The base Bodybuilding overview (9830) says "Every muscle is trained at least twice a week". By direct sets, chest (10 sets), quads (10), lats (4) and side delts (4) are each trained 1×/wk, and calves get 4 sets [FREQ19][PEL][ACSM26].
   - BL-12 fixes the copy first (slot 30). This item fixes the program.
@@ -2913,7 +2913,8 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Owner, 2026-11-23:** iPhone and iPad only, and the row says to export first and import in the installed copy (a Home Screen copy keeps its own storage). **Revisit once the native Android and Apple apps exist.**
 - **Status:** done (v3.628, PR #207)
 
-### BIZ-08: Share cards carry the app's address
+### BIZ-08: Share cards carry the app's address — **held until the native apps exist**
+- **Held (owner, 2026-12-23, relayed from the coordinator session):** "We will incorporate that once we have an app, we will need to start figuring out what it will take to build an android app and an iOS app". Not built until native Android and iOS apps exist; no native-app work starts from this (the Capacitor effort is out of the loop's scope).
 - **Why:** PR, streak and weekly share cards end with the text "TRAINING LOG" (`buildShareCardBlob`, 29510) and share text with no URL (~29620). Every share is a referral that can't be followed. The marketing-manager owns share moments; this item only adds the link.
 - **Change:** a `PUBLIC_APP_URL` constant beside `APP_VERSION` (7622). It's drawn under "TRAINING LOG" on the card and appended to `shareText`.
 - **Acceptance criteria:** the share text passed to a stubbed `navigator.share` ends with `PUBLIC_APP_URL`, and the card canvas receives a `fillText` call with it (stub-counted: 1).
@@ -3746,7 +3747,8 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Spec refresh (2026-11-08):** status brought up to date with the owner's second-round answer and v3.517. The loop skips slot 15.
 - **Status:** done (v3.517). The trademark check is the owner's; MKT-03b carries the remaining question.
 
-### MKT-10: Share a program as a link
+### MKT-10: Share a program as a link — **held until the native apps exist**
+- **Held (owner, 2026-12-23, relayed from the coordinator session):** "We will incorporate that once we have an app, we will need to start figuring out what it will take to build an android app and an iOS app". Not built until native Android and iOS apps exist; no native-app work starts from this (the Capacitor effort is out of the loop's scope).
 - **Why:** people pass programs to training partners. A link that opens the app with the program ready to import is a referral that carries real value, and it needs no server: the program goes in the URL fragment (`#p=…`), which browsers never send to the server.
 - **Change (if approved):** "Share this program" on custom programs builds `PUBLIC_APP_URL + '#p=' + base64url(JSON)`. On load, the app reads the fragment (following the `launchViewFromUrl` pattern, 40172), validates it against the custom-program shape, shows a preview and imports only after a tap. The fragment is stripped after reading.
 - **Acceptance criteria:** a round trip reproduces the program exactly; a malformed or oversized payload is rejected with a message and writes nothing; nothing is imported without the confirm tap.
@@ -3755,7 +3757,8 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Risk:** the URL is untrusted input (`Skill: security-review`). It depends on the public address (BIZ-08, BIZ-12).
 - **Status:** ready (after BIZ-08) (owner yes 2026-11-08, "plus-items yes").
 
-### MKT-11: Friend challenges by link, with no server
+### MKT-11: Friend challenges by link, with no server — **held until the native apps exist**
+- **Held (owner, 2026-12-23, relayed from the coordinator session):** "We will incorporate that once we have an app, we will need to start figuring out what it will take to build an android app and an iOS app". Not built until native Android and iOS apps exist; no native-app work starts from this (the Capacitor effort is out of the loop's scope).
 - **Why:** in a randomized trial, social comparison raised exercise-class attendance about 90% over arms without comparison, while support alone did not beat control ([Zhang et al. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5008041/)). A challenge can work with no server: the link carries the rule, each person tracks it on their own phone, and the comparison happens in the chat they already use, with each person's result card.
 - **Change (if approved):** from the consistency card, "Challenge a friend" builds a fragment link: `#c=` with a start date, length in weeks, and target sessions per week. Opening it shows the challenge and an "I'm in" button, stored with `window.storage`. At the end, a result card ("Challenge done: 4/4 weeks") with a share button. No leaderboard and no names in the link.
 - **Acceptance criteria:** the link round-trips; progress is computed from `activity-dates` within the challenge window; a malformed link is rejected and writes nothing.
@@ -10113,7 +10116,8 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Status:** ready (owner pick, 2026-12-22, relayed).
 - **Owner's answer (2026-12-23, relayed from the coordinator session):** "Show last week's". On a Monday, last week's finished shortfall stays amber ("Last week: … below …"), and this week's lines stay neutral. Criterion 1 covers this week's lines. Built that way in v3.898; no code change.
 
-### UXR-9: "Last time" on the phone cover
+### UXR-9: "Last time" on the phone cover — **dropped**
+- **Dropped (owner, 2026-12-23, relayed):** "Leave it out".
 - See the design review, UXR-9. One quiet line under the reason line, "Last time 35×12, 35×12, 35×11 · Oct 26", from the history the Duo's right page already reads.
 - **Status:** needs-owner (not picked 2026-12-22).
 
