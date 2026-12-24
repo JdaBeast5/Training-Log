@@ -10111,6 +10111,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet of Progress.
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Owner's answer (2026-12-23, relayed from the coordinator session):** "Show last week's". On a Monday, last week's finished shortfall stays amber ("Last week: … below …"), and this week's lines stay neutral. Criterion 1 covers this week's lines. Built that way in v3.898; no code change.
 
 ### UXR-9: "Last time" on the phone cover
 - See the design review, UXR-9. One quiet line under the reason line, "Last time 35×12, 35×12, 35×11 · Oct 26", from the history the Duo's right page already reads.
