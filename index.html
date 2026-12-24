@@ -37537,7 +37537,8 @@ function syncUndoToastClearance(el, prop, fallbackH){
     // v3.894 (UXR-5, review): the streak banner steps over a showing Undo pill too (it sits on top, z 150).
     const sel = (card && card.classList.contains('is-drop-offer') ? '#upNext button, #upNext .cover-drop-what, #upNextNumeral, #upNext .cover-lift-row' : '#upNext button') // v3.895: the lift's name (UXR-4) is a button too, so the pill never covers it
       + (propName === '--celebrate-clear' ? ', #undoToast.active' : '');
-    const boxes = [...document.querySelectorAll(sel)].filter(el => !el.closest('[hidden]')).map(el => {
+    const els = [...document.querySelectorAll(sel)].filter(el => !el.closest('[hidden]'));
+    const boxesOf = list => list.map(el => {
       const r = el.getBoundingClientRect();
       if(el.id !== 'undoToast') return r;
       // The pill where it rests, not mid-rise (its 8 px entrance transform), from its bottom and height.
@@ -37545,14 +37546,21 @@ function syncUndoToastClearance(el, prop, fallbackH){
       return {top: b - el.offsetHeight, bottom: b, left: r.left, right: r.right, height: el.offsetHeight};
     })
       .filter(r => r.height > 0 && r.bottom > 0 && r.top < H && r.right > across[0] && r.left < across[1]);
-    let bottom = start;
-    for(let i = 0; i < boxes.length; i++){
-      const hit = boxes.filter(r => r.top < bottom && r.bottom > bottom - h);
-      if(!hit.length) break;
-      bottom = Math.min(...hit.map(r => r.top)) - 8;
-    }
-    // The banner keeps 12 px off the top edge (its own top fallback's gap); the pill may touch it.
-    if(bottom !== start && bottom - h >= (propName === '--celebrate-clear' ? 12 : 0)) clear = Math.round(H - bottom);
+    const minTop = propName === '--celebrate-clear' ? 12 : 0; // the banner keeps 12 px off the top edge (its own top fallback's gap); the pill may touch it
+    const climb = list => {
+      let bottom = start;
+      for(let i = 0; i < list.length; i++){
+        const hit = list.filter(r => r.top < bottom && r.bottom > bottom - h);
+        if(!hit.length) break;
+        bottom = Math.min(...hit.map(r => r.top)) - 8;
+      }
+      return bottom;
+    };
+    let bottom = climb(boxesOf(els));
+    // v3.896 (UXR-4b, review): the lift's name is stepped over only while a slot above it fits;
+    // otherwise the climb goes again without it, so the pill rests over the name, never back over Log.
+    if(bottom !== start && bottom - h < minTop && els.some(el => el.classList.contains('cover-lift-swap'))) bottom = climb(boxesOf(els.filter(el => !el.classList.contains('cover-lift-swap'))));
+    if(bottom !== start && bottom - h >= minTop) clear = Math.round(H - bottom);
     else if(bottom !== start) noRoom = true; // something's in the way and no slot above it fits
   }
   if(clear == null) document.body.style.removeProperty(propName);
