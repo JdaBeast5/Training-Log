@@ -1,5 +1,7 @@
 # A 14-day trial, then a membership for the prebuilt programs: evaluation (December 2026)
 
+> **Updated 2026-12-24 (owner: "30 days"; `business.md` §3, adopted note):** the trial is now **30 days**, not 14. Everything else here stands: it starts at the first logged set of a library program, takes no card on the web, and lets a block that ends mid-week finish the week. The spec lines below (§ decisions 3 and 4, and the BIZ-30 row) are updated. The evaluation and research sections keep the 14-day reasoning as the record of why it was first chosen; the conversion figures there were modelled at 14 days and weren't re-run for 30.
+
 Owner: business-manager. Written 2026-11-30 against **v3.703** on Branch-1. It's a companion to `planning/income-plan-2026-12.md` (PR #302, merged) and uses that file's scenarios, years and method.
 
 It answers the owner's question of 2026-11-30:
@@ -29,10 +31,10 @@ It answers the owner's question of 2026-11-30:
      - logging, custom routines, history and charts, food, health tracking, backup and export, BYO-key AI;
      - **three starter programs:** Strength & Size (where the quick start sends a beginner), Bodyweight (no gym needed), and Mobility & Flexibility;
      - **every safety-led program:** all 13 Medically Modified styles and Senior Strength & Balance.
-   - **Behind Platestep Plus, after a 14-day trial:** the other 20 built-in programs, plus Plus's planned extras.
+   - **Behind Platestep Plus, after a 30-day trial** *(14 until 2026-12-24)*: the other 21 built-in programs *(20 until 2026-12-24; Hybrid Movement and Desk Worker / Posture are in Plus)*, plus Plus's planned extras.
    - **Free membership for anyone who asks:** unchanged (BIZ-31).
    - **Why the hybrid over the version as asked:** in our model it earns about the same or slightly more (it keeps more users), and it keeps guidance free for anyone who can't pay.
-4. **Prices:** unchanged. $5.99 a month or $39.99 a year; a founding price of $19.99 a year. Trial: **14 days from the first logged set of a library program**, no card on the web. Play's own trial is opt-out, and the 2-day reminder (monetization §3.3) applies there.
+4. **Prices:** unchanged. $5.99 a month or $39.99 a year; a founding price of $19.99 a year. Trial: **30 days from the first logged set of a library program** *(14 until 2026-12-24)*, no card on the web. Play's own trial is opt-out, and the 2-day reminder (monetization §3.3) applies there.
 5. **When it crosses the target** (base case):
    - **$50k** around **Q3–Q4 2028**, against Q1 2029 under the current plan.
    - **$100k** around **Q2 2029**, against Q4 2029.
@@ -50,7 +52,7 @@ It answers the owner's question of 2026-11-30:
 | | **A. Current plan** (adopted 2026-11-23) | **B. As asked** | **C. Hybrid (recommended)** |
 |---|---|---|---|
 | Free | Everything at launch, every program | Logging and custom routines; prebuilt programs only during a 14-day trial | Logging, custom routines, 3 starter programs, every safety-led program, data, BYO-key AI |
-| Paid (Plus) | New extras only | All 25 prebuilt programs, plus the extras | 20 library programs, plus the extras |
+| Paid (Plus) | New extras only | All 25 prebuilt programs (26 with Hybrid Movement), plus the extras | 21 library programs (20 until 2026-12-24), plus the extras |
 | Download-to-paid (our assumption; conservative / base / strong) | About 1–1.5% implied (2/3.5/5% of MAU) | 3% / 4.5% / 6% | 2.5% / 4% / 5% |
 | Active users compared with A (assumption) | 100% | **65%** | **80%** |
 | Base Y3: subscription revenue alone | $14,700 | $40,740 | $44,550 |
@@ -251,11 +253,11 @@ The pattern: **the paywalled apps either sell something the free apps don't** (g
 | **BIZ-20** (founding) | Adds: "anyone who trained before the membership launched keeps every built-in program free" |
 | **BIZ-24** | Guardrail 1 changes from "free" to "the starter and safety programs never move"; guardrail 5 allows the Plus label on library programs |
 | **BIZ-29** (Plus v1) | Scope gains the library gate and a trial clock read from the log; acceptance criteria for grandfathering, the mid-block hand-off, and clinical programs always open |
-| **BIZ-30** (prices) | Prices unchanged; the trial becomes 14 days on the library from v1 (not 7 days from v2) |
+| **BIZ-30** (prices) | Prices unchanged; the trial becomes 30 days on the library from v1 (14 days until 2026-12-24; not 7 days from v2) |
 | **BIZ-31** | Unchanged; it becomes more important, so name it in the trial-end screen |
 | **BIZ-01** (quick start) | Routes beginners to Strength & Size or Bodyweight, never to a trial program by default |
-| **New, sketch T1: trial-end screen** | States the date at trial start; a 2-day reminder in-app; at the end, offers free programs, subscribe, or the free membership, all equal in size. jsdom test: the three choices render with equal font size, and no auto-switch to a paid state |
-| **New, sketch T2: library gate** | `programs` keys get a `free` set (`strength`, `bodyweight`, `mobility`, `medical`, `senior`). jsdom test: with no licence and the trial expired, every `free` key renders and starts; a library key shows the Plus state; `MEDICAL_STYLES` are never gated (sabotage: gate `medical`, and the test fails) |
+| **New, sketch T1: trial-end screen** | States the date at trial start; reminders in-app 7 days and 2 days before the end *(owner, 2026-12-24; was a 2-day reminder)*; at the end, offers free programs, subscribe, or the free membership, all equal in size. After it, a Plus program still logs but gives no targets *(owner, 2026-12-24: "Log, no targets")*. jsdom test: the three choices render with equal font size, and no auto-switch to a paid state |
+| **New, sketch T2: library gate** | `programs` keys get a `free` set (`strength`, `bodyweight`, `mobility`, `medical`, `senior`). jsdom test: with no licence and the trial expired, every `free` key renders and starts; a library key shows the Plus state and, past the trial, logs without targets *(owner, 2026-12-24)*; `MEDICAL_STYLES` are never gated (sabotage: gate `medical`, and the test fails) |
 | `README.md` | Line 3 (§6) |
 | `planning/business.md` | §1's promise, §2's positioning, §3's adopted note, §6's search intents |
 | `planning/monetization-2026-11.md` | §3.1, §3.2 and §3.6 superseded by a note |
