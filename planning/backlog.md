@@ -3336,6 +3336,15 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - criterion 5's guard (no launch program has `earlyAccessUntil`) is unchanged.
   
   A valid licence with plan `member` or `community` opens every program (BIZ-34 criterion 7).
+- **Owner 2026-12-24 (typed in the builder session):** "Build it now", ahead of 2027-02-01 and ahead of BIZ-18 (which waits for Plus, PR #550). "Ship with no key yet": `LICENCE_PUBLIC_KEY_JWK` stays `null`, so the skip-until-the-key rule above no longer applies; the section stays hidden until the key is pasted. "Go" on the one new stored setting (the code, `plus-licence`). "No notes in v1": the coaching-note path ships empty.
+- **Built v3.906 (PR #552):**
+  - `verifyMemberLicence` checks a `<payload>.<signature>` code (ECDSA P-256 over the payload `{v:1, id, plan, exp, f}`), with no network call. A code works for 14 days past `exp`. A JWK with a `d` field is refused.
+  - `#plusSection` sits above Data & maintenance and stays hidden while the key is `null`. With a key, it shows the plan and end date, takes a code, and removes it; removing touches only `plus-licence`.
+  - `earlyAccessUntil` hides a program from non-members until its date in the picker, in Recommended for you (`recommendProgram`) and in the quick start's fallback. The active program always stays listed.
+  - `COACHING_NOTES` is `{}`. `renderCoachingNote(program, mesoWeek)` writes `#coachingNoteSlot` under the session line for members only, never for `medical`, and clears it on a rest day.
+  - `tools/licence/sign.js` has two commands: `keygen <dir outside the repo>`, which writes the private JWK and prints the public key to paste, and `sign <key file> <id> <member|community> <YYYY-MM-DD> [--founding]`. It refuses key paths inside the repo and ids with an `@`. `.gitignore` covers `*.pem` and `*-private.jwk`.
+  - **Tests:** `test-membership-licence.js` (12) covers criteria 1–8, and `test-free-list-guard.js` gains criterion 6 (the Plus words outside `#plusSection`).
+  - **To switch it on:** run `keygen` on your own computer, keep two offline copies of the private file, and paste the printed public key into `LICENCE_PUBLIC_KEY_JWK`, as one item with its own version.
 
 ### BIZ-30: Platestep Plus prices, trial, lifetime and name
 - **Why:**
