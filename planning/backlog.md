@@ -3767,7 +3767,7 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Risk:** depends on BIZ-08 and MKT-01. Keep it opt-in and guilt-free: no reminders that shame a missed week.
 - **Status:** ready (after BIZ-08) (owner yes 2026-11-08, "plus-items yes"; also after MKT-01).
 
-### MKT-12: Competitor names in store copy and search pages
+### MKT-12: Competitor names in store copy and search pages — **built (v3.905, PR #549); the facts need re-checking on the day it's published**
 - **Why:** the highest-intent searches are switching searches ("Strong alternative", "Hevy free alternative"; business.md §6). Writing pages or keywords around them uses other companies' trademarks.
 - **Change** (owner yes 2026-11-08, D6: **one** dated, sourced comparison page):
   - One static `compare.html` beside `about.html` (MKT-14), linked from it. Same rules as MKT-14: no framework, no analytics, no third-party requests, not precached by `sw.js`.
@@ -3817,6 +3817,7 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Files:** `about.html`, the test, `sw.js` (version), `index.html` (`APP_VERSION` and `WHATS_NEW` only).
 - **Stored data:** none in the app (the list lives at Buttondown).
 - **Status:** needs-owner: waits for the owner's Buttondown form endpoint, signed up with double opt-in on (checklist O-9b). It ships in the same sitting as BIZ-18 (the roadmap's public-copy gate).
+- **Owner's answer (2026-12-24, relayed): "Leave it as is"** for the privacy page's `#email-list` while no form exists. Section 7 and test-privacy-policy-hosts criterion 4 stay unchanged (every line there is conditional), and the landing page says nothing about a list.
 ### MKT-15: Any referral attribution
 - **Why:** to learn which share moments bring people in, the share link would need to say where it came from (`?ref=pr`, `?ref=week`). That's attribution, which is tracking in kind even if nothing is stored.
 - **Change:** none until answered. If yes: the share URL carries `ref`; the app strips it on load and stores nothing; only the store consoles' aggregate referrer reports see it.
