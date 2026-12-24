@@ -10626,7 +10626,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-209: The 15 clinician questions join Dr. Samara's review (audit section 4)
+### BL-209: The 15 clinician questions join the clinician's review (audit section 4)
 - **Why:** The audit raised 15 questions on the Medically Modified programs and Senior; the clinician decides them. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md section 4`.
 - **Change:** Add them to `REVIEW_QUESTIONS` in `tools/clinical/build-clinical-review.js`, keyed to their programs and days. No app change and no change to any clinical program content.
 - **Acceptance criteria:**
