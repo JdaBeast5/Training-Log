@@ -192,7 +192,7 @@
 // background/border/gradient rgba() literals (red/green/orange/teal/purple).
 // Purely internal (same computed colors); doesn't touch this file directly,
 // but the version still has to move.
-const VERSION = '3.903';
+const VERSION = '3.904';
 const CACHE = 'training-log-v' + VERSION;
 
 // index.html is the entire app; the rest is shell metadata. Everything else the
@@ -314,6 +314,9 @@ self.addEventListener('fetch', (event)=>{
   // every time it ran. Measured on a real device: origin storage climbed from
   // 3.7MB to 10.7MB across two checks. A tool that measures storage must not
   // consume it.
+  // v3.904 (MKT-14): the landing page is for people without the app: never cached, never the shell.
+  if(url.origin === self.location.origin && /\/about\.html$/.test(url.pathname)) return;
+
   // v3.899 (BIZ-16): the privacy policy is a page of its own, not the shell. Network-first into
   // its own entry, offline its own copy: it's never stored as (or served instead of) index.html.
   // Settings links it as privacy.html?__diag=1: an older worker (which treats every navigation as

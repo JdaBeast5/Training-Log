@@ -214,6 +214,8 @@ All public posting needs the owner (MKT-13): it publishes under his name and com
 
 ### 4.4 Search and the landing page
 
+**Built (2026-12-24):** MKT-14 (`about.html`, v3.904, without its email form, which is MKT-14b and waits for the owner's endpoint) follows `planning/store/landing-page.md`'s hero, proof 1, proof 3, install and footer, with three exceptions. Proof 2's exact thresholds are left out: the rules have moved since v3.517 (a drop now waits for two sessions below the range, or one at RPE 10; custom programs have no scheduled deload unless switched on), so they need re-deriving from today's code first. There are no images, since screenshot files are new runtime files. And "What's free" waits for BIZ-18. The page is `noindex`, with no canonical or structured data, until the first public step.
+
 **Owner's answers (2026-11-08):** the landing page `about.html` is approved (MKT-14, D8; now `ready` behind the Phase 3 gate, so the "still `needs-owner`" below is superseded). **One** dated, sourced comparison page that names other apps is approved (MKT-12, D6), as `compare.html`, after the CSV import (BL-29); competitor names stay out of store keywords and store copy.
 
 - **Today the README is the landing page** (BIZ-07 owns its facts).

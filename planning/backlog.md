@@ -3793,7 +3793,7 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Risk:** community rules (each sub's sidebar on the day), and the first impression: don't launch before BIZ-01 to BIZ-03 and BIZ-17 ship.
 - **Status:** answered (owner yes 2026-11-08, D8). No code: the posts go out under the owner's name, after BIZ-12's web step, BIZ-16 and MKT-14, and under marketing.md §4.3's sequencing rule. Recorded in `marketing.md` §4.3. *Original question:* "After the first-launch fixes ship, may we launch publicly (Product Hunt plus the designated self-promotion threads) and contact creators, with no paid placements?" **Recommendation:** yes, after BIZ-12 and BIZ-16.
 
-### MKT-14: A landing page file
+### MKT-14: A landing page file — **built without its form (v3.904, PR #548); the form is MKT-14b**
 - **Why:** the README is the only landing page, and a GitHub repo page converts badly for people who don't use GitHub. The app itself is the Pages root.
 - **Change** (owner yes 2026-11-08, D8): one static `about.html` beside `index.html` (no framework, no analytics, no third-party fonts), with the promise, screenshots, install steps and privacy facts. Not precached by `sw.js`. BIZ-18 later adds its "What's free" paragraph here, and MKT-12 its comparison link.
 - **Acceptance criteria:**
@@ -3808,6 +3808,15 @@ Written against **v3.514**. Evidence and the share-moment design for every item 
 - **Risk:** a new file beside `index.html`, which CLAUDE.md restricts. That's why it needs the owner.
 - **Status:** ready (after BIZ-16 and BIZ-35) (owner yes 2026-11-08, D8). The new `about.html` file is approved with it. Roadmap slot 91. **Email list (owner 2026-11-30, "5 yes"):** criterion 6. It posts to Buttondown (owner "As you recommend", 2026-11-30), so the provider choice no longer holds it. It waits only for the form endpoint the owner records in BIZ-16 once he has signed up. **The form goes live only with all four of BIZ-35, BIZ-16, MKT-14 and BIZ-18** (the roadmap's public-copy gate). BIZ-35 and BIZ-16 are merged before MKT-14 by slot order, so the owner merges MKT-14 and BIZ-18 in the same sitting: the form is never live without the "What's free" paragraph beside it. Nothing links to the form until the first public step.
 
+
+### MKT-14b: The email sign-up form on the landing page
+- **Why:** MKT-14 shipped without its form (owner, 2026-12-24, relayed: "Build the landing page without the sign-up form for now"). The page has a marked seam (`<!-- MKT-14b (seam) -->`) where it goes.
+- **Change:** MKT-14's criterion 6, unchanged: one `<form id="emailSignup">`, `method="post"`, an `https://` `action` on `buttondown.com` (the owner's own form endpoint), one visible `type="email"` input that's `required` and has a `<label>`, no other input except a hidden list field the provider needs, no name, source, UTM or referrer fields, and no embed script.
+- **Acceptance criteria:** MKT-14's criterion 6, plus: `test-landing-page.js`'s "criterion 6 deferred" case turns into the form's real check; the privacy page's `#email-list` and the form name the same host.
+- **Test plan:** extend `test-landing-page.js`. **Sabotage:** an `<input name="utm_source">`, or the provider's embed `<script>`, fails it.
+- **Files:** `about.html`, the test, `sw.js` (version), `index.html` (`APP_VERSION` and `WHATS_NEW` only).
+- **Stored data:** none in the app (the list lives at Buttondown).
+- **Status:** needs-owner: waits for the owner's Buttondown form endpoint, signed up with double opt-in on (checklist O-9b). It ships in the same sitting as BIZ-18 (the roadmap's public-copy gate).
 ### MKT-15: Any referral attribution
 - **Why:** to learn which share moments bring people in, the share link would need to say where it came from (`?ref=pr`, `?ref=week`). That's attribution, which is tracking in kind even if nothing is stored.
 - **Change:** none until answered. If yes: the share URL carries `ref`; the app strips it on load and stores nothing; only the store consoles' aggregate referrer reports see it.
