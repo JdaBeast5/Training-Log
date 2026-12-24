@@ -452,7 +452,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 89. BIZ-15: the clinical acknowledgement and no form-video links on clinical items. A paid clinician reviews all clinical, tip and nutrient copy (D9(e)), outside the loop and before any listing.
 - *(BIZ-35 moved to 72f1 on 2026-11-30, owner "2 yes".)*
 89b. **BIZ-36: the clinical programs wait for their review, as "coming soon" for new selection only;** anyone already on one stays on it *(owner "As you recommend", 2026-11-30; conditional: a run skips it unless the owner records "fallback on", which he does if no clinician is booked by about 15 December)*
-90. BIZ-16: `privacy.html`, listing every host, and the email list (Buttondown) *(after BIZ-35; a run skips it until the owner records the Buttondown form endpoint, 2026-11-30)*
+90. BIZ-16: `privacy.html`, listing every host, and the email list (Buttondown) *(after BIZ-35. It once waited for the Buttondown form endpoint (2026-11-30); the owner shipped it without (2026-12-23, "Yes go now on the privacy page"): the page names Buttondown and buttondown.com, and the endpoint is MKT-14's)*
 91. MKT-14: `about.html` *(after BIZ-16 and BIZ-35)*
 92. BIZ-18: "What's free" (the paragraph in `launch-copy/whats-free.md`, rewritten 2026-11-30 for hybrid C; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
 92a. BIZ-28: the web-only "Support Platestep" Founding Supporter link *(owner yes 2026-11-23; after BIZ-18. A run also skips it until the owner records the Stripe link and that BIZ-32 steps 1–4 and 10 are done.)*

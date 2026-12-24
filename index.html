@@ -4335,6 +4335,7 @@
     transition:border-color 0.2s var(--ease-smooth), transform 0.15s var(--ease-smooth);
   }
   .switch-profile-btn:active{transform:scale(0.98); border-color:var(--line-bright);}
+  a.switch-profile-btn.privacy-link{display:block; box-sizing:border-box; text-align:center; text-decoration:none; color:var(--text);} /* v3.899 (BIZ-16): a link that sits like its button neighbours */
   /* v3.308: the disclaimer card is just its notice — no yellow outline, no
      second box around the box. The bold lead stays bold, in the text colour. */
   .care-disclaimer-card{background:none; border:0; box-shadow:none; padding:0;}
@@ -7092,6 +7093,9 @@
       <button class="switch-profile-btn" id="removeImportedBtn" hidden>Remove imported history</button>
       <div class="status-msg" id="verifyBackupStatus"></div>
       <div id="verifyBackupReport"></div>
+      <!-- v3.899 (BIZ-16): the privacy policy, a static page beside the app; a new tab, so the installed app keeps its place.
+           ?__diag=1: an older service worker passes it through instead of storing it as the app (sw.js). -->
+      <a class="switch-profile-btn privacy-link" id="privacyPolicyLink" href="privacy.html?__diag=1" target="_blank" rel="noopener">Privacy policy</a>
       <button class="switch-profile-btn" id="deleteAllDataBtn" style="color:var(--plate-red); border-color:rgba(255,69,58,0.3);"><svg width="1em" height="1em" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="7" x2="19" y2="7"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M7 7l1 12.2a1 1 0 0 0 1 .8h6a1 1 0 0 0 1-.8L17 7"/><line x1="10" y1="11" x2="10" y2="16"/><line x1="14" y1="11" x2="14" y2="16"/></svg> Delete all my data (this profile, permanently)</button>
       <div class="status-msg" id="deleteAllDataStatus"></div>
     </div></div>
@@ -8609,7 +8613,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.898';
+const APP_VERSION = '3.899';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11180,6 +11184,9 @@ const WHATS_NEW = {
   ]},
   '3.898': { headline: 'Weekly Volume waits for the week', points: [
     'Early in the week, Weekly Volume no longer calls every muscle group below range. It shows the sets so far against the aim, compares with last week up to the same day, and keeps the below verdict for a finished week.',
+  ]},
+  '3.899': { headline: 'A privacy policy', points: [
+    'Settings now links to the privacy policy: every outside service the app can contact, when, and exactly what it sends. Your log is stored only on your phone; the optional AI features send parts of it to Anthropic, with your own key.',
   ]},
 };
 

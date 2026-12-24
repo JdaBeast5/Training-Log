@@ -2936,7 +2936,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Risk:** going public turns the clinical programs into a health-claim question (BIZ-15) and requires a privacy policy (BIZ-16). Neither should lag the listing.
 - **Status:** answered (owner yes 2026-11-08, D8: public after Phase 3 and its gates; web first, then Play, then the App Store, in that order). No code; the answer is recorded in `business.md` §6. *Original question:* "Do you want the app public after Phase 3 and its gates (web first, then Google Play via the Capacitor build, then the App Store), under the name you settle from `planning/naming.md`?" **Recommendation:** yes, in that order. The name decision itself is MKT-09 / consensus decision 10. Personal Play account, with founding members as the 12 testers for 14 days (business.md §6).
 
-### BIZ-16: A privacy policy page
+### BIZ-16: A privacy policy page — **built (v3.899, PR #542); the wording waits for the owner and counsel**
 - **Why:** store listings for apps handling health data require a privacy policy (business.md §6). Ours would be unusually short and strong: logs stay on device; food queries go to USDA and Open Food Facts; AI calls go to Anthropic only with your own key; no analytics.
 - **Change:** a static `privacy.html` beside `index.html`. Text only, linked from Settings and the README.
 - **Acceptance criteria:**

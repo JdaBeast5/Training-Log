@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Platestep privacy policy (draft)</title>
+<!-- BIZ-16 (v3.899): text only. No scripts of any kind, no external requests. The hosts named
+     here are checked against index.html by test-privacy-policy-hosts.js. Square brackets are
+     the owner's placeholders; counsel reviews the page before public launch. -->
+<style>
+  :root{color-scheme:light dark; --ink:#1a1a1a; --ink-2:#555; --rule:#ddd; --bg:#fafaf8;}
+  @media (prefers-color-scheme: dark){ :root{--ink:#eee; --ink-2:#aaa; --rule:#333; --bg:#111;} }
+  body{margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;}
+  main{max-width:720px; margin:0 auto; padding:28px 20px 60px;}
+  h1{font-size:28px; line-height:1.2; margin:0 0 6px;}
+  h2{font-size:20px; margin:34px 0 8px; padding-top:14px; border-top:1px solid var(--rule);}
+  h3{font-size:17px; margin:24px 0 6px;}
+  p, li{max-width:68ch;}
+  .meta{color:var(--ink-2); font-size:14px;}
+  .draft{border:1px solid var(--rule); border-radius:10px; padding:10px 14px; font-size:14px; color:var(--ink-2);}
+  table{border-collapse:collapse; width:100%; font-size:14px; margin:8px 0;}
+  th, td{text-align:left; vertical-align:top; padding:8px 6px; border-bottom:1px solid var(--rule);}
+  th{font-weight:600;}
+  code{font-size:0.92em;}
+  a{color:inherit;}
+</style>
+</head>
+<body>
+<main>
+<h1>Platestep privacy policy</h1>
+<p class="draft">Draft for review. The wording isn't final until the owner and counsel have approved it. Text in square brackets is still to be filled in.</p>
+<p class="meta"><strong>Who we are:</strong> Platestep is made by [OWNER'S LLC, legal name and registered address]. Questions about privacy: support@platestep.com.<br>
+<strong>Effective date:</strong> [DATE OF PUBLICATION]</p>
+
+<h2 id="short">The short version</h2>
+<ul>
+  <li><strong>Your training log stays on your phone.</strong> Workouts, food, body weight, sleep, measurements, photos, pain check-ins and health conditions are saved in your browser's storage on this device. We don't run a server that receives them.</li>
+  <li><strong>No accounts.</strong> You type a profile name, and it's stored only on the device. There's no sign-up, no email and no password in the app.</li>
+  <li><strong>No ads, no analytics, no tracking.</strong> The app contains no advertising, analytics, crash-reporting or tracking code, and no third-party cookies.</li>
+  <li><strong>A few features talk to outside services, and only when you use them:</strong> food search (USDA), barcode lookup (Open Food Facts), supplement search (NIH), the barcode-scanner library (jsDelivr or unpkg), and the AI features (Anthropic, with your own key). Each one is listed below, with what it sends and when.</li>
+  <li><strong>You can export everything, and you can delete everything,</strong> from Settings.</li>
+</ul>
+
+<h2 id="on-device">What stays on your device</h2>
+<p>Everything you log is saved in this browser's own storage for this site: <code>localStorage</code>, under keys kept separate for each profile, and progress photos in IndexedDB. The app has no server of its own that receives this data.</p>
+<ul>
+  <li><strong>Profiles are for sharing one device, not for security.</strong> Anyone who can open the app on your phone can switch profiles and see their data.</li>
+  <li><strong>Your API keys are stored on the device too.</strong> If you add an Anthropic key or a personal USDA key, it's saved in the same storage, and it's sent only to the service it belongs to.</li>
+  <li><strong>Progress photos are never uploaded</strong> unless you choose Compare with AI and confirm.</li>
+  <li><strong>Cycle tracking never leaves the device.</strong> No feature sends cycle data anywhere.</li>
+</ul>
+
+<h2 id="services">When the app contacts other services</h2>
+<p>The app contacts outside services only in the situations below. In each case it sends only what the service needs to answer. Your device's IP address and ordinary browser details (such as the user agent) reach any server your phone talks to; that's how the internet works, and it isn't something the app adds.</p>
+
+<h3 id="anthropic">1. Anthropic (api.anthropic.com): AI features, only with your own key</h3>
+<p>Platestep's AI features call Anthropic's API directly from your phone, with the API key you entered. Nothing passes through a Platestep server, because there isn't one. If you never add a key, the AI features never send anything.</p>
+<p>Your use of the API is governed by your own agreement with Anthropic, under your own key: [LINK TO ANTHROPIC'S COMMERCIAL TERMS AND PRIVACY POLICY, OWNER TO CONFIRM]. We don't control or see what Anthropic receives.</p>
+<p>What each feature sends, and when. The health information that can be included is body weight, food intake, sleep, water, effort (RPE), pain check-ins, personal records, body measurements, the health conditions you flag, a clinical program's style (for example a cardiac or metabolic program), and meal, label and progress photos and video frames.</p>
+<table>
+  <thead><tr><th>Feature (where you find it)</th><th>When it sends</th><th>What it sends</th></tr></thead>
+  <tbody>
+    <tr><td>Saving your key (Settings, AI setup)</td><td>When you save the key</td><td>Only the key, to check that it works</td></tr>
+    <tr><td>Coach chat (the coach button, and the Coach tab)</td><td>Each message you send</td><td>Your last 10 messages, plus a summary of your training: goal, program (with its clinical style, if you follow a clinical program) and its weekly volume aim, streak, body-weight trend, waist and arm trend, training-load signal, average food intake and targets, diet preference, restrictions and foods you avoid, any calorie warning showing, average sleep and water, recent pain check-ins (the date and the worst level), your 3 most recent personal records and today's session</td></tr>
+    <tr><td>Cross-Metric Insights (Progress, Generate insights)</td><td>When you tap the button (a repeat with unchanged data reuses the saved answer and sends nothing)</td><td>Goal and program (with its clinical style, if you follow a clinical program); up to 16 body-weight entries; daily calories and protein for your last 10 logged days, with dates; nightly sleep for your last 10 logged nights, with dates; average water; weekly average effort (RPE); your last 14 training days, with dates; up to 10 pain check-ins (date, level, body area, exercise, sensation); your top 5 personal records</td></tr>
+    <tr><td>Weekly check-ins (Today, Save this week &amp; start fresh)</td><td><strong>Automatically, when you save the week, if a key is saved</strong></td><td>The week's program, goal, workouts logged, average body weight, average calories and target, average sleep and training-load signal; and, for the nutrition digest, diet preference and restrictions, days logged, and average calories, protein, fat, carbs and water, with targets</td></tr>
+    <tr><td>Session note (Today)</td><td><strong>Automatically, at most once a day, when you finish a session, if a key is saved and your training load shows signs of overreaching</strong></td><td>A fixed request and your program's coaching style. No logged numbers</td></tr>
+    <tr><td>Photo (Food)</td><td>When you choose photos</td><td>The meal photos</td></tr>
+    <tr><td>Scan a nutrition label (Food, custom item)</td><td>When you choose a photo</td><td>The label photo</td></tr>
+    <tr><td>Describe (Food)</td><td>When you submit</td><td>The text you typed</td></tr>
+    <tr><td>Recipes (Food)</td><td>When you search</td><td>What you asked for, diet preference, restrictions, foods you avoid, and the calories and macros you have left today</td></tr>
+    <tr><td>Read it for me (adding your own routine)</td><td>When you choose a photo or PDF of a routine</td><td>That photo or PDF</td></tr>
+    <tr><td>Compare with AI (Progress photos)</td><td>After you pick two photos and confirm</td><td>Those two photos</td></tr>
+    <tr><td>Form feedback (Coach, upload a video)</td><td>When you upload a clip</td><td>8 still frames taken from the video on your phone (the video itself isn't uploaded), the exercise name, the app's previous review of that exercise, and any body areas you've marked as resting</td></tr>
+    <tr><td>Adapt today's workout (Today)</td><td>When you submit</td><td>Today's planned exercises and the limit you typed, such as "only dumbbells"</td></tr>
+    <tr><td>Advice on a resting area (an exercise that loads an area you marked as resting)</td><td>When you tap the AI button on that exercise</td><td>The exercise, the app's suggested swap, and your latest pain check-in for that area: level, area, exercise, sensation and your own note</td></tr>
+    <tr><td>Supplement recommendations (Coach)</td><td>When you tap Get recommendations</td><td>Your goal, physique goal text, program, diet preference, restrictions, foods you avoid, <strong>any health conditions you flagged in your profile</strong> (for example pregnancy, high blood pressure or diabetes), and your question</td></tr>
+    <tr><td>Supplement insight (My Supplements, supplement search)</td><td>When you tap Get AI insight or Preview AI insight</td><td>The product name and the ingredients on its label</td></tr>
+  </tbody>
+</table>
+<p>Your name, age, sex, height and profile name are not part of any AI request.</p>
+
+<h3 id="usda">2. USDA FoodData Central (api.nal.usda.gov): food search</h3>
+<ul>
+  <li><strong>When:</strong> only when a food search finds nothing in the app's own library and you tap Search USDA database for "…".</li>
+  <li><strong>What:</strong> the search words, plus an API key: either the public demo key or your own free USDA key, if you saved one.</li>
+  <li>Any food you add from the results is saved to My Foods on your phone, so that food is never looked up again.</li>
+</ul>
+
+<h3 id="openfoodfacts">3. Open Food Facts (world.openfoodfacts.org): barcode lookup</h3>
+<ul>
+  <li><strong>When:</strong> after you scan a barcode that isn't already in My Foods.</li>
+  <li><strong>What:</strong> the barcode number only. The camera image is read on your phone and is never sent.</li>
+</ul>
+
+<h3 id="nih">4. NIH Dietary Supplement Label Database (api.ods.od.nih.gov): supplement search</h3>
+<ul>
+  <li><strong>When:</strong> only when you tap Search supplement database for "…".</li>
+  <li><strong>What:</strong> the search words.</li>
+</ul>
+
+<h3 id="scanner">5. jsDelivr (cdn.jsdelivr.net) or unpkg (unpkg.com): the barcode-scanner code</h3>
+<ul>
+  <li><strong>When:</strong> the first time you tap Barcode in a session. The app downloads the open-source ZXing scanner library from cdn.jsdelivr.net, or from unpkg.com if that fails.</li>
+  <li><strong>What:</strong> an ordinary download request. No logged data, and no barcode.</li>
+</ul>
+
+<h3 id="host">6. The site that hosts the app (jdabeast5.github.io)</h3>
+<ul>
+  <li><strong>When:</strong> when you open or update the app, your phone downloads the app's own files (the page, its scripts, fonts and icons) from the site that serves Platestep: [HOSTING PROVIDER AND ADDRESS, currently GitHub Pages at jdabeast5.github.io; OWNER TO CONFIRM AT LAUNCH]. The built-in update check asks the same site for the current version.</li>
+  <li><strong>What:</strong> ordinary file requests. No logged data.</li>
+  <li>Fonts are served from the same site, not from a font service. The offline cache stores only the app's own files, and it passes every request to other services straight through without saving it.</li>
+</ul>
+
+<h3 id="email-list">7. The email list (on the website only, never in the app)</h3>
+<ul>
+  <li><strong>When:</strong> only if you type your email into the sign-up form on [LANDING PAGE ADDRESS] and confirm it from the email we send you (double opt-in). The app itself never asks for your email and never contacts this service.</li>
+  <li><strong>Who:</strong> Buttondown (buttondown.com), the newsletter service.</li>
+  <li><strong>What it holds:</strong> your email address only, and the date you signed up. Nothing from your training log.</li>
+  <li><strong>What we don't do:</strong> Buttondown's open and click tracking are turned off, so we don't see whether or when you read an email. We don't sell or share the list.</li>
+  <li><strong>Leaving:</strong> every email has an unsubscribe link, and you can ask support@platestep.com to delete your address.</li>
+</ul>
+
+<h3 id="links">Links you choose to open</h3>
+<p>Some buttons open another website in your browser. The app sends nothing to that site itself; your browser just opens the address.</p>
+<ul>
+  <li><strong>Watch form video</strong> opens a YouTube search (www.youtube.com) for the exercise.</li>
+  <li><strong>Recipe links</strong> open a Google search (www.google.com) for the recipe name.</li>
+  <li><strong>Research citations</strong> open the paper's page at doi.org.</li>
+  <li><strong>Share</strong> on a celebration card hands an image to your phone's share sheet, and you choose where it goes.</li>
+</ul>
+
+<h2 id="dont">What we don't do</h2>
+<ul>
+  <li>No advertising, and no advertising identifiers.</li>
+  <li>No analytics, crash reporting, session recording or tracking pixels.</li>
+  <li>No accounts and no sign-in.</li>
+  <li>No selling or sharing of your data. We never receive it in the first place.</li>
+  <li>No server of our own that stores your logs.</li>
+</ul>
+
+<h2 id="export">Export your data</h2>
+<p>Settings, <strong>Export my data (backup as JSON)</strong>, downloads one file containing everything stored for the current profile, including progress photos. You can restore it with <strong>Import backup (restore from JSON)</strong> on any device, or open it in any text editor.</p>
+<p><strong>Your API keys stay on your phone.</strong> The backup file leaves out your saved Anthropic and USDA keys, and any other saved API key, and restoring a backup never changes the keys already on the device. After restoring onto a new phone, you enter them again.</p>
+<p><strong>Keep the backup file private anyway.</strong> It still contains everything you've logged. Backups exported before version 3.520 do include your keys: delete old copies, or replace the keys.</p>
+
+<h2 id="delete">Delete your data</h2>
+<ul>
+  <li><strong>Everything, for one profile:</strong> Settings, <strong>Delete all my data (this profile, permanently)</strong>. After two confirmations it deletes every stored item for that profile, including progress photos, then reloads. There's no undo, and we can't recover it, because we never had a copy.</li>
+  <li><strong>One item at a time:</strong> individual workouts, foods, photos and log entries can each be deleted where they appear.</li>
+  <li><strong>The whole app:</strong> clearing this site's data in your browser's settings deletes everything it stored on the device. On iPhone and iPad, removing the home-screen app also deletes what that copy stored, because it keeps its own storage. On Android, the installed app shares the browser's storage, so removing it leaves your data in place: use Delete all my data, or clear the site's data in the browser.</li>
+  <li><strong>What deletion can't reach:</strong> backup files you exported, images you shared, and anything already sent to the services above. Requests sent to Anthropic with your key are covered by your own agreement with Anthropic.</li>
+</ul>
+
+<h2 id="children">Children</h2>
+<p>[OWNER AND COUNSEL TO DECIDE: minimum age statement and store age rating. The app doesn't ask for age verification.]</p>
+
+<h2 id="changes">Changes to this policy</h2>
+<p>If a future version sends anything new anywhere, this page will say so before that version ships, and the in-app What's New will mention it. [OWNER TO CONFIRM HOW CHANGES ARE ANNOUNCED.]</p>
+
+<h2 id="contact">Contact</h2>
+<p>[OWNER'S LLC LEGAL NAME]<br>support@platestep.com<br>[POSTAL ADDRESS, IF COUNSEL ADVISES ONE]</p>
+</main>
+</body>
+</html>
