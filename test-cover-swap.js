@@ -137,4 +137,24 @@ test(`UXR-4 review: the Undo pill never covers the name button (${W}x${H}, cover
   console.log('    ' + JSON.stringify(r));
   for(const x of r) assert.strictEqual(x.overlap, false, 'the pill clears the name button: ' + JSON.stringify(x));
 });
+test('UXR-4b review: when no slot above the name fits, the pill rests over the name, never back over Log set', async (assert)=>{
+  const r = await app({}, async page => {
+    await page.evaluate(() => { const c = document.getElementById('upNext'); window.scrollTo(0, Math.max(0, c.getBoundingClientRect().bottom + scrollY - innerHeight + 90)); });
+    await page.waitForTimeout(300);
+    return page.evaluate(async () => {
+      showUndoToast('Logged Bench Press 185×5', () => {}); await new Promise(r => setTimeout(r, 400));
+      const v0 = document.body.style.getPropertyValue('--undo-clear'), t0 = document.getElementById('undoToast').getBoundingClientRect();
+      // A stand-in for a crowded cover: the name's box reaches from the top of the screen into the pill's slot.
+      const name = document.querySelector('#upNextLift .cover-lift-swap');
+      Object.assign(name.style, {position: 'fixed', left: '0', right: '0', top: '0', height: Math.round(t0.top + 10) + 'px', zIndex: '0'});
+      syncUndoToastClearance();
+      const v1 = document.body.style.getPropertyValue('--undo-clear'), t1 = document.getElementById('undoToast').getBoundingClientRect(), log = document.getElementById('upNextLog').getBoundingClientRect();
+      return {v0, v1, overLog: t1.top < log.bottom && t1.bottom > log.top && t1.left < log.right && t1.right > log.left};
+    });
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.v0, 'anchor: the pill had a slot clear of the cover\'s buttons');
+  assert.strictEqual(r.v1, r.v0, 'it keeps that slot (over the name) rather than dropping its clearance');
+  assert.strictEqual(r.overLog, false, 'not over Log set');
+});
 run();
