@@ -410,7 +410,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 88d. **BL-45:** Broad Jump distance, optional hand-timed sprint times, quality stop cues, and a ground-contact count on Athletic days. *(owner (a) 2026-11-09: both fields; ready after Phase 3, after BL-55, BL-61)*
 
 ### Phase 5: Public launch (owner yes 2026-11-08, D8: after Phase 3 and its gates; web first, then Play, then the App Store)
-**Every slot below waits for the Phase 3 hard gate** (all of Phase 3 merged, including BL-37 and BL-38, and UX-17 shipped or dropped). Until it holds, a run skips slots 89–99 (including 92a) as if they weren't ready. Slots 89–98 are new numbers (2026-11-08); 92a and 99 were added 2026-11-23. Nothing above was renumbered.
+**Every slot below waits for the Phase 3 hard gate** (all of Phase 3 merged, including BL-37 and BL-38, and UX-17 shipped or dropped).
+- **Gate met (owner, 2026-12-23: "Gate met, go", relayed; re-checked by the builder against Branch-1 v3.898):** every Phase 3 slot is merged except UX-83, the gate's one exception. BL-37 (#320) and BL-38 (#322) are merged, and UX-17a–c shipped (#247, #249, #251). UX-96 is parked and isn't a slot. Slots 89–99 are now buildable in order. Nothing goes public from a build: the owner decides when. **Held:** BIZ-08, MKT-10 and MKT-11 wait for native apps (owner 2026-12-23). Until it held, runs skipped slots 89–99 (including 92a) as if they weren't ready. Slots 89–98 are new numbers (2026-11-08); 92a and 99 were added 2026-11-23. Nothing above was renumbered.
 - **Decisions (no code), answered 2026-11-08:**
   - BIZ-12: go public, web first, then Play, then the App Store (D8);
   - BIZ-11 (the model);
