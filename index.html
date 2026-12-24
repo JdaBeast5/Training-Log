@@ -8613,7 +8613,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.899';
+const APP_VERSION = '3.900';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11187,6 +11187,9 @@ const WHATS_NEW = {
   ]},
   '3.899': { headline: 'A privacy policy', points: [
     'Settings now links to the privacy policy: every outside service the app can contact, when, and exactly what it sends. Your log is stored only on your phone; the optional AI features send parts of it to Anthropic, with your own key.',
+  ]},
+  '3.900': { headline: 'Ready for the store app', points: [
+    'Groundwork for the Android app: inside it, Platestep skips the parts only a website needs, such as the Add to Home Screen hint and the offline cache. Nothing changes in the browser.',
   ]},
 };
 
@@ -17835,8 +17838,15 @@ function isAppleTouchDevice(){
   // iPadOS reports itself as a Mac; touch points tell the two apart.
   return /iPhone|iPad|iPod/.test(nav.userAgent || '') || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
 }
+// v3.900 (BL-170): inside the store app (the Capacitor shell). The files come bundled and update
+// through the store, so there's no service worker, update banner or install hint there; in a
+// browser this is false and every path is as before.
+function isStoreApp(){
+  const cap = window.Capacitor;
+  return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+}
 function runningInstalled(){
-  if(window.Capacitor) return true;
+  if(isStoreApp()) return true;
   if(window.navigator && window.navigator.standalone === true) return true;
   return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
 }
@@ -39542,6 +39552,9 @@ async function restoreRestTimer(){
 }
 
 function restNotificationsSupported(){
+  // v3.900 (BL-170): the store app registers no service worker, so the web path is off there
+  // (its row hidden); the shell's own alert (restAlertSink) handles permission itself.
+  if(typeof isStoreApp === 'function' && isStoreApp()) return false;
   return typeof Notification !== 'undefined' && 'serviceWorker' in navigator;
 }
 
@@ -39597,7 +39610,18 @@ async function requestRestNotifications(){
 //     the app is still running, and on resume if the OS suspended us. On a
 //     locked iPhone that is later than "when rest ended", and there is no
 //     web API today that does better.
+// v3.900 (BL-170): where the rest alert goes. In the browser (and in the store app until the shell
+// provides one), the web path below. The shell can provide window.platestepNativeRestAlert, an
+// object with schedule(endsAtMs) and cancel(), backed by the device's own notifications; the
+// store app then uses it instead. Filling that in is the Capacitor effort's work.
+function restAlertSink(){
+  const n = typeof isStoreApp === 'function' && isStoreApp() ? window.platestepNativeRestAlert : null;
+  return n && typeof n.schedule === 'function' && typeof n.cancel === 'function' ? n : null;
+}
 async function scheduleRestNotification(){
+  const native = restAlertSink();
+  // The old deadline goes first, as on the web path (an adjust reschedules); schedule() needn't replace.
+  if(native){ try{ await native.cancel(); if(restTimerEndsAt) await native.schedule(restTimerEndsAt); }catch(e){} return; }
   if(!restNotificationsSupported() || Notification.permission !== 'granted') return;
   if(!restTimerEndsAt) return;
   const reg = await swReg();
@@ -39615,6 +39639,8 @@ async function scheduleRestNotification(){
 }
 
 async function cancelRestNotification(){
+  const native = restAlertSink();
+  if(native){ try{ await native.cancel(); }catch(e){} return; }
   if(!restNotificationsSupported()) return;
   const reg = await swReg();
   if(!reg || !reg.getNotifications) return;
@@ -39633,6 +39659,7 @@ async function cancelRestNotification(){
 }
 
 async function fireRestNotificationNow(){
+  if(restAlertSink()) return; // v3.900 (BL-170): the native alert was scheduled for the deadline
   if(!restNotificationsSupported() || Notification.permission !== 'granted') return;
   // No notification when the app is in front of you. The pill already says
   // "Time's up!", it beeps, and a banner over the top of it is pure noise.
@@ -60146,6 +60173,7 @@ function aiKeySetupPrompt(feature){
 // only way to know is to ask the device to compare what it is RUNNING against
 // what the server is SERVING, which is what checkBuildFreshness does.
 async function checkBuildFreshness(){
+  if(typeof isStoreApp === 'function' && isStoreApp()) return {ok:true, detail:'Not used in the store app: updates come through the store'}; // v3.900 (BL-170)
   try{
     // cache:'reload' bypasses both the HTTP cache and the service worker's
     // cached copy, so this genuinely reaches the server. Without it the fetch
@@ -60183,6 +60211,7 @@ async function checkManifest(){
 }
 
 async function checkServiceWorker(){
+  if(typeof isStoreApp === 'function' && isStoreApp()) return {ok:true, detail:'Not used in the store app: its files come bundled'}; // v3.900 (BL-170)
   if(!('serviceWorker' in navigator)) return {ok:false, reason:'Not supported in this browser'};
   try{
     const reg = await navigator.serviceWorker.getRegistration();
@@ -60594,7 +60623,9 @@ async function runDiagnostics(){
   ]);
 
   let buildRow;
-  if(!build.ok){
+  if(build.ok && build.detail){ // v3.900 (BL-170, review): the store app's "not used" says so
+    buildRow = diagRow('Build freshness', {ok:true, detail:`${build.detail} (v${APP_VERSION})`});
+  } else if(!build.ok){
     buildRow = diagRow('Build freshness', {ok:false, reason:build.reason});
   } else if(build.stale){
     // The failure this whole panel exists to surface.
@@ -62685,7 +62716,13 @@ bootMark('scriptEnd');
   // sw.js now keys its cache on APP_VERSION, so publishing a version bump is
   // what invalidates the old cache. This half handles the other side: noticing
   // that a new worker has installed and is waiting, and offering the reload.
-  if('serviceWorker' in navigator){
+  // v3.900 (BL-170, review): a store-app install from before this version may already have the
+  // worker; it would keep caching and controlling fetches, so it goes, with its caches.
+  if('serviceWorker' in navigator && isStoreApp()){
+    navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(()=>{});
+    if(window.caches) caches.keys().then(keys => keys.filter(k => k.startsWith('training-log-')).forEach(k => caches.delete(k))).catch(()=>{});
+  }
+  if('serviceWorker' in navigator && !isStoreApp()){ // v3.900 (BL-170): not in the store app
     window.addEventListener('load', ()=>{
       navigator.serviceWorker.register('./sw.js').then(reg=>{
         if(!reg) return;

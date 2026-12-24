@@ -46,7 +46,7 @@ function page({stored = {}, env = {}, withRender = false, summary = false} = {})
      ${Object.entries(stored).map(([k, v]) => `localStorage.setItem('trainingLog_usr1:' + ${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n')}`,
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),
     extractConst(src, 'INSTALL_HINT_DISMISSED_KEY'),
-    ...['getMilestone', 'runningInstalled', 'isAppleTouchDevice', 'getInstallHintInsight'].map(f => extractFunction(src, f)),
+    ...['getMilestone', 'isStoreApp' /* v3.900 (BL-170) */, 'runningInstalled', 'isAppleTouchDevice', 'getInstallHintInsight'].map(f => extractFunction(src, f)),
     ...(withRender ? [others, extractFunction(src, 'getTodayKey'), extractConst(src, 'COLLAPSIBLE_LIST_BATCH_SIZE'),
       ...['getHiddenPriorities', 'setHiddenPriorities', 'buildSwipeItem', 'makeSwipeable', 'renderCollapsibleList'].map(f => extractFunction(src, f)), renderSrc] : []),
     `window.storage = buildNamespacedStorage('1');
