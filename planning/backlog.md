@@ -3069,7 +3069,8 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
   - Settings layout at 402×874; check it in Playwright.
 - **Status:** done (v3.633, PR #215)
 
-### BIZ-18: "What's free" in writing: README, landing page and one in-app note
+### BIZ-18: "What's free" in writing: README, landing page and one in-app note — **waits for Platestep Plus (owner, 2026-12-24)**
+- **Owner's answer (2026-12-24, in the builder session):** "Yes, because remember we were reworking what's free anyway and what will be available at launch." It waits until Platestep Plus exists. Its paragraph (`launch-copy/whats-free.md`) names Plus and its trial, so shipping it sooner would describe something that isn't there. The paragraph and the launch line-up are being reworked; build from the reworked text, not today's. BIZ-28 (after BIZ-18) waits with it.
 - **Why:**
   - The free/paid line (business.md §3.3) only protects users and the brand if it's public **before** anyone could be affected, so it can never look retroactive (§3.4).
   - Today nothing in the app or the README says what is free or why.

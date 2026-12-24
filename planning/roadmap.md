@@ -454,7 +454,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
 89b. **BIZ-36: the clinical programs wait for their review, as "coming soon" for new selection only;** anyone already on one stays on it *(owner "As you recommend", 2026-11-30; conditional: a run skips it unless the owner records "fallback on", which he does if no clinician is booked by about 15 December)*
 90. BIZ-16: `privacy.html`, listing every host, and the email list (Buttondown) *(after BIZ-35. It once waited for the Buttondown form endpoint (2026-11-30); the owner shipped it without (2026-12-23, "Yes go now on the privacy page"): the page names Buttondown and buttondown.com, and the endpoint is MKT-14's)*
 91. MKT-14: `about.html` *(after BIZ-16 and BIZ-35)*
-92. BIZ-18: "What's free" (the paragraph in `launch-copy/whats-free.md`, rewritten 2026-11-30 for hybrid C; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14)*
+92. BIZ-18: "What's free" (the paragraph in `launch-copy/whats-free.md`, rewritten 2026-11-30 for hybrid C; the hold lifted 2026-11-23) *(after BIZ-16 and MKT-14. **Waits for Platestep Plus** (owner, 2026-12-24): the paragraph and what's available at launch are being reworked; a run skips it, and BIZ-28 after it, until the reworked text is recorded and Plus exists)*
 92a. BIZ-28: the web-only "Support Platestep" Founding Supporter link *(owner yes 2026-11-23; after BIZ-18. A run also skips it until the owner records the Stripe link and that BIZ-32 steps 1–4 and 10 are done.)*
 93. BIZ-08: the address on cards (a forwarded domain, never `github.io`) *(also waits for the owner to confirm the domain forwards)*
 94. MKT-10: program links *(after BIZ-08)*
