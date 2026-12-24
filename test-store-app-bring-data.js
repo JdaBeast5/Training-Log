@@ -1,0 +1,92 @@
+'use strict';
+// v3.903 (BL-171, owner 2026-12-23, relayed): bring your data. The store app runs on its own origin,
+// so a web-app log doesn't carry over; in the store app, the first run's quick start offers "Bring
+// your data from the web app", which opens the existing import (#importDataInput: the same checks and
+// restore as Settings). Its messages, which land in Settings' status line, show on this screen too.
+// In the browser, nothing changes. Real: the app in Chromium, window.Capacitor set (or not) before
+// the app's script runs, and the quick start's first step as a new profile sees it.
+const { makeRunner } = require('./testHelpers.js');
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const ROOT = __dirname, NS = 'trainingLog_usr1:';
+const FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/visual/fixture.json'), 'utf8'));
+const APP_VERSION = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/const APP_VERSION\s*=\s*'([^']+)'/)[1];
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'};
+function serve(){
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); if(p.endsWith('/')) p += 'index.html';
+    const file = path.join(ROOT, path.normalize(p));
+    if(!file.startsWith(ROOT + path.sep)){ res.writeHead(403); res.end(); return; }
+    fs.readFile(file, (err, buf) => { if(err){ res.writeHead(404); res.end(); return; } res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store'}); res.end(buf); });
+  });
+  return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
+}
+async function app(store, fn){
+  const { chromium } = require('playwright');
+  const server = await serve(); const browser = await chromium.launch();
+  try{
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const seed = {};
+    for(const [k, v] of Object.entries(FIX)) seed[k] = v === '__APP_VERSION__' ? APP_VERSION : v;
+    Object.assign(seed, {[NS + 'active-view']: 'today', [NS + 'weekly-recap-seen']: '2026-11-02'});
+    const context = await browser.newContext({viewport: {width: 402, height: 874}, serviceWorkers: 'block', reducedMotion: 'reduce'});
+    await context.route('**/*', r => (r.request().url().startsWith(origin) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
+    await context.addInitScript(([s, store]) => {
+      try{ localStorage.clear(); for(const k of Object.keys(s)) localStorage.setItem(k, s[k]); sessionStorage.setItem('launch-played', '1'); }catch(e){}
+      if(store) window.Capacitor = {isNativePlatform: () => true};
+    }, [seed, store]);
+    const page = await context.newPage();
+    const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
+    await page.goto(origin + '/index.html', {waitUntil: 'load'});
+    await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
+    await page.waitForTimeout(300);
+    const out = await fn(page);
+    return Object.assign(out, {errors});
+  }finally{ await browser.close(); server.close(); }
+}
+// A first run has no history: the fixture's logged days go first (keepHistory leaves them, for the "with history" case).
+const firstStep = (page, keepHistory) => page.evaluate(async (keep) => {
+  if(!keep){ await window.storage.delete('activity-dates'); for(const k of await importedKeys()) await window.storage.delete(k); }
+  showQuickStart(); await new Promise(r => setTimeout(r, 300));
+  return {n: document.querySelectorAll('#quickStartBringData').length, title: document.getElementById('quickStartTitle').textContent};
+}, !!keepHistory);
+const { test, run } = makeRunner('test-store-app-bring-data.js');
+
+test('BL-171 criterion 1: in the store app the quick start\'s first step offers the web app\'s backup, once; in the browser it doesn\'t', async (assert)=>{
+  const store = await app(true, p => firstStep(p)), web = await app(false, p => firstStep(p)), history = await app(true, p => firstStep(p, true));
+  console.log('    ' + JSON.stringify({store, web, history}));
+  assert.ok(store.title && web.title, 'anchor: the first step showed');
+  assert.strictEqual(store.n, 1, 'store app: offered once');
+  assert.strictEqual(web.n, 0, 'browser: not offered');
+  assert.strictEqual(history.n, 0, 'store app with training logged: not offered (a restore replaces everything)');
+  assert.deepStrictEqual(store.errors.concat(web.errors), []);
+});
+test('BL-171 criteria 2 and 3: a tap opens the existing import\'s picker and stores nothing; a chosen file runs the existing import, its message on this screen', async (assert)=>{
+  const r = await app(true, async page => {
+    await firstStep(page);
+    const before = await page.evaluate(() => Object.keys(localStorage).sort());
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser', {timeout: 5000}), page.locator('#quickStartBringData').click()]);
+    const target = await chooser.element().evaluate(el => el.id);
+    const afterCancel = await page.evaluate(() => Object.keys(localStorage).sort());
+    // a file that isn't a backup: the existing import's own check answers, and this screen shows it
+    await page.evaluate(() => { sessionStorage.setItem(RAW_PREFIX + 'new-profile', activeUserId); window.__markerSet = sessionStorage.getItem(RAW_PREFIX + 'new-profile'); });
+    await page.evaluate(() => { window.__locked = false; const q = document.getElementById('quickStart'); new MutationObserver(() => { if([...q.querySelectorAll('button')].some(b => b.disabled)) window.__locked = true; }).observe(q, {subtree: true, attributes: true, attributeFilter: ['disabled']}); });
+    await chooser.setFiles({name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('not json')});
+    await page.waitForFunction(() => /valid JSON/.test((document.getElementById('quickStartImportStatus') || {}).textContent || ''), null, {timeout: 5000}).catch(() => {});
+    const mirrored = await page.evaluate(() => ({here: document.getElementById('quickStartImportStatus').textContent, settings: document.getElementById('importDataStatus').textContent}));
+    const after = await page.evaluate(() => ({locked: window.__locked, enabled: [...document.querySelectorAll('#quickStart button')].every(b => !b.disabled), marker: sessionStorage.getItem(RAW_PREFIX + 'new-profile'), markerSet: window.__markerSet}));
+    return {target, same: JSON.stringify(before) === JSON.stringify(afterCancel), mirrored, after};
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.strictEqual(r.target, 'importDataInput', 'the picker is the existing import\'s');
+  assert.strictEqual(r.same, true, 'no storage key written by the tap');
+  assert.ok(/valid JSON/.test(r.mirrored.settings), 'anchor: the existing import ran its check');
+  assert.strictEqual(r.mirrored.here, r.mirrored.settings, 'its message shows on the first-run screen');
+  assert.strictEqual(r.after.locked, true, 'review: the screen\'s choices wait while a chosen file is read');
+  assert.strictEqual(r.after.enabled, true, 'and come back when the import stops without reloading');
+  assert.ok(r.after.markerSet, 'anchor: the new-profile marker was set');
+  assert.strictEqual(r.after.marker, null, 'review: the new-profile marker goes, so a restore\'s reload won\'t ask again');
+  assert.deepStrictEqual(r.errors, []);
+});
+run();
