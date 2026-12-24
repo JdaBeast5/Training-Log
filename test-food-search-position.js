@@ -101,12 +101,19 @@ test('UXR-3: on the phone the reading order is the order on screen (the nodes mo
       const items = document.getElementById('foodItems'), wrap = document.querySelector('#nutritionExpandWrap > div');
       const kids = [...wrap.children].filter(e => e.getBoundingClientRect().height > 0);
       const tops = kids.map(e => Math.round(e.getBoundingClientRect().top));
-      return {afterSlot: document.getElementById('usdaKeySettingsSlot').nextElementSibling === items, afterCats: document.getElementById('foodCats').nextElementSibling === items,
+      const slot = document.getElementById('usdaKeySettingsSlot'), toggle = document.getElementById('hideAvoidedToggle');
+      return {afterSlot: slot.nextElementSibling === toggle && toggle.nextElementSibling === items, afterCats: document.getElementById('foodCats').nextElementSibling === items && toggle.nextElementSibling === document.getElementById('foodCats'),
         inDomOrder: tops.every((t, n) => n === 0 || t >= tops[n - 1]), display: getComputedStyle(wrap).display};
     });
     const empty = await dom();
+    // the first keystroke: what lands under the field straight away is results, never the library's list
+    const first = await page.evaluate(() => {
+      const f = document.getElementById('foodSearchInput'); f.value = 'ch'; f.dispatchEvent(new Event('input', {bubbles: true}));
+      const names = [...document.querySelectorAll('#foodItems .food-item-btn')].map(b => b.textContent.trim().split('\n')[0]);
+      return {n: names.length, allMatch: names.every(n => /ch/i.test(n))};
+    });
     await page.fill('#foodSearchInput', 'chicken'); await page.waitForTimeout(300);
-    const typed = await dom();
+    const typed = Object.assign(await dom(), {first});
     await page.fill('#foodSearchInput', ''); await page.waitForTimeout(300);
     return {empty, typed, cleared: await dom()};
   });
@@ -114,7 +121,8 @@ test('UXR-3: on the phone the reading order is the order on screen (the nodes mo
   assert.strictEqual(r.empty.display, 'block', 'no flex column: the card\'s margins collapse as before');
   for(const k of ['empty', 'typed', 'cleared']) assert.ok(r[k].inDomOrder, k + ': what shows is in DOM order (what VoiceOver and Tab follow)');
   assert.ok(r.empty.afterCats && !r.empty.afterSlot, 'empty: the library\'s place');
-  assert.ok(r.typed.afterSlot, 'typed: right under the field');
+  assert.ok(r.typed.afterSlot, 'typed: right under the field, with the filter that trims them');
+  assert.ok(r.typed.first.n > 0 && r.typed.first.allMatch, 'the first keystroke shows matches at once, not the library: ' + JSON.stringify(r.typed.first));
   assert.ok(r.cleared.afterCats && !r.cleared.afterSlot, 'cleared: back to the library');
 });
 test('UXR-3: with the search box empty, browsing (the categories and their foods) stays below Eaten', async (assert)=>{
@@ -124,5 +132,25 @@ test('UXR-3: with the search box empty, browsing (the categories and their foods
   }); });
   console.log('    ' + JSON.stringify(r));
   assert.ok(r.cats > r.list && r.items > r.list, 'the library follows the eaten list, as before');
+});
+test('UXR-3: a search typed on the phone survives unfolding and folding: results in the pane unfolded (the filter back on the left page), under the field again folded', async (assert)=>{
+  const r = await app({view: 'log'}, async page => {
+    await page.waitForTimeout(400);
+    await page.fill('#foodSearchInput', 'chicken'); await page.waitForTimeout(300);
+    const where = () => page.evaluate(() => {
+      const items = document.getElementById('foodItems'), toggle = document.getElementById('hideAvoidedToggle'), slot = document.getElementById('usdaKeySettingsSlot');
+      return {inPane: !!items.closest('#foodAddPane'), toggleHome: !!toggle._libHome && toggle.previousSibling === toggle._libHome && !!toggle.closest('.split-primary, #nutritionExpandWrap') && !toggle.previousElementSibling.matches('#usdaKeySettingsSlot'),
+        underField: slot.nextElementSibling === toggle && toggle.nextElementSibling === items, results: items.querySelectorAll('.food-item-btn').length, value: document.getElementById('foodSearchInput').value};
+    });
+    const phone = await where();
+    await page.setViewportSize({width: 951, height: 669}); await page.waitForTimeout(500);
+    const open = await where();
+    await page.setViewportSize({width: 402, height: 874}); await page.waitForTimeout(500);
+    return {phone, open, folded: await where()};
+  });
+  console.log('    ' + JSON.stringify(r));
+  assert.ok(r.phone.underField && r.phone.results > 0, 'anchor: typed on the phone, the results are under the field');
+  assert.ok(r.open.inPane && r.open.toggleHome && !r.open.underField && r.open.results > 0, 'unfolded: the results in the pane, the filter at home');
+  assert.ok(r.folded.underField && r.folded.results > 0 && r.folded.value === 'chicken', 'folded again: under the field, still showing results');
 });
 run();

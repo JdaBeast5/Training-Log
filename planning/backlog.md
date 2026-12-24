@@ -10086,7 +10086,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none (the existing swap write).
 - **Status:** ready (owner pick, 2026-12-22, relayed). Build after QA-MIN-B.
 
-### UXR-3: On the phone, "Add a food" sits right under the day's numbers
+### UXR-3: On the phone, "Add a food" sits right under the day's numbers — **done (v3.897, PR #539)**
 - **Why:** at 402 wide, `#foodSearchInput` sits partly under the tab bar, and the recents chips fully under it. The results land below the fold, and the keyboard covers them. Each eaten item pushes the field lower. The Duo already puts search first.
 - **Change:** at phone width, the "Add a food" block (search, recents, Photo, Barcode, Describe) moves directly under the nutrition summary, above Eaten, which is the Duo's order. The change is markup order or CSS `order`, not new markup.
 - **Acceptance criteria:**

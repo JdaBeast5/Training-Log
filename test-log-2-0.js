@@ -17,17 +17,20 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const doc = new JSDOM(html).window.document;
 const before = (a, b) => !!(a.compareDocumentPosition(b) & a.ownerDocument.defaultView.Node.DOCUMENT_POSITION_FOLLOWING);
 
-test('REAL markup (v3.428): the day\'s food log is the first thing in the nutrition card\'s expandable part', (assert)=>{
+test('REAL markup (v3.428, v3.897): the day\'s food log comes before the library; Add a food leads (UXR-3)', (assert)=>{
   const wrap = doc.getElementById('nutritionExpandWrap');
   const log = doc.getElementById('foodLogList');
   assert.strictEqual(doc.querySelectorAll('#foodLogList').length, 1);
   assert.ok(wrap.contains(log), 'still inside the collapsible part');
   for(const id of ['foodSearchInput', 'foodItems', 'customToggle', 'repeatYesterdayBtn']) assert.ok(doc.getElementById(id), 'anchor: ' + id);
-  for(const id of ['foodSearchInput', 'foodItems', 'customToggle']) assert.ok(before(log, doc.getElementById(id)), 'the log comes before ' + id);
+  // 2026-12-23 (v3.897, UXR-3, owner pick): Add a food (the field, recents, Photo/Barcode/Describe) now
+  // leads, above Eaten, as the Duo does; the log still comes before the library and the custom form.
+  for(const id of ['foodItems', 'customToggle']) assert.ok(before(log, doc.getElementById(id)), 'the log comes before ' + id);
+  for(const id of ['foodSearchInput', 'foodQuickAdd']) assert.ok(before(doc.getElementById(id), log), id + ' comes before the log (UXR-3)');
   assert.ok(before(doc.getElementById('repeatYesterdayBtn'), log), 'Repeat yesterday stays with it, above the list');
-  const firstLabel = wrap.querySelector('.section-label');
-  // 2026-10-27 (v3.434): labelled "Eaten" (the date bar names the day).
-  assert.strictEqual(firstLabel.textContent.trim(), 'Eaten');
+  const labels = [...wrap.querySelectorAll('.section-label')].map(l => l.textContent.trim());
+  // 2026-10-27 (v3.434): labelled "Eaten" (the date bar names the day). v3.897 (UXR-3): after "Add a food".
+  assert.deepStrictEqual(labels.slice(0, 2), ['Add a food', 'Eaten']);
 });
 
 // v3.429 — Targets once. A strip of four targets (2169 / 128g / 65g / 268g)

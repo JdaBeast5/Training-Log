@@ -19208,9 +19208,9 @@ function arrangeFoodForPosture(){
       if(secondary) secondary.prepend(pane);
       else if(primary) primary.after(pane); else view.insertBefore(pane, view.firstChild);
     }
-    // v3.897 (UXR-3): the results go to the pane from the library's place, never from under the field.
-    const items = document.getElementById('foodItems');
-    if(items && items._libHome && !items._home && items.previousSibling !== items._libHome) items._libHome.after(items);
+    // v3.897 (UXR-3): the results (and their filter) go back to the library's place first, so the
+    // pane takes them from there, never from under the field.
+    if(typeof placeFoodResults === 'function') placeFoodResults(true);
     nodes.forEach(n => { if(!n._home){ n._home = document.createComment('home:' + n.id); n.before(n._home); } pane.appendChild(n); });
     // v3.897 (UXR-3): the phone leads with Add a food; unfolded, the left page keeps its own order,
     // Eaten and then Photo, Barcode and Describe (with what they open), so they go back after Eaten.
@@ -19229,16 +19229,22 @@ function arrangeFoodForPosture(){
     if(typeof placeFoodResults === 'function') placeFoodResults(); // v3.897: a search still typed keeps its results under the field
   }
 }
-// v3.897 (UXR-3): on the phone, while a search is typed its results (#foodItems) follow the field
-// (under the recents row and the USDA slot), so they show above the fold and the keyboard;
-// with the box empty, #foodItems is the library's again, back below Eaten under the categories.
-// Moved, never rebuilt, as the Duo's pane moves it. Unfolded, the pane holds it: nothing to do.
-function placeFoodResults(){
-  const items = document.getElementById('foodItems'), slot = document.getElementById('usdaKeySettingsSlot');
-  if(!items || !slot || (typeof isOpenPosture === 'function' && isOpenPosture())) return;
-  if(!items._libHome){ items._libHome = document.createComment('home:foodItems-library'); items.before(items._libHome); }
-  if(typeof currentSearchTerm !== 'undefined' && currentSearchTerm){ if(slot.nextSibling !== items) slot.after(items); }
-  else if(items.previousSibling !== items._libHome) items._libHome.after(items);
+// v3.897 (UXR-3): on the phone, while a search is typed its results (#foodItems), with the
+// filter that trims them (#hideAvoidedToggle), follow the field (under the recents row and the
+// USDA slot), so they show above the fold and the keyboard; with the box empty they're the
+// library's again, back below Eaten under the categories. Moved, never rebuilt, as the Duo's
+// pane moves them. Unfolded, the pane holds the results: back home (home=true), nothing more.
+// Returns 'up' when it has just moved them under the field (the caller renders the results
+// then, so the library's list never shows there).
+function placeFoodResults(home){
+  const items = document.getElementById('foodItems'), slot = document.getElementById('usdaKeySettingsSlot'), toggle = document.getElementById('hideAvoidedToggle');
+  if(!items || !slot) return;
+  const moving = [toggle, items].filter(Boolean);
+  moving.forEach(n => { if(!n._libHome){ n._libHome = document.createComment('home:' + n.id + '-library'); n.before(n._libHome); } });
+  const open = typeof isOpenPosture === 'function' && isOpenPosture();
+  const up = !home && !open && typeof currentSearchTerm !== 'undefined' && !!currentSearchTerm;
+  if(up && !items._underField){ items._underField = true; slot.after(...moving); return 'up'; }
+  if(!up && items._underField && (home || !open)){ items._underField = false; moving.forEach(n => n._libHome.after(n)); }
 }
 // v3.794 (UX-110): unfolded, a split tab's two pages scroll as siblings. Every
 // node of the tab but its .split-primary (cards, and the marker comments other
@@ -49042,7 +49048,7 @@ document.getElementById('foodSearchInput').addEventListener('input', (e)=>{
   // v3.574 (BL-18): the recents row is for an empty search box only.
   const recentsEl = document.getElementById('foodRecents');
   if(recentsEl) recentsEl.hidden = !!currentSearchTerm || !foodRecents.length;
-  if(typeof placeFoodResults === 'function') placeFoodResults(); // v3.897 (UXR-3)
+  if(typeof placeFoodResults === 'function' && placeFoodResults() === 'up') renderFoodItems(); // v3.897 (UXR-3): results, not the library, under the field
   clearTimeout(_foodSearchTimer);
   if(!currentSearchTerm){ renderFoodItems(); return; }
   _foodSearchTimer = setTimeout(renderFoodItems, 90);
