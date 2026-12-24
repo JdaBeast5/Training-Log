@@ -256,8 +256,8 @@ The pattern: **the paywalled apps either sell something the free apps don't** (g
 | **BIZ-30** (prices) | Prices unchanged; the trial becomes 30 days on the library from v1 (14 days until 2026-12-24; not 7 days from v2) |
 | **BIZ-31** | Unchanged; it becomes more important, so name it in the trial-end screen |
 | **BIZ-01** (quick start) | Routes beginners to Strength & Size or Bodyweight, never to a trial program by default |
-| **New, sketch T1: trial-end screen** | States the date at trial start; a 2-day reminder in-app; at the end, offers free programs, subscribe, or the free membership, all equal in size. jsdom test: the three choices render with equal font size, and no auto-switch to a paid state |
-| **New, sketch T2: library gate** | `programs` keys get a `free` set (`strength`, `bodyweight`, `mobility`, `medical`, `senior`). jsdom test: with no licence and the trial expired, every `free` key renders and starts; a library key shows the Plus state; `MEDICAL_STYLES` are never gated (sabotage: gate `medical`, and the test fails) |
+| **New, sketch T1: trial-end screen** | States the date at trial start; reminders in-app 7 days and 2 days before the end *(owner, 2026-12-24; was a 2-day reminder)*; at the end, offers free programs, subscribe, or the free membership, all equal in size. After it, a Plus program still logs but gives no targets *(owner, 2026-12-24: "Log, no targets")*. jsdom test: the three choices render with equal font size, and no auto-switch to a paid state |
+| **New, sketch T2: library gate** | `programs` keys get a `free` set (`strength`, `bodyweight`, `mobility`, `medical`, `senior`). jsdom test: with no licence and the trial expired, every `free` key renders and starts; a library key shows the Plus state and, past the trial, logs without targets *(owner, 2026-12-24)*; `MEDICAL_STYLES` are never gated (sabotage: gate `medical`, and the test fails) |
 | `README.md` | Line 3 (§6) |
 | `planning/business.md` | §1's promise, §2's positioning, §3's adopted note, §6's search intents |
 | `planning/monetization-2026-11.md` | §3.1, §3.2 and §3.6 superseded by a note |

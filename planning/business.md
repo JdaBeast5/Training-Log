@@ -85,9 +85,11 @@ Prices are from `planning/research.md` §1 (dated snapshots, third-party sources
 > 1. **Trial: 30 days** ("30 days"), replacing the 14-day trial adopted 2026-11-30. Unchanged otherwise: it starts at the first logged set of a library program, takes no card on the web, lets a block that ends mid-week finish the week, and never locks a log. The reason, as put to the owner: one full training block, so the first increases and PRs show before anyone pays.
 > 2. **Tiers: one Plus that grows** ("One Plus, grows"). Platestep Plus opens the 21 library programs from day one; coaching notes, early programs, then hosted AI and sync join the same membership over time. One price: $5.99 a month or $39.99 a year, $19.99 a year founding.
 > 3. **The free list: the 30 November list, unchanged** ("Keep the 30 Nov list"). Grandfathering is unchanged.
+> 5. **Reminders:** 7 days and 2 days before the trial ends ("7 days and 2 days before"; BIZ-33).
+> 6. **After the trial, without Plus:** "Log, no targets": a Plus program still logs sets, but gives no next-weight or rep targets, progression or deloads. The trial-end screen offers free programs, Plus or the free membership, all the same size. Logs are never locked, and finish-the-week stays (BIZ-33, BIZ-34).
 > 4. **Hybrid Movement** (added after 2026-11-30): **in Plus** ("In Plus"). **Desk Worker / Posture:** **in Plus** ("In Plus"), not treated as safety-led. So the free set stays Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance, and Plus holds **21** library programs, not 20.
 >
-> Below, "14-day trial" (and the trial-paywall evaluation's 14 days) reads as 30 days from this date. The reminder timing (2 days before the end) wasn't re-decided: see BIZ-33.
+> Below, "14-day trial" (and the trial-paywall evaluation's 14 days) reads as 30 days from this date, and "a reminder 2 days before" reads as reminders 7 and 2 days before.
 
 > **Adopted 2026-11-30 (owner: "C"; `planning/trial-paywall-2026-12.md`, PR #307). This note wins over the 2026-11-23 note below wherever they differ.**
 >

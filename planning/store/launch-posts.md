@@ -31,7 +31,7 @@ Owner: marketing-manager. Drafted **2026-11-08** against **v3.517**. Every post 
 > I built an app that decides your next set by rules I'd like this sub to tear apart (I'm the developer)
 
 **Body:**
-> I'm the developer of Platestep, so weigh this accordingly. It's free to log and to start, with no ads and no account, and your log stays on your phone. The full program library is in an optional membership with a two-week free trial. As of {POST_DATE} (v{APP_VERSION}), this is how it decides what you lift next:
+> I'm the developer of Platestep, so weigh this accordingly. It's free to log and to start, with no ads and no account, and your log stays on your phone. The full program library is in an optional membership with a 30-day free trial. As of {POST_DATE} (v{APP_VERSION}), this is how it decides what you lift next:
 >
 > - Every set gets a target weight and reps from the program and your recent sessions.
 > - Hit the top of your rep range two sessions in a row and it tells you to add weight next time (double progression, with the smallest plate step you set).
@@ -85,7 +85,7 @@ Why this framing: r/weightroom is the most programming-literate audience we'll r
 - **But** the plan of record was "free at launch, a subscription later" for server-run extras only (business.md §3.3, D9). The honest move is to say so in the modmail and let the moderators decide whether that matters. The "What's free" paragraph says exactly what will stay free.
 
 ### 3.2 Modmail
-> Hi mods. I've built a strength app with bodyweight and calisthenics programs. Today it's free, with no ads and no account. In full honesty, from {PLUS_MONTH} it will have an optional paid membership: logging, your own routines and the Bodyweight program stay free for everyone, and the rest of the program library (Calisthenics included) is in the membership after a two-week free trial. I've published exactly what stays free: {WHATS_FREE_URL}. Would a post asking for feedback on the bodyweight programs be allowed under your app rule? I'm the developer and would say so.
+> Hi mods. I've built a strength app with bodyweight and calisthenics programs. Today it's free, with no ads and no account. In full honesty, from {PLUS_MONTH} it will have an optional paid membership: logging, your own routines and the Bodyweight program stay free for everyone, and the rest of the program library (Calisthenics included) is in the membership after a 30-day free trial. I've published exactly what stays free: {WHATS_FREE_URL}. Would a post asking for feedback on the bodyweight programs be allowed under your app rule? I'm the developer and would say so.
 
 ### 3.3 Check before posting (the honesty gate)
 The post must only promise what the bodyweight programs actually do. Before posting:
@@ -99,7 +99,7 @@ The post must only promise what the bodyweight programs actually do. Before post
 > Feedback wanted on the bodyweight and calisthenics programs in an app I built, free to log and to start (developer here)
 
 **Body:**
-> I'm the developer of Platestep. It's free to log and to start, with no ads and no account; your log stays on your phone. The Bodyweight program is free for everyone; the Calisthenics program is in the optional membership after a two-week trial. As of {POST_DATE} (v{APP_VERSION}), it has a bodyweight program for training at home and a calisthenics program built around static-hold progressions, and it shows what each one is based on. For the calisthenics one, that's a 2023 gymnastics review and a 2019 isometric-training review, and it says plainly that the straight-arm versus bent-arm split is coaching tradition rather than something those studies tested.
+> I'm the developer of Platestep. It's free to log and to start, with no ads and no account; your log stays on your phone. The Bodyweight program is free for everyone; the Calisthenics program is in the optional membership after a 30-day trial. As of {POST_DATE} (v{APP_VERSION}), it has a bodyweight program for training at home and a calisthenics program built around static-hold progressions, and it shows what each one is based on. For the calisthenics one, that's a 2023 gymnastics review and a 2019 isometric-training review, and it says plainly that the straight-arm versus bent-arm split is coaching tradition rather than something those studies tested.
 >
 > I'd like this sub's view on two things: are the progression steps in the right order, and is anything in the [Recommended Routine]'s territory that I should simply point people to instead of re-inventing?
 >
@@ -143,7 +143,7 @@ The post must only promise what the bodyweight programs actually do. Before post
 >
 > A few things I care about:
 > - No ads and no account. Your training log is stored on your phone, and you can back it up to a file any time.
-> - Logging, your own routines, your data and three starter programs are free, for good. The rest of the program library is in an optional membership with a two-week free trial. The exact promise is here: {WHATS_FREE_URL}
+> - Logging, your own routines, your data and three starter programs are free, for good. The rest of the program library is in an optional membership with a 30-day free trial. The exact promise is here: {WHATS_FREE_URL}
 > - It works offline, because gyms are basements.
 >
 > What it doesn't do yet: import from other apps, a watch app, or syncing between devices. If those are deal-breakers, I'd like to hear it.
