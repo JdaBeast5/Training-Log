@@ -2553,6 +2553,11 @@
   .calendar-cell-dot.mark-rest{background:var(--rest-dot);} /* v3.690 (UX-48): a spot ink, not blue; the legend and the month's rest days share this one rule */
   .calendar-cell-dot.mark-off{background:transparent; border:1px solid var(--text-muted); opacity:0.6;}
   .settings-section{margin-bottom:20px;}
+  #plusSection[hidden]{display:none;} /* v3.906 (BIZ-29) */
+  .plus-status{font-size:15px; color:var(--text); margin-bottom:8px;}
+  #plusCodeRemove{display:block; margin:10px 0 0; min-height:44px;} #plusCodeRemove[hidden]{display:none;}
+  .coaching-note-slot[hidden]{display:none;}
+  .coaching-note-slot{margin:6px 0 2px;} .coaching-note{margin:0; font-size:14px; line-height:1.45; color:var(--text-2);} .coaching-note-cite{margin:2px 0 0;}
   .settings-section > .care-label:first-child{
     display:block; margin-bottom:8px; padding-bottom:6px;
     border-bottom:1px solid var(--line-bright); font-size:11px; color:var(--text-muted);
@@ -6672,6 +6677,7 @@
       <div class="duration-tag" id="dayDuration"></div>
       <div class="session-cal-total" id="sessionCalTotal"></div><!-- v3.604 (UX-23): the third part of the head line -->
     </div>
+    <div class="coaching-note-slot" id="coachingNoteSlot" hidden></div><!-- v3.906 (BIZ-29): a Plus coaching note for this week, when there is one -->
     <div class="session-actions">
       <span class="session-length-wrap">
         <select class="session-length-select" id="sessionLengthSelector" aria-label="Session length"></select>
@@ -8231,6 +8237,22 @@
       <div class="settings-group"><div id="settingsAiSlot"></div></div>
     </div>
 
+    <!-- v3.906 (BIZ-29): Platestep Plus. Hidden while LICENCE_PUBLIC_KEY_JWK
+         is empty (renderPlusSection), so nobody is offered a code that can't
+         be checked. Apart from What's New, this is the only place the app
+         names Plus. -->
+    <div class="settings-section" id="plusSection" hidden>
+      <label class="care-label">Platestep Plus</label>
+      <div class="settings-group"><div id="settingsPlusSlot"><div id="plusLicenceRow">
+        <div class="plus-status" id="plusStatus">No code entered</div>
+        <input type="text" id="plusCodeInput" class="care-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your code" aria-label="Platestep Plus code">
+        <button type="button" class="save-btn" id="plusCodeSave">Use this code</button>
+        <button type="button" class="ai-key-change-btn" id="plusCodeRemove" hidden>Remove code</button>
+        <div class="status-msg" id="plusCodeMsg" role="status"></div>
+      </div></div></div>
+      <div class="history-hint field-note">The code is checked on this device and nothing is sent anywhere. Everything that's free stays free with or without it.</div>
+    </div>
+
     <div class="settings-section">
       <label class="care-label">Data &amp; maintenance</label>
       <div class="settings-group">
@@ -8613,7 +8635,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.905';
+const APP_VERSION = '3.906';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11206,6 +11228,9 @@ const WHATS_NEW = {
   '3.905': { headline: 'A side-by-side page', points: [
     'A dated, sourced page comparing Platestep with two popular trackers, for people thinking of switching, linked from the page about Platestep. Nothing in the app changes.',
   ]},
+  '3.906': { headline: 'Groundwork for an optional extra', points: [
+    'Groundwork for a later, optional extra, not switched on yet. Everything that\'s free stays free, and nothing in the app changes.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12599,7 +12624,7 @@ async function quickStartProgram(p, days, where, experience){
   const rec = await recommendProgram(p);
   if(quickStartAllows(rec.key, days, where)) return rec.key;
   const scores = await scoreAllPrograms(p);
-  return Object.keys(scores).filter(k => quickStartAllows(k, days, where)).sort((a, b) => scores[b] - scores[a])[0] || 'strength';
+  return Object.keys(scores).filter(k => isRecommendableProgram(k) && quickStartAllows(k, days, where)).sort((a, b) => scores[b] - scores[a])[0] || 'strength'; // v3.906 (BIZ-29)
 }
 let quickStartAnswers = null;
 function renderQuickStartStep(i){
@@ -21239,6 +21264,175 @@ function wireRoutineBuilder(){
   });
 }
 
+// [PLATESTEP PLUS] --------------------------------------------------------
+// v3.906 (BIZ-29): Platestep Plus v1, behind an offline, signed licence.
+// - A code is "<payload>.<signature>", both base64url. The payload is JSON:
+//   {v:1, id, plan:'member'|'community', exp:'YYYY-MM-DD', f:founding}. No
+//   email and no name. The signature is ECDSA P-256 / SHA-256 (WebCrypto's
+//   64-byte r||s) over the payload's base64url text. tools/licence/sign.js
+//   makes codes on the owner's own computer; the private key never enters
+//   the repo.
+// - LICENCE_PUBLIC_KEY_JWK is empty until the owner pastes his public key
+//   (owner, 2026-12-24: "Ship with no key yet"). While it is empty no code
+//   verifies and #plusSection stays hidden.
+// - Checking a code makes no network call.
+// - A code keeps working for LICENCE_GRACE_DAYS after its expiry date.
+// - Safety is never gated: nothing below is read by the progression, RPE or
+//   clinical code.
+const LICENCE_PUBLIC_KEY_JWK = null;
+const LICENCE_GRACE_DAYS = 14;
+const LICENCE_PLANS = ['member', 'community'];
+const PLUS_LICENCE_KEY = 'plus-licence'; // window.storage, so it travels in the backup
+let plusLicence = {valid: false, plan: null, expires: null, founding: false, reason: 'none'};
+
+function licenceB64urlBytes(text){
+  if(!/^[A-Za-z0-9_-]+$/.test(text)) return null;
+  const b64 = text.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((text.length + 3) % 4);
+  try{ return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }catch(e){ return null; }
+}
+
+// Pure apart from WebCrypto. `today` is a YYYY-MM-DD key (stubbed in tests).
+async function verifyMemberLicence(code, publicKeyJwk = LICENCE_PUBLIC_KEY_JWK, today = getTodayKey()){
+  const no = reason => ({valid: false, plan: null, expires: null, founding: false, reason});
+  const text = String(code == null ? '' : code).replace(/\s+/g, '');
+  if(!text) return no('none');
+  if(!publicKeyJwk || publicKeyJwk.d !== undefined) return no('no-key'); // a private key is never accepted
+  const subtle = globalThis.crypto && globalThis.crypto.subtle;
+  if(!subtle) return no('no-crypto');
+  const parts = text.split('.');
+  if(parts.length !== 2) return no('bad');
+  const payloadBytes = licenceB64urlBytes(parts[0]), sig = licenceB64urlBytes(parts[1]);
+  if(!payloadBytes || !sig) return no('bad');
+  let ok = false;
+  try{
+    const key = await subtle.importKey('jwk', publicKeyJwk, {name: 'ECDSA', namedCurve: 'P-256'}, false, ['verify']);
+    ok = await subtle.verify({name: 'ECDSA', hash: 'SHA-256'}, key, sig, new TextEncoder().encode(parts[0]));
+  }catch(e){ ok = false; }
+  if(!ok) return no('bad');
+  let p;
+  try{ p = JSON.parse(new TextDecoder().decode(payloadBytes)); }catch(e){ return no('bad'); }
+  if(!p || p.v !== 1 || typeof p.id !== 'string' || !p.id || !LICENCE_PLANS.includes(p.plan)
+    || !/^\d{4}-\d{2}-\d{2}$/.test(String(p.exp))) return no('bad');
+  const [ey, em, ed] = p.exp.split('-').map(Number), [ty, tm, td] = String(today).split('-').map(Number);
+  const daysPast = (Date.UTC(ty, tm - 1, td) - Date.UTC(ey, em - 1, ed)) / 86400000;
+  if(!(daysPast <= LICENCE_GRACE_DAYS)) return {...no('expired'), plan: p.plan, expires: p.exp, founding: p.f === true};
+  return {valid: true, plan: p.plan, expires: p.exp, founding: p.f === true, reason: daysPast > 0 ? 'grace' : 'ok'};
+}
+
+async function loadPlusLicence(){
+  let code = '';
+  try{ const res = await window.storage.get(PLUS_LICENCE_KEY); if(res && res.value) code = res.value; }catch(e){}
+  try{ plusLicence = await verifyMemberLicence(code); }catch(e){ plusLicence = {valid: false, plan: null, expires: null, founding: false, reason: 'bad'}; }
+  return plusLicence;
+}
+
+function isPlusMember(licence = plusLicence){
+  return !!(licence && licence.valid && LICENCE_PLANS.includes(licence.plan));
+}
+
+// earlyAccessUntil (YYYY-MM-DD) is for NEW programs only: members see one
+// until that date, everyone after it. No program present at launch has one
+// (test-membership-licence.js guards it).
+function isEarlyAccessHidden(prog, member = isPlusMember(), today = getTodayKey()){
+  const until = prog && prog.earlyAccessUntil;
+  if(!until || member) return false;
+  return String(today) < String(until);
+}
+
+// Recommendations (recommendProgram, the quick start) skip a program the
+// picker hides, so nobody is offered one they can't see.
+function isRecommendableProgram(key){
+  return !isEarlyAccessHidden(programs[key]);
+}
+
+// Coaching notes per program week, each cited. Empty in v1 (owner,
+// 2026-12-24: "No notes in v1"); the path is here so notes can be added as
+// content alone, after the exercise-auditor's review. Never for the clinical
+// plans (MEDICAL_STYLES live under the 'medical' program).
+const COACHING_NOTES = {}; // {programKey: {week: {text, cite}}}
+function coachingNoteFor(programKey, week, member = isPlusMember()){
+  if(!member || !programKey || programKey === 'medical') return null;
+  const weeks = COACHING_NOTES[programKey];
+  const note = weeks && weeks[week];
+  return note && note.text ? note : null;
+}
+function renderCoachingNote(programKey, week, member = isPlusMember()){
+  const slot = document.getElementById('coachingNoteSlot');
+  if(!slot) return;
+  slot.textContent = '';
+  const note = programKey ? coachingNoteFor(programKey, week, member) : null;
+  slot.hidden = !note;
+  if(!note) return;
+  const p = document.createElement('p');
+  p.className = 'coaching-note';
+  p.textContent = note.text;
+  slot.appendChild(p);
+  if(note.cite){
+    const c = document.createElement('p');
+    c.className = 'coaching-note-cite field-note';
+    c.textContent = note.cite;
+    slot.appendChild(c);
+  }
+}
+
+function plusStatusText(licence){
+  if(isPlusMember(licence)){
+    const plan = licence.plan === 'community' ? 'Community member' : (licence.founding ? 'Founding member' : 'Member');
+    const end = formatShortDate(licence.expires);
+    return licence.reason === 'grace' ? `${plan} · ended ${end}, still on for a few days` : `${plan} · until ${end}`;
+  }
+  if(licence && licence.reason === 'expired') return `Your code ended on ${formatShortDate(licence.expires)}`;
+  if(licence && licence.reason !== 'none') return 'This code isn’t valid on this device';
+  return 'No code entered';
+}
+
+async function renderPlusSection(){
+  const section = document.getElementById('plusSection');
+  if(!section) return;
+  section.hidden = !LICENCE_PUBLIC_KEY_JWK;
+  if(section.hidden) return;
+  document.getElementById('plusStatus').textContent = plusStatusText(plusLicence);
+  let stored = false;
+  try{ const res = await window.storage.get(PLUS_LICENCE_KEY); stored = !!(res && res.value); }catch(e){}
+  document.getElementById('plusCodeRemove').hidden = !stored;
+}
+
+// What a change of licence re-renders: the picker (early access) and today's
+// card (coaching notes). Nothing else reads the licence.
+async function refreshPlusExtras(){
+  await renderPlusSection();
+  try{ await renderProgramSelector(); }catch(e){}
+  try{ await renderWorkout(); }catch(e){}
+}
+
+function wirePlusSection(){
+  const save = document.getElementById('plusCodeSave');
+  if(!save || save.dataset.wired) return;
+  save.dataset.wired = '1';
+  const input = document.getElementById('plusCodeInput');
+  const msg = document.getElementById('plusCodeMsg');
+  save.addEventListener('click', async ()=>{
+    const code = input.value.replace(/\s+/g, '');
+    if(!code){ msg.textContent = 'Paste the code from your email first.'; return; }
+    const result = await verifyMemberLicence(code);
+    if(!result.valid){
+      msg.textContent = result.reason === 'expired' ? `That code ended on ${formatShortDate(result.expires)}.` : 'That code didn’t check out. Copy it again, all of it.';
+      return;
+    }
+    try{ await window.storage.set(PLUS_LICENCE_KEY, code); }catch(e){ msg.textContent = 'Couldn’t save the code. Try again.'; return; }
+    plusLicence = result;
+    input.value = '';
+    msg.textContent = 'Thanks for supporting Platestep.';
+    await refreshPlusExtras();
+  });
+  document.getElementById('plusCodeRemove').addEventListener('click', async ()=>{
+    try{ await window.storage.delete(PLUS_LICENCE_KEY); }catch(e){}
+    plusLicence = {valid: false, plan: null, expires: null, founding: false, reason: 'none'};
+    msg.textContent = 'Code removed. Your log and settings are unchanged.';
+    await refreshPlusExtras();
+  });
+}
+
 async function renderProgramSelector(trendStatus){
   const el = document.getElementById('programSelector');
   const descEl = document.getElementById('programSelectDesc');
@@ -21252,7 +21446,9 @@ async function renderProgramSelector(trendStatus){
   // grading their homework, and a default score of 40 would bury it in the
   // middle of a list of thirty for no reason it could explain.
   const customKeys = Object.keys(programs).filter(isCustomProgramKey);
-  const authoredKeys = Object.keys(programs).filter(k=> !isCustomProgramKey(k));
+  // v3.906 (BIZ-29): an early-access program is listed for members only until
+  // its date; the active one always stays listed.
+  const authoredKeys = Object.keys(programs).filter(k=> !isCustomProgramKey(k) && (k === activeProgram || !isEarlyAccessHidden(programs[k])));
   const sortedKeys = authoredKeys.sort((a,b)=> scores[b]-scores[a]);
   const topKeys = sortedKeys.slice(0, 5);
   const restKeys = sortedKeys.slice(5);
@@ -36603,6 +36799,7 @@ async function renderWorkout(){
   if(day.rest){
     document.getElementById('dayDuration').textContent = day.duration;
     document.getElementById('mesocyclePhaseTag').textContent = '';
+    renderCoachingNote(null); // v3.906 (BIZ-29): no note on a rest day
     // Deliberately a separate key prefix from workout: — that one feeds
     // the "X workouts this week" stat directly (fetchWorkoutDates sums it),
     // and a rest day being followed isn't a workout. It still counts toward
@@ -36753,6 +36950,7 @@ async function renderWorkout(){
   const phaseTagEl = document.getElementById('mesocyclePhaseTag');
   phaseTagEl.textContent = phaseTag.text;
   phaseTagEl.className = phaseTag.className;
+  renderCoachingNote(activeProgram, mesoWeek); // v3.906 (BIZ-29): the program week, not the deload-cycle week
 
   // Resolve any active exercise substitutions before anything else reads
   // ex.name — cues, category-driven warm-up eligibility, PR badges, plate
@@ -45121,7 +45319,7 @@ function recommendStyle(programKey, p, trendStatus){
 async function recommendProgram(p, trendStatus, allow){
   if(trendStatus === undefined) trendStatus = await getCurrentTrendStatus();
   const scores = await scoreAllPrograms(p, trendStatus);
-  const ranked = Object.keys(scores).sort((a,b)=> scores[b]-scores[a]);
+  const ranked = Object.keys(scores).filter(isRecommendableProgram).sort((a,b)=> scores[b]-scores[a]); // v3.906 (BIZ-29)
   const topKey = allow ? ranked.find(allow) : ranked[0];
   if(!topKey) return null;
   // v3.755 (BL-86): a body goal is quoted only when the saved profile holds one
@@ -61958,6 +62156,7 @@ if(activeUserId){
     await finishWallSquatMove(); // v3.759 (BL-40): after the v14 move
     await finishBodyweightRebuildMove(); // v3.778 (BL-119): after the v15 move
     await finishBodyweight7Move(); // v3.788 (BL-126): after the v16 move
+    try{ await loadPlusLicence(); }catch(e){} // v3.906 (BIZ-29): before the picker, which reads it
     await loadActiveProgram();
     // Computed once, after activeProgram is actually loaded, and shared by both
     // calls below — this both avoids redundant computation and fixes a prior
@@ -62019,6 +62218,7 @@ if(activeUserId){
     startStep('storage usage', renderStorageUsage);
     await step('storage banner', renderStorageBanner);
     await step('imported controls', refreshImportedControls); // v3.637 (BL-29): Remove imported history, when there is any
+    await step('plus', async () => { wirePlusSection(); await renderPlusSection(); }); // v3.906 (BIZ-29)
     await step('active view', restoreActiveView);
     await step('rest timer', restoreRestTimer);
     // v3.586 (UX-16): the coach button no longer moves, so a position saved

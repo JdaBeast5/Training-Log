@@ -6,3 +6,7 @@ node_modules/
 
 # BL-137 (2026-12-14): the clinical-review generator writes here
 tools/clinical/out/
+
+# BIZ-29 (2026-12-24): licence signing keys never enter the repo
+*.pem
+*-private.jwk
