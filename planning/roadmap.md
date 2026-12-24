@@ -425,7 +425,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
     - BIZ-32: the LLC, tax and accounts before the first sale (owner action O7 in `pitch.md`).
   - **Answered 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`, PR #307):** hybrid C.
     - **Free forever:** logging, your own routines, your data, BYO-key AI, Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance.
-    - **Platestep Plus:** the other 20 built-in programs, after a 14-day trial *(30 days from 2026-12-24, owner: "30 days"; one Plus that grows, "One Plus, grows"; the 30 November free list unchanged; `business.md` §3)*.
+    - **Platestep Plus:** the other 21 built-in programs (20 until 2026-12-24: Hybrid Movement and Desk Worker / Posture are in Plus), after a 14-day trial *(30 days from 2026-12-24, owner: "30 days"; one Plus that grows, "One Plus, grows"; the 30 November free list unchanged; `business.md` §3)*.
     - **Grandfathering:** anyone who trains before Plus launches keeps every program.
     - **The free list is fixed at launch.**
   - **Answered 2026-11-30 (owner's launch answers, on `launch-checklist.md` §6):**
@@ -764,7 +764,7 @@ Added by the business-manager, 2026-11-07, against v3.514. Reasoning and evidenc
 - **Nothing in the build sequence moves for money.** There's no billing or server code until BIZ-21's six triggers hold (business.md §3.5). This replaces summit R3's "90 days of retention data" rule; please note it in R3.
 - **Add BIZ-19 (ready, small) to Phase 2 or 3,** after MKT-17 if possible so they share one corpus pass. It's the on-device "Training since" date that makes founding-member eligibility provable without accounts.
 - **Phase 5 gains BIZ-18 once approved:** the "What's free" note ships with BIZ-16 and MKT-14, so the promise is public before any paid plan exists.
-- **Guard the free list in every later item:** no quotas, locks or "Pro" labels on logging, programs, progression, history, charts, food, backups or BYO-key AI. BIZ-18 criterion 4 tests for it. *(Revised 2026-11-30, owner "C": "programs" now means the free-forever programs: Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance. Only the 20 library programs may carry BIZ-34's Plus label.)*
+- **Guard the free list in every later item:** no quotas, locks or "Pro" labels on logging, programs, progression, history, charts, food, backups or BYO-key AI. BIZ-18 criterion 4 tests for it. *(Revised 2026-11-30, owner "C": "programs" now means the free-forever programs: Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified style and Senior Strength & Balance. Only the 20 library programs *(21 from 2026-12-24: Hybrid Movement and Desk Worker / Posture are in Plus)* may carry BIZ-34's Plus label.)*
 - **The Capacitor dependency:** store billing (BIZ-22, path A) needs the native build to support it. That effort is owned elsewhere; this is recorded only so nothing here waits on it by mistake.
 
 **Money model answered (business-manager, 2026-11-23; owner "1-6 yes", "Call it Plus"; plan in `planning/monetization-2026-11.md`).** Applied to the sequence above:

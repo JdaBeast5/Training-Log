@@ -31,7 +31,7 @@ It answers the owner's question of 2026-11-30:
      - logging, custom routines, history and charts, food, health tracking, backup and export, BYO-key AI;
      - **three starter programs:** Strength & Size (where the quick start sends a beginner), Bodyweight (no gym needed), and Mobility & Flexibility;
      - **every safety-led program:** all 13 Medically Modified styles and Senior Strength & Balance.
-   - **Behind Platestep Plus, after a 30-day trial** *(14 until 2026-12-24)*: the other 20 built-in programs, plus Plus's planned extras.
+   - **Behind Platestep Plus, after a 30-day trial** *(14 until 2026-12-24)*: the other 21 built-in programs *(20 until 2026-12-24; Hybrid Movement and Desk Worker / Posture are in Plus)*, plus Plus's planned extras.
    - **Free membership for anyone who asks:** unchanged (BIZ-31).
    - **Why the hybrid over the version as asked:** in our model it earns about the same or slightly more (it keeps more users), and it keeps guidance free for anyone who can't pay.
 4. **Prices:** unchanged. $5.99 a month or $39.99 a year; a founding price of $19.99 a year. Trial: **30 days from the first logged set of a library program** *(14 until 2026-12-24)*, no card on the web. Play's own trial is opt-out, and the 2-day reminder (monetization §3.3) applies there.
@@ -52,7 +52,7 @@ It answers the owner's question of 2026-11-30:
 | | **A. Current plan** (adopted 2026-11-23) | **B. As asked** | **C. Hybrid (recommended)** |
 |---|---|---|---|
 | Free | Everything at launch, every program | Logging and custom routines; prebuilt programs only during a 14-day trial | Logging, custom routines, 3 starter programs, every safety-led program, data, BYO-key AI |
-| Paid (Plus) | New extras only | All 25 prebuilt programs, plus the extras | 20 library programs, plus the extras |
+| Paid (Plus) | New extras only | All 25 prebuilt programs (26 with Hybrid Movement), plus the extras | 21 library programs (20 until 2026-12-24), plus the extras |
 | Download-to-paid (our assumption; conservative / base / strong) | About 1–1.5% implied (2/3.5/5% of MAU) | 3% / 4.5% / 6% | 2.5% / 4% / 5% |
 | Active users compared with A (assumption) | 100% | **65%** | **80%** |
 | Base Y3: subscription revenue alone | $14,700 | $40,740 | $44,550 |

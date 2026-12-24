@@ -3353,7 +3353,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 - **Test plan:** none; a decision.
 - **Files:** `planning/monetization-2026-11.md`, `planning/business.md`.
 - **Risk:** a price that's too low can't carry hosted AI. BIZ-21's T4 measures AI cost per member before v2, and the list price can still be raised for new members then. Founding prices never change.
-- **Owner, 2026-12-24 (relayed):** one Plus that grows ("One Plus, grows"): the 20 library programs from day one, then coaching notes, early programs, hosted AI and sync in the same membership. One price: $5.99 a month or $39.99 a year, $19.99 a year founding (unchanged). The trial is 30 days.
+- **Owner, 2026-12-24 (relayed):** one Plus that grows ("One Plus, grows"): the 21 library programs from day one (Hybrid Movement and Desk Worker / Posture are in Plus, "In Plus" each), then coaching notes, early programs, hosted AI and sync in the same membership. One price: $5.99 a month or $39.99 a year, $19.99 a year founding (unchanged). The trial is 30 days.
 - **Status:** answered (owner yes 2026-11-23, "1-6 yes"; the name **Platestep Plus**, "Call it Plus"). Recorded in monetization §3.3, §3.4 and §6. *Original question:* "$5.99 a month or $39.99 a year list; $19.99 a year founding (locked); v1 at the founding price only; a trial only from v2; no lifetime at launch; and do you want 'Membership' or 'Plus'?" **Recommendation:** yes to the numbers. The name is your call; "Membership" is plainest. *(Superseded: the owner chose "Plus" on 2026-11-23.)*
 - **Owner 2026-11-30: hybrid C** (`planning/trial-paywall-2026-12.md`, PR #307; `pitch.md` Owner's answers). **Trial terms change; prices don't.**
   - **Prices:** $5.99 a month or $39.99 a year, and $19.99 a year founding, locked.
@@ -3405,7 +3405,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 
 ### BIZ-33: The trial notices and the trial-end screen (hybrid C, T1)
 - **Why:**
-  - The owner chose hybrid C on 2026-11-30 ("C"): the 20 library programs are in Platestep Plus after a 14-day trial (30 days from 2026-12-24, owner: "30 days") (`planning/trial-paywall-2026-12.md`; `pitch.md` Owner's answers).
+  - The owner chose hybrid C on 2026-11-30 ("C"): the 20 library programs *(21 from 2026-12-24: Hybrid Movement and Desk Worker / Posture are in Plus)* are in Platestep Plus after a 14-day trial (30 days from 2026-12-24, owner: "30 days") (`planning/trial-paywall-2026-12.md`; `pitch.md` Owner's answers).
   - A trial is "having it yesterday" for every new user. Without a clear start and end it becomes "it was free and then it wasn't" reviews, the MyFitnessPal lesson (business.md §3.2). Monetization §3.3's rule: the end date is stated at the start, in the same size as the offer, with a reminder 2 days before.
   - The mission: someone who can't pay must see the free path at the moment the trial ends. That means the free programs and the free membership (BIZ-31), shown at the same size as "subscribe".
 - **Change** (after BIZ-34; extends Today and the existing sheet pattern; no new abstraction):
@@ -3439,7 +3439,7 @@ Written against **v3.514**. Evidence for every item is in `planning/business.md`
 
 ### BIZ-34: The program gate and the trial clock, read from the log (hybrid C, T2)
 - **Why:**
-  - The owner chose hybrid C on 2026-11-30 ("C"). Free forever: Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance. The other 20 built-in programs are in Platestep Plus after a 14-day trial (30 days from 2026-12-24, owner: "30 days"). Anyone who logs a set before Plus launches keeps everything (`planning/trial-paywall-2026-12.md` §4–§5).
+  - The owner chose hybrid C on 2026-11-30 ("C"). Free forever: Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance. The other 20 built-in programs *(21 from 2026-12-24: Hybrid Movement and Desk Worker / Posture are in Plus, owner "In Plus" for each)* are in Platestep Plus after a 14-day trial (30 days from 2026-12-24, owner: "30 days"). Anyone who logs a set before Plus launches keeps everything (`planning/trial-paywall-2026-12.md` §4–§5).
   - There are no accounts and no server, so the clock has to come from data the device already holds. Each `ex:` key carries its program (`parseExKey`, `parts[1]`), and `earliestTrainingDate` already reads the first logged set (BIZ-19).
   - Safety is never paid, so the clinical and senior programs must be provably ungateable.
 - **Change** (extends existing functions; no new abstraction):

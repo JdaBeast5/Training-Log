@@ -17,7 +17,7 @@ Owner: business-manager. Written 2026-11-07 against **v3.514** (`APP_VERSION`, `
    3. All data lives in one browser. The first backup nudge waits 10 sessions, and Safari ignores the persistence request.
    4. The AI features are wired into the most visible places, but they need the user's own Anthropic key, so for almost every stranger they are dead ends.
    5. There's no way to measure activation or retention, and nothing a user shares links back to the app.
-3. **Revised 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`):** hybrid C supersedes layer 1 below. Free forever: logging, your own routines, history and charts, food, health tracking, backup and export, BYO-key AI, the three starter programs (Strength & Size, Bodyweight, Mobility & Flexibility), all 13 Medically Modified styles and Senior Strength & Balance, and a free membership on request. The other 20 built-in programs are in Platestep Plus after a 14-day trial. Anyone who logs a set before Plus launches keeps every program free.
+3. **Revised 2026-11-30 (owner: "C"; `trial-paywall-2026-12.md`):** hybrid C supersedes layer 1 below. Free forever: logging, your own routines, history and charts, food, health tracking, backup and export, BYO-key AI, the three starter programs (Strength & Size, Bodyweight, Mobility & Flexibility), all 13 Medically Modified styles and Senior Strength & Balance, and a free membership on request. The other 20 built-in programs *(21 from 2026-12-24: Hybrid Movement and Desk Worker / Posture are in Plus)* are in Platestep Plus after a 14-day trial. Anyone who logs a set before Plus launches keeps every program free.
 
    **Earlier model, kept as the record: owner-approved 2026-11-07, three layers, "Love it".**
    1. **Free forever on the phone:** everything we build that runs on the device, with no ads and no quotas, including every built-in program.
@@ -83,8 +83,9 @@ Prices are from `planning/research.md` §1 (dated snapshots, third-party sources
 
 > **Adopted 2026-12-24 (owner, three answers relayed from the coordinator session):**
 > 1. **Trial: 30 days** ("30 days"), replacing the 14-day trial adopted 2026-11-30. Unchanged otherwise: it starts at the first logged set of a library program, takes no card on the web, lets a block that ends mid-week finish the week, and never locks a log. The reason, as put to the owner: one full training block, so the first increases and PRs show before anyone pays.
-> 2. **Tiers: one Plus that grows** ("One Plus, grows"). Platestep Plus opens the 20 library programs from day one; coaching notes, early programs, then hosted AI and sync join the same membership over time. One price: $5.99 a month or $39.99 a year, $19.99 a year founding.
+> 2. **Tiers: one Plus that grows** ("One Plus, grows"). Platestep Plus opens the 21 library programs from day one; coaching notes, early programs, then hosted AI and sync join the same membership over time. One price: $5.99 a month or $39.99 a year, $19.99 a year founding.
 > 3. **The free list: the 30 November list, unchanged** ("Keep the 30 Nov list"). Grandfathering is unchanged.
+> 4. **Hybrid Movement** (added after 2026-11-30): **in Plus** ("In Plus"). **Desk Worker / Posture:** **in Plus** ("In Plus"), not treated as safety-led. So the free set stays Strength & Size, Bodyweight, Mobility & Flexibility, all 13 Medically Modified styles and Senior Strength & Balance, and Plus holds **21** library programs, not 20.
 >
 > Below, "14-day trial" (and the trial-paywall evaluation's 14 days) reads as 30 days from this date. The reminder timing (2 days before the end) wasn't re-decided: see BIZ-33.
 
@@ -95,7 +96,7 @@ Prices are from `planning/research.md` §1 (dated snapshots, third-party sources
 >   - the starter programs **Strength & Size, Bodyweight, Mobility & Flexibility**;
 >   - **all 13 Medically Modified styles and Senior Strength & Balance** (safety is never paid);
 >   - a free membership on request (BIZ-31).
-> - **Platestep Plus:** the other 20 built-in programs, after a **14-day trial** *(30 days from 2026-12-24, above)* that starts at the first logged set of a paid program. No card on the web; the end date is shown at the start, with a reminder 2 days before (BIZ-33, BIZ-34). Plus also keeps the extras below (coaching notes, early access, and later hosted AI and sync).
+> - **Platestep Plus:** the other 20 built-in programs *(21 from 2026-12-24: Hybrid Movement and Desk Worker / Posture are in Plus)*, after a **14-day trial** *(30 days from 2026-12-24, above)* that starts at the first logged set of a paid program. No card on the web; the end date is shown at the start, with a reminder 2 days before (BIZ-33, BIZ-34). Plus also keeps the extras below (coaching notes, early access, and later hosted AI and sync).
 > - **Grandfathering:** anyone who logs a set before Platestep Plus launches keeps every built-in program free, for good. Founding members keep $19.99 a year for the extras (BIZ-20).
 > - **Mid-block:** a trial that ends mid-block lets the user finish the current week, and no log is ever locked. Coach-assigned programs stay free to the client (BIZ-23).
 > - **Prices unchanged:** $5.99 a month or $39.99 a year. The trial applies from Plus v1 (BIZ-30).
