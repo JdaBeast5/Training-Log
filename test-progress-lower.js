@@ -68,9 +68,11 @@ async function volume(){
   return window;
 }
 // The rows' text and landmark classes for this fixture at v3.688 (run on that commit's renderVolumeTrend).
+// 2026-12-23 (v3.898, UXR-7, owner pick): the week under way's line is "so far · aim" (neutral) under the
+// range, and last week's finished "below" follows it; groups, order, numbers and scale are v3.688's.
 const V3688 = [
-  ['Chest & Shoulders +300% This week: 9,600 lb Last week: 2,400 lb 12 sets/wk — within the typical 10-20 range', 'vol-landmark vol-landmark-within'],
-  ['Legs (Quads) +0% This week: 4,000 lb Last week: 4,000 lb 5 sets/wk — below the typical 10-20 range for growth', 'vol-landmark vol-landmark-below'],
+  ['Chest & Shoulders +300% This week: 9,600 lb Last week: 2,400 lb 12 sets/wk — within the typical 10-20 rangeLast week: 3 sets/wk — below the typical 10-20 range for growth', 'vol-landmark vol-landmark-within'],
+  ['Legs (Quads) +0% This week: 4,000 lb Last week: 4,000 lb 5 sets so far · aim 10–20Last week: 5 sets/wk — below the typical 10-20 range for growth', 'vol-landmark vol-landmark-progress'],
 ];
 
 test('criterion 2: the real renderVolumeTrend gives the same groups, order, numbers and landmark sentences as v3.688; under the floor the bar is grey', async (assert)=>{

@@ -10098,7 +10098,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Stored data:** none.
 - **Status:** ready (owner pick, 2026-12-22, relayed).
 
-### UXR-7: Weekly Volume doesn't alarm on a Monday
+### UXR-7: Weekly Volume doesn't alarm on a Monday — **done (v3.898, PR #540)**
 - **Why:** `volumeStatus` (about 58402) says "0 sets/wk — below the typical 10-20 range for growth" in amber on every group from Monday, and the change shows as −87% or −100%. The week has only just started.
 - **Change:** while the week is in progress:
   - the change compares with last week to the same weekday;

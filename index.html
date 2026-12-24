@@ -3428,7 +3428,7 @@
   .vol-landmark{font-size:12.5px; line-height:1.4; margin-top:6px; font-family:var(--font-sans); font-variant-numeric:tabular-nums;}
   /* v3.689 (UX-47): only the shortfall is coloured (--warning, and the
      sentence says it); within and above read in --text-2. */
-  .vol-landmark-within{color:var(--text-2);}
+  .vol-landmark-within, .vol-landmark-progress{color:var(--text-2);} /* v3.898 (UXR-7): a week under way reads neutrally */
   .vol-landmark-below{color:var(--warning);}
   /* v3.590 (BL-20): the per-muscle ledger under the group rows. Grey under the
      10-set floor, the day's ink at or above it; the fill stops at the floor. */
@@ -8609,7 +8609,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.897';
+const APP_VERSION = '3.898';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11177,6 +11177,9 @@ const WHATS_NEW = {
   ]},
   '3.897': { headline: 'Food search comes first', points: [
     'On the phone, Add a food now sits right under the day\'s numbers, above Eaten, so the search box is in reach and what you type shows its results straight underneath.',
+  ]},
+  '3.898': { headline: 'Weekly Volume waits for the week', points: [
+    'Early in the week, Weekly Volume no longer calls every muscle group below range. It shows the sets so far against the aim, compares with last week up to the same day, and keeps the below verdict for a finished week.',
   ]},
 };
 
@@ -58856,10 +58859,12 @@ const VOLUME_LANDMARKS = {
   'Core': [6, 15],
 };
 
-function volumeLandmarkLabel(group, sets){
+function volumeLandmarkLabel(group, sets, inProgress){
   const range = VOLUME_LANDMARKS[group];
   if(!range) return null;
   const [lo, hi] = range;
+  // v3.898 (UXR-7): a week still under way isn't "below" yet: a neutral count and the aim.
+  if(inProgress && sets < lo) return {status:'progress', text:`${sets} set${sets === 1 ? '' : 's'} so far · aim ${lo}–${hi}`};
   if(sets < lo) return {status:'below', text:`${sets} sets/wk — below the typical ${lo}-${hi} range for growth`};
   if(sets > hi) return {status:'above', text:`${sets} sets/wk — above the typical ${lo}-${hi} range (fine if recovery keeps up)`};
   return {status:'within', text:`${sets} sets/wk — within the typical ${lo}-${hi} range`};
@@ -59450,6 +59455,12 @@ async function renderVolumeTrend(){
   const thisWeekStart = new Date(todayMonday+'T00:00:00');
   const lastWeekStart = new Date(thisWeekStart); lastWeekStart.setDate(lastWeekStart.getDate()-7);
   const lastWeekEnd = new Date(thisWeekStart);
+  // v3.898 (UXR-7): this week is under way, so its change compares with last week up to the same
+  // weekday: the days before today's, and today's own once the group is trained today (so a
+  // Monday morning isn't -100% against all of last Monday).
+  const todayStart = new Date(getTodayKey()+'T00:00:00');
+  const lastWeekToday = new Date(lastWeekStart); lastWeekToday.setDate(lastWeekToday.getDate() + Math.round((todayStart - thisWeekStart) / 86400000));
+  const lastWeekTomorrow = new Date(lastWeekToday); lastWeekTomorrow.setDate(lastWeekTomorrow.getDate() + 1);
 
   const groupVolumes = {}; // group -> {thisWeek, lastWeek}
 
@@ -59463,13 +59474,17 @@ async function renderVolumeTrend(){
       const vol = volumeOf(entry, exDef.name);
       const sets = setCountOf(entry);
       if(vol <= 0 && sets <= 0) return;
-      if(!groupVolumes[group]) groupVolumes[group] = {thisWeek:0, lastWeek:0, setsThisWeek:0};
+      if(!groupVolumes[group]) groupVolumes[group] = {thisWeek:0, lastWeek:0, setsThisWeek:0, lastWeekBefore:0, lastWeekSameDay:0, trainedToday:false, setsLastWeek:0};
       if(entryDate >= thisWeekStart){
         groupVolumes[group].thisWeek += vol;
         groupVolumes[group].setsThisWeek += sets;
+        if(entryDate >= todayStart) groupVolumes[group].trainedToday = true; // v3.898 (UXR-7)
         if(typeof nonRepLoad === 'function' && nonRepLoad(exDef.name)) groupVolumes[group].carrySets = (groupVolumes[group].carrySets || 0) + sets; // v3.856 (BL-157)
       } else if(entryDate >= lastWeekStart && entryDate < lastWeekEnd){
         groupVolumes[group].lastWeek += vol;
+        groupVolumes[group].setsLastWeek += sets; // v3.898 (UXR-7): a finished week's verdict
+        if(entryDate < lastWeekToday) groupVolumes[group].lastWeekBefore += vol;
+        else if(entryDate < lastWeekTomorrow) groupVolumes[group].lastWeekSameDay += vol;
       }
     });
   }
@@ -59491,23 +59506,29 @@ async function renderVolumeTrend(){
     Math.max(groupVolumes[g].thisWeek || 0, groupVolumes[g].lastWeek || 0)));
 
   el.innerHTML = groups.map(g=>{
-    const {thisWeek, lastWeek, setsThisWeek} = groupVolumes[g];
-    const delta = lastWeek>0 ? Math.round(((thisWeek-lastWeek)/lastWeek)*100) : null;
-    const deltaHtml = delta===null ? '<span class="delta-flat">new</span>' :
+    const {thisWeek, lastWeek, setsThisWeek, lastWeekBefore, lastWeekSameDay, trainedToday, setsLastWeek} = groupVolumes[g];
+    const lastWeekByNow = lastWeekBefore + (trainedToday ? lastWeekSameDay : 0);
+    // v3.898 (UXR-7): against last week by this weekday, not its whole (a Monday was always −90%).
+    const delta = lastWeekByNow>0 ? Math.round(((thisWeek-lastWeekByNow)/lastWeekByNow)*100) : null;
+    // (none yet last week by now: "new" only for a group last week never trained; else ahead of its pace, or not yet)
+    const deltaHtml = delta===null ? `<span class="delta-flat">${thisWeek>0 ? (lastWeek>0 ? 'ahead' : 'new') : 'not yet'}</span>` :
       `<span class="${delta>=0?'delta-up':'delta-down'}">${delta>=0?'+':''}${delta}%</span>`;
     const maxVal = volScale;
-    const landmark = volumeLandmarkLabel(g, setsThisWeek);
-    const landmarkHtml = landmark ? `<div class="vol-landmark vol-landmark-${landmark.status}">${landmark.text}</div>` : '';
+    const landmark = volumeLandmarkLabel(g, setsThisWeek, true);
+    // The amber "below" waits for a finished week: last week's, when it had sets and fell short.
+    const finished = setsLastWeek > 0 ? volumeLandmarkLabel(g, setsLastWeek) : null;
+    const landmarkHtml = (landmark ? `<div class="vol-landmark vol-landmark-${landmark.status}">${landmark.text}</div>` : '')
+      + (finished && finished.status === 'below' ? `<div class="vol-landmark vol-landmark-below">Last week: ${finished.text}</div>` : '');
     return `
       <div class="vol-row">
         <div class="vol-row-top">
           <span class="vol-group-name"><button type="button" class="xlink" data-search-for="${escapeHtml(g)}">${escapeHtml(g)}<span class="xlink-chev" aria-hidden="true">${icon('chevron')}</span></button></span>
           ${deltaHtml}
         </div>
-        <div class="vol-bar-track"><div class="vol-bar-fill${landmark && landmark.status === 'below' ? ' is-under' : ''}" style="width:${Math.min(100,(thisWeek/maxVal)*100)}%"></div></div>
+        <div class="vol-bar-track"><div class="vol-bar-fill${landmark && (landmark.status === 'below' || landmark.status === 'progress') ? ' is-under' : ''}" style="width:${Math.min(100,(thisWeek/maxVal)*100)}%"></div></div>
         <div class="vol-bar-labels">
           <span>This week: ${toDisplayWeight(thisWeek).toLocaleString()} ${weightUnit}</span>
-          <span>Last week: ${toDisplayWeight(lastWeek).toLocaleString()} ${weightUnit}</span>
+          <span>Last week: ${lastWeekByNow !== lastWeek ? `${toDisplayWeight(lastWeekByNow).toLocaleString()} by now, ` : ''}${toDisplayWeight(lastWeek).toLocaleString()} ${weightUnit}</span>
         </div>
         ${landmarkHtml}
       </div>
