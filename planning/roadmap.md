@@ -511,6 +511,14 @@ This is the one order every build run follows. It supersedes the "Requested buil
    - 97r. **BL-169:** the rest-timer alert, hardened and tested, through one sink the store app can take over (the web can't wake a locked phone without a push server; the card says so) *(ready; no stored data)*
    - 97s. **BL-170:** store-app mode: `isStoreApp()`; no service worker, update banner or install hint inside the shell; the notification seam *(ready; no stored data)*
    - 97t. **BL-171:** bring your data: the store app's first screen offers the web app's backup through the existing import *(ready, after BL-170; no new stored data)*
+   - **Review fixes (owner, 2026-12-24, relayed: QA "Fix all 8"; audit "Fix all 23"):** one PR each, in this order; cards BL-172 to BL-209, reports in `planning/reviews/`.
+     - 97u. **BL-172 (QA F1):** the restore's failure message, readable and in the warning colour *(ready; no stored data)*
+     - 97v. **BL-173 (QA F2):** +30 s and Skip rest above the tab bar at every height *(ready; no stored data; contact sheet)*
+     - 97w. **BL-181 (audit S1):** programmed moves flag the joints they load *(ready; render-time)*
+     - 97x. **BL-182 (audit S2):** Depth Jumps come with their landing drill *(ready; appends and a render-time note)*
+     - 97y. Then QA F3–F8 and the tooling note: **BL-174, BL-175, BL-176, BL-177, BL-178, BL-179, BL-180** *(ready; no stored data)*
+     - 97z. Then the audit's history-safe fixes in card order: **BL-183, BL-184, BL-185, BL-187, BL-188, BL-190 to BL-198, BL-200 to BL-208**, then **BL-209** (the clinician questions, tooling only) *(ready; no stored data)*
+     - *Needs the owner's own Go in the builder session, with a backup reminder:* **BL-186** (Pull B's repeated row), **BL-189** (wrong-muscle substitutes), **BL-199** (the second leg curl).
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.**
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*

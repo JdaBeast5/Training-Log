@@ -10232,3 +10232,407 @@ The owner's answers after reading the coordinator's Android and iOS plan: **Andr
 - **Risk:** low. It's an entry point to the existing import.
 - **Stored data:** none new. A chosen backup writes what Import backup writes today.
 - **Status:** ready (after BL-170) (owner 2026-12-23, relayed). Roadmap slot 97t.
+
+---
+
+## Review fixes, 2026-12-24 (QA click-through and exercise re-audit)
+Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 and a tooling note) and `planning/reviews/exercise-audit-2026-12-24.md` (audit, S1–M12 and 15 clinician questions). **Owner answers, 2026-12-24 (relayed by the coordinator):** QA "Fix all 8"; audit "Fix all 23", meaning every finding except the three that change stored data or history keys (BL-186, BL-189, BL-199). Of those three, the owner said "Both, I'll Go in builder": each is prepared, then built only after his own Go in the builder session, with a reminder to export a backup first. The clinician questions go into the review (BL-209), with no change to clinical program content. **Build order:** QA F1 and F2, then audit S1 and S2, then the rest in card order. One PR each. Each finding is re-verified against the current code before it's built. The reports' screenshot and script paths are in another container and aren't in the repo. **Counting note:** the audit's table says 26 findings (11 minor), but it lists 12 minor (M1–M12), and W3 has a history-safe part (a, BL-185) and a stored-data part (b, BL-186). These cards build every history-safe part.
+
+### BL-172: The restore's failure message is readable, in the warning colour (QA F1)
+- **Why:** `#importDataStatus` is a `.status-msg` fixed at 16 px, so ENG-1's quota message (64–80 px of text) runs under the next button, hiding "Don't log or change anything yet…". It is also green, the success colour. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F1`.
+- **Change:** `#importDataStatus{height:auto; min-height:16px;}` beside the `#archiveWeekStatus` rule. The import handler sets `.warn` on its failure and error branches and clears it at the start.
+- **Acceptance criteria:**
+  1. At 320 and 390 px, the quota failure's whole text is above the next button (no overlap by bounding box).
+  2. Failure and error messages carry `.warn`; a successful restore doesn't.
+- **Test plan:** Chromium, the real import with a quota stub; sabotage: drop the height rule and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 1.
+
+### BL-173: While resting, +30 s and Skip rest sit above the tab bar at every height (QA F2)
+- **Why:** At 701–843 px tall (375×812 and similar phones) both rest actions sit under the tab bar; UX-112's reorder only runs at 700 px and below. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F2`.
+- **Change:** While resting, put the next set's steppers after the rest actions at every height (drop or raise UX-112's `max-height:700px` condition). Contact sheet from `tools/visual/` with `--toast`.
+- **Acceptance criteria:**
+  1. At 700, 701, 740, 780, 812 and 844 px tall, `elementFromPoint` at both buttons' centres returns the buttons.
+  2. Short-screen layouts (≤700) are unchanged.
+- **Test plan:** Chromium height sweep with the real cover; sabotage: restore the 700 px condition and criterion 1 fails at 812. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
+
+### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3)
+- **Why:** After midnight `isBackdating()` is true, so no set starts a rest timer, while the date bar still reads "Today" because nothing re-renders it at the rollover. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F3`.
+- **Change:** A live-session check for the rest gates only (`!isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1))`), and `refreshOnResume` calls `renderLogDateBar()` whenever the date moved. v3.861's keep-the-start-day rule is unchanged.
+- **Acceptance criteria:**
+  1. A set logged at 00:05 in a session that started 23:55 starts the rest timer and lands on the start day.
+  2. After the rollover the date bar no longer claims Today.
+  3. A deliberate backdate still starts no timer.
+- **Test plan:** Playwright clock across midnight; sabotage: remove the live-session check and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+
+### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4)
+- **Why:** At 320 and 360 px the done chips read "✓ 18…": the lifter can't read what they logged. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F4`.
+- **Change:** Below about 370 px, drop the ✓ on done chips (the filled style says done), or use 3 columns, or clamp the label size. Contact sheet.
+- **Acceptance criteria:**
+  1. At 320 and 360 px, a done 185×5 chip and a pending 182.5×10 chip show their full text (no ellipsis: scrollWidth ≤ clientWidth).
+- **Test plan:** Chromium at 320/360/390; sabotage: restore the old rule and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Visual: contact sheet.
+
+### BL-176: A wrong-shaped root user list no longer stops the app (QA F5)
+- **Why:** `trainingLog_user-list` set to `{}`, `null`, `"x"` or `[null]` throws at boot (`existingUsersAtBoot.some…`), leaving dead tabs. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F5`.
+- **Change:** `getUserList()` returns `[]` unless the value is an array, and keeps only objects with an `id` (the `readStoredList` pattern). Reads only.
+- **Acceptance criteria:**
+  1. For each of the four values, boot reaches `initEnd` with no page error.
+- **Test plan:** Chromium boots with each value; sabotage: drop the array check and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (reads only; nothing is rewritten).
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+
+### BL-177: The streak banner steps aside when a sheet opens (QA F6)
+- **Why:** `#celebrateBanner` (z-index 150) covers the Settings sheet (120) for up to 5 s. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F6`.
+- **Change:** Remove the banner's `active` state in the sheet-open path (or place it below the sheet layer).
+- **Acceptance criteria:**
+  1. Opening Settings while the banner shows leaves no banner over the sheet.
+- **Test plan:** Chromium on a milestone week; sabotage: skip the dismissal and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+
+### BL-178: The profile summary's second line has no leading dot (QA F7)
+- **Why:** The summary reads "Jordan", then "· 5'11" · 184 lb · Lean Bulk": the name is its own flex item. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F7`.
+- **Change:** ``summaryEl.innerHTML = `<b>${name}</b>` + (rest.length ? `<span>${rest.join(' · ')}</span>` : '')``.
+- **Acceptance criteria:**
+  1. The second line starts with the first fact, not "·"; with no other facts there is no second line.
+- **Test plan:** jsdom, the real `renderProfileSummary`; sabotage: the old markup fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+
+### BL-179: The update banner says what Reload now still does (QA F8)
+- **Why:** Since ENG-4 the page already runs the new build, but the banner still says a newer version "has been downloaded" on every launch until Reload now. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F8`.
+- **Change:** When the running `APP_VERSION` equals the waiting worker's version, word it as finishing the update for offline use (or activate silently on the next cold start).
+- **Acceptance criteria:**
+  1. With a waiting worker of the running version, the banner doesn't claim a newer version.
+  2. With an older running version, today's wording stays.
+- **Test plan:** Chromium with a real waiting worker (as test-sw-* do); sabotage: the old copy fails criterion 1. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+
+### BL-180: The visual harness's warm-up step points at Log (QA tooling note)
+- **Why:** `node tools/visual/harness.js --toast` fails `toast-warmup-done-*`: `#coverWarmupDone` has been hidden since v3.792. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md Tooling note`.
+- **Change:** Point the state's step at `#upNextLog`. Dev tooling only.
+- **Acceptance criteria:**
+  1. `--toast` runs with no `FAIL toast-warmup-done-*`.
+- **Test plan:** Run the harness before and after. Re-verify the finding against the current code before building it.
+- **Files:** `tools/visual/`.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed; tooling, no app change, no version bump).
+
+### BL-181: Programmed moves flag the joints they load (audit S1)
+- **Why:** Battle Ropes, Burpees, Mountain Climbers, Pike Push-up, Sun Salutations and others miss the shoulder or wrist they load, so a resting area shows no caution. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S1`.
+- **Change:** Add the report's table to `EXERCISE_REGION_OVERRIDE`, each with an `EXERCISE_SUBSTITUTE_OVERRIDE` entry (`null` where no single swap fits, as BL-121).
+- **Acceptance criteria:**
+  1. For each exercise in the table and each area listed, the real flag function returns a caution when that area rests.
+  2. Existing overrides are unchanged.
+- **Test plan:** jsdom, the real flag function; sabotage: remove one entry and its case fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (render-time).
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 3 (safety).
+
+### BL-182: Depth Jumps come with their landing drill (audit S2)
+- **Why:** Athletic d4 (all variants) and Skimboarding d6 prescribe Depth Jump, whose cue says to do Drop Landing for the first 4 weeks, but neither day has that row. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S2`.
+- **Change:** Append Drop Landing (stick it) 3×5 to Athletic d4 (every variant) and Skimboarding d6. In a program's first 4 weeks, a render-time note on the Depth Jump row: "Weeks 1–4: do the Drop Landing at the end of today instead of this." No reordering.
+- **Acceptance criteria:**
+  1. Every day with Depth Jump has a Drop Landing row.
+  2. The note shows in weeks 1–4 and not from week 5.
+  3. Existing rows keep their positions (keys unchanged).
+- **Test plan:** jsdom on the real programs and render rule; sabotage: drop one append and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (appends and a render-time note).
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 4 (safety).
+
+### BL-183: In RPE mode, a heavy row's label and badge agree (audit W1)
+- **Why:** Week 4 shows "2–3 RIR (last set 1–2)" on the row and "RPE 9, about 1 rep left" on the badge. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W1`.
+- **Change:** Option (a), the report's recommendation: cap the week target at RPE 8 on strength-range rows; hypertrophy and isolation rows keep 9. Render-only.
+- **Acceptance criteria:**
+  1. A week-4 strength-range row's badge target is within its label.
+  2. Week-4 hypertrophy rows still show RPE 9.
+  3. The clinical cap (BL-02) is unchanged.
+- **Test plan:** jsdom, the real `rpeTargetFor` and badge; sabotage: remove the cap and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-184: Powerlifting 3-day volume lifts stay volume days in RPE mode (audit W2)
+- **Why:** `isTopSingleRow` turns Deadlift 3×3 (d3) and Squat 3×5 (d5) into top singles, so Deadlift gets an RPE-8 single 48 h apart. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W2`.
+- **Change:** Only the day's first competition lift is a top-single row; the second is capped at RPE 7 with no single. Add "(about 75%)" to the two volume rows' sets text (BL-76 parses it; not part of the key).
+- **Acceptance criteria:**
+  1. On the 3-day variant each day has at most one top single.
+  2. The default 5-day plan's top singles are unchanged.
+- **Test plan:** jsdom over the real variant; sabotage: the old rule fails criterion 1. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-185: Bodybuilding 6/7-day: side delts and hamstrings twice a week (audit W3(a))
+- **Why:** The split says "every muscle twice a week" but side delts get 3 sets once and hamstrings once. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W3`.
+- **Change:** Append Lateral Raise 3×12-20 to Push A (d1) and Seated Leg Curl 3×10-12 to Legs B (d7) of both variants; overview to "most muscles twice a week". Appends only. The Pull B duplicate is BL-186.
+- **Acceptance criteria:**
+  1. Computed weekly sets: side delts 6 at 2×/wk, hamstrings 9 at 2×/wk.
+  2. Existing rows keep their positions.
+- **Test plan:** Node over the real variants with `EXERCISE_MUSCLES`; sabotage: drop an append and criterion 1 fails. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (appends).
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-186: Bodybuilding 6/7-day Pull B: replace the repeated row (audit W3(b))
+- **Why:** Pull B is Seated Cable Row then Cable Row, which `EXERCISE_CANONICAL` treats as one lift (6 sets, merged history). Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W3`.
+- **Change:** Replace the second row with Lat Pulldown (neutral grip) 3×10-12 (or Single-Arm Cable Pulldown), keeping history through the BL-35 `legacyName` pattern or a migration.
+- **Acceptance criteria:**
+  1. The day has no two rows with the same canonical lift.
+  2. Logged history for the old slot is still visible.
+- **Test plan:** jsdom with a stored log for the old slot. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** **changes a slot (history key).**
+- **Status:** needs-owner: the owner's own "Go" in the builder session, after a reminder to export a backup first (owner 2026-12-24, relayed: "Both, I'll Go in builder").
+
+### BL-187: Pike Push-up rests and reads as a compound press (audit W4)
+- **Why:** Shoulder plus no weight makes it "Mobility · easy pace" with 45 s and "0–2 RIR" on 15 rows. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W4`.
+- **Change:** Exempt Pike Push-up by name from the mobility rule and give it "1–3 RIR" (as `RIR_NO_LABEL_NAME` works).
+- **Acceptance criteria:**
+  1. Every Pike Push-up row gets the compound rest and "1–3 RIR".
+  2. Other shoulder no-weight rows are unchanged.
+- **Test plan:** jsdom, the real `restUnitKind`, `getDefaultRestSeconds`, `targetRirLabel`; sabotage: remove the exemption. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-188: The Dip cues agree on depth (audit W5)
+- **Why:** Cue 1 says below the elbows; cue 3 says level, not deeper. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W5`.
+- **Change:** Cue 1: "Support yourself on parallel bars or rings, then lower under control."
+- **Acceptance criteria:**
+  1. No Dip cue says to go below the elbows.
+- **Test plan:** A content check on the real `content-exercises.js`. Re-verify the finding against the current code before building it.
+- **Files:** `content-exercises.js`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-189: Substitutes keep the muscle the row is for (audit W6)
+- **Why:** Lateral Raise swaps to Face Pull or Pike Push-up; Wall Push-up swaps to DB Shoulder Press. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W6`.
+- **Change:** Lateral Raise: Cable or Band Lateral Raise, then Lean-Away DB Lateral Raise. Wall Push-up: Incline Push-up and Seated (or Band) Chest Press. A saved swap to a removed option must not silently revert: keep the old ones as a third choice for one version with a What's New line, or migrate saved swaps.
+- **Acceptance criteria:**
+  1. The new substitutes are listed.
+  2. A stored swap to an old option still applies (or is migrated).
+- **Test plan:** jsdom with stored swaps. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, `content-exercises.js` if entries are new, a test.
+- **Stored data:** **changes stored swap choices.**
+- **Status:** needs-owner: the owner's own "Go" in the builder session, after a backup reminder.
+
+### BL-190: The cycle card's physical lines match the evidence (audit W7)
+- **Why:** BL-13 fixed the training lines, but the follicular and ovulation `physical` lines still promise a best window and peak strength. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W7`.
+- **Change:** The report's two replacement lines; optionally drop the carbohydrate line.
+- **Acceptance criteria:**
+  1. No `CYCLE_PHASES` line claims a phase is best for strength or recovery.
+- **Test plan:** A content check on the real `CYCLE_PHASES`. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-191: Bodybuilding 4-day: enough arm and side-delt work (audit W8)
+- **Why:** Biceps and triceps get 2 direct sets and side delts 3 at 1×/wk. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W8`.
+- **Change:** Append Overhead Triceps Extension 2×10-15 and Lateral Raise 3×12-20 to Upper A (d1), and Incline DB Curl 2×10-12 to Upper B (d4).
+- **Acceptance criteria:**
+  1. Computed: arms 4 direct, side delts 6 at 2×/wk.
+  2. Existing rows keep their positions.
+- **Test plan:** Node over the real variant; sabotage: drop an append. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (appends).
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-192: Cycling, Running and Swimming say pyramidal, not polarized (audit O1)
+- **Why:** Three overviews say "polarized" while each week holds threshold work. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O1`.
+- **Change:** The report's copy for Road cycling, and the same idea for Running and Swimming.
+- **Acceptance criteria:**
+  1. No program overview calls itself polarized.
+- **Test plan:** A content check on the real programs. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-193: Desk Worker states its premise as a model, not a fact (audit O2)
+- **Why:** "Upper/lower crossed syndrome — the postural pattern prolonged sitting produces" and "matters as much as the other six days combined". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O2`.
+- **Change:** The report's short, overview and d3 lines (both places the d3 note appears).
+- **Acceptance criteria:**
+  1. Neither phrase remains; the d3 note names blood sugar, not posture.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-194: Bodybuilding's deload tip doesn't promise joint protection (audit O3)
+- **Why:** "A lighter week prevents joint wear" is stated as fact. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O3`.
+- **Change:** "A lighter week every 4–6 weeks (the app schedules every 5th) lets fatigue clear so the next block starts fresh."
+- **Acceptance criteria:**
+  1. No tip says a deload prevents joint wear.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-195: The climbing shoulder tip drops the impingement cause (audit O4)
+- **Why:** A tip and a masterclass line say skipping antagonist work causes impingement. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O4`.
+- **Change:** The report's line in `TIPS_BY_PROGRAM` and `content-masterclasses.js:1004`.
+- **Acceptance criteria:**
+  1. Neither says antagonist work prevents impingement.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, `content-masterclasses.js`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-196: Calf raise cues pause in the stretch (audit O6)
+- **Why:** The cues pause at the top; lengthened-range calf work grew the calf about twice as much. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O6`.
+- **Change:** "Pause 1–2 s in the bottom stretch; don't bounce out of it." Keep full extension at the top.
+- **Acceptance criteria:**
+  1. Calf Raise and Standing Calf Raise cue the bottom pause.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `content-exercises.js`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-197: Strength 2-day overview counts its patterns honestly (audit M1)
+- **Why:** "Every pattern is trained twice a week" while three patterns appear once. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M1`.
+- **Change:** "Squat, press and pull get two sessions each; the hinge gets one."
+- **Acceptance criteria:**
+  1. The overview no longer claims every pattern twice.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-198: Strength 5/6/7-day keep the 4-day plan's BL-39 appends (audit M2)
+- **Why:** Upper · Hypertrophy on the 5/6/7-day variants lacks Cable Fly and Overhead Triceps Extension, so chest drops to 8 sets. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M2`.
+- **Change:** Append Cable Fly 2×12-15 and Overhead Triceps Extension 3×10-12 to d4 of each.
+- **Acceptance criteria:**
+  1. Computed chest sets on each variant ≥ the 4-day plan's.
+  2. Existing rows keep their positions.
+- **Test plan:** Node over the real variants. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (appends).
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-199: Bodybuilding's second leg curl moves to Upper Detail (audit M3)
+- **Why:** d5 has Leg Curl and Seated Leg Curl back to back: 9 hamstring sets once a week. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M3`.
+- **Change:** Move Seated Leg Curl to the end of d6 (Upper Detail), keeping its history; or the history-safe alternative of appending to d6 and leaving d5 (adds 3 sets).
+- **Acceptance criteria:**
+  1. Hamstrings get 2×/wk.
+  2. Logged history for the moved row stays visible.
+- **Test plan:** jsdom with a stored log. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** **moves a row (history key)**, unless the append option is chosen.
+- **Status:** needs-owner: the owner's own "Go" in the builder session, after a backup reminder.
+
+### BL-200: Cues that promise protection are reworded (audit M4)
+- **Why:** Nordic Curl's "one of the best … injury-prevention exercises" and Neck Bridges' "makes those moments safer". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M4`.
+- **Change:** The report's Nordic line (van Dyk 2019); drop the Neck Bridges line.
+- **Acceptance criteria:**
+  1. Neither phrase remains.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `content-exercises.js`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-201: Long intervals get longer rest (audit M5)
+- **Why:** FTP 3×10 min and Hill Repeats 6×5 min rest 90 s. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M5`.
+- **Change:** Interval rows of 4 min or more rest 180 s; shorter ones stay at 90 s.
+- **Acceptance criteria:**
+  1. 10-min and 5-min interval rows rest 180 s; a 2-min row 90 s.
+- **Test plan:** jsdom, the real rest functions; sabotage: drop the rule. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-202: Hangboard max hangs rest 3 minutes (audit M6)
+- **Why:** Max Hang 6×10s rests 120 s; protocols usually rest about 3 min (the report could not read the primary text: its section 5, item 6). Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M6`.
+- **Change:** A 180 s hold rest for the hangboard rows.
+- **Acceptance criteria:**
+  1. Hangboard rows rest 180 s; other holds unchanged.
+- **Test plan:** jsdom, the real rest functions. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-203: The muscle-sets ledger sees bodyweight work, or hides where it can't (audit M7)
+- **Why:** 47 programmed strength moves (Push-up, Chin-up, Split Squat…) and Back Squat have no `EXERCISE_MUSCLES` entry, and bodyweight sets never count. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M7`.
+- **Change:** Add the entries and count a bodyweight set when it has reps or a hold time; or hide the ledger on programs it doesn't cover. Decide by re-reading BL-20 when building.
+- **Acceptance criteria:**
+  1. A week of logged push-ups counts toward chest (or the ledger is hidden there).
+- **Test plan:** jsdom, the real `computeWeeklyMuscleSets`. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (derived view).
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-204: Hot Yoga's caution is stated as a caution (audit M8)
+- **Why:** Two lines state a ligament-injury mechanism that a 2025 review didn't find. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M8`.
+- **Change:** "Heat can make you feel more flexible than usual; stay inside your normal range."
+- **Acceptance criteria:**
+  1. Neither mechanism line remains.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-205: Bodybuilding's protein tip leads with the daily total (audit M9)
+- **Why:** "4-5 protein-containing meals beats one huge dose". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M9`.
+- **Change:** "Spread protein over 3–5 meals; total daily protein matters most."
+- **Acceptance criteria:**
+  1. The old line is gone.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-206: Pause Squat and Leg Press cues (audit M10)
+- **Why:** Pause Squat says "stretch-reflex crutch"; Leg Press cues 1 and 2 repeat each other. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M10`.
+- **Change:** "The bounce out of the bottom"; Leg Press cue 2: "Lower as deep as you can while your lower back stays on the pad."
+- **Acceptance criteria:**
+  1. Both cues changed; no duplicate cue on Leg Press.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `content-exercises.js`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-207: Rest-category quirks: L-sits, Dragon Flag, leg curls (audit M11)
+- **Why:** L-sit Hold, Tuck L-sit and Dragon Flag rest 45 s as mobility; Leg Curl, Seated and Sliding Leg Curl rest 120–150 s as compounds. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M11`.
+- **Change:** Name-level exceptions next to `RIR_NO_LABEL_NAME`: the holds 90–120 s, the curls 90 s.
+- **Acceptance criteria:**
+  1. Each named row gets its new rest; other rows unchanged.
+- **Test plan:** jsdom, the real rest functions; sabotage: drop one name. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-208: Mobility's overview promises range, not tissue change (audit M12)
+- **Why:** "Held long enough to change tissue". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M12`.
+- **Change:** "Held long enough to improve your range". (The report also notes the d4 Nordic Curl 3×5-8 could start at 2×3-5, without proposing it as the fix; left out unless the owner asks.)
+- **Acceptance criteria:**
+  1. The old phrase is gone.
+- **Test plan:** A content check. Re-verify the finding against the current code before building it.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-209: The 15 clinician questions join Dr. Samara's review (audit section 4)
+- **Why:** The audit raised 15 questions on the Medically Modified programs and Senior; the clinician decides them. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md section 4`.
+- **Change:** Add them to `REVIEW_QUESTIONS` in `tools/clinical/build-clinical-review.js`, keyed to their programs and days. No app change and no change to any clinical program content.
+- **Acceptance criteria:**
+  1. The generated review lists all 15, each under its program.
+  2. `index.html` and the content files are unchanged.
+- **Test plan:** Run the generator with `--check`; the existing clinical suite passes. Re-verify the finding against the current code before building it.
+- **Files:** `tools/clinical/build-clinical-review.js`.
+- **Stored data:** none.
+- **Status:** ready (owner 2026-12-24, relayed; tooling, no version bump).
