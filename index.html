@@ -7139,30 +7139,16 @@
     <div id="medicalNutrientBars" style="display:none"></div>
 
     <div class="expand-wrap" id="nutritionExpandWrap"><div>
-      <!-- v3.428: what you have eaten comes first, under the totals it adds up to;
-           adding and browsing follow. It sat below the whole food library. -->
-      <div class="section-label">Eaten</div>
-      <button class="reorder-btn" id="repeatYesterdayBtn" style="display:none; margin-bottom:10px;" aria-expanded="false" aria-controls="repeatYesterdayWrap">Repeat yesterday</button>
-      <!-- v3.575 (BL-19): on a day that has started, the button opens the prior day's items, each with its own Add. -->
-      <div class="expand-wrap" id="repeatYesterdayWrap"><div><div id="repeatYesterdayList" class="repeat-yesterday-list"></div></div></div>
-      <div class="food-log-list" id="foodLogList"></div>
-      <!-- v3.636 (BL-28): save the day's log as a meal, listed in My Foods. Hidden
-           while the log is empty (CSS :has, so renderFoodLog is unchanged). -->
-      <button type="button" class="reorder-btn save-meal-btn" id="saveMealBtn" aria-expanded="false" aria-controls="saveMealWrap">Save as meal</button>
-      <div class="expand-wrap" id="saveMealWrap"><div><div class="save-meal-form">
-        <input type="text" id="saveMealName" class="care-input" placeholder="Name it, e.g. Usual breakfast" aria-label="Meal name" maxlength="60">
-        <button type="button" class="save-btn" id="saveMealConfirm">Save meal</button>
-        <div class="status-msg" id="saveMealStatus" role="status"></div>
-      </div></div></div>
-
-      <div class="section-divider"></div>
+      <!-- v3.897 (UXR-3): on the phone "Add a food" comes first, under the day's numbers and
+           above Eaten (as the Duo leads with it). Unfolded, arrangeFoodForPosture puts the left
+           page back as it was: Eaten, then Photo, Barcode and Describe. -->
       <div class="section-label" id="foodAddLabel">Add a food</div>
       <input type="text" id="foodSearchInput" class="food-search-input" placeholder="Search any food or restaurant..." aria-label="Search any food or restaurant">
       <!-- v3.574 (BL-18): one-tap recent foods, while the search box is empty (renderFoodRecents). -->
       <div class="food-recents" id="foodRecents" role="group" aria-label="Recent foods" hidden></div>
       <div id="usdaKeySettingsSlot"></div>
 
-      <div class="quick-add-row">
+      <div class="quick-add-row" id="foodQuickAdd">
         <button class="quick-add-btn" id="photoLogBtn" aria-describedby="foodAiDisclosure"><span class="quick-add-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6.5h3l1.5-2h5L14 6.5h3v9H3z"/><circle cx="10" cy="10.8" r="3"/></svg></span>Photo</button>
         <button class="quick-add-btn" id="barcodeScanBtn"><span class="quick-add-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v10M5.5 5v10M8 5v10M11 5v10M13 5v10M15.5 5v10M17 5v10"/></svg></span>Barcode</button>
         <button class="quick-add-btn" id="describeFoodBtn" aria-describedby="foodAiDisclosure"><span class="quick-add-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5 5 12l7.5-7.5 2.5 2.5L7.5 14.5z"/><path d="M11 6l2.5 2.5"/></svg></span>Describe</button>
@@ -7192,6 +7178,24 @@
       <div id="barcodeResult"></div>
       <div id="describeFoodResult"></div>
       <div id="recipeFinderResult"></div>
+      <div class="section-divider" id="foodAddRule"></div>
+
+      <!-- v3.428: what you have eaten comes first, under the totals it adds up to;
+           adding and browsing follow. It sat below the whole food library. -->
+      <div class="section-label">Eaten</div>
+      <button class="reorder-btn" id="repeatYesterdayBtn" style="display:none; margin-bottom:10px;" aria-expanded="false" aria-controls="repeatYesterdayWrap">Repeat yesterday</button>
+      <!-- v3.575 (BL-19): on a day that has started, the button opens the prior day's items, each with its own Add. -->
+      <div class="expand-wrap" id="repeatYesterdayWrap"><div><div id="repeatYesterdayList" class="repeat-yesterday-list"></div></div></div>
+      <div class="food-log-list" id="foodLogList"></div>
+      <!-- v3.636 (BL-28): save the day's log as a meal, listed in My Foods. Hidden
+           while the log is empty (CSS :has, so renderFoodLog is unchanged). -->
+      <button type="button" class="reorder-btn save-meal-btn" id="saveMealBtn" aria-expanded="false" aria-controls="saveMealWrap">Save as meal</button>
+      <div class="expand-wrap" id="saveMealWrap"><div><div class="save-meal-form">
+        <input type="text" id="saveMealName" class="care-input" placeholder="Name it, e.g. Usual breakfast" aria-label="Meal name" maxlength="60">
+        <button type="button" class="save-btn" id="saveMealConfirm">Save meal</button>
+        <div class="status-msg" id="saveMealStatus" role="status"></div>
+      </div></div></div>
+
 
       <div class="section-divider"></div>
       <button class="reorder-btn" id="hideAvoidedToggle" style="display:none; margin-bottom:10px;">Hide foods that don't fit</button>
@@ -8605,7 +8609,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.896';
+const APP_VERSION = '3.897';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11170,6 +11174,9 @@ const WHATS_NEW = {
   ]},
   '3.896': { headline: 'Undo keeps clear of the lift name', points: [
     'The Undo message now treats the cover\'s lift name as a button to keep clear of, like Log set, so it can never sit over the swap.',
+  ]},
+  '3.897': { headline: 'Food search comes first', points: [
+    'On the phone, Add a food now sits right under the day\'s numbers, above Eaten, so the search box is in reach and what you type shows its results straight underneath.',
   ]},
 };
 
@@ -19201,11 +19208,37 @@ function arrangeFoodForPosture(){
       if(secondary) secondary.prepend(pane);
       else if(primary) primary.after(pane); else view.insertBefore(pane, view.firstChild);
     }
+    // v3.897 (UXR-3): the results go to the pane from the library's place, never from under the field.
+    const items = document.getElementById('foodItems');
+    if(items && items._libHome && !items._home && items.previousSibling !== items._libHome) items._libHome.after(items);
     nodes.forEach(n => { if(!n._home){ n._home = document.createComment('home:' + n.id); n.before(n._home); } pane.appendChild(n); });
+    // v3.897 (UXR-3): the phone leads with Add a food; unfolded, the left page keeps its own order,
+    // Eaten and then Photo, Barcode and Describe (with what they open), so they go back after Eaten.
+    const save = document.getElementById('saveMealWrap');
+    const rest = ['foodAddRule', 'foodQuickAdd', 'foodAiDisclosure', 'describeFoodForm', 'recipeFinderForm', 'photoLogInput',
+      'photoLogResult', 'mealSuggestions', 'barcodeResult', 'describeFoodResult', 'recipeFinderResult'].map(id => document.getElementById(id));
+    if(save && rest.every(Boolean)){
+      let at = save;
+      rest.forEach(n => { if(!n._home){ n._home = document.createComment('home:' + n.id); n.before(n._home); } at.after(n); at = n; });
+    }
   } else if(pane){
     nodes.forEach(n => { if(n._home) n._home.after(n); });
+    ['foodAddRule', 'foodQuickAdd', 'foodAiDisclosure', 'describeFoodForm', 'recipeFinderForm', 'photoLogInput', 'photoLogResult',
+      'mealSuggestions', 'barcodeResult', 'describeFoodResult', 'recipeFinderResult'].forEach(id => { const n = document.getElementById(id); if(n && n._home) n._home.after(n); });
     pane.remove();
+    if(typeof placeFoodResults === 'function') placeFoodResults(); // v3.897: a search still typed keeps its results under the field
   }
+}
+// v3.897 (UXR-3): on the phone, while a search is typed its results (#foodItems) follow the field
+// (under the recents row and the USDA slot), so they show above the fold and the keyboard;
+// with the box empty, #foodItems is the library's again, back below Eaten under the categories.
+// Moved, never rebuilt, as the Duo's pane moves it. Unfolded, the pane holds it: nothing to do.
+function placeFoodResults(){
+  const items = document.getElementById('foodItems'), slot = document.getElementById('usdaKeySettingsSlot');
+  if(!items || !slot || (typeof isOpenPosture === 'function' && isOpenPosture())) return;
+  if(!items._libHome){ items._libHome = document.createComment('home:foodItems-library'); items.before(items._libHome); }
+  if(typeof currentSearchTerm !== 'undefined' && currentSearchTerm){ if(slot.nextSibling !== items) slot.after(items); }
+  else if(items.previousSibling !== items._libHome) items._libHome.after(items);
 }
 // v3.794 (UX-110): unfolded, a split tab's two pages scroll as siblings. Every
 // node of the tab but its .split-primary (cards, and the marker comments other
@@ -49001,6 +49034,7 @@ document.getElementById('foodSearchInput').addEventListener('input', (e)=>{
   // v3.574 (BL-18): the recents row is for an empty search box only.
   const recentsEl = document.getElementById('foodRecents');
   if(recentsEl) recentsEl.hidden = !!currentSearchTerm || !foodRecents.length;
+  if(typeof placeFoodResults === 'function') placeFoodResults(); // v3.897 (UXR-3)
   clearTimeout(_foodSearchTimer);
   if(!currentSearchTerm){ renderFoodItems(); return; }
   _foodSearchTimer = setTimeout(renderFoodItems, 90);
