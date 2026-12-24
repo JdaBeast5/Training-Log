@@ -7093,8 +7093,9 @@
       <button class="switch-profile-btn" id="removeImportedBtn" hidden>Remove imported history</button>
       <div class="status-msg" id="verifyBackupStatus"></div>
       <div id="verifyBackupReport"></div>
-      <!-- v3.899 (BIZ-16): the privacy policy, a static page beside the app; a new tab, so the installed app keeps its place. -->
-      <a class="switch-profile-btn privacy-link" id="privacyPolicyLink" href="privacy.html" target="_blank" rel="noopener">Privacy policy</a>
+      <!-- v3.899 (BIZ-16): the privacy policy, a static page beside the app; a new tab, so the installed app keeps its place.
+           ?__diag=1: an older service worker passes it through instead of storing it as the app (sw.js). -->
+      <a class="switch-profile-btn privacy-link" id="privacyPolicyLink" href="privacy.html?__diag=1" target="_blank" rel="noopener">Privacy policy</a>
       <button class="switch-profile-btn" id="deleteAllDataBtn" style="color:var(--plate-red); border-color:rgba(255,69,58,0.3);"><svg width="1em" height="1em" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="7" x2="19" y2="7"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M7 7l1 12.2a1 1 0 0 0 1 .8h6a1 1 0 0 0 1-.8L17 7"/><line x1="10" y1="11" x2="10" y2="16"/><line x1="14" y1="11" x2="14" y2="16"/></svg> Delete all my data (this profile, permanently)</button>
       <div class="status-msg" id="deleteAllDataStatus"></div>
     </div></div>
@@ -39628,7 +39629,8 @@ function restAlertSink(){
 }
 async function scheduleRestNotification(){
   const native = restAlertSink();
-  if(native){ try{ if(restTimerEndsAt) await native.schedule(restTimerEndsAt); }catch(e){} return; }
+  // The old deadline goes first, as on the web path (an adjust reschedules); schedule() needn't replace.
+  if(native){ try{ await native.cancel(); if(restTimerEndsAt) await native.schedule(restTimerEndsAt); }catch(e){} return; }
   if(!restNotificationsSupported() || Notification.permission !== 'granted') return;
   if(!restTimerEndsAt) return;
   const reg = await swReg();
@@ -60630,7 +60632,9 @@ async function runDiagnostics(){
   ]);
 
   let buildRow;
-  if(!build.ok){
+  if(build.ok && build.detail){ // v3.900 (BL-170, review): the store app's "not used" says so
+    buildRow = diagRow('Build freshness', {ok:true, detail:`${build.detail} (v${APP_VERSION})`});
+  } else if(!build.ok){
     buildRow = diagRow('Build freshness', {ok:false, reason:build.reason});
   } else if(build.stale){
     // The failure this whole panel exists to surface.
@@ -62775,10 +62779,6 @@ bootMark('scriptEnd');
   // numbers in input fields, and a silent reload between two sets would discard
   // whatever was typed and not yet committed. The update waits for a tap.
   function showUpdateBanner(worker){
-    // v3.899 (BIZ-16, review): until the update activates, the old worker controls this page and
-    // would store the policy (a navigation) as the app's shell; its ?__diag pass-through keeps it out.
-    const policy = document.getElementById('privacyPolicyLink');
-    if(policy) policy.setAttribute('href', 'privacy.html?__diag=1');
     const rail = document.getElementById('appBannerRail');
     const el = document.getElementById('updateBanner');
     if(!rail || !el || el.innerHTML) return;
