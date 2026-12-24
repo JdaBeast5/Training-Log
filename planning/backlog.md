@@ -10194,7 +10194,7 @@ The owner's answers after reading the coordinator's Android and iOS plan: **Andr
 - **Stored data:** none.
 - **Status:** ready (owner 2026-12-23, relayed). Roadmap slot 97s. Build before BL-169's criterion 5, or build BL-169 with its sink check written against this item's function.
 
-### BL-171: Bring your data: the store app's first screen offers the web app's backup
+### BL-171: Bring your data: the store app's first screen offers the web app's backup — **done (v3.903, PR #547)**
 - **Why:** the store app runs on its own origin, so a log kept in the web app doesn't carry over by itself. The backup already moves it (Export my data, then Import backup), but a new store-app user wouldn't know to look for it.
 - **Change:**
   - In the store app (BL-170's `isStoreApp()`) with no history (no logged set and no imported history), the quick start's first step offers **"Bring your data from the web app"**, with one line under it: "In the web app, Settings, Export my data, then choose the file here."

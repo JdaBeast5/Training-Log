@@ -8613,7 +8613,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.902';
+const APP_VERSION = '3.903';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11197,6 +11197,9 @@ const WHATS_NEW = {
   '3.902': { headline: 'Steadier checks', points: [
     'A check behind the grocery list and My Supplements waits for each result instead of a fixed pause (no visible change).',
   ]},
+  '3.903': { headline: 'Bring your data to the store app', points: [
+    'In the Android app, the first screen offers to bring your log from the web app: export it there in Settings, then choose the file. Nothing changes in the browser.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12610,6 +12613,48 @@ function renderQuickStartStep(i){
       + `<button type="button" class="user-pick-btn quick-start-own" id="quickStartOwn"><span class="quick-start-own-text"><span>I have my own routine</span>`
       + `<span class="quick-start-own-sub">Build it in a minute, or bring it from Strong or Hevy</span></span>${RB_CHEVRON}</button>`);
     document.getElementById('quickStartOwn').addEventListener('click', () => openRoutineBuilder('firstrun'));
+    // v3.903 (BL-171): in the store app (its own storage, so a web-app log doesn't carry over), the
+    // first run offers the web app's backup, through the existing import (same checks, same restore).
+    // Its messages land in Settings' status line, so this screen shows them too.
+    if(typeof isStoreApp === 'function' && isStoreApp()){
+      box.insertAdjacentHTML('beforeend', `<button type="button" class="user-pick-btn quick-start-own" id="quickStartBringData"><span class="quick-start-own-text"><span>Bring your data from the web app</span>`
+        + `<span class="quick-start-own-sub">In the web app, Settings, Export my data, then choose the file here</span></span>${RB_CHEVRON}</button>`
+        + `<div class="status-msg" id="quickStartImportStatus" role="status"></div>`);
+      // Only with no history yet: nothing logged, and no Strong or Hevy history imported (a restore
+      // replaces everything, so it isn't offered over either).
+      (async () => {
+        let has = false;
+        try{ has = (await importedKeys()).length > 0; }catch(e){}
+        try{ const r = await window.storage.get('activity-dates'); const d = r && r.value ? JSON.parse(r.value) : []; if(Array.isArray(d) && d.length) has = true; }catch(e){}
+        if(has){ ['quickStartBringData', 'quickStartImportStatus'].forEach(id => { const el = document.getElementById(id); if(el) el.remove(); }); }
+      })();
+      document.getElementById('quickStartBringData').addEventListener('click', () => {
+        const input = document.getElementById('importDataInput'), src = document.getElementById('importDataStatus');
+        // While the import works (its in-progress messages end in "…") this screen's choices wait, so
+        // nothing interrupts a restore; they come back if it stops without reloading (a bad file, No).
+        const lock = on => { const q = document.getElementById('quickStart'); if(q) q.querySelectorAll('button').forEach(b => { b.disabled = on; }); };
+        if(src && !src._quickStartMirror){
+          src._quickStartMirror = new MutationObserver(() => {
+            const o = document.getElementById('quickStartImportStatus');
+            if(!o) return;
+            o.textContent = src.textContent;
+            lock(/…\s*$/.test(src.textContent));
+          });
+          src._quickStartMirror.observe(src, {childList: true, characterData: true, subtree: true});
+        }
+        // A file chosen: the session's "just created" marker goes, so the reload after a restore
+        // doesn't ask the quick start again over the restored data.
+        if(input && !input._quickStartPick){
+          input._quickStartPick = true;
+          input.addEventListener('change', () => {
+            if(!document.getElementById('quickStartBringData') || !input.files || !input.files.length) return;
+            try{ sessionStorage.removeItem(NEW_PROFILE_SESSION_KEY); }catch(e){}
+            lock(true);
+          }, true);
+        }
+        input.click();
+      });
+    }
   }
   const first = box.querySelector('button');
   if(first) try{ first.focus({preventScroll: true}); }catch(e){}
