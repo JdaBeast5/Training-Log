@@ -10154,7 +10154,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 
 The owner's answers after reading the coordinator's Android and iOS plan: **Android first**, then iOS. iOS builds will use **a rented cloud Mac** ("No, rent a cloud Mac"). The Apple developer account **waits for the LLC**, and Play stays personal for now (D9(f)). These three items are `index.html` (and, for BL-169, `sw.js`) work only. The Capacitor shell (`android/`, `capacitor.config.json`, `stage-www.sh`, the `@capacitor/*` packages) stays out of the loop's scope. Each item is its own PR. Roadmap slots 97r, 97s and 97t, after the launch pages.
 
-### BL-169: The rest-timer alert, hardened and tested, and ready for the store app
+### BL-169: The rest-timer alert, hardened and tested, and ready for the store app — **done (v3.901, PR #545)**
 - **Why:** the owner wants a real alert when rest ends with the screen locked or the app in the background. **Most of it already exists** (`restNotificationsSupported`, `requestRestNotifications`, `scheduleRestNotification`, `fireRestNotificationNow`, about index.html 39538–39660, and `sw.js`'s `notificationclick`):
   - The permission is asked from the rest panel's own button (`#restTimerNotifyRow`), at first use, never on launch. If it's blocked, a note says how to turn it back on.
   - On Chromium with Notification Triggers (`TimestampTrigger`), the alert is scheduled with the browser, so it fires on a locked screen.

@@ -70,9 +70,14 @@ test('BL-169 criterion 1: no permission prompt at launch; one tap on the rest pa
     startRestTimer(90); await new Promise(r => setTimeout(r, 100));
     refreshRestNotifyControls();
     const row = document.getElementById('restTimerNotifyRow'), rowShown = !row.hidden;
+    // review: the panel, expanded, is measured again when the row goes and the note comes
+    const timer = document.getElementById('restTimer'); timer.classList.add('expanded'); applyRestTimerExpandHeight();
+    const hBefore = parseFloat(timer.style.getPropertyValue('--rest-timer-expand-h') || getComputedStyle(timer).getPropertyValue('--rest-timer-expand-h'));
     document.getElementById('restTimerNotifyBtn').click(); await new Promise(r => setTimeout(r, 200));
     const note = document.getElementById('restTimerNotifyNote');
-    return {atBoot, rowShown, asks: window.__perm.asks, rowAfter: !row.hidden, note: note.hidden ? '' : note.textContent};
+    const hAfter = parseFloat(timer.style.getPropertyValue('--rest-timer-expand-h') || getComputedStyle(timer).getPropertyValue('--rest-timer-expand-h'));
+    const inner = document.querySelector('#restTimerPanel > div');
+    return {atBoot, rowShown, asks: window.__perm.asks, rowAfter: !row.hidden, note: note.hidden ? '' : note.textContent, hBefore, hAfter, fits: !!inner && hAfter >= inner.scrollHeight - 1};
   }));
   console.log('    ' + JSON.stringify(r));
   assert.strictEqual(r.atBoot, 0, 'nothing asked while the app starts');
@@ -80,6 +85,7 @@ test('BL-169 criterion 1: no permission prompt at launch; one tap on the rest pa
   assert.strictEqual(r.asks, 1, 'asked once, from the tap');
   assert.strictEqual(r.rowAfter, false, 'decided: the button goes');
   assert.match(r.note, /when you next open the app/, 'no scheduling ahead here: the panel says what to expect, once');
+  assert.ok(r.hAfter > r.hBefore && r.fits, 'the expanded panel is measured again and fits the note: ' + JSON.stringify({b: r.hBefore, a: r.hAfter, fits: r.fits}));
   assert.deepStrictEqual(r.errors, []);
 });
 test('BL-169 criterion 2: with permission, the alert shows once, with its tag, when rest ends while the app is hidden, and not when it\'s in front', async (assert)=>{
