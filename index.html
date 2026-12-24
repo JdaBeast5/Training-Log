@@ -39620,7 +39620,8 @@ function restAlertSink(){
 }
 async function scheduleRestNotification(){
   const native = restAlertSink();
-  if(native){ try{ if(restTimerEndsAt) await native.schedule(restTimerEndsAt); }catch(e){} return; }
+  // The old deadline goes first, as on the web path (an adjust reschedules); schedule() needn't replace.
+  if(native){ try{ await native.cancel(); if(restTimerEndsAt) await native.schedule(restTimerEndsAt); }catch(e){} return; }
   if(!restNotificationsSupported() || Notification.permission !== 'granted') return;
   if(!restTimerEndsAt) return;
   const reg = await swReg();
@@ -60622,7 +60623,9 @@ async function runDiagnostics(){
   ]);
 
   let buildRow;
-  if(!build.ok){
+  if(build.ok && build.detail){ // v3.900 (BL-170, review): the store app's "not used" says so
+    buildRow = diagRow('Build freshness', {ok:true, detail:`${build.detail} (v${APP_VERSION})`});
+  } else if(!build.ok){
     buildRow = diagRow('Build freshness', {ok:false, reason:build.reason});
   } else if(build.stale){
     // The failure this whole panel exists to surface.

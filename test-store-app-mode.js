@@ -79,7 +79,9 @@ test('BL-170 criterion 1: in a browser (no Capacitor, or one that says it isn\'t
 });
 test('BL-170 criterion 2: in the store app, no service worker, no install hint, no update banner, and Diagnostics says its website checks don\'t apply', async (assert)=>{
   const r = await app('native', async page => ({...(await probe(page)),
-    hint: await page.evaluate(() => getInstallHintInsight()), banner: await page.evaluate(() => !!document.querySelector('#updateBanner.active, .update-banner.active'))}));
+    hint: await page.evaluate(() => getInstallHintInsight()),
+    row: await page.evaluate(async () => { await runDiagnostics(); const rows = [...document.querySelectorAll('#diagnosticsOutput .diag-row, #diagOutput .diag-row, .diag-row')]; const r = rows.find(x => /Build freshness/.test(x.textContent)); return r ? r.textContent.replace(/\s+/g, ' ').trim() : null; }),
+    banner: await page.evaluate(() => !!document.querySelector('#updateBanner.active, .update-banner.active'))}));
   console.log('    ' + JSON.stringify(r));
   assert.strictEqual(r.store, true, 'anchor: the store app');
   assert.strictEqual(r.registers, 0, 'sw.js is never registered');
@@ -89,6 +91,7 @@ test('BL-170 criterion 2: in the store app, no service worker, no install hint, 
   assert.strictEqual(r.banner, false, 'no update banner');
   assert.ok(r.sw.ok && /store app/.test(r.sw.detail), 'service-worker check: not used in the store app');
   assert.ok(r.fresh.ok && /store app/.test(r.fresh.detail), 'freshness check: not used in the store app');
+  assert.ok(r.row && /Not used in the store app/.test(r.row) && !/undefined/.test(r.row), 'the rendered row says so (no "vundefined"): ' + r.row);
   assert.strictEqual(r.webAlerts, false, 'the web alert path is off (no worker to show it)');
   assert.deepStrictEqual(r.errors, []);
 });
@@ -97,12 +100,18 @@ test('BL-170 criterion 3: the rest alert goes to the shell\'s own sink when it p
     const sink = !!restAlertSink();
     startRestTimer(90); await new Promise(r => setTimeout(r, 100));
     const endsAt = restTimerEndsAt;
+    // review: an adjust cancels the old deadline before scheduling the new one
+    window.__alerts.length = 0;
+    document.querySelector('.rt-adjust[data-delta="30"]').click(); await new Promise(r => setTimeout(r, 100));
+    const adjust = window.__alerts.slice(), endsAt2 = restTimerEndsAt;
+    window.__alerts.length = 0;
     document.getElementById('restTimerClose').click(); await new Promise(r => setTimeout(r, 100));
-    return {sink, endsAt, alerts: window.__alerts};
+    return {sink, endsAt, endsAt2, adjust, alerts: window.__alerts};
   }));
   console.log('    ' + JSON.stringify(r));
   assert.strictEqual(r.sink, true, 'anchor: the native sink');
-  assert.ok(r.alerts.some(a => a[0] === 'schedule' && a[1] === r.endsAt), 'scheduled for the deadline');
+  assert.ok(r.endsAt2 > r.endsAt, 'anchor: +30 s moved the deadline');
+  assert.deepStrictEqual(r.adjust, [['cancel'], ['schedule', r.endsAt2]], 'an adjust: the old alert cancelled, then the new deadline scheduled');
   assert.ok(r.alerts.some(a => a[0] === 'cancel'), 'cancelled when the timer closes');
 });
 run();
