@@ -192,7 +192,7 @@
 // background/border/gradient rgba() literals (red/green/orange/teal/purple).
 // Purely internal (same computed colors); doesn't touch this file directly,
 // but the version still has to move.
-const VERSION = '3.898';
+const VERSION = '3.899';
 const CACHE = 'training-log-v' + VERSION;
 
 // index.html is the entire app; the rest is shell metadata. Everything else the
@@ -239,6 +239,7 @@ const PRECACHE_OPTIONAL = [
   './fonts/geist-latin-wght-normal.woff2',
   './fonts/geist-mono-latin-wght-normal.woff2',
   './fonts/archivo-latin-wdth-wght-v1.woff2',
+  './privacy.html', // v3.899 (BIZ-16): readable offline from Settings
 ];
 
 // v3.514: the 3D exercise demos (v3.513) were removed, owner's call. Their
@@ -330,6 +331,24 @@ self.addEventListener('fetch', (event)=>{
   // v3.858 (ENG-4): the content files go network-first with the shell, so online
   // the shell and its content always come from the same deploy (cache-first read
   // them from the old build's cache while an update waited).
+  // v3.899 (BIZ-16): the privacy policy is a page of its own, not the shell. Network-first into
+  // its own entry, offline its own copy: it's never stored as (or served instead of) index.html.
+  if(/\/privacy\.html$/.test(url.pathname)){
+    event.respondWith((async ()=>{
+      try{
+        const fresh = await fetch(req);
+        if(fresh && fresh.ok){ const cache = await caches.open(CACHE); cache.put('./privacy.html', fresh.clone()); }
+        return fresh;
+      }catch(e){
+        const cache = await caches.open(CACHE);
+        return (await cache.match('./privacy.html', {ignoreSearch:true})) || new Response(
+          'The privacy policy is offline right now. Reconnect once to read it.',
+          {status:503, headers:{'Content-Type':'text/plain; charset=utf-8'}}
+        );
+      }
+    })());
+    return;
+  }
   const isContent = /\/content-[a-z]+\.js$/.test(url.pathname);
   const isShell = req.mode === 'navigate' ||
                   url.pathname.endsWith('/') ||

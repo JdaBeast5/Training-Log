@@ -22,3 +22,4 @@ Already logging in a Safari tab on iPhone or iPad? There the home-screen copy ke
 - **The barcode scanner** downloads its scanning library from jsDelivr (or unpkg if that fails) when you open it.
 - **AI features are optional and use your own key.** They only run if you add your own Anthropic API key in Settings (AI Features Setup), and then send the request to Anthropic with that key.
 - **Links you tap** (form videos on YouTube, recipe searches, study citations) open in your browser like any other link.
+- **The full privacy policy** is [privacy.html](privacy.html): every service the app contacts, when, and what it sends.
