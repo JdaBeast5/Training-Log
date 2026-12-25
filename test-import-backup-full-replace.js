@@ -63,7 +63,7 @@ function baseGlobals(seedStore, seedPhotoIds){
     function getTodayKey(){ return '2026-06-15'; }
     var location = { reload: ()=>{ __reloaded = true; } };
     var __reloaded = false;
-    var __statusEl = {textContent: ''};
+    var __statusEl = {textContent: '', classList: {add(){}, remove(){}, toggle(){}, contains(){ return false; }}}; /* v3.907 (BL-172): the handler sets .warn */
     var document = { getElementById: (id)=> __statusEl };
 
     ${extractFunction(src, 'isApiKeyStorageKey')}

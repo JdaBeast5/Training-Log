@@ -10238,7 +10238,7 @@ The owner's answers after reading the coordinator's Android and iOS plan: **Andr
 ## Review fixes, 2026-12-24 (QA click-through and exercise re-audit)
 Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 and a tooling note) and `planning/reviews/exercise-audit-2026-12-24.md` (audit, S1–M12 and 15 clinician questions). **Owner answers, 2026-12-24 (relayed by the coordinator):** QA "Fix all 8"; audit "Fix all 23", meaning every finding except the three that change stored data or history keys (BL-186, BL-189, BL-199). Of those three, the owner said "Both, I'll Go in builder": each is prepared, then built only after his own Go in the builder session, with a reminder to export a backup first. The clinician questions go into the review (BL-209), with no change to clinical program content. **Build order:** QA F1 and F2, then audit S1 and S2, then the rest in card order. One PR each. Each finding is re-verified against the current code before it's built. The reports' screenshot and script paths are in another container and aren't in the repo. **Counting note:** the audit's table says 26 findings (11 minor), but it lists 12 minor (M1–M12), and W3 has a history-safe part (a, BL-185) and a stored-data part (b, BL-186). These cards build every history-safe part.
 
-### BL-172: The restore's failure message is readable, in the warning colour (QA F1)
+### BL-172: The restore's failure message is readable, in the warning colour (QA F1) — **done (v3.907, PR #554)**
 - **Why:** `#importDataStatus` is a `.status-msg` fixed at 16 px, so ENG-1's quota message (64–80 px of text) runs under the next button, hiding "Don't log or change anything yet…". It is also green, the success colour. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F1`.
 - **Change:** `#importDataStatus{height:auto; min-height:16px;}` beside the `#archiveWeekStatus` rule. The import handler sets `.warn` on its failure and error branches and clears it at the start.
 - **Acceptance criteria:**
@@ -10248,6 +10248,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 1.
+- **Built v3.907 (PR #554):** re-verified against v3.906 first. `#importDataStatus` and the store app's mirror (`#quickStartImportStatus`, BL-171, which showed the same clipped message) grow to fit. The import handler clears `.warn` at the start and sets it on the quota or failed-items branch and on the three file errors (not JSON, not a backup, no data). The mirror copies the class. "Nothing was changed." stays neutral. Test: `test-restore-status-layout.js` (5, Chromium at 320 and 390 px with test-restore-quota.js's quota stub).
 
 ### BL-173: While resting, +30 s and Skip rest sit above the tab bar at every height (QA F2)
 - **Why:** At 701–843 px tall (375×812 and similar phones) both rest actions sit under the tab bar; UX-112's reorder only runs at 700 px and below. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F2`.
