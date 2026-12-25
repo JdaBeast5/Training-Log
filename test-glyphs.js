@@ -226,7 +226,7 @@ test('REAL invocation (v3.425): every celebration names a drawn icon; the banner
   const { runJsdom } = require('./testHelpers.js');
   const { window } = runJsdom('<div id="celebrateBanner"><div id="celebrateIcon"></div><div id="celebrateText"></div><div id="celebrateSub"></div><button id="celebrateShareBtn"></button></div>',
     'window.spawnConfetti = ()=>{}; window.celebrateTimeout = null; window.shareCelebrationCard = ()=>{};',
-    [...ICON_CHUNKS, 'var celebrateTimeout = null;', extractFunction(src, 'triggerCelebration'), extractFunction(src, 'sheetCoversBanner') /* v3.919 (BL-177) */, "triggerCelebration('trophy', 'New PR!', 'Bench', true);"]);
+    [...ICON_CHUNKS, 'var celebrateTimeout = null;', extractFunction(src, 'triggerCelebration'), extractFunction(src, 'sheetCoversBanner') /* v3.921 (BL-177) */, "triggerCelebration('trophy', 'New PR!', 'Bench', true);"]);
   const svg = window.document.querySelector('#celebrateIcon svg');
   assert.ok(svg, 'a drawn icon');
   assert.strictEqual(window.document.getElementById('celebrateIcon').textContent, '');

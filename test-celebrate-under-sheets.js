@@ -1,5 +1,5 @@
 'use strict';
-// v3.919 (BL-177, QA F6, 2026-12-24): the streak banner (z-index 150) covered
+// v3.921 (BL-177, QA F6, 2026-12-24): the streak banner (z-index 150) covered
 // the Settings sheet (120) for its 5 s. It now sits at 110: under every
 // sheet, over the content and the tab bar. Real app in Chromium; the real
 // triggerCelebration, then elementFromPoint at the banner's centre.
