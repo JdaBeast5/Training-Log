@@ -66,7 +66,7 @@ function globalsFor(isDistance){
     // Not what this file is testing (see test-backdating-rest-timer-
     // suppression.js for that) — stubbed false so save()'s real call to the
     // real isBackdating() doesn't throw ReferenceError.
-    window.isBackdating = ()=> false;
+    window.isBackdating = ()=> false; window.isLiveSessionDay = ()=> true; /* v3.910 (BL-174) */
     window.__restCalls = 0;
     window.startRestTimer = ()=>{ window.__restCalls++; };
     window.__activityCalls = 0;

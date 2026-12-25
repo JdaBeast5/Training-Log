@@ -10262,7 +10262,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
 - **Built v3.908 (PR #555):** re-verified on v3.907. UX-112's rule (the next set's steppers after +30 s and Skip rest while resting) now applies up to 900 px tall instead of 700. Two review findings shaped this. First, dropping the condition entirely would have moved the rest buttons off Log's place on tall phones, against UX-67. Second, the report's 860 px misses the iPhone safe area: the tab bar grows and the cover shrinks by about 34 px, so the overflow starts near 880 px (a 402 × 874 iPhone 16 Pro). Chromium can't emulate the inset, so 874 and 900 are in the sweep. A third review finding: the set chips and a Care caution also move after the rest buttons in that range, so a caution of a few lines can't push them down. In Chromium, which has no safe area, the buttons fitted even without that change; the test guards the order. Test: `test-rest-actions-above-tabbar.js` (13, Chromium: a height sweep, 932/956 unchanged, and a caution at 812/844/900).
 
-### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3)
+### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3) — **done (v3.910, PR #558)**
 - **Why:** After midnight `isBackdating()` is true, so no set starts a rest timer, while the date bar still reads "Today" because nothing re-renders it at the rollover. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F3`.
 - **Change:** A live-session check for the rest gates only (`!isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1))`), and `refreshOnResume` calls `renderLogDateBar()` whenever the date moved. v3.861's keep-the-start-day rule is unchanged.
 - **Acceptance criteria:**
@@ -10273,6 +10273,12 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Built v3.910 (PR #558):** re-verified on v3.909.
+  - `isLiveSessionDay()` is true for today, or for yesterday while the date still follows the session and the clock is before 04:00 (the cut-off is a review fix: an app left open all the next day isn't live).
+  - Five gates use it instead of `isBackdating()`: interval start, the cover's rest and drop offer, the set row's rest, `saveExSet`'s rest recording, and the PR celebration (a review fix; the finish sheet reads `selectedLogDate`, so a live session's records belong there).
+  - `refreshOnResume` redraws the date bar whenever the date moved.
+  - **Test:** `test-past-midnight-rest.js` (5, Chromium with Playwright's clock, New York). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function.
+  - **Not covered:** a session that never hides keeps "Today" on the bar past midnight until something redraws it (no event fires); the rest timer is right either way.
 
 ### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4)
 - **Why:** At 320 and 360 px the done chips read "✓ 18…": the lifter can't read what they logged. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F4`.
@@ -10350,7 +10356,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - swaps marked `homePool` pass BL-111's home-pool check, so on Bodyweight, Calisthenics and Hybrid nothing is offered that v3.906 didn't offer.
   - **Tests:** `test-audit-region-flags.js` (9). `test-region-override.js`: 69 overrides, with the snapshot and the list pin updated. `test-handstand-wrist-flag.js`: Pike now flags the wrist. The `SUB_*` lists in 15 suites gain the two new constants.
 
-### BL-182: Depth Jumps come with their landing drill (audit S2) — **done (v3.910, PR #557)**
+### BL-182: Depth Jumps come with their landing drill (audit S2) — **done (v3.911, PR #557)**
 - **Why:** Athletic d4 (all variants) and Skimboarding d6 prescribe Depth Jump, whose cue says to do Drop Landing for the first 4 weeks, but neither day has that row. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S2`.
 - **Change:** Append Drop Landing (stick it) 3×5 to Athletic d4 (every variant) and Skimboarding d6. In a program's first 4 weeks, a render-time note on the Depth Jump row: "Weeks 1–4: do the Drop Landing at the end of today instead of this." No reordering.
 - **Acceptance criteria:**
@@ -10361,14 +10367,12 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none (appends and a render-time note).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 4 (safety).
-- **Built v3.910 (PR #557):** re-verified on v3.909, with a scan of every day in `programs`, every `*_STYLES` and `PROGRAM_DAY_COUNT_VARIANTS`. 20 days carry Depth Jump. **18** had no Drop Landing: the audit's two, plus every day-count variant of Athletic, Skimboarding, Wakeboarding and Kite.
-  - **Drill:** Drop Landing (stick it) 3×5 is appended to all 18. They're appended, so no row moves; built-in rows key by authored position (BL-74).
-  - **Note:** `withDepthJumpEarlyNote(renderExercises, mesoWeek, fullExercises)` puts the weeks 1–4 note on the Depth Jump row when the planned day has the drill. A review fix covers a shorter session that trimmed the drill: the note then names it in full. A row's own note is kept.
+- **Built v3.911 (PR #557), as a name-keyed row (owner, 2026-12-25, typed in the builder session: "Name-keyed row", asked twice, the second time knowing the History gap below).**
+  - **First build, withdrawn:** it appended Drop Landing to 18 days in the program tables. The audit named 2; a scan of programs, every `*_STYLES` and `PROGRAM_DAY_COUNT_VARIANTS` found 18. A later review found that this shifted the focus and custom rows' `__srcIndex`, which their saved edits (`exOverrides`) are keyed by.
+  - **Now:** `withLandingDrill` adds Drop Landing (stick it) 3×5 at render time, after the program, focus and custom rows, on any day with Depth Jump and no drill. It's keyed `a-` by name (as the bonus accessory), so no table, position or key changes. It can't be edited (no `__srcIndex`, like the bonus accessories).
+  - **Note:** `withDepthJumpEarlyNote(renderExercises, mesoWeek, fullExercises)` puts the weeks 1–4 note on the Depth Jump row; a session trimmed for time names the drill in full.
+  - **Known gap:** like every name-keyed row, its sets show as "last time" on the row but not in History, records or the CSV export; BL-210 covers that for all of them.
   - **Test:** `test-depth-jump-landing.js` (5).
-  - **Pins updated:**
-    - `test-watersports-program` (the variants now hold 10 Drop Landings);
-    - `test-athletic-metrics` (Athletic d4's ground contacts go from 56 to 71, landings included);
-    - `test-bodyweight-rebuild` (without the new rows the hash is still v3.787's, so nothing else changed).
 
 ### BL-183: In RPE mode, a heavy row's label and badge agree (audit W1)
 - **Why:** Week 4 shows "2–3 RIR (last set 1–2)" on the row and "RPE 9, about 1 rep left" on the badge. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W1`.
@@ -10650,3 +10654,13 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `tools/clinical/build-clinical-review.js`.
 - **Stored data:** none.
 - **Status:** ready (owner 2026-12-24, relayed; tooling, no version bump).
+
+### BL-210: Sets on name-keyed rows reach History, records, volume and the CSV
+- **Why:** found while building BL-182 (2026-12-25). Since BL-72, rows that aren't part of a program's own list are keyed by name: custom exercises added to a program day (`c-`), body-goal focus rows (`f-`), the bonus accessory and BL-182's landing drill (`a-`). `parseExKey` resolves only numeric slots, and `readExCorpus` drops any key it can't resolve. So sets logged on those rows show as "last time" on the row (`getExLog`), but never in History, the PR timeline, weekly volume, the muscle ledger or the CSV export. Verified with the real `parseExKey`: `ex:strength:d1:a-lateral-raise` and `ex:…:c-…` both return null. No test asserts otherwise.
+- **Change (to design):** teach `parseExKey` (or `readExCorpus`) to resolve a name key to its exercise. For `c-`, use the day's custom list; for `f-`, the focus list; for `a-`, the accessory pool or the landing drill. Those sets then join the corpus like any row.
+- **Acceptance criteria:** a set logged on each kind of name-keyed row appears in History for its date, in the PR timeline when it's a record, and in the CSV export. Numeric slots are unchanged.
+- **Test plan:** jsdom with the real `parseExKey` and `readExCorpus` over a store holding one set per key kind. **Sabotage:** drop the new branch and each kind disappears again.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (reads only).
+- **Status:** needs-owner (raised 2026-12-25 with BL-182; the owner chose "card the gap"). Not slotted.
+

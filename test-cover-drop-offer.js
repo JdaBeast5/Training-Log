@@ -51,7 +51,7 @@ const ENGINE_FNS = ['cycleWeekOf', 'targetRpeForWeek', 'rpeTargetFor', 'rpeTarge
 const UI_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag', 'commitSet',
   'setSheetWeightStep', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'setSheetExercise', 'dropSetCue', 'suggestDropWeight',
   'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow', 'buildDropRowsHtml', 'recommendNextSet',
-  'findNextSetRow', 'readSetLogger', 'logUpNext', 'setCoverAdjust', 'isBackdating',
+  'findNextSetRow', 'readSetLogger', 'logUpNext', 'setCoverAdjust', 'isBackdating', 'isLiveSessionDay' /* v3.910 (BL-174) */,
   'startRestTimer', 'restRemainingSeconds', 'formatTimer',
   'coverDropKey', 'isCoverDropRow', 'renderCoverDrop', 'checkCoverDropStillValid', 'endCoverDrop', 'noteSetForCoverDrop', 'holdRestForDrop', 'logCoverDrop',
   'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock'];

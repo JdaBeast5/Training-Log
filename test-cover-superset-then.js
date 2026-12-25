@@ -112,7 +112,7 @@ const GLOBALS = `
   // Not what this file is testing (see test-backdating-rest-timer-
   // suppression.js for that) — stubbed false so save()'s real call to the
   // real isBackdating() doesn't throw ReferenceError.
-  window.isBackdating = ()=> false;
+  window.isBackdating = ()=> false; window.isLiveSessionDay = ()=> true; /* v3.910 (BL-174) */
   window.__restCalls = 0;
   window.__rests = []; window.startRestTimer = (s, why)=>{ window.__restCalls++; window.__rests.push([s, why]); };
   window.__gymCalls = 0;
