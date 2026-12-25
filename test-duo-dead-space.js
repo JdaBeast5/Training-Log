@@ -125,6 +125,7 @@ const STATE = () => {
     coverBar: shown(document.querySelector('#upNext .cover-bar')), pageBar: shown(document.getElementById('exerciseDetailBar')),
     coverMinH: getComputedStyle(document.getElementById('upNext')).minHeight,
     title: document.getElementById('upNextLift').textContent.trim(),
+    lastRow: Math.max(...[...document.getElementById('upNext').children].filter(shown).map(c => c.getBoundingClientRect().bottom)),
   };
 };
 const rows = chips => [...new Set(chips.map(c => Math.round(c.top)))].length;
@@ -207,7 +208,9 @@ test('criterion 4: held upright, the cover runs edge to edge with its text on th
   assert.ok(s.lift.left > 30, 'not at the screen\'s edge');
   assert.strictEqual(s.chips.length, 7, 'anchor: Bench\'s seven');
   assert.strictEqual(rows(s.chips), 2, 'seven chips: six and one');
-  assert.ok(s.cover.height <= 640.5 || s.cover.bottom - s.band.bottom <= 19, `the cover ends at its band or at 640 (${s.cover.height}, band ends ${s.band.bottom}, cover ${s.cover.bottom})`);
+  // 2026-12-25 (v3.916, UX-128): upright on the Duo, Log is the top page's last
+  // row and the chips follow under the fold, so the cover ends at its last row.
+  assert.ok(s.cover.height <= 640.5 || s.cover.bottom - s.lastRow <= 19, `the cover ends at its last row or at 640 (${s.cover.height}, last row ends ${s.lastRow}, cover ${s.cover.bottom})`);
   assert.ok(s.then.top < s.H - 34 - 60, `Rest of session starts on screen, over the tab bar (${s.then.top})`);
   await tickLifts(page, 2);
   await settle(page);

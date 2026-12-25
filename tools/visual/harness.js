@@ -662,8 +662,8 @@ async function duoGeometry(page, state){
     // 4. No visible text within 50vw +/- band (D3): each element's own text
     // nodes, measured as glyph boxes, cut by their clipping ancestors.
     const lo = crease - band, hi = crease + band, hits = [];
-    if(portrait) add(4, 'no text across the crease', 'n/a', `held upright: the fold runs across at y ${r1(crease)}`);
-    else{
+    // Held upright (UX-128) the fold runs across: the same test on y.
+    {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for(let n = walker.nextNode(); n; n = walker.nextNode()){
@@ -674,14 +674,15 @@ async function duoGeometry(page, state){
       if(cs.visibility === 'hidden') continue;
       range.selectNodeContents(n);
       for(const rc of range.getClientRects()){
-        if(rc.width < 2 || rc.height < 2 || rc.right <= lo || rc.left >= hi) continue;
+        const a0 = portrait ? rc.top : rc.left, a1 = portrait ? rc.bottom : rc.right;
+        if(rc.width < 2 || rc.height < 2 || a1 <= lo || a0 >= hi) continue;
         const v = clipped(el, rc);
-        if(!v || v.right <= lo || v.left >= hi || !opaque(el)) continue;
-        hits.push(`"${n.nodeValue.trim().slice(0, 24)}" ${r1(v.left)}-${r1(v.right)} @y${r1(v.top)}`);
+        if(!v || (portrait ? v.bottom : v.right) <= lo || (portrait ? v.top : v.left) >= hi || !opaque(el)) continue;
+        hits.push(portrait ? `"${n.nodeValue.trim().slice(0, 24)}" y${r1(v.top)}-${r1(v.bottom)} @x${r1(v.left)}` : `"${n.nodeValue.trim().slice(0, 24)}" ${r1(v.left)}-${r1(v.right)} @y${r1(v.top)}`);
         break;
       }
     }
-    add(4, `no text across the crease (${r1(lo)}-${r1(hi)})`, hits.length ? 'FAIL' : 'ok',
+    add(4, `no text across the crease (${portrait ? 'y ' : ''}${r1(lo)}-${r1(hi)})`, hits.length ? 'FAIL' : 'ok',
       hits.length ? `${hits.length} text box(es): ${hits.slice(0, 4).join('; ')}${hits.length > 4 ? '; ...' : ''}` : 'none');
     }
     // 5. Today: Log set on screen, no pane scrolled (D5).
@@ -1359,7 +1360,7 @@ const GROUP_TITLES = {
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
-  duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-8. Last two rows: held upright, ${DUO_PORT.width}×${DUO_PORT.height}, insets ${DUO_PORT.insets.top} / 0 / ${DUO_PORT.insets.bottom} / 0 (inferred), the fold across at 50vh.`,
+  duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-8. Last two rows: held upright, ${DUO_PORT.width}×${DUO_PORT.height}, insets ${DUO_PORT.insets.top} / 0 / ${DUO_PORT.insets.bottom} / 0 (inferred), the fold across at 50vh (check 4 on y).`,
   tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search, the profile switcher, and the rest and undo pills, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
