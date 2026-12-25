@@ -576,22 +576,30 @@ function buildDuoStates(){
   // v3.854 (UX-90): the finish sheet and the weekly recap as their two-page spread.
   both(th => `finish-${th}-duo`, { view: 'today', finish: true });
   both(th => `recap-${th}-duo`, { view: 'today', recap: true, storage: { ...SEEN_MILESTONE, 'week-streak-last-celebrated': '8' } });
+  // v3.923 (UX-129): Settings, docked to the right page.
+  both(th => `settings-${th}-duo`, { view: 'today', settings: true });
   // Held upright (DUO_PORT): Today ready and resting.
   const port = { size: 'duo-port', insets: DUO_PORT.insets, portrait: true };
   both(th => `port-today-${th}-duo`, { view: 'today', ...port });
   both(th => `port-rest-${th}-duo`, { view: 'today', rest: true, ...port });
+  both(th => `port-settings-${th}-duo`, { view: 'today', settings: true, ...port }); // v3.923 (UX-129): the bottom page
   return states;
 }
 
 // A --duo state is shot as the screen opens: the page and every pane at the top
 // (check 5 is "with no pane scroll"; a set logged on the cover can leave the
 // left pane scrolled by a timing-dependent amount, so the shot differed run to run).
-async function runDuoStep(page){
+async function runDuoStep(page, state = {}){
   await settle(page);
   await page.evaluate(() => {
     window.scrollTo(0, 0);
     for(const el of document.querySelectorAll('.wrap > .posture-split, .posture-split > .split-primary')) el.scrollTop = 0;
   });
+  if(state.settings){ // v3.923 (UX-129): Settings, docked to a page
+    await page.click('#settingsCog');
+    await page.waitForSelector('#settingsOverlay.active', { timeout: 10000 });
+    await page.waitForTimeout(500); // the sheet's 420 ms rise
+  }
 }
 
 // The geometry report, measured in the page after the shot (it reads, never
@@ -1253,7 +1261,7 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       }
       if(state.group === 'today') await runTodayStep(page, state);
       if(state.group === 'tabs') await runTabsStep(page, state);
-      if(state.group === 'duo') await runDuoStep(page);
+      if(state.group === 'duo') await runDuoStep(page, state);
       if(state.group === 'toast') (run.toastChecks = run.toastChecks || []).push(await runToastStep(page, state));
       if(state.step) await runStoreStep(page, state);
       await settle(page);
