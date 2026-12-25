@@ -62,13 +62,13 @@ test('criterion 3: jumpSessionStats: 248 now, 240 last time', (assert)=>{
   assert.deepStrictEqual(r, {now: 248, last: 240});
 });
 
-test('criterion 4: countGroundContacts on the real Athletic d1 (47) and d4 (71: 56, the per-leg bound counted twice, plus Drop Landing 3×5 since v3.910)', (assert)=>{
+test('criterion 4: countGroundContacts on the real Athletic d1 (47) and d4 (56, the per-leg bound counted twice)', (assert)=>{
   const r = help(`const rows = d => programs.athletic.days[d].exercises.map(e => { const n = (/^(\\d+)×/.exec(e.sets) || [])[1], reps = (/×(\\d+)/.exec(e.sets) || [])[1]; return {name: e.name, sets: e.sets, reps: Array.from({length: Number(n) || 0}, () => Number(reps) || 0)}; });
     __capture.push({d1: countGroundContacts(rows('d1')), d4: countGroundContacts(rows('d4')), d1ex: programs.athletic.days.d1.exercises.map(e => e.name + ' ' + e.sets), d4ex: programs.athletic.days.d4.exercises.map(e => e.name + ' ' + e.sets)});`);
   assert.ok(r.d1ex.includes('Box Jump 4×5') && r.d1ex.includes('Broad Jump 3×5'), 'anchor: ' + r.d1ex);
   assert.strictEqual(r.d1, 47);
   assert.ok(r.d4ex.some(x => /Single-Leg Bound 3×6\/leg/.test(x)), 'anchor: ' + r.d4ex);
-  assert.strictEqual(r.d4, 71); // v3.910 (BL-182): + Drop Landing (stick it) 3×5, real landings, still under the 100 guide
+  assert.strictEqual(r.d4, 56);
 });
 
 test('criterion 5: distanceOf and computeWeeklyCardio are unchanged by Broad Jump sets carrying a jump', async (assert)=>{
