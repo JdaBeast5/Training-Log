@@ -16,7 +16,7 @@
 //
 // Sabotage: return zeros instead of reading the inset probe and criterion 1 fails.
 //
-// v3.915 (UX-127, owner on the Duo 2026-12-25): the paint test. Real
+// v3.919 (UX-127, owner on the Duo 2026-12-25): the paint test. Real
 // readViewportHeights, describeViewportHeights and showPaintTest too; the
 // height probes' boxes are stubbed by unit (jsdom has no layout). Criteria 7-9.
 // Sabotage: drop showPaintTest's html class and criterion 8 fails.
@@ -41,7 +41,7 @@ function page({viewport = true, orientation = true, posture = true} = {}){
   w.__queries = [];
   def(w, 'matchMedia', q => { w.__queries.push(q); return {matches: posture && q !== '(horizontal-viewport-segments: 2)'}; });
   const realCS = w.getComputedStyle.bind(w);
-  // The Duo held sideways: the page 587 tall, 100lvh 669 (v3.915, UX-127).
+  // The Duo held sideways: the page 587 tall, 100lvh 669 (v3.919, UX-127).
   const H = {svh: 587, lvh: 669, dvh: 587};
   const realRect = w.HTMLElement.prototype.getBoundingClientRect;
   w.HTMLElement.prototype.getBoundingClientRect = function(){ return this.classList.contains('diag-height-probe') ? {top: 0, left: 0, width: 0, height: H[this.dataset.unit], right: 0, bottom: H[this.dataset.unit]} : realRect.call(this); };
@@ -127,7 +127,7 @@ test('criterion 6: nothing is written to storage through criteria 1-5', async (a
   assert.strictEqual(w.__writes, 0);
 });
 
-// v3.915 (UX-127): the heights, in the Screen row and on the paint test.
+// v3.919 (UX-127): the heights, in the Screen row and on the paint test.
 test('criterion 7: the Screen row names innerHeight, the visual viewport, 100svh, 100lvh, 100dvh and how the app was opened; no probe is left', (assert)=>{
   const w = page();
   const r = w.checkScreen();

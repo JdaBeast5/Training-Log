@@ -72,7 +72,7 @@ const FIXED_ALLOWED = {
   'backdating jump-back (only while backdating)': ['.today-fab'],
   'page-level, not a control': ['body.scroll-locked', 'body.gym-mode::after', 'body.gym-finishing::after'],
   // 2026-12-01 (v3.717, UX-92): Diagnostics' crease guide, drawn for 10 s on request, pointer-events:none.
-  // 2026-12-25 (v3.915, UX-127): and the paint test's layer, the same way.
+  // 2026-12-25 (v3.919, UX-127): and the paint test's layer, the same way.
   'diagnostic overlay (10 s, untappable)': ['.crease-guide', '.paint-test-layer'],
   // 2026-12-01 (v3.723, UX-82): unfolded only, the header's buttons are the rail's top and foot (the tab bar is the rail).
   // 2026-12-07 (v3.745, UX-74): the routine builder is a full-screen overlay, like the picker it opens from.
