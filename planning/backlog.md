@@ -10351,7 +10351,8 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - Reload now is unchanged.
   - Tests: `test-update-banner-same-build.js` (4: Chromium with the real worker, both criteria plus Reload now; jsdom for no answer and a double call; the `sw.js` handler). `test-app-banners`, `test-whats-new` and the visual harness await the now-async banner.
   - Copy only: the banner's layout is unchanged, and the harness shows the "Update ready" state (its stand-in worker doesn't answer).
-### BL-180: The visual harness's warm-up step points at Log (QA tooling note)
+
+### BL-180: The visual harness's warm-up step points at Log (QA tooling note) — **done (tooling, PR #570)**
 - **Why:** `node tools/visual/harness.js --toast` fails `toast-warmup-done-*`: `#coverWarmupDone` has been hidden since v3.792. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md Tooling note`.
 - **Change:** Point the state's step at `#upNextLog`. Dev tooling only.
 - **Acceptance criteria:**
@@ -10360,6 +10361,8 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `tools/visual/`.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed; tooling, no app change, no version bump).
+
+- **Built (tooling, no version bump; PR #570):** re-verified on v3.923. `toast-warmup-done-*` taps `#upNextLog`. `--toast` before: 3 FAIL (`no #coverWarmupDone on screen`, at 320, 375 and 402). After: all 18 states ok; at the warm-up the pill is up and the cover's 22–23 controls are clear.
 
 ### BL-181: Programmed moves flag the joints they load (audit S1) — **done (v3.909, PR #556)**
 - **Why:** Battle Ropes, Burpees, Mountain Climbers, Pike Push-up, Sun Salutations and others miss the shoulder or wrist they load, so a resting area shows no caution. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S1`.
