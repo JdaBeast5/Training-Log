@@ -1195,7 +1195,15 @@
   /* v3.797 (UX-112): resting on a short screen, the next set's steppers come
      after +30 s / Skip rest (as UX-80 does unfolded), so the rest controls stay
      clear of the tab bar; the steppers are a short scroll below. */
-  @media (max-height: 700px){ .cover.is-resting .cover-steppers{order:4;} }
+  /* v3.908 (BL-173, QA F2): up to 900 px tall (was 700). Between 701 and 843
+     px the steppers pushed both rest buttons under the tab bar (375 x 812),
+     and at 844 they cleared it by 2 px with no safe area. On an iPhone the
+     tab bar grows and the cover shrinks by the ~34 px home-indicator inset,
+     so the overflow starts near 880 px (a 402 x 874 iPhone 16 Pro); 900
+     covers it. Taller screens keep UX-67's band: the rest buttons where Log was.
+     The set chips and a Care caution follow too (review: a caution of a few
+     lines above the band could still push it under the tab bar). */
+  @media (max-height: 900px){ .cover.is-resting .cover-steppers, .cover.is-resting .cover-chips, .cover.is-resting .cover-caution{order:4;} }
   /* v3.656 (UX-62, owner C+ 2026-11-24): the warm-up step, one line above Log
      in the cover's ink (under it on a screen 700 px tall or less: v3.793, UX-109). Done ticks it (the chip's own handler, with Undo);
      Skip hides the ramp for today. The big number and Log stay the working set. */
@@ -8638,7 +8646,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.907';
+const APP_VERSION = '3.908';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11235,6 +11243,8 @@ const WHATS_NEW = {
     'Groundwork for a later, optional extra, not switched on yet. Everything that\'s free stays free, and nothing in the app changes.',
   ]},  '3.907': { headline: 'A restore that goes wrong says so', points: [
     'If restoring a backup fails, for example because the device is full, the whole message now shows, in the warning colour, with what to do next. Before, part of it was hidden under the next button.',
+  ]},  '3.908': { headline: 'Rest controls in reach on every phone', points: [
+    'While you rest, +30 s and Skip rest now sit above the tab bar on every screen height, with the next set\'s weight and reps just below them. On many phones they were hidden under the tab bar.',
   ]},
 };
 
