@@ -10350,7 +10350,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - swaps marked `homePool` pass BL-111's home-pool check, so on Bodyweight, Calisthenics and Hybrid nothing is offered that v3.906 didn't offer.
   - **Tests:** `test-audit-region-flags.js` (9). `test-region-override.js`: 69 overrides, with the snapshot and the list pin updated. `test-handstand-wrist-flag.js`: Pike now flags the wrist. The `SUB_*` lists in 15 suites gain the two new constants.
 
-### BL-182: Depth Jumps come with their landing drill (audit S2) — **v3.910 (PR #557) withdrawn by the v3.911 hotfix (PR #559): needs the owner's decision**
+### BL-182: Depth Jumps come with their landing drill (audit S2) — **v3.910 (PR #557) withdrawn by the v3.911 hotfix (PR #560): needs the owner's decision**
 - **Why:** Athletic d4 (all variants) and Skimboarding d6 prescribe Depth Jump, whose cue says to do Drop Landing for the first 4 weeks, but neither day has that row. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S2`.
 - **Change:** Append Drop Landing (stick it) 3×5 to Athletic d4 (every variant) and Skimboarding d6. In a program's first 4 weeks, a render-time note on the Depth Jump row: "Weeks 1–4: do the Drop Landing at the end of today instead of this." No reordering.
 - **Acceptance criteria:**
@@ -10369,7 +10369,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
     - `test-watersports-program` (the variants now hold 10 Drop Landings);
     - `test-athletic-metrics` (Athletic d4's ground contacts go from 56 to 71, landings included);
     - `test-bodyweight-rebuild` (without the new rows the hash is still v3.787's, so nothing else changed).
-- **Withdrawn (2026-12-25, v3.911 hotfix, PR #559).** #557 was merged at its first head (the table appends) after I had made it a draft. A later review had found that appending to the program tables shifts the focus and custom rows' `__srcIndex`, which their saved edits (`exOverrides`) are keyed by, so those edits were ignored on the 18 days. The hotfix removes the 18 rows (the tables are exactly as at v3.909) and keeps the weeks 1–4 note, which shows only where a drill row exists (the two BL-36 days).
+- **Withdrawn (2026-12-25, v3.911 hotfix, PR #560).** #557 was merged at its first head (the table appends) after I had made it a draft. A later review had found that appending to the program tables shifts the focus and custom rows' `__srcIndex`, which their saved edits (`exOverrides`) are keyed by, so those edits were ignored on the 18 days. The hotfix removes the 18 rows (the tables are exactly as at v3.909) and keeps the weeks 1–4 note, which shows only where a drill row exists (the two BL-36 days).
   - **Data written while v3.910 was live** (from 03:19 UTC): Drop Landing sets logged on the 18 days, and edits saved to their custom rows, are kept in storage but hidden after the hotfix. Recovering them would need a migration (the owner's Go), only if he trained those days in that window.
   - **Next design, the owner's call:** (a) a migration plus table appends; (b) the name-keyed row (work in progress on `claude/auto-bl-182`, which hit six more interactions: superset render, ticks stored by index, trimming, notes on user rows, no remove path); (c) in weeks 1–4 the Depth Jump row itself becomes Drop Landing 3×5, as its cue says (no new row; to be verified).
 
