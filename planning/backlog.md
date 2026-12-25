@@ -10736,7 +10736,8 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
   - The Screen readout adds "fold N (50lvh) · screen/2 N".
   - Harness: `DUO_PORT` is 669x869 with `foldPx` 475.5 injected as `--fold-y`, and the crease check and the contact sheet's line use it. Before the fix, at the real fold: 4 FAIL (+30 s / Skip rest, the Settings header across the crease). After: 18/18 ok.
   - Tests: `test-fold-y.js` (6: jsdom `--fold-at`/`--fold-push` from 475.5, the guide at 475.5, the fallback, sabotage back to `innerHeight / 2`, CSSOM; Chromium at 669x869: Log ends at 463.5, Settings' top is 487.5, the guide at 475.5). `test-diagnostics-screen` (the readout) and `test-coach-header-button` (two new fixed rules, named) updated.
-  - Still to check on the device: the owner's crease-guide photo upright.
+  - The owner reported that opening Settings shifted the page (the Duo session's photos). `syncFoldAcross` keeps its last result while `body.scroll-locked` is on, because iOS reports another viewport under the lock. The unlock re-measures. The jsdom check: toggling the lock leaves `fold-fits`, `--fold-push` and `--fold-at` unchanged (sabotage: without the guard, it fails).
+  - Still to check on the device: the owner's crease-guide photo upright, and that opening Settings no longer moves the cover.
 
 ### UX-131: Upright Today: two pages, no stripe; the fold is the gap between them — S–M
 - **Problem:** the 24pt `--ground` stripe across the cover reads as an odd split. In dark mode it fuses with the Log bar into one black "T", and a 73pt sliver of cover colour under it changes colour again into Rest of session.

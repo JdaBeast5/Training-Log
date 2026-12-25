@@ -74,7 +74,10 @@ function upright(fns = FNS, probeH = 475.5){
   window.HTMLElement.prototype.getBoundingClientRect = function(){
     if(this.id === 'foldProbe') return rect(0, probeH);
     if(this.id === 'upNext') return rect(100, 500);
-    if(this.classList.contains('cover-log')) return rect(244, 56);
+    if(this.classList.contains('cover-log')){ // as laid out: pushed down by --fold-push once the card fits
+      const card = this.parentNode, push = card.classList.contains('fold-fits') ? (parseFloat(card.style.getPropertyValue('--fold-push')) || 0) : 0;
+      return rect(244 + push, 56);
+    }
     return rect(0, 0);
   };
   window.HTMLElement.prototype.getClientRects = function(){ return [this.getBoundingClientRect()]; };
@@ -92,6 +95,25 @@ test('jsdom: syncFoldAcross places the top page against the glass\'s fold (475.5
   assert.strictEqual(w.document.querySelectorAll('#foldProbe').length, 1, 'one probe');
   w.syncFoldAcross();
   assert.strictEqual(w.document.querySelectorAll('#foldProbe').length, 1, 'still one after a second call');
+});
+
+test('jsdom: toggling scroll-locked (a sheet opening and closing) leaves fold-fits, --fold-push and --fold-at as they were', assert => {
+  const w = upright();
+  w.syncFoldAcross();
+  const card = w.document.getElementById('upNext');
+  const snap = () => ({fits: card.classList.contains('fold-fits'), push: card.style.getPropertyValue('--fold-push'), at: card.style.getPropertyValue('--fold-at')});
+  const before = snap();
+  assert.ok(before.fits, 'anchor: it fits before the sheet opens');
+  // Locked, the page is position:fixed at -scrollY and iOS measures another viewport: the band reads 60px lower.
+  w.document.body.classList.add('scroll-locked');
+  const real = w.HTMLElement.prototype.getBoundingClientRect;
+  w.HTMLElement.prototype.getBoundingClientRect = function(){ const r = real.call(this); return this.classList.contains('cover-log') ? {...r, top: r.top + 60, bottom: r.bottom + 60} : r; };
+  w.syncFoldAcross();
+  assert.deepStrictEqual(snap(), before, 'while locked, unchanged');
+  w.HTMLElement.prototype.getBoundingClientRect = real;
+  w.document.body.classList.remove('scroll-locked');
+  w.syncFoldAcross();
+  assert.deepStrictEqual(snap(), before, 'unlocked again, the same');
 });
 
 test('jsdom: showCreaseGuide draws the solid line at 475.5, with the pages\' edges 12 either side', assert => {

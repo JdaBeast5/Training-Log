@@ -51812,6 +51812,11 @@ function syncFoldAcross(){
   const on = !!(window.matchMedia && window.matchMedia(FOLD_ACROSS_QUERY).matches);
   body.classList.toggle('fold-across', on);
   if(!card) return;
+  // v3.925 (UX-130): an open sheet pins the page (body.scroll-locked, position:fixed),
+  // and iOS then reports another viewport: re-measuring there flipped the cover to
+  // fold-fits behind Settings. While locked, the last result stands; the unlock's
+  // class change re-measures once the scroll is restored.
+  if(body.classList.contains('scroll-locked')) return;
   const band = card.querySelector('.cover-log');
   let fits = false, push = 0, at = 0, tail = false;
   if(on && !card.hidden && body.classList.contains('today-cover') && band && band.getClientRects().length){
