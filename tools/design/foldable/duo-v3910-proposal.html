@@ -1,0 +1,55 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#1b1b1d;color:#eee;font:13px/1.35 -apple-system,Helvetica,Arial,sans-serif;padding:24px;width:1640px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#aaa;margin:0 0 18px}
+.row{display:flex;gap:40px;align-items:flex-start}
+.col h2{font-size:15px;margin:0 0 8px}
+.dev{position:relative;background:#050505;border:2px solid #444;border-radius:18px;overflow:hidden}
+.z{position:absolute;box-sizing:border-box;border-radius:10px;padding:8px;font-size:12px}
+.lbl{font-weight:700;font-size:12px;margin-bottom:4px}
+.cover{background:#8e1f1a;color:#f3d9d6}
+.card{background:#1f1f22;border:1px solid #333;color:#ddd}
+.sheet{background:#2a2a30;border:2px solid #7fb3ff;color:#dfe9ff}
+.rail{background:#0c0c0c;border-right:1px solid #333;border-radius:0;color:#999}
+.status{background:repeating-linear-gradient(45deg,#222 0 6px,#2c2c2c 6px 12px);border-radius:0;color:#888}
+.lost{background:repeating-linear-gradient(-45deg,#3a1030 0 6px,#200a1c 6px 12px);border-radius:0;color:#e9a6d8}
+.crease{position:absolute;background:rgba(0,220,255,.12);border:1px dashed #00dcff}
+.creaseline{position:absolute;background:#00dcff}
+.big{font:800 46px/1 Helvetica;color:#ddd}
+.chip{display:inline-block;border:1.5px dashed #f3d9d6;border-radius:6px;padding:3px 9px;margin-right:4px}
+.btn{background:#0a0a0a;color:#eee;border-radius:7px;padding:6px 10px;display:inline-block;margin:6px 6px 6px 0}
+.tab{background:#0c0c0c;border-top:1px solid #333;border-radius:0;color:#999;display:flex;justify-content:space-around;align-items:center}
+ul{margin:4px 0 0 16px;padding:0} .notes{width:430px;color:#ccc} .notes li{margin-bottom:6px}
+.ok{color:#8fe388}.no{color:#ff8a80}
+</style></head><body>
+<h1>Platestep on the iPhone Duo unfolded: a proposal (not built)</h1>
+<p class="sub">To scale, 0.62×. Cyan is the fold (12pt band each side). Pink is the 82pt under the page that Safari doesn't give it (951×587 measured, glass 951×669). Blue is a sheet docked to one page.</p>
+<div class="row">
+<div class="col"><h2>A. Held landscape (951×587): two pages side by side</h2>
+<div class="dev" style="width:590px;height:415px">
+ <div class="z rail" style="left:0;top:0;width:45px;height:364px">rail</div>
+ <div class="z status" style="left:538px;top:0;width:52px;height:364px;font-size:10px">clock<br>column<br>84pt</div>
+ <div class="z lost" style="left:0;top:364px;width:590px;height:51px">82pt under the page: a paint test in Diagnostics decides if it's reachable</div>
+ <div class="crease" style="left:287px;top:0;width:15px;height:364px"></div><div class="creaseline" style="left:294.5px;top:0;width:1px;height:364px"></div>
+ <div class="z" style="left:52px;top:8px;width:230px;height:52px;color:#bbb"><div style="font-size:10px">Jason · Recomp goal</div><div style="font:800 24px Helvetica;color:#eee">Today <span style="font-size:11px;color:#999">‹ Today ›</span></div></div>
+ <div class="z cover" style="left:52px;top:64px;width:230px;height:292px"><div class="lbl">Compact cover: the whole card fits</div>Squat + Legs · Set 1 of 5<div class="big">5 <span style="font-size:14px">reps</span></div><span class="btn">Enter weight</span><span class="btn">⚙</span><br><span class="chip">×5</span><span class="chip">×5</span><span class="chip">×5</span><span class="chip">×5</span><div style="margin-top:8px;font-size:11px">Runs to the page's foot: no 58pt reserve for a tab bar that moved to the rail</div></div>
+ <div class="z card" style="left:302px;top:8px;width:236px;height:150px"><div class="lbl">The lift</div>Squat · cues · Watch · Prop it up</div>
+ <div class="z card" style="left:302px;top:166px;width:236px;height:190px"><div class="lbl">What's next (fills the right page)</div>Rest timer docks here<br>Next: Romanian deadlift 3×8<br>Then: Leg press · Calf raise<br>Today's volume so far</div>
+ <div class="z sheet" style="left:302px;top:60px;width:236px;height:296px;opacity:.93"><div class="lbl">Settings, docked to the right page</div>Done sits at the page's top right, clear of the clock column. Never crosses the fold; the session on the left stays in view.</div>
+</div></div>
+<div class="col"><h2>B. Held portrait (669×~870): top page / bottom page</h2>
+<div class="dev" style="width:415px;height:590px">
+ <div class="z status" style="left:0;top:0;width:415px;height:37px">clock (inset top)</div>
+ <div class="z lost" style="left:0;top:539px;width:415px;height:51px">82pt under the page (same probe)</div>
+ <div class="crease" style="left:0;top:287px;width:415px;height:15px"></div><div class="creaseline" style="left:0;top:294.5px;width:415px;height:1px"></div>
+ <div class="z cover" style="left:10px;top:42px;width:395px;height:240px"><div class="lbl">Top page: the set to log</div>‹ Today › · Squat + Legs · Set 1 of 5<div class="big">5 <span style="font-size:14px">reps</span></div><span class="btn">Enter weight</span><span class="chip">×5</span><span class="chip">×5</span><span class="chip">×5</span><span class="chip">×5</span></div>
+ <div class="z card" style="left:10px;top:307px;width:395px;height:192px"><div class="lbl">Bottom page: the lift, then what's next</div>Cues · Watch · rest timer · next exercises</div>
+ <div class="z sheet" style="left:10px;top:319px;width:395px;height:180px;opacity:.93"><div class="lbl">Sheets dock to the bottom page</div>Settings, the set editor, Coach. The set you're logging stays on the top page.</div>
+ <div class="z tab" style="left:0;top:503px;width:415px;height:36px">Today · Food · Progress · History · More</div>
+</div></div>
+<div class="notes"><h2>Live v3.910 today (measured)</h2><ul>
+<li class="no">Settings is a 400pt corner card pinned 14pt from the top-right corner. It ignores the clock column, so Done sits under the clock (landscape), and it crosses the fold (portrait). It's the only sheet never docked to a page.</li>
+<li class="no">Landscape: the left page keeps 58pt at its foot for a bottom bar that moved to the rail, so the cover is clipped (chips cut, no rounded foot; the harness's Log-set check fails at 587).</li>
+<li class="no">Portrait: the phone layout stretched to 640pt wide, so the chips wrap 2×2 and the fold (side to side, about halfway down) runs through the "5 reps" row. The crease guide draws a vertical line there, which isn't where the fold is.</li>
+<li class="no">Both: Safari gives the page 951×587, not 951×669, leaving an 82pt band under it. Nothing the page draws reaches it, as far as we can tell.</li>
+</ul></div>
+</div></body></html>

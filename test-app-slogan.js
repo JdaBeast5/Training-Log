@@ -111,11 +111,14 @@ test('UX-84 criterion 1: in the open block the .app-footer rule sets no height, 
   const block = CSS.replace(/\/\*[\s\S]*?\*\//g, '');
   const sums = block.match(/100cqh[^;]*/g) || [];  // every 100cqh is in the open block (the tab is its size container)
   // 2026-12-08 (v3.794, UX-110): + the right page's own height (100cqh, no footer term), so 5 -> 6.
-  assert.strictEqual(sums.length, 6, 'the six pane sums (the left pane and Coach, then both again under the header, the cover, and the right page)');
+  // 2026-12-25 (v3.912, UX-126): + Today's left page, the cover alone, to the home
+  // indicator's line (--open-foot); the cover's own sum moved to it too. 6 -> 7.
+  assert.strictEqual(sums.length, 7, 'the seven pane sums (the left pane and Coach, then both again under the header, the cover and Today\'s left page, and the right page)');
   assert.ok(sums.includes('100cqh'), 'the right page is the tab\'s height, nothing added');
   for(const s of sums){
     assert.doesNotMatch(s, /safe-area-inset-bottom/, s);
     if(s === '100cqh') continue; // the right page: its last row is the coach button's room (UX-110)
+    if(/--open-foot/.test(s)){ assert.match(s, /var\(--open-head-h\) - var\(--open-foot\)\)?$/, s); continue; } // UX-126: Today's cover page
     assert.match(s, /var\(--above-bar\) - 12px/, s);
   }
 });
