@@ -10262,7 +10262,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
 - **Built v3.908 (PR #555):** re-verified on v3.907. UX-112's rule (the next set's steppers after +30 s and Skip rest while resting) now applies up to 900 px tall instead of 700. Two review findings shaped this. First, dropping the condition entirely would have moved the rest buttons off Log's place on tall phones, against UX-67. Second, the report's 860 px misses the iPhone safe area: the tab bar grows and the cover shrinks by about 34 px, so the overflow starts near 880 px (a 402 × 874 iPhone 16 Pro). Chromium can't emulate the inset, so 874 and 900 are in the sweep. A third review finding: the set chips and a Care caution also move after the rest buttons in that range, so a caution of a few lines can't push them down. In Chromium, which has no safe area, the buttons fitted even without that change; the test guards the order. Test: `test-rest-actions-above-tabbar.js` (13, Chromium: a height sweep, 932/956 unchanged, and a caution at 812/844/900).
 
-### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3) — **done (v3.910, PR #558)**
+### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3) — **done (v3.914, PR #558)**
 - **Why:** After midnight `isBackdating()` is true, so no set starts a rest timer, while the date bar still reads "Today" because nothing re-renders it at the rollover. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F3`.
 - **Change:** A live-session check for the rest gates only (`!isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1))`), and `refreshOnResume` calls `renderLogDateBar()` whenever the date moved. v3.861's keep-the-start-day rule is unchanged.
 - **Acceptance criteria:**
@@ -10273,7 +10273,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
-- **Built v3.910 (PR #558):** re-verified on v3.909.
+- **Built v3.914 (PR #558):** re-verified on v3.909.
   - `isLiveSessionDay()` is true for today, or for yesterday while the date still follows the session and the clock is before 04:00 (the cut-off is a review fix: an app left open all the next day isn't live).
   - Five gates use it instead of `isBackdating()`: interval start, the cover's rest and drop offer, the set row's rest, `saveExSet`'s rest recording, and the PR celebration (a review fix; the finish sheet reads `selectedLogDate`, so a live session's records belong there).
   - `refreshOnResume` redraws the date bar whenever the date moved.
@@ -10356,7 +10356,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - swaps marked `homePool` pass BL-111's home-pool check, so on Bodyweight, Calisthenics and Hybrid nothing is offered that v3.906 didn't offer.
   - **Tests:** `test-audit-region-flags.js` (9). `test-region-override.js`: 69 overrides, with the snapshot and the list pin updated. `test-handstand-wrist-flag.js`: Pike now flags the wrist. The `SUB_*` lists in 15 suites gain the two new constants.
 
-### BL-182: Depth Jumps come with their landing drill (audit S2)
+### BL-182: Depth Jumps come with their landing drill (audit S2) — **v3.910 (PR #557) withdrawn by the v3.913 hotfix (PR #560): needs the owner's decision**
 - **Why:** Athletic d4 (all variants) and Skimboarding d6 prescribe Depth Jump, whose cue says to do Drop Landing for the first 4 weeks, but neither day has that row. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S2`.
 - **Change:** Append Drop Landing (stick it) 3×5 to Athletic d4 (every variant) and Skimboarding d6. In a program's first 4 weeks, a render-time note on the Depth Jump row: "Weeks 1–4: do the Drop Landing at the end of today instead of this." No reordering.
 - **Acceptance criteria:**
@@ -10367,9 +10367,17 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none (appends and a render-time note).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 4 (safety).
-- **Paused (2026-12-25): built in PR #557, now a draft.** The append isn't history-safe on these days. Saved row edits (`exOverrides`) are keyed by `__srcIndex` over the program's rows, then focus rows, then custom rows. Appending Drop Landing shifts every focus and custom row by one on the 18 days, so their saved edits are dropped as stale. Also, before BL-72 the new index could hold another row's unstamped history (BL-39 and BL-40 added `legacySlotOwners` entries for this). Two ways forward, the owner's choice:
-  - (a) a `SCHEMA_VERSION` migration that shifts the override keys at or after the new index by +1 on those days and adds `legacySlotOwners` entries, as BL-39 and BL-40 did. This changes stored data: it needs his own Go in the builder session, after a backup reminder;
-  - (b) render the drill as an added row keyed by its name (like the accumulated accessory's `a-` key), so nothing shifts and no stored data changes. This adds a new slot kind.
+- **Built v3.910 (PR #557):** re-verified on v3.909, with a scan of every day in `programs`, every `*_STYLES` and `PROGRAM_DAY_COUNT_VARIANTS`. 20 days carry Depth Jump. **18** had no Drop Landing: the audit's two, plus every day-count variant of Athletic, Skimboarding, Wakeboarding and Kite.
+  - **Drill:** Drop Landing (stick it) 3×5 is appended to all 18. They're appended, so no row moves; built-in rows key by authored position (BL-74).
+  - **Note:** `withDepthJumpEarlyNote(renderExercises, mesoWeek, fullExercises)` puts the weeks 1–4 note on the Depth Jump row when the planned day has the drill. A review fix covers a shorter session that trimmed the drill: the note then names it in full. A row's own note is kept.
+  - **Test:** `test-depth-jump-landing.js` (5).
+  - **Pins updated:**
+    - `test-watersports-program` (the variants now hold 10 Drop Landings);
+    - `test-athletic-metrics` (Athletic d4's ground contacts go from 56 to 71, landings included);
+    - `test-bodyweight-rebuild` (without the new rows the hash is still v3.787's, so nothing else changed).
+- **Withdrawn (2026-12-25, v3.913 hotfix, PR #560).** #557 was merged at its first head (the table appends) after I had made it a draft. A later review had found that appending to the program tables shifts the focus and custom rows' `__srcIndex`, which their saved edits (`exOverrides`) are keyed by, so those edits were ignored on the 18 days. The hotfix removes the 18 rows (the tables are exactly as at v3.909) and keeps the weeks 1–4 note, which shows only where a drill row exists (the two BL-36 days).
+  - **Data written while v3.910 was live** (from 03:19 UTC): Drop Landing sets logged on the 18 days, and edits saved to their custom rows, are kept in storage but hidden after the hotfix. Recovering them would need a migration (the owner's Go), only if he trained those days in that window.
+  - **Next design, the owner's call:** (a) a migration plus table appends; (b) the name-keyed row (work in progress on `claude/auto-bl-182`, which hit six more interactions: superset render, ticks stored by index, trimming, notes on user rows, no remove path); (c) in weeks 1–4 the Depth Jump row itself becomes Drop Landing 3×5, as its cue says (no new row; to be verified).
 
 ### BL-183: In RPE mode, a heavy row's label and badge agree (audit W1)
 - **Why:** Week 4 shows "2–3 RIR (last set 1–2)" on the row and "RPE 9, about 1 rep left" on the badge. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W1`.

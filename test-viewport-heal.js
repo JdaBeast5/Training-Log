@@ -185,15 +185,19 @@ test('unfolded, the two pages keep their own scroll positions through the reflow
   await withApp({}, async page => {
     await page.setViewportSize({width: 951, height: 669});
     await page.waitForTimeout(300);
+    // 2026-12-25 (v3.912, UX-126): on Food, whose two pages are both long in the
+    // fixture; Today's left page is the cover alone now, sized to the page.
+    await page.evaluate(() => showView('log'));
+    await page.waitForTimeout(500);
     const before = await page.evaluate(() => {
-      const right = document.querySelector('#todayView > .split-secondary'), left = document.querySelector('#todayView > .split-primary');
+      const right = document.querySelector('#logView > .split-secondary'), left = document.querySelector('#logView > .split-primary');
       right.scrollTop = 200; left.scrollTop = 150;
       return [left.scrollTop, right.scrollTop];
     });
     assert.ok(before[0] > 0 && before[1] > 0, 'anchor: both pages scrolled (' + before + ')');
     await keyboardRoundTrip(page, {width: 951, height: 600});
     assert.strictEqual(await reflows(page), 1);
-    const after = await page.evaluate(() => [document.querySelector('#todayView > .split-primary').scrollTop, document.querySelector('#todayView > .split-secondary').scrollTop]);
+    const after = await page.evaluate(() => [document.querySelector('#logView > .split-primary').scrollTop, document.querySelector('#logView > .split-secondary').scrollTop]);
     assert.deepStrictEqual(after, before);
   });
 });

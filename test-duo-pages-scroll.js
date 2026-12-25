@@ -154,10 +154,15 @@ test('criteria 1-2: unfolded (951x669 and 1024x768), every split tab: two siblin
         await page.evaluate(id => { const v = document.getElementById(id); for(const el of v.querySelectorAll(':scope > .split-primary, :scope > .split-primary > .coach-chat-log, :scope > .split-secondary')) el.scrollTop = 0; }, id);
       }
     }
-    // Anchors: Today's and Food's pages are both long in the fixture, so each was swiped.
+    // Anchors: Food's pages are both long in the fixture, so each was swiped.
+    // (2026-12-25, v3.912, UX-126: Today's left page is the cover alone now, sized
+    // to the page, so it has nothing to scroll; its right page still does.)
+    await showTab(page, 'log');
+    const t = await panes(page, 'logView');
+    assert.ok(t.p.sh > t.p.ch + 40 && t.s.sh > t.s.ch + 40, `${vp.width}x${vp.height}: anchor: Food's two pages are both scrollable (${t.p.sh}/${t.p.ch}, ${t.s.sh}/${t.s.ch})`);
     await showTab(page, 'today');
-    const t = await panes(page, 'todayView');
-    assert.ok(t.p.sh > t.p.ch + 40 && t.s.sh > t.s.ch + 40, `${vp.width}x${vp.height}: anchor: Today's two pages are both scrollable (${t.p.sh}/${t.p.ch}, ${t.s.sh}/${t.s.ch})`);
+    const td = await panes(page, 'todayView');
+    assert.ok(td.s.sh > td.s.ch + 40, `${vp.width}x${vp.height}: anchor: Today's right page is scrollable (${td.s.sh}/${td.s.ch})`);
     assert.deepStrictEqual(page.errors, []);
     await page.done();
   }
@@ -166,18 +171,18 @@ test('criteria 1-2: unfolded (951x669 and 1024x768), every split tab: two siblin
 test('criterion 3: a swipe on the right page while the left is still gliding leaves the left page\'s direction and target unchanged', async (assert)=>{
   for(const vp of OPEN){
     const page = await open(vp);
-    await showTab(page, 'today');
-    const g = await panes(page, 'todayView');
+    await showTab(page, 'log'); // 2026-12-25 (UX-126): Food, whose left page is long (Today's is the cover alone)
+    const g = await panes(page, 'logView');
     const target = Math.min(400, g.p.sh - g.p.ch);
     assert.ok(target > 100, 'anchor: room for a long glide on the left (' + target + ')');
     // The left page glides (a smooth scroll in progress), and the right page is swiped meanwhile.
-    await page.evaluate(t => { const p = document.querySelector('#todayView > .split-primary'); p.scrollTo({top: t, behavior: 'smooth'}); window.__trace = []; const tick = () => { window.__trace.push(p.scrollTop); if(window.__trace.length < 90) requestAnimationFrame(tick); }; tick(); }, target);
+    await page.evaluate(t => { const p = document.querySelector('#logView > .split-primary'); p.scrollTo({top: t, behavior: 'smooth'}); window.__trace = []; const tick = () => { window.__trace.push(p.scrollTop); if(window.__trace.length < 90) requestAnimationFrame(tick); }; tick(); }, target);
     await page.waitForTimeout(60);
-    const mid = await panes(page, 'todayView');
+    const mid = await panes(page, 'logView');
     assert.ok(mid.p.st > 0 && mid.p.st < target, `anchor: the left page is mid-glide (${mid.p.st} of ${target})`);
     await swipe(page, mid.s, 200);
     await page.waitForTimeout(900);
-    const end = await panes(page, 'todayView');
+    const end = await panes(page, 'logView');
     const trace = await page.evaluate(() => window.__trace);
     assert.strictEqual(end.p.st, target, `${vp.width}x${vp.height}: the left page reached its own target`);
     assert.ok(trace.every((v, k) => k === 0 || v >= trace[k - 1]), `${vp.width}x${vp.height}: and never moved the other way`);

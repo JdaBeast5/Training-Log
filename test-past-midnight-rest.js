@@ -1,5 +1,5 @@
 'use strict';
-// v3.910 (BL-174, QA F3, 2026-12-24): a session past midnight keeps its rest
+// v3.914 (BL-174, QA F3, 2026-12-24): a session past midnight keeps its rest
 // timer, and the date bar says so. v3.861 keeps a session that runs past
 // midnight on its start day, so isBackdating() turned true at 00:00 and no
 // set after midnight started a rest; and nothing redrew the date bar, which
