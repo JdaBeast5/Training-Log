@@ -10792,13 +10792,13 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 - **Acceptance (Playwright, 402):** the button opens and closes the layer, and nothing scrolls sideways.
 - **Depends:** none. **Render first:** no. **Status:** ready. **Then:** the owner runs it upright and sideways and sends the photos.
 
-### UX-134: Resting, the clock's strip is the rest field, not the bright day colour — S — **done (v3.927, PR pending)**
+### UX-134: Resting, the clock's strip is the rest field, not the bright day colour — S — **done (v3.927, PR #576)**
 - **Problem:** the `.status-scrim` keeps `--spot` while the resting cover is `--rest-field` (`--spot-deep`), so a bright band sits over the dark rest field behind the clock. Seen at duo-port (82pt). It should be the same on any iPhone with a top inset, but that's not yet seen on a device.
 - **Spec:** `body.today-cover:has(#upNext.is-resting) .status-scrim{background:var(--spot-deep, var(--surface-2))}`, after the day and Quiet rules. Quiet is unchanged (`--surface-1` on both).
 - **Acceptance (jsdom/CSSOM):** with `#upNext.is-resting` and `day-red`, the scrim's rule resolves to `--spot-deep`. Not resting, it stays `--spot`. Quiet stays `--surface-1`. **Sabotage:** dropping `:has(...)` fails the test.
 - **Acceptance (Playwright):** `port-rest-dark-duo`'s pixel at (334, 40) equals the field at (334, 200). The 402 states are pixel-identical, since there's no top inset there.
 - **Depends:** none. **Render first:** no (`proposal-669x869-port-rest-dark-duo.png`). **Status:** ready.
-- **Built v3.927 (PR pending):** `body.today-cover:not(.cover-quiet):has(#upNext.is-resting) .status-scrim{background:var(--spot-deep, var(--surface-2))}`, after the day and Quiet rules. `:not(.cover-quiet)` keeps Quiet at `--surface-1`, because the `:has(#id)` selector would otherwise outrank Quiet's rule.
+- **Built v3.927 (PR #576):** `body.today-cover:not(.cover-quiet):has(#upNext.is-resting) .status-scrim{background:var(--spot-deep, var(--surface-2))}`, after the day and Quiet rules. `:not(.cover-quiet)` keeps Quiet at `--surface-1`, because the `:has(#id)` selector would otherwise outrank Quiet's rule.
   - Tests: `test-status-scrim-rest.js` (3, Chromium at 669x869 with the 82pt inset, because jsdom can't resolve `:has`). Ready, the strip is `--spot`; resting, it's `--spot-deep`, and pixel (334, 40) equals (334, 200), dark and light. Quiet resting stays `--surface-1`. Sabotage on a served copy without `:has` fails.
   - Harness: `port-rest-*` differs from Branch-1 by exactly the strip (219,432 px = 669×82 at 2×), and `port-today` is the same. A phone has no top inset (the strip is 0 tall).
 
