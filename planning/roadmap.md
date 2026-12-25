@@ -517,7 +517,15 @@ This is the one order every build run follows. It supersedes the "Requested buil
      - 97w. **BL-181 (audit S1):** programmed moves flag the joints they load *(ready; render-time)*
      - 97x. **BL-182 (audit S2):** Depth Jumps come with their landing drill *(ready; appends and a render-time note)*
      - 97y. Then QA F3–F8 and the tooling note: **BL-174, BL-175, BL-176, BL-177, BL-178, BL-179, BL-180** *(ready; no stored data)*
-     - 97z. Then the audit's history-safe fixes in card order: **BL-183, BL-184, BL-185, BL-187, BL-188, BL-190 to BL-198, BL-200 to BL-208**, then **BL-209** (the clinician questions, tooling only) *(ready; no stored data)*
+     - 97z. Then the audit's history-safe fixes in card order: **BL-183, BL-184, BL-185, BL-187, BL-188, BL-190 to BL-198, BL-200 to BL-208**, then ~~BL-209~~ (moved to 97y0, ahead of the foldable fixes) *(ready; no stored data)*
+     - **Foldable device findings (2026-12-25, coordinator-agreed; specs in `backlog.md` → "Foldables: the owner's device findings"):** slotted after BL-180 (97y) and ahead of 97z, because UX-130 fixes shipped work.
+       - 97y0. **BL-209 first** (coordinator, 2026-12-25): the clinician questions (tooling only) are time-sensitive for the 8 January review, so BL-209 is built right after BL-180, ahead of 97y1, and leaves its place at the end of 97z.
+       - 97y1. **UX-130:** the upright fold at 50lvh for the cover, the crease guide and Settings; harness at 669x869 *(ready; bug in shipped work; no stored data)*
+       - 97y2. **UX-131 †:** upright Today as two pages, no stripe *(needs the owner's pick from the render; after UX-130)*
+       - 97y3. **UX-132:** the tab bar and rail reach the glass's foot (paint only) *(ready; no stored data)*
+       - 97y4. **UX-133:** Diagnostics tap test for the 82pt band *(ready; no stored data)*
+       - 97y5. **UX-134:** resting, the clock's strip is the rest field *(ready; no stored data)*
+       - 97y6. **UX-135:** reclaim the tab bar's dead padding upright *(waits for the owner's tap-test photos; after UX-132 and UX-133)*
      - *Needs the owner's own Go in the builder session, with a backup reminder:* **BL-186** (Pull B's repeated row), **BL-189** (wrong-muscle substitutes), **BL-199** (the second leg curl).
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.**

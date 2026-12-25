@@ -10698,3 +10698,79 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** **yes**: it rewrites the root profile list. This needs the owner's own Go, after a backup reminder.
 - **Status:** needs-owner. Not slotted.
 
+
+## Foldables: the owner's device findings (2026-12-25, against v3.923)
+
+The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways, plus "notice the background for the vertical view, there is an odd split in there" and "coordinate with the builder, the senior software engineer and the designer so the work enhances the unfolded views in all angles". Design review and renders: `tools/design/foldable/device-review/` (design-engineer, 2026-12-25). Built by the builder in its one stack, in the order below; nothing from the foldable session in parallel.
+
+**What the photos measured:** sideways, innerHeight 587 and 100lvh 669; upright, innerHeight 869 and 100lvh 951. An 82pt band at the screen's foot, in both postures, lies outside the layout viewport, but the page paints there. Whether taps register there is unknown (UX-133).
+
+**Already shipped from the 2026-12-25 order:** UX-126 dead space (v3.912, PR #559), UX-127 paint test (v3.919, PR #561), UX-128 top and bottom pages upright (v3.920, PR #562), UX-129 Settings docked to a page (v3.923, PR #567).
+
+**Order:** UX-130 (a bug in shipped work) → UX-131 † (render first) → UX-132 → UX-133 → UX-134 → UX-135 (after the tap-test photos). UX-130 and UX-132 can go in either order. None drops a feature, changes stored data, or adds a dependency or runtime file. Re-pin deliberately, with dated notes, the tests that pin UX-128's gradient and `innerHeight/2` and UX-129's `calc(50% - 12px)` (grep `fold-across` in `test-*.js`).
+
+### UX-130: The upright fold is where the glass folds (50lvh), for the cover, the crease guide and Settings — S
+- **Problem:** upright, the code puts the fold at `innerHeight/2` (434.5 on the device) while the crease is at 475.5 = 50lvh. Settings' bottom sheet is `calc(50% − 12px)` of an 869pt overlay, so its top lands at about 446.5, across the crease. The crease guide draws 41pt too high. The harness's `duo-port` is 669x951, so it can't see the error.
+- **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951, screen 669x951.
+- **Spec:** the review's §C. `--fold-y` (50vh then 50lvh) on `body.fold-across`, and a `foldY()` probe reader used by `syncFoldAcross` and `showCreaseGuide`. The Settings panel upright is `position:fixed; top:calc(var(--fold-y) + 12px); bottom:0; height:auto`. The Screen readout adds the fold line. Harness: `DUO_PORT` 669x869, `--fold-y:475.5px` injected, crease check at 475.5.
+- **Acceptance (jsdom):**
+  - With `matchMedia` stubbed to match `FOLD_ACROSS_QUERY`, `innerHeight` 869 and the probe's rect stubbed to height 475.5, `syncFoldAcross` writes `--fold-at` from 475.5, not 434.5.
+  - `showCreaseGuide` puts `.crease-mid` at `top:475.5px`.
+  - **Sabotage:** restoring `window.innerHeight / 2` fails both.
+  - CSSOM: `body.fold-across .settings-panel` has `top` referencing `--fold-y` and no `50%` height.
+- **Acceptance (Playwright, harness `--duo`):** `port-settings-{dark,light}-duo` at 669x869 has the panel's top equal to 487.5 ± 1. `port-today-*` passes "no text across the crease (463.5–487.5)".
+- **Depends:** none. **Render first:** no (the geometry is measured; `proposal-669x869-port-settings-*.png` shows it). **Status:** ready. **Bug in shipped work** (UX-128 v3.920, UX-129 v3.923). **Device check:** the owner's crease-guide photo upright lands the cyan line on the crease.
+
+### UX-131: Upright Today: two pages, no stripe; the fold is the gap between them — S–M
+- **Problem:** the 24pt `--ground` stripe across the cover reads as an odd split. In dark mode it fuses with the Log bar into one black "T", and a 73pt sliver of cover colour under it changes colour again into Rest of session.
+- **Owner's words:** "notice the background for the vertical view, there is an odd split in there."
+- **Spec:** the review's §B, exactly: the `::before` top-page card ending at `--fold-at − 12px` with 0 0 28 28 radii; Log's foot at fold − 30; the gradient removed; the `::after` spacer at 42px; the order-3/4 rows in the Quiet palette on the ground; resting and Quiet variants.
+- **Acceptance (jsdom):**
+  - With fold-across stubbed and `fold-fits` set, `#upNext`'s computed `background-image` is `none`.
+  - The `::before` rule's height references `--fold-at` and has bottom radii equal to `--radius-card`.
+  - `.cover-chips` resolves `--on-cover` to `--text`.
+  - `syncFoldAcross` computes `push` with the extra 18. **Sabotage:** putting the gradient back, or dropping the 18, fails the test.
+  - On the phone (402, query unmatched) `#upNext` keeps its background colour. This pins that phones don't change.
+- **Acceptance (Playwright, harness `--duo` at 669x869, dark and light, ready / resting / Quiet / warm-up):**
+  - `#upNextLog` bottom ≤ 475.5 − 30 + 1.
+  - The pixel at (334, 475) is the ground colour.
+  - The pixel at (10, fold − 14) is the ground (the rounded corner), and at (334, fold − 14) it is the cover field.
+  - The first chip's top ≥ 487.5.
+  - The 402 states are pixel-identical to the base.
+- **Depends:** UX-130 (the fold line). **Render first: yes.** Show the owner `proposal-669x869-port-today-{dark,light}-duo.png` and the rest render, and ask "the set on the top page, the rest under the fold on the background?" **Status:** ready once the owner picks it (not a gate on data or features).
+
+### UX-132: The tab bar and rail reach the glass's foot (the 82pt band, paint only) — S
+- **Problem:** on the Duo, both postures, an 82pt band at the screen's foot lies outside the layout viewport. The tab bar (upright) and the rail (sideways) stop above it, so the foot reads as a strip under cut-short chrome.
+- **Owner's words:** (paint-test photos 2026-12-25; the 82pt band shows magenta under the yellow viewport).
+- **Spec:** the review's §D step 1:
+  - `box-shadow:0 calc(100lvh − 100svh) 0 0 var(--surface-1)` on `.nav-pills` under the open-posture and fold-across rules;
+  - `html{background:var(--ground)}` under the same rules;
+  - no layout change, no change to touch targets.
+- **Acceptance (jsdom/CSSOM):** the rule exists only inside the two Duo scopes (body classes `open-posture` / `fold-across`), and the 402 base `.nav-pills` box-shadow is unchanged. **Sabotage:** unscoping it fails the test.
+- **Acceptance (Playwright):** the 402 and `duo` states are pixel-identical to the base, since Chromium has lvh = svh and the copy sits under the bar.
+- **Device check:** the owner's paint test shows the band under the bar or rail in `--surface-1`, not magenta.
+- **Depends:** none. **Render first:** no. **Status:** ready.
+
+### UX-133: Diagnostics "Tap test" for the 82pt band — S
+- **Problem:** whether touches register in the band decides whether we can put the tab bar there or must only paint it.
+- **Spec:** the review's §D. A "Tap test" button beside "Paint test". For 15 s it shows a fixed `top:0; height:100lvh` layer whose part below `innerHeight` holds five labelled cells. Each cell counts `pointerdown` and shows `clientY`, and the Screen row keeps "band taps: n (y …)" for the session. Nothing is stored.
+- **Acceptance (jsdom):**
+  - Clicking the button creates the layer with five cells.
+  - A dispatched `pointerdown` on cell 3 shows "1" and the event's `clientY`.
+  - The layer is removed after the timer (fake timers).
+  - **Sabotage:** not binding the listener fails the test.
+- **Acceptance (Playwright, 402):** the button opens and closes the layer, and nothing scrolls sideways.
+- **Depends:** none. **Render first:** no. **Status:** ready. **Then:** the owner runs it upright and sideways and sends the photos.
+
+### UX-134: Resting, the clock's strip is the rest field, not the bright day colour — S
+- **Problem:** the `.status-scrim` keeps `--spot` while the resting cover is `--rest-field` (`--spot-deep`), so a bright band sits over the dark rest field behind the clock. Seen at duo-port (82pt). It should be the same on any iPhone with a top inset, but that's not yet seen on a device.
+- **Spec:** `body.today-cover:has(#upNext.is-resting) .status-scrim{background:var(--spot-deep, var(--surface-2))}`, after the day and Quiet rules. Quiet is unchanged (`--surface-1` on both).
+- **Acceptance (jsdom/CSSOM):** with `#upNext.is-resting` and `day-red`, the scrim's rule resolves to `--spot-deep`. Not resting, it stays `--spot`. Quiet stays `--surface-1`. **Sabotage:** dropping `:has(...)` fails the test.
+- **Acceptance (Playwright):** `port-rest-dark-duo`'s pixel at (334, 40) equals the field at (334, 200). The 402 states are pixel-identical, since there's no top inset there.
+- **Depends:** none. **Render first:** no (`proposal-669x869-port-rest-dark-duo.png`). **Status:** ready.
+
+### UX-135: Reclaim the tab bar's dead home-indicator padding upright (only if the band is dead) — S
+- **Problem:** upright, the bar pads 34pt for an indicator that is physically in the 82pt band below the viewport. Together with the band, that's 116pt of foot with no content.
+- **Spec:** under `fold-across`, `.nav-pills{padding-bottom:max(8px, env(safe-area-inset-bottom) − (100lvh − 100svh))}`. If UX-133 shows the band is tappable, replace this with a "tabs in the band" item (render first) instead.
+- **Acceptance:** CSSOM: the rule is scoped to `fold-across`. Playwright: 402 is pixel-identical. Device: the bar is 58pt tall upright.
+- **Depends:** UX-133's result (dead band), UX-132. **Render first:** no. **Status:** needs the owner's tap-test photo first (a measurement gate, not an approval gate).
