@@ -10323,7 +10323,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - **Pre-existing, unchanged:** a direct, unheld call still replaces a showing banner at once.
   - **Tests:** `test-celebrate-under-sheets.js` (9, Chromium). `test-moments`, `test-streak` and 7 sandbox suites updated (the tick timer, `onShown`, `sheetCoversBanner`).
 
-### BL-178: The profile summary's second line has no leading dot (QA F7)
+### BL-178: The profile summary's second line has no leading dot (QA F7) — **done (v3.922, PR pending)**
 - **Why:** The summary reads "Jordan", then "· 5'11" · 184 lb · Lean Bulk": the name is its own flex item. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F7`.
 - **Change:** ``summaryEl.innerHTML = `<b>${name}</b>` + (rest.length ? `<span>${rest.join(' · ')}</span>` : '')``.
 - **Acceptance criteria:**
@@ -10332,6 +10332,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Built v3.922:** re-verified on v3.921. `renderProfileSummary` now writes the name as `<b>` and the other facts as one `<span>` joined by " · "; with no other facts there is no `<span>`. Test: `test-profile-summary-dot.js` (3, jsdom, the real function); `test-label-fixes.js` reads the new markup.
 
 ### BL-179: The update banner says what Reload now still does (QA F8)
 - **Why:** Since ENG-4 the page already runs the new build, but the banner still says a newer version "has been downloaded" on every launch until Reload now. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F8`.
