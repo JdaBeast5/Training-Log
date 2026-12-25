@@ -15,6 +15,11 @@
 // has its own coverage) and the timers (fake, advanced by hand).
 //
 // Sabotage: return zeros instead of reading the inset probe and criterion 1 fails.
+//
+// v3.915 (UX-127, owner on the Duo 2026-12-25): the paint test. Real
+// readViewportHeights, describeViewportHeights and showPaintTest too; the
+// height probes' boxes are stubbed by unit (jsdom has no layout). Criteria 7-9.
+// Sabotage: drop showPaintTest's html class and criterion 8 fails.
 const { JSDOM } = require('jsdom');
 const { readIndexSource, extractFunction, extractConst, makeRunner } = require('./testHelpers.js');
 
@@ -32,10 +37,14 @@ function page({viewport = true, orientation = true, posture = true} = {}){
   const def = (o, k, v) => Object.defineProperty(o, k, {value: v, configurable: true});
   def(w, 'innerWidth', 951); def(w, 'innerHeight', 669); def(w, 'devicePixelRatio', 3);
   def(w, 'screen', orientation ? {width: 951, height: 753, orientation: {type: 'landscape-primary'}} : {width: 951, height: 753});
-  def(w, 'visualViewport', viewport ? {scale: 1.026, offsetLeft: 0, offsetTop: 4} : undefined);
+  def(w, 'visualViewport', viewport ? {scale: 1.026, offsetLeft: 0, offsetTop: 4, height: 587.4} : undefined);
   w.__queries = [];
   def(w, 'matchMedia', q => { w.__queries.push(q); return {matches: posture && q !== '(horizontal-viewport-segments: 2)'}; });
   const realCS = w.getComputedStyle.bind(w);
+  // The Duo held sideways: the page 587 tall, 100lvh 669 (v3.915, UX-127).
+  const H = {svh: 587, lvh: 669, dvh: 587};
+  const realRect = w.HTMLElement.prototype.getBoundingClientRect;
+  w.HTMLElement.prototype.getBoundingClientRect = function(){ return this.classList.contains('diag-height-probe') ? {top: 0, left: 0, width: 0, height: H[this.dataset.unit], right: 0, bottom: H[this.dataset.unit]} : realRect.call(this); };
   def(w, 'getComputedStyle', el => el.classList && el.classList.contains('diag-inset-probe')
     ? {paddingTop: '0px', paddingRight: '84px', paddingBottom: '34px', paddingLeft: '0px'} : realCS(el));
   // Fake timers.
@@ -49,7 +58,7 @@ function page({viewport = true, orientation = true, posture = true} = {}){
      async function checkFirstMonth(){ return {ok:true, detail:'ok'}; } function checkBootPerformance(){ return {ok:true, detail:'ok'}; }
      function icon(){ return ''; } const APP_VERSION = '3.717', SCHEMA_VERSION = 13, WHATS_NEW = {};`,
     extractConst(src, 'OPEN_POSTURE_QUERY'),
-    ...['escapeHtml', 'checkScreen', 'showCreaseGuide', 'diagRow', 'runDiagnostics'].map(f => extractFunction(src, f)),
+    ...['escapeHtml', 'readViewportHeights', 'describeViewportHeights', 'checkScreen', 'showCreaseGuide', 'showPaintTest', 'diagRow', 'runDiagnostics'].map(f => extractFunction(src, f)),
     `window.checkScreen = checkScreen; window.runDiagnostics = runDiagnostics; window.__OPQ = OPEN_POSTURE_QUERY;`].join('\n\n');
   w.document.body.appendChild(el);
   return w;
@@ -116,6 +125,47 @@ test('criterion 6: nothing is written to storage through criteria 1-5', async (a
   w.document.getElementById('diagCreaseGuide').click();
   w.__timers.forEach(t => t.fn());
   assert.strictEqual(w.__writes, 0);
+});
+
+// v3.915 (UX-127): the heights, in the Screen row and on the paint test.
+test('criterion 7: the Screen row names innerHeight, the visual viewport, 100svh, 100lvh, 100dvh and how the app was opened; no probe is left', (assert)=>{
+  const w = page();
+  const r = w.checkScreen();
+  assert.ok(r.detail.includes('innerHeight 669 · visual 587 · 100svh 587 · 100lvh 669 · 100dvh 587 · standalone'), r.detail);
+  assert.strictEqual(w.document.querySelectorAll('.diag-height-probe').length, 0);
+  const n = page({viewport: false, posture: false}).checkScreen().detail;
+  assert.ok(n.includes('visual n/a') && n.includes('· browser'), 'no visualViewport: n/a; not standalone: browser (' + n + ')');
+});
+
+test('criterion 8: "Paint test" floods the canvas, lays one layer with both rules and the readout, gone after 10 s; a second tap adds none', async (assert)=>{
+  const w = page();
+  await w.runDiagnostics();
+  const btn = w.document.getElementById('diagPaintTest');
+  assert.strictEqual(btn.textContent, 'Paint test');
+  btn.click(); btn.click();
+  const layers = w.document.querySelectorAll('#paintTest');
+  assert.strictEqual(layers.length, 1, 'one layer');
+  assert.ok(w.document.documentElement.classList.contains('paint-test'), 'the canvas floods (html.paint-test)');
+  assert.strictEqual(layers[0].getAttribute('aria-hidden'), 'true');
+  assert.strictEqual(layers[0].querySelectorAll('.paint-test-rule.lvh').length, 1);
+  assert.strictEqual(layers[0].querySelectorAll('.paint-test-rule.svh').length, 1);
+  assert.match(layers[0].querySelector('.paint-test-read').textContent, /100lvh 669/);
+  const timers = w.__timers.filter(t => t.ms === 10000);
+  assert.strictEqual(timers.length, 1, 'one 10 s timer (the second tap set none)');
+  timers[0].fn();
+  assert.strictEqual(w.document.querySelectorAll('#paintTest').length, 0, 'the layer is gone');
+  assert.ok(!w.document.documentElement.classList.contains('paint-test'), 'and the canvas is back');
+  btn.click();
+  assert.strictEqual(w.document.querySelectorAll('#paintTest').length, 1, 'and it can be run again');
+  assert.strictEqual(w.__writes, 0, 'nothing stored');
+});
+
+test('criterion 9: the real CSS floods html and body magenta, rules 100lvh and 100svh, and the layer takes no taps', (assert)=>{
+  const css = src.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.match(css, /html\.paint-test,\s*html\.paint-test body\{background:#FF00FF !important;\}/);
+  assert.match(css, /\.paint-test-rule\.lvh\{[^}]*height:100lvh/);
+  assert.match(css, /\.paint-test-rule\.svh\{[^}]*height:100svh/);
+  assert.match(css, /\.paint-test-layer\{[^}]*position:fixed; inset:0; pointer-events:none/);
 });
 
 run();
