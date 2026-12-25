@@ -28,7 +28,7 @@ const renderWhatsNewEntriesSrc = extractFunction(src, 'renderWhatsNewEntries');
 const escapeHtmlSrc = extractFunction(src, 'escapeHtml');
 const whatsNewConstSrc = extractConst(src, 'WHATS_NEW');
 const runDiagnosticsSrc = extractFunction(src, 'runDiagnostics');
-const showUpdateBannerSrc = extractFunction(src, 'showUpdateBanner');
+const showUpdateBannerSrc = extractFunction(src, 'waitingWorkerVersion') + '\n' + extractFunction(src, 'showUpdateBanner');
 
 // The real, currently-shipped most-recent version — computed from the real
 // registry rather than hardcoded, so this test doesn't silently go stale
@@ -272,11 +272,14 @@ test('REAL invocation: clicking "Reload now" on the update banner sets whats-new
     window.storage = { set: async (k,v)=>{ window.__storageSets.push([k,v]); } };
     window.__postedMessages = [];
     window.__fakeWorker = { postMessage: (msg)=>{ window.__postedMessages.push(msg); } };
+    var APP_VERSION = '3.644';
   `;
   const { document, window: win } = runJsdom(bodyHtml, globals, [
     showUpdateBannerSrc,
     `showUpdateBanner(window.__fakeWorker);`,
   ]);
+  // v3.924 (BL-179): showUpdateBanner first asks the worker its version (async).
+  await new Promise(res => setTimeout(res, 20));
   const btn = document.getElementById('updateReloadBtn');
   assert.ok(btn, 'showUpdateBanner must render a Reload now button');
   btn.click();
