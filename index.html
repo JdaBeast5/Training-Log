@@ -3776,6 +3776,9 @@
   body.today-cover .status-scrim{background:var(--spot, var(--ground));}
   body.today-cover.day-yellow .status-scrim{background:var(--yellow-cover);}
   body.today-cover.cover-quiet .status-scrim{background:var(--surface-1);}
+  /* v3.927 (UX-134): resting, the cover is the deep rest field, so the strip behind
+     the clock is too (it stayed the bright --spot band). Quiet keeps --surface-1. */
+  body.today-cover:not(.cover-quiet):has(#upNext.is-resting) .status-scrim{background:var(--spot-deep, var(--surface-2));}
 
   /* Seven pills are about 540px of content in roughly 354px of phone, so Care,
      Coach and Learn sit off the right edge behind a horizontal swipe with the
@@ -8776,7 +8779,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.926';
+const APP_VERSION = '3.927';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11423,6 +11426,9 @@ const WHATS_NEW = {
   ]},
   '3.926': { headline: 'Two pages on an upright foldable', points: [
     'Held upright, Today is now two pages: the set to log on a card above the fold, and the chips and the rest of the set below it. Nothing is painted across the fold any more, so the odd stripe is gone.',
+  ]},
+  '3.927': { headline: 'The strip behind the clock matches the rest', points: [
+    'While you rest between sets, the strip behind the clock at the top of Today now takes the deep rest colour, so a bright band no longer sits above the dark rest field.',
   ]},
 };
 
