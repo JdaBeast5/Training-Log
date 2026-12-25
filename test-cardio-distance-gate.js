@@ -34,7 +34,7 @@ function cardioRow(ex, withDistanceInput){
     window.subVariantOf = ()=> undefined; window.isBarbellExercise = ()=> false; window.escapeHtml = (s)=> String(s);
     window.icon = (n)=> '<svg></svg>'; window.saveExSet = async ()=> ({isPR:false}); window.getFallbackPriorEntry = async ()=> null;
     window.renderWorkout = async ()=>{}; window.refreshSessionSummary = async ()=>{}; window.getDefaultRestSeconds = ()=> 90;
-    window.getRestReasonLabel = ()=> ''; window.isBackdating = ()=> false; window.__restCalls = 0; window.startRestTimer = ()=>{ window.__restCalls++; };
+    window.getRestReasonLabel = ()=> ''; window.isBackdating = ()=> false; window.isLiveSessionDay = ()=> true; /* v3.910 (BL-174) */ window.__restCalls = 0; window.startRestTimer = ()=>{ window.__restCalls++; };
     window.noteWorkoutActivity = ()=>{}; window.maybeOfferGymMode = ()=>{}; window.isPastPrNotificationWindow = async ()=> false;
     window.triggerCelebration = ()=>{}; window.toCanonicalLb = (v)=> Number(v); window.toCanonicalMetres = (v)=> Number(v);
     window.fmtWeight = (v)=> v + ' lb'; window.restTargetBySlot = {}; window.SpeechRecognitionCtor = null; window.saveExWarmupSkipped = async ()=>{};
@@ -113,7 +113,7 @@ test('review fix: a row with no distance box never erases a distance already sav
      window.storage = { get: async k => (k in __store) ? {value: __store[k]} : null, set: async (k, v) => { __store[k] = v; } };
      var activeProgram = 'running', activeYogaStyle = 'flow', daysPerWeekPref = null, selectedLogDate = '2026-11-10';
      var restTargetBySlot = {}; var DAYS_PER_WEEK_PROGRAMS = [], DAYS_PER_WEEK_STYLE_CONTAINERS = [], PROGRAM_DAY_COUNT_VARIANTS = {};
-     function isBackdating(){ return false; } function noteRestAchieved(){ return null; }
+     function isBackdating(){ return false; } function isLiveSessionDay(){ return !isBackdating(); } /* v3.910 (BL-174) */ function noteRestAchieved(){ return null; }
      function recordActivity(){ return Promise.resolve(); } function renderStreak(){} function markMilestone(){} function recordWorkoutTime(){}`,
     ...['exKey', 'dayCountVariantFor', 'exStyleOf', 'exKeyBase' /* 2026-11-30 (v3.709, BL-52) */, 'slugifyExerciseName', 'normalizeExEntry', 'getExLog', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'legacyEntriesUnambiguous', 'todayEntryFor', 'isMissedSet', 'saveExSet'].map(f => extractFunction(src, f)),
   ], `
