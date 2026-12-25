@@ -2612,6 +2612,22 @@
   }
   body.fold-across .settings-modal.active .settings-panel{transform:translateY(0);}
   body.fold-across .settings-panel::before{content:''; display:block; flex:0 0 auto; width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),0.25); margin:0 auto 6px;}
+  /* v3.928 (UX-136): opening a sheet moves nothing behind it. Upright on the Duo,
+     iOS's fixed layer is the large viewport (lvh: 951) until body.scroll-locked
+     pins the page, then the small one (svh: 869): the bottom:0 tab bar jumped up
+     82pt and the band under a sheet showed unpainted. Anchored from the top in
+     lvh, the bar and the sheets' layers sit in the same place locked or not; the
+     bottom-anchored sheets paint the band under them; and the floating rows that
+     sit --above-bar keep their place beside the bar under the lock. Standalone
+     only (as --fold-y): in a browser tab lvh leaves out the toolbars. Upright
+     only: the open posture hasn't been measured on the device. */
+  @media (display-mode: standalone){
+    body.fold-across .nav-pills:not([hidden]){top:calc(100lvh - var(--nav-rail-h, 84px)); bottom:auto;}
+    body.fold-across :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay){top:0; bottom:auto; height:100lvh;}
+    body.fold-across .settings-modal .settings-panel{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1), 0 30px 70px -18px rgba(var(--overlay-black-rgb),0.7), var(--rim);}
+    body.fold-across .set-sheet{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1);}
+    body.fold-across.scroll-locked > *{--above-bar:calc(var(--nav-rail-h, 84px) + 10px - (100lvh - 100svh));}
+  }
   /* v3.307: settings' on/off rows are iOS switches — label on the left, switch
      on the right, a 44px row. Scoped to Settings; checkboxes elsewhere keep
      their own look. */
@@ -8779,7 +8795,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.927';
+const APP_VERSION = '3.928';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11429,6 +11445,9 @@ const WHATS_NEW = {
   ]},
   '3.927': { headline: 'The strip behind the clock matches the rest', points: [
     'While you rest between sets, the strip behind the clock at the top of Today now takes the deep rest colour, so a bright band no longer sits above the dark rest field.',
+  ]},
+  '3.928': { headline: 'Opening a sheet no longer moves the page', points: [
+    'On a foldable opened from the home screen, opening Settings or another sheet no longer makes the tab bar jump or the page behind it shift, and the strip under the sheet is painted.',
   ]},
 };
 

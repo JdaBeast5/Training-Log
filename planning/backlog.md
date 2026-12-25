@@ -10836,7 +10836,7 @@ Revisions to the first review's items:
 
 The "settings shift" fix is its own card, **UX-136**, rather than folding it into UX-130 or UX-132, because it covers two mechanisms (the fold re-measure and the fixed-layer collapse) and holds for every sheet and tab, not just the fold maths. UX-130's acceptance gains one line pointing to it.
 
-### UX-136: Opening a sheet moves nothing behind it (layout independent of the scroll lock) — S
+### UX-136: Opening a sheet moves nothing behind it (layout independent of the scroll lock) — S — **done (v3.928, PR pending)**
 - **Problem:** upright on the Duo, opening Settings (or any sheet) makes two things move:
   - Today's cover reflows: Enter weight drops about 27pt, a 24px dark strip appears at 464–487, and the chips go under it, because `syncFoldAcross` re-measures on the `scroll-locked` class change, under iOS's `position:fixed` lock, and `fold-fits` flips false → true;
   - the tab bar jumps up 82pt, with an unpainted band under the sheet, because the fixed layer collapses from 951 (lvh) to 869 (svh) while locked.
@@ -10852,6 +10852,15 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Acceptance (Playwright, harness at 669x869):** `port-today-*` and `port-settings-*` give identical `#upNextLog` and `.cover-chips` rects with Settings open and closed. The 402 and sideways states are pixel-identical.
 - **Device check:** open and close Settings upright with Paint test on. Nothing on Today moves, the bar stays at 864–951, and there's no magenta under the sheet.
 - **Depends:** UX-130 (the probe). **Render first:** no. **Status:** ready. **UX-130 gains:** "toggling `scroll-locked` doesn't change `--fold-y`'s measured value (see UX-136)".
+- **Built v3.928 (PR pending):** spec 1 was already met by UX-130 as shipped (#574). It doesn't return early (review): it keeps the fold from before the lock and uses the lock's page offset, so a cover that changes behind a sheet is still laid out. The card's jsdom check (lock with innerHeight 869 to 951, nothing changes, nor on unlock) is added, and its sabotage, measuring again under the lock, fails.
+  - Spec 2–3, **standalone and upright only** (review: a browser tab's lvh leaves out the toolbars, and the open posture hasn't been measured):
+    - the tab bar is `top:calc(100lvh - var(--nav-rail-h))`;
+    - every scroll-lock layer is `top:0; height:100lvh` (the 8 classes in `SCROLL_LOCK_OVERLAYS`, plus the set sheet's scrim);
+    - the Settings sheet and the set sheet paint the band (`box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1)`);
+    - locked, `--above-bar` subtracts `100lvh - 100svh`, so the toasts and floating rows stay beside the bar.
+  - Not built: `html{background}`. On `html`, `--ground` resolves to the dark value in light mode (review). The layers and shadows paint the band instead.
+  - Tests: `test-sheet-no-shift.js` (4: jsdom lock cycle plus sabotage; CSSOM; Chromium 669x869 with Log, the chips and the bar unmoved with Settings open and closed). Chromium is never standalone, so the harness's Duo shots are identical to UX-134. `test-neutral-rgba-consolidation`'s pinned count is 45 (the restated Settings shadow).
+  - Device check still to do: open and close Settings upright with Paint test on.
 
 ### UX-137: Upright, every sheet is the bottom page — S
 - **Problem:** upright, the coach sheet, lift history and set sheet cross the fold. More and Search clear it but are 520pt cards, so they don't match Settings' full-width bottom page.
