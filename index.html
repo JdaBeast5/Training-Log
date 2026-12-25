@@ -4620,6 +4620,19 @@
   .crease-guide{position:fixed; inset:0; pointer-events:none; z-index:10000;}
   .crease-guide > i{position:absolute; top:0; bottom:0; width:0; border-left:1px dashed var(--plate-red);}
   .crease-guide > i.crease-mid{border-left-style:solid;}
+  /* v3.919 (UX-127, owner 2026-12-25): the paint test, 10 s from Diagnostics.
+     On the open Duo an 82pt band under the page stays black: is it the page's
+     canvas, or outside it? The canvas (html, body) floods magenta; the area
+     the page lays out in (position:fixed, inset 0) is tinted yellow; a green
+     rule marks where 100lvh ends, a cyan one 100svh; the readout names each
+     height. A photo answers it. Never tappable. */
+  html.paint-test, html.paint-test body{background:#FF00FF !important;}
+  .paint-test-layer{position:fixed; inset:0; pointer-events:none; z-index:10001; background:rgba(255,214,0,.35); outline:2px solid #FFD600; outline-offset:-2px;}
+  .paint-test-rule{position:absolute; left:0; right:0; top:0; border-bottom:4px solid; pointer-events:none;}
+  .paint-test-rule.lvh{height:100vh; height:100lvh; border-color:#00C853;}
+  .paint-test-rule.svh{height:100vh; height:100svh; border-color:#00E5FF; border-bottom-style:dashed;}
+  .paint-test-read{position:absolute; left:50%; top:40%; transform:translate(-50%, -50%); max-width:calc(100% - 32px); padding:12px 16px; border-radius:12px;
+    background:#000; color:#fff; font:600 15px/1.4 var(--font-sans); text-align:center; font-variant-numeric:tabular-nums;}
   .diag-bad b{color:var(--plate-red);}
   .diag-bad .diag-icon{color:var(--plate-red);}
   .diag-warn b{color:var(--plate-yellow);}
@@ -11315,6 +11328,9 @@ const WHATS_NEW = {
   ]},
   '3.918': { headline: 'A damaged profile list no longer stops the app', points: [
     'If the list of profiles on this device is ever damaged, the app now opens to the profile picker instead of stopping with dead tabs. A profile in a partly damaged list still opens as usual.',
+  ]},
+  '3.919': { headline: 'A paint test for foldables', points: [
+    'Diagnostics, in Settings, has a Paint test. For 10 seconds it colours everything the app can draw on and names the screen heights, so a photo shows whether the empty band at the bottom of an unfolded foldable can be used. The Screen row lists the same heights.',
   ]},
   '3.921': { headline: 'Celebrations stay out of your way', points: [
     'A streak or record banner no longer sits on top of Settings or another sheet you open: the sheet now covers it.',
@@ -60876,7 +60892,47 @@ function checkScreen(){
   const matches = q => { try{ return !!(window.matchMedia && window.matchMedia(q).matches); }catch(e){ return false; } };
   parts.push(`open posture: ${matches(OPEN_POSTURE_QUERY) ? 'yes' : 'no'}`);
   parts.push(`two segments: ${matches('(horizontal-viewport-segments: 2)') ? 'yes' : 'no'}`);
+  parts.push(describeViewportHeights(readViewportHeights())); // v3.919 (UX-127)
   return {ok:true, detail: parts.join(' · ')};
+}
+// v3.919 (UX-127): the page's heights as CSS resolves them: the small, large
+// and dynamic viewport units (a probe each, removed again), the visual
+// viewport, and how the app was opened (standalone from the home screen, or a
+// browser tab). Read-only. Shared by the Screen row and the paint test.
+function readViewportHeights(){
+  const out = {inner: window.innerHeight, vv: window.visualViewport ? Math.round(window.visualViewport.height) : null};
+  for(const unit of ['svh', 'lvh', 'dvh']){
+    const el = document.createElement('div');
+    el.className = 'diag-height-probe'; el.dataset.unit = unit;
+    el.style.cssText = `position:fixed; top:0; left:0; width:0; visibility:hidden; pointer-events:none; height:100vh; height:100${unit};`;
+    try{ document.body.appendChild(el); out[unit] = Math.round(el.getBoundingClientRect().height); }catch(e){ out[unit] = null; }
+    finally{ el.remove(); }
+  }
+  const mq = q => { try{ return !!(window.matchMedia && window.matchMedia(q).matches); }catch(e){ return false; } };
+  out.mode = mq('(display-mode: standalone)') || window.navigator.standalone === true ? 'standalone' : 'browser';
+  return out;
+}
+function describeViewportHeights(h){
+  const v = x => x == null ? 'n/a' : String(x);
+  return `innerHeight ${v(h.inner)} · visual ${v(h.vv)} · 100svh ${v(h.svh)} · 100lvh ${v(h.lvh)} · 100dvh ${v(h.dvh)} · ${h.mode}`;
+}
+// v3.919 (UX-127): the paint test. For 10 seconds the page's canvas floods
+// magenta, the laid-out area is tinted yellow, and green and cyan rules mark
+// where 100lvh and 100svh end, with the heights written in the middle. If the
+// black band under the open Duo turns magenta, it is the page's to use; if the
+// green rule falls inside it, 100lvh reaches it. One at a time; nothing stored.
+function showPaintTest(){
+  if(document.getElementById('paintTest')) return;
+  const layer = document.createElement('div');
+  layer.id = 'paintTest';
+  layer.className = 'paint-test-layer';
+  layer.setAttribute('aria-hidden', 'true');
+  layer.innerHTML = '<i class="paint-test-rule lvh"></i><i class="paint-test-rule svh"></i><div class="paint-test-read"></div>';
+  document.documentElement.classList.add('paint-test');
+  document.body.appendChild(layer);
+  layer.querySelector('.paint-test-read').textContent = describeViewportHeights(readViewportHeights())
+    + ' — magenta: the page · yellow: laid out · green line: 100lvh · cyan: 100svh';
+  setTimeout(() => { layer.remove(); document.documentElement.classList.remove('paint-test'); }, 10000);
 }
 // v3.717 (UX-92): for 10 seconds, a hairline at 50vw and the two pane edges
 // (the left pane's right edge, the right pane's left edge, from the live
@@ -61143,9 +61199,11 @@ async function runDiagnostics(){
     + diagRow('Cold start', checkBootPerformance())
     + diagRow('Screen', checkScreen()) // v3.717 (UX-92)
     + `<div class="history-hint field-note">App v${APP_VERSION} · schema v${SCHEMA_VERSION}. "Force refresh" reloads the app from the server; your data is untouched.</div>`
-    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button></div>`;
+    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button></div>`;
   const guideBtn = document.getElementById('diagCreaseGuide'); // v3.717 (UX-92)
   if(guideBtn) guideBtn.addEventListener('click', showCreaseGuide);
+  const paintBtn = document.getElementById('diagPaintTest'); // v3.919 (UX-127)
+  if(paintBtn) paintBtn.addEventListener('click', showPaintTest);
 
   const whatsNewBtn = document.getElementById('diagWhatsNew');
   // On-demand: always the most recent entries, regardless of whether the
