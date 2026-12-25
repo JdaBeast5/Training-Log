@@ -1309,9 +1309,8 @@
   /* Resting, the top page is the time left and Log: the time a size down, the reason line (Stay, aim for 6) under the fold. */
   body.fold-across #upNext.is-resting .cover-rest-time .cover-w{font-size:100px;}
   body.fold-across #upNext.is-resting .cover-why{order:3;}
-  /* It fits: Log ends 12px above the fold; the 24px over it is the ground's
-     colour (painted over the field, so rest and Quiet keep theirs); the
-     bottom page starts under it, and with nothing there the cover ends there. */
+  /* It fits: Log is pushed down to its place on the top page (--fold-push);
+     with nothing on the bottom page the cover ends there. */
   /* v3.925 (UX-130): upright, the glass folds at half the SCREEN's height (50lvh:
      475.5 on the Duo standalone, where innerHeight is 869 and the screen 951),
      not at half of innerHeight. One source for the fold: --fold-y, read in JS
@@ -1320,9 +1319,23 @@
   @supports (height:1lvh){ body.fold-across{--fold-y:50lvh;} }
   #foldProbe{position:fixed; top:0; left:0; width:0; height:var(--fold-y, 50vh); visibility:hidden; pointer-events:none;}
   body.fold-across #upNext.fold-fits .cover-log{margin-top:var(--fold-push, 0px);}
-  body.fold-across #upNext.fold-fits::after{content:''; order:2; flex:none; height:24px;}
-  body.fold-across #upNext.fold-fits{padding-bottom:0;
-    background-image:linear-gradient(to bottom, transparent calc(var(--fold-at) - 12px), var(--ground) calc(var(--fold-at) - 12px), var(--ground) calc(var(--fold-at) + 12px), transparent calc(var(--fold-at) + 12px));}
+  /* v3.926 (UX-131, owner 2026-12-25: "Yes, go with the two pages design"): two
+     pages, and the fold is the ground between them, with nothing painted on it.
+     The top page is the cover card: its field (::before) ends 12px above the
+     fold with the card's bottom corners, Log 18px inside it (syncFoldAcross).
+     The bottom page's rows start 12px under the fold (the 42px spacer: 18 + 24)
+     on the ground, in the Quiet cover palette (contrast-checked in both themes). */
+  body.fold-across #upNext.fold-fits::after{content:''; order:2; flex:none; height:42px;}
+  body.fold-across #upNext.fold-fits{padding-bottom:0; background:none; isolation:isolate; box-shadow:none;}
+  body.fold-across #upNext.fold-fits::before{content:''; position:absolute; z-index:-1; left:0; right:0; top:0; height:calc(var(--fold-at) - 12px);
+    background:var(--cover, var(--surface-1)); border-radius:0 0 var(--radius-card) var(--radius-card);}
+  body.cover-quiet.fold-across #upNext.fold-fits::before{box-shadow:inset 0 6px 0 var(--spot, var(--rule));}
+  body.fold-across #upNext.fold-fits.is-resting::before{background:var(--rest-field);}
+  body.fold-across #upNext.fold-fits > :is(.cover-chips, .cover-caution, .cover-fields-wrap, .cover-warmup, .cover-bar),
+  body.fold-across #upNext.fold-fits.is-resting > .cover-why,
+  body.fold-across #upNext.fold-fits.is-resting > .cover-rest > :is(.cover-rest-actions, .cover-steppers){ /* resting, .cover-rest is display:contents */
+    color:var(--text); --on-cover:var(--text); --cover-figure:var(--spot); --cover-action:var(--text); --on-cover-action:var(--ground);
+    --on-rest:var(--text); --rest-field:var(--ground); --rest-track:color-mix(in srgb, var(--text) 12%, transparent);}
   body.fold-across #upNext.fold-fits.fold-tail{padding-bottom:18px;}
   .cover-chip{min-height:44px; border-radius:12px; border:1.5px dashed currentColor; background:none; color:inherit; display:flex; align-items:center; justify-content:center; gap:4px; padding:0 6px; font-family:var(--font-sans); font-size:var(--meta-on-spot); font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; overflow:hidden; white-space:nowrap;}
   .cover-chip.is-done{background:var(--cover-action); color:var(--on-cover-action); border-color:transparent;}
@@ -8758,7 +8771,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.925';
+const APP_VERSION = '3.926';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11402,6 +11415,9 @@ const WHATS_NEW = {
   ]},
   '3.925': { headline: 'The fold is where the glass folds', points: [
     'On a foldable held upright, the set to log, the crease guide and Settings now line up with the real fold, half the screen down, instead of sitting a little above it.',
+  ]},
+  '3.926': { headline: 'Two pages on an upright foldable', points: [
+    'Held upright, Today is now two pages: the set to log on a card above the fold, and the chips and the rest of the set below it. Nothing is painted across the fold any more, so the odd stripe is gone.',
   ]},
 };
 
@@ -51782,8 +51798,9 @@ function syncTodayChrome(){
 // v3.920 (UX-128, owner 2026-12-25: "Top and bottom pages"). The Duo held
 // upright is one column with the fold running across it, side to side, at
 // half the screen's height. Today's cover becomes the top page: the set to
-// log, its band (Log) ending 12px above the fold; a 24px band of the ground
-// colour lies over the fold, so nothing is drawn on the crease; the chips,
+// log, its band (Log) ending 30px above the fold (v3.926, UX-131: 18px inside
+// the top page's card, which ends 12px above it); nothing is drawn on the
+// crease; the chips,
 // plate stack, adjust fields, warm-up line and caution go under it, the top
 // of the bottom page, with Rest of session after. The query is the upright
 // Duo's shape (a single column 560-759 wide, 860-1000 tall: not a tablet
@@ -51824,7 +51841,7 @@ function syncFoldAcross(){
     const top = card.getBoundingClientRect().top + window.scrollY;
     const natural = band.getBoundingClientRect().bottom + window.scrollY - (card.classList.contains('fold-fits') ? prev : 0);
     const fold = foldY(); // v3.925 (UX-130): the glass's fold, not innerHeight / 2
-    push = Math.round(fold - 12 - natural);
+    push = Math.round(fold - 12 - 18 - natural); // v3.926 (UX-131): Log 18px inside the top page, which ends 12px above the fold
     if(push >= 0){
       fits = true; at = Math.round(fold - top);
       tail = [...card.children].some(c => c !== band && c.getClientRects().length && Number(getComputedStyle(c).order) > 2);

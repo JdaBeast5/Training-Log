@@ -2,15 +2,15 @@
 // v3.920 (UX-128, owner 2026-12-25: portrait "Top and bottom pages"). The Duo
 // held upright is one column with the fold running across it at half the
 // screen's height. Today's cover is the top page: Log ends 12px above the
-// fold, a 24px band of the ground colour lies over it, and the chips, plate
+// fold (30px since v3.926, UX-131: no band, the fold is the ground between two pages), and the chips, plate
 // stack and the rest go under it (syncFoldAcross). The crease guide draws the
 // fold across too.
 //
 // Real app in Chromium (Playwright), the visual harness's fixture and frozen
 // clock (the cover on Bench Press set 3 of 7), DUO_PORT's size and insets.
-//  1. 669x951: the top page fits; Log ends 12px above the fold (within 1px);
+//  1. 669x951: the top page fits; Log ends 30px above the fold (within 1px; v3.926, UX-131);
 //     no text is drawn within 12px of the fold; the chips and plate stack
-//     start below it; the 24px band is the ground's colour.
+//     start below it; nothing is painted over the fold (UX-131).
 //  2. Resting (a set logged on the cover): the same holds; +30 s / Skip rest
 //     are on the bottom page.
 //  3. Too short for the top page (669x870, the fold at 435): no fold band and
@@ -115,15 +115,15 @@ const STATE = () => {
     bg: cs.backgroundImage, resting: card.classList.contains('is-resting')};
 };
 
-test('criterion 1: upright, the top page fits: Log ends 12px above the fold, nothing drawn on it, the chips and plate stack below it', async (assert)=>{
+test('criterion 1: upright, the top page fits: Log ends 30px above the fold (v3.926, UX-131), nothing drawn on it, the chips and plate stack below it', async (assert)=>{
   const page = await open(PORT, PORT_INS);
   await page.evaluate(FOLD);
   const s = await page.evaluate(STATE);
   assert.ok(s.on && s.fits, 'anchor: the fold layout is on and the top page fits');
-  assert.ok(Math.abs(s.logBottom - (s.fold - 12)) <= 1, `Log ends 12px above the fold (${s.logBottom}, fold ${s.fold})`);
+  assert.ok(Math.abs(s.logBottom - (s.fold - 30)) <= 1, `Log ends 30px above the fold (${s.logBottom}, fold ${s.fold})`); // v3.926 (UX-131): 18 inside the top page
   assert.deepStrictEqual(s.hits, [], 'no text within 12px of the fold');
   assert.ok(s.chips >= s.fold + 12 && s.bar >= s.fold + 12, `the chips (${s.chips}) and plate stack (${s.bar}) start under the fold`);
-  assert.match(s.bg, /linear-gradient/, 'the band is painted');
+  assert.strictEqual(s.bg, 'none', 'no stripe painted over the fold (v3.926, UX-131: two pages, the fold is the gap)');
   assert.strictEqual(s.at, Math.round(s.fold) + 'px', 'at the fold (the cover starts at the page top)');
   assert.deepStrictEqual(page.errors, []);
   await page.done();
@@ -138,7 +138,7 @@ test('criterion 2: resting, the same: Log above the fold, +30 s / Skip rest belo
   const s = await page.evaluate(STATE);
   assert.ok(s.resting, 'anchor: resting');
   assert.ok(s.fits, 'the top page fits resting');
-  assert.ok(Math.abs(s.logBottom - (s.fold - 12)) <= 1, `Log ends 12px above the fold (${s.logBottom})`);
+  assert.ok(Math.abs(s.logBottom - (s.fold - 30)) <= 1, `Log ends 30px above the fold (${s.logBottom})`); // v3.926 (UX-131)
   assert.deepStrictEqual(s.hits, []);
   assert.ok(s.restBtns >= s.fold + 12, `+30 s / Skip rest on the bottom page (${s.restBtns})`);
   assert.deepStrictEqual(page.errors, []);
