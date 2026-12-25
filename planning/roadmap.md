@@ -521,7 +521,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
      - **Foldable device findings (2026-12-25, coordinator-agreed; specs in `backlog.md` → "Foldables: the owner's device findings"):** slotted after BL-180 (97y) and ahead of 97z, because UX-130 fixes shipped work.
        - 97y0. **BL-209 first** (coordinator, 2026-12-25): the clinician questions (tooling only) are time-sensitive for the 8 January review, so BL-209 is built right after BL-180, ahead of 97y1, and leaves its place at the end of 97z.
        - 97y1. **UX-130:** the upright fold at 50lvh for the cover, the crease guide and Settings; harness at 669x869 *(ready; bug in shipped work; no stored data)*
-       - 97y2. **UX-131 †:** upright Today as two pages, no stripe *(needs the owner's pick from the render; after UX-130)*
+       - 97y2. **UX-131:** upright Today as two pages, no stripe *(ready (after UX-130); owner picked the two-page design from the renders, 2026-12-25: "Yes, go with the two pages design")*
        - 97y3. **UX-132:** the tab bar and rail reach the glass's foot (paint only) *(ready; no stored data)*
        - 97y4. **UX-133:** Diagnostics tap test for the 82pt band *(ready; no stored data)*
        - 97y5. **UX-134:** resting, the clock's strip is the rest field *(ready; no stored data)*
