@@ -1305,7 +1305,7 @@
      At 369 px and narrower a done chip drops its check (the filled chip already says done), which
      keeps four to a row at 360 (review: three would push Log down a row on 4-5 set lifts); at 339 px
      and narrower the chips take three columns as well. !important: icon() sets display inline. */
-  @media (max-width: 369px){ .cover-chip.is-done svg{display:none !important;} .cover-chip{padding:0 3px;} .cover-chip > span{font-size:14px;} } /* and a 14 px label with 3 px sides, so 182.5×10 fits four to a row */
+  @media (max-width: 369px){ .cover-chip.is-done svg{display:none !important;} .cover-chip{padding:0 3px;} .cover-chip > span:not([class]){font-size:14px;} } /* and a 14 px value (the PR tag keeps its 11 px) with 3 px sides, so 182.5×10 fits four to a row */
   @media (max-width: 339px){ .cover-chips{grid-template-columns:repeat(3, minmax(0, 1fr));} }
   .cover-caution{display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-weight:500;}
   .cover-caution svg{width:18px; height:18px; flex:0 0 auto; margin-top:1px;}

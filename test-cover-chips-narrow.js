@@ -83,6 +83,21 @@ for(const width of [320, 360]){
   });
 }
 
+test('review fix: at 320 and 360 a record chip (185×5 with its PR tag) shows its value in full, and the tag keeps 11 px', async (assert)=>{
+  for(const width of [320, 360]){
+    const m = await app({width, height: 760}, async page => {
+      for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){ await page.click('#upNextLog'); await page.waitForTimeout(250); }
+      await page.click('#coverRestSkip'); await page.waitForTimeout(400);
+      return page.evaluate(() => { const c = document.querySelector('#upNextChips .cover-chip.is-done');
+        c.insertAdjacentHTML('beforeend', '<span class="set-chip-pr" aria-hidden="true">PR</span>');
+        const v = c.querySelector('span:not([class])'), pr = c.querySelector('.set-chip-pr');
+        return {text: v.textContent, cut: v.scrollWidth > v.clientWidth + 0.5, prFont: getComputedStyle(pr).fontSize}; });
+    });
+    assert.strictEqual(m.cut, false, width + ': ' + m.text + ' is not cut');
+    assert.strictEqual(m.prFont, '11px', width + ': the PR tag keeps 11 px');
+  }
+});
+
 test('criterion 2: at 390 px the chips keep four columns and the done chip its check, and still fit', async (assert)=>{
   const m = await chipsAt(390);
   assert.strictEqual(m.cols, 4);
