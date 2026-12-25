@@ -107,21 +107,33 @@ test('criterion 3: a day picked on purpose (yesterday, at noon) still starts no 
   assert.strictEqual(r.any, false, 'no rest timer while backdating');
 });
 
-test('review fix: an app left open from 23:55 until 18:00 the next day is no longer a live session: no rest timer', async (assert)=>{
+test('review fix: a session that keeps logging stays live past 04:00; two hours with no set ends it', async (assert)=>{
   const r = await app({at: '2026-11-03T04:55:00Z' /* 23:55 New York */}, async page => {
     await logUntilRest(page); await skipRest(page);
-    await page.clock.fastForward('03:50:00'); // 03:45, still live
+    const out = [];
+    // A set every 90 minutes: 01:25, 02:55, 04:25 (each within 2 h of the last).
+    for(let k = 0; k < 3; k++){ await page.clock.fastForward('01:30:00'); out.push(await logOne(page)); await skipRest(page); }
     const live = await page.evaluate(() => isLiveSessionDay());
-    await page.clock.fastForward('14:15:00'); // 18:00, never hidden
+    await page.clock.fastForward('02:05:00'); // 06:30, nothing for over 2 h
+    return {out, live, after: await page.evaluate(() => isLiveSessionDay()), date: await page.evaluate(() => selectedLogDate)};
+  });
+  assert.strictEqual(r.date, '2026-11-02', 'anchor: the session is still on its start day');
+  assert.deepStrictEqual(r.out, [true, true, true], 'rest at 01:25, 02:55 and 04:25');
+  assert.strictEqual(r.live, true);
+  assert.strictEqual(r.after, false, 'over 2 h with no set: not live');
+});
+
+test('review fix: an app left open from 21:00 with nothing logged, a session begun at 00:30 is not yesterday\'s live session', async (assert)=>{
+  const r = await app({at: '2026-11-03T02:00:00Z' /* 21:00 New York */}, async page => {
+    await page.clock.fastForward('03:30:00'); // 00:30, never hidden, nothing logged before midnight
     const s = await state(page);
     let any = false;
     for(let k = 0; k < 6; k++){ await page.click('#upNextLog'); await page.waitForTimeout(250); if(await resting(page)) any = true; }
-    return {live, s, any, after: await page.evaluate(() => isLiveSessionDay())};
+    return {s, any, live: await page.evaluate(() => isLiveSessionDay())};
   });
-  assert.strictEqual(r.live, true, 'at 03:45 the session is still live');
-  assert.strictEqual(r.s.date, '2026-11-02', 'anchor: the date still follows the session (v3.861 moves it only after 2 h hidden)');
-  assert.strictEqual(r.after, false, 'at 18:00 it is not');
-  assert.strictEqual(r.any, false, 'no rest timer at 18:00');
+  assert.strictEqual(r.s.date, '2026-11-02', 'anchor: the date still follows the evening (v3.861)');
+  assert.strictEqual(r.live, false);
+  assert.strictEqual(r.any, false, 'no rest timer: this is not yesterday\'s session');
 });
 
 test('the rest gates and the rest recording ask isLiveSessionDay, not isBackdating (counted)', (assert)=>{
