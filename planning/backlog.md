@@ -10672,7 +10672,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-209: The 15 clinician questions join the clinician's review (audit section 4) — **done (tooling, PR pending)**
+### BL-209: The 15 clinician questions join the clinician's review (audit section 4) — **done (tooling, PR #572)**
 - **Why:** The audit raised 15 questions on the Medically Modified programs and Senior; the clinician decides them. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md section 4`.
 - **Change:** Add them to `REVIEW_QUESTIONS` in `tools/clinical/build-clinical-review.js`, keyed to their programs and days. No app change and no change to any clinical program content.
 - **Acceptance criteria:**
@@ -10683,7 +10683,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner 2026-12-24, relayed; tooling, no version bump).
 
-- **Built (tooling, no version bump; PR pending):** re-verified on v3.924, and every quote checked against the app's text (review: the Achilles pain-rule quote is now the caution box word for word; the Senior quote is its citation's "stopping 2-3 reps short").
+- **Built (tooling, no version bump; PR #572):** re-verified on v3.924, and every quote checked against the app's text (review: the Achilles pain-rule quote is now the caution box word for word; the Senior quote is its citation's "stopping 2-3 reps short").
   - `REVIEW_QUESTIONS` values can be a list. Keys: `<program>.<day>` (under that day, rest days included), `<program>` (a "Questions on ..." block at the end of the program), `shared` (new section 0.4).
   - Placement: 0.4 holds the 3 cross-program questions (progression, effort band, the two "safe" cues). Senior 2, Osteoporosis 1, Hypertension 1, Achilles Day 2 plus 1 program-level, ACL Day 4 (2) plus 1, Shoulder Day 4, Lower Back Day 2, Postpartum Day 7.
   - `--check` now fails unless each question is printed exactly once.
