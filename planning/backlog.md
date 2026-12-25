@@ -10334,7 +10334,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.922 (PR #566):** re-verified on v3.921. `renderProfileSummary` now writes the name as `<b>` and the other facts as one `<span>` joined by " · "; with no other facts there is no `<span>`. Test: `test-profile-summary-dot.js` (3, jsdom, the real function); `test-label-fixes.js` reads the new markup.
 
-### BL-179: The update banner says what Reload now still does (QA F8) — **done (v3.924, PR pending)**
+### BL-179: The update banner says what Reload now still does (QA F8) — **done (v3.924, PR #568)**
 - **Why:** Since ENG-4 the page already runs the new build, but the banner still says a newer version "has been downloaded" on every launch until Reload now. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F8`.
 - **Change:** When the running `APP_VERSION` equals the waiting worker's version, word it as finishing the update for offline use (or activate silently on the next cold start).
 - **Acceptance criteria:**
@@ -10345,7 +10345,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
 
-- **Built v3.924 (PR pending):** re-verified on v3.923.
+- **Built v3.924 (PR #568):** re-verified on v3.923.
   - `sw.js` answers `{type:'GET_VERSION'}` on the message port with its `VERSION`.
   - `showUpdateBanner` asks the waiting worker first (`waitingWorkerVersion`, 1.5 s timeout). When it's the running `APP_VERSION`, the title is "Finish the update" and the copy says one reload finishes setting it up to work offline. Otherwise, or with no answer (a worker from before v3.924), today's "Update ready" copy stays.
   - Reload now is unchanged.
