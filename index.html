@@ -8729,7 +8729,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.921';
+const APP_VERSION = '3.922';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11361,6 +11361,9 @@ const WHATS_NEW = {
   ]},
   '3.921': { headline: 'Celebrations stay out of your way', points: [
     'A streak or record banner no longer sits on top of Settings or another sheet you open: the sheet now covers it.',
+  ]},
+  '3.922': { headline: 'A tidier profile line', points: [
+    'In Settings, your profile shows your name, then your height, weight and goal on the next line, without a stray dot at its start.',
   ]},
 };
 
@@ -45695,7 +45698,9 @@ function renderProfileSummary(){
     // v3.771 (UX-105): only the parts that are set, so an empty one leaves no stray "·".
     const height = p.heightFt ? `${p.heightFt}'${p.heightIn || 0}"` : '';
     const rest = [height, p.weight ? fmtWeight(p.weight) : '', GOAL_LABELS[p.goal] || ''].filter(Boolean).map(escapeHtml);
-    summaryEl.innerHTML = [`<b>${escapeHtml(p.name)}</b>`, ...rest].join(' · ');
+    // v3.922 (BL-178, QA F7): the summary is a flex column, so the name is one line and the
+    // facts the next, joined in a span of their own (they began with a stray "·").
+    summaryEl.innerHTML = `<b>${escapeHtml(p.name)}</b>` + (rest.length ? `<span>${rest.join(' · ')}</span>` : '');
   } else {
     summaryEl.textContent = 'Tap to set up — personalizes your nutrition targets and program recommendation';
   }
