@@ -11311,6 +11311,9 @@ const WHATS_NEW = {
     'Unfolded sideways, the workout card fills the left page down to the bottom edge, and Rest of session sits on the right page under the lift you are on. A lift of five sets or fewer has its set buttons in one row above Log, and the plate picture shows once, on the right page.',
     'On a screen wider than a phone held upright, the workout card runs edge to edge, the set buttons fit one row, and Rest of session comes up under Log instead of below an empty stretch of red.',
   ]},
+  '3.913': { headline: 'Landing drill taken back out, for now', points: [
+    'The Drop Landing row added to Depth Jump days in version 3.910 is removed again: it moved the saved changes on exercises you added to those days. Your changes are back as they were. The drill returns in a later update in a way that moves nothing; until then, the Depth Jump cue still says to start with Drop Landings.',
+  ]},
   '3.915': { headline: 'A paint test for foldables', points: [
     'Diagnostics, in Settings, has a Paint test. For 10 seconds it colours everything the app can draw on and names the screen heights, so a photo shows whether the empty band at the bottom of an unfolded foldable can be used. The Screen row lists the same heights.',
   ]},
@@ -13154,7 +13157,6 @@ const programs = {
           {name:'Single-Leg Bound', sets:'3×6/leg', noWeight:true},
           {name:'Deadlift', sets:'4×5'},
           {name:'Bulgarian Split Squat', sets:'3×8/leg'},
-          {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
         ]
       },
       d5: {
@@ -15843,7 +15845,6 @@ const WATERSPORTS_STYLES = {
           {name:'Sprint Intervals', sets:'4×20s', noWeight:true},
           {name:'Depth Jump', sets:'3×5'},
           {name:'Single-Leg Bound', sets:'2×5/leg', noWeight:true},
-          {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
         ]
       },
       d7: {
@@ -23763,7 +23764,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Single-Leg Bound', sets:'3×6/leg', noWeight:true},
             {name:'Deadlift', sets:'4×5'},
             {name:'Bulgarian Split Squat', sets:'3×8/leg'},
-            {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
           ]
         },
         d6: { label:'Day 6', sub:'Upper Power 2 + Core', plate:'p-green', plateNum:'10', duration:'~50 min',
@@ -23808,7 +23808,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Single-Leg Bound', sets:'3×6/leg', noWeight:true},
             {name:'Deadlift', sets:'4×5'},
             {name:'Bulgarian Split Squat', sets:'3×8/leg'},
-            {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
           ]
         },
         d5: { label:'Day 5', sub:'Upper Power 2 + Core', plate:'p-green', plateNum:'10', duration:'~50 min',
@@ -23863,7 +23862,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Single-Leg Bound', sets:'3×6/leg', noWeight:true},
             {name:'Deadlift', sets:'4×5'},
             {name:'Bulgarian Split Squat', sets:'3×8/leg'},
-            {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
           ]
         },
         d5: { label:'Day 5', sub:'Upper Power 2 + Core', plate:'p-green', plateNum:'10', duration:'~50 min',
@@ -30031,7 +30029,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Sprint Intervals', sets:'4×20s', noWeight:true},
               {name:'Depth Jump', sets:'3×5'},
               {name:'Single-Leg Bound', sets:'2×5/leg', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d5: { label:'Day 5', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -30131,7 +30128,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Sprint Intervals', sets:'4×20s', noWeight:true},
               {name:'Depth Jump', sets:'3×5'},
               {name:'Single-Leg Bound', sets:'2×5/leg', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d7: { label:'Day 7', sub:'Extra Ankle Stability & Grip Endurance', plate:'p-off', plateNum:'5', duration:'~25 min',
@@ -30186,7 +30182,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Sprint Intervals', sets:'4×20s', noWeight:true},
               {name:'Depth Jump', sets:'3×5'},
               {name:'Single-Leg Bound', sets:'2×5/leg', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d7: { label:'Day 7', sub:'Extra Ankle Stability & Grip Endurance', plate:'p-off', plateNum:'5', duration:'~25 min',
@@ -30235,7 +30230,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Jump Squat', sets:'3×8', noWeight:true},
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d2: { label:'Day 2', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
@@ -30268,7 +30262,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Jump Squat', sets:'3×8', noWeight:true},
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d2: { label:'Day 2', sub:'Posterior Shoulder & Dislocation Prevention', plate:'p-blue', plateNum:'20', duration:'~35 min',
@@ -30307,7 +30300,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Jump Squat', sets:'3×8', noWeight:true},
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d2: { label:'Day 2', sub:'Posterior Shoulder & Dislocation Prevention', plate:'p-blue', plateNum:'20', duration:'~35 min',
@@ -30354,7 +30346,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Jump Squat', sets:'3×8', noWeight:true},
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d2: { label:'Day 2', sub:'Posterior Shoulder & Dislocation Prevention', plate:'p-blue', plateNum:'20', duration:'~35 min',
@@ -30410,7 +30401,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Jump Squat', sets:'3×8', noWeight:true},
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d2: { label:'Day 2', sub:'Posterior Shoulder & Dislocation Prevention', plate:'p-blue', plateNum:'20', duration:'~35 min',
@@ -30503,7 +30493,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
               {name:'Deep Squat Hold', sets:'2×30-45s', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -30534,7 +30523,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
               {name:'Deep Squat Hold', sets:'2×30-45s', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d3: { label:'Day 3', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
@@ -30573,7 +30561,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
               {name:'Deep Squat Hold', sets:'2×30-45s', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d3: { label:'Day 3', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
@@ -30620,7 +30607,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
               {name:'Deep Squat Hold', sets:'2×30-45s', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d3: { label:'Day 3', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
@@ -30676,7 +30662,6 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
               {name:'Single-Leg Bound', sets:'3×5/leg', noWeight:true},
               {name:'Nordic Curl', sets:'3×6-8', noWeight:true},
               {name:'Deep Squat Hold', sets:'2×30-45s', noWeight:true},
-              {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true}, // v3.910 (BL-182, audit S2): the drill Depth Jump's cue asks for, appended (keys unchanged)
             ]
           },
           d3: { label:'Day 3', sub:'Rest / Mobility', plate:'p-white', plateNum:'—', duration:'~25 min', rest:true,
