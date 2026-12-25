@@ -101,6 +101,25 @@ test('criterion 3 (UX-67 kept): at 375 x 932 and 956 the steppers stay above the
   }
 });
 
+for(const height of [812, 844, 900]) test(`review fix: at 375 x ${height} with a Care caution and the chips showing, the rest buttons are still on top, and the caution follows them`, async (assert)=>{
+  const m = await app({width: 375, height}, async page => {
+    for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){ await page.click('#upNextLog'); await page.waitForTimeout(250); }
+    await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
+    // The caution as renderUpNext fills it for a resting area (the text is long on purpose).
+    await page.evaluate(() => { const c = document.getElementById('upNextCaution'); c.textContent = 'Your shoulder is marked as resting in Care. This move loads it: keep it light and pain-free, or swap it for Isometric Shoulder Hold today.'; c.hidden = false; });
+    await page.waitForTimeout(300);
+    return page.evaluate(() => {
+      const on = id => { const el = document.getElementById(id), r = el.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (top === el || el.contains(top)); };
+      const c = document.getElementById('upNextCaution').getBoundingClientRect(), s = document.getElementById('coverRestSkip').getBoundingClientRect();
+      return {add: on('coverRestAdd'), skip: on('coverRestSkip'), cautionBelow: c.top > s.bottom, chipsOrder: getComputedStyle(document.getElementById('upNextChips')).order, cautionLines: Math.round(c.height / 16)};
+    });
+  });
+  assert.ok(m.cautionLines >= 2, 'anchor: the caution wraps (' + m.cautionLines + ')');
+  assert.ok(m.add && m.skip, JSON.stringify(m));
+  assert.ok(m.cautionBelow, 'the caution follows the rest buttons');
+  assert.strictEqual(m.chipsOrder, '4');
+});
+
 test('criterion 2: a short screen (320 x 568) keeps UX-112\'s layout: the buttons on top, the steppers after', async (assert)=>{
   const m = await restingAt(320, 568);
   assert.ok(m.add.ok && m.skip.ok, JSON.stringify(m));

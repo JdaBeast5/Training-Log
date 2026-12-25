@@ -1200,8 +1200,10 @@
      and at 844 they cleared it by 2 px with no safe area. On an iPhone the
      tab bar grows and the cover shrinks by the ~34 px home-indicator inset,
      so the overflow starts near 880 px (a 402 x 874 iPhone 16 Pro); 900
-     covers it. Taller screens keep UX-67's band: the rest buttons where Log was. */
-  @media (max-height: 900px){ .cover.is-resting .cover-steppers{order:4;} }
+     covers it. Taller screens keep UX-67's band: the rest buttons where Log was.
+     The set chips and a Care caution follow too (review: a caution of a few
+     lines above the band could still push it under the tab bar). */
+  @media (max-height: 900px){ .cover.is-resting .cover-steppers, .cover.is-resting .cover-chips, .cover.is-resting .cover-caution{order:4;} }
   /* v3.656 (UX-62, owner C+ 2026-11-24): the warm-up step, one line above Log
      in the cover's ink (under it on a screen 700 px tall or less: v3.793, UX-109). Done ticks it (the chip's own handler, with Undo);
      Skip hides the ramp for today. The big number and Log stay the working set. */
