@@ -51851,8 +51851,12 @@ function syncFoldAcross(){
     const natural = band.getBoundingClientRect().bottom + scrollY - (card.classList.contains('fold-fits') ? prev : 0);
     // v3.925 (UX-130): the glass's fold, not innerHeight / 2; kept from before a lock.
     const fold = locked && syncFoldAcross.fold ? syncFoldAcross.fold : (syncFoldAcross.fold = foldY());
-    push = Math.round(fold - 12 - 18 - natural); // v3.926 (UX-131): Log 18px inside the top page, which ends 12px above the fold
-    if(push >= 0){
+    // v3.926 (UX-131): the top page ends 12px above the fold; Log sits 18px inside it
+    // when there's room, and closer to its edge when there isn't (a long lift name),
+    // so whatever fitted before still fits.
+    const room = Math.round(fold - 12 - natural);
+    push = Math.max(0, room - 18);
+    if(room >= 0){
       fits = true; at = Math.round(fold - top);
       tail = [...card.children].some(c => c !== band && c.getClientRects().length && Number(getComputedStyle(c).order) > 2);
     }

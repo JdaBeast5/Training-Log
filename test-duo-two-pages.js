@@ -95,7 +95,7 @@ test('CSSOM: the fold-fits card paints no background of its own, the top page is
 });
 
 // jsdom: the real foldY and syncFoldAcross, the probe at 475.5, the cover at 100, Log's natural foot at 300.
-function upright(fns){
+function upright(fns, grow = 0){
   const { window } = new JSDOM(`<!doctype html><body class="today-cover"><div id="upNext"><div class="cover-log">Log</div></div></body>`, { runScripts: 'outside-only' });
   Object.defineProperty(window, 'innerHeight', {value: 869});
   window.matchMedia = () => ({matches: true});
@@ -104,7 +104,7 @@ function upright(fns){
   window.HTMLElement.prototype.getBoundingClientRect = function(){
     if(this.id === 'foldProbe') return rect(0, FOLD_PX);
     if(this.id === 'upNext') return rect(100, 500);
-    if(this.classList.contains('cover-log')) return rect(244, 56);
+    if(this.classList.contains('cover-log')){ const card = this.parentNode, push = card.classList.contains('fold-fits') ? (parseFloat(card.style.getPropertyValue('--fold-push')) || 0) : 0; return rect(244 + grow + push, 56); }
     return rect(0, 0);
   };
   window.HTMLElement.prototype.getClientRects = function(){ return [this.getBoundingClientRect()]; };
@@ -119,10 +119,21 @@ test('jsdom: syncFoldAcross pushes Log to 18 inside the top page (fold - 12 - 18
   assert.strictEqual(w.document.getElementById('upNext').style.getPropertyValue('--fold-push'), Math.round(FOLD_PX - 30 - 300) + 'px');
 });
 
+test('jsdom: a taller top page (Log\'s natural foot at 455, between fold - 30 and fold - 12) still fits, with no push: whatever fitted before still fits', assert => {
+  const w = upright(FNS, 455 - 300);
+  w.syncFoldAcross();
+  const card = w.document.getElementById('upNext');
+  assert.ok(card.classList.contains('fold-fits'), 'fits');
+  assert.strictEqual(card.style.getPropertyValue('--fold-push'), '0px');
+  const w2 = upright(FNS, 470 - 300);
+  w2.syncFoldAcross();
+  assert.ok(!w2.document.getElementById('upNext').classList.contains('fold-fits'), 'past fold - 12 (470) it doesn\'t fit, as before');
+});
+
 test('sabotage: the 18 dropped, or the stripe back, fails the checks above', assert => {
-  const site = 'Math.round(fold - 12 - 18 - natural)';
+  const site = 'Math.max(0, room - 18)';
   assert.strictEqual(FNS[1].split(site).length - 1, 1, 'anchor: one push site');
-  const w = upright([FNS[0], FNS[1].replace(site, 'Math.round(fold - 12 - natural)')]);
+  const w = upright([FNS[0], FNS[1].replace(site, 'room')]);
   w.syncFoldAcross();
   assert.notStrictEqual(w.document.getElementById('upNext').style.getPropertyValue('--fold-push'), Math.round(FOLD_PX - 30 - 300) + 'px', 'without the 18 the push differs');
   const cut = 'body.fold-across #upNext.fold-fits{padding-bottom:0; background:none; isolation:isolate; box-shadow:none;}';
