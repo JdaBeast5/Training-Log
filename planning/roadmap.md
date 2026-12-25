@@ -530,10 +530,10 @@ This is the one order every build run follows. It supersedes the "Requested buil
        - 97y7. **UX-136:** opening a sheet moves nothing behind it (the owner's "settings shift") *(ready, after UX-130; no stored data)*
        - 97y8. **UX-137:** upright, every sheet is the bottom page *(ready; no stored data)*
        - 97y9. **UX-139:** sideways, nothing crosses or clips at a page edge *(ready; no stored data)*
-       - 97y10. **UX-138 †:** upright pages for every split tab *(needs the owner's pick from the render: History's month on the bottom page; Progress render to make)*
+       - 97y10. **UX-138:** upright pages for every split tab *(ready; owner picked 2026-12-25: History's calendar on the bottom page, Progress split)*
        - 97y11. **UX-142:** Progress's strip bleeds to the screen edges upright *(ready; no stored data)*
        - 97y12. **UX-141:** sideways right pages: no stray hairline, no empty bands *(ready; Progress's column after a small render)*
-       - 97y13. **UX-140 †:** upright finish and recap as a stacked spread *(render first)*
+       - 97y13. **UX-140:** upright finish and recap as a stacked spread *(ready; owner picked 2026-12-25: split, plate picture dropped upright only)*
        - 97y14. **UX-143:** the harness and Diagnostics know every viewport case *(ready; its harness half may go first)*
      - *Needs the owner's own Go in the builder session, with a backup reminder:* **BL-186** (Pull B's repeated row), **BL-189** (wrong-muscle substitutes), **BL-199** (the second leg curl).
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.

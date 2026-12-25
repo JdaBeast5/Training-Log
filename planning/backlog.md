@@ -10907,7 +10907,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - the pixel at (334, 450) is `--surface-1` and at (334, 475) is the ground;
   - Coach's composer bottom ≤ 463.5;
   - 402 and sideways are pixel-identical.
-- **Depends:** UX-130, UX-131, UX-136, UX-137. **Render first: yes.** Show `tools/design/foldable/device-review/all-pages/upright-*-now-vs-proposal.png`, plus a History-month-on-the-bottom and a Progress render (to make); the owner picks History's order. **Status:** ready after the pick. It doesn't drop a feature or change stored data.
+- **Depends:** UX-130, UX-131, UX-136, UX-137. **Render first: yes.** Show `tools/design/foldable/device-review/all-pages/upright-*-now-vs-proposal.png`, plus a History-month-on-the-bottom and a Progress render (to make); the owner picks History's order. **Renders made (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/1-history-options.png` (option A: day on top, month on the bottom page, recommended; option B: month on top, day below) and `tools/design/foldable/device-review/renders-ux138-140/2-progress.png` (the lead on top, the dashboard below). **Owner's picks (2026-12-25, relayed by the coordinator):** History "Calendar bottom (Recommended)", which is option A, the selected day on top and the month on the bottom page; Progress "Yes, split it (Recommended)". **Status: ready.** **Status:** ready after the pick. It doesn't drop a feature or change stored data.
 
 ### UX-139: Sideways, nothing crosses or clips at a page edge — S
 - **Problem:** Progress's jump-rail strip spans both pages, the fold and the clock column. The lift chips and Food's action row are cut at 464. Right-page text is flush at 487.5. The left page's chevrons touch 463. Learn scrolls 2px sideways on Masterclass.
@@ -10930,6 +10930,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - `.sheet-page-r` (what's next, the card and Share/Done) runs from fold+12 to the foot;
   - DOM order is unchanged.
 - **Acceptance:** jsdom: the rules exist and the phone rules are unchanged; **sabotage:** dropping the gap fails the test. Playwright: port-finish and port-recap pass check 4; the left page's bottom ≤ 463.5 and the right page's top ≥ 487.5; Share and Done are visible.
+- **Render (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/3-finish-recap.png`. Finish upright drops the plate picture inside the best-set card so the result fits the top page (it stays sideways and on the phone); the recap fits as it is. **Owner's pick (2026-12-25, relayed by the coordinator):** "Yes, split it (Recommended)", including dropping the plate picture upright only. **Status: ready.**
 - **Depends:** UX-130, UX-137. **Render first: yes.** **Status:** ready after the render.
 
 ### UX-141: Sideways right pages: no stray hairline, no empty bands — S
