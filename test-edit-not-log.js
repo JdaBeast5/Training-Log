@@ -38,7 +38,7 @@ const ENGINE_FNS = ['cycleWeekOf', 'targetRpeForWeek', 'rpeTargetFor', 'rpeTarge
 const UI_FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipValues', 'setChipLabel', 'holdTargetText' /* v3.715 (UX-93) */, 'setChipOwnerTag', 'commitSet',
   'setSheetWeightStep', 'openSetSheet', 'closeSetSheet', 'saveSetSheet', 'setSheetExercise', 'dropSetCue', 'suggestDropWeight',
   'setSheetAddDrop', 'refreshSetSheetDropBtn', 'writeDropsToRow', 'buildDropRowsHtml', 'recommendNextSet',
-  'findNextSetRow', 'readSetLogger', 'logUpNext', 'setCoverAdjust', 'isBackdating',
+  'findNextSetRow', 'readSetLogger', 'logUpNext', 'setCoverAdjust', 'isBackdating', 'isLiveSessionDay' /* v3.910 (BL-174) */,
   'startRestTimer', 'restRemainingSeconds', 'formatTimer',
   'coverDropKey', 'isCoverDropRow', 'renderCoverDrop', 'checkCoverDropStillValid', 'endCoverDrop', 'noteSetForCoverDrop', 'holdRestForDrop', 'logCoverDrop',
   'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock'];
@@ -83,6 +83,7 @@ function mount({drop = true, date = '2026-11-24', weight = '45', logged = 2, fac
     + `<div id="exerciseList">${block(0, lift, liftSets, logged, 3, weight, '12', drop)}${block(1, 'Face Pull', '3×15', 0, 3, '40', '15', false)}</div>`;
   const { window } = runJsdom(body, `
     var weightUnit = 'lb', distanceUnit = 'km', activeProgram = 'strength', activeDay = 'd1', selectedLogDate = ${JSON.stringify(date)};
+    var logDateFollowsToday = false; // v3.914 (BL-174): a past date here is one picked on purpose
     var loadSuggestionMode = 'auto', equipmentProfile = null, restTargetBySlot = {}, SpeechRecognitionCtor = null;
     var REST_TIER_TIPS = {};
     let restTimerSeconds = 90, restTimerTotal = 90, restTimerInterval = null, restTimerEndsAt = null;

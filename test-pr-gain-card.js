@@ -25,7 +25,7 @@ async function prDetailAfter(history, weight, reps = 5, unit = 'lb'){
     var __store = {'ex:strength:d1:0': ${JSON.stringify(JSON.stringify(history))}};
     var window = {storage: {get: async k => k in __store ? {value: __store[k]} : null, set: async (k, v) => { __store[k] = v; }}};
     function exKey(p, d, i){ return 'ex:' + p + ':' + d + ':' + i; }
-    function isBackdating(){ return false; } function markMilestone(){} function noteRestAchieved(){}
+    function isBackdating(){ return false; } function isLiveSessionDay(){ return !isBackdating(); } /* v3.910 (BL-174) */ function markMilestone(){} function noteRestAchieved(){}
     function recordActivity(){ return Promise.resolve(); } function renderStreak(){} function recordWorkoutTime(){} function getTodayKey(){ return '2026-11-23'; }`],
     `const r = await saveExSet('d1', 0, 0, ${weight}, '${reps}', '', null, undefined, '', 'Bench Press');
      __capture.push({isPR: r.isPR, priorMax: r.priorMax, detail: prGainDetail('Bench Press', ${weight}, r.priorMax)});`);

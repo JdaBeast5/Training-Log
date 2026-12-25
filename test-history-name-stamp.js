@@ -52,7 +52,7 @@ function sandbox(store, globals, body){
      var loadSuggestionMode = 'progression';
      var CYCLING_STYLES = {}, COMBAT_STYLES = {}, WATERSPORTS_STYLES = {}, YOGA_STYLES = {};
      var restTargetBySlot = {};
-     function isBackdating(){ return false; } function noteRestAchieved(){ return null; }
+     function isBackdating(){ return false; } function isLiveSessionDay(){ return !isBackdating(); } /* v3.910 (BL-174) */ function noteRestAchieved(){ return null; }
      function recordActivity(){ return Promise.resolve(); } function renderStreak(){}
      function markMilestone(){} function recordWorkoutTime(){}
      ${globals}`,

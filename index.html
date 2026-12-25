@@ -8686,7 +8686,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.913';
+const APP_VERSION = '3.914';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11300,6 +11300,9 @@ const WHATS_NEW = {
   ]},
   '3.913': { headline: 'Landing drill taken back out, for now', points: [
     'The Drop Landing row added to Depth Jump days in version 3.910 is removed again: it moved the saved changes on exercises you added to those days. Your changes are back as they were. The drill returns in a later update in a way that moves nothing; until then, the Depth Jump cue still says to start with Drop Landings.',
+  ]},
+  '3.914': { headline: 'Late sessions keep their rest timer', points: [
+    'A workout that runs past midnight keeps counting rest between sets, and its sets still go to the day you started. If you come back to the app after midnight, the date bar now says Yesterday, with a Today button.',
   ]},
 };
 
@@ -17422,6 +17425,16 @@ let selectedLogDate = getTodayKey();
 // next day moves only a date that was following today.
 let logDateFollowsToday = true;
 function isBackdating(){ return selectedLogDate !== getTodayKey(); }
+// v3.914 (BL-174, QA F3): a session that runs past midnight keeps logging to its
+// start day (v3.861), so isBackdating() turns true at 00:00 while the lifter is
+// still training. The rest timer's gates were off while backdating so a past day
+// typed in on purpose gets no countdown; "on purpose" is exactly a picked date
+// (logDateFollowsToday false). While the date is still following the session,
+// whoever taps Log is training now. Reviews of a time-window version (a 04:00
+// cut-off, then a 2 h chain of sets) each found new edge cases; this needs none.
+function isLiveSessionDay(){
+  return !isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1)); // a session past midnight is yesterday's at most (BL-211 covers a date stuck longer)
+}
 
 // "Today's" or "Tuesday's". Every control that writes to the food log says which
 // day it is writing to — Describe and Snap-a-Meal already did, barcode and
@@ -36579,8 +36592,9 @@ async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, dist
   // set logged without it stores byte-identically to how it always has and no
   // migration is needed. Never recorded while backdating: the elapsed time
   // between two entries typed on Sunday for a workout done on Thursday is a
-  // measurement of typing speed.
-  if(!isBackdating()){
+  // measurement of typing speed. v3.914 (BL-174): a live session past midnight
+  // measures a real rest, so it follows the timer's own gate.
+  if(isLiveSessionDay()){
     const slotKey = exKey(activeProgram, dayId, idx, subVariant);
     const restAchieved = noteRestAchieved(slotKey, setIdx);
     if(restAchieved != null){
@@ -40953,7 +40967,7 @@ function intervalTick(){
 function startInterval(){
   const card = document.getElementById('upNext');
   const block = card && card._interval;
-  if(!block || intervalRun || isBackdating()) return false;
+  if(!block || intervalRun || !isLiveSessionDay()) return false; // v3.914 (BL-174)
   const row = intervalNextRow(block);
   if(!row) return false;
   const rows = [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')];
@@ -41170,7 +41184,7 @@ function noteSetForCoverDrop(block, setRow, ex, rest){
   const o = coverDropOffer;
   if(isCoverDropRow(o, setRow)){ if(!now) endCoverDrop(false); return; }
   if(was || !now) return;
-  const noRest = !!ex.superTag || isBackdating();
+  const noRest = !!ex.superTag || !isLiveSessionDay(); // v3.914 (BL-174)
   if(o) endCoverDrop(!noRest);
   if(noRest || !setRow.querySelector('.set-drop-btn') || setRow.querySelector('.drop-set-row')) return;
   // v3.668 (UX-68): the cover offers drops on accessories only (the isolation
@@ -43389,9 +43403,10 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         }
         // While today's session is under way the mark is the moment (the
         // finish sheet shows today's records). A backdated PR celebrates,
-        // once per lift per day.
+        // once per lift per day. v3.914 (BL-174): a live session past midnight
+        // is today's session (the finish sheet reads selectedLogDate).
         const prKey = exKey(activeProgram, activeDay, slot, subVariant) + '|' + selectedLogDate;
-        if(isBackdating() && !prCelebrated.has(prKey)){
+        if(!isLiveSessionDay() && !prCelebrated.has(prKey)){
           prCelebrated.add(prKey);
           // v3.639 (MKT-07): the detail says the gain over the previous best (saveExSet's priorMax).
           const prDetail = prGainDetail(ex.name, toCanonicalLb(weightValRaw), result.priorMax);
@@ -43447,7 +43462,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       // v3.544 (BL-55): typing the distance after the reps doesn't restart the
       // countdown that the reps already started.
       const fromDistance = !!(evt && dInput && evt.target === dInput);
-      if(isRealSet && !wasReal && realNow && !fromDistance && !isSupersetLeadIn && !isBackdating()){
+      if(isRealSet && !wasReal && realNow && !fromDistance && !isSupersetLeadIn && isLiveSessionDay()){ // v3.914 (BL-174)
         // The rest (restEx, restTarget) was worked out at the top (UX-63's pair rule).
         restTargetBySlot[exKey(activeProgram, activeDay, slot, subVariant)] = restTarget;
         // v3.658 (UX-64): held while this set's drop is on offer.
@@ -62426,6 +62441,7 @@ if(activeUserId){
     }
     const dateMoved = nowKey !== lastKnownDateKey;
     lastKnownDateKey = nowKey;
+    if(dateMoved && !moveLogDate) renderLogDateBar(); // v3.914 (BL-174): past midnight the bar stops claiming Today
     if(moveLogDate){
       selectedLogDate = nowKey;
       renderLogDateBar();

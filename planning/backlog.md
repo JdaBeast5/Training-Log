@@ -10262,7 +10262,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
 - **Built v3.908 (PR #555):** re-verified on v3.907. UX-112's rule (the next set's steppers after +30 s and Skip rest while resting) now applies up to 900 px tall instead of 700. Two review findings shaped this. First, dropping the condition entirely would have moved the rest buttons off Log's place on tall phones, against UX-67. Second, the report's 860 px misses the iPhone safe area: the tab bar grows and the cover shrinks by about 34 px, so the overflow starts near 880 px (a 402 × 874 iPhone 16 Pro). Chromium can't emulate the inset, so 874 and 900 are in the sweep. A third review finding: the set chips and a Care caution also move after the rest buttons in that range, so a caution of a few lines can't push them down. In Chromium, which has no safe area, the buttons fitted even without that change; the test guards the order. Test: `test-rest-actions-above-tabbar.js` (13, Chromium: a height sweep, 932/956 unchanged, and a caution at 812/844/900).
 
-### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3)
+### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3) — **done (v3.914, PR #558)**
 - **Why:** After midnight `isBackdating()` is true, so no set starts a rest timer, while the date bar still reads "Today" because nothing re-renders it at the rollover. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F3`.
 - **Change:** A live-session check for the rest gates only (`!isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1))`), and `refreshOnResume` calls `renderLogDateBar()` whenever the date moved. v3.861's keep-the-start-day rule is unchanged.
 - **Acceptance criteria:**
@@ -10273,6 +10273,12 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Built v3.914 (PR #558):** re-verified on v3.909.
+  - `isLiveSessionDay()` is `!isBackdating() || (logDateFollowsToday && selectedLogDate === yesterday)`: the timer is off on a date picked on purpose, which is what the old backdating gate was for. Two time-window versions came first (a 04:00 cut-off, then a 2 h chain of sets); each review pass found new edge cases (mid-session cut-off, a session begun after midnight, an iOS reload dropping in-memory state, edits extending the chain), and this rule needs no window and no state.
+  - Five gates use it instead of `isBackdating()`: interval start, the cover's rest and drop offer, the set row's rest, `saveExSet`'s rest recording, and the PR celebration (a review fix; the finish sheet reads `selectedLogDate`, so a live session's records belong there).
+  - `refreshOnResume` redraws the date bar whenever the date moved.
+  - **Test:** `test-past-midnight-rest.js` (6, Chromium with Playwright's clock, New York; a session past 04:00 and a workout begun at 00:30 while the date follows both rest; a picked date doesn't). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function. The ones that backdate declare `logDateFollowsToday = false`, so their backdating cases test the gate rather than a ReferenceError.
+  - **Not covered:** a session that never hides keeps "Today" on the bar past midnight until something redraws it (no event fires); the rest timer is right either way.
 
 ### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4)
 - **Why:** At 320 and 360 px the done chips read "✓ 18…": the lifter can't read what they logged. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F4`.
@@ -10653,3 +10659,13 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `tools/clinical/build-clinical-review.js`.
 - **Stored data:** none.
 - **Status:** ready (owner 2026-12-24, relayed; tooling, no version bump).
+
+### BL-211: The log date moves to today even if the app was never hidden
+- **Why:** found in BL-174's reviews (2026-12-25). v3.861 keeps a session that runs past midnight on its start day, and moves the date to today only after the app has been hidden for 2 h (`scheduleResumeAllowed`). An app left visible (a tablet or desktop install, or a phone that never locks) stays on yesterday all the next day, so its sets go to yesterday. Since BL-174 the rest timer runs there too, which removed the last hint that something was off.
+- **Change (to design, the owner's call):** move the date once the session has clearly ended. For example: no set for 2 h while visible, or the first set after a cut-off hour, with the bar saying Yesterday until then.
+- **Acceptance criteria:** an app open and visible from 23:00 to 18:00 the next day logs a new set to today. A session that runs past midnight still keeps its start day.
+- **Test plan:** Chromium with Playwright's clock, never hidden.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** needs-owner (it changes v3.861's settled rule). Not slotted.
+
