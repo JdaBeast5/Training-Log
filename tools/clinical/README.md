@@ -27,4 +27,10 @@ Their tracked changes and comments become backlog items. Never paste them into `
 
 ## Questions for the clinician
 
-`REVIEW_QUESTIONS` in the script holds questions keyed by `<program>.<day id>` (for example `bariatricEarly.d6`). Each one is printed under that day's table.
+`REVIEW_QUESTIONS` in the script holds the questions. A value is one question or a list of them. Keys:
+
+- `<program>.<day id>` (for example `bariatricEarly.d6`): printed under that day's table, rest days included.
+- `<program>` (for example `senior`): printed at the end of the program's section, under "Questions on ...".
+- `shared`: printed in section 0.4, for questions that span the programs.
+
+`--check` fails if a question isn't printed exactly once, for example when its program or day doesn't exist. BL-209 added the 15 questions from `planning/reviews/exercise-audit-2026-12-24.md` section 4.

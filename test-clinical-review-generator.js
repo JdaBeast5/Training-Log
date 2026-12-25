@@ -9,6 +9,9 @@
 //      the cover's contents table has that column.
 //   3. BL-135's question sits under section 10 (Bariatric Early), Day 6.
 //   4. Sabotage: drop a key from the Parts list, and --check exits non-zero.
+//   BL-209: the audit's 15 clinician questions each sit once under their
+//   program and day (or in 0.4 when they span the programs); a question keyed
+//   to a day that doesn't exist stops --check.
 // Also: both one-time notes (BL-134) are printed from the app's own text.
 const fs = require('fs');
 const os = require('os');
@@ -98,7 +101,7 @@ test('criterion 3: BL-135\'s question is under section 10 (Bariatric Early), Day
   const d6 = s10.body.indexOf('\n### Day 6'), d7 = s10.body.indexOf('\n### Day 7');
   const q = s10.body.indexOf('> **Question for the reviewing clinician.** Bird Dog and Dead Bug are included in weeks 0–12');
   assert.ok(d6 > 0 && q > d6 && (d7 < 0 || q < d7), `question at ${q}, Day 6 at ${d6}, Day 7 at ${d7}`);
-  assert.strictEqual((doc().md.match(/Question for the reviewing clinician/g) || []).length, 1, 'asked once');
+  assert.strictEqual((doc().md.match(/Question for the reviewing clinician\.\*\* Bird Dog and Dead Bug/g) || []).length, 1, 'asked once');
 });
 
 test('BL-134: section 0.1 prints both one-time notes from the app\'s own text', (assert)=>{
@@ -131,6 +134,61 @@ test('criterion 4 (sabotage): drop a key from the Parts list, and --check exits 
   fs.rmSync(dir, {recursive: true, force: true});
   assert.strictEqual(r.status, 1);
   assert.match(r.stderr, /not placed in a Part: postpartum/);
+});
+
+
+// BL-209: where each of the audit's 15 questions must sit. [section key, day heading or null, opening words]
+const BL209 = [
+  ['shared', null, 'No load progression.'],
+  ['shared', null, 'Effort band.'],
+  ['shared', null, 'Library cues.'],
+  ['senior', null, 'The overview says "power matters more than strength'],
+  ['senior', null, 'Balance and functional work totals about 2 days'],
+  ['osteoporosis', null, 'The program has no impact loading'],
+  ['hypertension', null, 'The isometric Wall Squat runs 3 days a week'],
+  ['rehabAchilles', 'Day 2', 'This day is titled "Mobility & Isometric Loading"'],
+  ['rehabAchilles', null, 'Should the pain rule be numeric'],
+  ['rehabAcl', 'Day 4', 'Leg Curl 3×10 (light) is prescribed'],
+  ['rehabAcl', 'Day 4', 'The note sets a quad benchmark'],
+  ['rehabAcl', null, 'Is "reinjured at nearly seven times the rate" acceptable?'],
+  ['rehabShoulder', 'Day 4', 'This note says "Rotator cuff work paired with scapular stabilization consistently'],
+  ['rehabLowerback', 'Day 2', 'The program is stabilization-only (McGill)'],
+  ['postpartum', 'Day 7', 'This note says "This program avoids crunches and sit-ups throughout"'],
+];
+const [labels209] = runSandbox([extractConst(src, 'MEDICAL_STYLES'), extractConst(src, 'programs')], `
+  __capture.push(Object.fromEntries(Object.keys(MEDICAL_STYLES).map(k => [k, MEDICAL_STYLES[k].label]).concat([['senior', programs.senior.label]])));`);
+
+test('BL-209: the 15 audit questions each sit once, under their program and day (or in 0.4)', (assert)=>{
+  const md = doc().md;
+  assert.strictEqual(BL209.length, 15, 'anchor: 15 questions');
+  assert.strictEqual((md.match(/^> \*\*Question for the reviewing clinician\.\*\* /gm) || []).length, 16, 'the 15 plus BL-135\'s');
+  const s04 = md.split('## 0.4 ')[1].split('### Decision for section 0')[0];
+  for(const [key, day, start] of BL209){
+    const line = '> **Question for the reviewing clinician.** ' + start;
+    assert.strictEqual(md.split(line).length - 1, 1, start + ': printed once');
+    if(key === 'shared'){ assert.ok(s04.includes(line), start + ': in 0.4'); continue; }
+    const sec = sections(md).find(s => s.label === labels209[key]);
+    assert.ok(sec, key + ': its section (' + labels209[key] + ')');
+    assert.ok(sec.body.includes(line), start + ': in section ' + sec.no + ' (' + sec.label + ')');
+    const blocks = sec.body.split(/\n(?=### )/);
+    const block = blocks.find(b => b.includes(line));
+    if(day) assert.ok(block.startsWith('### ' + day + ':'), start + ': under ' + day + ' (got ' + block.split('\n')[0] + ')');
+    else assert.ok(block.startsWith('### Questions on ' + sec.label), start + ': in the program\'s questions (got ' + block.split('\n')[0] + ')');
+  }
+  assert.match(md, /^\| 0 \| Shared \| [^|]*shared questions \|/m, 'the contents row for section 0 names the questions');
+});
+
+test('BL-209 (sabotage): a question keyed to a day that doesn\'t exist stops --check, naming it', (assert)=>{
+  const body = fs.readFileSync(SCRIPT, 'utf8');
+  const cut = "'postpartum.d7': ";
+  assert.strictEqual(body.split(cut).length - 1, 1, 'anchor: one patch site');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clinical-sab-'));
+  const copy = path.join(dir, 'build-clinical-review.js');
+  fs.writeFileSync(copy, body.replace(cut, "'postpartum.d9': "));
+  const r = generate(copy);
+  fs.rmSync(dir, {recursive: true, force: true});
+  assert.strictEqual(r.status, 1);
+  assert.match(r.stderr, /not placed exactly once.*postpartum\.d9/);
 });
 
 run();

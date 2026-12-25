@@ -240,12 +240,43 @@ function dayRows(day, programKey, seenCues){
   return rows;
 }
 
-// Questions put to the clinician in plain words, keyed by '<program>.<day id>'
-// and printed under that day's table. BL-135: the code comment on these rows
-// says they must not be settled "from a desk".
+// Questions put to the clinician in plain words. A value is one question or a
+// list of them. Keys:
+//   '<program>.<day id>'  printed under that day's table (BL-135: the code
+//                          comment on these rows says they must not be settled
+//                          "from a desk");
+//   '<program>'           printed at the end of that program's section, after
+//                          "How the app progresses";
+//   'shared'              printed in section 0.4, for questions that span the
+//                          programs.
+// BL-209 (2026-12-25): the 15 questions from planning/reviews/
+// exercise-audit-2026-12-24.md section 4, re-verified against v3.924.
 const REVIEW_QUESTIONS = {
   'bariatricEarly.d6': 'Bird Dog and Dead Bug are included in weeks 0–12 as low-load stability drills, on the reading that the 8–12 week delay covers planks and sit-ups. Should they stay, move to Rebuilding, or be replaced (and with what)?',
+  shared: [
+    'No load progression. The app never progresses sets, reps or holds by itself on these programs (0.2), and most rows are bodyweight at 2 sets of 10–12 with "3–4 RIR". Is that the right ceiling for someone who stays on a program for months? Current guidance for most of these groups describes progressive moderate loading: ACSM 2026 for healthy adults; NSCA for older adults, 2–3 sets of 6–12 at 70–85% of one-rep max plus power work ([Fragala et al. 2019](https://doi.org/10.1519/JSC.0000000000003230)); ADA/ACSM for type 2 diabetes ([Kanaley et al. 2022](https://doi.org/10.1249/MSS.0000000000002800)); the UK osteoporosis consensus ([Brooke-Wavell et al. 2022](https://doi.org/10.1136/bjsports-2021-104634)). Should each program say when, and how, to move to a heavier version or to a standard program?',
+    'Effort band. The app holds these programs to 3–4 reps in reserve (about RPE 6–7). The Senior program\'s own citation of ACSM 2026 (in its source list, not printed in this document) reads "stopping 2-3 reps short". Is 3–4 the intended band for every one of these groups, or only some?',
+    'Library cues. Two exercise cues used by these programs call the movement safe. Is this wording acceptable as written? Isometric Shoulder Hold: "typically the safest way to keep a joint loaded early in a rehab timeline". Pelvic Tilt: "One of the gentlest possible ways to reintroduce safe lower back movement".',
+  ],
+  senior: [
+    'The overview says "power matters more than strength for fall risk as we age". Its source (Araújo et al. 2025, Mayo Clin Proc) is an observational study of power and death, not falls. Is that sentence acceptable?',
+    'Balance and functional work totals about 2 days a week. The Cochrane review found falls reductions with balance and functional exercise, with the largest effects at about 3 hours a week ([Sherrington et al. 2019](https://doi.org/10.1002/14651858.CD012424.pub2)). Is the dose enough for the "fall-prevention" claim in the short description?',
+  ],
+  osteoporosis: 'The program has no impact loading beyond walking. The UK consensus recommends moderate impact for most people without vertebral fractures, plus progressive resistance 2–3 days a week ([Brooke-Wavell et al. 2022](https://doi.org/10.1136/bjsports-2021-104634)). Should impact work appear, offered only to people with no vertebral fracture?',
+  hypertension: 'The isometric Wall Squat runs 3 days a week (Days 2, 5 and 6), and the program says isometric holds lowered resting blood pressure the most, from the 2023 network meta-analysis ([Edwards et al. 2023](https://bjsm.bmj.com/content/57/20/1317)). A 2026 BJSM network meta-analysis of 24-hour blood pressure found the isometric evidence more limited, and combined and aerobic training more consistent (Mallmann Schneider et al. 2026, [press summary](https://bmjgroup.com/combined-exercise-and-hiit-linked-to-significant-falls-in-blood-pressure-over-24-h/)). Keep it as is, or reword the "lowered it the most" framing?',
+  'rehabAchilles.d2': 'This day is titled "Mobility & Isometric Loading" and its note says isometric holds "calm acute pain while still loading the tendon", but it has no isometric exercise: only Ankle Circles and Calf Stretch. The app\'s library has "Isometric Calf Hold (wall-supported)". The evidence for immediate pain relief from isometrics in Achilles tendinopathy is also doubtful: a 2020 review found isometrics no better than isotonic exercise ([BMJ Open SEM 2020](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7406028/)), and an Achilles trial found no immediate pain relief ([2020 trial](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7496962/)). Should the note change, or should the isometric hold be programmed?',
+  rehabAchilles: 'Should the pain rule be numeric, for example the pain-monitoring model\'s "up to 5/10 during, settled by next morning"? The caution box currently says "Some discomfort during the exercise is expected; sharp or worsening pain isn\'t." And does the 2024 Achilles guideline ([Chimenti et al. 2024](https://doi.org/10.2519/jospt.2024.0302)) support the Calf Stretch cue "Tight calves are linked to Achilles pain"?',
+  'rehabAcl.d4': [
+    'Leg Curl 3×10 (light) is prescribed for "post-surgical or non-surgical", with no note about graft type. After a hamstring-graft reconstruction, resisted knee flexion is often delayed. Should there be a graft caution?',
+    'The note sets a quad benchmark ("60%+ of the other leg"), but the week has no loaded quad exercise beyond quad sets and straight-leg raises: no knee extension in a protected range, and no squat or leg press. The ACL evidence update stresses both ([van Melick et al. 2016](https://doi.org/10.1136/bjsports-2015-095898)). Is something missing for the later phase?',
+  ],
+  rehabAcl: 'Is "reinjured at nearly seven times the rate" acceptable? It comes from Grindem 2016\'s raw rates (38.2% vs 5.6%), not an adjusted ratio.',
+  'rehabShoulder.d4': 'This note says "Rotator cuff work paired with scapular stabilization consistently outperforms rotator cuff work alone". Is "consistently" supported? And should the program name move from "Impingement" to "rotator cuff related shoulder pain" ([Lewis 2016](https://doi.org/10.1016/j.math.2016.03.009))?',
+  'rehabLowerback.d2': 'The program is stabilization-only (McGill): its overview reads "Stabilization before movement ... rather than stretching into the painful area", and this note says "Weak or under-active glutes are a common, often-overlooked contributor to lower back strain". Current reviews find no exercise type clearly better than another for chronic low back pain ([Hayden et al. 2021, Cochrane](https://doi.org/10.1002/14651858.CD009790.pub2)), and motor-control exercise no better than general exercise ([Saragiotto et al. 2016, Cochrane](https://doi.org/10.1002/14651858.CD012004)). Are the framing and the glute claim acceptable?',
+  'postpartum.d7': 'This note says "This program avoids crunches and sit-ups throughout", but Day 5 programs a McGill Curl-up, a partial curl-up. Is the curl-up intended, and does the note need to say so?',
 };
+const questionsFor = key => [].concat(REVIEW_QUESTIONS[key] || []);
+const askAll = (key, c) => questionsFor(key).forEach(q => { P('> **Question for the reviewing clinician.** ' + q); if(c) c.questions = (c.questions || 0) + 1; });
 
 // ----------------------------------------------------------- the document
 const L = [];
@@ -279,7 +310,7 @@ L.push(`**What the app is.** ${APP_NAME} is a workout-logging phone app: users p
 L.push(`**You are asked to approve** sections 0-${secNo}: each program's exercises, doses, notes, cautions and progression, and the shared text in section 0. **Out of scope:** the general programs, tips, nutrition, cycle advice and AI features; the "What this is based on" lines are context only. The **Appendix** (Care's injury content) is outside the agreed scope and optional.`, '');
 L.push('**How to mark changes.** In Word, use Track Changes or comments (edits are copied into the app word for word); on paper, mark up the page. Tick one box per section, here or at the end of each section. **"Outside my specialty"** means you have not reviewed that section. Initials: ______ Date: ________', '');
 L.push('| No. | Part | Program | Approved | With changes | Not approved | Outside my specialty |', '|----|--------------|------------------------------|:------:|:------:|:------:|:------:|');
-L.push('| 0 | Shared | Acknowledgement, progression limits, "What\'s free" | ☐ | ☐ | ☐ | ☐ |');
+L.push('| 0 | Shared | Acknowledgement, progression limits, "What\'s free", shared questions | ☐ | ☐ | ☐ | ☐ |');
 SPECIALTY.forEach(part => part.keys.forEach(k => L.push(`| ${S(k)} | ${part.short} | ${md(progOf(k).label)} | ☐ | ☐ | ☐ | ☐ |`)));
 L.push('| App. | Optional | Care injury content (outside agreed scope) | ☐ | ☐ | ☐ | ☐ |', '');
 P(PAGEBREAK);
@@ -327,6 +358,8 @@ P(WHATS_FREE.status === 'built'
   : 'Not yet in the app; this is the specified text (planning/launch-copy/whats-free.md), which will appear in Settings, the README, the landing page and store listings. The sentence for your review is in bold; the rest is context:');
 P('> ' + WHATS_FREE.text.replace(freeSentence, `**${freeSentence}**`));
 P('Question for you: is it acceptable to describe these as "medically modified" programs in public copy?');
+P('## 0.4 Questions that span these programs');
+askAll('shared');
 approvalBox('0');
 
 // ---- Program sections
@@ -359,7 +392,7 @@ function programSection(k){
     c.days++;
     P(`### ${d.label}: ${d.sub}${d.duration ? ` (${d.duration})` : ''}${d.rest ? ' (rest day)' : ''}`);
     if(d.note){ P(`*Day note:* ${d.note}`); c.notes++; }
-    if(!d.exercises || !d.exercises.length){ c.rest++; return; }
+    if(!d.exercises || !d.exercises.length){ c.rest++; askAll(k + '.' + id, c); return; } // BL-209: a rest day's note can carry a question
     c.training++;
     const rows = dayRows(d, pk, seen);
     rows.forEach(r => {
@@ -371,8 +404,7 @@ function programSection(k){
       L.push(`| ${md(r.name)}${/no weight/.test(r.load) ? '' : ' *(weight field)*'} | ${md(r.sets)} | ${md(r.deload === r.sets ? 'same' : r.deload)} | ${md(r.rest)} | ${md(r.effort)} | ${md(r.cues)} |`);
     });
     L.push('');
-    const q = REVIEW_QUESTIONS[k + '.' + id];
-    if(q){ P('> **Question for the reviewing clinician.** ' + q); c.questions = (c.questions || 0) + 1; }
+    askAll(k + '.' + id, c);
   });
   // Progression, specific to this program
   P(`### How the app progresses ${prog.label}`);
@@ -383,6 +415,7 @@ function programSection(k){
     : '- No row has a weight field, so the app never suggests a load for this program.');
   const progNotes = Object.values(prog.days).map(d => d.note).filter(n => n && /progress|add(ed)? (resistance|load)|heavier|load later|when and how to add/i.test(n));
   if(progNotes.length) P('- What the program\'s own notes tell the user about progressing: ' + progNotes.map(n => `"${n}"`).join(' '));
+  if(questionsFor(k).length){ P(`### Questions on ${prog.label}`); askAll(k, c); }
   if(k === 'senior') seniorVariants();
   approvalBox(S(k));
 }
@@ -504,8 +537,8 @@ console.log('wrote', mdPath);
 fs.writeFileSync(path.join(OUT_DIR, 'clinical-review.counts.json'), JSON.stringify(counts, null, 2));
 
 const has = cmd => { try{ execFileSync('which', [cmd], {stdio: 'ignore'}); return true; }catch(e){ return false; } };
-const unplaced = Object.keys(REVIEW_QUESTIONS).filter(q => !L.some(l => l.startsWith('> **Question for the reviewing clinician.** ' + REVIEW_QUESTIONS[q])));
-if(unplaced.length) throw new Error('REVIEW_QUESTIONS not placed under a day: ' + unplaced.join(', '));
+const unplaced = Object.keys(REVIEW_QUESTIONS).filter(k => questionsFor(k).some(q => L.filter(l => l === '> **Question for the reviewing clinician.** ' + q).length !== 1));
+if(unplaced.length) throw new Error('REVIEW_QUESTIONS not placed exactly once (no such program, day or section): ' + unplaced.join(', '));
 if(CHECK){
   console.log('check: ' + allKeys.length + ' programs, ' + Object.values(counts).reduce((n, c) => n + (c.rows || 0), 0) + ' exercise rows');
 } else if(!flag('--no-docx') && has('pandoc')){
