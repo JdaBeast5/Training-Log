@@ -1,10 +1,10 @@
 'use strict';
 // v3.917 (BL-175, QA F4, 2026-12-24): the cover's set chips stay readable at
-// 360 px and narrower. Four columns cut a done chip to "✓ 18…" at 320 and 360;
-// at 369 px and narrower the chips take three columns. Real app in Chromium:
+// 360 px and narrower. Four columns cut a done chip to "✓ 18…" at 320 and 360.
+// At 369 px and narrower a done chip drops its check (keeping four to a row at
+// 360, so Log doesn't move down: review); at 339 px and narrower, three columns. Real app in Chromium:
 // log a set, skip the rest, and measure each chip's text (scrollWidth against
 // clientWidth), with the real values and the report's 182.5×10 worst case.
-// At 339 px and narrower the done chip also drops its check (the fill says done).
 // Sabotage: remove the three-column rule, or the check rule, and criterion 1 fails.
 const fs = require('fs');
 const path = require('path');
@@ -72,20 +72,21 @@ async function chipsAt(width){
 }
 
 for(const width of [320, 360]){
-  test(`criterion 1 at ${width} px: every chip's text fits, the real values and the worst case 182.5×10 done and pending (at 320 the done chip drops its check)`, async (assert)=>{
+  test(`criterion 1 at ${width} px: every chip's text fits, the real values and the worst case 182.5×10 done and pending`, async (assert)=>{
     const m = await chipsAt(width);
     assert.ok(m.real.length >= 4 && m.real.some(c => c.done), 'anchor: chips with a done one: ' + JSON.stringify(m.real.map(c => c.text)));
     assert.deepStrictEqual(m.real.filter(c => c.cut).map(c => c.text), [], 'the real chips');
     assert.deepStrictEqual(m.worst.filter(c => c.cut).map(c => c.text), [], 'the worst case ' + JSON.stringify(m.worst.filter(c => c.cut)));
-    assert.strictEqual(m.cols, 3, 'three columns');
-    assert.strictEqual(m.check === 'none', width < 340, 'the done chip\'s check is hidden only below 340 px (' + m.check + ')');
+    assert.strictEqual(m.cols, width < 340 ? 3 : 4, 'three columns only at 339 px and narrower');
+    assert.strictEqual(m.check, 'none', 'the done chip drops its check at 369 px and narrower');
     assert.deepStrictEqual(m.errors, []);
   });
 }
 
-test('criterion 2: at 390 px the chips keep four columns and still fit', async (assert)=>{
+test('criterion 2: at 390 px the chips keep four columns and the done chip its check, and still fit', async (assert)=>{
   const m = await chipsAt(390);
   assert.strictEqual(m.cols, 4);
+  assert.notStrictEqual(m.check, 'none');
   assert.deepStrictEqual(m.real.filter(c => c.cut).map(c => c.text), []);
 });
 
