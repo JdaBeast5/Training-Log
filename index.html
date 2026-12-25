@@ -17436,23 +17436,13 @@ let logDateFollowsToday = true;
 function isBackdating(){ return selectedLogDate !== getTodayKey(); }
 // v3.914 (BL-174, QA F3): a session that runs past midnight keeps logging to its
 // start day (v3.861), so isBackdating() turns true at 00:00 while the lifter is
-// still training. The rest timer's gates ask this instead: today, or yesterday
-// while the date is still following the session (not a day picked on purpose)
-// and the session is still going: its sets form one chain (each within 2 h of
-// the last), the chain began on that day, and the last set was under 2 h ago.
-// Review: a wall-clock cut-off took the timer away mid-session at 04:00, and a
-// new session started after midnight counted as yesterday's. Memory only.
-const LIVE_SESSION_GAP_MS = 2 * 60 * 60 * 1000;
-let liveSessionChain = null; // {startKey, lastAt}: the current run of logged sets
-function noteSetLoggedForLiveSession(now = Date.now()){
-  const d = new Date(now), key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  if(!liveSessionChain || now - liveSessionChain.lastAt >= LIVE_SESSION_GAP_MS) liveSessionChain = {startKey: key, lastAt: now};
-  else liveSessionChain.lastAt = now;
-}
+// still training. The rest timer's gates were off while backdating so a past day
+// typed in on purpose gets no countdown; "on purpose" is exactly a picked date
+// (logDateFollowsToday false). While the date is still following the session,
+// whoever taps Log is training now. Reviews of a time-window version (a 04:00
+// cut-off, then a 2 h chain of sets) each found new edge cases; this needs none.
 function isLiveSessionDay(){
-  if(!isBackdating()) return true;
-  return logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1)
-    && !!liveSessionChain && liveSessionChain.startKey === selectedLogDate && Date.now() - liveSessionChain.lastAt < LIVE_SESSION_GAP_MS;
+  return !isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1)); // a session past midnight is yesterday's at most (BL-211 covers a date stuck longer)
 }
 
 // "Today's" or "Tuesday's". Every control that writes to the food log says which
@@ -36655,7 +36645,6 @@ async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, dist
     recordActivity(selectedLogDate).then(renderStreak);
     markMilestone('has-logged-first-set');
     if(!isBackdating()) recordWorkoutTime(selectedLogDate);
-    if(typeof noteSetLoggedForLiveSession === 'function') noteSetLoggedForLiveSession(); // v3.914 (BL-174): the session's chain of sets
   }
 
   const isPR = (w!=null && r !== 0 && priorMax!=null && w>priorMax); // v3.537 (BL-77): a missed lift is never a PR

@@ -10274,10 +10274,10 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.914 (PR #558):** re-verified on v3.909.
-  - `isLiveSessionDay()` is true for today, or for yesterday while the date still follows the session and the session is still going. Its sets form one chain (each within 2 h of the last), the chain began on that day, and the last set was under 2 h ago (`noteSetLoggedForLiveSession`, in memory). Second review: a 04:00 wall-clock cut-off took the timer away mid-session, and a session begun after midnight counted as yesterday's.
+  - `isLiveSessionDay()` is `!isBackdating() || (logDateFollowsToday && selectedLogDate === yesterday)`: the timer is off on a date picked on purpose, which is what the old backdating gate was for. Two time-window versions came first (a 04:00 cut-off, then a 2 h chain of sets); each review pass found new edge cases (mid-session cut-off, a session begun after midnight, an iOS reload dropping in-memory state, edits extending the chain), and this rule needs no window and no state.
   - Five gates use it instead of `isBackdating()`: interval start, the cover's rest and drop offer, the set row's rest, `saveExSet`'s rest recording, and the PR celebration (a review fix; the finish sheet reads `selectedLogDate`, so a live session's records belong there).
   - `refreshOnResume` redraws the date bar whenever the date moved.
-  - **Test:** `test-past-midnight-rest.js` (6, Chromium with Playwright's clock, New York). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function. The ones that backdate declare `logDateFollowsToday = false`, so their backdating cases test the gate rather than a ReferenceError.
+  - **Test:** `test-past-midnight-rest.js` (6, Chromium with Playwright's clock, New York; a session past 04:00 and a workout begun at 00:30 while the date follows both rest; a picked date doesn't). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function. The ones that backdate declare `logDateFollowsToday = false`, so their backdating cases test the gate rather than a ReferenceError.
   - **Not covered:** a session that never hides keeps "Today" on the bar past midnight until something redraws it (no event fires); the rest timer is right either way.
 
 ### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4)
@@ -10659,3 +10659,13 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `tools/clinical/build-clinical-review.js`.
 - **Stored data:** none.
 - **Status:** ready (owner 2026-12-24, relayed; tooling, no version bump).
+
+### BL-211: The log date moves to today even if the app was never hidden
+- **Why:** found in BL-174's reviews (2026-12-25). v3.861 keeps a session that runs past midnight on its start day, and moves the date to today only after the app has been hidden for 2 h (`scheduleResumeAllowed`). An app left visible (a tablet or desktop install, or a phone that never locks) stays on yesterday all the next day, so its sets go to yesterday. Since BL-174 the rest timer runs there too, which removed the last hint that something was off.
+- **Change (to design, the owner's call):** move the date once the session has clearly ended. For example: no set for 2 h while visible, or the first set after a cut-off hour, with the bar saying Yesterday until then.
+- **Acceptance criteria:** an app open and visible from 23:00 to 18:00 the next day logs a new set to today. A session that runs past midnight still keeps its start day.
+- **Test plan:** Chromium with Playwright's clock, never hidden.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** needs-owner (it changes v3.861's settled rule). Not slotted.
+
