@@ -11,7 +11,7 @@
 //  upright Settings panel runs from --fold-y + 12px to the foot.
 //  Chromium at the device's 669x869 (lvh can't exceed innerHeight there, so
 //  --fold-y is set to the device's 475.5, as the harness does): Log ends at
-//  463.5, Settings' top is 487.5, the crease guide at 475.5.
+//  445.5 (v3.926, UX-131: 30 above the fold), Settings' top is 487.5, the crease guide at 475.5.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { makeRunner, extractFunction, readIndexSource } = require('./testHelpers.js');
 const { JSDOM } = require('jsdom');
@@ -96,7 +96,7 @@ test('jsdom: syncFoldAcross places the top page against the glass\'s fold (475.5
   const card = w.document.getElementById('upNext');
   assert.ok(card.classList.contains('fold-fits'), 'anchor: it fits');
   assert.strictEqual(card.style.getPropertyValue('--fold-at'), Math.round(475.5 - 100) + 'px', '--fold-at from 475.5');
-  assert.strictEqual(card.style.getPropertyValue('--fold-push'), Math.round(475.5 - 12 - 300) + 'px', 'Log pushed to 12 above 475.5');
+  assert.strictEqual(card.style.getPropertyValue('--fold-push'), Math.round(475.5 - 12 - 18 - 300) + 'px', 'Log pushed to 30 above 475.5 (v3.926, UX-131: 18 inside the top page)');
   assert.strictEqual(w.document.querySelectorAll('#foldProbe').length, 1, 'one probe');
   w.syncFoldAcross();
   assert.strictEqual(w.document.querySelectorAll('#foldProbe').length, 1, 'still one after a second call');
@@ -183,7 +183,7 @@ test('CSSOM: --fold-y is 50vh, then 50lvh where supported; the upright Settings 
   assert.ok(probe.length === 1 && /var\(--fold-y/.test(probe[0].style.getPropertyValue('height')) && probe[0].style.getPropertyValue('position') === 'fixed', 'the probe is fixed, --fold-y tall');
 });
 
-test('Chromium at the device\'s 669x869 with the fold at 475.5: Log ends at 463.5, Settings starts at 487.5, the crease guide at 475.5', async assert => {
+test('Chromium at the device\'s 669x869 with the fold at 475.5: Log ends at 445.5, Settings starts at 487.5, the crease guide at 475.5', async assert => {
   const { chromium } = require('playwright');
   const server = await serve();
   const browser = await chromium.launch();
@@ -209,7 +209,7 @@ test('Chromium at the device\'s 669x869 with the fold at 475.5: Log ends at 463.
     assert.ok(cover.across, 'anchor: the upright Duo');
     assert.strictEqual(cover.fold, 475.5, 'foldY reads --fold-y');
     assert.ok(cover.fits, 'the top page fits above 475.5 (it didn\'t above 434.5)');
-    assert.ok(Math.abs(cover.log + cover.scrollY - 463.5) <= 1, `Log ends 12 above the fold (${cover.log + cover.scrollY})`);
+    assert.ok(Math.abs(cover.log + cover.scrollY - 445.5) <= 1, `Log ends 30 above the fold (${cover.log + cover.scrollY})`); // v3.926 (UX-131)
     await page.evaluate(() => { showCreaseGuide(); });
     assert.strictEqual(await page.evaluate(() => document.querySelector('#creaseGuide .crease-mid').style.top), '475.5px');
     await page.evaluate(() => document.getElementById('creaseGuide').remove());

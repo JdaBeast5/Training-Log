@@ -10741,7 +10741,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
   - Review follow-up: the lock now freezes only the fold value and corrects for the lock's page offset (`top:-scrollY`), so a cover that changes behind a sheet is still laid out. `--fold-y` is set only standalone (`display-mode: standalone`). In a Safari tab the large viewport isn't the glass's half, and there, as on phones, `foldY()` and the sheet keep half the viewport as before (the crease guide on a phone too). Tests: 9 (+ a cover changing behind a sheet, + no `--fold-y` gives innerHeight / 2). Each fix's sabotage fails.
   - Still to check on the device: the owner's crease-guide photo upright, and that opening Settings no longer moves the cover.
 
-### UX-131: Upright Today: two pages, no stripe; the fold is the gap between them — S–M
+### UX-131: Upright Today: two pages, no stripe; the fold is the gap between them — S–M — **done (v3.926, PR #575)**
 - **Problem:** the 24pt `--ground` stripe across the cover reads as an odd split. In dark mode it fuses with the Log bar into one black "T", and a 73pt sliver of cover colour under it changes colour again into Rest of session.
 - **Owner's words:** "notice the background for the vertical view, there is an odd split in there."
 - **Spec:** the review's §B, exactly: the `::before` top-page card ending at `--fold-at − 12px` with 0 0 28 28 radii; Log's foot at fold − 30; the gradient removed; the `::after` spacer at 42px; the order-3/4 rows in the Quiet palette on the ground; resting and Quiet variants.
@@ -10758,6 +10758,14 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
   - The first chip's top ≥ 487.5.
   - The 402 states are pixel-identical to the base.
 - **Depends:** UX-130 (the fold line). **Render first: yes, done.** The owner picked it from `tools/design/foldable/device-review/proposal-669x869-port-today-{dark,light}-duo.png` on 2026-12-25: "Yes, go with the two pages design". **Status:** ready (after UX-130).
+- **Built v3.926 (PR #575):** built from §B, not the mock's hard-coded fold.
+  - The stripe is gone: `#upNext.fold-fits` paints no background (`background:none; isolation:isolate`). The top page is `::before`, `calc(var(--fold-at) - 12px)` tall, with `--radius-card` bottom corners; resting takes `--rest-field`, and Quiet its inset spot line.
+  - The `::after` spacer is 42px, so the bottom page starts at fold + 12.
+  - The bottom-page rows take the Quiet palette: the chips, caution, fields, warm-up and plate stack, plus, resting, the reason line, +30 s / Skip rest and the steppers. Resting, `.cover-rest` is `display:contents`, so its rows are matched through it.
+  - `syncFoldAcross`: Log sits 18px inside the top page when there's room, closer when there isn't. Review: the fit threshold stays fold - 12, so states that fitted at v3.925 (a two-line lift name) still fit.
+  - Tests: `test-duo-two-pages.js` (6: CSSOM; jsdom for the push and a taller top page; sabotage for the 18 and the stripe; Chromium at 669x869, dark/light × ready/resting/Quiet/warm-up, with Log's foot, the pixel on the fold, the rounded corner, the field, the first chip and the rows' ink in the text colour; the phone keeps its card). `test-duo-fold-across` and `test-fold-y` are updated to Log at fold - 30.
+  - The contact sheet caught light-mode resting rows drawn in the field's white on the light ground (the `display:contents` wrapper). Fixed, and the ink check now pins it.
+  - Phone (402) Today: identical apart from the version digits.
 
 ### UX-132: The tab bar and rail reach the glass's foot (the 82pt band, paint only) — S
 - **Superseded (2026-12-25) by UX-136**, below: while the page scrolls the bar is already in the band; only the locked state needs the paint, and the bar's jump needs its own fix. Don't build UX-132 separately.
