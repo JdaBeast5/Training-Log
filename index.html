@@ -1279,6 +1279,11 @@
   .cover.is-rest .cover-bar, .cover.is-done .cover-bar{display:none;}
   .cover-chips{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-top:12px;}
   .cover-chips:empty{display:none;}
+  /* v3.917 (BL-175, QA F4): at 369 px and narrower, four columns cut a done chip to "✓ 18…"; three
+     columns give each chip room for "✓ 182.5×10", and six sets still take two rows. */
+  @media (max-width: 369px){ .cover-chips{grid-template-columns:repeat(3, minmax(0, 1fr));} }
+  /* At 339 px and narrower a done chip drops its check: the filled chip already says done (the report's other option). */
+  @media (max-width: 339px){ .cover-chip.is-done svg{display:none !important;} } /* !important: icon() sets display inline on the svg */
   /* v3.912 (UX-126, owner on the Duo held upright 2026-12-25: "dead space ...
      on the sides on vertical"). A single column wider than a phone (the Duo
      upright is 669, a small tablet 744): the cover's field runs to the
@@ -8686,7 +8691,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.914';
+const APP_VERSION = '3.917';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11303,6 +11308,9 @@ const WHATS_NEW = {
   ]},
   '3.914': { headline: 'Late sessions keep their rest timer', points: [
     'A workout that runs past midnight keeps counting rest between sets, and its sets still go to the day you started. If you come back to the app after midnight, the date bar now says Yesterday, with a Today button.',
+  ]},
+  '3.917': { headline: 'Set chips you can read on small phones', points: [
+    'On narrow phones the set chips under the lift now sit three to a row, so a logged 185×5 shows in full instead of being cut to "18…". On the narrowest screens a logged chip drops its tick: the filled chip already shows it\'s done.',
   ]},
 };
 
