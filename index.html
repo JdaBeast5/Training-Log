@@ -2574,6 +2574,18 @@
     .settings-modal.active .settings-panel{transform:translateY(0);}
     .settings-panel::before{content:''; display:block; flex:0 0 auto; width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),0.25); margin:0 auto 6px;}
   }
+  /* v3.923 (UX-129): held upright on the Duo (syncFoldAcross), Settings is the
+     bottom page: a sheet from the foot that stops 12px under the fold, as the
+     phone's sheet, so it never crosses it and the set above stays in view. */
+  body.fold-across .settings-modal{align-items:flex-end; justify-content:center;}
+  body.fold-across .settings-panel{
+    margin:0; width:100%; height:calc(50% - 12px); max-height:none; border-radius:28px 28px 0 0; border-bottom:0;
+    padding:8px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+    transform:translateY(100%); transform-origin:bottom center;
+    transition:transform var(--dur-sheet) var(--ease-drawer);
+  }
+  body.fold-across .settings-modal.active .settings-panel{transform:translateY(0);}
+  body.fold-across .settings-panel::before{content:''; display:block; flex:0 0 auto; width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),0.25); margin:0 auto 6px;}
   /* v3.307: settings' on/off rows are iOS switches — label on the left, switch
      on the right, a 44px row. Scoped to Settings; checkboxes elsewhere keep
      their own look. */
@@ -6219,6 +6231,15 @@
       max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
       transform:translateY(calc(100% + 24px));
     }
+    /* v3.923 (UX-129, owner 2026-12-25): Settings docks to the right page as the
+       other sheets do. It was a 400px card from the corner, so Done sat under
+       the clock column; now the page's full height, the left page in view. */
+    .settings-modal{ justify-content:flex-start; align-items:stretch; padding-left:var(--open-col2-left); }
+    .settings-panel{
+      width:var(--open-col2-w); max-height:none;
+      margin:calc(12px + env(safe-area-inset-top, 0px)) 0 calc(12px + env(safe-area-inset-bottom, 0px));
+      transform-origin:top center;
+    }
     .set-sheet{
       left:var(--open-col2-left); right:auto; width:var(--open-col2-w); max-width:none; margin:0;
       bottom:calc(12px + env(safe-area-inset-bottom, 0px));
@@ -8729,7 +8750,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.922';
+const APP_VERSION = '3.923';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11364,6 +11385,9 @@ const WHATS_NEW = {
   ]},
   '3.922': { headline: 'A tidier profile line', points: [
     'In Settings, your profile shows your name, then your height, weight and goal on the next line, without a stray dot at its start.',
+  ]},
+  '3.923': { headline: 'Settings opens on one page of a foldable', points: [
+    'On an unfolded foldable, Settings now opens as a full page on the right, clear of the clock, with the left page still in view. Held upright, it opens on the bottom half, below the fold.',
   ]},
 };
 
