@@ -1296,6 +1296,27 @@
     body:not(.open-posture) .cover-chips{grid-template-columns:repeat(auto-fill, minmax(92px, 1fr));}
     body:not(.open-posture) .cover-chips:not(:has(> :nth-child(7))){grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr);}
   }
+  /* v3.920 (UX-128): the upright Duo's top and bottom pages (syncFoldAcross).
+     The cover is its content's height; what isn't the set to log goes after
+     Log, under the fold; the numeral steps down a size so the top page fits. */
+  body.fold-across #upNext.cover:not([hidden]){min-height:0;}
+  body.fold-across #upNext .cover-chips, body.fold-across #upNext .cover-caution, body.fold-across #upNext .cover-fields-wrap,
+  body.fold-across #upNext .cover-warmup, body.fold-across #upNext .cover-bar{order:3;}
+  body.fold-across #upNext.is-resting .cover-steppers{order:4;}
+  body.fold-across #upNext .cover-w{font-size:120px;}
+  body.fold-across #upNext .cover-numeral.is-m .cover-w{font-size:100px;}
+  body.fold-across #upNext .cover-numeral.is-s .cover-w{font-size:84px;}
+  /* Resting, the top page is the time left and Log: the time a size down, the reason line (Stay, aim for 6) under the fold. */
+  body.fold-across #upNext.is-resting .cover-rest-time .cover-w{font-size:100px;}
+  body.fold-across #upNext.is-resting .cover-why{order:3;}
+  /* It fits: Log ends 12px above the fold; the 24px over it is the ground's
+     colour (painted over the field, so rest and Quiet keep theirs); the
+     bottom page starts under it, and with nothing there the cover ends there. */
+  body.fold-across #upNext.fold-fits .cover-log{margin-top:var(--fold-push, 0px);}
+  body.fold-across #upNext.fold-fits::after{content:''; order:2; flex:none; height:24px;}
+  body.fold-across #upNext.fold-fits{padding-bottom:0;
+    background-image:linear-gradient(to bottom, transparent calc(var(--fold-at) - 12px), var(--ground) calc(var(--fold-at) - 12px), var(--ground) calc(var(--fold-at) + 12px), transparent calc(var(--fold-at) + 12px));}
+  body.fold-across #upNext.fold-fits.fold-tail{padding-bottom:18px;}
   .cover-chip{min-height:44px; border-radius:12px; border:1.5px dashed currentColor; background:none; color:inherit; display:flex; align-items:center; justify-content:center; gap:4px; padding:0 6px; font-family:var(--font-sans); font-size:var(--meta-on-spot); font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; overflow:hidden; white-space:nowrap;}
   .cover-chip.is-done{background:var(--cover-action); color:var(--on-cover-action); border-color:transparent;}
   .cover-chip.is-ready{border:2.5px solid currentColor;}
@@ -4633,6 +4654,9 @@
   .paint-test-rule.svh{height:100vh; height:100svh; border-color:#00E5FF; border-bottom-style:dashed;}
   .paint-test-read{position:absolute; left:50%; top:40%; transform:translate(-50%, -50%); max-width:calc(100% - 32px); padding:12px 16px; border-radius:12px;
     background:#000; color:#fff; font:600 15px/1.4 var(--font-sans); text-align:center; font-variant-numeric:tabular-nums;}
+  /* v3.920 (UX-128): held upright the fold runs across: the lines do too. */
+  .crease-guide > i.across{top:auto; bottom:auto; left:0; right:0; width:auto; height:0; border-left:0; border-top:1px dashed var(--plate-red);}
+  .crease-guide > i.across.crease-mid{border-top-style:solid;}
   .diag-bad b{color:var(--plate-red);}
   .diag-bad .diag-icon{color:var(--plate-red);}
   .diag-warn b{color:var(--plate-yellow);}
@@ -11331,6 +11355,9 @@ const WHATS_NEW = {
   ]},
   '3.919': { headline: 'A paint test for foldables', points: [
     'Diagnostics, in Settings, has a Paint test. For 10 seconds it colours everything the app can draw on and names the screen heights, so a photo shows whether the empty band at the bottom of an unfolded foldable can be used. The Screen row lists the same heights.',
+  ]},
+  '3.920': { headline: 'Top and bottom pages on an upright foldable', points: [
+    'Held upright, an unfolded foldable gives Today two pages: the set to log and Log on the top half, ending just above the fold, and the set buttons, plate picture and Rest of session on the bottom half. Nothing is drawn across the fold. The crease guide in Diagnostics now draws the fold across the screen when it is held upright.',
   ]},
   '3.921': { headline: 'Celebrations stay out of your way', points: [
     'A streak or record banner no longer sits on top of Settings or another sheet you open: the sheet now covers it.',
@@ -51714,6 +51741,57 @@ function syncTodayChrome(){
   }
 }
 
+// v3.920 (UX-128, owner 2026-12-25: "Top and bottom pages"). The Duo held
+// upright is one column with the fold running across it, side to side, at
+// half the screen's height. Today's cover becomes the top page: the set to
+// log, its band (Log) ending 12px above the fold; a 24px band of the ground
+// colour lies over the fold, so nothing is drawn on the crease; the chips,
+// plate stack, adjust fields, warm-up line and caution go under it, the top
+// of the bottom page, with Rest of session after. The query is the upright
+// Duo's shape (a single column 560-759 wide, 860-1000 tall: not a tablet
+// with no fold, an iPad mini is 1133), or any
+// browser reporting two stacked segments. If the top page's rows don't fit
+// above the fold, the cover stays as it was (no fold band), rather than put
+// Log across the crease. Measured, never stored: the band's natural foot
+// (its push taken off) against innerHeight / 2, written as two CSS custom
+// properties on the cover only when they change, so the observer settles.
+const FOLD_ACROSS_QUERY = '(min-width:560px) and (max-width:759px) and (min-height:860px) and (max-height:1000px), (vertical-viewport-segments: 2)';
+function syncFoldAcross(){
+  const body = document.body, card = document.getElementById('upNext');
+  const on = !!(window.matchMedia && window.matchMedia(FOLD_ACROSS_QUERY).matches);
+  body.classList.toggle('fold-across', on);
+  if(!card) return;
+  const band = card.querySelector('.cover-log');
+  let fits = false, push = 0, at = 0, tail = false;
+  if(on && !card.hidden && body.classList.contains('today-cover') && band && band.getClientRects().length){
+    const prev = parseFloat(card.style.getPropertyValue('--fold-push')) || 0;
+    const top = card.getBoundingClientRect().top + window.scrollY;
+    const natural = band.getBoundingClientRect().bottom + window.scrollY - (card.classList.contains('fold-fits') ? prev : 0);
+    const fold = window.innerHeight / 2;
+    push = Math.round(fold - 12 - natural);
+    if(push >= 0){
+      fits = true; at = Math.round(fold - top);
+      tail = [...card.children].some(c => c !== band && c.getClientRects().length && Number(getComputedStyle(c).order) > 2);
+    }
+  }
+  card.classList.toggle('fold-fits', fits);
+  card.classList.toggle('fold-tail', fits && tail);
+  const set = (k, v) => { if(card.style.getPropertyValue(k) !== v){ if(v) card.style.setProperty(k, v); else card.style.removeProperty(k); } };
+  set('--fold-push', fits ? push + 'px' : '');
+  set('--fold-at', fits ? at + 'px' : '');
+}
+(function watchFoldAcross(){
+  const card = document.getElementById('upNext');
+  if(!card || typeof MutationObserver === 'undefined') return;
+  let queued = false;
+  const later = () => { if(queued) return; queued = true; requestAnimationFrame(() => { queued = false; syncFoldAcross(); }); };
+  new MutationObserver(later).observe(card, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class']});
+  new MutationObserver(later).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  window.addEventListener('resize', later);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+  later();
+})();
+
 function switchView(active, opts){
   if(active !== 'today' && typeof setBenchMode === 'function') setBenchMode(false); // v3.851 (UX-91)
   const scrollToTop = !opts || opts.scrollTop !== false;
@@ -60939,18 +61017,27 @@ function showPaintTest(){
 // .posture-split; 50vw when there is no split). One at a time; nothing stored.
 function showCreaseGuide(){
   if(document.getElementById('creaseGuide')) return;
-  const half = window.innerWidth / 2;
-  const split = document.querySelector('.wrap > .posture-split:not([style*="none"])') || document.querySelector('.posture-split');
-  const primary = split && split.querySelector(':scope > .split-primary');
-  const sec = split && split.querySelector(':scope > .split-secondary'); // v3.794 (UX-110): the right page's first card
-  const other = split && [...(sec || split).children].find(c => !c.classList.contains('split-primary') && c.getClientRects().length);
-  const leftEdge = primary ? primary.getBoundingClientRect().right : half;
-  const rightEdge = other ? other.getBoundingClientRect().left : half;
+  let lines;
+  if(window.innerHeight > window.innerWidth){
+    // v3.920 (UX-128): taller than wide, the fold runs across at half the
+    // height, and the pages end 12px either side of it (Log; the bottom page).
+    const mid = window.innerHeight / 2;
+    lines = `<i class="across crease-mid" style="top:${mid}px"></i><i class="across" style="top:${mid - 12}px"></i><i class="across" style="top:${mid + 12}px"></i>`;
+  } else {
+    const half = window.innerWidth / 2;
+    const split = document.querySelector('.wrap > .posture-split:not([style*="none"])') || document.querySelector('.posture-split');
+    const primary = split && split.querySelector(':scope > .split-primary');
+    const sec = split && split.querySelector(':scope > .split-secondary'); // v3.794 (UX-110): the right page's first card
+    const other = split && [...(sec || split).children].find(c => !c.classList.contains('split-primary') && c.getClientRects().length);
+    const leftEdge = primary ? primary.getBoundingClientRect().right : half;
+    const rightEdge = other ? other.getBoundingClientRect().left : half;
+    lines = `<i class="crease-mid" style="left:${half}px"></i><i style="left:${leftEdge}px"></i><i style="left:${rightEdge}px"></i>`;
+  }
   const guide = document.createElement('div');
   guide.id = 'creaseGuide';
   guide.className = 'crease-guide';
   guide.setAttribute('aria-hidden', 'true');
-  guide.innerHTML = `<i class="crease-mid" style="left:${half}px"></i><i style="left:${leftEdge}px"></i><i style="left:${rightEdge}px"></i>`;
+  guide.innerHTML = lines;
   document.body.appendChild(guide);
   setTimeout(() => guide.remove(), 10000);
 }
