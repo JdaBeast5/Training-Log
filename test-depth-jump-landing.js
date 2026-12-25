@@ -4,7 +4,7 @@
 // instead", but 18 days had no Drop Landing row to log: Athletic d4 and
 // Skimboarding d6 (the audit's two), and every day-count variant of Athletic,
 // Skimboarding, Wakeboarding and Kite (found by this scan).
-//   1. v3.911 hotfix: v3.910 appended Drop Landing to 18 days in the program
+//   1. v3.913 hotfix: v3.910 appended Drop Landing to 18 days in the program
 //      tables, which shifted the focus and custom rows' positions that their
 //      saved edits (exOverrides) are keyed by. The rows are removed again; the
 //      tables are as at v3.909 (only the two BL-36 days carry the drill).
@@ -28,7 +28,7 @@ const DAYS = runSandbox([extractConst(src, 'programs'), ...STYLE_NAMES.map(n => 
   __capture.push(out);`)[0];
 const DJ = 'Depth Jump', DL = 'Drop Landing (stick it)';
 
-test('hotfix (v3.911): the program tables are back to v3.909: no appended Drop Landing rows; of the 20 Depth Jump days only the two BL-36 days carry the drill', (assert)=>{
+test('hotfix (v3.913): the program tables are back to v3.909: no appended Drop Landing rows; of the 20 Depth Jump days only the two BL-36 days carry the drill', (assert)=>{
   assert.ok(STYLE_NAMES.includes('WATERSPORTS_STYLES') && DAYS.length > 300, 'anchor: the styles and ' + DAYS.length + ' days scanned');
   const withDj = DAYS.filter(d => d.names.includes(DJ));
   assert.strictEqual(withDj.length, 20, 'anchor: the days with Depth Jump');

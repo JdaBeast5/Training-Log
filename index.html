@@ -1182,6 +1182,7 @@
      the chips, the adjust fields) sit above it and the free space between, so
      they move the numeral, never the band. Markup and listeners are unchanged. */
   .cover:not([hidden]){display:flex; flex-direction:column; min-height:calc(100svh - 64px - env(safe-area-inset-bottom, 0px));}
+  @media (min-width: 560px){ .cover:not([hidden]){min-height:min(calc(100svh - 64px - env(safe-area-inset-bottom, 0px)), 640px);} } /* v3.912 (UX-126): see .cover-chips */
   .cover > *{flex:none;}
   .cover-fields-wrap, .cover-chips, .cover-caution{order:1;}
   .cover.is-resting .cover-rest:not([hidden]){display:contents;}
@@ -1278,6 +1279,23 @@
   .cover.is-rest .cover-bar, .cover.is-done .cover-bar{display:none;}
   .cover-chips{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-top:12px;}
   .cover-chips:empty{display:none;}
+  /* v3.912 (UX-126, owner on the Duo held upright 2026-12-25: "dead space ...
+     on the sides on vertical"). A single column wider than a phone (the Duo
+     upright is 669, a small tablet 744): the cover's field runs to the
+     screen's edges, not the 640 column's (its content stays on the column,
+     lined up with the page under it); the set chips are one row up to six
+     (a 5x5 was four and one), then as many 92px chips as fit a row; and the
+     cover is its content's height, at most 640, rather than the whole first
+     screen, so Rest of session comes up into the space under Log. Phones
+     (under 560 wide) are unchanged. */
+  @media (min-width: 560px){
+    .cover{
+      margin-left:calc((var(--gutter-l) + var(--wrap-side-margin, 0px)) * -1); margin-right:calc((var(--gutter-r) + var(--wrap-side-margin, 0px)) * -1);
+      padding-left:calc(var(--gutter-l) + var(--wrap-side-margin, 0px)); padding-right:calc(var(--gutter-r) + var(--wrap-side-margin, 0px));
+    }
+    body:not(.open-posture) .cover-chips{grid-template-columns:repeat(auto-fill, minmax(92px, 1fr));}
+    body:not(.open-posture) .cover-chips:not(:has(> :nth-child(7))){grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr);}
+  }
   .cover-chip{min-height:44px; border-radius:12px; border:1.5px dashed currentColor; background:none; color:inherit; display:flex; align-items:center; justify-content:center; gap:4px; padding:0 6px; font-family:var(--font-sans); font-size:var(--meta-on-spot); font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; overflow:hidden; white-space:nowrap;}
   .cover-chip.is-done{background:var(--cover-action); color:var(--on-cover-action); border-color:transparent;}
   .cover-chip.is-ready{border:2.5px solid currentColor;}
@@ -6289,10 +6307,32 @@
        While resting there is more than a page of it, so the next set's
        steppers come after the band (and +30 s / Skip rest) rather than before
        it: Log stays on screen and the steppers are a short scroll below. */
+    /* v3.912 (UX-126): to the page's foot, --open-foot (below), with no foot margin. */
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #upNext.cover:not([hidden]){
-      min-height:calc(100cqh - var(--open-head-h) - var(--above-bar) - 12px - 18px);
+      min-height:calc(100cqh - var(--open-head-h) - var(--open-foot)); margin-bottom:0;
     }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #upNext.is-resting .cover-steppers{ order:4; }
+    /* v3.912 (UX-126, owner on the Duo 2026-12-25: "there is dead space in both
+       screenshots on the bottom on horizontal"). The left page is the cover
+       alone (placeTodaySessionList moves Rest of session to the right page,
+       under the lift), so it runs to the home indicator's line, not 12px over
+       a bar that moved to the rail in UX-82 (that was 58pt of nothing on the
+       Duo), and the cover fits it whole: the plate stack the right page already
+       draws for the same lift is not drawn twice, and the set chips sit over
+       Log, one row, rather than under it past the page's foot. --open-foot is
+       the home indicator, or 12px where there is none. */
+    :root{ --open-foot:max(12px, env(safe-area-inset-bottom, 0px)); }
+    body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #todayView > .today-session-pane{
+      max-height:calc(100cqh - var(--open-head-h) - var(--open-foot));
+    }
+    body.open-posture #upNext.bar-on-page .cover-bar{ display:none; }
+    /* Up to five sets (a 5x5 whole): one row over Log. Six or more stay under
+       it, as on any screen 700 or less tall, so Log never leaves the page. */
+    body.open-posture #upNext:not(.is-resting) .cover-chips:not(:has(> :nth-child(6))){
+      order:1; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr);
+    }
+    /* Rest of session follows the lift: both lead the right page, in DOM order. */
+    #todayView > .split-secondary > #workoutCard{ order:-1; margin-top:8px; }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #coachView > .split-primary{
       height:min(calc(100cqh - var(--open-head-h) - var(--above-bar) - 12px), calc(var(--coach-vvh, 100vh) - 24px - var(--open-head-h)));
     }
@@ -8646,7 +8686,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.911';
+const APP_VERSION = '3.913';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11254,8 +11294,12 @@ const WHATS_NEW = {
   '3.910': { headline: 'Depth Jumps come with their landing drill', points: [
     'Every day with Depth Jumps now ends with Drop Landing (stick it), 3×5. In your first four weeks of a program, the Depth Jump row says to do the Drop Landing instead, as its cue always said, so the landing skill comes first.',
   ]},
-  '3.911': { headline: 'Landing drill taken back out, for now', points: [
-    'The Drop Landing row added to Depth Jump days in the last update is removed again: it moved the saved changes on exercises you added to those days. Your changes are back as they were. The drill returns in a later update in a way that moves nothing; until then, the Depth Jump cue still says to start with Drop Landings.',
+  '3.912': { headline: 'More of a big screen put to work', points: [
+    'Unfolded sideways, the workout card fills the left page down to the bottom edge, and Rest of session sits on the right page under the lift you are on. A lift of five sets or fewer has its set buttons in one row above Log, and the plate picture shows once, on the right page.',
+    'On a screen wider than a phone held upright, the workout card runs edge to edge, the set buttons fit one row, and Rest of session comes up under Log instead of below an empty stretch of red.',
+  ]},
+  '3.913': { headline: 'Landing drill taken back out, for now', points: [
+    'The Drop Landing row added to Depth Jump days in version 3.910 is removed again: it moved the saved changes on exercises you added to those days. Your changes are back as they were. The drill returns in a later update in a way that moves nothing; until then, the Depth Jump cue still says to start with Drop Landings.',
   ]},
 };
 
@@ -19386,8 +19430,28 @@ function placeFoodResults(home){
 // nodes, as Food's and Learn's do. The footer is syncAppFooter's (it ends the
 // right page).
 const SPLIT_VIEW_IDS = ['todayView', 'logView', 'historyView', 'careView', 'coachView'];
+// v3.912 (UX-126, owner on the Duo 2026-12-25: "there is dead space in both
+// screenshots"): unfolded, while the cover shows, Today's session list (Rest
+// of session, #workoutCard) is the right page's, under the lift (#exerciseDetailCard),
+// so the left page is the cover alone, whole, and the right page isn't half empty.
+// With no cover (a rest day) it stays in the left page. A comment holds its
+// place in the session pane, so folding puts it back exactly there; ID and
+// listeners never change. Called by arrangeSplitsForPosture and syncTodayChrome.
+function placeTodaySessionList(){
+  const list = document.getElementById('workoutCard');
+  if(!list) return;
+  if(!list._home){ list._home = document.createComment('home:workoutCard'); list.before(list._home); }
+  const cover = document.getElementById('upNext');
+  const right = document.querySelector('#todayView > .split-secondary');
+  if(right && cover && !cover.hidden && isOpenPosture()){
+    const lift = document.getElementById('exerciseDetailCard');
+    if(lift && lift.parentNode === right){ if(lift.nextSibling !== list) lift.after(list); }
+    else if(list.parentNode !== right) right.prepend(list);
+  } else if(list.previousSibling !== list._home) list._home.after(list);
+}
 function arrangeSplitsForPosture(){
   const open = isOpenPosture();
+  placeTodaySessionList(); // folding: home first, before the right page's nodes go back
   for(const id of SPLIT_VIEW_IDS){
     const view = document.getElementById(id);
     const primary = view && view.querySelector(':scope > .split-primary');
@@ -19410,6 +19474,7 @@ function arrangeSplitsForPosture(){
       secondary.remove();
     }
   }
+  placeTodaySessionList(); // unfolding: into the right page just made
   if(typeof syncAppFooter === 'function') syncAppFooter();
 }
 // v3.726 (UX-79): the marker the open screen's one-row chrome keys on
@@ -42716,9 +42781,14 @@ function renderExerciseDetailBar(){
   const ex = exerciseDetailIdx != null ? exerciseDetailByIdx[exerciseDetailIdx] : null;
   const w = ex && card && !card.hidden && isBarbellExercise(ex.name) ? nextSetLoadFor(exerciseDetailIdx) : null;
   const eq = getEquipment();
-  if(w == null || !(w >= eq.bar)){ box.hidden = true; box.innerHTML = ''; return; }
+  // v3.912 (UX-126): while the page draws the cover's own lift, the cover drops
+  // its copy (CSS), which gives the left page the room to fit whole.
+  const cover = document.getElementById('upNext');
+  const coverIdx = cover && cover._row ? cover._row.dataset.exIdx : null;
+  if(w == null || !(w >= eq.bar)){ box.hidden = true; box.innerHTML = ''; if(cover) cover.classList.remove('bar-on-page'); return; }
   box.innerHTML = `<div class="exh-section-label">Next set · ${escapeHtml(trimUnitNum(w))} ${escapeHtml(weightUnit)}</div><div class="cover-bar">${plateStackInner(platesPerSide(w, eq), eq)}</div>`;
   box.hidden = false;
+  if(cover) cover.classList.toggle('bar-on-page', coverIdx != null && String(coverIdx) === String(exerciseDetailIdx));
 }
 
 async function renderExerciseDetail(){
@@ -51545,6 +51615,7 @@ function syncTodayChrome(){
     if(unfolded && pane.firstElementChild !== card) pane.prepend(card);
     else if(!unfolded && card.previousSibling !== card._home) card._home.after(card);
   }
+  if(typeof placeTodaySessionList === 'function') placeTodaySessionList(); // v3.912 (UX-126): the cover came or went
   const on = !!(header && !header.classList.contains('header-compact') && card && !card.hidden && !unfolded);
   document.body.classList.toggle('today-cover', on);
   // v3.604 (UX-23): whenever the cover shows (either layout), the list under
