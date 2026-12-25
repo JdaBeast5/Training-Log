@@ -11337,6 +11337,9 @@ const WHATS_NEW = {
   '3.917': { headline: 'Set chips you can read on small phones', points: [
     'On narrow phones the set chips under the lift now show in full, a logged 185×5 instead of "18…": a logged chip drops its tick (the filled chip already shows it\'s done) and the label is a touch smaller. On the narrowest screens the chips sit three to a row.',
   ]},
+  '3.918': { headline: 'A damaged profile list no longer stops the app', points: [
+    'If the list of profiles on this device is ever damaged, the app now opens to the profile picker instead of stopping with dead tabs. A profile in a partly damaged list still opens as usual.',
+  ]},
   '3.920': { headline: 'Top and bottom pages on an upright foldable', points: [
     'Held upright, an unfolded foldable gives Today two pages: the set to log and Log on the top half, ending just above the fold, and the set buttons, plate picture and Rest of session on the bottom half. Nothing is drawn across the fold. The crease guide in Diagnostics now draws the fold across the screen when it is held upright.',
   ]},
@@ -12397,7 +12400,14 @@ const RAW_PREFIX = 'trainingLog_';
 
 function rawGet(key){ try{ return localStorage.getItem(RAW_PREFIX + key); }catch(e){ return null; } }
 function rawSet(key, val){ try{ localStorage.setItem(RAW_PREFIX + key, val); }catch(e){} }
-function getUserList(){ try{ return JSON.parse(rawGet('user-list') || '[]'); }catch(e){ return []; } }
+// v3.918 (BL-176, QA F5): a wrong-shaped root list ({}, null, "x", [null]) stopped the
+// whole app at boot (existingUsersAtBoot.some). Only an array is a list, and only
+// objects with an id are profiles (the readStoredList pattern). Reads only.
+function getUserList(){
+  let v;
+  try{ v = JSON.parse(rawGet('user-list') || '[]'); }catch(e){ return []; }
+  return Array.isArray(v) ? v.filter(u => u && typeof u === 'object' && u.id) : [];
+}
 function setUserList(list){ rawSet('user-list', JSON.stringify(list)); }
 
 function migrateLegacyDataIfNeeded(){
