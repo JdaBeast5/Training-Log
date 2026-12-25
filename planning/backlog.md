@@ -10754,7 +10754,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
   - The pixel at (10, fold − 14) is the ground (the rounded corner), and at (334, fold − 14) it is the cover field.
   - The first chip's top ≥ 487.5.
   - The 402 states are pixel-identical to the base.
-- **Depends:** UX-130 (the fold line). **Render first: yes.** Show the owner `proposal-669x869-port-today-{dark,light}-duo.png` and the rest render, and ask "the set on the top page, the rest under the fold on the background?" **Status:** ready once the owner picks it (not a gate on data or features).
+- **Depends:** UX-130 (the fold line). **Render first: yes, done.** The owner picked it from `tools/design/foldable/device-review/proposal-669x869-port-today-{dark,light}-duo.png` on 2026-12-25: "Yes, go with the two pages design". **Status:** ready (after UX-130).
 
 ### UX-132: The tab bar and rail reach the glass's foot (the 82pt band, paint only) — S
 - **Problem:** on the Duo, both postures, an 82pt band at the screen's foot lies outside the layout viewport. The tab bar (upright) and the rail (sideways) stop above it, so the foot reads as a strip under cut-short chrome.
