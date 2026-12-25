@@ -103,7 +103,11 @@ SIZES.duo = { width: DUO.width, height: DUO.height };
 // 2.103 px/pt: 669 wide, the clock in an 82pt band on top, the home indicator
 // at the foot. Narrower than 760, so it is the single column; the fold runs
 // across it, side to side, at half its height.
-const DUO_PORT = { width: 669, height: 951, dpr: 2, insets: { top: 82, right: 0, bottom: 34, left: 0 } };
+// v3.925 (UX-130): the device's own page is 669x869 (the paint-test photo:
+// innerHeight 869, 100lvh 951), and the glass folds at half the SCREEN, 475.5
+// (50lvh). Chromium's lvh can't exceed innerHeight, so the run sets --fold-y
+// to the device's fold (foldPx) and the crease checks use it.
+const DUO_PORT = { width: 669, height: 869, dpr: 2, insets: { top: 82, right: 0, bottom: 34, left: 0 }, foldPx: 475.5 };
 SIZES['duo-port'] = { width: DUO_PORT.width, height: DUO_PORT.height };
 const VIEWS = [
   // [state name, VIEW_RENDERERS key]
@@ -591,6 +595,10 @@ function buildDuoStates(){
 // (check 5 is "with no pane scroll"; a set logged on the cover can leave the
 // left pane scrolled by a timing-dependent amount, so the shot differed run to run).
 async function runDuoStep(page, state = {}){
+  if(state.portrait){ // v3.925 (UX-130): the device's fold, then the cover re-measured against it
+    await page.addStyleTag({ content: `body.fold-across{--fold-y:${DUO_PORT.foldPx}px !important}` });
+    await page.evaluate(() => { if(typeof syncFoldAcross === 'function') syncFoldAcross(); });
+  }
   await settle(page);
   await page.evaluate(() => {
     window.scrollTo(0, 0);
@@ -607,9 +615,9 @@ async function runDuoStep(page, state = {}){
 // writes, so it can't change the PNG). Each check is ok, FAIL or n/a (nothing
 // to measure in this state). Numbers are CSS px, rounded to 0.1.
 async function duoGeometry(page, state){
-  return page.evaluate(({ ins, band, portrait }) => {
+  return page.evaluate(({ ins, band, portrait, foldPx }) => {
     const r1 = x => Math.round(x * 10) / 10;
-    const W = innerWidth, H = innerHeight, crease = portrait ? H / 2 : W / 2;
+    const W = innerWidth, H = innerHeight, crease = portrait ? foldPx : W / 2; // v3.925 (UX-130): upright, the glass's fold
     const shown = el => {
       if(!el) return false;
       const cs = getComputedStyle(el);
@@ -732,7 +740,7 @@ async function duoGeometry(page, state){
     const vv = window.visualViewport;
     return { viewport: `${W}x${H}`, insets: `${ins.top} / ${ins.right} / ${ins.bottom} / ${ins.left}`,
       crease: r1(crease), panes: fmtPanes || 'none', scale: vv ? vv.scale : 1, checks };
-  }, { ins: (state && state.insets) || DUO.insets, band: DUO.creaseBand, portrait: !!(state && state.portrait) });
+  }, { ins: (state && state.insets) || DUO.insets, band: DUO.creaseBand, portrait: !!(state && state.portrait), foldPx: DUO_PORT.foldPx });
 }
 
 async function duoRailTaps(page){
@@ -1371,7 +1379,7 @@ const GROUP_TITLES = {
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
-  duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-8. Last two rows: held upright, ${DUO_PORT.width}×${DUO_PORT.height}, insets ${DUO_PORT.insets.top} / 0 / ${DUO_PORT.insets.bottom} / 0 (inferred), the fold across at 50vh (check 4 on y).`,
+  duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-8. Last two rows: held upright, ${DUO_PORT.width}×${DUO_PORT.height}, insets ${DUO_PORT.insets.top} / 0 / ${DUO_PORT.insets.bottom} / 0 (inferred), the fold across at ${DUO_PORT.foldPx} (50lvh, the screen's half; check 4 on y).`,
   tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search, the profile switcher, and the rest and undo pills, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
@@ -1391,7 +1399,7 @@ async function contactSheet(states, headDir, file, meta, report){
         + (ins.right ? `<i class="inset-r" style="left:${(D.width - ins.right) / D.width * 100}%"></i>` : '')
         + (ins.top ? `<i class="inset-b" style="top:0;bottom:auto;height:${ins.top / D.height * 100}%;right:0"></i>` : '')
         + (ins.bottom ? `<i class="inset-b" style="top:${(D.height - ins.bottom) / D.height * 100}%;right:${ins.right / D.width * 100}%"></i>` : '')
-        + (s.portrait ? `<i class="crease across"></i><b class="crease-l across">crease (50vh)</b></div>` : `<i class="crease"></i><b class="crease-l">crease (50vw)</b></div>`)
+        + (s.portrait ? `<i class="crease across" style="top:${DUO_PORT.foldPx / D.height * 100}%"></i><b class="crease-l across" style="top:${DUO_PORT.foldPx / D.height * 100}%">crease (50lvh, ${DUO_PORT.foldPx})</b></div>` : `<i class="crease"></i><b class="crease-l">crease (50vw)</b></div>`)
         + `<figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}<span class="checks">${res}</span></figcaption></figure>`;
     }
     if(s.group === 'today' || s.group === 'tabs') return `<figure class="${s.size === 904 ? 'tw' : 'tp'}${changed ? ' changed' : ''}"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}"><figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}</figcaption></figure>`;
