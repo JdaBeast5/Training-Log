@@ -54,6 +54,7 @@ function mount(extraFns = [], extraGlobals = ''){
     + extractElementById(src, 'celebrateBanner') + `<div id="exerciseList"></div><div id="dayTitle">Day 1</div>`;
   const { window } = runJsdom(body, `
     var weightUnit = 'lb', distanceUnit = 'km', activeProgram = 'strength', activeDay = 'd1', selectedLogDate = ${JSON.stringify(DATE)}, exerciseDetailPinned = true;
+    var logDateFollowsToday = false; // v3.914 (BL-174): a past date here is one picked on purpose
     var restTargetBySlot = {}, SpeechRecognitionCtor = null, undoToastTimeout = null, celebrateTimeout = null, restTimerEndsAt = null, equipmentProfile = null;
     var MEDICAL_STYLES = {}, programs = {strength: {label: 'Strength'}}, DELOAD_CYCLE_WEEKS = 5;
     window.__store = {}; window.__sets = []; window.__rests = []; window.__wired = [];

@@ -10274,10 +10274,10 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.914 (PR #558):** re-verified on v3.909.
-  - `isLiveSessionDay()` is true for today, or for yesterday while the date still follows the session and the clock is before 04:00 (the cut-off is a review fix: an app left open all the next day isn't live).
+  - `isLiveSessionDay()` is true for today, or for yesterday while the date still follows the session and the session is still going. Its sets form one chain (each within 2 h of the last), the chain began on that day, and the last set was under 2 h ago (`noteSetLoggedForLiveSession`, in memory). Second review: a 04:00 wall-clock cut-off took the timer away mid-session, and a session begun after midnight counted as yesterday's.
   - Five gates use it instead of `isBackdating()`: interval start, the cover's rest and drop offer, the set row's rest, `saveExSet`'s rest recording, and the PR celebration (a review fix; the finish sheet reads `selectedLogDate`, so a live session's records belong there).
   - `refreshOnResume` redraws the date bar whenever the date moved.
-  - **Test:** `test-past-midnight-rest.js` (5, Chromium with Playwright's clock, New York). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function.
+  - **Test:** `test-past-midnight-rest.js` (6, Chromium with Playwright's clock, New York). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function. The ones that backdate declare `logDateFollowsToday = false`, so their backdating cases test the gate rather than a ReferenceError.
   - **Not covered:** a session that never hides keeps "Today" on the bar past midnight until something redraws it (no event fires); the rest timer is right either way.
 
 ### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4)

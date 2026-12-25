@@ -17429,12 +17429,21 @@ function isBackdating(){ return selectedLogDate !== getTodayKey(); }
 // start day (v3.861), so isBackdating() turns true at 00:00 while the lifter is
 // still training. The rest timer's gates ask this instead: today, or yesterday
 // while the date is still following the session (not a day picked on purpose)
-// and only until 04:00, so an app left open all the next day isn't treated as
-// a live session (review).
-const LIVE_SESSION_CUTOFF_HOUR = 4;
+// and the session is still going: its sets form one chain (each within 2 h of
+// the last), the chain began on that day, and the last set was under 2 h ago.
+// Review: a wall-clock cut-off took the timer away mid-session at 04:00, and a
+// new session started after midnight counted as yesterday's. Memory only.
+const LIVE_SESSION_GAP_MS = 2 * 60 * 60 * 1000;
+let liveSessionChain = null; // {startKey, lastAt}: the current run of logged sets
+function noteSetLoggedForLiveSession(now = Date.now()){
+  const d = new Date(now), key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(!liveSessionChain || now - liveSessionChain.lastAt >= LIVE_SESSION_GAP_MS) liveSessionChain = {startKey: key, lastAt: now};
+  else liveSessionChain.lastAt = now;
+}
 function isLiveSessionDay(){
   if(!isBackdating()) return true;
-  return logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1) && new Date().getHours() < LIVE_SESSION_CUTOFF_HOUR;
+  return logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1)
+    && !!liveSessionChain && liveSessionChain.startKey === selectedLogDate && Date.now() - liveSessionChain.lastAt < LIVE_SESSION_GAP_MS;
 }
 
 // "Today's" or "Tuesday's". Every control that writes to the food log says which
@@ -36637,6 +36646,7 @@ async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, dist
     recordActivity(selectedLogDate).then(renderStreak);
     markMilestone('has-logged-first-set');
     if(!isBackdating()) recordWorkoutTime(selectedLogDate);
+    if(typeof noteSetLoggedForLiveSession === 'function') noteSetLoggedForLiveSession(); // v3.914 (BL-174): the session's chain of sets
   }
 
   const isPR = (w!=null && r !== 0 && priorMax!=null && w>priorMax); // v3.537 (BL-77): a missed lift is never a PR
