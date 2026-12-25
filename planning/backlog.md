@@ -10718,7 +10718,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 
 **Order:** UX-130 (a bug in shipped work) → UX-131 † (render first) → UX-132 → UX-133 → UX-134 → UX-135 (after the tap-test photos). UX-130 and UX-132 can go in either order. None drops a feature, changes stored data, or adds a dependency or runtime file. Re-pin deliberately, with dated notes, the tests that pin UX-128's gradient and `innerHeight/2` and UX-129's `calc(50% - 12px)` (grep `fold-across` in `test-*.js`).
 
-### UX-130: The upright fold is where the glass folds (50lvh), for the cover, the crease guide and Settings — S
+### UX-130: The upright fold is where the glass folds (50lvh), for the cover, the crease guide and Settings — S — **done (v3.925, PR pending)**
 - **Problem:** upright, the code puts the fold at `innerHeight/2` (434.5 on the device) while the crease is at 475.5 = 50lvh. Settings' bottom sheet is `calc(50% − 12px)` of an 869pt overlay, so its top lands at about 446.5, across the crease. The crease guide draws 41pt too high. The harness's `duo-port` is 669x951, so it can't see the error.
 - **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951, screen 669x951.
 - **Spec:** the review's §C. `--fold-y` (50vh then 50lvh) on `body.fold-across`, and a `foldY()` probe reader used by `syncFoldAcross` and `showCreaseGuide`. The Settings panel upright is `position:fixed; top:calc(var(--fold-y) + 12px); bottom:0; height:auto`. The Screen readout adds the fold line. Harness: `DUO_PORT` 669x869, `--fold-y:475.5px` injected, crease check at 475.5.
@@ -10729,6 +10729,14 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
   - CSSOM: `body.fold-across .settings-panel` has `top` referencing `--fold-y` and no `50%` height.
 - **Acceptance (Playwright, harness `--duo`):** `port-settings-{dark,light}-duo` at 669x869 has the panel's top equal to 487.5 ± 1. `port-today-*` passes "no text across the crease (463.5–487.5)".
 - **Depends:** none. **Render first:** no (the geometry is measured; `proposal-669x869-port-settings-*.png` shows it). **Status:** ready. **Bug in shipped work** (UX-128 v3.920, UX-129 v3.923). **Device check:** the owner's crease-guide photo upright lands the cyan line on the crease.
+- **Built v3.925 (PR pending):** re-verified on v3.924 (both `innerHeight / 2` sites, and the `50%` sheet).
+  - CSS: `body.fold-across{--fold-y:50vh}`, then `50lvh` under `@supports (height:1lvh)`.
+  - `foldY()` reads a fixed, invisible `#foldProbe` (`height:var(--fold-y)`), created on first use; `innerHeight / 2` only if it measures 0. `syncFoldAcross` and `showCreaseGuide` use it.
+  - The upright Settings panel is `position:fixed; top:calc(var(--fold-y, 50%) + 12px); bottom:0; height:auto`.
+  - The Screen readout adds "fold N (50lvh) · screen/2 N".
+  - Harness: `DUO_PORT` is 669x869 with `foldPx` 475.5 injected as `--fold-y`, and the crease check and the contact sheet's line use it. Before the fix, at the real fold: 4 FAIL (+30 s / Skip rest, the Settings header across the crease). After: 18/18 ok.
+  - Tests: `test-fold-y.js` (6: jsdom `--fold-at`/`--fold-push` from 475.5, the guide at 475.5, the fallback, sabotage back to `innerHeight / 2`, CSSOM; Chromium at 669x869: Log ends at 463.5, Settings' top is 487.5, the guide at 475.5). `test-diagnostics-screen` (the readout) and `test-coach-header-button` (two new fixed rules, named) updated.
+  - Still to check on the device: the owner's crease-guide photo upright.
 
 ### UX-131: Upright Today: two pages, no stripe; the fold is the gap between them — S–M
 - **Problem:** the 24pt `--ground` stripe across the cover reads as an odd split. In dark mode it fuses with the Log bar into one black "T", and a 73pt sliver of cover colour under it changes colour again into Rest of session.

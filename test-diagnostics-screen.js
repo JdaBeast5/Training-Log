@@ -58,7 +58,7 @@ function page({viewport = true, orientation = true, posture = true} = {}){
      async function checkFirstMonth(){ return {ok:true, detail:'ok'}; } function checkBootPerformance(){ return {ok:true, detail:'ok'}; }
      function icon(){ return ''; } const APP_VERSION = '3.717', SCHEMA_VERSION = 13, WHATS_NEW = {};`,
     extractConst(src, 'OPEN_POSTURE_QUERY'),
-    ...['escapeHtml', 'readViewportHeights', 'describeViewportHeights', 'checkScreen', 'showCreaseGuide', 'showPaintTest', 'diagRow', 'runDiagnostics'].map(f => extractFunction(src, f)),
+    ...['escapeHtml', 'readViewportHeights', 'describeViewportHeights', 'checkScreen', 'foldY', 'showCreaseGuide', 'showPaintTest', 'diagRow', 'runDiagnostics'].map(f => extractFunction(src, f)),
     `window.checkScreen = checkScreen; window.runDiagnostics = runDiagnostics; window.__OPQ = OPEN_POSTURE_QUERY;`].join('\n\n');
   w.document.body.appendChild(el);
   return w;
@@ -131,7 +131,7 @@ test('criterion 6: nothing is written to storage through criteria 1-5', async (a
 test('criterion 7: the Screen row names innerHeight, the visual viewport, 100svh, 100lvh, 100dvh and how the app was opened; no probe is left', (assert)=>{
   const w = page();
   const r = w.checkScreen();
-  assert.ok(r.detail.includes('innerHeight 669 · visual 587 · 100svh 587 · 100lvh 669 · 100dvh 587 · standalone'), r.detail);
+  assert.ok(r.detail.includes('innerHeight 669 · visual 587 · 100svh 587 · 100lvh 669 · 100dvh 587 · fold 334.5 (50lvh) · screen/2 376.5 · standalone'), r.detail); // v3.925 (UX-130): the fold line
   assert.strictEqual(w.document.querySelectorAll('.diag-height-probe').length, 0);
   const n = page({viewport: false, posture: false}).checkScreen().detail;
   assert.ok(n.includes('visual n/a') && n.includes('· browser'), 'no visualViewport: n/a; not standalone: browser (' + n + ')');
