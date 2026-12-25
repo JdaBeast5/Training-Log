@@ -10262,7 +10262,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
 - **Built v3.908 (PR #555):** re-verified on v3.907. UX-112's rule (the next set's steppers after +30 s and Skip rest while resting) now applies up to 900 px tall instead of 700. Two review findings shaped this. First, dropping the condition entirely would have moved the rest buttons off Log's place on tall phones, against UX-67. Second, the report's 860 px misses the iPhone safe area: the tab bar grows and the cover shrinks by about 34 px, so the overflow starts near 880 px (a 402 × 874 iPhone 16 Pro). Chromium can't emulate the inset, so 874 and 900 are in the sweep. A third review finding: the set chips and a Care caution also move after the rest buttons in that range, so a caution of a few lines can't push them down. In Chromium, which has no safe area, the buttons fitted even without that change; the test guards the order. Test: `test-rest-actions-above-tabbar.js` (13, Chromium: a height sweep, 932/956 unchanged, and a caution at 812/844/900).
 
-### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3)
+### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3) — **done (v3.910, PR #558)**
 - **Why:** After midnight `isBackdating()` is true, so no set starts a rest timer, while the date bar still reads "Today" because nothing re-renders it at the rollover. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F3`.
 - **Change:** A live-session check for the rest gates only (`!isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1))`), and `refreshOnResume` calls `renderLogDateBar()` whenever the date moved. v3.861's keep-the-start-day rule is unchanged.
 - **Acceptance criteria:**
@@ -10273,6 +10273,12 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Built v3.910 (PR #558):** re-verified on v3.909.
+  - `isLiveSessionDay()` is true for today, or for yesterday while the date still follows the session and the clock is before 04:00 (the cut-off is a review fix: an app left open all the next day isn't live).
+  - Five gates use it instead of `isBackdating()`: interval start, the cover's rest and drop offer, the set row's rest, `saveExSet`'s rest recording, and the PR celebration (a review fix; the finish sheet reads `selectedLogDate`, so a live session's records belong there).
+  - `refreshOnResume` redraws the date bar whenever the date moved.
+  - **Test:** `test-past-midnight-rest.js` (5, Chromium with Playwright's clock, New York). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function.
+  - **Not covered:** a session that never hides keeps "Today" on the bar past midnight until something redraws it (no event fires); the rest timer is right either way.
 
 ### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4)
 - **Why:** At 320 and 360 px the done chips read "✓ 18…": the lifter can't read what they logged. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F4`.
@@ -10361,6 +10367,9 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none (appends and a render-time note).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 4 (safety).
+- **Paused (2026-12-25): built in PR #557, now a draft.** The append isn't history-safe on these days. Saved row edits (`exOverrides`) are keyed by `__srcIndex` over the program's rows, then focus rows, then custom rows. Appending Drop Landing shifts every focus and custom row by one on the 18 days, so their saved edits are dropped as stale. Also, before BL-72 the new index could hold another row's unstamped history (BL-39 and BL-40 added `legacySlotOwners` entries for this). Two ways forward, the owner's choice:
+  - (a) a `SCHEMA_VERSION` migration that shifts the override keys at or after the new index by +1 on those days and adds `legacySlotOwners` entries, as BL-39 and BL-40 did. This changes stored data: it needs his own Go in the builder session, after a backup reminder;
+  - (b) render the drill as an added row keyed by its name (like the accumulated accessory's `a-` key), so nothing shifts and no stored data changes. This adds a new slot kind.
 
 ### BL-183: In RPE mode, a heavy row's label and badge agree (audit W1)
 - **Why:** Week 4 shows "2–3 RIR (last set 1–2)" on the row and "RPE 9, about 1 rep left" on the badge. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W1`.
