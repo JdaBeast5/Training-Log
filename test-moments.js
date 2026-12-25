@@ -33,7 +33,7 @@ function mount(){
     window.__shares = 0; window.__timers = [];
     function shareCelebrationCard(){ window.__shares++; } function preloadShareCardFont(){}
     window.setTimeout = (fn, ms) => { window.__timers.push(ms); return 1; }; window.clearTimeout = () => {};`,
-    [extractConst(src, 'ICONS'), extractFunction(src, 'icon'), 'let celebrateTimeout = null;', extractFunction(src, 'bestLabel'), extractFunction(src, 'triggerCelebration'),
+    [extractConst(src, 'ICONS'), extractFunction(src, 'icon'), 'let celebrateTimeout = null;', extractFunction(src, 'bestLabel'), extractFunction(src, 'triggerCelebration'), extractFunction(src, 'sheetCoversBanner') /* v3.921 (BL-177) */,
      'function fmtWeight(lb){ return lb + " lb"; }', extractFunction(src, 'prGainDetail') /* 2026-11-23 (v3.639, MKT-07) */]);
   return { window, doc: window.document, $: id => window.document.getElementById(id) };
 }
@@ -52,11 +52,13 @@ test('criterion 1: a big call with share data: the moment is active, Share is sh
   btn.click();
   assert.strictEqual(ui.window.__shares, 1, 'one listener after two calls');
   assert.strictEqual(ui.doc.querySelectorAll('.confetti-piece').length, 0, 'no confetti');
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(ui.window.__timers)), [5000, 5000], 'hold times unchanged: 5 s with Share');
+  // v3.921 (BL-177): the hold is counted in 200 ms ticks of uncovered time (a sheet pauses it); the hold values are unchanged.
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(ui.window.__timers)), [200, 200], 'one tick timer per call');
+  assert.strictEqual((SCRIPT.match(/const holdMs = shareData \? 5000 : \(big \? 2800 : 2200\);/g) || []).length, 1, 'hold times unchanged: 5 s with Share');
   ui.window.__timers.length = 0;
   ui.window.triggerCelebration('check', 'Program created', 'Add exercises.', false);
   ui.window.triggerCelebration('trophy', 'Graduated', '', true);
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(ui.window.__timers)), [2200, 2800], '2.2 s small, 2.8 s big');
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(ui.window.__timers)), [200, 200], 'ticks for 2.2 s small and 2.8 s big (the values pinned above)'); // v3.921 (BL-177)
   assert.strictEqual(ui.$('celebrateShareBtn').style.display, 'none', 'no share data: no Share');
 });
 
@@ -65,7 +67,7 @@ test('criterion 2: real source (comments stripped): no spawnConfetti, CONFETTI_C
   assert.ok(!/\bCONFETTI_COLORS\b/.test(SCRIPT), 'no CONFETTI_COLORS');
   assert.ok(!/confetti-piece/.test(SCRIPT) && !/confetti-piece/.test(strip(CSS)), 'no confetti-piece class in script or styles');
   assert.ok(!/@keyframes\s+confetti/.test(CSS), 'no confetti keyframes');
-  assert.match(extractFunction(src, 'triggerCelebration'), /^function triggerCelebration\(iconName, text, sub, big, shareData\)\{/);
+  assert.match(extractFunction(src, 'triggerCelebration'), /^function triggerCelebration\(iconName, text, sub, big, shareData, onShown\)\{/ /* v3.921 (BL-177): + onShown */);
   // Every caller still passes the same shapes (seven callers outside the PR branch, plus the PR branch).
   assert.ok((SCRIPT.match(/\btriggerCelebration\(/g) || []).length >= 9, 'the callers are all still there');
 });

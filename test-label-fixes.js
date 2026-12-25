@@ -44,13 +44,14 @@ test('criterion 2: the profile line has no leading, trailing or doubled "·" wit
   const { window, document } = runJsdom('<div id="profileSummary"></div>',
     'var userProfile = {}; function fmtWeight(w){ return w + " lb"; } function positionProfileCard(){}',
     [extractConst(src, 'GOAL_LABELS'), extractFunction(src, 'escapeHtml'), extractFunction(src, 'renderProfileSummary')]);
-  const line = p => { window.eval(`userProfile = ${JSON.stringify(p)}`); window.renderProfileSummary(); return document.getElementById('profileSummary').textContent; };
+  // v3.922 (BL-178): the name and the facts are two lines (a flex column); read each line, joined by " / ".
+  const line = p => { window.eval(`userProfile = ${JSON.stringify(p)}`); window.renderProfileSummary(); return [...document.getElementById('profileSummary').childNodes].filter(n => n.nodeType === 1 || n.textContent.trim()).map(n => n.textContent.trim()).join(' / '); };
   const full = {name: 'Jordan', heightFt: 5, heightIn: 10, weight: 180, goal: 'leanbulk'};
-  assert.strictEqual(line(full), `Jordan · 5'10" · 180 lb · ${window.eval('GOAL_LABELS.leanbulk')}`, 'anchor: every part set');
+  assert.strictEqual(line(full), `Jordan / 5'10" · 180 lb · ${window.eval('GOAL_LABELS.leanbulk')}`, 'anchor: every part set');
   const cases = [{goal: ''}, {weight: null}, {heightFt: null, heightIn: null}, {weight: null, goal: ''}, {heightFt: null, weight: null, goal: ''}];
   for(const c of cases){
     const t = line({...full, ...c});
-    assert.doesNotMatch(t, /^\s*·|·\s*$|·\s*·|undefined|null/, JSON.stringify(c) + ' -> ' + t);
+    assert.doesNotMatch(t, /^\s*·|·\s*$|·\s*·|\/\s*·|undefined|null/, JSON.stringify(c) + ' -> ' + t);
   }
   assert.strictEqual(line({...full, heightFt: null, weight: null, goal: ''}), 'Jordan');
   assert.strictEqual(document.querySelector('#profileSummary b').textContent, 'Jordan', 'the name stays bold');
