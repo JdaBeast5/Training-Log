@@ -10335,7 +10335,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed; tooling, no app change, no version bump).
 
-### BL-181: Programmed moves flag the joints they load (audit S1)
+### BL-181: Programmed moves flag the joints they load (audit S1) — **done (v3.909, PR #556)**
 - **Why:** Battle Ropes, Burpees, Mountain Climbers, Pike Push-up, Sun Salutations and others miss the shoulder or wrist they load, so a resting area shows no caution. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S1`.
 - **Change:** Add the report's table to `EXERCISE_REGION_OVERRIDE`, each with an `EXERCISE_SUBSTITUTE_OVERRIDE` entry (`null` where no single swap fits, as BL-121).
 - **Acceptance criteria:**
@@ -10345,6 +10345,10 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none (render-time).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 3 (safety).
+- **Built v3.909 (PR #556):** re-verified on v3.908. The audit's 12 moves, plus Elevated Pike Push-up (Pike's next rung, found in review), get `EXERCISE_REGION_OVERRIDE` entries. An override replaces its category, so each list keeps the category's areas the move still loads: Burpees and the pop-up drill keep Shins, and Battle Ropes keeps the legs. Calf Stretch and Heel-to-Toe Walk drop the lower back, as the audit found. Review findings changed the swaps from `null`:
+  - each move keeps its category's alternatives, in order, as a list limited to the resting areas each fits (`SUB_WALKING`, `SUB_SHOULDER_HOLD`, the pop-up drill's jump list, and `SUB_BIRD_DOG` for a resting lower back);
+  - swaps marked `homePool` pass BL-111's home-pool check, so on Bodyweight, Calisthenics and Hybrid nothing is offered that v3.906 didn't offer.
+  - **Tests:** `test-audit-region-flags.js` (9). `test-region-override.js`: 69 overrides, with the snapshot and the list pin updated. `test-handstand-wrist-flag.js`: Pike now flags the wrist. The `SUB_*` lists in 15 suites gain the two new constants.
 
 ### BL-182: Depth Jumps come with their landing drill (audit S2)
 - **Why:** Athletic d4 (all variants) and Skimboarding d6 prescribe Depth Jump, whose cue says to do Drop Landing for the first 4 weeks, but neither day has that row. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S2`.

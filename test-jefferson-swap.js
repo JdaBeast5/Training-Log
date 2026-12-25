@@ -52,7 +52,7 @@ test('a swap the lifter chose wins: Glute Bridge stored for that slot stays Glut
   assert.strictEqual(r[at].why, null);
 });
 
-const CAUTION = load(['SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE',
+const CAUTION = load(['SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */,
   'EXERCISE_SUBSTITUTE_OVERRIDE', 'suggestSubstitute', 'REGION_RELIEF', 'isReliefForAllHits', 'exerciseInfo', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE', 'regionsForExercise']);
 const caution = (resting) => runSandbox(CAUTION, `const n = 'Jefferson Curl', info = exerciseInfo[n];
   const hits = regionsForExercise(n, info.category).filter(r => ${JSON.stringify(resting)}.includes(r));

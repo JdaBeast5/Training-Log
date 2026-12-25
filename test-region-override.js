@@ -17,7 +17,7 @@ const { test, run } = makeRunner('test-region-override.js');
 
 const chunks = [
   extractConst(src, 'SUBSTITUTION_MAP'),
-  ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE' /* v3.782 (BL-121) */].map(n => extractConst(src, n)),
+  ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */ /* v3.782 (BL-121) */].map(n => extractConst(src, n)),
   extractConst(src, 'EXERCISE_SUBSTITUTE_OVERRIDE'),
   extractFunction(src, 'suggestSubstitute'),
   extractConst(src, 'REGION_RELIEF'),
@@ -70,7 +70,7 @@ test('criterion 5: every EXERCISE_REGION_OVERRIDE key is an exerciseInfo key, an
   // 2026-12-20 (v3.838, BL-148): 47 -> 54, the seven kettlebell and floor moves (Hybrid Movement spec §7).
   // 2026-12-20 (v3.840, BL-153): 54 -> 55, Jefferson Curl (its own Bird Dog swap for a resting lower back).
   // 2026-12-20 (v3.845, BL-156): 55 -> 56, Plyo Push-up (a throw now; a push-up loads the wrists).
-  assert.strictEqual(r.keys.length, 56, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s two Handstand Holds (2026-12-20, v3.836), plus BL-148\'s seven kettlebell and floor moves (v3.838), plus BL-153\'s Jefferson Curl (v3.840), plus BL-156\'s Plyo Push-up (v3.845)');
+  assert.strictEqual(r.keys.length, 69, 'the audit\'s 12 plus BL-70\'s 6 (v3.523), plus BL-35\'s neck isometric (v3.564), plus BL-60\'s three calf and shin swaps (v3.570), plus BL-37\'s Seated Leg Curl (v3.710), plus BL-40\'s wall squat (v3.759), plus BL-118\'s Sliding Leg Curl (v3.775), plus BL-121\'s 13 holds and Triceps Dip (v3.782), plus BL-124\'s Wall Sit (v3.786), plus Care\'s four own swaps (v3.790), plus BL-143\'s Shrug and Dead Hang (2026-12-14, v3.816), plus BL-154\'s two Handstand Holds (2026-12-20, v3.836), plus BL-148\'s seven kettlebell and floor moves (v3.838), plus BL-153\'s Jefferson Curl (v3.840), plus BL-156\'s Plyo Push-up (v3.845), plus BL-181\'s twelve and Elevated Pike Push-up (v3.909, exercise audit S1)');
   assert.deepStrictEqual(r.missing, []);
   // The Care region picker's own option labels (the strings resting regions are stored as).
   const picker = indexOnly.slice(indexOnly.indexOf('<select id="careRegion"'), indexOnly.indexOf('</select>', indexOnly.indexOf('<select id="careRegion"')));
@@ -260,10 +260,13 @@ test('BL-71 criterion 4: every non-carry override returns exactly what v3.524 di
     // 2026-12-20 (v3.840, BL-153): Jefferson Curl's Bird Dog for a resting lower back.
     'Jefferson Curl@Lower Back': 'Bird Dog',
     // 2026-12-20 (v3.845, BL-156): Plyo Push-up's partial-range push-up (its old push swap) for a resting shoulder, elbow/wrist or chest.
-    'Plyo Push-up@Shoulder': 'Push-up (partial range)', 'Plyo Push-up@Elbow/Wrist': 'Push-up (partial range)', 'Plyo Push-up@Chest': 'Push-up (partial range)'};
+    'Plyo Push-up@Shoulder': 'Push-up (partial range)', 'Plyo Push-up@Elbow/Wrist': 'Push-up (partial range)', 'Plyo Push-up@Chest': 'Push-up (partial range)',
+    // v3.909 (BL-181, audit S1): the moves with a single swap (Bird Dog for a resting lower back); the list-shaped ones are in test-audit-region-flags.js.
+    "Mountain Climbers@Lower Back": "Bird Dog", "Sun Salutation Flow@Lower Back": "Bird Dog", "Synchronized Sun Salutation@Lower Back": "Bird Dog", "Dragon Flag@Lower Back": "Bird Dog"};
   assert.deepStrictEqual(r.out, {...V3524_SNAPSHOT, ...ADDED});
   // 2026-12-20 (v3.838, BL-148): the bottoms-up kettlebell carry swaps as the other carries do.
-  assert.deepStrictEqual(r.lists, ['Bottoms-Up Kettlebell Carry', "Farmer's Carry", 'Farmers Carry (Heavy)', 'Suitcase Carry'], 'only the carries use a list');
+  // v3.909 (BL-181): the audit's moves keep their category's alternatives as ordered lists.
+  assert.deepStrictEqual(r.lists, ['Battle Ropes', 'Bottoms-Up Kettlebell Carry', 'Burpee Broad Jumps', 'Burpees', 'Elevated Pike Push-up', "Farmer's Carry", 'Farmers Carry (Heavy)', 'Med Ball Rotational Throw', 'Pike Push-up', 'Suitcase Carry', 'Surfboard Pop-Up Drill'], 'the carries and BL-181\'s moves use a list');
 });
 
 test('BL-71 review: the caution escapes the swap name and reason; Bird Dog really is one of Care\'s lower-back moves', (assert)=>{

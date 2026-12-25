@@ -19,7 +19,7 @@ const load = (names) => names.map(n => { try{ return extractFunction(src, n); }c
 const CH = ["var activeProgram = 'athletic';", ...load(['exerciseInfo', 'EXERCISE_MOVE', 'EXERCISE_SUBS', 'REST_BY_UNIT', 'restUnitKind', 'clinicalRestKind', 'writtenRestSeconds', 'getDefaultRestSeconds',
   'prescriptionCount', 'cardioRestKind', 'WARMUP_ELIGIBLE_CATEGORIES', 'getRepRangeTier', 'RIR_NO_LABEL_CATEGORIES', 'RIR_NO_LABEL_NAME', 'RIR_SPEED_CATEGORIES', 'RIR_TARGETS',
   'COMPOUND_CATEGORIES', 'targetRirLabel', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE', 'regionsForExercise', 'REGION_RELIEF', 'isReliefForAllHits',
-  'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'EXERCISE_SUBSTITUTE_OVERRIDE', 'suggestSubstitute', 'programs'])];
+  'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */, 'EXERCISE_SUBSTITUTE_OVERRIDE', 'suggestSubstitute', 'programs'])];
 const sbx = (body) => runSandbox(CH, body)[0];
 const PP = {name: 'Plyo Push-up', sets: '3×8'};
 

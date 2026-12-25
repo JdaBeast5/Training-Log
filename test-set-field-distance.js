@@ -42,7 +42,7 @@ test('criterion 2: every prescription in every program returns v3.798\'s unit, e
   assert.strictEqual(fn.split(BRANCH).length - 1, 1, 'anchor: the distance branch, once');
   const old = load(fn.replace(BRANCH, ''));
   const [all] = runSandbox([extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'),
-    ...['SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE'].filter(n => src.includes('const ' + n + ' ')).map(n => extractConst(src, n))],
+    ...['SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */].filter(n => src.includes('const ' + n + ' ')).map(n => extractConst(src, n))],
     `const out = new Set();
      const walk = o => { if(!o || typeof o !== 'object') return; if(Array.isArray(o)) return o.forEach(walk);
        if(typeof o.sets === 'string' && typeof o.name === 'string') out.add(o.sets); Object.values(o).forEach(walk); };

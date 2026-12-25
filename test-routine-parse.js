@@ -21,7 +21,7 @@ const block = s => s.slice(s.indexOf('// [ROUTINE TEXT PARSER]'), s.indexOf('// 
 
 const C = ['exerciseInfo', 'EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'EXERCISE_NAME_ALIASES', 'EXERCISE_TYPED_TOKENS' /* v3.871 (BL-163) */, 'EXERCISE_SUGGEST_LIMIT', 'EXERCISE_SUGGEST_MIN_CHARS',
   'DUMBBELL_LIFTS', 'BAR_OR_DB_LIFTS', 'BARBELL_EXERCISES', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE', 'WARMUP_ELIGIBLE_CATEGORIES',
-  'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE',
+  'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */,
   'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF'];
 const F = ['exerciseNameIndex', 'canonicalExerciseName', 'matchExerciseNames', 'canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits',
   'matchImportName', 'isBarbellExercise', 'regionsForExercise', 'suggestSubstitute'];

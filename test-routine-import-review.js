@@ -20,7 +20,7 @@ const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const PARSER = html.slice(html.indexOf('// [ROUTINE TEXT PARSER]'), html.indexOf('// [/ROUTINE TEXT PARSER]'));
 const DEP_C = ['EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'DUMBBELL_LIFTS', 'BAR_OR_DB_LIFTS', 'BARBELL_EXERCISES', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE',
   'WARMUP_ELIGIBLE_CATEGORIES', 'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE',
-  'SUB_FLOOR_RAISE', 'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF',
+  'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */, 'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF',
   'RB_WD_KEYS', 'RB_SVG', 'RB_IMPORT_ICON', 'RB_ROW_STATUS', 'RB_FLAG_TEXT', 'RB_WARNING_TEXT', 'RB_FILE_ACCEPT' /* v3.822 (BL-141): the entry's file input */, 'DOCX_WRAPPERS', 'DOCX_SKIP'];
 const DEP_F = ['getApiKey' /* v3.824 (BL-142) */, 'canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits', 'matchImportName', 'isBarbellExercise', 'regionsForExercise',
   'suggestSubstitute', 'readStoredList' /* v3.862 (ENG-7): getRestingRegions reads through it */, 'getRestingRegions',
