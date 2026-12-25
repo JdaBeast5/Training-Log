@@ -61,7 +61,7 @@ test('REAL invocation: the real icon() function, run against the real ICONS tabl
 });
 
 test('REAL invocation: the real exercise-row template calls icon(\'trend\')/icon(\'edit\') — real DOM built from the actual call site, not a hand-typed stand-in', (assert)=>{
-  const callSiteRe = /const historyBtnHtml = `<button type="button" class="ex-history-btn" data-idx="\$\{i\}" aria-label="See all history for \$\{escapeHtml\(ex\.name\)\}">\$\{icon\('trend'\)\} History<\/button>`\s*\n\s*\+ `<button type="button" class="ex-edit-btn" data-idx="\$\{i\}" aria-label="Edit the prescription for \$\{escapeHtml\(ex\.name\)\}">\$\{icon\('edit'\)\} Edit<\/button>`;/;
+  const callSiteRe = /const historyBtnHtml = `<button type="button" class="ex-history-btn" data-idx="\$\{i\}" aria-label="See all history for \$\{escapeHtml\(ex\.name\)\}">\$\{icon\('trend'\)\} History<\/button>`\s*\n\s*\+ (?:\(ex\.landingDrill \? '' : )?`<button type="button" class="ex-edit-btn" data-idx="\$\{i\}" aria-label="Edit the prescription for \$\{escapeHtml\(ex\.name\)\}">\$\{icon\('edit'\)\} Edit<\/button>`\)?;/; // v3.911 (BL-182): the drill row's wrapper is allowed
   const m = callSiteRe.exec(src);
   if(!m) throw new Error('the real historyBtnHtml/ex-edit-btn template line was not found in the shape expected');
 

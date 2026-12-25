@@ -53,7 +53,7 @@ test('criterion 2: the program tables are unchanged and the drill is added last,
     assert.ok(d.prefixKept, d.path + ': every earlier row is the same object at the same place');
     assert.strictEqual(d.after[d.after.length - 1], DL, d.path);
   }
-  const keys = runSandbox([extractConst(src, 'LANDING_DRILL'), extractFunction(src, 'withLandingDrill'), extractFunction(src, 'slugifyExerciseName'), extractFunction(src, 'slotIdOf')], `
+  const keys = runSandbox(['function isCustomProgramKey(){ return false; }', extractConst(src, 'LANDING_DRILL'), extractFunction(src, 'withLandingDrill'), extractFunction(src, 'slugifyExerciseName'), extractFunction(src, 'slotIdOf')], `
     const rows = withLandingDrill([{name: 'Depth Jump', __srcIndex: 0}, {name: 'Box Jump', __srcIndex: 1}, {name: 'My Curl', isCustom: true, __srcIndex: 2}]);
     __capture.push(rows.map((ex, i) => slotIdOf(ex, i)));`)[0];
   assert.deepStrictEqual(keys, [0, 1, 'c-my-curl', 'a-drop-landing-stick-it']);
@@ -78,6 +78,41 @@ test('review fix: a shorter session that trimmed the drill still gets the note, 
   assert.deepStrictEqual(noteFor(planned.slice(0, 2), 2, planned), ['Weeks 1–4: do 3×5 Drop Landings (stick it) instead of this.', null]);
   assert.deepStrictEqual(noteFor(planned.slice(0, 2), 5, planned), [null, null], 'not from week 5');
   assert.deepStrictEqual(noteFor(planned, 2, planned)[0], NOTE, 'not trimmed: the short note');
+});
+
+test('review fix: the drill leaves with its Depth Jump (removed by an edit or swapped away), and has no Edit button', (assert)=>{
+  const r = runSandbox([extractConst(src, 'LANDING_DRILL'), extractFunction(src, 'withLandingDrill'), extractFunction(src, 'withoutOrphanLandingDrill')], `
+    const day = withLandingDrill([{name: 'Depth Jump', __srcIndex: 0}, {name: 'Box Jump', __srcIndex: 1}]);
+    const removed = day.filter(e => e.name !== 'Depth Jump');
+    const swapped = day.map(e => e.name === 'Depth Jump' ? {...e, name: 'Box Jump (low)', __originalName: 'Depth Jump'} : e);
+    __capture.push({kept: withoutOrphanLandingDrill(day) === day, removed: withoutOrphanLandingDrill(removed).map(e => e.name), swapped: withoutOrphanLandingDrill(swapped).map(e => e.name)});`)[0];
+  assert.strictEqual(r.kept, true, 'with its Depth Jump, the day is untouched');
+  assert.deepStrictEqual(r.removed, ['Box Jump']);
+  assert.deepStrictEqual(r.swapped, ['Box Jump (low)', 'Box Jump']);
+  const rw = extractFunction(src, 'renderWorkout');
+  assert.strictEqual((rw.match(/withoutOrphanLandingDrill\(applyExOverrides\(fullExercises, exOverrides\)\)/g) || []).length, 1, 'after the edits');
+  assert.ok(rw.indexOf('withoutOrphanLandingDrill(renderExercises)') > rw.indexOf('applyExerciseSubs('), 'after the swaps');
+  assert.ok(/ex\.landingDrill \? '' : `<button type="button" class="ex-edit-btn"/.test(rw), 'no Edit button on the drill');
+});
+
+test('review fixes: only the program\'s own Depth Jump brings the drill (not a custom row, not the user\'s own program); it is its own unit after a trailing superset; the day completes on the drill in weeks 1-4; no custom duplicate', (assert)=>{
+  const r = runSandbox([extractConst(src, 'LANDING_DRILL'), extractConst(src, 'CUSTOM_PROGRAM_PREFIX'), extractFunction(src, 'isCustomProgramKey'), extractFunction(src, 'withLandingDrill'),
+    extractFunction(src, 'groupIntoUnits'), extractConst(src, 'ROUND_GROUP_KINDS'), extractFunction(src, 'parseSetCount'), extractFunction(src, 'exerciseGroups')], `
+    const own = [{name: 'Depth Jump'}, {name: 'Box Jump'}];
+    const customRow = withLandingDrill([{name: 'Box Jump'}, {name: 'Depth Jump', isCustom: true}], 1, 'athletic').map(e => e.name);
+    const ownProgram = withLandingDrill(own, 2, CUSTOM_PROGRAM_PREFIX + 'abc').length;
+    const program = withLandingDrill(own, 2, 'athletic').length;
+    const sup = withLandingDrill([{name: 'Depth Jump'}, {name: 'Box Jump', superTag: 'A'}], 2, 'athletic');
+    __capture.push({customRow, ownProgram, program, units: groupIntoUnits(sup).map(u => u.map(e => e.name)), groups: exerciseGroups(sup)});`)[0];
+  assert.deepStrictEqual(r.customRow, ['Box Jump', 'Depth Jump'], 'a custom Depth Jump row: no drill');
+  assert.strictEqual(r.ownProgram, 2, 'the user\'s own program: no drill');
+  assert.strictEqual(r.program, 3, 'anchor: a built-in program gets it');
+  assert.deepStrictEqual(r.units, [['Depth Jump'], ['Box Jump'], ['Drop Landing (stick it)']], 'a trailing lead-in does not take the drill as its partner');
+  assert.ok(!r.groups.some(g => g.start + g.size > 2), 'no group reaches the drill');
+  const rw = extractFunction(src, 'renderWorkout');
+  assert.ok(/withLandingDrill\(\[\.\.\.day\.exercises, \.\.\.focusExercises, \.\.\.customExercises\][\s\S]{0,200}day\.exercises\.length, activeProgram\)/.test(rw), 'renderWorkout passes the own-row count and the program');
+  assert.ok(/!!\(ex && ex\.depthJumpEarly\) && drillIdx >= 0 && !!completed\[drillIdx\]/.test(src), 'the day completes on the drill in weeks 1-4');
+  assert.ok(/\(drillShown && name === LANDING_DRILL\.name\)/.test(src), 'adding a custom Drop Landing where the drill shows is refused');
 });
 
 test('criterion 3: renderWorkout adds the drill to the composed day and applies the note once, with the program week, after the ladder doses (it can\'t be driven in jsdom)', (assert)=>{

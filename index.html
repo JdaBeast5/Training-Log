@@ -33211,7 +33211,7 @@ function exerciseGroups(exercises){
       if(g.kind === 'interval'){ group.work = Number(g.work) || 0; group.maxRounds = Number(g.maxRounds) || null; }
       out.push(group);
       i += size - 1;
-    } else if(ex && ex.superTag && i + 1 < exercises.length){
+    } else if(ex && ex.superTag && i + 1 < exercises.length && !(exercises[i + 1] && exercises[i + 1].landingDrill)){ // v3.911 (BL-182): the drill is its own unit
       out.push({start: i, size: 2, kind: 'superset', roundRest: null, itemRest: 0, rounds: roundsOf(i, 2)});
       i++;
     }
@@ -33242,7 +33242,7 @@ function groupIntoUnits(exercises){
       const size = Math.min(Number(g.size), exercises.length - i);
       units.push(exercises.slice(i, i + size));
       i += size - 1; // the group's other members are already in this unit
-    } else if(exercises[i].superTag && i+1 < exercises.length){
+    } else if(exercises[i].superTag && i+1 < exercises.length && !(exercises[i+1] && exercises[i+1].landingDrill)){ // v3.911 (BL-182): the drill is its own unit
       units.push([exercises[i], exercises[i+1]]);
       i++; // the paired exercise is already consumed into this unit
     } else {
@@ -36821,10 +36821,19 @@ function renderArchiveWeekVisibility(){
 // "Name-keyed row"). Like every name-keyed row, its sets don't reach History
 // yet (readExCorpus); BL-210 covers that for all of them.
 const LANDING_DRILL = {name:'Drop Landing (stick it)', sets:'3×5', noWeight:true};
-function withLandingDrill(exercises){
-  const names = exercises.map(ex => ex && (ex.__originalName || ex.name));
-  if(!names.includes('Depth Jump') || names.includes(LANDING_DRILL.name)) return exercises;
+// `ownCount`: how many leading rows are the program's own (review: a Depth
+// Jump the user wrote, in a custom row or their own program, runs as written).
+function withLandingDrill(exercises, ownCount = exercises.length, program = null){
+  if(program && typeof isCustomProgramKey === 'function' && isCustomProgramKey(program)) return exercises;
+  const own = exercises.slice(0, ownCount).map(ex => ex && (ex.__originalName || ex.name));
+  if(!own.includes('Depth Jump') || exercises.some(ex => ex && (ex.__originalName || ex.name) === LANDING_DRILL.name)) return exercises;
   return [...exercises, {...LANDING_DRILL, landingDrill: true}];
+}
+// Review fix: once the day's own Depth Jump is removed (an edit) or swapped
+// away, the drill it came with goes too.
+function withoutOrphanLandingDrill(exercises){
+  if(!exercises.some(ex => ex && ex.landingDrill) || exercises.some(ex => ex && ex.name === 'Depth Jump')) return exercises;
+  return exercises.filter(ex => !(ex && ex.landingDrill));
 }
 const DEPTH_JUMP_EARLY_WEEKS = 4;
 const DEPTH_JUMP_EARLY_NOTE = 'Weeks 1–4: do the Drop Landing at the end of today instead of this.';
@@ -36834,7 +36843,7 @@ function withDepthJumpEarlyNote(exercises, programWeek, planned = exercises){
   const isDrill = ex => ex && ex.name === 'Drop Landing (stick it)';
   if(!planned.some(isDrill)) return exercises;
   const note = exercises.some(isDrill) ? DEPTH_JUMP_EARLY_NOTE : DEPTH_JUMP_EARLY_NOTE_TRIMMED;
-  return exercises.map(ex => (ex && ex.name === 'Depth Jump' && !(ex.note && String(ex.note).trim())) ? {...ex, note} : ex);
+  return exercises.map(ex => (ex && ex.name === 'Depth Jump' && !(ex.note && String(ex.note).trim())) ? {...ex, note, depthJumpEarly: true} : ex);
 }
 
 async function renderWorkout(){
@@ -36928,7 +36937,7 @@ async function renderWorkout(){
   // moved things around — so the render index is not a usable key. Every
   // transform below spreads {...ex}, so this rides along untouched.
   let fullExercises = withLandingDrill([...day.exercises, ...focusExercises, ...customExercises] // v3.911 (BL-182): the drill last, keyed by name
-    .map((ex, idx)=> ({...ex, __srcIndex: idx})));
+    .map((ex, idx)=> ({...ex, __srcIndex: idx})), day.exercises.length, activeProgram);
 
   // Goal-aware volume runs first so everything after it works from the
   // adjusted baseline: a deload week reduces whatever the goal called for,
@@ -36951,7 +36960,7 @@ async function renderWorkout(){
   // them after would mean an accumulation set was added to a template
   // prescription the user had already replaced.
   const exOverrides = await getExOverrides(activeProgram, activeDay);
-  fullExercises = applyExOverrides(fullExercises, exOverrides);
+  fullExercises = withoutOrphanLandingDrill(applyExOverrides(fullExercises, exOverrides)); // v3.911 (BL-182): a removed Depth Jump takes its drill
 
   const inDeloadWeek = await isDeloadWeek();
   document.getElementById('exerciseList').dataset.deload = inDeloadWeek ? '1' : ''; // read by the set chips (v3.303)
@@ -37031,6 +37040,7 @@ async function renderWorkout(){
   // exercise is actually active for each slot, with no special-casing
   // needed anywhere else in this function.
   await applyExerciseSubs(renderExercises, activeProgram, activeDay);
+  { const kept = withoutOrphanLandingDrill(renderExercises); if(kept !== renderExercises) renderExercises.splice(0, renderExercises.length, ...kept); } // v3.911 (BL-182): a swapped-away Depth Jump takes its drill
 
   const logs = await Promise.all(renderExercises.map((ex,i)=> getExLog(activeDay, slotIdOf(ex, i), subVariantOf(ex)))); // v3.561 (BL-72)
   // v3.535 (BL-51): what suggestions read; today's sets still come from logs[i].
@@ -37381,7 +37391,7 @@ async function renderWorkout(){
       // block rather than on the exercise name, which is already the swap
       // trigger for any exercise with alternatives.
       const historyBtnHtml = `<button type="button" class="ex-history-btn" data-idx="${i}" aria-label="See all history for ${escapeHtml(ex.name)}">${icon('trend')} History</button>`
-        + `<button type="button" class="ex-edit-btn" data-idx="${i}" aria-label="Edit the prescription for ${escapeHtml(ex.name)}">${icon('edit')} Edit</button>`;
+        + (ex.landingDrill ? '' : `<button type="button" class="ex-edit-btn" data-idx="${i}" aria-label="Edit the prescription for ${escapeHtml(ex.name)}">${icon('edit')} Edit</button>`); // v3.911 (BL-182): the drill has no edit (no __srcIndex)
       sameAsLastHtml = (prior ? `<button type="button" class="same-as-last-btn" data-idx="${i}">Same as Last Time${priorIsCrossProgram ? ` (${escapeHtml(priorSourceLabel)})` : ''}</button>` : '') + historyBtnHtml;
       // Kept as an ARRAY, not joined into one string here: a superset pair
       // needs to interleave THIS exercise's rows with its partner's (top set
@@ -37760,7 +37770,9 @@ async function renderWorkout(){
       // unchecking something to fix a mistake correctly un-marks the day
       // too, rather than leaving a stale "done" badge behind. Same
       // current-week gate as above, for the same reason.
-      const dayNowComplete = renderExercises.every((ex,idx)=> !!completed[idx]);
+      // v3.911 (BL-182, review): in weeks 1-4 the noted Depth Jump is done once its Drop Landing is.
+      const drillIdx = renderExercises.findIndex(e => e && e.name === 'Drop Landing (stick it)');
+      const dayNowComplete = renderExercises.every((ex,idx)=> !!completed[idx] || (!!(ex && ex.depthJumpEarly) && drillIdx >= 0 && !!completed[drillIdx]));
       // v3.825 (UX-121): a weekdays routine marks the date itself (anything ticked that day).
       if(affectsCurrentWeekDisplay && scheduleWeekdays()){
         const logged = scheduleWeekLogged[activeDay] || (scheduleWeekLogged[activeDay] = new Set());
@@ -50147,7 +50159,8 @@ document.getElementById('addCustomExerciseSubmit').addEventListener('click', asy
     statusEl.textContent = 'Give it a name first.';
     return;
   }
-  if(dayDefs[activeDay].exercises.some(ex=>canonicalExerciseName(ex.name)===name) || (await getCustomExercises(activeProgram, activeDay)).some(ex=>ex.name===name)){
+  const drillShown = typeof withLandingDrill === 'function' && withLandingDrill(dayDefs[activeDay].exercises, dayDefs[activeDay].exercises.length, activeProgram).some(ex => ex.landingDrill); // v3.911 (BL-182)
+  if(dayDefs[activeDay].exercises.some(ex=>canonicalExerciseName(ex.name)===name) || (drillShown && name === LANDING_DRILL.name) || (await getCustomExercises(activeProgram, activeDay)).some(ex=>ex.name===name)){
     statusEl.textContent = 'Already on this day — pick a different name, or edit the existing one.';
     return;
   }
