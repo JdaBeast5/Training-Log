@@ -1,0 +1,120 @@
+diff --git a/index.html b/index.html
+index ce645d1..bd7c939 100644
+--- a/index.html
++++ b/index.html
+@@ -1312,11 +1312,40 @@
+   /* It fits: Log ends 12px above the fold; the 24px over it is the ground's
+      colour (painted over the field, so rest and Quiet keep theirs); the
+      bottom page starts under it, and with nothing there the cover ends there. */
++  /* MOCK (duo-design-review B): two pages. The top page is the cover card,
++     its field ending 12px above the fold with the sheet's bottom corners; the
++     fold is the ground between the pages (nothing painted on it); the bottom
++     page's rows sit on the ground in the Quiet cover palette. */
++  body.fold-across{--fold-y:475.5px;} /* MOCK ONLY: on the device this is 50lvh (Chromium can't emulate lvh > innerHeight) */
+   body.fold-across #upNext.fold-fits .cover-log{margin-top:var(--fold-push, 0px);}
+-  body.fold-across #upNext.fold-fits::after{content:''; order:2; flex:none; height:24px;}
+-  body.fold-across #upNext.fold-fits{padding-bottom:0;
+-    background-image:linear-gradient(to bottom, transparent calc(var(--fold-at) - 12px), var(--ground) calc(var(--fold-at) - 12px), var(--ground) calc(var(--fold-at) + 12px), transparent calc(var(--fold-at) + 12px));}
++  body.fold-across #upNext.fold-fits::after{content:''; order:2; flex:none; height:42px;}
++  body.fold-across #upNext.fold-fits{padding-bottom:0; background:none; isolation:isolate; box-shadow:none;}
++  body.fold-across #upNext.fold-fits::before{content:''; position:absolute; z-index:-1; left:0; right:0; top:0; height:calc(var(--fold-at) - 12px);
++    background:var(--cover, var(--surface-1)); border-radius:0 0 var(--radius-card) var(--radius-card);}
++  body.cover-quiet.fold-across #upNext.fold-fits::before{box-shadow:inset 0 6px 0 var(--spot, var(--rule));}
++  body.fold-across #upNext.fold-fits.is-resting::before{background:var(--rest-field);}
++  body.fold-across #upNext.fold-fits > :is(.cover-chips, .cover-caution, .cover-fields-wrap, .cover-warmup, .cover-bar, .cover-steppers, .cover-why, .cover-rest-actions, .cover-plates, .cover-plate){
++    color:var(--text); --on-cover:var(--text); --cover-figure:var(--spot); --cover-action:var(--text); --on-cover-action:var(--ground);
++    --on-rest:var(--text); --rest-field:var(--ground); --rest-track:color-mix(in srgb, var(--text) 12%, transparent);}
+   body.fold-across #upNext.fold-fits.fold-tail{padding-bottom:18px;}
++  body.today-cover:has(#upNext.is-resting) .status-scrim{background:var(--spot-deep, var(--surface-2));}
++  /* MOCK (duo tabs review, UX-136): upright pages for the split tabs. The
++     sideways left page is the top page (a --surface-1 sheet from the screen's
++     top to fold-12, its own scroller); the right page is the bottom page. */
++  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary){padding-bottom:0;}
++  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap{height:100dvh; display:flex; flex-direction:column; padding-bottom:0;}
++  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap > *{flex:none;}
++  body.fold-across .wrap > .posture-split:not(#todayView):has(> .split-secondary){flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; margin:0; padding:0;}
++  body.fold-across .wrap > .posture-split:not(#todayView) > .split-primary{flex:none; height:calc(var(--fold-y) - 12px - var(--split-top, 200px)); overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; margin:0 -12px; padding:0 12px 18px; border:0;}
++  body.fold-across .wrap > .posture-split:not(#todayView) > .split-secondary{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; margin:24px -12px 0; padding:12px 12px calc(var(--above-bar) + 16px);}
++  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary)::before{content:''; position:fixed; z-index:-1; left:0; right:0; top:0; height:calc(var(--fold-y) - 12px); background:var(--surface-1); border-radius:0 0 var(--radius-card) var(--radius-card); pointer-events:none;}
++  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .status-scrim{background:var(--surface-1);}
++  /* MOCK (UX-137): upright, every sheet is the bottom page: full width, its top 12px under the fold. */
++  body.fold-across :is(.sub-modal-overlay:not(.finish-sheet) .sub-modal-sheet, .calendar-modal-sheet){max-width:none; width:100%; max-height:calc(100dvh - var(--fold-y) - 12px); overflow-y:auto;}
++  body.fold-across .coach-fab-panel{max-width:none; width:100%; min-height:0; height:calc(100dvh - var(--fold-y) - 12px); max-height:none;}
++  body.fold-across .wrap > .posture-split:not(#todayView) > .split-secondary > *{margin-left:0; margin-right:0;}
++  body.fold-across .set-sheet{max-width:none; max-height:calc(100dvh - var(--fold-y) - 12px); overflow-y:auto;}
++
+   .cover-chip{min-height:44px; border-radius:12px; border:1.5px dashed currentColor; background:none; color:inherit; display:flex; align-items:center; justify-content:center; gap:4px; padding:0 6px; font-family:var(--font-sans); font-size:var(--meta-on-spot); font-weight:600; font-variant-numeric:tabular-nums; cursor:pointer; overflow:hidden; white-space:nowrap;}
+   .cover-chip.is-done{background:var(--cover-action); color:var(--on-cover-action); border-color:transparent;}
+   .cover-chip.is-ready{border:2.5px solid currentColor;}
+@@ -2579,7 +2608,7 @@
+      phone's sheet, so it never crosses it and the set above stays in view. */
+   body.fold-across .settings-modal{align-items:flex-end; justify-content:center;}
+   body.fold-across .settings-panel{
+-    margin:0; width:100%; height:calc(50% - 12px); max-height:none; border-radius:28px 28px 0 0; border-bottom:0;
++    margin:0; width:100%; position:fixed; left:0; right:0; bottom:0; top:calc(var(--fold-y, 50%) + 12px); height:auto; max-height:none; border-radius:28px 28px 0 0; border-bottom:0;
+     padding:8px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+     transform:translateY(100%); transform-origin:bottom center;
+     transition:transform var(--dur-sheet) var(--ease-drawer);
+@@ -19446,6 +19475,7 @@ function closeMasterclass(cardId){
+ // open: it is built here and the three cards move into it, then they go back
+ // to their places when you fold, so the phone order (pinned by
+ // test-learn-tab-card-order.js) never changes. Their listeners move with them.
++function isPagedMock(){ return isOpenPosture() || document.body.classList.contains('fold-across'); } // MOCK
+ function arrangeLearnForPosture(){
+   const view = document.getElementById('learnView');
+   const search = document.getElementById('exerciseSearchInput');
+@@ -19454,7 +19484,7 @@ function arrangeLearnForPosture(){
+   if(!view || !search || !indexList || !recent) return;
+   const lib = search.closest('.card'), index = indexList.closest('.card');
+   let pane = document.getElementById('learnNavPane');
+-  if(isOpenPosture()){
++  if(isPagedMock()){
+     if(!pane){
+       pane = document.createElement('div');
+       pane.id = 'learnNavPane';
+@@ -19482,7 +19512,7 @@ function arrangeFoodForPosture(){
+   const nodes = FOOD_ADD_IDS.map(id => document.getElementById(id));
+   if(!view || nodes.some(n => !n)) return;
+   let pane = document.getElementById('foodAddPane');
+-  if(isOpenPosture()){
++  if(isPagedMock()){
+     if(!pane){
+       pane = document.createElement('div');
+       pane.id = 'foodAddPane';
+@@ -19563,12 +19593,12 @@ function placeTodaySessionList(){
+ function arrangeSplitsForPosture(){
+   const open = isOpenPosture();
+   placeTodaySessionList(); // folding: home first, before the right page's nodes go back
+-  for(const id of SPLIT_VIEW_IDS){
++  for(const id of (document.body.classList.contains('fold-across') ? [...SPLIT_VIEW_IDS, 'learnView'] : SPLIT_VIEW_IDS)){ // MOCK
+     const view = document.getElementById(id);
+     const primary = view && view.querySelector(':scope > .split-primary');
+     if(!primary) continue;
+     let secondary = view.querySelector(':scope > .split-secondary');
+-    if(open){
++    if(open || (id !== 'todayView' && document.body.classList.contains('fold-across'))){ // MOCK
+       if(!secondary){ secondary = document.createElement('div'); secondary.className = 'split-secondary'; view.appendChild(secondary); }
+       let before = true;
+       for(const node of [...view.childNodes]){
+@@ -51786,7 +51816,10 @@ const FOLD_ACROSS_QUERY = '(min-width:560px) and (max-width:759px) and (min-heig
+ function syncFoldAcross(){
+   const body = document.body, card = document.getElementById('upNext');
+   const on = !!(window.matchMedia && window.matchMedia(FOLD_ACROSS_QUERY).matches);
++  const was = body.classList.contains('fold-across');
+   body.classList.toggle('fold-across', on);
++  if(was !== on && typeof arrangeSplitsForPosture === 'function'){ arrangeLearnForPosture(); arrangeSplitsForPosture(); arrangeFoodForPosture(); } // MOCK
++  { const v = document.querySelector('.wrap > .posture-split:not([style*="none"])'); if(v && on){ const t = Math.round(v.getBoundingClientRect().top) + 'px'; if(body.style.getPropertyValue('--split-top') !== t) body.style.setProperty('--split-top', t); } } // MOCK
+   if(!card) return;
+   const band = card.querySelector('.cover-log');
+   let fits = false, push = 0, at = 0, tail = false;
+@@ -51794,8 +51827,8 @@ function syncFoldAcross(){
+     const prev = parseFloat(card.style.getPropertyValue('--fold-push')) || 0;
+     const top = card.getBoundingClientRect().top + window.scrollY;
+     const natural = band.getBoundingClientRect().bottom + window.scrollY - (card.classList.contains('fold-fits') ? prev : 0);
+-    const fold = window.innerHeight / 2;
+-    push = Math.round(fold - 12 - natural);
++    const fold = parseFloat(getComputedStyle(body).getPropertyValue('--fold-y')) || window.innerHeight / 2; // MOCK
++    push = Math.round(fold - 12 - 18 - natural);
+     if(push >= 0){
+       fits = true; at = Math.round(fold - top);
+       tail = [...card.children].some(c => c !== band && c.getClientRects().length && Number(getComputedStyle(c).order) > 2);
