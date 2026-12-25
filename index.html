@@ -17687,13 +17687,12 @@ async function checkStreakMilestone(streak){
   // behind a sheet and lost to a closed app fires again next time; held once.
   if(checkStreakMilestone.pending === streak) return;
   checkStreakMilestone.pending = streak;
-  const markShown = async ()=>{ try{ await window.storage.set('week-streak-last-celebrated', String(streak)); }catch(e){} checkStreakMilestone.pending = null; }; // cleared once the marker is stored (review)
-  const badgeEl = document.getElementById('streakBadge');
-  if(badgeEl){
-    badgeEl.classList.remove('streak-pulse');
-    void badgeEl.offsetWidth;
-    badgeEl.classList.add('streak-pulse');
-  }
+  const markShown = async ()=>{
+    const badgeEl = document.getElementById('streakBadge'); // the pulse plays with the banner, not behind a sheet (review)
+    if(badgeEl){ badgeEl.classList.remove('streak-pulse'); void badgeEl.offsetWidth; badgeEl.classList.add('streak-pulse'); }
+    try{ await window.storage.set('week-streak-last-celebrated', String(streak)); }catch(e){}
+    if(checkStreakMilestone.pending === streak) checkStreakMilestone.pending = null; // cleared once stored, and only if still this one (review)
+  };
   triggerCelebration('flame', `${streak} weeks in a row`, 'Rest days included.', true,
     {icon:'flame', headline:`${streak} WEEKS IN A ROW`, detail:'Rest days included.', kind:'streak', dayId: activeDay}, markShown);
 }
@@ -38252,7 +38251,7 @@ function triggerCelebration(iconName, text, sub, big, shareData, onShown){ // v3
   const TICK = 200;
   let shownMs = 0;
   const tick = ()=>{
-    if(!sheetCoversBanner()) shownMs += TICK;
+    if(!blocked()) shownMs += TICK; // paused while a sheet, Undo or the finish sheet is up (the same rule that holds new ones)
     if(shownMs >= holdMs){ banner.classList.remove('active'); celebrateTimeout = null; return; } // held ones follow (the retry above)
     celebrateTimeout = setTimeout(tick, TICK);
   };
