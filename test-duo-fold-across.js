@@ -1,5 +1,5 @@
 'use strict';
-// v3.916 (UX-128, owner 2026-12-25: portrait "Top and bottom pages"). The Duo
+// v3.920 (UX-128, owner 2026-12-25: portrait "Top and bottom pages"). The Duo
 // held upright is one column with the fold running across it at half the
 // screen's height. Today's cover is the top page: Log ends 12px above the
 // fold, a 24px band of the ground colour lies over it, and the chips, plate

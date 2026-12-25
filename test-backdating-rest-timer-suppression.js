@@ -28,7 +28,8 @@ const checkFnSrc = extractFunction(src, 'checkAllSetsCompleteAndAutoCheck');
 // v3.658 (UX-64): wireSetsBlock's save and startRestTimer call the cover's drop-offer hooks (the real ones).
 const COVER_DROP_HOOKS = '\nlet coverDropOffer = null;\n' + ['isCoverDropRow', 'renderCoverDrop', 'endCoverDrop', 'noteSetForCoverDrop', 'holdRestForDrop'].map(n => extractFunction(src, n)).join('\n');
 const wireSetsBlockSrc = extractFunction(src, 'wireSetsBlock') + COVER_DROP_HOOKS;
-const isBackdatingSrc = extractFunction(src, 'isBackdating');
+// v3.910 (BL-174): the rest gate asks isLiveSessionDay; a past date here is one picked on purpose.
+const isBackdatingSrc = extractFunction(src, 'isBackdating') + '\nvar logDateFollowsToday = false;\n' + extractFunction(src, 'isLiveSessionDay');
 const getTodayKeySrc = extractFunction(src, 'getTodayKey');
 
 // A real "today" computed the same way the app does, so this test never

@@ -28,7 +28,7 @@ test('criterion 1: saveExSet with extra {jump: 245} stores it; without extra the
      var activeProgram = 'athletic', activeMartialArt = 'boxing', activeCyclingStyle = 'road', activeWatersportsStyle = 'surfing', activeMedicalStyle = 'diabetes', activeYogaStyle = 'flow';
      var daysPerWeekPref = null, selectedLogDate = '2026-12-07', weightUnit = 'lb', distanceUnit = 'km';
      var CYCLING_STYLES = {}, COMBAT_STYLES = {}, WATERSPORTS_STYLES = {}, YOGA_STYLES = {}; var restTargetBySlot = {};
-     function isBackdating(){ return true; } function noteRestAchieved(){ return null; }
+     function isBackdating(){ return true; } function isLiveSessionDay(){ return !isBackdating(); } /* v3.910 (BL-174) */ function noteRestAchieved(){ return null; }
      function recordActivity(){ return Promise.resolve(); } function renderStreak(){} function markMilestone(){} function recordWorkoutTime(){}`,
     ...CONSTS.map(c => extractConst(src, c)), 'let _exNameIndex = null;', ...FNS.map(f => extractFunction(src, f))], `
     await saveExSet('d1', 1, 0, '', '5', '', undefined, undefined, undefined, 'Broad Jump', {jump: 245});

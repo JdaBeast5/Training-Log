@@ -30,7 +30,7 @@ const src = readIndexSource();
 const V3709_PAIR_SHA = 'c4b5ea3c94270e6918cb48bdb096d0260b2b9b4996e2f0f8e112718ff73e8dc5';
 
 const FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipLabel', 'holdTargetText', 'commitSet', 'findNextSetRow', 'readSetLogger', 'logUpNext',
-  'setCoverAdjust', 'isBackdating', 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'syncUndoToastClearance', 'showUndoToast', 'closeFinishSheet', 'showFinishSheet',
+  'setCoverAdjust', 'isBackdating', 'isLiveSessionDay' /* v3.910 (BL-174) */, 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'syncUndoToastClearance', 'showUndoToast', 'closeFinishSheet', 'showFinishSheet',
   'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle', 'fillSetLogger', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */, 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable',
   'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'renderCoverSteppers', 'setCoverRepsLeft', 'coverRatedRow', 'triggerCelebration',
   'setChipValues', 'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'renderExerciseLogger', 'renderWarmupChips',
@@ -54,6 +54,7 @@ function mount(extraFns = [], extraGlobals = ''){
     + extractElementById(src, 'celebrateBanner') + `<div id="exerciseList"></div><div id="dayTitle">Day 1</div>`;
   const { window } = runJsdom(body, `
     var weightUnit = 'lb', distanceUnit = 'km', activeProgram = 'strength', activeDay = 'd1', selectedLogDate = ${JSON.stringify(DATE)}, exerciseDetailPinned = true;
+    var logDateFollowsToday = false; // v3.914 (BL-174): a past date here is one picked on purpose
     var restTargetBySlot = {}, SpeechRecognitionCtor = null, undoToastTimeout = null, celebrateTimeout = null, restTimerEndsAt = null, equipmentProfile = null;
     var MEDICAL_STYLES = {}, programs = {strength: {label: 'Strength'}}, DELOAD_CYCLE_WEEKS = 5;
     window.__store = {}; window.__sets = []; window.__rests = []; window.__wired = [];

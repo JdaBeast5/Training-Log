@@ -1296,7 +1296,7 @@
     body:not(.open-posture) .cover-chips{grid-template-columns:repeat(auto-fill, minmax(92px, 1fr));}
     body:not(.open-posture) .cover-chips:not(:has(> :nth-child(7))){grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr);}
   }
-  /* v3.916 (UX-128): the upright Duo's top and bottom pages (syncFoldAcross).
+  /* v3.920 (UX-128): the upright Duo's top and bottom pages (syncFoldAcross).
      The cover is its content's height; what isn't the set to log goes after
      Log, under the fold; the numeral steps down a size so the top page fits. */
   body.fold-across #upNext.cover:not([hidden]){min-height:0;}
@@ -1322,6 +1322,12 @@
   .cover-chip.is-ready{border:2.5px solid currentColor;}
   .cover-chip svg{width:15px; height:15px; flex:0 0 auto;}
   .cover-chip > span{min-width:0; overflow:hidden; text-overflow:ellipsis; line-height:1.3;} /* v3.876 (QA-14): an ellipsis, start in view, not cut at both ends */
+  /* v3.917 (BL-175, QA F4): four columns cut a done chip to "✓ 18…" at 360 px and narrower.
+     At 369 px and narrower a done chip drops its check (the filled chip already says done), which
+     keeps four to a row at 360 (review: three would push Log down a row on 4-5 set lifts); at 339 px
+     and narrower the chips take three columns as well. !important: icon() sets display inline. */
+  @media (max-width: 369px){ .cover-chip.is-done svg{display:none !important;} .cover-chip{padding:0 3px;} .cover-chip > span:not([class]){font-size:14px;} } /* and a 14 px value (the PR tag keeps its 11 px) with 3 px sides, so 182.5×10 fits four to a row */
+  @media (max-width: 339px){ .cover-chips{grid-template-columns:repeat(3, minmax(0, 1fr));} }
   .cover-caution{display:flex; gap:8px; align-items:flex-start; margin-top:12px; font-weight:500;}
   .cover-caution svg{width:18px; height:18px; flex:0 0 auto; margin-top:1px;}
   .cover-why{margin-top:12px;}
@@ -4635,7 +4641,7 @@
   .crease-guide{position:fixed; inset:0; pointer-events:none; z-index:10000;}
   .crease-guide > i{position:absolute; top:0; bottom:0; width:0; border-left:1px dashed var(--plate-red);}
   .crease-guide > i.crease-mid{border-left-style:solid;}
-  /* v3.916 (UX-128): held upright the fold runs across: the lines do too. */
+  /* v3.920 (UX-128): held upright the fold runs across: the lines do too. */
   .crease-guide > i.across{top:auto; bottom:auto; left:0; right:0; width:auto; height:0; border-left:0; border-top:1px dashed var(--plate-red);}
   .crease-guide > i.across.crease-mid{border-top-style:solid;}
   .diag-bad b{color:var(--plate-red);}
@@ -8710,7 +8716,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.916';
+const APP_VERSION = '3.920';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11325,7 +11331,13 @@ const WHATS_NEW = {
   '3.913': { headline: 'Landing drill taken back out, for now', points: [
     'The Drop Landing row added to Depth Jump days in version 3.910 is removed again: it moved the saved changes on exercises you added to those days. Your changes are back as they were. The drill returns in a later update in a way that moves nothing; until then, the Depth Jump cue still says to start with Drop Landings.',
   ]},
-  '3.916': { headline: 'Top and bottom pages on an upright foldable', points: [
+  '3.914': { headline: 'Late sessions keep their rest timer', points: [
+    'A workout that runs past midnight keeps counting rest between sets, and its sets still go to the day you started. If you come back to the app after midnight, the date bar now says Yesterday, with a Today button.',
+  ]},
+  '3.917': { headline: 'Set chips you can read on small phones', points: [
+    'On narrow phones the set chips under the lift now show in full, a logged 185×5 instead of "18…": a logged chip drops its tick (the filled chip already shows it\'s done) and the label is a touch smaller. On the narrowest screens the chips sit three to a row.',
+  ]},
+  '3.920': { headline: 'Top and bottom pages on an upright foldable', points: [
     'Held upright, an unfolded foldable gives Today two pages: the set to log and Log on the top half, ending just above the fold, and the set buttons, plate picture and Rest of session on the bottom half. Nothing is drawn across the fold. The crease guide in Diagnostics now draws the fold across the screen when it is held upright.',
   ]},
 };
@@ -17449,6 +17461,16 @@ let selectedLogDate = getTodayKey();
 // next day moves only a date that was following today.
 let logDateFollowsToday = true;
 function isBackdating(){ return selectedLogDate !== getTodayKey(); }
+// v3.914 (BL-174, QA F3): a session that runs past midnight keeps logging to its
+// start day (v3.861), so isBackdating() turns true at 00:00 while the lifter is
+// still training. The rest timer's gates were off while backdating so a past day
+// typed in on purpose gets no countdown; "on purpose" is exactly a picked date
+// (logDateFollowsToday false). While the date is still following the session,
+// whoever taps Log is training now. Reviews of a time-window version (a 04:00
+// cut-off, then a 2 h chain of sets) each found new edge cases; this needs none.
+function isLiveSessionDay(){
+  return !isBackdating() || (logDateFollowsToday && selectedLogDate === dateKeyMinusDays(getTodayKey(), 1)); // a session past midnight is yesterday's at most (BL-211 covers a date stuck longer)
+}
 
 // "Today's" or "Tuesday's". Every control that writes to the food log says which
 // day it is writing to — Describe and Snap-a-Meal already did, barcode and
@@ -36606,8 +36628,9 @@ async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, dist
   // set logged without it stores byte-identically to how it always has and no
   // migration is needed. Never recorded while backdating: the elapsed time
   // between two entries typed on Sunday for a workout done on Thursday is a
-  // measurement of typing speed.
-  if(!isBackdating()){
+  // measurement of typing speed. v3.914 (BL-174): a live session past midnight
+  // measures a real rest, so it follows the timer's own gate.
+  if(isLiveSessionDay()){
     const slotKey = exKey(activeProgram, dayId, idx, subVariant);
     const restAchieved = noteRestAchieved(slotKey, setIdx);
     if(restAchieved != null){
@@ -40980,7 +41003,7 @@ function intervalTick(){
 function startInterval(){
   const card = document.getElementById('upNext');
   const block = card && card._interval;
-  if(!block || intervalRun || isBackdating()) return false;
+  if(!block || intervalRun || !isLiveSessionDay()) return false; // v3.914 (BL-174)
   const row = intervalNextRow(block);
   if(!row) return false;
   const rows = [...block.querySelectorAll('.sets-block .set-row[data-set-idx]')];
@@ -41197,7 +41220,7 @@ function noteSetForCoverDrop(block, setRow, ex, rest){
   const o = coverDropOffer;
   if(isCoverDropRow(o, setRow)){ if(!now) endCoverDrop(false); return; }
   if(was || !now) return;
-  const noRest = !!ex.superTag || isBackdating();
+  const noRest = !!ex.superTag || !isLiveSessionDay(); // v3.914 (BL-174)
   if(o) endCoverDrop(!noRest);
   if(noRest || !setRow.querySelector('.set-drop-btn') || setRow.querySelector('.drop-set-row')) return;
   // v3.668 (UX-68): the cover offers drops on accessories only (the isolation
@@ -43416,9 +43439,10 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
         }
         // While today's session is under way the mark is the moment (the
         // finish sheet shows today's records). A backdated PR celebrates,
-        // once per lift per day.
+        // once per lift per day. v3.914 (BL-174): a live session past midnight
+        // is today's session (the finish sheet reads selectedLogDate).
         const prKey = exKey(activeProgram, activeDay, slot, subVariant) + '|' + selectedLogDate;
-        if(isBackdating() && !prCelebrated.has(prKey)){
+        if(!isLiveSessionDay() && !prCelebrated.has(prKey)){
           prCelebrated.add(prKey);
           // v3.639 (MKT-07): the detail says the gain over the previous best (saveExSet's priorMax).
           const prDetail = prGainDetail(ex.name, toCanonicalLb(weightValRaw), result.priorMax);
@@ -43474,7 +43498,7 @@ function wireSetsBlock(row, exIdx, ex, fallbackEntry, pairLead, groupCtx){
       // v3.544 (BL-55): typing the distance after the reps doesn't restart the
       // countdown that the reps already started.
       const fromDistance = !!(evt && dInput && evt.target === dInput);
-      if(isRealSet && !wasReal && realNow && !fromDistance && !isSupersetLeadIn && !isBackdating()){
+      if(isRealSet && !wasReal && realNow && !fromDistance && !isSupersetLeadIn && isLiveSessionDay()){ // v3.914 (BL-174)
         // The rest (restEx, restTarget) was worked out at the top (UX-63's pair rule).
         restTargetBySlot[exKey(activeProgram, activeDay, slot, subVariant)] = restTarget;
         // v3.658 (UX-64): held while this set's drop is on offer.
@@ -51657,7 +51681,7 @@ function syncTodayChrome(){
   }
 }
 
-// v3.916 (UX-128, owner 2026-12-25: "Top and bottom pages"). The Duo held
+// v3.920 (UX-128, owner 2026-12-25: "Top and bottom pages"). The Duo held
 // upright is one column with the fold running across it, side to side, at
 // half the screen's height. Today's cover becomes the top page: the set to
 // log, its band (Log) ending 12px above the fold; a 24px band of the ground
@@ -60895,7 +60919,7 @@ function showCreaseGuide(){
   if(document.getElementById('creaseGuide')) return;
   let lines;
   if(window.innerHeight > window.innerWidth){
-    // v3.916 (UX-128): taller than wide, the fold runs across at half the
+    // v3.920 (UX-128): taller than wide, the fold runs across at half the
     // height, and the pages end 12px either side of it (Log; the bottom page).
     const mid = window.innerHeight / 2;
     lines = `<i class="across crease-mid" style="top:${mid}px"></i><i class="across" style="top:${mid - 12}px"></i><i class="across" style="top:${mid + 12}px"></i>`;
@@ -62513,6 +62537,7 @@ if(activeUserId){
     }
     const dateMoved = nowKey !== lastKnownDateKey;
     lastKnownDateKey = nowKey;
+    if(dateMoved && !moveLogDate) renderLogDateBar(); // v3.914 (BL-174): past midnight the bar stops claiming Today
     if(moveLogDate){
       selectedLogDate = nowKey;
       renderLogDateBar();

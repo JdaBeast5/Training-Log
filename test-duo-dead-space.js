@@ -208,7 +208,7 @@ test('criterion 4: held upright, the cover runs edge to edge with its text on th
   assert.ok(s.lift.left > 30, 'not at the screen\'s edge');
   assert.strictEqual(s.chips.length, 7, 'anchor: Bench\'s seven');
   assert.strictEqual(rows(s.chips), 2, 'seven chips: six and one');
-  // 2026-12-25 (v3.916, UX-128): upright on the Duo, Log is the top page's last
+  // 2026-12-25 (v3.920, UX-128): upright on the Duo, Log is the top page's last
   // row and the chips follow under the fold, so the cover ends at its last row.
   assert.ok(s.cover.height <= 640.5 || s.cover.bottom - s.lastRow <= 19, `the cover ends at its last row or at 640 (${s.cover.height}, last row ends ${s.lastRow}, cover ${s.cover.bottom})`);
   assert.ok(s.then.top < s.H - 34 - 60, `Rest of session starts on screen, over the tab bar (${s.then.top})`);
