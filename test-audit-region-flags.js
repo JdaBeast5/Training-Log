@@ -87,8 +87,8 @@ test('criterion 1: each list holds the audit\'s areas and keeps every category a
   }
 });
 
-test('review fix: each move keeps its category\'s swap where it fits, and Calf Stretch and Heel-to-Toe Walk have none', (assert)=>{
-  const sub = (name, area) => { const s = runSandbox(chunks, `__capture.push(suggestSubstitute(exerciseInfo[${JSON.stringify(name)}].category, ${JSON.stringify(name)}, [${JSON.stringify(area)}], 'strength'));`)[0]; return s && s.name; };
+test('review fix: on a gym program (Athletic) each move keeps its category\'s swap where it fits, and Calf Stretch and Heel-to-Toe Walk have none', (assert)=>{
+  const sub = (name, area) => { const s = runSandbox(chunks, `__capture.push(suggestSubstitute(exerciseInfo[${JSON.stringify(name)}].category, ${JSON.stringify(name)}, [${JSON.stringify(area)}], 'athletic'));`)[0]; return s && s.name; };
   assert.strictEqual(sub('Burpees', 'Knee'), 'Walking');
   assert.strictEqual(sub('Battle Ropes', 'Shoulder'), 'Walking');
   assert.strictEqual(sub('Surfboard Pop-Up Drill', 'Elbow/Wrist'), 'Step-Up (low box)');
@@ -111,6 +111,77 @@ test('criterion 2: an area the move does not load still gives no caution (Battle
   assert.deepStrictEqual(caution('Battle Ropes', ['Neck']).hits, []);
   assert.deepStrictEqual(caution('Calf Stretch', ['Lower Back']).hits, []);
   assert.deepStrictEqual(caution('Pike Push-up', ['Knee']).hits, []);
+});
+
+// The real home pool (BL-111) over the real programs, with one source's swap code.
+function homeSwaps(source){
+  const c = [extractConst(source, 'programs'), extractConst(source, 'PROGRAM_DAY_COUNT_VARIANTS'),
+    ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS', 'HYBRID_POOL_EXTRAS', 'SUBSTITUTION_MAP'].map(n => extractConst(source, n)), 'let _homeSwapPools = null;',
+    extractFunction(source, 'homeSwapPool'), extractConst(src, 'exerciseInfo') /* the library (content-exercises.js) is unchanged */,
+    ...['SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD'].filter(n => new RegExp(`const ${n}\\s*=`).test(source)).map(n => extractConst(source, n)),
+    extractConst(source, 'EXERCISE_SUBSTITUTE_OVERRIDE'), extractFunction(source, 'suggestSubstitute')];
+  return runSandbox(c, `const out = {};
+    for(const program of ['bodyweight', 'calisthenics', 'hybrid']) for(const name of ${JSON.stringify(Object.keys(TABLE))})
+      for(const area of ['Shoulder','Elbow/Wrist','Upper Back','Chest','Lower Back','Hip','IT Band/Outer Thigh','Knee','Shins','Ankle/Foot','Neck','Hands/Fingers']){
+        const s = suggestSubstitute(exerciseInfo[name].category, name, [area], program); out[program + ' | ' + name + ' | ' + area] = s ? s.name : null; }
+    __capture.push(out);`)[0];
+}
+
+test('review fix: Elevated Pike Push-up (Pike\'s next rung) flags the wrist too, with the same swaps', (assert)=>{
+  assert.deepStrictEqual(caution('Elevated Pike Push-up', ['Elbow/Wrist']).hits, ['Elbow/Wrist']);
+  assert.strictEqual(caution('Elevated Pike Push-up', ['Elbow/Wrist']).flagged, true);
+  const r = runSandbox(chunks, `__capture.push(EXERCISE_SUBSTITUTE_OVERRIDE['Elevated Pike Push-up'] === EXERCISE_SUBSTITUTE_OVERRIDE['Pike Push-up']);`)[0];
+  assert.strictEqual(r, true);
+});
+
+test('review fix: a home pool without the first alternative falls back to the next, as the category swap did', (assert)=>{
+  const pick = (name, area, pool) => { const s = runSandbox([...chunks, `function homeSwapPool(){ return new Set(${JSON.stringify(pool)}); }`],
+    `__capture.push(suggestSubstitute(exerciseInfo[${JSON.stringify(name)}].category, ${JSON.stringify(name)}, [${JSON.stringify(area)}], 'bodyweight'));`)[0]; return s && s.name; };
+  assert.strictEqual(pick('Pike Push-up', 'Shoulder', ['Pendulum Swings', 'Band External Rotation']), 'Pendulum Swings');
+  assert.strictEqual(pick('Pike Push-up', 'Shoulder', ['Band External Rotation']), 'Band External Rotation');
+  assert.strictEqual(pick('Pike Push-up', 'Shoulder', []), null);
+  assert.strictEqual(pick('Burpees', 'Knee', ['Calf Stretch']), 'Calf Stretch');
+  assert.strictEqual(pick('Burpees', 'Ankle/Foot', ['Calf Stretch']), null, 'a calf stretch is no swap for a resting ankle');
+  assert.strictEqual(pick('Surfboard Pop-Up Drill', 'Ankle/Foot', ['Ankle Circles']), 'Ankle Circles');
+});
+
+// v3.906's swaps on the home programs for these moves (their category swaps
+// through BL-111's pool), frozen here: the same for every resting area.
+const V3906_HOME = {
+  "bodyweight | Calf Stretch": "Bird Dog",
+  "bodyweight | Dragon Flag": "Bird Dog",
+  "bodyweight | Heel-to-Toe Walk": "Bird Dog",
+  "bodyweight | Mountain Climbers": "Bird Dog",
+  "bodyweight | Sun Salutation Flow": "Bird Dog",
+  "bodyweight | Synchronized Sun Salutation": "Bird Dog",
+  "calisthenics | Calf Stretch": "Bird Dog",
+  "calisthenics | Dragon Flag": "Bird Dog",
+  "calisthenics | Heel-to-Toe Walk": "Bird Dog",
+  "calisthenics | Mountain Climbers": "Bird Dog",
+  "calisthenics | Sun Salutation Flow": "Bird Dog",
+  "calisthenics | Synchronized Sun Salutation": "Bird Dog",
+  "hybrid | Battle Ropes": "Walking",
+  "hybrid | Burpee Broad Jumps": "Walking",
+  "hybrid | Burpees": "Walking",
+  "hybrid | Calf Stretch": "Bird Dog",
+  "hybrid | Dragon Flag": "Bird Dog",
+  "hybrid | Heel-to-Toe Walk": "Bird Dog",
+  "hybrid | Med Ball Rotational Throw": "Isometric Shoulder Hold",
+  "hybrid | Mountain Climbers": "Bird Dog",
+  "hybrid | Pike Push-up": "Isometric Shoulder Hold",
+  "hybrid | Sun Salutation Flow": "Bird Dog",
+  "hybrid | Surfboard Pop-Up Drill": "Step-Up (low box)",
+  "hybrid | Synchronized Sun Salutation": "Bird Dog"
+};
+
+test('review fix: on the home programs (Bodyweight, Calisthenics, Hybrid) every swap these moves offer is one v3.906 offered (BL-111\'s pool still applies)', (assert)=>{
+  const now = homeSwaps(src);
+  const offered = Object.entries(now).filter(([, v]) => v);
+  assert.ok(offered.length >= 3, 'anchor: some swaps are still offered on home programs (' + offered.length + ')');
+  const changed = offered.filter(([k, v]) => V3906_HOME[k.split(' | ').slice(0, 2).join(' | ')] !== v).map(([k, v]) => `${k}: ${V3906_HOME[k.split(' | ').slice(0, 2).join(' | ')] || null} -> ${v}`);
+  assert.deepStrictEqual(changed, []);
+  assert.strictEqual(now['calisthenics | Pike Push-up | Shoulder'], null, 'the reviewer\'s case: v3.906 offered none');
+  assert.strictEqual(now['bodyweight | Burpees | Knee'], null, 'the reviewer\'s case: v3.906 offered none');
 });
 
 test('anchor: every exercise in the table is programmed somewhere (the audit found each on a real day)', (assert)=>{
