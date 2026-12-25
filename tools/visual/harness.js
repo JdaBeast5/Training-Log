@@ -485,7 +485,8 @@ function buildToastStates(){
   });
   for(const w of [320, 375, 402]){
     t('rest', w, { toastTap: '#upNextLog' });
-    t('warmup-done', w, { toastTap: '#coverWarmupDone', storage: { ...SEEN_MILESTONE, 'ex:strength:d1:0': BENCH_NOT_STARTED } });
+    // BL-180: Done on a warm-up is hidden since v3.792 (UX-108); Log logs the warm-up set.
+    t('warmup-done', w, { toastTap: '#upNextLog', storage: { ...SEEN_MILESTONE, 'ex:strength:d1:0': BENCH_NOT_STARTED } });
     t('warmup-skip', w, { toastTap: '#coverWarmupSkip', storage: { ...SEEN_MILESTONE, 'ex:strength:d1:0': BENCH_NOT_STARTED } });
     t('superset', w, { toastTap: '#upNextLog', supersetNext: 'DB Curl' });
     t('drop', w, { dropOffer: 'Lateral Raise' });
