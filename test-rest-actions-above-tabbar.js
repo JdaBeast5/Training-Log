@@ -1,10 +1,12 @@
 'use strict';
 // v3.908 (BL-173, QA F2, 2026-12-24): while resting, +30 s and Skip rest sit
-// above the tab bar at every height (the steppers follow them up to 860 px). UX-112 put the next set's steppers after
+// above the tab bar at every height (the steppers follow them up to 900 px:
+// Chromium has no safe area, and an iPhone's ~34 px inset moves the overflow
+// to about 880 px, so 874 is in the sweep). UX-112 put the next set's steppers after
 // them only at 700 px tall or less, so from 701 to 843 px (375 x 812 and
 // similar phones) both buttons were under the tab bar. Real app in Chromium:
 // log the cover's set, then elementFromPoint at each button's centre.
-// Taller than 860 px, UX-67's band is kept (criterion 3).
+// Taller than 900 px, UX-67's band is kept (criterion 3).
 // Sabotage: put the rule back under max-height:700px and the 701-844 cases fail.
 const fs = require('fs');
 const path = require('path');
@@ -70,7 +72,7 @@ async function restingAt(width, height){
   });
 }
 
-for(const height of [700, 701, 740, 780, 812, 844]){
+for(const height of [700, 701, 740, 780, 812, 844, 874, 900]){
   test(`criterion 1 at 375 x ${height}: resting, +30 s and Skip rest are on top (not under the tab bar), and the steppers come after them`, async (assert)=>{
     const m = await restingAt(375, height);
     assert.ok(m.add.ok, '+30 s under: ' + m.add.under + ' (bottom ' + m.add.bottom + ')');
@@ -81,8 +83,8 @@ for(const height of [700, 701, 740, 780, 812, 844]){
   });
 }
 
-test('criterion 3 (UX-67 kept): at 375 x 874 and 932 the steppers stay above the band and Skip rest takes Log\'s place', async (assert)=>{
-  for(const height of [874, 932]){
+test('criterion 3 (UX-67 kept): at 375 x 932 and 956 the steppers stay above the band and Skip rest takes Log\'s place', async (assert)=>{
+  for(const height of [932, 956]){
     const m = await app({width: 375, height}, async page => {
       const logBox = await page.evaluate(() => { const r = document.getElementById('upNextLog').getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; });
       for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){ await page.click('#upNextLog'); await page.waitForTimeout(250); }
@@ -94,7 +96,7 @@ test('criterion 3 (UX-67 kept): at 375 x 874 and 932 the steppers stay above the
     });
     assert.notStrictEqual(m.order, '4', height + ': the steppers keep their place');
     assert.ok(m.onTop, height + ': Skip rest is on top');
-    // Within 8 px: the rest buttons are taller than Log, so at v3.906 too Skip rest ended 6 px lower (797.9 vs 792 at 874).
+    // Within 8 px: the rest buttons are taller than Log, so at v3.906 too Skip rest ended about 6 px lower (797.9 vs 792 at 874).
     assert.ok(Math.abs(m.skipBottom - m.logBottom) <= 8, `${height}: Skip rest ends where Log did (${m.skipBottom} vs ${m.logBottom})`);
   }
 });

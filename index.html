@@ -1195,11 +1195,13 @@
   /* v3.797 (UX-112): resting on a short screen, the next set's steppers come
      after +30 s / Skip rest (as UX-80 does unfolded), so the rest controls stay
      clear of the tab bar; the steppers are a short scroll below. */
-  /* v3.908 (BL-173, QA F2): up to 860 px tall (was 700). Between 701 and 843
+  /* v3.908 (BL-173, QA F2): up to 900 px tall (was 700). Between 701 and 843
      px the steppers pushed both rest buttons under the tab bar (375 x 812),
-     and at 844 they cleared it by 2 px before the safe area. Taller screens
-     keep UX-67's band: the rest buttons where Log was. */
-  @media (max-height: 860px){ .cover.is-resting .cover-steppers{order:4;} }
+     and at 844 they cleared it by 2 px with no safe area. On an iPhone the
+     tab bar grows and the cover shrinks by the ~34 px home-indicator inset,
+     so the overflow starts near 880 px (a 402 x 874 iPhone 16 Pro); 900
+     covers it. Taller screens keep UX-67's band: the rest buttons where Log was. */
+  @media (max-height: 900px){ .cover.is-resting .cover-steppers{order:4;} }
   /* v3.656 (UX-62, owner C+ 2026-11-24): the warm-up step, one line above Log
      in the cover's ink (under it on a screen 700 px tall or less: v3.793, UX-109). Done ticks it (the chip's own handler, with Undo);
      Skip hides the ramp for today. The big number and Log stay the working set. */
