@@ -433,7 +433,7 @@ test('BL-36 criterion 2: the real buildDetailsHtml renders Drop Landing\'s cues 
   assert.deepStrictEqual(cat, ['jump', 'jump']);
 });
 
-test('BL-36 criterion 3: the 10 day-count variant days that carry Depth Jump are unchanged in this version (no Drop Landing anywhere in the variants)', (assert)=>{
+test('BL-36 criterion 3, updated by BL-182 (v3.910): the 10 day-count variant days that carry Depth Jump each end with Drop Landing', (assert)=>{
   const [r] = runSandbox([extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS')], `
     let depth = 0, drop = 0;
     for(const key of ['wakeboarding', 'kiteAssisted']){
@@ -444,7 +444,7 @@ test('BL-36 criterion 3: the 10 day-count variant days that carry Depth Jump are
     }
     __capture.push({depth, drop});`);
   assert.strictEqual(r.depth, 10, 'anchor: 10 variant days carry Depth Jump');
-  assert.strictEqual(r.drop, 0);
+  assert.strictEqual(r.drop, 10, 'v3.910 (BL-182, audit S2): one appended Drop Landing per variant day (was 0 at v3.563)');
 });
 
 run();

@@ -10350,7 +10350,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - swaps marked `homePool` pass BL-111's home-pool check, so on Bodyweight, Calisthenics and Hybrid nothing is offered that v3.906 didn't offer.
   - **Tests:** `test-audit-region-flags.js` (9). `test-region-override.js`: 69 overrides, with the snapshot and the list pin updated. `test-handstand-wrist-flag.js`: Pike now flags the wrist. The `SUB_*` lists in 15 suites gain the two new constants.
 
-### BL-182: Depth Jumps come with their landing drill (audit S2)
+### BL-182: Depth Jumps come with their landing drill (audit S2) — **done (v3.910, PR #557)**
 - **Why:** Athletic d4 (all variants) and Skimboarding d6 prescribe Depth Jump, whose cue says to do Drop Landing for the first 4 weeks, but neither day has that row. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S2`.
 - **Change:** Append Drop Landing (stick it) 3×5 to Athletic d4 (every variant) and Skimboarding d6. In a program's first 4 weeks, a render-time note on the Depth Jump row: "Weeks 1–4: do the Drop Landing at the end of today instead of this." No reordering.
 - **Acceptance criteria:**
@@ -10361,6 +10361,14 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none (appends and a render-time note).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 4 (safety).
+- **Built v3.910 (PR #557):** re-verified on v3.909, with a scan of every day in `programs`, every `*_STYLES` and `PROGRAM_DAY_COUNT_VARIANTS`. 20 days carry Depth Jump. **18** had no Drop Landing: the audit's two, plus every day-count variant of Athletic, Skimboarding, Wakeboarding and Kite.
+  - **Drill:** Drop Landing (stick it) 3×5 is appended to all 18. They're appended, so no row moves; built-in rows key by authored position (BL-74).
+  - **Note:** `withDepthJumpEarlyNote(renderExercises, mesoWeek, fullExercises)` puts the weeks 1–4 note on the Depth Jump row when the planned day has the drill. A review fix covers a shorter session that trimmed the drill: the note then names it in full. A row's own note is kept.
+  - **Test:** `test-depth-jump-landing.js` (5).
+  - **Pins updated:**
+    - `test-watersports-program` (the variants now hold 10 Drop Landings);
+    - `test-athletic-metrics` (Athletic d4's ground contacts go from 56 to 71, landings included);
+    - `test-bodyweight-rebuild` (without the new rows the hash is still v3.787's, so nothing else changed).
 
 ### BL-183: In RPE mode, a heavy row's label and badge agree (audit W1)
 - **Why:** Week 4 shows "2–3 RIR (last set 1–2)" on the row and "RPE 9, about 1 rep left" on the badge. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W1`.
