@@ -4,15 +4,15 @@
 // instead", but 18 days had no Drop Landing row to log: Athletic d4 and
 // Skimboarding d6 (the audit's two), and every day-count variant of Athletic,
 // Skimboarding, Wakeboarding and Kite (found by this scan).
-//   1. Every day with Depth Jump, in programs, every *_STYLES constant and
-//      PROGRAM_DAY_COUNT_VARIANTS, has Drop Landing (stick it) after it.
-//   2. The 18 new rows are appended (the day's last row), so no existing row
-//      moves and no history key changes.
+//   1. v3.913 hotfix: v3.910 appended Drop Landing to 18 days in the program
+//      tables, which shifted the focus and custom rows' positions that their
+//      saved edits (exOverrides) are keyed by. The rows are removed again; the
+//      tables are as at v3.909 (only the two BL-36 days carry the drill).
 //   3. In a program's weeks 1-4 the Depth Jump row carries the note, only on a
 //      day with the Drop Landing row; from week 5 it doesn't; a row's own note
 //      is kept. renderWorkout calls the helper with the program week.
-// Sabotage: drop one appended row and criterion 1 fails; let week 5 through and
-// criterion 3 fails.
+// Sabotage: put one appended row back and criterion 1 fails; let week 5 through
+// and criterion 3 fails.
 const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner } = require('./testHelpers.js');
 
 const src = readIndexSource();
@@ -28,23 +28,13 @@ const DAYS = runSandbox([extractConst(src, 'programs'), ...STYLE_NAMES.map(n => 
   __capture.push(out);`)[0];
 const DJ = 'Depth Jump', DL = 'Drop Landing (stick it)';
 
-test('criterion 1: every day with Depth Jump has Drop Landing after it (20 days, across programs, styles and day-count variants)', (assert)=>{
+test('hotfix (v3.913): the program tables are back to v3.909: no appended Drop Landing rows; of the 20 Depth Jump days only the two BL-36 days carry the drill', (assert)=>{
   assert.ok(STYLE_NAMES.includes('WATERSPORTS_STYLES') && DAYS.length > 300, 'anchor: the styles and ' + DAYS.length + ' days scanned');
   const withDj = DAYS.filter(d => d.names.includes(DJ));
   assert.strictEqual(withDj.length, 20, 'anchor: the days with Depth Jump');
-  const missing = withDj.filter(d => !(d.names.indexOf(DL) > d.names.indexOf(DJ))).map(d => d.path);
-  assert.deepStrictEqual(missing, []);
-});
-
-test('criterion 2: on the 18 days that gained it, Drop Landing is the last row and appears once (appended, so no row moved)', (assert)=>{
-  const gained = DAYS.filter(d => d.names.includes(DJ) && !/\.(wakeboarding|kiteAssisted)\.days\./.test(d.path));
-  assert.strictEqual(gained.length, 18, 'anchor: the 18 (the two BL-36 days end with it already)');
-  for(const d of gained){
-    assert.strictEqual(d.names[d.names.length - 1], DL, d.path);
-    assert.strictEqual(d.names.filter(n => n === DL).length, 1, d.path);
-  }
-  const appended = (src.match(/\{name:'Drop Landing \(stick it\)', sets:'3×5', noWeight:true\}, \/\/ v3\.910 \(BL-182/g) || []).length;
-  assert.strictEqual(appended, 18, 'the 18 source rows');
+  const withDrill = withDj.filter(d => d.names.includes(DL)).map(d => d.path).sort();
+  assert.deepStrictEqual(withDrill, ['.WATERSPORTS_STYLES.kiteAssisted.days.d2', '.WATERSPORTS_STYLES.wakeboarding.days.d1']);
+  assert.strictEqual((src.match(/\{name:'Drop Landing \(stick it\)'[^\n]*BL-182/g) || []).length, 0, 'no appended rows remain');
 });
 
 const NOTE = runSandbox([extractConst(src, 'DEPTH_JUMP_EARLY_WEEKS'), extractConst(src, 'DEPTH_JUMP_EARLY_NOTE'), extractFunction(src, 'withDepthJumpEarlyNote')], `__capture.push(DEPTH_JUMP_EARLY_NOTE);`)[0];
