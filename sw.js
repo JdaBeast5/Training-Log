@@ -192,7 +192,7 @@
 // background/border/gradient rgba() literals (red/green/orange/teal/purple).
 // Purely internal (same computed colors); doesn't touch this file directly,
 // but the version still has to move.
-const VERSION = '3.923';
+const VERSION = '3.924';
 const CACHE = 'training-log-v' + VERSION;
 
 // index.html is the entire app; the rest is shell metadata. Everything else the
@@ -286,6 +286,9 @@ self.addEventListener('activate', (event)=>{
 
 self.addEventListener('message', (event)=>{
   if(event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  // v3.924 (BL-179): the page asks a waiting worker which build it is, so the
+  // update banner can tell "a newer version" from "this version, not yet offline".
+  else if(event.data && event.data.type === 'GET_VERSION' && event.ports && event.ports[0]) event.ports[0].postMessage({version: VERSION});
 });
 
 // Tapping the "rest is over" notification should put you back in the app, not
