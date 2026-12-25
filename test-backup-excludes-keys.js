@@ -119,7 +119,7 @@ function importRun(deviceSeed, backupData){
     async function photoDelete(){} async function photoPut(){} function dataUrlToBlob(u){ return {u}; }
     var __confirmMsg = null; function confirm(m){ __confirmMsg = m; return true; }
     var location = { reload: ()=>{} };
-    var __statusEl = {textContent: ''};
+    var __statusEl = {textContent: '', classList: {add(){}, remove(){}, toggle(){}, contains(){ return false; }}}; /* v3.907 (BL-172): the handler sets .warn */
     var document = { getElementById: ()=> __statusEl };
     var __file = { text: async ()=> JSON.stringify({schemaVersion: 8, exportedAt: '2026-10-01T00:00:00.000Z', profileName: 'Jordan', data: ${JSON.stringify(backupData)}}) };
     await (async (e)=>{ ${IMPORT_BODY} })({target: {files: [__file], value: ''}});
@@ -172,7 +172,7 @@ test('review fix: a backup whose data is only API keys but which carries photos 
     ${storeGlobals({'ai-api-key': 'MINE'})}
     var __put = []; async function photoDelete(){} async function photoPut(id){ __put.push(id); } function dataUrlToBlob(u){ return {u}; }
     function confirm(){ return true; } var location = { reload: ()=>{} };
-    var __statusEl = {textContent: ''}; var document = { getElementById: ()=> __statusEl };
+    var __statusEl = {textContent: '', classList: {add(){}, remove(){}, toggle(){}, contains(){ return false; }}}; /* v3.907 (BL-172): the handler sets .warn */ var document = { getElementById: ()=> __statusEl };
     var __file = { text: async ()=> JSON.stringify({schemaVersion: 8, data: {'ai-api-key': 'X'}, photos: {'p1': 'AAAA'}}) };
     await (async (e)=>{ ${IMPORT_BODY} })({target: {files: [__file], value: ''}});
     __capture.push({put: __put, store: __store});
