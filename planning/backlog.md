@@ -10728,6 +10728,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
   - **Sabotage:** restoring `window.innerHeight / 2` fails both.
   - CSSOM: `body.fold-across .settings-panel` has `top` referencing `--fold-y` and no `50%` height.
 - **Acceptance (Playwright, harness `--duo`):** `port-settings-{dark,light}-duo` at 669x869 has the panel's top equal to 487.5 ± 1. `port-today-*` passes "no text across the crease (463.5–487.5)".
+- **Also (2026-12-25, all-pages review):** toggling `scroll-locked` doesn't change `--fold-y`'s measured value or the cover's `fold-fits` (see UX-136).
 - **Depends:** none. **Render first:** no (the geometry is measured; `proposal-669x869-port-settings-*.png` shows it). **Status:** ready. **Bug in shipped work** (UX-128 v3.920, UX-129 v3.923). **Device check:** the owner's crease-guide photo upright lands the cyan line on the crease.
 
 ### UX-131: Upright Today: two pages, no stripe; the fold is the gap between them — S–M
@@ -10749,6 +10750,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 - **Depends:** UX-130 (the fold line). **Render first: yes, done.** The owner picked it from `tools/design/foldable/device-review/proposal-669x869-port-today-{dark,light}-duo.png` on 2026-12-25: "Yes, go with the two pages design". **Status:** ready (after UX-130).
 
 ### UX-132: The tab bar and rail reach the glass's foot (the 82pt band, paint only) — S
+- **Superseded (2026-12-25) by UX-136**, below: while the page scrolls the bar is already in the band; only the locked state needs the paint, and the bar's jump needs its own fix. Don't build UX-132 separately.
 - **Problem:** on the Duo, both postures, an 82pt band at the screen's foot lies outside the layout viewport. The tab bar (upright) and the rail (sideways) stop above it, so the foot reads as a strip under cut-short chrome.
 - **Owner's words:** (paint-test photos 2026-12-25; the 82pt band shows magenta under the yellow viewport).
 - **Spec:** the review's §D step 1:
@@ -10761,6 +10763,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 - **Depends:** none. **Render first:** no. **Status:** ready.
 
 ### UX-133: Diagnostics "Tap test" for the 82pt band — S
+- **Folded into UX-143 (2026-12-25):** the owner's tab switches with the bar in the band show taps register, so this is a confirmation, not a gate. Don't build UX-133 separately.
 - **Problem:** whether touches register in the band decides whether we can put the tab bar there or must only paint it.
 - **Spec:** the review's §D. A "Tap test" button beside "Paint test". For 15 s it shows a fixed `top:0; height:100lvh` layer whose part below `innerHeight` holds five labelled cells. Each cell counts `pointerdown` and shows `clientY`, and the Screen row keeps "band taps: n (y …)" for the session. Nothing is stored.
 - **Acceptance (jsdom):**
@@ -10779,7 +10782,146 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 - **Depends:** none. **Render first:** no (`proposal-669x869-port-rest-dark-duo.png`). **Status:** ready.
 
 ### UX-135: Reclaim the tab bar's dead home-indicator padding upright (only if the band is dead) — S
+- **Dropped (2026-12-25):** the bar already sits at the glass's foot with its indicator padding where the indicator is. Don't build.
 - **Problem:** upright, the bar pads 34pt for an indicator that is physically in the 82pt band below the viewport. Together with the band, that's 116pt of foot with no content.
 - **Spec:** under `fold-across`, `.nav-pills{padding-bottom:max(8px, env(safe-area-inset-bottom) − (100lvh − 100svh))}`. If UX-133 shows the band is tappable, replace this with a "tabs in the band" item (render first) instead.
 - **Acceptance:** CSSOM: the rule is scoped to `fold-across`. Playwright: 402 is pixel-identical. Device: the bar is 58pt tall upright.
 - **Depends:** UX-133's result (dead band), UX-132. **Render first:** no. **Status:** needs the owner's tap-test photo first (a measurement gate, not an approval gate).
+
+## Foldables: every page and sheet (2026-12-25, against v3.924)
+
+The owner: "Check the other pages as well, not just today tab", and, about upright device photos with Settings open, "The settings shift things around for some reason." The owner's upright and sideways paint-test photos of every tab (v3.920 and v3.924) are the evidence. They're not committed, because they show personal data. Design review, renders and the scratch harness diff: `tools/design/foldable/device-review/all-pages/` (design-engineer, 2026-12-25). As before, the builder builds these in its one stack, after the section above.
+
+**What the new photos measured:**
+- Upright, while the page scrolls, iOS draws fixed elements to the glass's foot (951). The tab bar is already in the 82pt band, and tab switches there worked.
+- With a sheet open (`body.scroll-locked`), the fixed layer drops to 869. The bar jumps up 82pt and the band shows unpainted.
+- Sideways, the viewport isn't stable: 587 (with the band) at one time, 669 (no band) on every tab later. The trigger is unknown (UX-143 records it).
+
+**Shared rules (rather than a card per screen):**
+
+1. **The fold is 50lvh in both postures** (UX-130). Sideways the fold is vertical, so height never matters for it. Nothing may assume the band exists or is absent; anything in the band is lvh-relative and harmless when lvh = svh.
+2. **Layout never depends on scroll-lock state** (UX-136). Opening a sheet moves nothing behind it.
+3. **Upright sheet docking** (UX-137). Every sheet is the bottom page, full width, its top at `calc(var(--fold-y) + 12px)`.
+4. **Upright pages** (UX-138). One predicate, `isPagedLayout()` = `isOpenPosture() || fold-across`, for the existing arrange functions. The same nodes stack instead of sitting side by side.
+5. **Sideways, nothing crosses or clips at a page edge** (UX-139).
+
+
+UX-130 and UX-131 (first review) still come first.
+
+Revisions to the first review's items:
+- **UX-132 is replaced by UX-136.** While the page scrolls, the bar is already in the band (evidence 1), so the paint-only extension is needed only for the locked state, and the bar's jump needs a fix of its own.
+- **UX-133** becomes a confirmation, not a blocker (tab switches show the band takes taps). It's folded into UX-143's Diagnostics note.
+- **UX-135 is dropped.** The bar already sits at the glass's foot with its indicator padding where the indicator is.
+
+The "settings shift" fix is its own card, **UX-136**, rather than folding it into UX-130 or UX-132, because it covers two mechanisms (the fold re-measure and the fixed-layer collapse) and holds for every sheet and tab, not just the fold maths. UX-130's acceptance gains one line pointing to it.
+
+### UX-136: Opening a sheet moves nothing behind it (layout independent of the scroll lock) — S
+- **Problem:** upright on the Duo, opening Settings (or any sheet) makes two things move:
+  - Today's cover reflows: Enter weight drops about 27pt, a 24px dark strip appears at 464–487, and the chips go under it, because `syncFoldAcross` re-measures on the `scroll-locked` class change, under iOS's `position:fixed` lock, and `fold-fits` flips false → true;
+  - the tab bar jumps up 82pt, with an unpainted band under the sheet, because the fixed layer collapses from 951 (lvh) to 869 (svh) while locked.
+- **Owner's words:** "The settings shift things around for some reason."
+- **Spec** (the `body.scroll-locked` convention itself stays as it is):
+  1. `syncFoldAcross` returns early while `body.classList.contains('scroll-locked')`, keeping its last `fold-fits`, `--fold-push` and `--fold-at`. It measures the fold from UX-130's 50lvh probe, never `innerHeight`. When it measures, the card's document top comes from `rect.top + scrollY` only when unlocked.
+  2. The tab bar (upright) and the rail (sideways) are anchored with `top:calc(100lvh - var(--nav-rail-h))` (rail: `top:0; height:100lvh`) instead of `bottom:0` / `inset`, under the Duo scopes (`fold-across`, `open-posture`). Their position is then the same locked and unlocked. In Chromium and on phones lvh = innerHeight, so nothing changes there.
+  3. Overlays (`.sub-modal-overlay`, `.coach-fab-modal`, `.settings-modal`, `#setSheetScrim`) use `top:0; height:100lvh`. Bottom-anchored panels add `box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1)`, so nothing unpainted shows under an open sheet. `html{background:var(--ground)}` under the same scopes.
+- **Acceptance (jsdom):**
+  - With `FOLD_ACROSS_QUERY` stubbed and Today's cover rendered, record `fold-fits`, `--fold-push` and `--fold-at`. Then add `scroll-locked` to body and change the stubbed `innerHeight` from 869 to 951 (what iOS reports under the lock); after the observer's frame, all three are unchanged. Remove the class: still unchanged.
+  - **Sabotage:** deleting the early return fails the test.
+  - CSSOM: under `fold-across`, the `.nav-pills` rule's `top` references `100lvh`, and no rule keyed on `scroll-locked` changes `.nav-pills`'s `top`/`bottom`. Overlay rules reference `100lvh`, scoped to the Duo classes.
+- **Acceptance (Playwright, harness at 669x869):** `port-today-*` and `port-settings-*` give identical `#upNextLog` and `.cover-chips` rects with Settings open and closed. The 402 and sideways states are pixel-identical.
+- **Device check:** open and close Settings upright with Paint test on. Nothing on Today moves, the bar stays at 864–951, and there's no magenta under the sheet.
+- **Depends:** UX-130 (the probe). **Render first:** no. **Status:** ready. **UX-130 gains:** "toggling `scroll-locked` doesn't change `--fold-y`'s measured value (see UX-136)".
+
+### UX-137: Upright, every sheet is the bottom page — S
+- **Problem:** upright, the coach sheet, lift history and set sheet cross the fold. More and Search clear it but are 520pt cards, so they don't match Settings' full-width bottom page.
+- **Owner's words:** "Check the other pages as well, not just today tab"; "Yes, go with the two pages design."
+- **Spec:** under `body.fold-across`, for `.sub-modal-overlay:not(.finish-sheet) .sub-modal-sheet`, `.calendar-modal-sheet`, `.coach-fab-panel` and `.set-sheet`:
+  - `max-width:none; width:100%`;
+  - `max-height:calc(100dvh - var(--fold-y) - 12px)`, with the content scrolling;
+  - the coach panel uses `height` (not `min-height:62vh`), so its composer stays at the foot;
+  - the set sheet's Save row is `position:sticky; bottom:0`.
+
+  Finish and recap are excluded (UX-140).
+- **Acceptance (jsdom/CSSOM):** with fold-across, each family's `max-height` references `--fold-y` and `max-width` is `none`. The phone (402) keeps 520/560. **Sabotage:** dropping the coach panel's `height` override fails the test.
+- **Acceptance (Playwright, port-* at 669x869):**
+  - in chat, exhistory, setsheet, search and more, the sheet's top ≥ 487.5 and its width = 669;
+  - Save is visible without scrolling;
+  - check 4 passes;
+  - 402 and sideways are pixel-identical.
+- **Depends:** UX-130, UX-136. **Render first:** no (Settings is the approved precedent; the proposal sheet shows it). **Status:** ready.
+
+### UX-138: Upright pages for every split tab (Food, History, Care, Coach, Learn; Progress's lead) — M
+- **Problem:** upright, each tab is one long column. At rest, headers and controls sit on the fold, and only Today has pages, so it reads inconsistently once UX-131 ships.
+- **Owner's words:** as UX-137.
+- **Spec:**
+  - `isPagedLayout()` is used by `arrangeSplitsForPosture` (plus `learnView`, whose nav pane is already a `.split-primary`), `arrangeFoodForPosture` and `arrangeLearnForPosture`, and called on the `fold-across` change.
+  - Upright:
+    - `.wrap` is `height:100dvh`, a flex column;
+    - the split is a flex column with `overflow:hidden`;
+    - `.split-primary` is `height:calc(var(--fold-y) - 12px - var(--split-top))`, scrolling, with an 18px foot and a 24px fade mask;
+    - `.split-secondary` has `margin-top:24px; padding-top:12px` and scrolls, with the bar's room at its end.
+  - `--split-top` is measured in `syncFoldAcross`, written only on change (and not while locked, per UX-136).
+  - The top-page surface is a fixed `body::before` (`top:0; height:calc(var(--fold-y) - 12px)`, `--surface-1`, radii `0 0 var(--radius-card) var(--radius-card)`, `z-index:-1`). The status scrim is `--surface-1` on these tabs.
+  - Two exceptions, for the owner's pick:
+    - History puts the month on the bottom page and the day on top.
+    - Progress's lead (`#progressLead`) is the top page and the dashboard the bottom page. `isAppScroll`, the posture anchor and the jump rail learn the new scrollers, each with a test.
+- **Acceptance (jsdom):** with `FOLD_ACROSS_QUERY` stubbed, `#logView` gets a `.split-secondary` holding `#foodAddPane`. Unstubbed, the phone order is unchanged (`test-learn-tab-card-order.js` and Food's order pin pass as they are). **Sabotage:** skipping the move-back fails the test.
+- **Acceptance (Playwright at 669x869, dark and light):**
+  - `port-{food,history,care,coach,learn}` pass check 4 at rest;
+  - the pixel at (334, 450) is `--surface-1` and at (334, 475) is the ground;
+  - Coach's composer bottom ≤ 463.5;
+  - 402 and sideways are pixel-identical.
+- **Depends:** UX-130, UX-131, UX-136, UX-137. **Render first: yes.** Show `tools/design/foldable/device-review/all-pages/upright-*-now-vs-proposal.png`, plus a History-month-on-the-bottom and a Progress render (to make); the owner picks History's order. **Status:** ready after the pick. It doesn't drop a feature or change stored data.
+
+### UX-139: Sideways, nothing crosses or clips at a page edge — S
+- **Problem:** Progress's jump-rail strip spans both pages, the fold and the clock column. The lift chips and Food's action row are cut at 464. Right-page text is flush at 487.5. The left page's chevrons touch 463. Learn scrolls 2px sideways on Masterclass.
+- **Spec:**
+  - Open posture: `.analysis-index` spans the left page only, still sticky in it.
+  - Chip scrollers in a page get `mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent)`.
+  - Both pages get a 12px crease-side inner padding, so content sits 24pt from the crease, like the cover card.
+  - `#learnView`'s pane gets `overflow-x:clip` (F5 extended to Learn).
+- **Acceptance (harness `--duo` at both 951x587 and 951x669):**
+  - no text or tap target intersects 463.5–487.5;
+  - `scrollWidth ≤ clientWidth` in every pane, side-masterclass included;
+  - the strip's right edge ≤ the left page's right edge.
+  - CSSOM: the mask is scoped to open posture. **Sabotage:** the old full-width strip fails the test.
+- **Depends:** none (UX-143's 669 size for the second run). **Render first:** no. **Status:** ready.
+
+### UX-140: Upright, the finish sheet and weekly recap as a stacked spread — M
+- **Problem:** upright, both are the phone sheet and cross the fold. Sideways they are the approved spread (UX-90).
+- **Spec:** under `fold-across`, `.finish-sheet > .sub-modal-sheet` is a column with `gap:24px`:
+  - `.sheet-page-l` (the result) runs from the top (under the clock) to fold−12, with 28 radii and scrolling inside;
+  - `.sheet-page-r` (what's next, the card and Share/Done) runs from fold+12 to the foot;
+  - DOM order is unchanged.
+- **Acceptance:** jsdom: the rules exist and the phone rules are unchanged; **sabotage:** dropping the gap fails the test. Playwright: port-finish and port-recap pass check 4; the left page's bottom ≤ 463.5 and the right page's top ≥ 487.5; Share and Done are visible.
+- **Depends:** UX-130, UX-137. **Render first: yes.** **Status:** ready after the render.
+
+### UX-141: Sideways right pages: no stray hairline, no empty bands — S
+- **Problem:** History, Learn and Food's right pages open with a hairline at about y 22 (the first section's top rule). Progress's right page is empty beside the title and under "Sets per muscle" (about 350–455).
+- **Spec:**
+  - `.split-secondary > :first-child` (and Learn's and Progress's right-column first child) gets `border-top:0`.
+  - Progress, open posture: the dashboard's second column starts at the top with a running head ("This week"), and the first Analysis group's cards fill it under "Sets per muscle". That's grid placement only.
+- **Acceptance (Playwright `--duo`):** the right page's pixel row at y 22 equals the ground; the Progress right column has no gap > 48pt above the strip. CSSOM: the first-child rule.
+- **Depends:** UX-139. **Render first:** no for the hairline; a small render for Progress's column. **Status:** ready (Progress's part after the render).
+
+### UX-142: Progress's jump-rail strip bleeds to the screen edges upright — S
+- **Problem:** at 669 the strip runs from x 14.5 to 654 while content is at 32. It's half-bled, with an odd inset and an early fade.
+- **Spec:** at ≥ 560, not open posture, the strip's negative margins and padding add `var(--wrap-side-margin, 0px)`, as `.cover` does (index.html ~1292).
+- **Acceptance (Playwright `port-progress`):** the background spans 0–669, the first chip's left equals the content's left (32.5), and 402 is pixel-identical. **Sabotage:** the old margins fail the test.
+- **Depends:** none. **Render first:** no. **Status:** ready.
+
+### UX-143: The harness and Diagnostics know every viewport case — S (tooling + Diagnostics)
+- **Problem:** the device has given 951x587 and 951x669 sideways. Upright it gives fixed = 951 while scrolling and 869 while locked. The harness models one case per posture, and the trigger for 587 against 669 is unknown.
+- **Spec:**
+  - Harness: add a 951x669 `duo-full` set, `DUO_PORT` 669x869 with `--fold-y:475.5px` injected, the crease check at 475.5, and port-* states for every tab and sheet (as in `all-pages/harness-scratch.diff`). Add an open/close-Settings pair per posture that asserts UX-136's invariance.
+  - Diagnostics' Screen row adds "viewport seen": the last 5 readings (time, orientation, innerHeight, 100lvh, 100svh, scroll-locked, after launch or after rotate). Kept in `window.storage` with the diagnostics state, not in backups. This absorbs UX-133.
+- **Acceptance:** the harness is deterministic across two runs at both sideways sizes. jsdom: the note keeps at most 5 entries with the stubbed values. **Sabotage:** not trimming fails the test.
+- **Depends:** none. **Render first:** no. **Status:** ready. It doesn't change stored user data (diagnostics state, like the paint test's).
+
+**Order:** UX-130 → UX-131 → UX-136 → UX-137 → UX-139 → UX-138 (after the owner's pick) → UX-142 → UX-141 → UX-140 (after the render) → UX-143. UX-143's harness half can go first, because it makes every later contact sheet honest. UX-134 (rest-state status strip) stays as carded.
+
+None of these drops a feature, changes stored user data, or adds a dependency or runtime file. Suites to re-pin deliberately, with dated notes:
+- `test-open-screen-2-0.js`, `test-duo-open-posture-layout.js`, `test-duo-open-posture-log-split.js`;
+- whatever pins UX-128/129's fold maths (grep `fold-across` in `test-*.js`).
+
+`test-learn-tab-card-order.js` must pass unchanged.

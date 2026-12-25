@@ -522,10 +522,19 @@ This is the one order every build run follows. It supersedes the "Requested buil
        - 97y0. **BL-209 first** (coordinator, 2026-12-25): the clinician questions (tooling only) are time-sensitive for the 8 January review, so BL-209 is built right after BL-180, ahead of 97y1, and leaves its place at the end of 97z.
        - 97y1. **UX-130:** the upright fold at 50lvh for the cover, the crease guide and Settings; harness at 669x869 *(ready; bug in shipped work; no stored data)*
        - 97y2. **UX-131:** upright Today as two pages, no stripe *(ready (after UX-130); owner picked the two-page design from the renders, 2026-12-25: "Yes, go with the two pages design")*
-       - 97y3. **UX-132:** the tab bar and rail reach the glass's foot (paint only) *(ready; no stored data)*
-       - 97y4. **UX-133:** Diagnostics tap test for the 82pt band *(ready; no stored data)*
+       - 97y3. ~~UX-132~~ *(superseded by UX-136, 97y7)*
+       - 97y4. ~~UX-133~~ *(folded into UX-143, 97y14)*
        - 97y5. **UX-134:** resting, the clock's strip is the rest field *(ready; no stored data)*
-       - 97y6. **UX-135:** reclaim the tab bar's dead padding upright *(waits for the owner's tap-test photos; after UX-132 and UX-133)*
+       - 97y6. ~~UX-135~~ *(dropped 2026-12-25: the bar already reaches the glass's foot)*
+     - **Foldables, every page and sheet (2026-12-25; specs in `backlog.md` → "Foldables: every page and sheet"):** after 97y5, ahead of 97z.
+       - 97y7. **UX-136:** opening a sheet moves nothing behind it (the owner's "settings shift") *(ready, after UX-130; no stored data)*
+       - 97y8. **UX-137:** upright, every sheet is the bottom page *(ready; no stored data)*
+       - 97y9. **UX-139:** sideways, nothing crosses or clips at a page edge *(ready; no stored data)*
+       - 97y10. **UX-138 †:** upright pages for every split tab *(needs the owner's pick from the render: History's month on the bottom page; Progress render to make)*
+       - 97y11. **UX-142:** Progress's strip bleeds to the screen edges upright *(ready; no stored data)*
+       - 97y12. **UX-141:** sideways right pages: no stray hairline, no empty bands *(ready; Progress's column after a small render)*
+       - 97y13. **UX-140 †:** upright finish and recap as a stacked spread *(render first)*
+       - 97y14. **UX-143:** the harness and Diagnostics know every viewport case *(ready; its harness half may go first)*
      - *Needs the owner's own Go in the builder session, with a backup reminder:* **BL-186** (Pull B's repeated row), **BL-189** (wrong-muscle substitutes), **BL-199** (the second leg curl).
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.**
