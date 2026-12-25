@@ -10250,7 +10250,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 1.
 - **Built v3.907 (PR #554):** re-verified against v3.906 first. `#importDataStatus` and the store app's mirror (`#quickStartImportStatus`, BL-171, which showed the same clipped message) grow to fit. The import handler clears `.warn` at the start and sets it on the quota or failed-items branch and on the three file errors (not JSON, not a backup, no data). The mirror copies the class. "Nothing was changed." stays neutral. Test: `test-restore-status-layout.js` (5, Chromium at 320 and 390 px with test-restore-quota.js's quota stub).
 
-### BL-173: While resting, +30 s and Skip rest sit above the tab bar at every height (QA F2)
+### BL-173: While resting, +30 s and Skip rest sit above the tab bar at every height (QA F2) — **done (v3.908, PR #555)**
 - **Why:** At 701–843 px tall (375×812 and similar phones) both rest actions sit under the tab bar; UX-112's reorder only runs at 700 px and below. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F2`.
 - **Change:** While resting, put the next set's steppers after the rest actions at every height (drop or raise UX-112's `max-height:700px` condition). Contact sheet from `tools/visual/` with `--toast`.
 - **Acceptance criteria:**
@@ -10260,6 +10260,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
+- **Built v3.908 (PR #555):** re-verified on v3.907. UX-112's rule (the next set's steppers after +30 s and Skip rest while resting) now applies up to 860 px tall instead of 700. That's the report's "raise it to about 860px" option: dropping the condition entirely would have moved the rest buttons off Log's place on tall phones, against UX-67 (review finding). 390 × 844 is covered too, since the buttons cleared the tab bar there by only 2 px before the safe area. Test: `test-rest-actions-above-tabbar.js` (8, Chromium, a height sweep plus 874/932 unchanged).
 
 ### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3)
 - **Why:** After midnight `isBackdating()` is true, so no set starts a rest timer, while the date bar still reads "Today" because nothing re-renders it at the rollover. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F3`.

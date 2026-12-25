@@ -1,0 +1,108 @@
+'use strict';
+// v3.908 (BL-173, QA F2, 2026-12-24): while resting, +30 s and Skip rest sit
+// above the tab bar at every height (the steppers follow them up to 860 px). UX-112 put the next set's steppers after
+// them only at 700 px tall or less, so from 701 to 843 px (375 x 812 and
+// similar phones) both buttons were under the tab bar. Real app in Chromium:
+// log the cover's set, then elementFromPoint at each button's centre.
+// Taller than 860 px, UX-67's band is kept (criterion 3).
+// Sabotage: put the rule back under max-height:700px and the 701-844 cases fail.
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { makeRunner } = require('./testHelpers.js');
+const { test, run } = makeRunner('test-rest-actions-above-tabbar.js');
+const ROOT = __dirname, NS = 'trainingLog_usr1:';
+const FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/visual/fixture.json'), 'utf8'));
+const APP_VERSION = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/const APP_VERSION\s*=\s*'([^']+)'/)[1];
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'};
+function serve(){
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); if(p.endsWith('/')) p += 'index.html';
+    const file = path.join(ROOT, path.normalize(p));
+    if(!file.startsWith(ROOT + path.sep)){ res.writeHead(403); res.end(); return; }
+    fs.readFile(file, (err, buf) => { if(err){ res.writeHead(404); res.end(); return; } res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store'}); res.end(buf); });
+  });
+  return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
+}
+async function app({scheme = 'dark', width = 402, height = 874, view = 'today', quota = false} = {}, fn){
+  const { chromium } = require('playwright');
+  const server = await serve(); const browser = await chromium.launch();
+  try{
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const seed = {};
+    for(const [k, v] of Object.entries(FIX)) seed[k] = v === '__APP_VERSION__' ? APP_VERSION : v;
+    Object.assign(seed, {[NS + 'active-view']: view, [NS + 'weekly-recap-seen']: '2026-11-02'});
+    const context = await browser.newContext({viewport: {width, height}, serviceWorkers: 'block', reducedMotion: 'reduce', colorScheme: scheme});
+    await context.route('**/*', r => (r.request().url().startsWith(origin) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
+    await context.addInitScript(([s, q]) => {
+      try{ localStorage.clear(); for(const k of Object.keys(s)) localStorage.setItem(k, s[k]); sessionStorage.setItem('launch-played', '1'); }catch(e){}
+      // As test-restore-quota.js: a value over 200 KB doesn't fit on this device.
+      if(q){ const orig = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if(String(v).length > 200000) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); return orig.call(this, k, v); }; }
+    }, [seed, quota]);
+    const page = await context.newPage(); page.on('dialog', d => (page.__dialog = d.message(), d.accept()));
+    const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
+    await page.goto(origin + '/index.html', {waitUntil: 'load'});
+    await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
+    await page.evaluate(() => { const c = document.getElementById('celebrateBanner'); if(c) c.style.display = 'none'; });
+    return await fn(page, errors);
+  }finally{ await browser.close(); server.close(); }
+}
+
+
+// Logs the cover's set at width x height and reports what is under the centre
+// of each rest button (the button itself, or the tab bar over it).
+async function restingAt(width, height){
+  return app({width, height}, async (page, errors) => {
+    // Warm-ups log without a rest; the first working set starts one (as a lifter taps through).
+    for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){
+      await page.click('#upNextLog'); await page.waitForTimeout(250);
+    }
+    await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
+    await page.waitForTimeout(400);
+    return page.evaluate(() => {
+      const hit = id => { const el = document.getElementById(id); const r = el.getBoundingClientRect();
+        const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return {ok: !!top && (top === el || el.contains(top)), under: top ? (top.id || top.className || top.tagName) : null, bottom: Math.round(r.bottom)}; };
+      const nav = document.querySelector('.bottom-nav, nav, #bottomNav');
+      return {add: hit('coverRestAdd'), skip: hit('coverRestSkip'), steppersOrder: getComputedStyle(document.getElementById('coverSteppers')).order,
+        stepperTop: Math.round(document.getElementById('coverSteppers').getBoundingClientRect().top), skipTop: Math.round(document.getElementById('coverRestSkip').getBoundingClientRect().top)};
+    }).then(m => ({...m, errors}));
+  });
+}
+
+for(const height of [700, 701, 740, 780, 812, 844]){
+  test(`criterion 1 at 375 x ${height}: resting, +30 s and Skip rest are on top (not under the tab bar), and the steppers come after them`, async (assert)=>{
+    const m = await restingAt(375, height);
+    assert.ok(m.add.ok, '+30 s under: ' + m.add.under + ' (bottom ' + m.add.bottom + ')');
+    assert.ok(m.skip.ok, 'Skip rest under: ' + m.skip.under + ' (bottom ' + m.skip.bottom + ')');
+    assert.strictEqual(m.steppersOrder, '4');
+    assert.ok(m.stepperTop > m.skipTop, 'the steppers are below the rest buttons');
+    assert.deepStrictEqual(m.errors, []);
+  });
+}
+
+test('criterion 3 (UX-67 kept): at 375 x 874 and 932 the steppers stay above the band and Skip rest takes Log\'s place', async (assert)=>{
+  for(const height of [874, 932]){
+    const m = await app({width: 375, height}, async page => {
+      const logBox = await page.evaluate(() => { const r = document.getElementById('upNextLog').getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; });
+      for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){ await page.click('#upNextLog'); await page.waitForTimeout(250); }
+      await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
+      await page.waitForTimeout(400);
+      return page.evaluate(log => { const s = document.getElementById('coverRestSkip').getBoundingClientRect();
+        return {order: getComputedStyle(document.getElementById('coverSteppers')).order, skipBottom: s.bottom, logBottom: log.bottom,
+          onTop: (() => { const el = document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2); return !!el && (el.id === 'coverRestSkip' || document.getElementById('coverRestSkip').contains(el)); })()}; }, logBox);
+    });
+    assert.notStrictEqual(m.order, '4', height + ': the steppers keep their place');
+    assert.ok(m.onTop, height + ': Skip rest is on top');
+    // Within 8 px: the rest buttons are taller than Log, so at v3.906 too Skip rest ended 6 px lower (797.9 vs 792 at 874).
+    assert.ok(Math.abs(m.skipBottom - m.logBottom) <= 8, `${height}: Skip rest ends where Log did (${m.skipBottom} vs ${m.logBottom})`);
+  }
+});
+
+test('criterion 2: a short screen (320 x 568) keeps UX-112\'s layout: the buttons on top, the steppers after', async (assert)=>{
+  const m = await restingAt(320, 568);
+  assert.ok(m.add.ok && m.skip.ok, JSON.stringify(m));
+  assert.strictEqual(m.steppersOrder, '4');
+});
+
+run();
