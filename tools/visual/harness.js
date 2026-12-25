@@ -1251,10 +1251,12 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
             // closure; the harness has no waiting worker, so it runs the
             // page's own function source with a stand-in worker.
             const html = await (await fetch('/index.html')).text();
-            const start = html.indexOf('function showUpdateBanner(worker){');
-            let i = html.indexOf('{', start), depth = 0;
-            for(; i < html.length; i++){ if(html[i] === '{') depth++; else if(html[i] === '}' && --depth === 0) break; }
-            (0, eval)('(' + html.slice(start, i + 1) + ')')({ postMessage(){} });
+            // v3.924 (BL-179): it's async and asks the worker's version through waitingWorkerVersion.
+            const fnSrc = name => { const start = html.indexOf(name); let i = html.indexOf('{', start), depth = 0;
+              for(; i < html.length; i++){ if(html[i] === '{') depth++; else if(html[i] === '}' && --depth === 0) break; }
+              return html.slice(start, i + 1); };
+            (0, eval)(fnSrc('function waitingWorkerVersion(worker){'));
+            (0, eval)('(' + fnSrc('async function showUpdateBanner(worker){') + ')')({ postMessage(){} });
           }, state.banner);
           await page.waitForSelector(state.banner === 'urgent' ? '#storageBannerExport' : '#updateReloadBtn', { timeout: 10000 });
           await page.evaluate(() => window.scrollTo(0, 0));

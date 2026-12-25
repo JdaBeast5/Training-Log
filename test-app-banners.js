@@ -42,14 +42,15 @@ function mount(bodyClass = ''){
     window.storage = {set: async () => {}};
     function exportData(){} function showView(){} function openWhatsNew(){}
     ${['escapeHtml', 'renderStorageBanner', 'showWhatsNewConfirm'].map(f => extractFunction(src, f)).join('\n')}
+    ${extractFunction(src, 'waitingWorkerVersion')}
     ${extractFunction(src, 'showUpdateBanner')}
     window.__show = { update: () => showUpdateBanner({postMessage(){}}), whatsNew: () => showWhatsNewConfirm([['3.644', {headline: 'x', points: ['y']}]]), storage: () => renderStorageBanner() };`);
   return { window, doc: window.document, cs: el => window.getComputedStyle(el) };
 }
 
-test('criterion 1: the real writers keep their markup: the same buttons and ids', (assert)=>{
+test('criterion 1: the real writers keep their markup: the same buttons and ids', async (assert)=>{
   const ui = mount();
-  ui.window.__show.update();
+  await ui.window.__show.update();
   assert.ok(ui.doc.getElementById('updateReloadBtn') && ui.doc.getElementById('updateLaterBtn'), 'Reload now and Later');
   assert.match(ui.doc.getElementById('updateReloadBtn').className, /app-banner-btn-primary/);
   const ui2 = mount(); ui2.window.__show.whatsNew();
@@ -59,7 +60,7 @@ test('criterion 1: the real writers keep their markup: the same buttons and ids'
   assert.ok(ui3.doc.querySelector('.app-banner-urgent[role="alert"]'), 'the storage banner is still urgent and an alert');
 });
 
-test('criterion 2: no .app-banner* rule has a plate-ink shadow or an rgba(var(--plate-*-rgb)) fill; the banner is flat; the primary is the app\'s main-action ink; every banner button is >= 44 px', (assert)=>{
+test('criterion 2: no .app-banner* rule has a plate-ink shadow or an rgba(var(--plate-*-rgb)) fill; the banner is flat; the primary is the app\'s main-action ink; every banner button is >= 44 px', async (assert)=>{
   assert.ok(bannerRules.length >= 8, 'anchor: the banner rules were read (' + bannerRules.length + ')');
   for(const {r} of bannerRules){
     const sh = r.style.getPropertyValue('box-shadow'), bg = r.style.getPropertyValue('background') + r.style.getPropertyValue('background-color');
@@ -69,7 +70,7 @@ test('criterion 2: no .app-banner* rule has a plate-ink shadow or an rgba(var(--
     if(/^\.app-banner(-rail|-urgent|-info|-title|-body)?\b|app-banner-rail /.test(r.selectorText) && !/^\.app-banner-btn/.test(r.selectorText)) assert.ok(!/--plate-blue/.test(r.style.cssText), r.selectorText + ': no blue');
   }
   const ui = mount();
-  ui.window.__show.update();
+  await ui.window.__show.update();
   const banner = ui.doc.querySelector('.app-banner');
   assert.strictEqual(ui.cs(banner).getPropertyValue('background-color'), 'var(--surface)');
   assert.strictEqual(ui.cs(banner).boxShadow, 'none');
@@ -84,7 +85,7 @@ test('criterion 2: no .app-banner* rule has a plate-ink shadow or an rgba(var(--
   const later = ui.cs(ui.doc.getElementById('updateLaterBtn'));
   assert.ok(['transparent', 'rgba(0, 0, 0, 0)', ''].includes(later.backgroundColor), 'Later is a quiet text button: ' + later.backgroundColor);
   for(const show of ['update', 'whatsNew', 'storage']){
-    const u = mount(); u.window.__show[show]();
+    const u = mount(); await u.window.__show[show]();
     const btns = [...u.doc.querySelectorAll('.app-banner-btn')];
     assert.strictEqual(btns.length, 2, show + ': anchor');
     for(const b of btns) assert.ok(parseFloat(u.cs(b).minHeight) >= 44, show + ' ' + b.id + ': ' + u.cs(b).minHeight);

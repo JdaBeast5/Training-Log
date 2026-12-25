@@ -8750,7 +8750,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.923';
+const APP_VERSION = '3.924';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11388,6 +11388,9 @@ const WHATS_NEW = {
   ]},
   '3.923': { headline: 'Settings opens on one page of a foldable', points: [
     'On an unfolded foldable, Settings now opens as a full page on the right, clear of the clock, with the left page still in view. Held upright, it opens on the bottom half, below the fold.',
+  ]},
+  '3.924': { headline: 'A clearer update message', points: [
+    'When the app is already running the newest version, the update message now says one reload finishes setting it up to work offline, instead of saying a newer version was downloaded.',
   ]},
 };
 
@@ -63430,15 +63433,40 @@ bootMark('scriptEnd');
   // Deliberately NOT auto-applied. This app is used mid-workout with unsaved
   // numbers in input fields, and a silent reload between two sets would discard
   // whatever was typed and not yet committed. The update waits for a tap.
-  function showUpdateBanner(worker){
+  // v3.924 (BL-179): which build a waiting worker holds (sw.js answers GET_VERSION).
+  // null if it doesn't answer (a worker from before v3.924) within 1.5 s.
+  function waitingWorkerVersion(worker){
+    return new Promise(resolve => {
+      let done = false;
+      const finish = v => { if(!done){ done = true; resolve(v); } };
+      try{
+        const ch = new MessageChannel();
+        ch.port1.onmessage = e => finish(e.data && typeof e.data.version === 'string' ? e.data.version : null);
+        worker.postMessage({type:'GET_VERSION'}, [ch.port2]);
+      }catch(e){ finish(null); }
+      setTimeout(() => finish(null), 1500);
+    });
+  }
+  async function showUpdateBanner(worker){
     const rail = document.getElementById('appBannerRail');
     const el = document.getElementById('updateBanner');
-    if(!rail || !el || el.innerHTML) return;
+    if(!rail || !el || el.innerHTML || showUpdateBanner.asking) return;
+    // Since ENG-4 the shell is network-first, so the page often already runs the
+    // waiting worker's build: then Reload now only finishes the offline set-up.
+    showUpdateBanner.asking = true;
+    let sameBuild = false;
+    try{ sameBuild = (await waitingWorkerVersion(worker)) === APP_VERSION; }
+    finally{ showUpdateBanner.asking = false; }
+    if(el.innerHTML) return;
     rail.style.display = '';
+    const title = sameBuild ? 'Finish the update' : 'Update ready';
+    const bodyText = sameBuild
+      ? "You're already on the newest version. One reload finishes setting it up to work offline. It takes a second — finish logging your current set first if you're mid-workout."
+      : "A newer version of the app has been downloaded. Reloading takes a second — finish logging your current set first if you're mid-workout.";
     el.innerHTML = `
       <div class="app-banner app-banner-info" role="status">
-        <div class="app-banner-title">Update ready</div>
-        <div class="app-banner-body">A newer version of the app has been downloaded. Reloading takes a second — finish logging your current set first if you're mid-workout.</div>
+        <div class="app-banner-title">${title}</div>
+        <div class="app-banner-body">${bodyText}</div>
         <div class="app-banner-actions">
           <button type="button" class="app-banner-btn app-banner-btn-primary" id="updateReloadBtn">Reload now</button>
           <button type="button" class="app-banner-btn" id="updateLaterBtn">Later</button>

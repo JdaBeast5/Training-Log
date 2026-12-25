@@ -10334,7 +10334,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.922 (PR #566):** re-verified on v3.921. `renderProfileSummary` now writes the name as `<b>` and the other facts as one `<span>` joined by " · "; with no other facts there is no `<span>`. Test: `test-profile-summary-dot.js` (3, jsdom, the real function); `test-label-fixes.js` reads the new markup.
 
-### BL-179: The update banner says what Reload now still does (QA F8)
+### BL-179: The update banner says what Reload now still does (QA F8) — **done (v3.924, PR #568)**
 - **Why:** Since ENG-4 the page already runs the new build, but the banner still says a newer version "has been downloaded" on every launch until Reload now. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F8`.
 - **Change:** When the running `APP_VERSION` equals the waiting worker's version, word it as finishing the update for offline use (or activate silently on the next cold start).
 - **Acceptance criteria:**
@@ -10344,6 +10344,13 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+
+- **Built v3.924 (PR #568):** re-verified on v3.923.
+  - `sw.js` answers `{type:'GET_VERSION'}` on the message port with its `VERSION`.
+  - `showUpdateBanner` asks the waiting worker first (`waitingWorkerVersion`, 1.5 s timeout). When it's the running `APP_VERSION`, the title is "Finish the update" and the copy says one reload finishes setting it up to work offline. Otherwise, or with no answer (a worker from before v3.924), today's "Update ready" copy stays.
+  - Reload now is unchanged.
+  - Tests: `test-update-banner-same-build.js` (4: Chromium with the real worker, both criteria plus Reload now; jsdom for no answer and a double call; the `sw.js` handler). `test-app-banners`, `test-whats-new` and the visual harness await the now-async banner.
+  - Copy only: the banner's layout is unchanged, and the harness shows the "Update ready" state (its stand-in worker doesn't answer).
 
 ### BL-180: The visual harness's warm-up step points at Log (QA tooling note) — **done (tooling, PR #570)**
 - **Why:** `node tools/visual/harness.js --toast` fails `toast-warmup-done-*`: `#coverWarmupDone` has been hidden since v3.792. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md Tooling note`.
@@ -10356,6 +10363,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed; tooling, no app change, no version bump).
 
 - **Built (tooling, no version bump; PR #570):** re-verified on v3.923. `toast-warmup-done-*` taps `#upNextLog`. `--toast` before: 3 FAIL (`no #coverWarmupDone on screen`, at 320, 375 and 402). After: all 18 states ok; at the warm-up the pill is up and the cover's 22–23 controls are clear.
+
 ### BL-181: Programmed moves flag the joints they load (audit S1) — **done (v3.909, PR #556)**
 - **Why:** Battle Ropes, Burpees, Mountain Climbers, Pike Push-up, Sun Salutations and others miss the shoulder or wrist they load, so a resting area shows no caution. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md S1`.
 - **Change:** Add the report's table to `EXERCISE_REGION_OVERRIDE`, each with an `EXERCISE_SUBSTITUTE_OVERRIDE` entry (`null` where no single swap fits, as BL-121).
