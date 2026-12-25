@@ -10672,7 +10672,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-209: The 15 clinician questions join the clinician's review (audit section 4)
+### BL-209: The 15 clinician questions join the clinician's review (audit section 4) — **done (tooling, PR #572)**
 - **Why:** The audit raised 15 questions on the Medically Modified programs and Senior; the clinician decides them. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md section 4`.
 - **Change:** Add them to `REVIEW_QUESTIONS` in `tools/clinical/build-clinical-review.js`, keyed to their programs and days. No app change and no change to any clinical program content.
 - **Acceptance criteria:**
@@ -10682,6 +10682,12 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `tools/clinical/build-clinical-review.js`.
 - **Stored data:** none.
 - **Status:** ready (owner 2026-12-24, relayed; tooling, no version bump).
+
+- **Built (tooling, no version bump; PR #572):** re-verified on v3.924, and every quote checked against the app's text (review: the Achilles pain-rule quote is now the caution box word for word; the Senior quote is its citation's "stopping 2-3 reps short").
+  - `REVIEW_QUESTIONS` values can be a list. Keys: `<program>.<day>` (under that day, rest days included), `<program>` (a "Questions on ..." block at the end of the program), `shared` (new section 0.4).
+  - Placement: 0.4 holds the 3 cross-program questions (progression, effort band, the two "safe" cues). Senior 2, Osteoporosis 1, Hypertension 1, Achilles Day 2 plus 1 program-level, ACL Day 4 (2) plus 1, Shoulder Day 4, Lower Back Day 2, Postpartum Day 7.
+  - `--check` now fails unless each question is printed exactly once.
+  - Test: `test-clinical-review-generator.js` (+2: all 15 placed; sabotage: a question keyed to a missing day stops `--check`). `index.html` and the content files are unchanged.
 
 ### BL-211: The log date moves to today even if the app was never hidden
 - **Why:** found in BL-174's reviews (2026-12-25). v3.861 keeps a session that runs past midnight on its start day, and moves the date to today only after the app has been hidden for 2 h (`scheduleResumeAllowed`). An app left visible (a tablet or desktop install, or a phone that never locks) stays on yesterday all the next day, so its sets go to yesterday. Since BL-174 the rest timer runs there too, which removed the last hint that something was off.
