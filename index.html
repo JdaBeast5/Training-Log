@@ -8642,7 +8642,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.908';
+const APP_VERSION = '3.909';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11241,6 +11241,8 @@ const WHATS_NEW = {
     'If restoring a backup fails, for example because the device is full, the whole message now shows, in the warning colour, with what to do next. Before, part of it was hidden under the next button.',
   ]},  '3.908': { headline: 'Rest controls in reach on every phone', points: [
     'While you rest, +30 s and Skip rest now sit above the tab bar on every screen height, with the next set\'s weight and reps just below them. On many phones they were hidden under the tab bar.',
+  ]},  '3.909': { headline: 'Cautions for the joints a move really loads', points: [
+    'When you mark an area as resting in Care, twelve moves now warn for the joints they actually load: Burpees, Mountain Climbers and the pop-up drill for your wrists and shoulders, Battle Ropes for your shoulders and hands, Pike Push-ups and sun salutations for your wrists, Dragon Flags for your shoulders and neck, and the calf stretch and heel-to-toe walk for your ankle.',
   ]},
 };
 
@@ -57091,6 +57093,19 @@ const EXERCISE_REGION_OVERRIDE = {
   'Lateral Bound': ['Knee','Hip','Ankle/Foot','Shins'], // `jump` alone misses Hip
   'Jefferson Curl': ['Lower Back','Hip'], // v3.840 (BL-153): as its `hinge` category, listed so its own swap applies
   'Plyo Push-up': ['Shoulder','Elbow/Wrist','Chest'], // v3.845 (BL-156): `throw` (explosive) now, which alone flags only Shoulder; the regions its old `push` flagged
+  // v3.909 (BL-181, exercise audit 2026-12-24, S1): programmed moves whose category
+  // missed the joint they load (the hands in a push-up position, the shoulders in
+  // ropes and flows, the ankle in a calf stretch). An override replaces the
+  // category, so each list keeps the category's areas the move still loads.
+  'Battle Ropes': ['Shoulder','Elbow/Wrist','Hands/Fingers','Ankle/Foot','Knee','Shins','IT Band/Outer Thigh'], // `cardio` flagged only the legs
+  'Burpees': ['Shoulder','Elbow/Wrist','Knee','Ankle/Foot','Shins','IT Band/Outer Thigh'], 'Burpee Broad Jumps': ['Shoulder','Elbow/Wrist','Knee','Ankle/Foot','Shins','IT Band/Outer Thigh'],
+  'Mountain Climbers': ['Shoulder','Elbow/Wrist','Hip','Lower Back'],
+  'Surfboard Pop-Up Drill': ['Shoulder','Elbow/Wrist','Knee','Ankle/Foot','Shins'],
+  'Pike Push-up': ['Shoulder','Elbow/Wrist'], // as Handstand Hold (BL-154)
+  'Sun Salutation Flow': ['Shoulder','Elbow/Wrist','Lower Back'], 'Synchronized Sun Salutation': ['Shoulder','Elbow/Wrist','Lower Back'], // chaturanga and down dog
+  'Med Ball Rotational Throw': ['Shoulder','Lower Back','Hip'],
+  'Dragon Flag': ['Lower Back','Shoulder','Neck'],
+  'Calf Stretch': ['Ankle/Foot'], 'Heel-to-Toe Walk': ['Ankle/Foot','Knee'], // `core` flagged the lower back, which they don't load
 };
 
 // The one place an exercise's body regions are decided (the session heads-up
@@ -57159,6 +57174,9 @@ const SUB_BIRD_DOG   = {name:'Bird Dog', why:"keeps the bracing with no load on 
 const SUB_LYING_RAISE  = {name:'Lying Leg Raise (floor)', why:'trains the same hip flexion with no hanging on your grip or shoulders', for:['Hands/Fingers','Elbow/Wrist','Shoulder']};
 // v3.782 (BL-121): the L-sits' swap. Not for a resting lower back: a floor leg raise loads it.
 const SUB_FLOOR_RAISE = {name:'Lying Leg Raise (floor)', why:'trains the same hip flexion with no weight on your hands or shoulders', for:['Shoulder','Elbow/Wrist']};
+// v3.909 (BL-181): the `cardio` and `shoulder` category swaps, kept for the moves that now have their own regions.
+const SUB_WALKING = {name:'Walking', why:'keeps you moving at low impact, with nothing on your hands', for:['Shoulder','Elbow/Wrist','Hands/Fingers','Ankle/Foot','Knee','Shins','IT Band/Outer Thigh']};
+const SUB_SHOULDER_HOLD = {name:'Isometric Shoulder Hold', why:'keeps the joint moving without loading it', for:['Shoulder']};
 const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Eccentric Heel Drop': SUB_CALF_HOLD, 'Calf Raise': SUB_CALF_HOLD, 'Standing Calf Raise': SUB_CALF_HOLD,
   'Single-Leg Calf Raise': SUB_CALF_HOLD, 'Heel Walk': null, 'Banded Dorsiflexion': null, // v3.570 (BL-60): as Calf Raise and Tibialis Raise
@@ -57195,6 +57213,12 @@ const EXERCISE_SUBSTITUTE_OVERRIDE = {
   'Jefferson Curl': SUB_BIRD_DOG,
   // v3.845 (BL-156): the swap its old `push` category gave, not a full Push-up (flagged for the same areas).
   'Plyo Push-up': {name:'Push-up (partial range)', why:'reduces end-range shoulder loading', for:['Shoulder','Elbow/Wrist','Chest']},
+  // v3.909 (BL-181): each keeps the swap its category offered, now only for the resting areas it fits.
+  'Battle Ropes': SUB_WALKING, 'Burpees': SUB_WALKING, 'Burpee Broad Jumps': SUB_WALKING,
+  'Surfboard Pop-Up Drill': {name:'Step-Up (low box)', why:'removes impact loading on a sensitive joint, with nothing on your hands', for:['Shoulder','Elbow/Wrist','Knee','Ankle/Foot','Shins']},
+  'Mountain Climbers': SUB_BIRD_DOG, 'Sun Salutation Flow': SUB_BIRD_DOG, 'Synchronized Sun Salutation': SUB_BIRD_DOG, 'Dragon Flag': SUB_BIRD_DOG, // Bird Dog is on the hands: lower back only
+  'Pike Push-up': SUB_SHOULDER_HOLD, 'Med Ball Rotational Throw': SUB_SHOULDER_HOLD,
+  'Calf Stretch': null, 'Heel-to-Toe Walk': null, // already the gentle option (the stretch is one of Care's ankle moves)
 };
 
 // `hitRegions` (optional): the resting areas this exercise hits. Category swaps

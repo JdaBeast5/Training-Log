@@ -97,7 +97,7 @@ test('BL-122: Dip (Bar/Ring) is push: Chest & Shoulders, flags the shoulder, swa
   assert.deepStrictEqual(r.regions, ['Shoulder', 'Elbow/Wrist', 'Chest']);
   assert.strictEqual(r.compound, true, 'anchor');
   assert.strictEqual(r.tdip, 'arms', 'Triceps Dip stays arms');
-  const SUB = [extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE','EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
+  const SUB = [extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */,'EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
     extractConst(src, 'programs'), extractConst(src, 'PROGRAM_DAY_COUNT_VARIANTS'), ...['HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(n => extractConst(src, n)), 'var _homeSwapPools = null;',
     extractFunction(src, 'homeSwapPool'), extractFunction(src, 'suggestSubstitute')];
   const [sub] = runSandbox(SUB, `__capture.push(suggestSubstitute('push', 'Dip (Bar/Ring)', ['Shoulder'], 'calisthenics'));`);
@@ -123,7 +123,7 @@ test('BL-123: grapple flags the grappling joints, swaps to Bird Dog, has no RIR,
   for(const j of ['Knee', 'Shoulder', 'Neck']) assert.ok(r.regions.includes(j), j);
   assert.strictEqual(r.group, 'Combat');
   assert.strictEqual(r.compound, false); assert.strictEqual(r.warm, false);
-  const [sub] = runSandbox([extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE','EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
+  const [sub] = runSandbox([extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */,'EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
     extractFunction(src, 'suggestSubstitute')], `__capture.push(suggestSubstitute('grapple', 'Hip Escape (Shrimping)', ['Knee']));`);
   assert.strictEqual((sub || {}).name, 'Bird Dog');
   const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
@@ -145,7 +145,7 @@ test('BL-124: Wall Sit is core, flags knee and hip, has no swap, rests 45 s as m
   assert.strictEqual(r.cat, 'core');
   assert.deepStrictEqual(r.regions, ['Knee', 'Hip']);
   assert.strictEqual(r.warm, false);
-  const [sub] = runSandbox([extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE','EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
+  const [sub] = runSandbox([extractConst(src, 'SUBSTITUTION_MAP'), ...['SUB_CALF_HOLD','SUB_FEET_ON_HANG','SUB_NECK_ISO','SUB_VEST_CARRY','SUB_BIRD_DOG','SUB_LYING_RAISE','SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */,'EXERCISE_SUBSTITUTE_OVERRIDE'].map(n => extractConst(src, n)),
     extractFunction(src, 'suggestSubstitute')], `__capture.push([suggestSubstitute('core', 'Wall Sit', ['Knee']), suggestSubstitute('squat', 'Back Squat', ['Knee']).name]);`);
   assert.deepStrictEqual(sub, [null, 'Wall Sit']);
   const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');

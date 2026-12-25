@@ -16,7 +16,7 @@ const { test, run } = makeRunner('test-care-swap-library.js');
 const N = 'Lying Leg Raise (floor)';
 
 test('the entry exists, is core like its four bases, with 3 cues of 24 words or fewer, a video search, and the cues keep weight off the hands and the low back flat', (assert)=>{
-  const [r] = runSandbox([extractConst(src, 'exerciseInfo'), ...['SUB_LYING_RAISE', 'SUB_FLOOR_RAISE'].map(n => extractConst(src, n))], `
+  const [r] = runSandbox([extractConst(src, 'exerciseInfo'), ...['SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */].map(n => extractConst(src, n))], `
     __capture.push({info: exerciseInfo[${JSON.stringify(N)}] || null, names: [SUB_LYING_RAISE.name, SUB_FLOOR_RAISE.name],
       bases: ['Hanging Leg Raise', 'Toes-to-Bar', 'L-sit Hold', 'Tuck L-sit Hold'].map(n => exerciseInfo[n].category)});`);
   assert.deepStrictEqual(r.names, [N, N], 'anchor: both Care swaps name it');

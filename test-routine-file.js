@@ -96,7 +96,7 @@ test('criterion 4 (sabotage): inflating with \'deflate\' (zlib framing) fails cr
 test('the import screen: "Upload a file" (the card\'s accept list) reads the file into the review; a bad file says why and writes nothing', async (assert)=>{
   const EXTRA = ['var importNameIndex = null, activeMedicalStyle = null, MEDICAL_STYLES = {};',
     ...['EXERCISE_ALIASES', 'EXERCISE_CANONICAL', 'DUMBBELL_LIFTS', 'BAR_OR_DB_LIFTS', 'BARBELL_EXERCISES', 'CATEGORY_TO_REGIONS', 'EXERCISE_REGION_OVERRIDE', 'WARMUP_ELIGIBLE_CATEGORIES',
-      'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF',
+      'SUBSTITUTION_MAP', 'SUB_CALF_HOLD', 'SUB_FEET_ON_HANG', 'SUB_NECK_ISO', 'SUB_VEST_CARRY', 'SUB_BIRD_DOG', 'SUB_LYING_RAISE', 'SUB_FLOOR_RAISE', 'SUB_WALKING', 'SUB_SHOULDER_HOLD' /* v3.909 (BL-181) */, 'EXERCISE_SUBSTITUTE_OVERRIDE', 'REGION_RELIEF',
       'RB_WD_KEYS', 'RB_SVG', 'RB_IMPORT_ICON', 'RB_ROW_STATUS', 'RB_FLAG_TEXT', 'RB_WARNING_TEXT', 'RB_FILE_MAX', 'RB_FILE_ACCEPT', 'RB_FILE_FALLBACK', 'RB_DOCX_INFLATE_MAX', 'DOCX_WRAPPERS', 'DOCX_SKIP'].map(n => extractConst(html, n)),
     ...['getApiKey' /* v3.824 (BL-142) */, 'canonicalExName', 'buildImportNameIndex', 'importAliasFor', 'importEquipmentFits', 'matchImportName', 'isBarbellExercise', 'regionsForExercise', 'suggestSubstitute', 'getRestingRegions',
       'routineRowState', 'routineReviewRows', 'routineReviewCounts', 'routineClinicalLabel', 'routineClinicalCheck', 'routineReviewFrom', 'routineReadPaste', 'routineExerciseFromRow',
