@@ -196,12 +196,7 @@ test('criterion 7: every other program, and Bodyweight\'s default and 1-6 day pl
   // 2026-12-20 (v3.839, BL-149): Hybrid Movement is new, so it is left out and every other program still hashes the same.
   const p = {...c.p}; delete p.bodyweight; delete p.hybrid; const v = {...c.v}; delete v.bodyweight; delete v.hybrid;
   assert.ok(Object.keys(p).length > 20, 'anchor: the programs table');
-  // v3.910 (BL-182): Drop Landing is appended to every day with Depth Jump. Without those rows
-  // the hash is still v3.787's, so nothing else changed; with them it is the new pin.
-  const withoutDrill = o => JSON.parse(JSON.stringify(o), (k, val) => (val && Array.isArray(val.exercises) && val.exercises.some(e => e && e.name === 'Depth Jump'))
-    ? {...val, exercises: val.exercises.filter(e => !(e && e.name === 'Drop Landing (stick it)'))} : val);
-  assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(withoutDrill(p)) + JSON.stringify(withoutDrill(v))).digest('hex'), 'cbb25386f78ddf2302505eba13039386f7f5c52c97303f17405b7897389eb703');
-  assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(p) + JSON.stringify(v)).digest('hex'), 'cc8da0e3527ecda912fc1055df36874344f665072c714ca8d892ba01eaf049f0');
+  assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(p) + JSON.stringify(v)).digest('hex'), 'cbb25386f78ddf2302505eba13039386f7f5c52c97303f17405b7897389eb703');
   assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify({d: c.p.bodyweight, v: [1, 2, 3, 4, 6].map(n => c.v.bodyweight[n])})).digest('hex'), '88ce08600f071bd0fa57bf631b5ae620a13cb0a3e30a3a784ecddd7926a8f489', 'Bodyweight\'s default and 1-6 day plans unchanged');
 });
 
