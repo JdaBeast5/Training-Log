@@ -1,0 +1,43 @@
+diff --git a/index.html b/index.html
+index 6db3bfb..2db4ae8 100644
+--- a/index.html
++++ b/index.html
+@@ -1348,21 +1348,34 @@
+   body.fold-across:has(.wrap > :is(#historyView, #analysisView):not([style*="none"]) > .split-secondary){padding-bottom:0;}
+   body.fold-across:has(.wrap > :is(#historyView, #analysisView):not([style*="none"]) > .split-secondary) .wrap{height:100dvh; display:flex; flex-direction:column; padding-bottom:0;}
+   body.fold-across:has(.wrap > :is(#historyView, #analysisView):not([style*="none"]) > .split-secondary) .wrap > *{flex:none;}
+-  body.fold-across .wrap > :is(#historyView, #analysisView):has(> .split-secondary){flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; margin:0; padding:0;}
++  body.fold-across .wrap > :is(#historyView, #analysisView):not([style*="none"]):has(> .split-secondary){flex:1 1 auto; min-height:0; display:flex !important; flex-direction:column; overflow:hidden; margin:0; padding:0;}
+   body.fold-across .wrap > :is(#historyView, #analysisView) > :is(.split-primary, #progressLead){flex:none; height:calc(var(--fold-y) - 12px - var(--split-top, 200px)); overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; margin:0 -12px; padding:0 12px 18px; border:0;
+     -webkit-mask-image:linear-gradient(#000 calc(100% - 22px), transparent); mask-image:linear-gradient(#000 calc(100% - 22px), transparent);}
+-  body.fold-across .wrap > :is(#historyView, #analysisView) > .split-secondary{flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; margin:24px -12px 0; padding:12px 12px calc(var(--above-bar) + 16px);}
++  body.fold-across .wrap > :is(#historyView, #analysisView) > .split-secondary{display:block !important; flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; margin:24px -12px 0; padding:12px 12px calc(var(--above-bar) + 16px);}
+   body.fold-across .wrap > :is(#historyView, #analysisView) > .split-secondary > *{margin-left:0; margin-right:0;}
+   body.fold-across .wrap > :is(#historyView, #analysisView) > .split-secondary > :first-child{border-top:0; margin-top:0; padding-top:0;}
+   body.fold-across:has(.wrap > :is(#historyView, #analysisView):not([style*="none"]) > .split-secondary)::before{content:''; position:fixed; z-index:-1; left:0; right:0; top:0; height:calc(var(--fold-y) - 12px); background:var(--surface-1); border-radius:0 0 var(--radius-card) var(--radius-card); pointer-events:none;}
+   body.fold-across:has(.wrap > :is(#historyView, #analysisView):not([style*="none"]) > .split-secondary) .status-scrim{background:var(--surface-1);}
++  body.fold-across .history-day-card:not([hidden]){display:block;}
++  body.fold-across #analysisView > .split-secondary > .analysis-index{position:sticky !important; top:-12px !important; margin-top:0 !important;}
++  body.fold-across #progressLead{display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:20px; align-items:end;}
++  body.fold-across #progressLead > *{grid-column:1 / -1;}
++  body.fold-across #progressLead > .pl-lifts{grid-row:1;}
++  body.fold-across #progressLead > .pl-label{grid-row:2;}
++  body.fold-across #progressLead > .pl-answer{grid-column:1; grid-row:3;}
++  body.fold-across #progressLead > .pl-next{grid-row:4;}
++  body.fold-across #progressLead > .e1rm-chart{grid-column:2; grid-row:3; height:128px !important; width:100% !important;}
++  body.fold-across #finishBest > :not(.finish-best-label):not(.finish-best-fig):not(.finish-best-was){display:none;}
++  body.fold-across #finishSheet .finish-best-w{font-size:64px;}
++  body.fold-across .finish-sheet > .sub-modal-sheet{background:var(--ground) !important;}
++  body.fold-across #finishBest svg{max-height:96px;}
+   /* History: a compact month (44pt days) on whichever page holds it. */
+   body.fold-across #historyHeatmapGrid .calendar-cell{aspect-ratio:auto; width:44px; height:44px; justify-self:center;}
+   body.fold-across #historyView .history-hint{display:none;}
+   /* Option A: the day on top, the month on the bottom page (thumb reach). */
+-  html.histA body.fold-across #historyView > .split-secondary{order:-1; flex:none; height:calc(var(--fold-y) - 12px - var(--split-top, 200px)); margin:0 -12px; padding:0 12px 18px;
++  html.histA body.fold-across #historyView > .split-secondary{order:-1 !important; flex:none !important; height:calc(var(--fold-y) - 12px - var(--split-top, 200px)) !important; margin:0 -12px !important; padding:0 12px 18px !important;
+     -webkit-mask-image:linear-gradient(#000 calc(100% - 22px), transparent); mask-image:linear-gradient(#000 calc(100% - 22px), transparent);}
+-  html.histA body.fold-across #historyView > .split-primary{order:0; flex:1 1 auto; height:auto; margin:24px -12px 0; padding:12px 12px calc(var(--above-bar) + 16px); -webkit-mask-image:none; mask-image:none;}
++  html.histA body.fold-across #historyView > .split-primary{order:0 !important; flex:1 1 auto !important; height:auto !important; margin:24px -12px 0 !important; padding:12px 12px calc(var(--above-bar) + 16px) !important; -webkit-mask-image:none !important; mask-image:none !important;}
+   /* The stacked spread (UX-140): the result on the top page, what's next on the bottom. */
+   body.fold-across .finish-sheet{justify-content:flex-start; align-items:stretch; padding:0;}
+   body.fold-across .finish-sheet > .sub-modal-sheet{position:fixed; inset:0; width:100%; max-width:none; height:100%; max-height:none; display:flex; flex-direction:column; gap:24px; background:none; border:0; box-shadow:none; padding:0; overflow:visible;}
