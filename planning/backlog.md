@@ -10280,7 +10280,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - **Test:** `test-past-midnight-rest.js` (6, Chromium with Playwright's clock, New York; a session past 04:00 and a workout begun at 00:30 while the date follows both rest; a picked date doesn't). 17 sandbox suites gain an `isLiveSessionDay` stub or the real function. The ones that backdate declare `logDateFollowsToday = false`, so their backdating cases test the gate rather than a ReferenceError.
   - **Not covered:** a session that never hides keeps "Today" on the bar past midnight until something redraws it (no event fires); the rest timer is right either way.
 
-### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4)
+### BL-175: Cover set chips stay readable at 360 px and narrower (QA F4) — **done (v3.917, PR #563)**
 - **Why:** At 320 and 360 px the done chips read "✓ 18…": the lifter can't read what they logged. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F4`.
 - **Change:** Below about 370 px, drop the ✓ on done chips (the filled style says done), or use 3 columns, or clamp the label size. Contact sheet.
 - **Acceptance criteria:**
@@ -10289,6 +10289,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Visual: contact sheet.
+- **Built v3.917 (PR #563):** re-verified on v3.914. At 369 px and narrower a done chip drops its check (`display:none !important`, since `icon()` sets display inline), and every chip gets 3 px sides and a 14 px value (scoped to the value span, so the PR tag keeps its 11 px: second review). At 339 px and narrower the chips take three columns. A first version used three columns from 369 px; review: that pushes Log down a row on 4–5 set lifts at 360. The rules sit after the base chip rules so they win. Test: `test-cover-chips-narrow.js` (4, Chromium at 320, 360 and 390: real values, the 182.5×10 worst case, and a record chip with its PR tag). Contact sheet: before and after at 320 and 360, after at 390.
 
 ### BL-176: A wrong-shaped root user list no longer stops the app (QA F5)
 - **Why:** `trainingLog_user-list` set to `{}`, `null`, `"x"` or `[null]` throws at boot (`existingUsersAtBoot.some…`), leaving dead tabs. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F5`.
