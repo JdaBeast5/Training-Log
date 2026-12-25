@@ -124,16 +124,20 @@ test('review fix: a streak milestone held behind a sheet is marked celebrated on
     await page.evaluate(async () => { await checkStreakMilestone(8); await checkStreakMilestone(8); });
     const read = () => page.evaluate(async () => { try{ const r = await window.storage.get('week-streak-last-celebrated'); return r && r.value; }catch(e){ return null; } });
     const whileHeld = await read();
+    const pulseHeld = await page.evaluate(() => { const b = document.getElementById('streakBadge'); return !!b && b.classList.contains('streak-pulse'); });
     const queued = await page.evaluate(() => (triggerCelebration.held || []).filter(h => /8 weeks/.test(h[1])).length);
     await page.click('#settingsClose');
     await page.waitForFunction(() => document.getElementById('celebrateBanner').classList.contains('active'), null, {timeout: 4000}).catch(() => {});
     await page.waitForTimeout(200);
-    return {whileHeld, queued, after: await read(), text: await page.evaluate(() => document.getElementById('celebrateText').textContent), errors};
+    return {whileHeld, pulseHeld, queued, after: await read(), text: await page.evaluate(() => document.getElementById('celebrateText').textContent),
+      pulseShown: await page.evaluate(() => { const b = document.getElementById('streakBadge'); return !b || b.classList.contains('streak-pulse'); }), errors};
   });
   assert.strictEqual(m.whileHeld, '4', 'not marked while held');
   assert.strictEqual(m.queued, 1, 'queued once');
   assert.strictEqual(m.text, '8 weeks in a row', 'shown after Settings closes');
   assert.strictEqual(m.after, '8', 'marked once shown');
+  assert.strictEqual(m.pulseHeld, false, 'the badge does not pulse behind the sheet');
+  assert.strictEqual(m.pulseShown, true, 'it pulses with the banner');
 });
 
 test('review fix: the set sheet, the profile picker and the routine builder count as covering layers too', async (assert)=>{

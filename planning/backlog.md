@@ -10317,7 +10317,8 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
     - `triggerCelebration` holds a new banner while any covering layer is up (`sheetCoversBanner()`: the 120 sheets, the set sheet, the profile picker, the routine builder);
     - a showing banner's clock counts only uncovered time (200 ms ticks);
     - the retry timer is the only path that releases held banners, and it waits while a banner is showing, so each keeps its whole hold;
-    - a streak milestone writes its marker when the banner actually shows (`onShown`), queued once.
+    - a streak milestone writes its marker, and pulses the badge, when the banner actually shows (`onShown`), queued once;
+    - a showing banner's clock also pauses under Undo or the finish sheet (the same rule that holds new ones).
   - **Not applicable (recorded):** a profile switch or a new profile reloads the page, so a held banner can't carry over.
   - **Pre-existing, unchanged:** a direct, unheld call still replaces a showing banner at once.
   - **Tests:** `test-celebrate-under-sheets.js` (9, Chromium). `test-moments`, `test-streak` and 7 sandbox suites updated (the tick timer, `onShown`, `sheetCoversBanner`).
