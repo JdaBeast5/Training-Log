@@ -10291,7 +10291,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Visual: contact sheet.
 - **Built v3.917 (PR #563):** re-verified on v3.914. At 369 px and narrower a done chip drops its check (`display:none !important`, since `icon()` sets display inline), and every chip gets 3 px sides and a 14 px value (scoped to the value span, so the PR tag keeps its 11 px: second review). At 339 px and narrower the chips take three columns. A first version used three columns from 369 px; review: that pushes Log down a row on 4–5 set lifts at 360. The rules sit after the base chip rules so they win. Test: `test-cover-chips-narrow.js` (4, Chromium at 320, 360 and 390: real values, the 182.5×10 worst case, and a record chip with its PR tag). Contact sheet: before and after at 320 and 360, after at 390.
 
-### BL-176: A wrong-shaped root user list no longer stops the app (QA F5)
+### BL-176: A wrong-shaped root user list no longer stops the app (QA F5) — **done (v3.918, PR #564)**
 - **Why:** `trainingLog_user-list` set to `{}`, `null`, `"x"` or `[null]` throws at boot (`existingUsersAtBoot.some…`), leaving dead tabs. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F5`.
 - **Change:** `getUserList()` returns `[]` unless the value is an array, and keeps only objects with an `id` (the `readStoredList` pattern). Reads only.
 - **Acceptance criteria:**
@@ -10300,6 +10300,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none (reads only; nothing is rewritten).
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Built v3.918 (PR #564):** re-verified on v3.917. `getUserList()` returns `[]` unless the stored value is an array, and keeps only objects with an `id`. Reads only: the stored value is untouched until the app next writes the list. With every entry bad, boot's stale-pointer net clears the active profile and opens the profile picker (no page error; the main script runs). A partly damaged list keeps its good profiles. Test: `test-user-list-shape.js` (6, Chromium boots). **Follow-up, BL-212:** a fully damaged list hides the profile's data from the picker, though the data is still stored.
 
 ### BL-177: The streak banner steps aside when a sheet opens (QA F6)
 - **Why:** `#celebrateBanner` (z-index 150) covers the Settings sheet (120) for up to 5 s. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F6`.
@@ -10669,4 +10670,13 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** needs-owner (it changes v3.861's settled rule). Not slotted.
+
+### BL-212: A damaged profile list can be rebuilt from the profiles' own data
+- **Why:** found with BL-176 (2026-12-25). If `trainingLog_user-list` is damaged beyond use, BL-176 keeps the app running, but the picker lists no profiles. Every profile's data is still stored under its own `trainingLog_<id>:` keys, so the person sees an empty app and might create a new profile over it.
+- **Change (to design):** when the list is empty or damaged, find the `trainingLog_<id>:` prefixes in localStorage, read each one's stored profile (`user-profile`, for its name), and offer them in the picker ("Found on this device"). Choosing one writes a repaired list.
+- **Acceptance criteria:** with the list set to `{}` and one profile's data present, the picker offers that profile by name; choosing it opens Today with its exercises; the rewritten list holds it.
+- **Test plan:** Chromium boots with a damaged list and the fixture's data.
+- **Files:** `index.html`, a test.
+- **Stored data:** **yes**: it rewrites the root profile list. This needs the owner's own Go, after a backup reminder.
+- **Status:** needs-owner. Not slotted.
 
