@@ -2123,7 +2123,7 @@
      with opacity (220 ms, ease-out), leaves with opacity (160 ms); no spring,
      no icon spin. Quiet keeps the plain surface with the day's stripe. */
   .celebrate-banner{
-    position:fixed; left:max(16px, env(safe-area-inset-left, 0px)); right:max(16px, env(safe-area-inset-right, 0px)); bottom:calc(var(--above-bar) + 12px); z-index:150;
+    position:fixed; left:max(16px, env(safe-area-inset-left, 0px)); right:max(16px, env(safe-area-inset-right, 0px)); bottom:calc(var(--above-bar) + 12px); z-index:110; /* v3.919 (BL-177, QA F6): under the sheets' layer (120), over the tab bar; it covered Settings for 5 s */
     --spot-ink:var(--on-spot);
     background:var(--spot, var(--surface-2)); color:var(--spot-ink, var(--text));
     border:none; border-radius:14px; box-shadow:none;
@@ -8692,7 +8692,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.918';
+const APP_VERSION = '3.919';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11315,6 +11315,9 @@ const WHATS_NEW = {
   ]},
   '3.918': { headline: 'A damaged profile list no longer stops the app', points: [
     'If the list of profiles on this device is ever damaged, the app now opens to the profile picker instead of stopping with dead tabs. A profile in a partly damaged list still opens as usual.',
+  ]},
+  '3.919': { headline: 'Celebrations stay out of your way', points: [
+    'A streak or record banner no longer sits on top of Settings or another sheet you open: the sheet now covers it.',
   ]},
 };
 
@@ -17677,7 +17680,11 @@ async function checkStreakMilestone(streak){
     lastCelebrated = res && res.value ? Number(res.value) : 0;
   }catch(e){ lastCelebrated = 0; }
   if(streak <= lastCelebrated) return; // already celebrated this one
-  try{ await window.storage.set('week-streak-last-celebrated', String(streak)); }catch(e){}
+  // v3.919 (BL-177): marked celebrated when the banner actually shows, so one held
+  // behind a sheet and lost to a closed app fires again next time; held once.
+  if(checkStreakMilestone.pending === streak) return;
+  checkStreakMilestone.pending = streak;
+  const markShown = async ()=>{ try{ await window.storage.set('week-streak-last-celebrated', String(streak)); }catch(e){} checkStreakMilestone.pending = null; }; // cleared once the marker is stored (review)
   const badgeEl = document.getElementById('streakBadge');
   if(badgeEl){
     badgeEl.classList.remove('streak-pulse');
@@ -17685,7 +17692,7 @@ async function checkStreakMilestone(streak){
     badgeEl.classList.add('streak-pulse');
   }
   triggerCelebration('flame', `${streak} weeks in a row`, 'Rest days included.', true,
-    {icon:'flame', headline:`${streak} WEEKS IN A ROW`, detail:'Rest days included.', kind:'streak', dayId: activeDay});
+    {icon:'flame', headline:`${streak} WEEKS IN A ROW`, detail:'Rest days included.', kind:'streak', dayId: activeDay}, markShown);
 }
 
 // Animates a number counting up/down to its new value instead of snapping
@@ -38178,21 +38185,32 @@ document.getElementById('celebrateBanner').addEventListener('click', (e)=>{
   if(celebrateTimeout) clearTimeout(celebrateTimeout);
   e.currentTarget.classList.remove('active');
 });
-function triggerCelebration(iconName, text, sub, big, shareData){
+// v3.919 (BL-177): every layer that sits over the banner (the sheets at 120, the
+// set sheet, the profile picker, the routine builder): while one is up, a new
+// banner waits and a showing one's clock is paused.
+function sheetCoversBanner(){
+  return !!document.querySelector('.settings-modal.active, .sub-modal-overlay.active, .coach-fab-modal.active, .calendar-modal-overlay.active, .set-sheet-scrim:not([hidden]), .user-picker-overlay.active, .routine-builder:not([hidden])');
+}
+function triggerCelebration(iconName, text, sub, big, shareData, onShown){ // v3.919 (BL-177): onShown runs when the banner actually shows
   const banner = document.getElementById('celebrateBanner');
   // v3.665 (BL-82): never over Undo or the finish sheet (its Share). Held,
   // not dropped (a streak milestone is marked celebrated before it shows), and
   // shown once both are gone, one at a time.
+  // v3.919 (BL-177): nor while a sheet is open (the banner now sits under the sheets' layer),
+  // so one fired from Settings, or as it closes, shows once the sheet is gone.
   const blocked = ()=>{ const u = document.getElementById('undoToast'), f = document.getElementById('finishSheet');
-    return !!((u && u.classList.contains('active')) || (f && f.classList.contains('active'))); };
+    return !!((u && u.classList.contains('active')) || (f && f.classList.contains('active'))
+      || sheetCoversBanner()); };
   if(blocked()){
-    (triggerCelebration.held || (triggerCelebration.held = [])).push([iconName, text, sub, big, shareData]);
+    (triggerCelebration.held || (triggerCelebration.held = [])).push([iconName, text, sub, big, shareData, onShown]);
+    // v3.919 (BL-177): the one path that releases held banners. It also waits while a
+    // banner is showing (even one paused under a sheet), so each keeps its whole hold.
     if(!triggerCelebration.retry) triggerCelebration.retry = setTimeout(function retry(){
       triggerCelebration.retry = null;
-      if(blocked()){ triggerCelebration.retry = setTimeout(retry, 600); return; }
+      if(blocked() || banner.classList.contains('active')){ triggerCelebration.retry = setTimeout(retry, 600); return; }
       const next = triggerCelebration.held.shift();
       if(next) triggerCelebration(...next);
-      if(triggerCelebration.held.length) triggerCelebration.retry = setTimeout(retry, 3000);
+      if(triggerCelebration.held.length) triggerCelebration.retry = setTimeout(retry, 600);
     }, 600);
     return;
   }
@@ -38223,7 +38241,19 @@ function triggerCelebration(iconName, text, sub, big, shareData){
   // not for finding and pressing a button. Dismissal is still automatic
   // either way; this only changes how long it waits.
   const holdMs = shareData ? 5000 : (big ? 2800 : 2200);
-  celebrateTimeout = setTimeout(()=> banner.classList.remove('active'), holdMs);
+  if(typeof onShown === 'function') try{ onShown(); }catch(e){}
+  // v3.919 (BL-177): a sheet opened over the banner covers it (it sits under the
+  // sheets' layer), so its clock counts only the time it's uncovered: it keeps its
+  // whole hold, Share included, for after the sheet closes (review: a fixed timer
+  // could expire it unseen, or let it go after a glimpse).
+  const TICK = 200;
+  let shownMs = 0;
+  const tick = ()=>{
+    if(!sheetCoversBanner()) shownMs += TICK;
+    if(shownMs >= holdMs){ banner.classList.remove('active'); celebrateTimeout = null; return; } // held ones follow (the retry above)
+    celebrateTimeout = setTimeout(tick, TICK);
+  };
+  celebrateTimeout = setTimeout(tick, TICK);
 }
 
 // v3.581 (MKT-04): the share data for a finished session, read from what is

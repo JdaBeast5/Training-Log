@@ -99,7 +99,7 @@ function weekSetup(dates, pref, today){
     var document = {getElementById: () => null};
     var daysPerWeekPref = ${JSON.stringify(pref)}, activeDay = 'd1';
     function getTodayKey(){ return ${JSON.stringify(today || '2026-11-18')}; }
-    function triggerCelebration(icon, title, sub, share, card){ __celebrations.push({title, sub, headline: card.headline}); }`;
+    function triggerCelebration(icon, title, sub, share, card, onShown){ __celebrations.push({title, sub, headline: card.headline}); if(onShown) return onShown(); /* v3.919 (BL-177): the marker is written when shown */ }`;
 }
 const plus = (k, n) => { const d = new Date(k + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }; // UTC math, so the test's own dates never shift with the runner's time zone
 const MWF = (mondays) => mondays.flatMap(m => [0, 2, 4].map(o => plus(m, o)));

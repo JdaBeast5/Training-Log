@@ -10302,7 +10302,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.918 (PR #564):** re-verified on v3.917. `getUserList()` returns `[]` unless the stored value is an array, and keeps only objects with an `id`. Reads only: the stored value is untouched until the app next writes the list. With every entry bad, boot's stale-pointer net clears the active profile and opens the profile picker (no page error; the main script runs). A partly damaged list keeps its good profiles. Test: `test-user-list-shape.js` (6, Chromium boots). **Follow-up, BL-212:** a fully damaged list hides the profile's data from the picker, though the data is still stored.
 
-### BL-177: The streak banner steps aside when a sheet opens (QA F6)
+### BL-177: The streak banner steps aside when a sheet opens (QA F6) — **done (v3.919, PR #565)**
 - **Why:** `#celebrateBanner` (z-index 150) covers the Settings sheet (120) for up to 5 s. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F6`.
 - **Change:** Remove the banner's `active` state in the sheet-open path (or place it below the sheet layer).
 - **Acceptance criteria:**
@@ -10311,6 +10311,16 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Built v3.919 (PR #565):** re-verified on v3.918. Built with the report's second option (below the sheets), so no sheet code is touched (the Duo session owns Settings).
+  - `#celebrateBanner` moves from z-index 150 to 110: under every sheet (120), over the tab bar and content.
+  - Review passes then shaped the queue so nothing is lost:
+    - `triggerCelebration` holds a new banner while any covering layer is up (`sheetCoversBanner()`: the 120 sheets, the set sheet, the profile picker, the routine builder);
+    - a showing banner's clock counts only uncovered time (200 ms ticks);
+    - the retry timer is the only path that releases held banners, and it waits while a banner is showing, so each keeps its whole hold;
+    - a streak milestone writes its marker when the banner actually shows (`onShown`), queued once.
+  - **Not applicable (recorded):** a profile switch or a new profile reloads the page, so a held banner can't carry over.
+  - **Pre-existing, unchanged:** a direct, unheld call still replaces a showing banner at once.
+  - **Tests:** `test-celebrate-under-sheets.js` (9, Chromium). `test-moments`, `test-streak` and 7 sandbox suites updated (the tick timer, `onShown`, `sheetCoversBanner`).
 
 ### BL-178: The profile summary's second line has no leading dot (QA F7)
 - **Why:** The summary reads "Jordan", then "· 5'11" · 184 lb · Lean Bulk": the name is its own flex item. Full evidence: `planning/reviews/qa-eng-check-2026-12-24.md F7`.

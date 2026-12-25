@@ -32,7 +32,7 @@ const V3709_PAIR_SHA = 'c4b5ea3c94270e6918cb48bdb096d0260b2b9b4996e2f0f8e112718f
 const FNS = ['escapeHtml', 'numericPlaceholder', 'writeSetToRow', 'setChipLabel', 'holdTargetText', 'commitSet', 'findNextSetRow', 'readSetLogger', 'logUpNext',
   'setCoverAdjust', 'isBackdating', 'isLiveSessionDay' /* v3.910 (BL-174) */, 'checkAllSetsCompleteAndAutoCheck', 'wireSetsBlock', 'syncUndoToastClearance', 'showUndoToast', 'closeFinishSheet', 'showFinishSheet',
   'renderUpNext', 'renderCoverWarmup', 'pendingWarmupChip', 'setCoverThen', 'supersetThenLine', 'syncStickyDayTitle', 'fillSetLogger', 'getSetFieldUnit', 'isDistanceUnit', 'setUnitCountsReps', 'setFieldLabel' /* v3.827 (BL-145) */, 'coverSetUnit', 'coverTimedValue', 'isBodyweightLoadable',
-  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'renderCoverSteppers', 'setCoverRepsLeft', 'coverRatedRow', 'triggerCelebration',
+  'renderCoverNumeral', 'renderCoverChips', 'renderCoverCaution', 'renderCoverSteppers', 'setCoverRepsLeft', 'coverRatedRow', 'triggerCelebration', 'sheetCoversBanner' /* v3.919 (BL-177) */,
   'setChipValues', 'setChipOwnerTag', 'renderSetChips', 'renderAllSetChips', 'renderExerciseLogger', 'renderWarmupChips',
   'trimUnitNum', 'parseTopRep', 'parseBottomRep', 'recommendNextSet', 'setSheetWeightStep', 'loadStepFor',
   'isCoverDropRow', 'renderCoverDrop', 'endCoverDrop', 'noteSetForCoverDrop', 'holdRestForDrop', 'coverDropKey',

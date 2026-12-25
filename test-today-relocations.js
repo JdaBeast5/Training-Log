@@ -25,7 +25,7 @@ const BODY = new JSDOM(html.replace(/<script[\s\S]*?<\/script>/g, '')).window.do
 // Everything renderProgramSelector calls besides the switch itself is a stub
 // that only counts; the program data is two small programs.
 const RPS_CALLS = ['computeTodaysFoodTotals', 'getCurrentTrendStatus', 'loadDayOrder', 'loadWeekProgress', 'renderCustomProgramList', 'renderDaysPerWeekWarning',
-  'renderMedicalNutrientBars', 'renderProgramRec', 'renderProgramSource', 'renderTabs', 'renderTips', 'renderWorkout', 'saveActiveProgram', 'triggerCelebration',
+  'renderMedicalNutrientBars', 'renderProgramRec', 'renderProgramSource', 'renderTabs', 'renderTips', 'renderWorkout', 'saveActiveProgram', 'triggerCelebration', 'sheetCoversBanner' /* v3.919 (BL-177) */,
   'updateMasterclassLinkBtn', 'toggleConditionTrackerCards'];
 const TOGGLES = [...new Set((extractFunction(src, 'renderProgramSelector').match(/\btoggle[A-Za-z]+Card\b/g) || []))];
 function mount({wire = true} = {}){
