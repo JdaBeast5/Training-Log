@@ -90,12 +90,21 @@ const SIZES = { 402: { width: 402, height: 874 }, 904: { width: 904, height: 678
 // differently run to run (a few anti-aliased pixels at the pane edge and the
 // tab icons). At DPR 2 every half pixel is a whole device pixel and two runs
 // give the same bytes (TOOL-01's rule). Geometry is in CSS px either way.
+// Height 587, not 669 (2026-12-25): the owner's v3.910 screenshots, and the
+// Screen readout, put the open screen's viewport at 951x587; the 82pt band
+// under it is outside the page (the paint test, UX-92's follow-up, probes it).
 const DUO = {
-  width: 951, height: 669, dpr: 2,
+  width: 951, height: 587, dpr: 2,
   insets: { top: 0, right: 84, bottom: 34, left: 0 },
   creaseBand: 12, // check 4: no text within 50vw +/- this many px
 };
 SIZES.duo = { width: DUO.width, height: DUO.height };
+// The Duo held upright (2026-12-25), inferred from the owner's IMG_0244 at
+// 2.103 px/pt: 669 wide, the clock in an 82pt band on top, the home indicator
+// at the foot. Narrower than 760, so it is the single column; the fold runs
+// across it, side to side, at half its height.
+const DUO_PORT = { width: 669, height: 951, dpr: 2, insets: { top: 82, right: 0, bottom: 34, left: 0 } };
+SIZES['duo-port'] = { width: DUO_PORT.width, height: DUO_PORT.height };
 const VIEWS = [
   // [state name, VIEW_RENDERERS key]
   ['today', 'today'],
@@ -567,6 +576,10 @@ function buildDuoStates(){
   // v3.854 (UX-90): the finish sheet and the weekly recap as their two-page spread.
   both(th => `finish-${th}-duo`, { view: 'today', finish: true });
   both(th => `recap-${th}-duo`, { view: 'today', recap: true, storage: { ...SEEN_MILESTONE, 'week-streak-last-celebrated': '8' } });
+  // Held upright (DUO_PORT): Today ready and resting.
+  const port = { size: 'duo-port', insets: DUO_PORT.insets, portrait: true };
+  both(th => `port-today-${th}-duo`, { view: 'today', ...port });
+  both(th => `port-rest-${th}-duo`, { view: 'today', rest: true, ...port });
   return states;
 }
 
@@ -584,10 +597,10 @@ async function runDuoStep(page){
 // The geometry report, measured in the page after the shot (it reads, never
 // writes, so it can't change the PNG). Each check is ok, FAIL or n/a (nothing
 // to measure in this state). Numbers are CSS px, rounded to 0.1.
-async function duoGeometry(page){
-  return page.evaluate(({ ins, band }) => {
+async function duoGeometry(page, state){
+  return page.evaluate(({ ins, band, portrait }) => {
     const r1 = x => Math.round(x * 10) / 10;
-    const W = innerWidth, H = innerHeight, crease = W / 2;
+    const W = innerWidth, H = innerHeight, crease = portrait ? H / 2 : W / 2;
     const shown = el => {
       if(!el) return false;
       const cs = getComputedStyle(el);
@@ -649,6 +662,8 @@ async function duoGeometry(page){
     // 4. No visible text within 50vw +/- band (D3): each element's own text
     // nodes, measured as glyph boxes, cut by their clipping ancestors.
     const lo = crease - band, hi = crease + band, hits = [];
+    if(portrait) add(4, 'no text across the crease', 'n/a', `held upright: the fold runs across at y ${r1(crease)}`);
+    else{
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     for(let n = walker.nextNode(); n; n = walker.nextNode()){
@@ -668,6 +683,7 @@ async function duoGeometry(page){
     }
     add(4, `no text across the crease (${r1(lo)}-${r1(hi)})`, hits.length ? 'FAIL' : 'ok',
       hits.length ? `${hits.length} text box(es): ${hits.slice(0, 4).join('; ')}${hits.length > 4 ? '; ...' : ''}` : 'none');
+    }
     // 5. Today: Log set on screen, no pane scrolled (D5).
     const todayShown = shown(document.getElementById('todayView'));
     const log = document.getElementById('upNextLog');
@@ -706,7 +722,7 @@ async function duoGeometry(page){
     const vv = window.visualViewport;
     return { viewport: `${W}x${H}`, insets: `${ins.top} / ${ins.right} / ${ins.bottom} / ${ins.left}`,
       crease: r1(crease), panes: fmtPanes || 'none', scale: vv ? vv.scale : 1, checks };
-  }, { ins: DUO.insets, band: DUO.creaseBand });
+  }, { ins: (state && state.insets) || DUO.insets, band: DUO.creaseBand, portrait: !!(state && state.portrait) });
 }
 
 async function duoRailTaps(page){
@@ -1244,7 +1260,7 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       await page.screenshot({ path: file, animations: 'disabled', caret: 'hide', scale: 'device', fullPage: !!state.fullPage });
       run.states.push({ id: state.id, ms: Date.now() - t0, bytes: fs.statSync(file).size });
       if(state.group === 'duo'){
-        const g = await duoGeometry(page);
+        const g = await duoGeometry(page, state);
         // 8. (UX-100) On the Today tab, real touchscreen taps: Food's tab, Today's tab, then the cog opens Settings.
         if(/^duo-today-/.test(state.id)) g.checks.push(await duoRailTaps(page));
         (run.geometry = run.geometry || []).push({ state: state.id, ...g });
@@ -1343,7 +1359,7 @@ const GROUP_TITLES = {
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
-  duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-6.`,
+  duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-8. Last two rows: held upright, ${DUO_PORT.width}×${DUO_PORT.height}, insets ${DUO_PORT.insets.top} / 0 / ${DUO_PORT.insets.bottom} / 0 (inferred), the fold across at 50vh.`,
   tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search, the profile switcher, and the rest and undo pills, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
@@ -1358,10 +1374,12 @@ async function contactSheet(states, headDir, file, meta, report){
       const g = meta.geometry && meta.geometry[s.id];
       const ins = s.insets || DUO.insets;
       const res = g ? g.checks.map(c => `<span class="${c.result === 'FAIL' ? 'f' : c.result === 'ok' ? 'k' : 'na'}">${c.n} ${esc(c.result)}</span>`).join(' ') : '';
-      return `<figure class="dw${changed ? ' changed' : ''}"><div class="frame"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}">`
-        + `<i class="inset-r" style="left:${(DUO.width - ins.right) / DUO.width * 100}%"></i>`
-        + (ins.bottom ? `<i class="inset-b" style="top:${(DUO.height - ins.bottom) / DUO.height * 100}%;right:${ins.right / DUO.width * 100}%"></i>` : '')
-        + `<i class="crease"></i><b class="crease-l">crease (50vw)</b></div>`
+      const D = s.portrait ? DUO_PORT : DUO;
+      return `<figure class="dw${s.portrait ? ' port' : ''}${changed ? ' changed' : ''}"><div class="frame"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}">`
+        + (ins.right ? `<i class="inset-r" style="left:${(D.width - ins.right) / D.width * 100}%"></i>` : '')
+        + (ins.top ? `<i class="inset-b" style="top:0;bottom:auto;height:${ins.top / D.height * 100}%;right:0"></i>` : '')
+        + (ins.bottom ? `<i class="inset-b" style="top:${(D.height - ins.bottom) / D.height * 100}%;right:${ins.right / D.width * 100}%"></i>` : '')
+        + (s.portrait ? `<i class="crease across"></i><b class="crease-l across">crease (50vh)</b></div>` : `<i class="crease"></i><b class="crease-l">crease (50vw)</b></div>`)
         + `<figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}<span class="checks">${res}</span></figcaption></figure>`;
     }
     if(s.group === 'today' || s.group === 'tabs') return `<figure class="${s.size === 904 ? 'tw' : 'tp'}${changed ? ' changed' : ''}"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}"><figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}</figcaption></figure>`;
@@ -1385,7 +1403,8 @@ async function contactSheet(states, headDir, file, meta, report){
     .tp img,.tp{width:112px} .tw img,.tw{width:236px} .gtoday,.gtabs{align-items:flex-start}
     figcaption{color:#9a9aa4;font-size:9px;overflow-wrap:anywhere}
     .changed img{border:3px solid #ff2d55} .changed figcaption{color:#ff6b86}${states.some(s => s.group === 'duo') ? `
-    .dw,.dw img{width:466px} .gduo{align-items:flex-start}
+    .dw,.dw img{width:466px} .gduo{align-items:flex-start} .dw.port,.dw.port img{width:328px}
+    .dw .crease.across{top:50%;bottom:auto;left:0;right:0;width:auto;height:1px;margin:-0.5px 0 0} .dw .crease-l.across{top:50%;left:3px;margin:3px 0 0}
     .dw .frame{position:relative;line-height:0} .dw .frame i,.dw .frame b{position:absolute;display:block}
     .dw .inset-r{top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,rgba(255,196,0,.55) 0 1.5px,rgba(255,196,0,.08) 1.5px 6px);border-left:1px solid #ffc400}
     .dw .inset-b{left:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(255,196,0,.3) 0 1px,transparent 1px 6px)}

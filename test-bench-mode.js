@@ -94,7 +94,11 @@ test('open Today: "Prop it up" turns the left page into the cover alone and the 
     assert.strictEqual(before.bench, false);
     assert.ok(before.head && before.history, 'anchor: the running head and the history show before');
     assert.deepStrictEqual(before.rail, [true, true], 'anchor: Search and Settings on the rail');
-    assert.ok(before.leftShown.length > 1, 'anchor: the left page holds more than the cover (' + before.leftShown + ')');
+    // 2026-12-25 (v3.912, UX-126): unfolded, the left page is the cover alone
+    // already, and Rest of session (#workoutCard) follows the lift on the right
+    // page, so "Prop it up" is what clears the right page down to the lift.
+    assert.deepStrictEqual(before.leftShown, ['upNext'], 'anchor: the left page is the cover (UX-126)');
+    assert.ok(before.rightShown.indexOf('workoutCard') === before.rightShown.indexOf('exerciseDetailCard') + 1, 'anchor: the right page holds the lift, then Rest of session (' + before.rightShown + ')');
     const storedBefore = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
     await page.click('#benchToggle');
     await page.waitForTimeout(300);
