@@ -1314,9 +1314,14 @@
   /* v3.925 (UX-130): upright, the glass folds at half the SCREEN's height (50lvh:
      475.5 on the Duo standalone, where innerHeight is 869 and the screen 951),
      not at half of innerHeight. One source for the fold: --fold-y, read in JS
-     through #foldProbe (foldY()). */
-  body.fold-across{--fold-y:50vh;}
-  @supports (height:1lvh){ body.fold-across{--fold-y:50lvh;} }
+     through #foldProbe (foldY()). Standalone only: in a browser tab the large
+     viewport leaves out the toolbars and doesn't start at the screen's top, so
+     it isn't the glass's half there; without --fold-y, foldY() and the sheet
+     keep half the viewport, as before. */
+  @media (display-mode: standalone){
+    body.fold-across{--fold-y:50vh;}
+    @supports (height:1lvh){ body.fold-across{--fold-y:50lvh;} }
+  }
   #foldProbe{position:fixed; top:0; left:0; width:0; height:var(--fold-y, 50vh); visibility:hidden; pointer-events:none;}
   body.fold-across #upNext.fold-fits .cover-log{margin-top:var(--fold-push, 0px);}
   /* v3.926 (UX-131, owner 2026-12-25: "Yes, go with the two pages design"): two
@@ -51811,9 +51816,11 @@ function syncTodayChrome(){
 // (its push taken off) against innerHeight / 2, written as two CSS custom
 // properties on the cover only when they change, so the observer settles.
 // v3.925 (UX-130): where the glass folds, upright: --fold-y (50lvh) as CSS
-// resolves it, read from a hidden fixed probe. innerHeight / 2 only if the
-// probe can't be measured.
+// resolves it, read from a hidden fixed probe. Where --fold-y isn't set (not the
+// upright Duo, or not standalone), or the probe can't be measured: innerHeight / 2.
 function foldY(){
+  const body = document.body;
+  if(!body || !getComputedStyle(body).getPropertyValue('--fold-y').trim()) return window.innerHeight / 2;
   let probe = document.getElementById('foldProbe');
   if(!probe && document.body){
     probe = document.createElement('div');
@@ -51829,18 +51836,21 @@ function syncFoldAcross(){
   const on = !!(window.matchMedia && window.matchMedia(FOLD_ACROSS_QUERY).matches);
   body.classList.toggle('fold-across', on);
   if(!card) return;
-  // v3.925 (UX-130): an open sheet pins the page (body.scroll-locked, position:fixed),
-  // and iOS then reports another viewport: re-measuring there flipped the cover to
-  // fold-fits behind Settings. While locked, the last result stands; the unlock's
-  // class change re-measures once the scroll is restored.
-  if(body.classList.contains('scroll-locked')) return;
+  // v3.925 (UX-130): an open sheet pins the page (body.scroll-locked: position:fixed
+  // at top:-scrollY, and window.scrollY reads 0), and iOS then reports another
+  // viewport: re-measuring there flipped the cover to fold-fits behind Settings.
+  // While locked, the fold measured before the lock stands, and the page offset is
+  // the lock's; the cover itself is still re-laid out if it changes behind a sheet.
+  const locked = body.classList.contains('scroll-locked');
+  const scrollY = locked ? (-parseFloat(body.style.top) || 0) : window.scrollY;
   const band = card.querySelector('.cover-log');
   let fits = false, push = 0, at = 0, tail = false;
   if(on && !card.hidden && body.classList.contains('today-cover') && band && band.getClientRects().length){
     const prev = parseFloat(card.style.getPropertyValue('--fold-push')) || 0;
-    const top = card.getBoundingClientRect().top + window.scrollY;
-    const natural = band.getBoundingClientRect().bottom + window.scrollY - (card.classList.contains('fold-fits') ? prev : 0);
-    const fold = foldY(); // v3.925 (UX-130): the glass's fold, not innerHeight / 2
+    const top = card.getBoundingClientRect().top + scrollY;
+    const natural = band.getBoundingClientRect().bottom + scrollY - (card.classList.contains('fold-fits') ? prev : 0);
+    // v3.925 (UX-130): the glass's fold, not innerHeight / 2; kept from before a lock.
+    const fold = locked && syncFoldAcross.fold ? syncFoldAcross.fold : (syncFoldAcross.fold = foldY());
     push = Math.round(fold - 12 - 18 - natural); // v3.926 (UX-131): Log 18px inside the top page, which ends 12px above the fold
     if(push >= 0){
       fits = true; at = Math.round(fold - top);

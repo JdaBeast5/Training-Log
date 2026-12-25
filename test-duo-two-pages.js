@@ -99,6 +99,7 @@ function upright(fns){
   const { window } = new JSDOM(`<!doctype html><body class="today-cover"><div id="upNext"><div class="cover-log">Log</div></div></body>`, { runScripts: 'outside-only' });
   Object.defineProperty(window, 'innerHeight', {value: 869});
   window.matchMedia = () => ({matches: true});
+  window.document.body.style.setProperty('--fold-y', FOLD_PX + 'px'); // standalone, upright (v3.925)
   const rect = (top, h) => ({top, bottom: top + h, left: 0, right: 0, width: 0, height: h});
   window.HTMLElement.prototype.getBoundingClientRect = function(){
     if(this.id === 'foldProbe') return rect(0, FOLD_PX);

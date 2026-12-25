@@ -11,7 +11,7 @@
 //  upright Settings panel runs from --fold-y + 12px to the foot.
 //  Chromium at the device's 669x869 (lvh can't exceed innerHeight there, so
 //  --fold-y is set to the device's 475.5, as the harness does): Log ends at
-//  463.5, Settings' top is 487.5, the crease guide at 475.5.
+//  445.5 (v3.926, UX-131: 30 above the fold), Settings' top is 487.5, the crease guide at 475.5.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { makeRunner, extractFunction, readIndexSource } = require('./testHelpers.js');
 const { JSDOM } = require('jsdom');
@@ -70,16 +70,21 @@ function upright(fns = FNS, probeH = 475.5){
   const { window } = new JSDOM(`<!doctype html><body class="today-cover"><div id="upNext"><div class="cover-log">Log</div><div class="cover-chips" style="order:3">chips</div></div></body>`, { runScripts: 'outside-only' });
   Object.defineProperty(window, 'innerHeight', {value: 869}); Object.defineProperty(window, 'innerWidth', {value: 669});
   window.matchMedia = () => ({matches: true});
+  window.document.body.style.setProperty('--fold-y', '475.5px'); // standalone, upright: --fold-y is set
   const rect = (top, h) => ({top, bottom: top + h, left: 0, right: 0, width: 0, height: h});
+  window.__probeH = probeH; window.__shift = 0; // __shift: the page offset the scroll lock applies to every box
   window.HTMLElement.prototype.getBoundingClientRect = function(){
-    if(this.id === 'foldProbe') return rect(0, probeH);
-    if(this.id === 'upNext') return rect(100, 500);
-    if(this.classList.contains('cover-log')){ // as laid out: pushed down by --fold-push once the card fits
-      const card = this.parentNode, push = card.classList.contains('fold-fits') ? (parseFloat(card.style.getPropertyValue('--fold-push')) || 0) : 0;
-      return rect(244 + push, 56);
+    const r = this.id === 'foldProbe' ? rect(0, window.__probeH) : rectOf(this);
+    return this.id === 'foldProbe' ? r : {...r, top: r.top - window.__shift, bottom: r.bottom - window.__shift};
+  };
+  function rectOf(el){
+    if(el.id === 'upNext') return rect(100, 500);
+    if(el.classList.contains('cover-log')){ // as laid out: pushed down by --fold-push once the card fits
+      const card = el.parentNode, push = card.classList.contains('fold-fits') ? (parseFloat(card.style.getPropertyValue('--fold-push')) || 0) : 0;
+      return rect(244 + push + (window.__grow || 0), 56);
     }
     return rect(0, 0);
-  };
+  }
   window.HTMLElement.prototype.getClientRects = function(){ return [this.getBoundingClientRect()]; };
   window.eval(QUERY + '\n' + fns.join('\n'));
   return window;
@@ -97,23 +102,37 @@ test('jsdom: syncFoldAcross places the top page against the glass\'s fold (475.5
   assert.strictEqual(w.document.querySelectorAll('#foldProbe').length, 1, 'still one after a second call');
 });
 
-test('jsdom: toggling scroll-locked (a sheet opening and closing) leaves fold-fits, --fold-push and --fold-at as they were', assert => {
+test('jsdom: a sheet opening (scroll-locked, the page offset by the lock, the probe reading another viewport) leaves fold-fits, --fold-push and --fold-at as they were; closing it too', assert => {
   const w = upright();
   w.syncFoldAcross();
   const card = w.document.getElementById('upNext');
   const snap = () => ({fits: card.classList.contains('fold-fits'), push: card.style.getPropertyValue('--fold-push'), at: card.style.getPropertyValue('--fold-at')});
   const before = snap();
   assert.ok(before.fits, 'anchor: it fits before the sheet opens');
-  // Locked, the page is position:fixed at -scrollY and iOS measures another viewport: the band reads 60px lower.
-  w.document.body.classList.add('scroll-locked');
-  const real = w.HTMLElement.prototype.getBoundingClientRect;
-  w.HTMLElement.prototype.getBoundingClientRect = function(){ const r = real.call(this); return this.classList.contains('cover-log') ? {...r, top: r.top + 60, bottom: r.bottom + 60} : r; };
+  // Locked from a scroll of 120: the page is position:fixed at top:-120px, scrollY reads 0, and the probe reads 434.5 (iOS's other viewport).
+  w.document.body.classList.add('scroll-locked'); w.document.body.style.top = '-120px'; w.__shift = 120; w.__probeH = 434.5;
   w.syncFoldAcross();
   assert.deepStrictEqual(snap(), before, 'while locked, unchanged');
-  w.HTMLElement.prototype.getBoundingClientRect = real;
-  w.document.body.classList.remove('scroll-locked');
+  w.document.body.classList.remove('scroll-locked'); w.document.body.style.top = ''; w.__shift = 0; w.__probeH = 475.5;
   w.syncFoldAcross();
   assert.deepStrictEqual(snap(), before, 'unlocked again, the same');
+});
+
+test('jsdom: if the cover changes behind a sheet (Log 40px lower), it is still laid out against the fold from before the lock', assert => {
+  const w = upright();
+  w.syncFoldAcross();
+  const card = w.document.getElementById('upNext');
+  const push0 = parseFloat(card.style.getPropertyValue('--fold-push'));
+  w.document.body.classList.add('scroll-locked'); w.document.body.style.top = '0px'; w.__probeH = 434.5; w.__grow = 40;
+  w.syncFoldAcross();
+  assert.strictEqual(parseFloat(card.style.getPropertyValue('--fold-push')), push0 - 40, 'the push follows the cover, against 475.5');
+  assert.strictEqual(card.style.getPropertyValue('--fold-at'), '376px');
+});
+
+test('jsdom: where --fold-y isn\'t set (a phone, or the Duo in a browser tab), foldY is innerHeight / 2 even with a probe', assert => {
+  const w = upright();
+  w.document.body.style.removeProperty('--fold-y');
+  assert.strictEqual(w.foldY(), 434.5);
 });
 
 test('jsdom: showCreaseGuide draws the solid line at 475.5, with the pages\' edges 12 either side', assert => {
@@ -151,6 +170,7 @@ test('CSSOM: --fold-y is 50vh, then 50lvh where supported; the upright Settings 
   const fy = at('body.fold-across').map(r => r.style.getPropertyValue('--fold-y').trim());
   assert.deepStrictEqual(fy, ['50vh', '50lvh'], '--fold-y: 50vh, then 50lvh');
   assert.ok(/@supports \(height: ?1lvh\)\s*\{\s*body\.fold-across\s*\{\s*--fold-y:\s*50lvh/.test(css), 'the 50lvh one is under @supports (height:1lvh)');
+  assert.ok(/@media \(display-mode: standalone\)\s*\{\s*body\.fold-across\s*\{\s*--fold-y:\s*50vh;\s*\}\s*@supports/.test(css), 'both only standalone (a browser tab keeps half the viewport)');
   const panel = at('body.fold-across .settings-panel');
   assert.strictEqual(panel.length, 1, 'anchor: one rule');
   const st = panel[0].style;
