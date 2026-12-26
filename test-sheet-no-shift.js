@@ -119,7 +119,7 @@ function rules(){
   return out;
 }
 
-test('2: standalone and upright, the bar and every lock layer are placed in 100lvh; the sheets paint the band; floating rows keep beside the bar; no scroll-locked rule moves the bar', assert => {
+test('2: standalone, upright and open, the bar and every lock layer are placed in 100lvh; the sheets paint the band; floating rows keep beside the bar; no scroll-locked rule moves the bar', assert => {
   const R = rules();
   const sa = R.filter(x => /display-mode: standalone/.test(x.media));
   const bar = sa.find(x => x.r.selectorText === 'body.fold-across .nav-pills:not([hidden])');
@@ -132,9 +132,26 @@ test('2: standalone and upright, the bar and every lock layer are placed in 100l
   const ids = SRC.match(/const SCROLL_LOCK_OVERLAYS = \[([\s\S]*?)\];/)[1].match(/'([A-Za-z]+)'/g).map(x => x.slice(1, -1));
   const classes = new Set(ids.map(id => (SRC.match(new RegExp('id="' + id + '"[^>]*class="([^" ]+)') ) || SRC.match(new RegExp('class="([^" ]+)[^"]*"[^>]*id="' + id + '"')) || [])[1]).filter(Boolean));
   assert.ok(classes.size >= 7, 'anchor: the lock overlays\' classes (' + [...classes] + ')');
-  for(const c of [...classes, 'set-sheet-scrim']) assert.ok(layers.r.selectorText.includes('.' + c), '.' + c + ' is in the 100lvh list');
-  for(const x of sa) assert.match(x.r.selectorText, /fold-across/, 'every standalone rule here is upright-only: ' + x.r.selectorText);
-  assert.ok(!sa.some(x => /open-posture/.test(x.r.selectorText)), 'nothing for the open posture (not measured)');
+  for(const c of [...classes, 'set-sheet-scrim', 'routine-builder']) assert.ok(layers.r.selectorText.includes('.' + c), '.' + c + ' is in the 100lvh list'); // the routine builder also sets the lock (anyOverlayOpen)
+  for(const x of sa) assert.match(x.r.selectorText, /fold-across|open-posture/, 'every standalone rule here is a Duo rule: ' + x.r.selectorText);
+  // v3.930: the open posture collapses the same way under the lock (the owner's sideways photos: 587 locked, 669 unlocked).
+  const rail = sa.find(x => x.r.selectorText === 'body.open-posture .nav-pills:not([hidden])');
+  assert.ok(rail && rail.r.style.getPropertyValue('top') === '0px' && rail.r.style.getPropertyValue('height') === '100lvh', 'open: the rail runs 100lvh from the top');
+  const cog = sa.find(x => x.r.selectorText === 'body.open-posture .wrap > header .settings-cog');
+  assert.ok(cog && /100lvh/.test(cog.r.style.getPropertyValue('top')) && cog.r.style.getPropertyValue('bottom') === 'auto', 'open: the rail\'s cog is anchored from the top');
+  const openLayers = sa.find(x => /^body\.open-posture :is\(/.test(x.r.selectorText) && x.r.style.getPropertyValue('height') === '100lvh');
+  assert.ok(openLayers, 'open: the sheets\' layers are 100lvh');
+  for(const c of [...classes, 'set-sheet-scrim', 'routine-builder']) assert.ok(openLayers.r.selectorText.includes('.' + c), 'open: .' + c + ' is in the 100lvh list');
+  const openSheet = sa.find(x => x.r.selectorText === 'body.open-posture.scroll-locked .set-sheet');
+  assert.ok(openSheet && /100lvh - 100svh/.test(openSheet.r.style.getPropertyValue('bottom')), 'open: locked, the floating set sheet keeps its place');
+  const openAbove = sa.find(x => x.r.selectorText === 'body.open-posture.scroll-locked > :not(.wrap)');
+  assert.ok(openAbove && /safe-area-inset-bottom/.test(openAbove.r.style.getPropertyValue('--above-bar')) && !/nav-rail-h/.test(openAbove.r.style.getPropertyValue('--above-bar')), 'open: locked, --above-bar is the inset + 12px less the band (not the side rail\'s height)');
+  const openSizes = sa.find(x => x.r.selectorText === 'body.open-posture :is(.sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel)');
+  assert.ok(openSizes && /100lvh/.test(openSizes.r.style.getPropertyValue('max-height')), 'open: the sheets are sized in lvh, as their layers');
+  const wrap = sa.find(x => /^:root body\.open-posture:has\(.*\) \.wrap$/.test(x.r.selectorText));
+  assert.ok(wrap && wrap.r.style.getPropertyValue('height') === '100lvh', 'open: the two-page tab is 100lvh tall');
+  const finish = sa.find(x => x.r.selectorText === 'body.open-posture .finish-sheet > .sub-modal-sheet');
+  assert.ok(finish && /100lvh/.test(finish.r.style.getPropertyValue('height')), 'open: the finish sheet\'s height in lvh');
   const moves = R.filter(x => /scroll-locked/.test(x.r.selectorText || '') && /nav-pills/.test(x.r.selectorText) && (x.r.style.getPropertyValue('top') || x.r.style.getPropertyValue('bottom')));
   assert.deepStrictEqual(moves.map(x => x.r.selectorText), [], 'no scroll-locked rule moves the bar');
   const panel = sa.find(x => x.r.selectorText === 'body.fold-across .settings-modal .settings-panel');

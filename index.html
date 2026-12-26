@@ -2628,14 +2628,29 @@
      lvh, the bar and the sheets' layers sit in the same place locked or not; the
      bottom-anchored sheets paint the band under them; and the floating rows that
      sit --above-bar keep their place beside the bar under the lock. Standalone
-     only (as --fold-y): in a browser tab lvh leaves out the toolbars. Upright
-     only: the open posture hasn't been measured on the device. */
+     only (as --fold-y): in a browser tab lvh leaves out the toolbars. */
   @media (display-mode: standalone){
     body.fold-across .nav-pills:not([hidden]){top:calc(100lvh - var(--nav-rail-h, 84px)); bottom:auto;}
-    body.fold-across :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay){top:0; bottom:auto; height:100lvh;}
+    body.fold-across :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
     body.fold-across .settings-modal .settings-panel{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1), 0 30px 70px -18px rgba(var(--overlay-black-rgb),0.7), var(--rim);}
     body.fold-across .set-sheet{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1);}
     body.fold-across.scroll-locked > *{--above-bar:calc(var(--nav-rail-h, 84px) + 10px - (100lvh - 100svh));}
+    /* v3.930: the open posture too. The owner's sideways photos with Settings open
+       read innerHeight 587 under 100lvh 669, the rail ending at 587; unlocked, 669
+       to the foot: the same collapse. The rail runs the full lvh from the top, its
+       cog is anchored from the top, the sheets' layers are lvh tall, and the
+       floating set sheet and rows keep their place under the lock. */
+    body.open-posture .nav-pills:not([hidden]){top:0; bottom:auto; height:100lvh;}
+    body.open-posture .wrap > header .settings-cog{top:calc(100lvh - env(safe-area-inset-bottom, 0px) - 12px - 44px); bottom:auto;}
+    body.open-posture :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
+    body.open-posture.scroll-locked .set-sheet{bottom:calc(12px + env(safe-area-inset-bottom, 0px) - (100lvh - 100svh));}
+    /* Open, --above-bar is the inset + 12px (nothing sits at the foot; the rail is at the side). */
+    body.open-posture.scroll-locked > :not(.wrap){--above-bar:calc(env(safe-area-inset-bottom, 0px) + 12px - (100lvh - 100svh));} /* not .wrap: its panes size from --above-bar */
+    /* The sheets in those lvh layers are sized in lvh too (dvh follows the locked, shorter viewport). */
+    body.open-posture :is(.sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel){max-height:calc(100lvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));}
+    body.open-posture .finish-sheet > .sub-modal-sheet{height:calc(100lvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));}
+    /* And the two-page tab itself (it was 100dvh, which shrinks under the lock). */
+    :root body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap{height:100lvh;}
   }
   /* v3.307: settings' on/off rows are iOS switches — label on the left, switch
      on the right, a 44px row. Scoped to Settings; checkboxes elsewhere keep
@@ -8804,7 +8819,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.929';
+const APP_VERSION = '3.930';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11460,6 +11475,9 @@ const WHATS_NEW = {
   ]},
   '3.929': { headline: 'Every sheet is the bottom page on an upright foldable', points: [
     'Held upright, the coach, a lift\'s history, Search, More and the set sheet now open as the bottom page, full width and just below the fold, like Settings. The coach\'s message box and the set sheet\'s Save stay in view.',
+  ]},
+  '3.930': { headline: 'Sheets keep the unfolded page still too', points: [
+    'On an unfolded foldable opened from the home screen, opening Settings or another sheet no longer shortens the side rail or moves its buttons, and the strip under the sheet is painted.',
   ]},
 };
 
