@@ -11023,3 +11023,9 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - whatever pins UX-128/129's fold maths (grep `fold-across` in `test-*.js`).
 
 `test-learn-tab-card-order.js` must pass unchanged.
+
+### ENG-18: What's New shows a whole release bundle
+- **Status:** ready. Coordinator, 2026-12-26, found in review of the release-bundle rule (§4b).
+- **What:** `showWhatsNew` shows only the last five unseen entries (`unseen.slice(-5)`). A bundle of more than five changes hides the oldest. Show every unseen entry, newest first, in the existing sheet, scrolling, or collapse those past five under "And <n> more".
+- **Acceptance:** with eight unseen entries, all eight are reachable in the sheet. With three, nothing changes. A jsdom test calls the real `showWhatsNew`, with a sabotage check (restore `slice(-5)`, and the test fails).
+- **Depends:** none. It doesn't change stored data: `whats-new-last-seen` is written exactly as today.
