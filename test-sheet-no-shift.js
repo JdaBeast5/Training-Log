@@ -156,7 +156,7 @@ test('2: standalone, upright and open, the bar and every lock layer are placed i
   assert.deepStrictEqual(moves.map(x => x.r.selectorText), [], 'no scroll-locked rule moves the bar');
   const panel = sa.find(x => x.r.selectorText === 'body.fold-across .settings-modal .settings-panel');
   assert.ok(panel && /calc\(100lvh - 100svh\)/.test(panel.r.style.getPropertyValue('box-shadow')), 'the upright Settings sheet paints the band under it');
-  const above = sa.find(x => x.r.selectorText === 'body.fold-across.scroll-locked > *');
+  const above = sa.find(x => x.r.selectorText === 'body.fold-across.scroll-locked > :not(.wrap)'); // v3.932: not .wrap (its bottom pages size from --above-bar)
   assert.ok(above && /100lvh - 100svh/.test(above.r.style.getPropertyValue('--above-bar')), 'locked, the floating rows\' --above-bar follows the bar');
 });
 

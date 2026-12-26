@@ -10892,7 +10892,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Tests: `test-upright-sheets.js` (4: CSSOM; Chromium for the five sheets; the phone keeps 520/560; sabotage on a served copy without the coach height fails).
   - The harness's Duo shots are identical to UX-136. A contact sheet of the five upright sheets was sent. Review: no important findings.
 
-### UX-138: Upright pages for every split tab (Food, History, Care, Coach, Learn; Progress's lead) — M
+### UX-138: Upright pages for every split tab (Food, History, Care, Coach, Learn; Progress's lead) — M — **part 1 done (v3.932, PR #583); Progress is UX-138b**
 - **Problem:** upright, each tab is one long column. At rest, headers and controls sit on the fold, and only Today has pages, so it reads inconsistently once UX-131 ships.
 - **Owner's words:** as UX-137.
 - **Spec:**
@@ -10914,6 +10914,38 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Coach's composer bottom ≤ 463.5;
   - 402 and sideways are pixel-identical.
 - **Depends:** UX-130, UX-131, UX-136, UX-137. **Render first: yes.** Show `tools/design/foldable/device-review/all-pages/upright-*-now-vs-proposal.png`, plus a History-month-on-the-bottom and a Progress render (to make); the owner picks History's order. **Renders made (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/1-history-options.png` (option A: day on top, month on the bottom page, recommended; option B: month on top, day below) and `tools/design/foldable/device-review/renders-ux138-140/2-progress.png` (the lead on top, the dashboard below). **Owner's picks (2026-12-25, relayed by the coordinator):** History "Calendar bottom (Recommended)", which is option A, the selected day on top and the month on the bottom page; Progress "Yes, split it (Recommended)". **Status: ready.** **Status:** ready after the pick. It doesn't drop a feature or change stored data.
+- **Built, part 1, v3.932 (PR #583):** Food, History, Care, Coach and Learn upright as two pages. Progress's split is UX-138b, below.
+  - `isPagedLayout()` (unfolded, or `body.fold-across`) drives Learn's and Food's panes. `arrangeSplitsForPosture` gathers every split tab but Today, plus Learn, upright. `syncFoldAcross` re-arranges on the turn (gathering Learn, then the splits; unwinding in the other order) with `posture-snap`, keeping focus and the caret.
+  - `syncSplitTop()` measures `--split-top` from `syncFoldAcross`, `switchView`, a ResizeObserver on the header, date bar and banner rail, and the unlock (under a sheet, against the lock's offset).
+  - CSS:
+    - `.wrap` is 100dvh (100lvh standalone) as a flex column;
+    - the top page (`.split-primary`) is `calc(var(--fold-y, 50dvh) - 12px - var(--split-top))` and scrolls, with an 18px foot and a 24px fade;
+    - the bottom page starts at fold + 12 and scrolls, with the bar's room;
+    - a fixed `body::before` `--surface-1` sheet sits behind the top page, and the status scrim is `--surface-1`;
+    - the Coach composer sits at the top page's foot;
+    - History option A: the day on top, the month (44pt cells, its session rows) on the bottom page, the footer at its end; a tapped day scrolls the top page back to it.
+  - Found while building: a `.wrap > *{flex:none}` with a heavier `:has()` had stopped the tab shrinking, so the page scrolled as one. A test now pins that the document doesn't scroll and each page does.
+  - The reading place: across the upright turn of a paged tab, pages start at their tops (nothing is restored from the other layout); Today and Progress keep the original continuity. Keeping the place properly is UX-138c.
+  - Food upright: a typed search's results follow the field (above the keyboard), as on the phone.
+  - Tests: `test-upright-pages.js` (15, Chromium, real page):
+    - fold cycles for Food and Learn keep the phone order (sabotage: skip the move-back), and focus is kept;
+    - `--split-top` follows a tab switch, a taller date bar and a lock;
+    - a tapped day scrolls back, the month rows are styled, the hints stay;
+    - pages reset going upright; Today keeps its place and its lock offset;
+    - Food's results; the paged tabs at 669x869 dark and light: nothing on the band, the top page `--surface-1`, the gap the ground, Coach's composer on top, History's day over its month, the page itself not scrolling.
+  - Updated: `test-coach-header-button` (the new fixed sheet), `test-history-open-month` (upright copies of the month rows), `test-sheet-no-shift` (`.wrap` out of the locked `--above-bar`).
+  - Harness: `port-{food,history,care,coach,learn}`. The base fails check 4 on 7 of them; this branch is 24 ok, 0 FAIL. Sideways and Today are unchanged (History sideways differs only by the version digits).
+  - Review: 16 passes, every important finding fixed; the last found nothing.
+
+### UX-138b: Upright Progress: the lead on top, the dashboard below — M
+- **Why:** the rest of UX-138 (owner's pick: "Yes, split it (Recommended)").
+- **Spec:** as UX-138's Progress exception: `#progressLead` is the top page and the dashboard the bottom page. `isAppScroll`, the posture anchor and the jump rail learn the new scrollers, each with a test. Renders: `tools/design/foldable/device-review/renders-ux138-140/2-progress.png`; mock overrides in `mock-index.diff`.
+- **Depends:** UX-138 part 1. **Status:** ready.
+
+### UX-138c: Keep the reading place across the upright turn — S–M
+- **Why:** UX-138 part 1 starts a paged tab's pages at their tops when the Duo turns upright or back, rather than restore a place measured in the other layout. Sixteen review passes showed the restore needs its own design.
+- **Spec:** capture per page (the page last scrolled or tapped, at its own top), restore into the page that holds the anchor keeping the offset into a card, map back to the phone's reading line, handle a page that is itself a card, and leave Today, Progress and the open posture's continuity as they are.
+- **Status:** ready (no owner input needed).
 
 ### UX-139: Sideways, nothing crosses or clips at a page edge — S — **done (v3.931, PR #582)**
 - **Problem:** Progress's jump-rail strip spans both pages, the fold and the clock column. The lift chips and Food's action row are cut at 464. Right-page text is flush at 487.5. The left page's chevrons touch 463. Learn scrolls 2px sideways on Masterclass.

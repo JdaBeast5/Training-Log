@@ -170,7 +170,9 @@ test('6. CSSOM: 44 px cells and no hint on the left page, unfolded only', (asser
   assert.ok(row && row.style.getPropertyValue('min-height') === '44px');
   const base = top.find(r => r.selectorText === '.calendar-cell');
   assert.match(base.style.getPropertyValue('aspect-ratio'), /^1( \/ 1)?$/);
-  assert.ok(!top.some(r => /historyMonthSessions|history-month-(row|sessions)/.test(r.selectorText)), 'nothing outside the open block');
+  // v3.932 (UX-138): upright on the Duo the month's rows show too, under body.fold-across; the phone still has none.
+  assert.ok(!top.some(r => /historyMonthSessions|history-month-(row|sessions)/.test(r.selectorText) && !/^body\.fold-across /.test(r.selectorText)), 'nothing outside the open block but the upright (fold-across) copies');
+  assert.ok(top.some(r => r.selectorText === 'body.fold-across .history-month-row'), 'the upright row rule');
 });
 
 run();
