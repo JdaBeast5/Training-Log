@@ -72,7 +72,8 @@ const FIXED_ALLOWED = {
   'compact day header (only once scrolled past the title)': ['.sticky-day-header'],
   'backdating jump-back (only while backdating)': ['.today-fab'],
   // v3.925 (UX-130): #foldProbe is an invisible, zero-width measuring box for the fold (foldY()).
-  'page-level, not a control': ['#foldProbe', 'body.scroll-locked', 'body.gym-mode::after', 'body.gym-finishing::after'],
+  // v3.932 (UX-138): upright, the split tabs' top-page sheet (behind the content, untappable).
+  'page-level, not a control': ['body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary)::before', '#foldProbe', 'body.scroll-locked', 'body.gym-mode::after', 'body.gym-finishing::after'],
   // 2026-12-01 (v3.717, UX-92): Diagnostics' crease guide, drawn for 10 s on request, pointer-events:none.
   // 2026-12-25 (v3.919, UX-127): and the paint test's layer, the same way.
   'diagnostic overlay (10 s, untappable)': ['.crease-guide', '.paint-test-layer'],

@@ -588,6 +588,8 @@ function buildDuoStates(){
   both(th => `port-today-${th}-duo`, { view: 'today', ...port });
   both(th => `port-rest-${th}-duo`, { view: 'today', rest: true, ...port });
   both(th => `port-settings-${th}-duo`, { view: 'today', settings: true, ...port }); // v3.923 (UX-129): the bottom page
+  // v3.932 (UX-138): the split tabs upright, as two pages (the day on top on History).
+  for(const [name, view] of [['food', 'log'], ['history', 'history'], ['care', 'care'], ['coach', 'coach'], ['learn', 'learn']]) both(th => `port-${name}-${th}-duo`, { view, ...port });
   return states;
 }
 

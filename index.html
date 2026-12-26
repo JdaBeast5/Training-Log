@@ -2621,6 +2621,43 @@
   }
   body.fold-across .coach-fab-panel{height:calc(100% - var(--fold-y, 50%) - 12px); min-height:0;}
   body.fold-across .set-sheet .set-sheet-save{position:sticky; bottom:0;}
+  /* v3.932 (UX-138): upright on the Duo, every split tab but Today is two pages, as
+     the open screen is two side by side: its first page (the left page unfolded) is
+     the top page, a --surface-1 sheet from the screen's top to 12px above the fold,
+     scrolling on its own; the rest (the right page) is the bottom page, from 12px
+     under the fold, scrolling on its own, with the tab bar's room at its end.
+     arrangeSplitsForPosture gathers the pages (isPagedLayout); --split-top, where
+     the tab starts under its header, is syncFoldAcross's. History puts the day on
+     top and the month on the bottom page (owner's pick, option A). */
+  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary){padding-bottom:0;}
+  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap{height:100dvh; display:flex; flex-direction:column; padding-bottom:0;}
+  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap > :not(.posture-split){flex:none;} /* not the tabs: the showing one fills the rest (a heavier :has() would outrank its flex) */
+  body.fold-across .wrap > .posture-split:not(#todayView):not([style*="none"]):has(> .split-secondary){flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; margin:0; padding:0;}
+  body.fold-across .wrap > .posture-split:not(#todayView) > .split-primary:not([hidden]){flex:none; height:calc(var(--fold-y, 50dvh) - 12px - var(--split-top, 200px)); overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; margin:0 -12px; padding:0 12px 18px; border:0;
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 24px), transparent); mask-image:linear-gradient(#000 calc(100% - 24px), transparent);}
+  body.fold-across .wrap > .posture-split:not(#todayView) > .split-secondary{display:block; flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior-y:contain; margin:24px -12px 0; padding:12px 12px calc(var(--above-bar) + 16px);}
+  body.fold-across .wrap > .posture-split:not(#todayView) > .split-secondary > *{margin-left:0; margin-right:0;}
+  body.fold-across .wrap > .posture-split:not(#todayView) > .split-secondary > :first-child{border-top:0; margin-top:0; padding-top:0;}
+  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary)::before{content:''; position:fixed; z-index:-1; left:0; right:0; top:0; height:calc(var(--fold-y, 50dvh) - 12px); background:var(--surface-1); border-radius:0 0 var(--radius-card) var(--radius-card); pointer-events:none;}
+  body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .status-scrim:not([hidden]){background:var(--surface-1);}
+  /* Coach: the conversation fills the top page and its composer sits at its foot. */
+  body.fold-across #coachView > .split-primary:not([hidden]){display:flex; flex-direction:column;}
+  body.fold-across #coachView > .split-primary > .coach-chat-log{flex:1 1 auto; min-height:0; max-height:none;}
+  body.fold-across #coachView > .split-primary > :is(.coach-chat-input-row, #coachChatClear){flex:none;}
+  /* History, option A: the selected day is the top page, the month (compact, 44pt days) the bottom page. */
+  body.fold-across .wrap > #historyView.posture-split > .split-secondary{order:-1; flex:none; height:calc(var(--fold-y, 50dvh) - 12px - var(--split-top, 200px)); margin:0 -12px; padding:0 12px 18px;
+    -webkit-mask-image:linear-gradient(#000 calc(100% - 24px), transparent); mask-image:linear-gradient(#000 calc(100% - 24px), transparent);}
+  body.fold-across .wrap > #historyView.posture-split > .split-primary:not([hidden]){order:0; flex:1 1 auto; height:auto; margin:24px -12px 0; padding:12px 12px calc(var(--above-bar) + 16px); -webkit-mask-image:none; mask-image:none;}
+  body.fold-across #historyView .history-day-card:not([hidden]){display:block;}
+  body.fold-across #historyView > .split-primary .history-hint{display:none;} /* the calendar's key only (its rows are the day, on the top page) */
+  body.fold-across #historyHeatmapGrid .calendar-cell{aspect-ratio:auto; width:44px; height:44px; justify-self:center;}
+  /* The month's sessions under it, as unfolded (UX-88). */
+  body.fold-across #historyHeatmapGrid .calendar-cell:not(.plate-block){border-radius:22px;}
+  body.fold-across .history-month-sessions:not([hidden]){display:block; margin-top:12px;}
+  body.fold-across .history-month-row{display:flex; align-items:center; gap:12px; width:100%; min-height:44px; padding:0;
+    background:none; border:none; border-bottom:1px solid var(--line-soft); border-radius:0;
+    color:var(--text); font:inherit; font-size:14px; text-align:left; cursor:pointer;}
+  body.fold-across .history-month-row.is-shown{color:var(--plate-blue); font-weight:600;}
   /* v3.928 (UX-136): opening a sheet moves nothing behind it. Upright on the Duo,
      iOS's fixed layer is the large viewport (lvh: 951) until body.scroll-locked
      pins the page, then the small one (svh: 869): the bottom:0 tab bar jumped up
@@ -2634,7 +2671,7 @@
     body.fold-across :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
     body.fold-across .settings-modal .settings-panel{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1), 0 30px 70px -18px rgba(var(--overlay-black-rgb),0.7), var(--rim);}
     body.fold-across .set-sheet{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1);}
-    body.fold-across.scroll-locked > *{--above-bar:calc(var(--nav-rail-h, 84px) + 10px - (100lvh - 100svh));}
+    body.fold-across.scroll-locked > :not(.wrap){--above-bar:calc(var(--nav-rail-h, 84px) + 10px - (100lvh - 100svh));} /* v3.932: not .wrap, whose bottom pages size from it (UX-138) */
     /* v3.930: the open posture too. The owner's sideways photos with Settings open
        read innerHeight 587 under 100lvh 669, the rail ending at 587; unlocked, 669
        to the foot: the same collapse. The rail runs the full lvh from the top, its
@@ -2645,6 +2682,8 @@
     body.open-posture :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
     body.open-posture.scroll-locked .set-sheet{bottom:calc(12px + env(safe-area-inset-bottom, 0px) - (100lvh - 100svh));}
     /* Open, --above-bar is the inset + 12px (nothing sits at the foot; the rail is at the side). */
+    /* v3.932 (UX-138): the upright two-page tab is lvh tall too (dvh shrinks under the lock). */
+    body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap{height:100lvh;}
     body.open-posture.scroll-locked > :not(.wrap){--above-bar:calc(env(safe-area-inset-bottom, 0px) + 12px - (100lvh - 100svh));} /* not .wrap: its panes size from --above-bar */
     /* The sheets in those lvh layers are sized in lvh too (dvh follows the locked, shorter viewport). */
     body.open-posture :is(.sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel){max-height:calc(100lvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));}
@@ -8843,7 +8882,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.931';
+const APP_VERSION = '3.932';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11505,6 +11544,9 @@ const WHATS_NEW = {
   ]},
   '3.931': { headline: 'Nothing sits on the fold of an unfolded foldable', points: [
     'Unfolded, each page now keeps clear of the fold, Progress\'s section bar and headings stay on the left page, and a row of chips that scrolls fades out at the page\'s edge instead of being cut off.',
+  ]},
+  '3.932': { headline: 'Two pages on every tab of an upright foldable', points: [
+    'Held upright, Food, History, Care, Coach and Learn are now two pages, like Today: the top page above the fold and the rest below it, each scrolling on its own. On History the selected day is on top and the month below.',
   ]},
 };
 
@@ -19568,7 +19610,7 @@ function arrangeLearnForPosture(){
   if(!view || !search || !indexList || !recent) return;
   const lib = search.closest('.card'), index = indexList.closest('.card');
   let pane = document.getElementById('learnNavPane');
-  if(isOpenPosture()){
+  if(typeof isPagedLayout === 'function' ? isPagedLayout() : isOpenPosture()){ // v3.932 (UX-138): upright too
     if(!pane){
       pane = document.createElement('div');
       pane.id = 'learnNavPane';
@@ -19596,7 +19638,7 @@ function arrangeFoodForPosture(){
   const nodes = FOOD_ADD_IDS.map(id => document.getElementById(id));
   if(!view || nodes.some(n => !n)) return;
   let pane = document.getElementById('foodAddPane');
-  if(isOpenPosture()){
+  if(typeof isPagedLayout === 'function' ? isPagedLayout() : isOpenPosture()){ // v3.932 (UX-138): upright too
     if(!pane){
       pane = document.createElement('div');
       pane.id = 'foodAddPane';
@@ -19610,6 +19652,8 @@ function arrangeFoodForPosture(){
     // pane takes them from there, never from under the field.
     if(typeof placeFoodResults === 'function') placeFoodResults(true);
     nodes.forEach(n => { if(!n._home){ n._home = document.createComment('home:' + n.id); n.before(n._home); } pane.appendChild(n); });
+    // v3.932 (UX-138): upright (not unfolded), a search already typed shows under the field, as on the phone.
+    if(!isOpenPosture() && typeof placeFoodResults === 'function' && placeFoodResults() === 'up' && typeof renderFoodItems === 'function') renderFoodItems();
     // v3.897 (UXR-3): the phone leads with Add a food; unfolded, the left page keeps its own order,
     // Eaten and then Photo, Barcode and Describe (with what they open), so they go back after Eaten.
     const save = document.getElementById('saveMealWrap');
@@ -19620,6 +19664,7 @@ function arrangeFoodForPosture(){
       rest.forEach(n => { if(!n._home){ n._home = document.createComment('home:' + n.id); n.before(n._home); } at.after(n); at = n; });
     }
   } else if(pane){
+    if(typeof placeFoodResults === 'function') placeFoodResults(true); // v3.932 (UX-138): the results and their filter home first
     nodes.forEach(n => { if(n._home) n._home.after(n); });
     ['foodAddRule', 'foodQuickAdd', 'foodAiDisclosure', 'describeFoodForm', 'recipeFinderForm', 'photoLogInput', 'photoLogResult',
       'mealSuggestions', 'barcodeResult', 'describeFoodResult', 'recipeFinderResult'].forEach(id => { const n = document.getElementById(id); if(n && n._home) n._home.after(n); });
@@ -19639,10 +19684,16 @@ function placeFoodResults(home){
   if(!items || !slot) return;
   const moving = [toggle, items].filter(Boolean);
   moving.forEach(n => { if(!n._libHome){ n._libHome = document.createComment('home:' + n.id + '-library'); n.before(n._libHome); } });
-  const open = typeof isOpenPosture === 'function' && isOpenPosture();
+  const open = typeof isOpenPosture === 'function' && isOpenPosture(); // upright (UX-138) they follow the field as on the phone, above the keyboard
   const up = !home && !open && typeof currentSearchTerm !== 'undefined' && !!currentSearchTerm;
   if(up && !items._underField){ items._underField = true; slot.after(...moving); return 'up'; }
-  if(!up && items._underField && (home || !open)){ items._underField = false; moving.forEach(n => n._libHome.after(n)); }
+  if(!up && items._underField && (home || !open)){
+    items._underField = false;
+    // v3.932 (UX-138): upright the library list lives in the add pane, after its categories.
+    const pane = document.getElementById('foodAddPane'), cats = document.getElementById('foodCats');
+    if(!home && pane && cats && pane.contains(cats)){ if(toggle) toggle._libHome.after(toggle); cats.after(items); }
+    else moving.forEach(n => n._libHome.after(n));
+  }
 }
 // v3.794 (UX-110): unfolded, a split tab's two pages scroll as siblings. Every
 // node of the tab but its .split-primary (cards, and the marker comments other
@@ -19676,13 +19727,18 @@ function placeTodaySessionList(){
 }
 function arrangeSplitsForPosture(){
   const open = isOpenPosture();
+  // v3.932 (UX-138): upright on the Duo, every split tab but Today (its cover is
+  // already two pages, UX-131) is two pages too, top and bottom; so is Learn, whose
+  // nav pane is its .split-primary (unfolded, Learn keeps its one scroller).
+  const upright = !open && document.body.classList.contains('fold-across');
   placeTodaySessionList(); // folding: home first, before the right page's nodes go back
-  for(const id of SPLIT_VIEW_IDS){
+  for(const id of [...SPLIT_VIEW_IDS, 'learnView']){
     const view = document.getElementById(id);
     const primary = view && view.querySelector(':scope > .split-primary');
     if(!primary) continue;
     let secondary = view.querySelector(':scope > .split-secondary');
-    if(open){
+    const paged = id === 'learnView' ? upright : (open || (upright && id !== 'todayView'));
+    if(paged){
       if(!secondary){ secondary = document.createElement('div'); secondary.className = 'split-secondary'; view.appendChild(secondary); }
       let before = true;
       for(const node of [...view.childNodes]){
@@ -36960,6 +37016,11 @@ const OPEN_POSTURE_QUERY = '(min-width:760px) and (min-height:560px), (horizonta
 function isOpenPosture(){
   return !!(window.matchMedia && window.matchMedia(OPEN_POSTURE_QUERY).matches);
 }
+// v3.932 (UX-138): two pages, unfolded (side by side) or upright on the Duo (top and
+// bottom, body.fold-across): the split tabs gather their pages either way.
+function isPagedLayout(){
+  return isOpenPosture() || !!(document.body && document.body.classList.contains('fold-across'));
+}
 
 // v3.760 (UX-85): folding keeps your place. On a posture change, before the
 // other change handlers move anything (Learn's panes, the footer, the detail
@@ -36991,7 +37052,7 @@ function restorePostureState(st){
     el.classList.add('active'); // re-docked, never closed by a fold
     for(const [id, v] of sh.values){ const f = document.getElementById(id); if(f && f.value !== v) f.value = v; }
   }
-  if(st.historyDay && isOpenPosture() && typeof showHistoryDayPane === 'function') showHistoryDayPane(st.historyDay);
+  if(st.historyDay && (typeof isPagedLayout === 'function' ? isPagedLayout() : isOpenPosture()) && typeof showHistoryDayPane === 'function') showHistoryDayPane(st.historyDay);
   const f = st.field && document.getElementById(st.field.id);
   if(f && f.isConnected){
     if(f.value !== st.field.value) f.value = st.field.value;
@@ -51912,11 +51973,62 @@ function foldY(){
   const h = probe ? probe.getBoundingClientRect().height : 0;
   return h > 0 ? h : window.innerHeight / 2;
 }
+// v3.932 (UX-138): upright, a split tab's top page ends 12px above the fold, so its
+// height starts under the tab's header: where the showing split tab begins (Food's
+// date bar makes its header taller), written only when it changes; under a sheet's lock
+// against the lock's offset (UX-136). syncFoldAcross, switchView and the unlock call it.
+function syncSplitTop(){
+  const body = document.body;
+  if(!body || !body.classList.contains('fold-across')) return;
+  const v = [...document.querySelectorAll('.wrap > .posture-split')].find(x => x.style.display !== 'none' && x.querySelector(':scope > .split-secondary'));
+  if(!v) return;
+  // Under a sheet's lock the page is position:fixed at top:-scrollY and scrollY reads 0: its offset stands in.
+  const y = body.classList.contains('scroll-locked') ? (-parseFloat(body.style.top) || 0) : window.scrollY;
+  const t = Math.round(v.getBoundingClientRect().top + y) + 'px';
+  if(body.style.getPropertyValue('--split-top') !== t) body.style.setProperty('--split-top', t);
+}
+(function watchSplitTop(){
+  if(typeof ResizeObserver === 'undefined') return;
+  const ro = new ResizeObserver(() => { if(typeof syncSplitTop === 'function') syncSplitTop(); });
+  const watch = () => ['.wrap > header', '#logDateBar', '#appBannerRail'].forEach(sel => { const el = document.querySelector(sel); if(el) ro.observe(el, {box: 'border-box'}); });
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else setTimeout(watch, 0);
+})();
 const FOLD_ACROSS_QUERY = '(min-width:560px) and (max-width:759px) and (min-height:860px) and (max-height:1000px), (vertical-viewport-segments: 2)';
 function syncFoldAcross(){
   const body = document.body, card = document.getElementById('upNext');
   const on = !!(window.matchMedia && window.matchMedia(FOLD_ACROSS_QUERY).matches);
   body.classList.toggle('fold-across', on);
+  // v3.932 (UX-138): turning upright or back, the split tabs gather or return their pages.
+  const was = syncFoldAcross.arranged || false;
+  if(was !== on && typeof arrangeSplitsForPosture === 'function'){
+    syncFoldAcross.arranged = on;
+    // As wirePostureStateKeep does for the open posture: nothing animates while the
+    // pages move, and focus, the caret and the reading place come back after.
+    const root = document.documentElement;
+    root.classList.add('posture-snap');
+    requestAnimationFrame(() => { void root.offsetWidth; root.classList.remove('posture-snap'); });
+    const kept = typeof capturePostureState === 'function' ? capturePostureState() : null;
+    // Learn's pane is its .split-primary: built before the split gathers, removed after it unwinds.
+    if(on){ arrangeLearnForPosture(); arrangeSplitsForPosture(); }
+    else { arrangeSplitsForPosture(); arrangeLearnForPosture(); }
+    arrangeFoodForPosture();
+    // A paged tab's pages start at their tops, and a sheet's lock drops its offset measured
+    // in the other layout. Today and Progress aren't paged upright: they keep their place.
+    const shown = [...document.querySelectorAll('.wrap > .posture-split')].find(v => v.style.display !== 'none');
+    if(shown && shown.id !== 'todayView' && (shown.id !== 'learnView' || on || was)){
+      for(const el of document.querySelectorAll('.posture-split, .posture-split > .split-primary, .posture-split > .split-secondary')) el.scrollTop = 0;
+      if(body.classList.contains('scroll-locked')){ try{ scrollLockY = 0; body.style.top = '0px'; }catch(e){} }
+    }
+    if(kept) requestAnimationFrame(() => restorePostureState(kept));
+    if(typeof syncAppFooter === 'function') syncAppFooter();
+    if(typeof renderHistoryMonthSessions === 'function') renderHistoryMonthSessions();
+    // History's top page is the day: the one it last showed, else the latest logged (as renderHistory picks).
+    if(on && typeof showHistoryDayPane === 'function' && typeof _historyDayMap !== 'undefined' && _historyDayMap){
+      const c = document.getElementById('historyDayCard');
+      showHistoryDayPane(c && c.dataset.date && _historyDayMap[c.dataset.date] ? c.dataset.date : (Object.keys(_historyDayMap).sort().pop() || ''));
+    }
+  }
+  if(typeof syncSplitTop === 'function') syncSplitTop();
   if(!card) return;
   // v3.925 (UX-130): an open sheet pins the page (body.scroll-locked: position:fixed
   // at top:-scrollY, and window.scrollY reads 0), and iOS then reports another
@@ -52054,6 +52166,8 @@ function switchView(active, opts){
   // simply arriving. 'instant' is explicit because 'auto' resolves to the
   // inherited smooth behaviour rather than overriding it.
   if(scrollToTop) scrollAppToTop('instant');
+  if(typeof syncSplitTop === 'function') requestAnimationFrame(syncSplitTop); // v3.932 (UX-138): this tab's header height
+  try{ document.dispatchEvent(new Event('app-view-shown')); }catch(e){} // v3.932 (UX-138): the reading place is re-captured for the tab now showing
 }
 
 // --- Background scroll lock -------------------------------------------
@@ -52284,6 +52398,7 @@ function syncScrollLock(){
   } else {
     body.classList.remove('scroll-locked');
     body.style.top = '';
+    if(typeof syncSplitTop === 'function') requestAnimationFrame(syncSplitTop); // v3.932 (UX-138): a header change made under the sheet
     // Restore instantly for the same reason switchView does — the user never
     // asked to travel, they just closed a sheet.
     try{ window.scrollTo({top:scrollLockY, left:0, behavior:'instant'}); }
@@ -52622,7 +52737,7 @@ function renderHistoryHeatmapMonth(){
 function renderHistoryMonthSessions(){
   const box = document.getElementById('historyMonthSessions');
   if(!box) return;
-  if(!isOpenPosture() || !_historyDayMap || historyHeatmapViewYear == null){
+  if(!(typeof isPagedLayout === 'function' ? isPagedLayout() : isOpenPosture()) || !_historyDayMap || historyHeatmapViewYear == null){ // v3.932 (UX-138): upright too
     box.innerHTML = '';
     box.hidden = true;
     return;
@@ -52670,7 +52785,14 @@ document.getElementById('historyHeatmapNextMonth').addEventListener('click', ()=
 // still has other matches).
 async function jumpToHistoryDay(dateKey){
   // v3.500: on an open foldable the day opens in the right pane instead.
-  if(showHistoryDayPane(dateKey)) return;
+  if(showHistoryDayPane(dateKey)){
+    // v3.932 (UX-138): upright the day is the top page, which may be scrolled to the records below it: back to the day.
+    if(!isOpenPosture()){
+      const top = document.querySelector('#historyView > .split-secondary'), card = document.getElementById('historyDayCard');
+      if(top && card) top.scrollTop += card.getBoundingClientRect().top - top.getBoundingClientRect().top - 12;
+    }
+    return;
+  }
   // v3.833 (owner, "Widen range"): the tap registers on the calendar, and a day older
   // than the list's date range widens the range just enough, re-rendering the list
   // through its own path, before scrolling to that day's card.
@@ -52720,7 +52842,7 @@ function markHistoryShownDate(dateKey){
 // back to scrolling the list.
 function showHistoryDayPane(dateKey){
   const card = document.getElementById('historyDayCard');
-  if(!card || !isOpenPosture() || !_historyDayMap || !_historyDayMap[dateKey]) return false;
+  if(!card || !(typeof isPagedLayout === 'function' ? isPagedLayout() : isOpenPosture()) || !_historyDayMap || !_historyDayMap[dateKey]) return false; // v3.932 (UX-138): upright, the day is the top page
   document.getElementById('historyDayTitle').textContent = fmtDayLabel(dateKey);
   document.getElementById('historyDayBody').innerHTML = buildHistoryDayCardHtml(dateKey);
   card.hidden = false;
@@ -52857,6 +52979,11 @@ function appScrollerOf(el){
   return window;
 }
 
+// v3.932 (UX-138): upright on the Duo with a two-page tab showing (not Today, not Progress).
+function uprightPaged(){
+  return !!(document.body && document.body.classList.contains('fold-across'))
+    && [...document.querySelectorAll('.wrap > .posture-split')].some(v => v.style.display !== 'none' && v.querySelector(':scope > .split-secondary'));
+}
 (function wirePostureContinuity(){
   let anchor = null;
   let anchorWidth = window.innerWidth;
@@ -52880,6 +53007,10 @@ function appScrollerOf(el){
     // event from the reflow can arrive first): measuring now would replace
     // the pre-fold anchor with a post-fold one and restore nothing.
     if(Math.abs(window.innerWidth - anchorWidth) >= POSTURE_WIDTH_DELTA) return;
+    // v3.932 (UX-138): upright, a paged tab's two pages scroll on their own and the
+    // header's line is above both, so no place is captured there (a follow-up card
+    // keeps it properly). Today and Progress aren't paged upright: as before.
+    if(typeof uprightPaged === 'function' && uprightPaged()){ anchor = null; return; }
     const view = VIEW_KEYS.map(k=> document.getElementById(k + 'View')).find(v=> v && v.style.display !== 'none');
     if(!view) return;
     anchor = findPostureAnchor(view, readingLine(view));
@@ -52894,17 +53025,32 @@ function appScrollerOf(el){
   // scroll by themselves there (captured, since element scrolls don't bubble).
   document.addEventListener('scroll', (e)=>{ if(isAppScroll(e.target)) scheduleCapture(120); }, {passive:true, capture:true});
   document.addEventListener('pointerup', ()=> scheduleCapture(450), {passive:true});
+  document.addEventListener('app-view-shown', ()=> scheduleCapture(0)); // v3.932 (UX-138): a fresh place after a tab switch
 
   window.addEventListener('resize', ()=>{
     if(Math.abs(window.innerWidth - anchorWidth) < POSTURE_WIDTH_DELTA) return;
     const saved = anchor;
+    const wasPaged = typeof uprightPaged === 'function' && uprightPaged();
     clearTimeout(captureTimer);
     cancelAnimationFrame(restoreFrame);
     restoreFrame = requestAnimationFrame(()=>{
       // An open sheet holds the page in place itself (body.scroll-locked) and
       // restores its own offset on close; moving the page under it would
       // fight that.
-      if(saved && saved.el.isConnected && !document.body.classList.contains('scroll-locked')){
+      // v3.932 (UX-138): across the upright turn of a paged tab (either way), nothing is
+      // restored: its pages, or the phone, start at their tops rather than at a place
+      // measured in the other layout.
+      const paged = wasPaged || (typeof uprightPaged === 'function' && uprightPaged());
+      if(paged){
+        if(!document.body.classList.contains('scroll-locked')) scrollAppToTop('instant');
+        else {
+          // Under a sheet: the panes (the lock doesn't hold them), and the lock's own offset,
+          // measured in the other layout, goes too, so the tab isn't drawn off-screen behind it.
+          for(const el of document.querySelectorAll('.posture-split, .posture-split > .split-primary, .posture-split > .split-secondary')) el.scrollTop = 0;
+          try{ scrollLockY = 0; document.body.style.top = '0px'; }catch(e){}
+        }
+      }
+      if(saved && !paged && saved.el.isConnected && !document.body.classList.contains('scroll-locked')){
         const r = saved.el.getBoundingClientRect();
         // Instant: html{scroll-behavior:smooth} would otherwise glide there,
         // and the point is that you never see the page move.
@@ -62636,12 +62782,15 @@ function syncAppFooter(){
   const footer = document.getElementById('appFooter');
   if(!footer) return;
   if(!footer._home){ footer._home = document.createComment('home:appFooter'); footer.before(footer._home); }
-  const view = typeof isOpenPosture === 'function' && isOpenPosture()
+  const open = typeof isOpenPosture === 'function' && isOpenPosture();
+  const view = open || document.body.classList.contains('fold-across') // v3.932 (UX-138): upright, the bottom page
     ? [...document.querySelectorAll('.wrap > .posture-split')].find(v => v.style.display !== 'none' && !v.classList.contains('view-exit'))
     : null;
-  // v3.794 (UX-110): the right page is the tab's .split-secondary where there is one.
-  const host = view && (view.querySelector(':scope > .split-secondary') || view);
-  if(host){ if(host.lastElementChild !== footer) host.appendChild(footer); }
+  // v3.794 (UX-110): the right page is the tab's .split-secondary where there is one (upright, only there).
+  const host = view && (view.querySelector(':scope > .split-secondary') || (open ? view : null));
+  // Upright, History's bottom page is the month (option A: the day is on top).
+  const target = host && !open && view.id === 'historyView' ? view.querySelector(':scope > .split-primary') : host;
+  if(target){ if(target.lastElementChild !== footer) target.appendChild(footer); }
   else if(footer.previousSibling !== footer._home) footer._home.after(footer);
 }
 (function watchAppFooterPosture(){
