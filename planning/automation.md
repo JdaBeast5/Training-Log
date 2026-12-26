@@ -210,7 +210,7 @@ The owner: "I don't think users would appreciate having to get a bunch of update
   - for each foldable item, adds a device check line written by the foldable session: posture, Paint test on or off, and what the owner should see (Chromium can't reproduce iOS's viewport behaviour).
 
   Merging it is the only thing that makes the bundle live.
-- **Hotfixes**, only for data at risk or logging broken, and only with the owner's own yes each time:
+- **Hotfixes**, only for data at risk, logging broken, or the app unusable on a device the owner uses (for example the Duo's tab bar out of reach; owner: "Yes, count it (Recommended)"), and only with the owner's own yes each time:
   - A branch `claude/hotfix-<id>` from `Branch-1`, with a PR into `Branch-1`.
   - It takes the next version above `release-next`'s.
   - Once it merges, `Branch-1` is merged into `release-next`. Version lines resolve to the higher version, and both What's New entries stay.

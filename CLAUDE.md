@@ -40,7 +40,7 @@
 - **Release bundles (owner, 2026-12-26):** users get updates in bundles, at most twice a week, not one per change.
   - Every PR (auto and planning) targets `release-next`, which deploys nothing.
   - A release PR, `release-next` → `Branch-1`, ships the bundle when the owner merges it.
-  - Hotfixes go straight to `Branch-1`, only for data at risk or logging broken, and only with the owner's yes each time.
+  - Hotfixes go straight to `Branch-1`, only for data at risk, logging broken, or the app unusable on the owner's device, and only with the owner's yes each time.
   - Details: `planning/automation.md` §4b.
 - **Planning changes** (`planning/`, `.claude/agents/`, `PRODUCT.md`) go as `claude/planning-*` PRs.
 - **The plan of record:**
