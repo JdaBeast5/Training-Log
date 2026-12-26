@@ -37,6 +37,11 @@
 - **The build loop:** a dedicated builder session runs three times a day (7:17, 13:17 and 20:17 America/New_York). It builds ready backlog items back to back (owner, 2026-11-09): one PR per item, each stacked on the previous one and merged in order, skipping anything that needs the owner (`planning/automation.md` §4a).
   - `planning/automation.md` is its single rulebook, and wins over `.claude/agents/build-automator.md` on loop rules.
   - Don't run work in the builder's checkout, and don't open competing `claude/auto-*` branches.
+- **Release bundles (owner, 2026-12-26):** users get updates in bundles, at most twice a week, not one per change.
+  - Every PR (auto and planning) targets `release-next`, which deploys nothing.
+  - A release PR, `release-next` → `Branch-1`, ships the bundle when the owner merges it.
+  - Hotfixes go straight to `Branch-1`, only for data at risk or logging broken, and only with the owner's yes each time.
+  - Details: `planning/automation.md` §4b.
 - **Planning changes** (`planning/`, `.claude/agents/`, `PRODUCT.md`) go as `claude/planning-*` PRs.
 - **The plan of record:**
   - `planning/roadmap.md` (the unified build sequence);

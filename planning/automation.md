@@ -196,6 +196,24 @@ The owner asked for ready items to be built back to back instead of one PR at a 
 - **Merge order.** The owner merges oldest first. If a later PR is merged first, it carries the earlier ones with it. That's fine: each has its own commit and can be reverted on its own.
 - **Run report.** One `PR READY:` line per PR, in merge order, then the `needs-owner` questions, each with its recommendation.
 
+## 4b. Release bundles (owner, 2026-12-26)
+
+The owner: "I don't think users would appreciate having to get a bunch of updates all day long, but rather once a week or a couple times a week … like big packages". His picks: "Twice a week (Recommended)" and "Allow hotfixes (Recommended)". Where this section and §1, §4 or §4a differ, this section wins.
+
+- **The holding branch is `release-next`.** It starts as a copy of `Branch-1`. Every auto-PR and every `claude/planning-*` PR targets `release-next`, not `Branch-1`. The owner still reviews and merges each one, but merging into `release-next` deploys nothing.
+- **Runs read their instructions from `origin/release-next`.** Read `planning/` there, and catch up from it. "Done" (§1.8) means merged into `release-next`. Each item still gets its own version bump, test, sabotage check and What's New entry. Users see the bundle as one update, and What's New lists every entry since the version they last saw.
+- **A release is one PR, `release-next` → `Branch-1`,** titled `Release v<x>: <n> changes`. The coordinator opens it when a bundle is worth shipping: a finished set of related items, or about five or more changes. It goes out no more than twice a week, normally Tuesday and Friday. Before the owner merges, the coordinator:
+  - runs `check.sh` on its head;
+  - attaches a contact sheet (`tools/visual/harness.js --base <last release commit>`);
+  - writes a plain list of what users will see.
+
+  Merging it is the only thing that makes the bundle live.
+- **Hotfixes**, only for data at risk or logging broken, and only with the owner's own yes each time:
+  - A branch `claude/hotfix-<id>` from `Branch-1`, with a PR into `Branch-1`.
+  - It takes the next version above `release-next`'s.
+  - Once it merges, `Branch-1` is merged into `release-next`. Version lines resolve to the higher version, and both What's New entries stay.
+- **Nothing else goes straight to `Branch-1`.** Never push to `release-next` either: it changes only through PRs, like `Branch-1`.
+
 ## 5. Stop conditions and the build log
 
 ### 5.1 When a run stops
