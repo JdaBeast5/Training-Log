@@ -196,6 +196,27 @@ The owner asked for ready items to be built back to back instead of one PR at a 
 - **Merge order.** The owner merges oldest first. If a later PR is merged first, it carries the earlier ones with it. That's fine: each has its own commit and can be reverted on its own.
 - **Run report.** One `PR READY:` line per PR, in merge order, then the `needs-owner` questions, each with its recommendation.
 
+## 4b. Release bundles (owner, 2026-12-26)
+
+The owner: "I don't think users would appreciate having to get a bunch of updates all day long, but rather once a week or a couple times a week … like big packages". His picks: "Twice a week (Recommended)" and "Allow hotfixes (Recommended)". Where this section and §1, §4 or §4a differ, this section wins.
+
+- **The holding branch is `release-next`.** It starts as a copy of `Branch-1`. Every auto-PR and every `claude/planning-*` PR targets `release-next`, not `Branch-1`. The owner still reviews and merges each one, but merging into `release-next` deploys nothing.
+- **Runs read their instructions from `origin/release-next`.** Read `planning/` there, and catch up from it. "Done" (§1.8) means merged into `release-next`. Each item still gets its own version bump, test, sabotage check and What's New entry. Users see the bundle as one update. What's New shows the latest five entries since the version they last saw (`unseen.slice(-5)`); card ENG-18 is to show a whole bundle.
+- **A release is one PR, `release-next` → `Branch-1`,** titled `Release v<x>: <n> changes`. The coordinator opens it when a bundle is worth shipping: a finished set of related items, or about five or more changes. It goes out no more than twice a week, normally Tuesday and Friday. Before the owner merges, the coordinator:
+  - runs `check.sh` on its head;
+  - attaches a contact sheet (`tools/visual/harness.js --base <last release commit>`);
+  - writes a plain list of what users will see.
+
+  - for each foldable item, adds a device check line written by the foldable session: posture, Paint test on or off, and what the owner should see (Chromium can't reproduce iOS's viewport behaviour).
+
+  Merging it is the only thing that makes the bundle live.
+- **Hotfixes**, only for data at risk, logging broken, or the app unusable on a device the owner uses (for example the Duo's tab bar out of reach; owner: "Yes, count it (Recommended)"), and only with the owner's own yes each time:
+  - A branch `claude/hotfix-<id>` from `Branch-1`, with a PR into `Branch-1`.
+  - It takes the live version plus `.1` (for example 3.936.1 when `Branch-1` is at 3.936; `compareVersions` orders it below 3.937). It doesn't take a number above `release-next`'s: users who got the hotfix would store that as last seen and never see the bundle's notes.
+  - Once it merges, `Branch-1` is merged into `release-next`. Version lines keep `release-next`'s higher version, and both What's New entries stay.
+- **Read `Branch-1` as `release-next` in §1 to §6.** That covers every PR base, catch-up merge, baseline checkout and "Branch-1 has moved" check. The exceptions are this section's release and hotfix PRs.
+- **Nothing else goes straight to `Branch-1`.** Never push to `release-next` either: it changes only through PRs, like `Branch-1`.
+
 ## 5. Stop conditions and the build log
 
 ### 5.1 When a run stops
