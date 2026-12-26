@@ -6259,7 +6259,7 @@
       /* v3.723 (UX-82): from the rail to the left pane's own edge (50vw only
          matched it while the gutters were equal). */
       left:max(var(--rail-w), (100vw - var(--wrap-max)) / 2);
-      right:calc(100vw - var(--open-col-left) - var(--open-col-w));
+      right:calc(100vw - var(--open-col-left) - var(--open-col-w) + 12px); /* v3.931 (UX-139): 24pt from the crease */
     }
     /* OPEN CHROME (v3.498): the bars that float over the page stay in the
        left pane instead of stretching across the fold. A sidebar was the
@@ -6267,10 +6267,10 @@
        wide, narrower than a phone; so the familiar bottom bar keeps its
        shape, a pane wide. The date bar, rest timer and undo toast follow it. --open-col-left/--open-col-w are the left
        column's edge and width (the [HINGE] block restates them on the fold). */
-    .log-date-bar{ max-width:var(--open-col-w); }
+    .log-date-bar{ max-width:calc(var(--open-col-w) - 12px); } /* v3.931 (UX-139) */
     :root body .rest-timer, .undo-toast{
-      left:calc(var(--open-col-left) + var(--open-col-w) / 2);
-      max-width:var(--open-col-w);
+      left:calc(var(--open-col-left) + (var(--open-col-w) - 12px) / 2); /* v3.931 (UX-139): centred in the page less its crease room */
+      max-width:calc(var(--open-col-w) - 12px);
     }
     /* SHEETS IN A PANE (v3.505): a bottom sheet as wide as the open screen
        ran across the fold and covered both panes. Here a sheet is a panel in
@@ -6417,7 +6417,7 @@
        over its title row. */
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header{
       position:absolute; z-index:auto; top:calc(22px + env(safe-area-inset-top, 0px)); left:var(--gutter-l);
-      width:var(--open-col-w); height:var(--open-head-h); padding:0; box-sizing:border-box;
+      width:calc(var(--open-col-w) - 12px); height:var(--open-head-h); padding:0; box-sizing:border-box; /* v3.931 (UX-139) */
       display:grid; grid-template-columns:minmax(0, 1fr) auto; grid-template-rows:auto 1fr; column-gap:12px; align-items:center;
     }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header .eyebrow-row{ grid-column:1; grid-row:1; min-width:0; }
@@ -6426,7 +6426,7 @@
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > header #headerSub{ display:none; }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > .log-date-bar{
       position:absolute; z-index:3; top:calc(22px + env(safe-area-inset-top, 0px) + 46px);
-      right:calc(100% - var(--gutter-l) - var(--open-col-w)); width:auto; max-width:none; margin:0;
+      right:calc(100% - var(--gutter-l) - var(--open-col-w) + 12px); width:auto; max-width:none; margin:0; /* v3.931 (UX-139) */
       padding:0; gap:4px; background:none; border:0;
     }
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap > .log-date-bar .log-date-label-wrap{ flex:none; padding:4px 6px; }
@@ -6469,6 +6469,26 @@
     body.open-posture:has(.wrap > .posture-split:not([style*="none"])) #coachView > .split-primary{
       height:min(calc(100cqh - var(--open-head-h) - var(--above-bar) - 12px), calc(var(--coach-vvh, 100vh) - 24px - var(--open-head-h)));
     }
+    /* v3.931 (UX-139): opened flat (sideways), nothing sits on or against the
+       crease. Each page keeps 12px on its crease side, so content stands 24pt from
+       the fold, as the cover card does; Progress's two columns do the same, and its
+       jump rail spans the left page only (still sticky there); a chip row that
+       scrolls fades out at its end instead of being cut off at the page's edge. */
+    :root body.open-posture .posture-split > .split-primary{margin-right:12px;} /* a margin, so a pane that is itself a card ends its rule there too */
+    :root body.open-posture .posture-split > .split-secondary{padding-left:24px;}
+    :root body.open-posture #learnView.posture-split > :not(.split-primary){margin-left:12px;}
+    :root body.open-posture #learnNavPane .mc-index-meta{padding-right:2px;} /* an opened row's chevron, turned 90deg, is wider than tall: 2px so it stays in the pane (no sideways scroll) */
+    :root body.open-posture #analysisView{column-gap:calc(var(--pane-gap) + 24px);}
+    :root body.open-posture #analysisView > .progress-lead{column-gap:calc(var(--pane-gap) + 24px);}
+    /* On a page with no split (Progress), the footer's centred lines would sit on the crease: they go to the right page. */
+    :root body.open-posture:not(:has(.wrap > .posture-split:not([style*="none"]))) .app-footer:not([hidden]){padding-left:calc(50% + 24px); text-align:left;}
+    :root body.open-posture #analysisView > .analysis-index{grid-column:1; margin-right:0; padding-right:24px;} /* it bleeds to the page's edge on the left only; its scroll end is the fade's width, not the right gutter */
+    :root body.open-posture .progress-lead:not(:has(> .pl-answer)) > .muscle-ledger{justify-self:start; width:calc((100% - var(--pane-gap) - 24px) / 2); box-sizing:border-box;} /* with no answer beside it, a column wide, not across the crease */
+    /* Full-width rows would sit on the crease: they still span both columns (so the cards after them pair as before) but are a column wide. */
+    :root body.open-posture #analysisView > :is(.analysis-group-header, .history-hint, .history-export-row, #analysisExportBtn, #analysisFirstRun){justify-self:start; width:calc((100% - var(--pane-gap) - 24px) / 2); box-sizing:border-box;}
+    body.open-posture :is(.pl-lifts, .quick-add-row){-webkit-mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent);}
+    /* The end room as a trailing spacer, not padding (older WebKit leaves a flex scroller's end padding out of its scroll range): a row that fits, or is scrolled to its end, isn't faded. */
+    body.open-posture :is(.pl-lifts, .quick-add-row)::after{content:''; flex:0 0 24px;}
   }
   /* [HINGE] (v3.496, passport foldables)------------------------------------
      Where the browser reports the fold itself (two side-by-side segments,
@@ -6488,12 +6508,16 @@
     .posture-split{
       grid-template-columns:calc(var(--hinge-l) - 12px - var(--gutter-l)) minmax(0, 1fr);
     }
-    .sticky-day-header{ left:var(--rail-w); right:calc(100vw - var(--hinge-l) + 12px); }
+    .sticky-day-header{ left:var(--rail-w); right:calc(100vw - var(--hinge-l) + 24px); } /* v3.931 (UX-139): 24pt from the hinge */
     /* v3.723 (UX-82): the open gutters, defined on :root (--gutter-l/-r live
        on .wrap, so these always fell back to 18px), and the rail's edge. */
     :root{ --open-col-left:var(--open-gutter-l); --open-col-w:calc(var(--hinge-l) - 12px - var(--open-gutter-l));
       --open-col2-left:calc(var(--hinge-r) + 12px); --open-col2-w:calc(100vw - var(--hinge-r) - 12px - var(--open-gutter-r)); }
     #analysisView{ grid-template-columns:calc(var(--hinge-l) - 12px - var(--gutter-l)) minmax(0, 1fr); } /* v3.502 */
+    /* v3.931 (UX-139): with the 24px wider gap, the first column ends 24px before the hinge too, so both sides are even. */
+    :root body.open-posture #analysisView{ grid-template-columns:calc(var(--hinge-l) - 24px - var(--gutter-l)) minmax(0, 1fr); }
+    :root body.open-posture #analysisView > :is(.analysis-group-header, .history-hint, .history-export-row, #analysisExportBtn, #analysisFirstRun){ width:calc(var(--hinge-l) - 24px - var(--gutter-l)); }
+    :root body.open-posture:not(:has(.wrap > .posture-split:not([style*="none"]))) .app-footer:not([hidden]){ padding-left:calc(var(--hinge-r) + 24px - var(--gutter-l)); }
   }
 
 </style>
@@ -8819,7 +8843,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.930';
+const APP_VERSION = '3.931';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11478,6 +11502,9 @@ const WHATS_NEW = {
   ]},
   '3.930': { headline: 'Sheets keep the unfolded page still too', points: [
     'On an unfolded foldable opened from the home screen, opening Settings or another sheet no longer shortens the side rail or moves its buttons, and the strip under the sheet is painted.',
+  ]},
+  '3.931': { headline: 'Nothing sits on the fold of an unfolded foldable', points: [
+    'Unfolded, each page now keeps clear of the fold, Progress\'s section bar and headings stay on the left page, and a row of chips that scrolls fades out at the page\'s edge instead of being cut off.',
   ]},
 };
 

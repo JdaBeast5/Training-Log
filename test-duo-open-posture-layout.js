@@ -184,7 +184,7 @@ test('sticky day header spans the session pane, ending at the crease gutter (Duo
     const gutterL = Math.max(18, 64 + 12 - wrapLeft);
     const col1Right = wrapLeft + gutterL + (wrapW - gutterL - 18 - gap) / 2;
     assert.equal(left, Math.max(64, wrapLeft), `left edge at ${vw}: after the rail`);
-    assert.equal(vw - right, col1Right, `right edge at ${vw}`);
+    assert.equal(vw - right, col1Right - 12, `right edge at ${vw}: 12px inside the column, 24pt from the crease (v3.931, UX-139)`);
   }
 });
 

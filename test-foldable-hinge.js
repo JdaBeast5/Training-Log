@@ -90,7 +90,7 @@ test('REAL formulas (v3.496): the sticky day header spans the session pane up to
   const h = rule(HINGE, '.sticky-day-header');
   const v = { vw:904, foldL:500, foldR:530 };
   assert.equal(decl(h, 'left'), 'var(--rail-w)'); // 2026-12-01 (v3.723, UX-82): after the rail (was 0)
-  assert.equal(904 - px(decl(h, 'right').replace('var(--hinge-l)', 'env(viewport-segment-right 0 0, 50vw)'), v), 488);
+  assert.equal(904 - px(decl(h, 'right').replace('var(--hinge-l)', 'env(viewport-segment-right 0 0, 50vw)'), v), 476); // v3.931 (UX-139): 24pt from the fold (was 488, 12pt)
 });
 
 run();
