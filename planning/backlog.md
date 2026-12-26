@@ -10915,7 +10915,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - 402 and sideways are pixel-identical.
 - **Depends:** UX-130, UX-131, UX-136, UX-137. **Render first: yes.** Show `tools/design/foldable/device-review/all-pages/upright-*-now-vs-proposal.png`, plus a History-month-on-the-bottom and a Progress render (to make); the owner picks History's order. **Renders made (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/1-history-options.png` (option A: day on top, month on the bottom page, recommended; option B: month on top, day below) and `tools/design/foldable/device-review/renders-ux138-140/2-progress.png` (the lead on top, the dashboard below). **Owner's picks (2026-12-25, relayed by the coordinator):** History "Calendar bottom (Recommended)", which is option A, the selected day on top and the month on the bottom page; Progress "Yes, split it (Recommended)". **Status: ready.** **Status:** ready after the pick. It doesn't drop a feature or change stored data.
 
-### UX-139: Sideways, nothing crosses or clips at a page edge — S
+### UX-139: Sideways, nothing crosses or clips at a page edge — S — **done (v3.931, PR #582)**
 - **Problem:** Progress's jump-rail strip spans both pages, the fold and the clock column. The lift chips and Food's action row are cut at 464. Right-page text is flush at 487.5. The left page's chevrons touch 463. Learn scrolls 2px sideways on Masterclass.
 - **Spec:**
   - Open posture: `.analysis-index` spans the left page only, still sticky in it.
@@ -10928,6 +10928,20 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - the strip's right edge ≤ the left page's right edge.
   - CSSOM: the mask is scoped to open posture. **Sabotage:** the old full-width strip fails the test.
 - **Depends:** none (UX-143's 669 size for the second run). **Render first:** no. **Status:** ready.
+- **Built v3.931 (PR #582):** in the open block, scoped to `body.open-posture`. Each page keeps 12px on its crease side, so content stands 24pt from the fold:
+  - the left pane has a 12px margin (a margin, so a pane that is itself a card ends its rule there too);
+  - the right page has 24px of padding, and Learn's right column a 12px margin;
+  - the left page's fixed chrome (header, date bar, sticky day header, rest timer, undo toast) is 12px narrower, its hinge restatement included.
+  - Progress:
+    - the column gap is +24, and with a reported hinge the first column ends 24px before it;
+    - the jump rail is in column 1, without its right bleed, with a 24px scroll end;
+    - the group headers, hints, export rows, Print button and first-run card still span the grid (so the cards after them pair as before) but are a column wide, as is a muscle ledger with no answer beside it;
+    - the footer goes to the right page.
+  - The lift chips and Food's quick-add row fade over a trailing 24px `::after` spacer, so a row that fits, or is scrolled to its end, isn't faded.
+  - Learn: an opened row's turned chevron has 2px, so the pane doesn't scroll sideways.
+  - Tests: `test-open-crease-clear.js` (5): CSSOM; Chromium at 951x587 and 951x669 on eight views. No visible text or tap target (clipped by its scrollers) meets the band, no pane scrolls sideways, the strip ends at the left page, the left pane's box ends 24pt from the crease, the lift chips clear the fade at their end, the card after a hint starts under it in column 1, and the first-run state is checked. Sabotage: the strip spanning again fails, and so does dropping the first-run narrowing.
+  - Pinned formulas updated with notes: `test-duo-open-posture-layout`, `test-open-header`, `test-open-screen-2-0`, `test-foldable-hinge`.
+  - Review: six passes; the last found nothing.
 
 ### UX-140: Upright, the finish sheet and weekly recap as a stacked spread — M
 - **Problem:** upright, both are the phone sheet and cross the fold. Sideways they are the approved spread (UX-90).

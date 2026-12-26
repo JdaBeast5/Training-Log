@@ -71,7 +71,7 @@ const openRule = sel => [...open.cssRules].filter(r => norm(r.selectorText || ''
 test('criterion 2: under the marker, #headerSub is display:none and the header is the left page\'s width, over it', (assert)=>{
   assert.strictEqual(openRule('.wrap > header #headerSub')[0].style.getPropertyValue('display'), 'none');
   const h = openRule('.wrap > header')[0].style;
-  assert.strictEqual(h.getPropertyValue('width'), 'var(--open-col-w)');
+  assert.strictEqual(h.getPropertyValue('width'), 'calc(var(--open-col-w) - 12px)'); // v3.931 (UX-139): 12px crease-side room
   assert.strictEqual(h.getPropertyValue('position'), 'absolute');
   assert.strictEqual(h.getPropertyValue('left'), 'var(--gutter-l)');
   assert.strictEqual(openRule('.wrap > header #viewTitle')[0].style.getPropertyValue('grid-row'), '2');

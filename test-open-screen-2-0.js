@@ -75,9 +75,10 @@ test('REAL formulas (v3.498): the date bar, rest timer and undo toast centre on 
   const v = openVars(904);
   // 2026-12-01 (v3.723, UX-82): the left pane runs 76..469 with the rail (it was 18..440).
   const w = (904 - 76 - 18 - 24) / 2;
-  assert.equal(px(decl('.log-date-bar', 'max-width'), v), w);
+  // v3.931 (UX-139): the left page keeps 12px on its crease side, so these are 12px narrower and centred on what's left.
+  assert.equal(px(decl('.log-date-bar', 'max-width'), v), w - 12);
   const sel = ':root body .rest-timer, .undo-toast';
-  assert.equal(px(decl(sel, 'left'), v), 76 + w / 2, 'centre of the left pane');
+  assert.equal(px(decl(sel, 'left'), v), 76 + (w - 12) / 2, 'centre of the left pane, less its crease room');
 });
 
 test('REAL formulas (v3.498): with a reported fold, the pane is measured from the fold', (assert)=>{
