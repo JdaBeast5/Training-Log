@@ -207,6 +207,8 @@ The owner: "I don't think users would appreciate having to get a bunch of update
   - attaches a contact sheet (`tools/visual/harness.js --base <last release commit>`);
   - writes a plain list of what users will see.
 
+  - for each foldable item, adds a device check line written by the foldable session: posture, Paint test on or off, and what the owner should see (Chromium can't reproduce iOS's viewport behaviour).
+
   Merging it is the only thing that makes the bundle live.
 - **Hotfixes**, only for data at risk or logging broken, and only with the owner's own yes each time:
   - A branch `claude/hotfix-<id>` from `Branch-1`, with a PR into `Branch-1`.
