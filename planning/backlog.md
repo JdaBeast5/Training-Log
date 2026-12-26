@@ -10983,7 +10983,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Pinned formulas updated with notes: `test-duo-open-posture-layout`, `test-open-header`, `test-open-screen-2-0`, `test-foldable-hinge`.
   - Review: six passes; the last found nothing.
 
-### UX-140: Upright, the finish sheet and weekly recap as a stacked spread — M — **built (v3.937)**
+### UX-140: Upright, the finish sheet and weekly recap as a stacked spread — M — **built (v3.937, PR #590)**
 - **Problem:** upright, both are the phone sheet and cross the fold. Sideways they are the approved spread (UX-90).
 - **Spec:** under `fold-across`, `.finish-sheet > .sub-modal-sheet` is a column with `gap:24px`:
   - `.sheet-page-l` (the result) runs from the top (under the clock) to fold−12, with 28 radii and scrolling inside;
@@ -10992,7 +10992,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Acceptance:** jsdom: the rules exist and the phone rules are unchanged; **sabotage:** dropping the gap fails the test. Playwright: port-finish and port-recap pass check 4; the left page's bottom ≤ 463.5 and the right page's top ≥ 487.5; Share and Done are visible.
 - **Render (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/3-finish-recap.png`. Finish upright drops the plate picture inside the best-set card so the result fits the top page (it stays sideways and on the phone); the recap fits as it is. **Owner's pick (2026-12-25, relayed by the coordinator):** "Yes, split it (Recommended)", including dropping the plate picture upright only. **Status: ready.**
 - **Depends:** UX-130, UX-137. **Render first: yes.** **Status:** ready after the render.
-- **Built, v3.937:** as specced, a top-level `fold-across` block (the sheet fixed to the screen, a column with a 24px gap on the ground; each page --surface-1, 28px radii on the fold side, scrolling on its own; the plate picture hidden upright). Harness: `port-finish` and `port-recap` (check 4 passes; the base fails it). Test: `test-upright-finish-spread.js` (3).
+- **Built, v3.937 (PR #590):** as specced, a top-level `fold-across` block (the sheet fixed to the screen, a column with a 24px gap on the ground; each page --surface-1, 28px radii on the fold side, scrolling on its own; the plate picture hidden upright). Harness: `port-finish` and `port-recap` (check 4 passes; the base fails it). Test: `test-upright-finish-spread.js` (3).
 
 ### UX-141: Sideways right pages: no stray hairline, no empty bands — S — **part 1 built (v3.936, PR #588); Progress's column needs the owner**
 - **Problem:** History, Learn and Food's right pages open with a hairline at about y 22 (the first section's top rule). Progress's right page is empty beside the title and under "Sets per muscle" (about 350–455).
