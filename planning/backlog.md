@@ -10892,7 +10892,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Tests: `test-upright-sheets.js` (4: CSSOM; Chromium for the five sheets; the phone keeps 520/560; sabotage on a served copy without the coach height fails).
   - The harness's Duo shots are identical to UX-136. A contact sheet of the five upright sheets was sent. Review: no important findings.
 
-### UX-138: Upright pages for every split tab (Food, History, Care, Coach, Learn; Progress's lead) — M — **part 1 done (v3.932, PR pending); Progress is UX-138b**
+### UX-138: Upright pages for every split tab (Food, History, Care, Coach, Learn; Progress's lead) — M — **part 1 done (v3.932, PR #583); Progress is UX-138b**
 - **Problem:** upright, each tab is one long column. At rest, headers and controls sit on the fold, and only Today has pages, so it reads inconsistently once UX-131 ships.
 - **Owner's words:** as UX-137.
 - **Spec:**
@@ -10914,7 +10914,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Coach's composer bottom ≤ 463.5;
   - 402 and sideways are pixel-identical.
 - **Depends:** UX-130, UX-131, UX-136, UX-137. **Render first: yes.** Show `tools/design/foldable/device-review/all-pages/upright-*-now-vs-proposal.png`, plus a History-month-on-the-bottom and a Progress render (to make); the owner picks History's order. **Renders made (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/1-history-options.png` (option A: day on top, month on the bottom page, recommended; option B: month on top, day below) and `tools/design/foldable/device-review/renders-ux138-140/2-progress.png` (the lead on top, the dashboard below). **Owner's picks (2026-12-25, relayed by the coordinator):** History "Calendar bottom (Recommended)", which is option A, the selected day on top and the month on the bottom page; Progress "Yes, split it (Recommended)". **Status: ready.** **Status:** ready after the pick. It doesn't drop a feature or change stored data.
-- **Built, part 1, v3.932 (PR pending):** Food, History, Care, Coach and Learn upright as two pages. Progress's split is UX-138b, below.
+- **Built, part 1, v3.932 (PR #583):** Food, History, Care, Coach and Learn upright as two pages. Progress's split is UX-138b, below.
   - `isPagedLayout()` (unfolded, or `body.fold-across`) drives Learn's and Food's panes. `arrangeSplitsForPosture` gathers every split tab but Today, plus Learn, upright. `syncFoldAcross` re-arranges on the turn (gathering Learn, then the splits; unwinding in the other order) with `posture-snap`, keeping focus and the caret.
   - `syncSplitTop()` measures `--split-top` from `syncFoldAcross`, `switchView`, a ResizeObserver on the header, date bar and banner rail, and the unlock (under a sheet, against the lock's offset).
   - CSS:
