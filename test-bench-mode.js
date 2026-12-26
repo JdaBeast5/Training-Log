@@ -99,7 +99,7 @@ test('open Today: "Prop it up" turns the left page into the cover alone and the 
     // page, so "Prop it up" is what clears the right page down to the lift.
     assert.deepStrictEqual(before.leftShown, ['upNext'], 'anchor: the left page is the cover (UX-126)');
     assert.ok(before.rightShown.indexOf('workoutCard') === before.rightShown.indexOf('exerciseDetailCard') + 1, 'anchor: the right page holds the lift, then Rest of session (' + before.rightShown + ')');
-    const storedBefore = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+    const storedBefore = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('diag:')).sort()) /* v3.938 (UX-143): the device's diagnostics note is not bench mode's */);
     await page.click('#benchToggle');
     await page.waitForTimeout(300);
     const on = await page.evaluate(STATE);
@@ -130,7 +130,7 @@ test('open Today: "Prop it up" turns the left page into the cover alone and the 
     assert.strictEqual(off.head, true);
     assert.strictEqual(off.history, true);
     assert.deepStrictEqual(off.leftShown, before.leftShown, 'Back to Today puts the page back as it was');
-    const storedAfter = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+    const storedAfter = await page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('diag:')).sort()) /* v3.938 (UX-143): the device's diagnostics note is not bench mode's */);
     assert.strictEqual(storedAfter, storedBefore, 'nothing is stored');
   });
   assert.deepStrictEqual(errors, []);

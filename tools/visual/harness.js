@@ -410,7 +410,7 @@ async function openStateSheets(page, state){
   }
   if(state.setsheet){ // the set sheet, from the cover's chip (a done set, else the first)
     await page.evaluate(() => { const c = document.querySelector('#upNext .cover-chip.is-done') || document.querySelector('#upNext .cover-chip'); if(!c) throw new Error('no cover chip'); c.click(); });
-    await page.waitForSelector('.set-sheet.active, .set-sheet-scrim.active', { timeout: 10000 }).catch(() => {});
+    await page.waitForSelector('#setSheet.open', { timeout: 10000 }); // the sheet opens by losing hidden and gaining .open
     await settle(page);
   }
 }
