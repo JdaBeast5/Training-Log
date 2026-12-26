@@ -10943,10 +10943,17 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Depends:** UX-138 part 1. **Status:** ready.
 - **Built, v3.933 (PR #585):** `syncAnalysisPages` makes Progress a split tab upright while its lead shows (the classes set there, not in the markup), gathering with `pageSplit`, the gather `arrangeSplitsForPosture` now shares; `analysisCardsRoot` is where the jump rail, group headers, print report and AI card find the cards. The lead keeps its lift chips on top (the mock dropped them; nothing asked for that) with the chart beside the figure. Test: `test-upright-progress.js` (7).
 
-### UX-138c: Keep the reading place across the upright turn — S–M
+### UX-138c: Keep the reading place across the upright turn — S–M — **built (v3.934)**
 - **Why:** UX-138 part 1 starts a paged tab's pages at their tops when the Duo turns upright or back, rather than restore a place measured in the other layout. Sixteen review passes showed the restore needs its own design.
 - **Spec:** capture per page (the page last scrolled or tapped, at its own top), restore into the page that holds the anchor keeping the offset into a card, map back to the phone's reading line, handle a page that is itself a card, and leave Today, Progress and the open posture's continuity as they are.
 - **Status:** ready (no owner input needed).
+- **Built, v3.934:** in `wirePostureContinuity`. Upright, the place is read on the reading page (the one you last scrolled, after a touch, wheel or key, or tapped, while away from its top; else the first scrolled page), at its own line (`pageLine`, under a stuck jump rail), as the card there and how far into it the line falls; scrolled to its end, the last card above. Across the turn, `restoreAcross` puts that card into whichever scroller holds it now, under that scroller's line, the offset clamped to the card's new height. A card that is now a page takes the offset as its scroll; a short page never scrolls the window. Every page at its top (or the phone at its top) keeps nothing, so the pages start at their tops. Today, the phone and the unfolded screen's own continuity are unchanged. Progress is paged upright since UX-138b, so it is covered too (the card's "leave Progress" predates that). Test: `test-upright-continuity.js` (9).
+- **Design choice:** the page you last read, scrolled back to its top, means the tab's top (not the other page's place). Review passes disagreed; flag it to the owner if it feels wrong on the Duo.
+
+### UX-138d: Progress keeps the place when its lead appears or hides — S
+- **Why:** upright, Progress turns one page into two (or back) when its lead appears or hides while you're on it. Since v3.934 that resets to the top. Found in UX-138c's review: carrying the place there has its own edge cases (the lead's height shifts the line before the move; the jump rail; a sheet's lock; the reverse direction).
+- **Spec:** take the anchor before `renderProgressLead` fills the lead, restore it into the bottom page (or the window on the way back) with the rail-aware lines from `wirePostureContinuity`; under a sheet, apply on unlock.
+- **Status:** ready (no owner input needed). Low priority: the lead normally renders as the tab opens.
 
 ### UX-139: Sideways, nothing crosses or clips at a page edge — S — **done (v3.931, PR #582)**
 - **Problem:** Progress's jump-rail strip spans both pages, the fold and the clock column. The lift chips and Food's action row are cut at 464. Right-page text is flush at 487.5. The left page's chevrons touch 463. Learn scrolls 2px sideways on Masterclass.

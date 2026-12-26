@@ -8893,7 +8893,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.933';
+const APP_VERSION = '3.934';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11561,6 +11561,9 @@ const WHATS_NEW = {
   ]},
   '3.933': { headline: 'Progress is two pages on an upright foldable', points: [
     'Held upright, Progress now puts your estimated max, its chart and the lift picker on the top page, and the rest of the dashboard on the page below the fold, so the chart no longer runs across it.',
+  ]},
+  '3.934': { headline: 'Your place is kept when a foldable turns upright', points: [
+    'Turning a foldable upright or back now keeps what you were reading in view on Food, Progress, History, Care, Coach and Learn, instead of starting each page at its top. Upright, the page you last scrolled or tapped is the one whose place is kept. With a sheet open, the pages still start at their tops.',
   ]},
 };
 
@@ -19795,6 +19798,13 @@ function syncAnalysisPages(){
   if(paged !== was){
     if(typeof syncAppFooter === 'function') syncAppFooter();
     if(typeof syncSplitTop === 'function') syncSplitTop();
+    // v3.934: turning two pages while Progress shows (its lead just appeared), the
+    // page itself no longer scrolls: drop the window's offset (and under a sheet, its
+    // lock's), as the turn does. Keeping the place there is UX-138d.
+    if(paged && view.style.display !== 'none'){
+      if(!document.body.classList.contains('scroll-locked')){ if(typeof scrollAppToTop === 'function') scrollAppToTop('instant'); }
+      else { try{ scrollLockY = 0; document.body.style.top = '0px'; }catch(e){} }
+    }
   }
 }
 // Where Progress's cards, group headers and rows are: its bottom page while it is
@@ -53032,7 +53042,24 @@ function uprightPaged(){
 (function wirePostureContinuity(){
   let anchor = null;
   let anchorWidth = window.innerWidth;
-  let captureTimer = 0, restoreFrame = 0;
+  let captureTimer = 0, restoreFrame = 0, recaptureTimer = 0;
+  // v3.934 (UX-138c): upright, the page you last scrolled or tapped (a paged tab's
+  // .split-primary or .split-secondary); the place is read there, at its own top.
+  // Only your own scrolling counts (a touch, wheel or key just before, not the app's
+  // scrollIntoView or resets), and only away from a page's top; a tap on a page at its
+  // top never takes the place from the page you are reading.
+  let activePage = null, touching = false, lastGesture = -1e9;
+  const gesture = () => { lastGesture = performance.now(); };
+  document.addEventListener('touchstart', () => { touching = true; gesture(); }, {passive:true, capture:true});
+  document.addEventListener('touchend', () => { touching = false; gesture(); }, {passive:true, capture:true});
+  document.addEventListener('touchcancel', () => { touching = false; gesture(); }, {passive:true, capture:true});
+  // A touch whose element was removed under the finger never reaches the document's
+  // touchend (not pointercancel: a pan fires that while the finger is still down).
+  window.addEventListener('pointerup', () => { touching = false; }, {passive:true, capture:true});
+  document.addEventListener('wheel', gesture, {passive:true, capture:true});
+  document.addEventListener('keydown', gesture, {capture:true});
+  const yours = () => touching || performance.now() - lastGesture < 1500; // momentum runs on after the finger lifts
+  const pageOf = n => (n && n.closest) ? n.closest('.posture-split > .split-primary, .posture-split > .split-secondary') : null;
 
   // The reading line: just under the top chrome. The tab bar sits at the
   // bottom now (v3.288), so that is the status-bar strip, or the Analysis
@@ -53047,18 +53074,89 @@ function uprightPaged(){
     }
     return top + 8;
   }
+  // v3.934 (UX-138c): a page's own line: just under its top, or under the Analysis
+  // jump rail once that has stuck to the page's top.
+  function pageLine(page){
+    let top = page.getBoundingClientRect().top;
+    const rail = page.querySelector(':scope > .analysis-index');
+    if(rail){
+      const r = rail.getBoundingClientRect();
+      if(r.height > 0 && r.top <= top + 8 && r.bottom > top) top = Math.max(top, r.bottom); // over the line (stuck at -12, or scrolling up to it), not resting under it
+    }
+    return top + 8;
+  }
+  // The page whose place is kept: the one last scrolled or tapped while away from its
+  // top (none if it has since gone back to its top: the tab's top is the place), else
+  // the first page (top to bottom) that is scrolled; none when every page is at its top.
+  function readingPage(view){
+    const pages = [...view.querySelectorAll(':scope > .split-primary, :scope > .split-secondary')].filter(p => !p.hidden && p.getClientRects().length);
+    if(activePage && pages.includes(activePage)) return activePage.scrollTop > 0 ? activePage : null;
+    const scrolled = pages.filter(p => p.scrollTop > 0);
+    scrolled.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    return scrolled[0] || null;
+  }
   function capture(){
     // Width already moved but the resize handler has not run yet (a scroll
     // event from the reflow can arrive first): measuring now would replace
     // the pre-fold anchor with a post-fold one and restore nothing.
     if(Math.abs(window.innerWidth - anchorWidth) >= POSTURE_WIDTH_DELTA) return;
-    // v3.932 (UX-138): upright, a paged tab's two pages scroll on their own and the
-    // header's line is above both, so no place is captured there (a follow-up card
-    // keeps it properly). Today and Progress aren't paged upright: as before.
-    if(typeof uprightPaged === 'function' && uprightPaged()){ anchor = null; return; }
     const view = VIEW_KEYS.map(k=> document.getElementById(k + 'View')).find(v=> v && v.style.display !== 'none');
     if(!view) return;
-    anchor = findPostureAnchor(view, readingLine(view));
+    // v3.934 (UX-138c): upright, a paged tab's two pages scroll on their own: the place
+    // is the card at the reading page's own line, and how far into it that line falls
+    // (offset). A page with no card on its line (a page that is itself a card) keeps
+    // its own scroll as the offset into it. A page at its top keeps nothing.
+    if(typeof uprightPaged === 'function' && uprightPaged()){
+      const page = readingPage(view);
+      // Every page at its top: the tab's top is the place (on the phone too, not its
+      // first card pulled up to the reading line).
+      if(!page){ anchor = {atTop:true}; return; }
+      const line = pageLine(page);
+      let a = findPostureAnchor(page, line);
+      if(!a){ // nothing on or under the line (scrolled to its end): the last card above it
+        const above = [...page.querySelectorAll(POSTURE_ANCHOR_SELECTOR)].map(el => ({el, r:el.getBoundingClientRect()})).filter(c => c.r.height > 0).sort((x, y) => x.r.top - y.r.top).pop();
+        if(above) a = {el:above.el, top:above.r.top};
+      }
+      anchor = a ? {el:a.el, top:a.top, offset:line - a.top} : {el:page, top:page.getBoundingClientRect().top, offset:page.scrollTop};
+      return;
+    }
+    const line = readingLine(view);
+    let a = findPostureAnchor(view, line);
+    // UX-138c: in a pane (unfolded), the card at that pane's own line, measured from it,
+    // as restoreAcross places it. atTop: at the very top, turning upright starts the
+    // pages at their tops.
+    const sc = a ? appScrollerOf(a.el) : window;
+    const base = sc === window ? line : pageLine(sc);
+    if(sc !== window){ const b = findPostureAnchor(sc, base); if(b) a = b; }
+    const locked = document.body.classList.contains('scroll-locked'); // under a sheet, scrollY reads 0: the lock's offset stands in
+    const atTop = (locked ? (-parseFloat(document.body.style.top) || 0) : window.scrollY) <= 0 && [...view.querySelectorAll('.posture-split, .posture-split > .split-primary, .posture-split > .split-secondary')].concat(view).every(el => el.scrollTop <= 0);
+    anchor = a ? {el:a.el, top:a.top, offset:base - a.top, atTop} : (atTop ? {atTop} : null);
+  }
+  // v3.934 (UX-138c): across the upright turn, the anchor goes back into whichever
+  // scroller holds it now, the same distance into it under that scroller's line (a
+  // page's own line, or the phone's reading line). A card that is now a page itself
+  // takes the offset as its scroll.
+  function restoreAcross(saved, view){
+    const el = saved.el;
+    if(saved.atTop || !el || !el.isConnected) return;
+    if(el.classList.contains('split-primary') || el.classList.contains('split-secondary')){
+      if(el.parentElement && el.parentElement.classList.contains('posture-split') && el.scrollHeight > el.clientHeight + 1){
+        el.scrollTop = Math.max(0, saved.offset); activePage = el; return;
+      }
+    }
+    const r = el.getBoundingClientRect();
+    if(!r.height) return;
+    const scroller = appScrollerOf(el);
+    // Two pages fill the screen: the page holding it is too short to scroll and the
+    // window doesn't scroll either; it stays at its top.
+    if(scroller === window && document.scrollingElement.scrollHeight <= window.innerHeight + 1) return;
+    const line = scroller === window ? readingLine(view) : pageLine(scroller);
+    if(scroller !== window) activePage = scroller;
+    // The card may be shorter in this layout: the line stays inside it.
+    const offset = Math.min(saved.offset, Math.max(0, r.height - 1));
+    const by = r.top - (line - offset);
+    try{ scroller.scrollBy({top:by, left:0, behavior:'instant'}); }
+    catch(e){ scroller.scrollBy(0, by); }
   }
   // Settled positions only: after scrolling stops, and after a tap's
   // expand/collapse animation has had time to land.
@@ -53068,8 +53166,12 @@ function uprightPaged(){
   }
   // v3.509: the page, or on an open foldable a split tab's own panes, which
   // scroll by themselves there (captured, since element scrolls don't bubble).
-  document.addEventListener('scroll', (e)=>{ if(isAppScroll(e.target)) scheduleCapture(120); }, {passive:true, capture:true});
-  document.addEventListener('pointerup', ()=> scheduleCapture(450), {passive:true});
+  document.addEventListener('scroll', (e)=>{
+    if(!isAppScroll(e.target)) return;
+    if(yours() && e.target.scrollTop > 0 && pageOf(e.target) === e.target) activePage = e.target; // v3.934 (UX-138c)
+    scheduleCapture(120);
+  }, {passive:true, capture:true});
+  document.addEventListener('pointerup', (e)=>{ const p = pageOf(e.target); if(p && p.scrollTop > 0) activePage = p; scheduleCapture(450); }, {passive:true});
   document.addEventListener('app-view-shown', ()=> scheduleCapture(0)); // v3.932 (UX-138): a fresh place after a tab switch
 
   window.addEventListener('resize', ()=>{
@@ -53077,25 +53179,31 @@ function uprightPaged(){
     const saved = anchor;
     const wasPaged = typeof uprightPaged === 'function' && uprightPaged();
     clearTimeout(captureTimer);
+    clearTimeout(recaptureTimer);
     cancelAnimationFrame(restoreFrame);
     restoreFrame = requestAnimationFrame(()=>{
       // An open sheet holds the page in place itself (body.scroll-locked) and
       // restores its own offset on close; moving the page under it would
       // fight that.
-      // v3.932 (UX-138): across the upright turn of a paged tab (either way), nothing is
-      // restored: its pages, or the phone, start at their tops rather than at a place
-      // measured in the other layout.
+      // v3.932 (UX-138): across the upright turn of a paged tab (either way), its pages,
+      // or the phone, start at their tops; v3.934 (UX-138c): then the place captured in
+      // the other layout goes back where it is now (restoreAcross).
       const paged = wasPaged || (typeof uprightPaged === 'function' && uprightPaged());
       if(paged){
-        if(!document.body.classList.contains('scroll-locked')) scrollAppToTop('instant');
-        else {
+        if(!document.body.classList.contains('scroll-locked')){
+          scrollAppToTop('instant');
+          activePage = null;
+          const view = VIEW_KEYS.map(k=> document.getElementById(k + 'View')).find(v=> v && v.style.display !== 'none');
+          if(saved && view) restoreAcross(saved, view);
+        } else {
           // Under a sheet: the panes (the lock doesn't hold them), and the lock's own offset,
           // measured in the other layout, goes too, so the tab isn't drawn off-screen behind it.
           for(const el of document.querySelectorAll('.posture-split, .posture-split > .split-primary, .posture-split > .split-secondary')) el.scrollTop = 0;
           try{ scrollLockY = 0; document.body.style.top = '0px'; }catch(e){}
+          activePage = null;
         }
       }
-      if(saved && !paged && saved.el.isConnected && !document.body.classList.contains('scroll-locked')){
+      if(saved && saved.el && !paged && saved.el.isConnected && !document.body.classList.contains('scroll-locked')){
         const r = saved.el.getBoundingClientRect();
         // Instant: html{scroll-behavior:smooth} would otherwise glide there,
         // and the point is that you never see the page move.
@@ -53108,6 +53216,10 @@ function uprightPaged(){
       }
       anchorWidth = window.innerWidth;
       capture();
+      // v3.934 (UX-138c): again once the new layout's own re-renders (History's day) have
+      // landed; its own timer, so the restore's scroll events don't bring it forward.
+      clearTimeout(recaptureTimer);
+      recaptureTimer = setTimeout(capture, 300);
     });
   }, {passive:true});
   capture();

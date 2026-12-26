@@ -15,8 +15,8 @@
 //     the view lists none) and a chip scrolls the bottom page to its card, the
 //     rail stuck at that page's top.
 //  5. Group headers, the print report and the AI card's place work upright as on
-//     the phone; the posture anchor: turned upright from a scrolled phone, both
-//     pages start at their tops; with the lead hidden, the tab is one page again.
+//     the phone; the posture anchor: turned upright from a scrolled phone, the card
+//     read there is on the bottom page (UX-138c); with the lead hidden, one page again.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { makeRunner } = require('./testHelpers.js');
 const { test, run } = makeRunner('test-upright-progress.js');
@@ -229,9 +229,11 @@ test('5: upright, group headers, the print report and the AI card\'s place match
   await up.done();
   const turn = await openView(PHONE, 'analysis', 'dark', null);
   await turn.evaluate(() => window.scrollTo({top: 1500, behavior: 'instant'})); await turn.waitForTimeout(700);
+  await turn.evaluate(() => { const c = [...document.querySelectorAll('#analysisView > .card')].find(e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.bottom > 120; }); c.dataset.t = 'p'; });
   await turn.setViewportSize(UP); await turn.waitForTimeout(600); await settle(turn);
-  const st = await turn.evaluate(() => ({lead: document.getElementById('progressLead').scrollTop, sec: document.querySelector('#analysisView > .split-secondary').scrollTop, y: scrollY}));
-  assert.deepStrictEqual(st, {lead: 0, sec: 0, y: 0}, 'turned upright from a scrolled phone: both pages at their tops');
+  const st = await turn.evaluate(() => { const sec = document.querySelector('#analysisView > .split-secondary'), r = document.querySelector('[data-t="p"]').getBoundingClientRect(), sr = sec.getBoundingClientRect();
+    return {y: scrollY, scrolled: sec.scrollTop > 0, onPage: r.top < sr.bottom && r.bottom > sr.top}; });
+  assert.deepStrictEqual(st, {y: 0, scrolled: true, onPage: true}, 'turned upright from a scrolled phone: the card read there is on the bottom page (v3.934, UX-138c)');
   await turn.done();
   await done();
 });
