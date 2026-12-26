@@ -53042,7 +53042,7 @@ function uprightPaged(){
 (function wirePostureContinuity(){
   let anchor = null;
   let anchorWidth = window.innerWidth;
-  let captureTimer = 0, restoreFrame = 0, recaptureTimer = 0;
+  let captureTimer = 0, restoreFrame = 0, recaptureTimer = 0, restoredWith = null;
   // v3.934 (UX-138c): upright, the page you last scrolled or tapped (a paged tab's
   // .split-primary or .split-secondary); the place is read there, at its own top.
   // Only your own scrolling counts (a touch, wheel or key just before, not the app's
@@ -53057,8 +53057,11 @@ function uprightPaged(){
   // touchend (not pointercancel: a pan fires that while the finger is still down).
   window.addEventListener('pointerup', () => { touching = false; }, {passive:true, capture:true});
   document.addEventListener('wheel', gesture, {passive:true, capture:true});
-  document.addEventListener('keydown', gesture, {capture:true});
-  const yours = () => touching || performance.now() - lastGesture < 1500; // momentum runs on after the finger lifts
+  // Keys that scroll only, not typing in a field.
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  document.addEventListener('keydown', e => { if(SCROLL_KEYS.has(e.key) && !(e.target && e.target.closest && e.target.closest('input, textarea, select, [contenteditable]'))) gesture(); }, {capture:true});
+  // Momentum runs on after the finger lifts; a touch whose end never arrived stops counting after 10 s.
+  const yours = () => { const t = performance.now() - lastGesture; return (touching && t < 10000) || t < 1500; };
   const pageOf = n => (n && n.closest) ? n.closest('.posture-split > .split-primary, .posture-split > .split-secondary') : null;
 
   // The reading line: just under the top chrome. The tab bar sits at the
@@ -53075,13 +53078,15 @@ function uprightPaged(){
     return top + 8;
   }
   // v3.934 (UX-138c): a page's own line: just under its top, or under the Analysis
-  // jump rail once that has stuck to the page's top.
+  // jump rail as it sits stuck to the page's top (where it is once the page scrolls,
+  // so capture and restore measure the same line, scrolled or not yet).
   function pageLine(page){
-    let top = page.getBoundingClientRect().top;
+    const pageTop = page.getBoundingClientRect().top;
+    let top = pageTop;
     const rail = page.querySelector(':scope > .analysis-index');
     if(rail){
-      const r = rail.getBoundingClientRect();
-      if(r.height > 0 && r.top <= top + 8 && r.bottom > top) top = Math.max(top, r.bottom); // over the line (stuck at -12, or scrolling up to it), not resting under it
+      const r = rail.getBoundingClientRect(), cs = getComputedStyle(rail);
+      if(r.height > 0 && cs.position === 'sticky') top = Math.max(top, pageTop + (parseFloat(getComputedStyle(page).paddingTop) || 0) + (parseFloat(cs.top) || 0) + r.height); // sticky counts from inside the page's padding
     }
     return top + 8;
   }
@@ -53121,16 +53126,17 @@ function uprightPaged(){
       return;
     }
     const line = readingLine(view);
-    let a = findPostureAnchor(view, line);
-    // UX-138c: in a pane (unfolded), the card at that pane's own line, measured from it,
-    // as restoreAcross places it. atTop: at the very top, turning upright starts the
-    // pages at their tops.
+    const a = findPostureAnchor(view, line);
+    // UX-138c: for the upright turn only (across), in a pane (unfolded) the card at that
+    // pane's own line, measured from it, as restoreAcross places it; the unfolded and
+    // phone restores keep using the card at the reading line (el, top), as before.
+    // atTop: at the very top, turning upright starts the pages at their tops.
     const sc = a ? appScrollerOf(a.el) : window;
     const base = sc === window ? line : pageLine(sc);
-    if(sc !== window){ const b = findPostureAnchor(sc, base); if(b) a = b; }
+    const b = (sc !== window && findPostureAnchor(sc, base)) || a;
     const locked = document.body.classList.contains('scroll-locked'); // under a sheet, scrollY reads 0: the lock's offset stands in
     const atTop = (locked ? (-parseFloat(document.body.style.top) || 0) : window.scrollY) <= 0 && [...view.querySelectorAll('.posture-split, .posture-split > .split-primary, .posture-split > .split-secondary')].concat(view).every(el => el.scrollTop <= 0);
-    anchor = a ? {el:a.el, top:a.top, offset:base - a.top, atTop} : (atTop ? {atTop} : null);
+    anchor = a ? {el:a.el, top:a.top, atTop, across:{el:b.el, offset:base - b.top}} : (atTop ? {atTop} : null);
   }
   // v3.934 (UX-138c): across the upright turn, the anchor goes back into whichever
   // scroller holds it now, the same distance into it under that scroller's line (a
@@ -53194,7 +53200,7 @@ function uprightPaged(){
           scrollAppToTop('instant');
           activePage = null;
           const view = VIEW_KEYS.map(k=> document.getElementById(k + 'View')).find(v=> v && v.style.display !== 'none');
-          if(saved && view) restoreAcross(saved, view);
+          if(saved && view){ const s2 = saved.atTop ? saved : (saved.across || saved); restoreAcross(s2, view); restoredWith = {saved:s2, view}; }
         } else {
           // Under a sheet: the panes (the lock doesn't hold them), and the lock's own offset,
           // measured in the other layout, goes too, so the tab isn't drawn off-screen behind it.
@@ -53217,9 +53223,15 @@ function uprightPaged(){
       anchorWidth = window.innerWidth;
       capture();
       // v3.934 (UX-138c): again once the new layout's own re-renders (History's day) have
-      // landed; its own timer, so the restore's scroll events don't bring it forward.
+      // landed: the restore put back once more (unless you've touched or scrolled since),
+      // then the place read. Its own timer, so the restore's scroll events don't bring it forward.
+      const restored = restoredWith, at = performance.now();
+      restoredWith = null;
       clearTimeout(recaptureTimer);
-      recaptureTimer = setTimeout(capture, 300);
+      recaptureTimer = setTimeout(() => {
+        if(restored && lastGesture < at && !document.body.classList.contains('scroll-locked')) restoreAcross(restored.saved, restored.view);
+        capture();
+      }, 300);
     });
   }, {passive:true});
   capture();
