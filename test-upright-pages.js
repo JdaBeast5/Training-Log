@@ -257,8 +257,8 @@ test('1p: turning upright for the first time with Settings open over Food measur
 });
 
 test('1 (sabotage): a copy that skips the move-back leaves the phone order changed', async assert => {
-  const site = "    } else if(secondary){\n      const nodes = [...secondary.childNodes];";
-  TRANSFORM = t => t.replace(site, "    } else if(false){\n      const nodes = [...secondary.childNodes];");
+  const site = "  } else if(secondary){\n    const nodes = [...secondary.childNodes];"; // pageSplit's (v3.933)
+  TRANSFORM = t => t.replace(site, "  } else if(false){\n    const nodes = [...secondary.childNodes];");
   try{
     assert.strictEqual(SRC.split(site).length - 1, 1, 'anchor: one move-back');
     const r = await foldCycle(assert);
