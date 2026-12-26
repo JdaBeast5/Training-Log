@@ -10861,7 +10861,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Not built: `html{background}`. On `html`, `--ground` resolves to the dark value in light mode (review). The layers and shadows paint the band instead.
   - Tests: `test-sheet-no-shift.js` (4: jsdom lock cycle plus sabotage; CSSOM; Chromium 669x869 with Log, the chips and the bar unmoved with Settings open and closed). Chromium is never standalone, so the harness's Duo shots are identical to UX-134. `test-neutral-rgba-consolidation`'s pinned count is 45 (the restated Settings shadow).
   - Device check still to do: open and close Settings upright with Paint test on.
-- **Follow-up v3.930 (the open posture; PR pending):** the owner's sideways photos (Settings open: innerHeight 587 under 100lvh 669; unlocked: 669 to the foot) show the same collapse, so the standalone block now covers `body.open-posture` too.
+- **Follow-up v3.930 (the open posture; PR #581):** the owner's sideways photos (Settings open: innerHeight 587 under 100lvh 669; unlocked: 669 to the foot) show the same collapse, so the standalone block now covers `body.open-posture` too.
   - The rail is `top:0; height:100lvh`, and its cog is anchored from the top.
   - All the lock layers (and `.routine-builder`, in both lists) are 100lvh, and their sheets are sized in lvh. The two-page `.wrap` is 100lvh.
   - Locked, the floating set sheet's `bottom` and `--above-bar` (on `body > :not(.wrap)`, the inset + 12px open) subtract the band.
