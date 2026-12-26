@@ -6540,8 +6540,9 @@
     /* v3.936 (UX-141): a right page opens without a rule along its top (the top card's
        border drew a stray hairline at y 22: Today's lift, History's day, Food's add pane).
        The top card is the lead card moved up (order:-1; Today's session list has no top
-       border), else the first child that shows (not an empty slot; History with no day shown); Learn's right column is the view's own, after its nav pane. */
-    :root body.open-posture .posture-split > .split-secondary > :nth-child(1 of :not([hidden], [style*="display: none"], [style*="display:none"], :empty)),
+       border), else the first child that shows (not an empty slot; History with no day shown;
+       not on Today, whose first child in the DOM sits mid-page under the moved-up lead); Learn's right column is the view's own, after its nav pane. */
+    :root body.open-posture .posture-split:not(#todayView) > .split-secondary > :nth-child(1 of :not([hidden], [style*="display: none"], [style*="display:none"], :empty)),
     :root body.open-posture .posture-split > .split-secondary > :is(.exercise-detail-card, .history-day-card),
     :root body.open-posture #learnView.posture-split > .split-primary + *{border-top:0;}
     :root body.open-posture #learnView.posture-split > :not(.split-primary){margin-left:12px;}
