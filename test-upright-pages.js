@@ -180,19 +180,17 @@ test('1h: Food\'s date bar changing height on the same tab re-measures the heade
   await page.done();
 });
 
-test('1g: across the upright turn nothing is scrolled to a place measured in the other layout: the pages start at their tops', async assert => {
+test('1g: turned with nothing scrolled, the pages start at their tops, and back on the phone it is at the top (the kept place: test-upright-continuity.js)', async assert => {
   const page = await openView({width: 402, height: 874}, 'log', 'dark', null);
-  await page.evaluate(() => window.scrollTo({top: 1800, behavior: 'instant'})); await page.waitForTimeout(700);
   await page.setViewportSize({width: 669, height: 869}); await page.waitForTimeout(600); await settle(page);
   const up = await page.evaluate(() => ({p: document.querySelector('#logView > .split-primary').scrollTop, s: document.querySelector('#logView > .split-secondary').scrollTop, y: scrollY}));
   assert.deepStrictEqual(up, {p: 0, s: 0, y: 0}, 'upright: both pages at their tops');
-  await page.evaluate(() => { document.querySelector('#logView > .split-secondary').scrollTop = 900; }); await page.waitForTimeout(700);
   await page.setViewportSize({width: 402, height: 874}); await page.waitForTimeout(600); await settle(page);
-  assert.ok(await page.evaluate(() => scrollY) < 50, 'back on the phone: at the top, not at a place measured upright');
+  assert.ok(await page.evaluate(() => scrollY) < 50, 'back on the phone: at the top');
   await page.done();
 });
 
-test('1l: Today (not paged upright) keeps its reading place across the turn; History\'s pages start at their tops going upright to unfolded', async assert => {
+test('1l: Today (not paged upright) keeps its reading place across the turn', async assert => {
   const page = await openView({width: 402, height: 874}, 'today', 'dark', null);
   await page.evaluate(() => window.scrollTo({top: 900, behavior: 'instant'})); await page.waitForTimeout(700);
   const anchorBefore = await page.evaluate(() => { const els = [...document.querySelectorAll('#todayView .card, #todayView .exercise-block')].filter(e => e.getBoundingClientRect().height > 0); const c = els.find(e => e.getBoundingClientRect().top <= 8 && e.getBoundingClientRect().bottom > 8) || els.find(e => e.getBoundingClientRect().top > 8); c.dataset.t = 'anchor'; return c.getBoundingClientRect().top; });
@@ -200,12 +198,6 @@ test('1l: Today (not paged upright) keeps its reading place across the turn; His
   const after = await page.evaluate(() => document.querySelector('[data-t="anchor"]').getBoundingClientRect().top);
   assert.ok(Math.abs(after - anchorBefore) <= 60, `Today's place is kept upright (${after} vs ${anchorBefore})`);
   await page.done();
-  const h = await openView({width: 669, height: 869}, 'history');
-  await h.evaluate(() => { document.querySelector('#historyView > .split-secondary').scrollTop = 600; }); await h.waitForTimeout(300);
-  await h.setViewportSize({width: 951, height: 669}); await h.waitForTimeout(700); await settle(h);
-  const st = await h.evaluate(() => [...document.querySelectorAll('#historyView > .split-primary, #historyView > .split-secondary')].map(e => e.scrollTop));
-  assert.deepStrictEqual(st, [0, 0], 'unfolded from upright: History pages at their tops');
-  await h.done();
 });
 
 test('1m: switching from a paged tab to Today re-captures the place at once, so Today keeps its continuity on the next turn', async assert => {
