@@ -21,6 +21,8 @@
 //     bottom page; a bottom page scrolled to its end keeps its place on the phone;
 //     the page last read scrolled back to its top means the tab's top.
 //  8. Unfolded to upright (Food): the right page's card keeps its place.
+//  9. Progress, phone to upright: the card read under the stuck jump rail is under it
+//     on the bottom page (both lines measured under the stuck rail).
 const fs = require('fs'), path = require('path'), http = require('http');
 const { makeRunner } = require('./testHelpers.js');
 const { test, run } = makeRunner('test-upright-continuity.js');
@@ -127,7 +129,7 @@ test('1: phone to upright, Food: the card on the phone\'s line is on its page\'s
   assert.ok(r.after.inPage, 'the card is on a page upright');
   assert.ok(Math.abs(r.after.off - r.before) <= 3, `the same distance in (${r.after.off} vs ${r.before})`);
 });
-const SITE = "          if(saved && view) restoreAcross(saved, view);";
+const SITE = "          if(saved && view){ const s2 = saved.atTop ? saved : (saved.across || saved); restoreAcross(s2, view); restoredWith = {saved:s2, view}; }";
 test('1 (sabotage): a copy that skips the restore loses the place', async assert => {
   assert.strictEqual(SRC.split(SITE).length - 1, 1, 'anchor: one restore call');
   TRANSFORM = t => t.replace(SITE, '');
@@ -227,6 +229,22 @@ test('8: unfolded to upright, Food: the right page\'s card is on its page\'s lin
   const after = await page.evaluate(INTO_PAGE, 'o');
   assert.ok(before != null, 'anchor: a card on the right page\'s line');
   assert.ok(after.inPage && Math.abs(after.off - before) <= 3, `the same distance in upright (${JSON.stringify(after)} vs ${before})`);
+  await page.done();
+});
+
+test('9: Progress, phone to upright: the card read under the stuck jump rail is under it on the bottom page, the same distance in', async assert => {
+  const page = await openView(PHONE, 'analysis', 'dark', null);
+  await page.evaluate(() => window.scrollTo({top: 1500, behavior: 'instant'})); await page.waitForTimeout(700);
+  // The line as readingLine reads it: under the status strip, or under the rail once it has stuck there.
+  const before = await page.evaluate(() => { const s = document.querySelector('.status-scrim'); let top = s ? Math.max(0, s.getBoundingClientRect().bottom) : 0;
+    const rail = document.getElementById('analysisIndex'), r = rail.getBoundingClientRect(); if(r.height > 0 && r.top <= top + 1) top = Math.max(top, r.bottom);
+    const a = findPostureAnchor(document.getElementById('analysisView'), top + 8); if(!a) return null; a.el.dataset.t = 'r'; return top + 8 - a.top; });
+  await turn(page, UP);
+  const after = await page.evaluate(() => { const c = document.querySelector('[data-t="r"]'), sec = document.querySelector('#analysisView > .split-secondary'), rail = document.getElementById('analysisIndex');
+    return {off: rail.getBoundingClientRect().bottom + 8 - c.getBoundingClientRect().top, inSec: sec.contains(c), railTop: rail.getBoundingClientRect().top, secTop: sec.getBoundingClientRect().top}; });
+  assert.ok(before != null && after.inSec, 'anchor: a card read on the phone, on the bottom page upright');
+  assert.ok(Math.abs(after.railTop - after.secTop) <= 0.5, `the rail has stuck at the page's top (${after.railTop} vs ${after.secTop}: 12px padding, top -12px)`);
+  assert.ok(Math.abs(after.off - before) <= 3, `the same distance under the rail (${after.off} vs ${before})`);
   await page.done();
 });
 
