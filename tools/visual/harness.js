@@ -99,6 +99,10 @@ const DUO = {
   creaseBand: 12, // check 4: no text within 50vw +/- this many px
 };
 SIZES.duo = { width: DUO.width, height: DUO.height };
+// v3.938 (UX-143): the device has also given 951x669 sideways (the screen without the
+// 82pt band under it; the trigger against 587 is unknown), so --duo shoots both.
+const DUO_FULL = { width: 951, height: 669 };
+SIZES['duo-full'] = { width: DUO_FULL.width, height: DUO_FULL.height };
 // The Duo held upright (2026-12-25), inferred from the owner's IMG_0244 at
 // 2.103 px/pt: 669 wide, the clock in an 82pt band on top, the home indicator
 // at the foot. Narrower than 760, so it is the single column; the fold runs
@@ -373,8 +377,8 @@ function buildTabsStates(){
 // --tabs steps: the taps a person would make (a masterclass's index button, the
 // cog), then the viewport grown until the named panels stop scrolling. A base
 // without the element fails loudly, never silently.
-async function runTabsStep(page, state){
-  await settle(page);
+// v3.938 (UX-143): the openers a state's flags ask for, shared by --tabs and --duo.
+async function openStateMasterclass(page, state){
   if(state.masterclass){
     const btn = await page.$('#masterclassIndex .masterclass-index-btn:not(.current)');
     if(!btn) throw new Error(`${state.id}: no masterclass index button outside the program's own`);
@@ -382,6 +386,38 @@ async function runTabsStep(page, state){
     await settle(page);
     await page.waitForSelector('#masterclassIndex .masterclass-index-btn[aria-expanded="true"]:not(.current)', { timeout: 10000 });
   }
+}
+async function openStateSheets(page, state){
+  if(state.exhistory){
+    await page.evaluate(() => { const b = document.querySelector('#exerciseList .ex-history-btn'); if(!b) throw new Error('no History button'); b.click(); });
+    await page.waitForSelector('#exHistoryOverlay.active', { timeout: 10000 });
+    await settle(page);
+  }
+  if(state.search){
+    await page.click('#globalSearchBtn');
+    await page.waitForSelector('#globalSearchOverlay.active', { timeout: 10000 });
+    await settle(page);
+  }
+  if(state.chat){
+    await page.click('#coachFab');
+    await page.waitForSelector('#coachFabModal.active', { timeout: 10000 });
+    await settle(page);
+  }
+  if(state.more){
+    await page.click('#navMore');
+    await page.waitForSelector('#navMoreOverlay.active', { timeout: 10000 });
+    await settle(page);
+  }
+  if(state.setsheet){ // the set sheet, from the cover's chip (a done set, else the first)
+    await page.evaluate(() => { const c = document.querySelector('#upNext .cover-chip.is-done') || document.querySelector('#upNext .cover-chip'); if(!c) throw new Error('no cover chip'); c.click(); });
+    await page.waitForSelector('.set-sheet.active, .set-sheet-scrim.active', { timeout: 10000 }).catch(() => {});
+    await settle(page);
+  }
+}
+
+async function runTabsStep(page, state){
+  await settle(page);
+  await openStateMasterclass(page, state); // v3.938 (UX-143): shared with --duo
   if(state.logSet){
     await page.click('#upNextLog');
     await page.waitForSelector('#undoToast.active', { timeout: 10000 });
@@ -425,26 +461,7 @@ async function runTabsStep(page, state){
     await page.waitForSelector('#userPickerOverlay.active', { timeout: 10000 });
     await settle(page);
   }
-  if(state.exhistory){
-    await page.evaluate(() => { const b = document.querySelector('#exerciseList .ex-history-btn'); if(!b) throw new Error('no History button'); b.click(); });
-    await page.waitForSelector('#exHistoryOverlay.active', { timeout: 10000 });
-    await settle(page);
-  }
-  if(state.search){
-    await page.click('#globalSearchBtn');
-    await page.waitForSelector('#globalSearchOverlay.active', { timeout: 10000 });
-    await settle(page);
-  }
-  if(state.chat){
-    await page.click('#coachFab');
-    await page.waitForSelector('#coachFabModal.active', { timeout: 10000 });
-    await settle(page);
-  }
-  if(state.more){
-    await page.click('#navMore');
-    await page.waitForSelector('#navMoreOverlay.active', { timeout: 10000 });
-    await settle(page);
-  }
+  await openStateSheets(page, state); // v3.938 (UX-143): shared with --duo
   if(state.settings){
     await page.click('#settingsCog');
     await page.waitForSelector('#settingsOverlay.active', { timeout: 10000 });
@@ -592,6 +609,17 @@ function buildDuoStates(){
   both(th => `port-recap-${th}-duo`, { view: 'today', recap: true, ...port, storage: { ...SEEN_MILESTONE, 'week-streak-last-celebrated': '8' } });
   // v3.932 (UX-138): the split tabs upright, as two pages (the day on top on History).
   for(const [name, view] of [['food', 'log'], ['progress', 'analysis'], ['history', 'history'], ['care', 'care'], ['coach', 'coach'], ['learn', 'learn']]) both(th => `port-${name}-${th}-duo`, { view, ...port });
+  // v3.938 (UX-143): every sheet upright too, and the 951x669 sideways case.
+  const SHEETS = [['masterclass', { view: 'learn', masterclass: true }], ['more', { view: 'today', more: true }], ['chat', { view: 'today', chat: true }],
+    ['search', { view: 'today', search: true }], ['exhistory', { view: 'today', exhistory: true }], ['setsheet', { view: 'today', setsheet: true }]];
+  for(const [name, extra] of SHEETS) both(th => `port-${name}-${th}-duo`, { ...extra, ...port });
+  const full = { size: 'duo-full' };
+  for(const [name, view] of DUO_TABS) both(th => `full-${name}-${th}-duo`, { view, ...full });
+  both(th => `full-settings-${th}-duo`, { view: 'today', settings: true, ...full });
+  // Opening and closing Settings moves nothing behind it (UX-136), in each posture: printed ok or FAIL.
+  both(th => `pair-settings-${th}-duo`, { view: 'today', settingsPair: true });
+  both(th => `pair-settings-full-${th}-duo`, { view: 'today', settingsPair: true, ...full });
+  both(th => `pair-settings-port-${th}-duo`, { view: 'today', settingsPair: true, ...port });
   return states;
 }
 
@@ -612,6 +640,23 @@ async function runDuoStep(page, state = {}){
     await page.click('#settingsCog');
     await page.waitForSelector('#settingsOverlay.active', { timeout: 10000 });
     await page.waitForTimeout(500); // the sheet's 420 ms rise
+  }
+  await openStateMasterclass(page, state); // v3.938 (UX-143)
+  await openStateSheets(page, state);
+  if(state.settingsPair){ // v3.938 (UX-143): UX-136's invariance, open then closed
+    const at = () => page.evaluate(() => { const v = [...document.querySelectorAll('.wrap > [id$=View]')].find(x => x.style.display !== 'none');
+      const els = [document.querySelector('.wrap > header'), v, v && [...v.querySelectorAll('.card, .cover')].find(c => c.getClientRects().length)].filter(Boolean);
+      return els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.top * 2) / 2, Math.round(r.left * 2) / 2]; }); });
+    const before = await at();
+    await page.evaluate(() => document.getElementById('settingsCog').click()); // not page.click: it would scroll the cog into view
+    await page.waitForSelector('#settingsOverlay.active', { timeout: 10000 });
+    await page.waitForTimeout(500);
+    const open = await at();
+    await page.evaluate(() => { const c = document.querySelector('#settingsOverlay .settings-close, #settingsOverlay [aria-label^="Close"], #settingsClose'); if(c) c.click(); else closeSettings(); });
+    await page.waitForTimeout(600);
+    const closed = await at();
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    console.log(`settings pair ${same(before, open) && same(before, closed) ? 'ok' : 'FAIL'} ${state.id}: ${JSON.stringify({ before, open, closed })}`);
   }
 }
 
