@@ -10937,10 +10937,11 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Harness: `port-{food,history,care,coach,learn}`. The base fails check 4 on 7 of them; this branch is 24 ok, 0 FAIL. Sideways and Today are unchanged (History sideways differs only by the version digits).
   - Review: 16 passes, every important finding fixed; the last found nothing.
 
-### UX-138b: Upright Progress: the lead on top, the dashboard below — M
+### UX-138b: Upright Progress: the lead on top, the dashboard below — M — **built (v3.933, PR #585)**
 - **Why:** the rest of UX-138 (owner's pick: "Yes, split it (Recommended)").
 - **Spec:** as UX-138's Progress exception: `#progressLead` is the top page and the dashboard the bottom page. `isAppScroll`, the posture anchor and the jump rail learn the new scrollers, each with a test. Renders: `tools/design/foldable/device-review/renders-ux138-140/2-progress.png`; mock overrides in `mock-index.diff`.
 - **Depends:** UX-138 part 1. **Status:** ready.
+- **Built, v3.933 (PR #585):** `syncAnalysisPages` makes Progress a split tab upright while its lead shows (the classes set there, not in the markup), gathering with `pageSplit`, the gather `arrangeSplitsForPosture` now shares; `analysisCardsRoot` is where the jump rail, group headers, print report and AI card find the cards. The lead keeps its lift chips on top (the mock dropped them; nothing asked for that) with the chart beside the figure. Test: `test-upright-progress.js` (7).
 
 ### UX-138c: Keep the reading place across the upright turn — S–M
 - **Why:** UX-138 part 1 starts a paged tab's pages at their tops when the Duo turns upright or back, rather than restore a place measured in the other layout. Sixteen review passes showed the restore needs its own design.

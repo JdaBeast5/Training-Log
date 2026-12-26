@@ -2658,6 +2658,17 @@
     background:none; border:none; border-bottom:1px solid var(--line-soft); border-radius:0;
     color:var(--text); font:inherit; font-size:14px; text-align:left; cursor:pointer;}
   body.fold-across .history-month-row.is-shown{color:var(--plate-blue); font-weight:600;}
+  /* v3.933 (UX-138b): Progress, while its lead shows: the lead is the top page (the figure,
+     its chart beside it), the dashboard the bottom page, its jump rail stuck to that page's top.
+     syncAnalysisPages sets the classes. */
+  body.fold-across #analysisView.posture-split > #progressLead.split-primary:not([hidden]){display:grid; grid-template-columns:auto minmax(0, 1fr); grid-auto-rows:max-content; column-gap:20px; align-items:start; max-width:none;} /* rows their content's height: the page's fixed height leaves no free space, and the chips' row (a scroller) would get only its minimum */
+  body.fold-across #analysisView.posture-split > #progressLead.split-primary > *{grid-column:1 / -1; grid-row:auto;}
+  body.fold-across #analysisView.posture-split > #progressLead.split-primary > .pl-lifts{grid-row:1;}
+  body.fold-across #analysisView.posture-split > #progressLead.split-primary > .pl-label{grid-row:2;}
+  body.fold-across #analysisView.posture-split > #progressLead.split-primary > .pl-answer{grid-column:1; grid-row:3; align-self:end;}
+  body.fold-across #analysisView.posture-split > #progressLead.split-primary > .e1rm-chart{grid-column:2; grid-row:3; align-self:end; width:100%; height:128px;}
+  body.fold-across #analysisView.posture-split > #progressLead.split-primary > .pl-next{grid-row:4;}
+  body.fold-across #analysisView.posture-split > .split-secondary > .analysis-index:not([hidden]){top:-12px; margin-top:0;}
   /* v3.928 (UX-136): opening a sheet moves nothing behind it. Upright on the Duo,
      iOS's fixed layer is the large viewport (lvh: 951) until body.scroll-locked
      pins the page, then the small one (svh: 869): the bottom:0 tab bar jumped up
@@ -8882,7 +8893,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.932';
+const APP_VERSION = '3.933';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11547,6 +11558,9 @@ const WHATS_NEW = {
   ]},
   '3.932': { headline: 'Two pages on every tab of an upright foldable', points: [
     'Held upright, Food, History, Care, Coach and Learn are now two pages, like Today: the top page above the fold and the rest below it, each scrolling on its own. On History the selected day is on top and the month below.',
+  ]},
+  '3.933': { headline: 'Progress is two pages on an upright foldable', points: [
+    'Held upright, Progress now puts your estimated max, its chart and the lift picker on the top page, and the rest of the dashboard on the page below the fold, so the chart no longer runs across it.',
   ]},
 };
 
@@ -19736,27 +19750,57 @@ function arrangeSplitsForPosture(){
     const view = document.getElementById(id);
     const primary = view && view.querySelector(':scope > .split-primary');
     if(!primary) continue;
-    let secondary = view.querySelector(':scope > .split-secondary');
-    const paged = id === 'learnView' ? upright : (open || (upright && id !== 'todayView'));
-    if(paged){
-      if(!secondary){ secondary = document.createElement('div'); secondary.className = 'split-secondary'; view.appendChild(secondary); }
-      let before = true;
-      for(const node of [...view.childNodes]){
-        if(node === primary){ before = false; continue; }
-        if(node === secondary || node.id === 'appFooter') continue;
-        node._splitBefore = before;
-        secondary.appendChild(node);
-      }
-    } else if(secondary){
-      const nodes = [...secondary.childNodes];
-      let last = -1;
-      nodes.forEach((n, k) => { if(n._splitBefore) last = k; });
-      nodes.forEach((n, k) => { if(k <= last) primary.before(n); else view.insertBefore(n, secondary); });
-      secondary.remove();
-    }
+    pageSplit(view, primary, id === 'learnView' ? upright : (open || (upright && id !== 'todayView')));
   }
   placeTodaySessionList(); // unfolding: into the right page just made
+  if(typeof syncAnalysisPages === 'function') syncAnalysisPages(); // v3.933 (UX-138b)
   if(typeof syncAppFooter === 'function') syncAppFooter();
+}
+// The gather and its unwind, for one view (see above): paged, every node but the
+// primary moves into the view's .split-secondary; not, they go back.
+function pageSplit(view, primary, paged){
+  let secondary = view.querySelector(':scope > .split-secondary');
+  if(paged){
+    if(!secondary){ secondary = document.createElement('div'); secondary.className = 'split-secondary'; view.appendChild(secondary); }
+    let before = true;
+    for(const node of [...view.childNodes]){
+      if(node === primary){ before = false; continue; }
+      if(node === secondary || node.id === 'appFooter') continue;
+      node._splitBefore = before;
+      secondary.appendChild(node);
+    }
+  } else if(secondary){
+    const nodes = [...secondary.childNodes];
+    let last = -1;
+    nodes.forEach((n, k) => { if(n._splitBefore) last = k; });
+    nodes.forEach((n, k) => { if(k <= last) primary.before(n); else view.insertBefore(n, secondary); });
+    secondary.remove();
+  }
+}
+// v3.933 (UX-138b): upright on the Duo, Progress is two pages too: the lead (the
+// answer and its chart, #progressLead) is the top page, the dashboard the bottom
+// page. Only while the lead shows (renderProgressLead calls this when it shows or
+// hides it): with no lead the tab stays one page. Progress is a split tab only
+// then, so the classes the upright pages key on are set here, not in the markup
+// (unfolded, Progress keeps its own two-column grid).
+function syncAnalysisPages(){
+  const view = document.getElementById('analysisView');
+  const lead = document.getElementById('progressLead');
+  if(!view || !lead) return;
+  const paged = !isOpenPosture() && document.body.classList.contains('fold-across') && !lead.hidden;
+  const was = view.classList.contains('posture-split');
+  if(paged){ view.classList.add('posture-split'); lead.classList.add('split-primary'); }
+  pageSplit(view, lead, paged);
+  if(!paged){ view.classList.remove('posture-split'); lead.classList.remove('split-primary'); }
+  if(paged !== was){
+    if(typeof syncAppFooter === 'function') syncAppFooter();
+    if(typeof syncSplitTop === 'function') syncSplitTop();
+  }
+}
+// Where Progress's cards, group headers and rows are: its bottom page while it is
+// two pages, else the view itself.
+function analysisCardsRoot(view){
+  return (view && view.querySelector(':scope > .split-secondary')) || view;
 }
 // v3.726 (UX-79): the marker the open screen's one-row chrome keys on
 // (body.open-posture), set from the same query on every posture change.
@@ -52013,7 +52057,7 @@ function syncFoldAcross(){
     else { arrangeSplitsForPosture(); arrangeLearnForPosture(); }
     arrangeFoodForPosture();
     // A paged tab's pages start at their tops, and a sheet's lock drops its offset measured
-    // in the other layout. Today and Progress aren't paged upright: they keep their place.
+    // in the other layout. Today isn't paged upright: it keeps its place (as does Progress with no lead).
     const shown = [...document.querySelectorAll('.wrap > .posture-split')].find(v => v.style.display !== 'none');
     if(shown && shown.id !== 'todayView' && (shown.id !== 'learnView' || on || was)){
       for(const el of document.querySelectorAll('.posture-split, .posture-split > .split-primary, .posture-split > .split-secondary')) el.scrollTop = 0;
@@ -52979,7 +53023,8 @@ function appScrollerOf(el){
   return window;
 }
 
-// v3.932 (UX-138): upright on the Duo with a two-page tab showing (not Today, not Progress).
+// v3.932 (UX-138): upright on the Duo with a two-page tab showing (not Today; Progress
+// while its lead shows, v3.933 UX-138b).
 function uprightPaged(){
   return !!(document.body && document.body.classList.contains('fold-across'))
     && [...document.querySelectorAll('.wrap > .posture-split')].some(v => v.style.display !== 'none' && v.querySelector(':scope > .split-secondary'));
@@ -59716,7 +59761,7 @@ function buildAnalysisPrintReport(){
 
   const sections = [];
   let current = null;
-  [...view.children].forEach(node=>{
+  [...(typeof analysisCardsRoot === 'function' ? analysisCardsRoot(view) : view).children].forEach(node=>{ // v3.933 (UX-138b): upright, the bottom page's
     if(node.classList.contains('analysis-group-header')){
       // Not node.textContent directly — that would glue the chevron glyph
       // onto the label with no space (e.g. "Training Trends›").
@@ -62279,7 +62324,7 @@ function applyAnalysisEmptyState(){
 function syncAnalysisGroupHeaders(){
   const view = document.getElementById('analysisView');
   if(!view) return;
-  const headers = [...view.querySelectorAll(':scope > .analysis-group-header')];
+  const headers = [...(typeof analysisCardsRoot === 'function' ? analysisCardsRoot(view) : view).querySelectorAll(':scope > .analysis-group-header')]; // v3.933 (UX-138b)
   headers.forEach(header=>{
     let hasVisibleCard = false;
     let node = header.nextElementSibling;
@@ -62397,7 +62442,7 @@ function renderAnalysisIndex(){
   const rail = document.getElementById('analysisIndex');
   if(!view || !rail) return;
 
-  const cards = [...view.querySelectorAll(':scope > .card')].filter(card=>{
+  const cards = [...(typeof analysisCardsRoot === 'function' ? analysisCardsRoot(view) : view).querySelectorAll(':scope > .card')].filter(card=>{ // v3.933 (UX-138b)
     if(card.id === 'analysisFirstRun') return false;
     // Three different mechanisms hide a card here — data-autohide, the
     // condition gates on BP/glucose/meal timing, and cardio's own toggle — and
@@ -62520,8 +62565,9 @@ function placeAiInsightsCard(hasKey){
   if(!card || !view) return;
   if(!btn.disabled) btn.textContent = hasKey ? 'Generate insights' : 'Add an AI key to use this';
   const anchor = hasKey ? document.getElementById('mealTimingCard') : document.getElementById('analysisExportBtn');
-  if(!anchor || anchor.parentNode !== view) return;
-  if(card.nextElementSibling !== anchor) view.insertBefore(card, anchor);
+  const root = (typeof analysisCardsRoot === 'function' ? analysisCardsRoot(view) : view); // v3.933 (UX-138b): upright, the bottom page
+  if(!anchor || anchor.parentNode !== root) return;
+  if(card.nextElementSibling !== anchor) root.insertBefore(card, anchor);
   let header = card.previousElementSibling;
   while(header && !header.classList.contains('analysis-group-header')) header = header.previousElementSibling;
   card.classList.toggle('group-collapsed', !!header && header.classList.contains('collapsed'));
@@ -62590,7 +62636,7 @@ async function renderProgressLead(){
   try{ corpus = await readExCorpus(); }catch(e){}
   const lifts = progressLeadLifts(corpus);
   const ledger = renderMuscleLedgerHtml(computeWeeklyMuscleSets(corpus, mondayOf(getTodayKey())));
-  if(!lifts.length && !ledger){ el.hidden = true; el.innerHTML = ''; return; }
+  if(!lifts.length && !ledger){ el.hidden = true; el.innerHTML = ''; if(typeof syncAnalysisPages === 'function') syncAnalysisPages(); return; } // v3.933 (UX-138b): one page again
   if(!lifts.some(x => x.g.name === progressLeadLift)) progressLeadLift = lifts.length ? lifts[0].g.name : null;
   let answer = '';
   const sel = lifts.find(x => x.g.name === progressLeadLift);
@@ -62620,6 +62666,7 @@ async function renderProgressLead(){
   el.innerHTML = (lifts.length ? `<div class="pl-lifts" role="group" aria-label="Lift">${lifts.map(x => `<button type="button" class="pl-lift" data-lift="${escapeHtml(x.g.name)}" aria-pressed="${x.g.name === progressLeadLift}">${escapeHtml(x.g.name)}</button>`).join('')}</div>` : '')
     + answer + ledger;
   el.hidden = false;
+  if(typeof syncAnalysisPages === 'function') syncAnalysisPages(); // v3.933 (UX-138b): the lead is the top page upright
   el.querySelectorAll('.pl-lift').forEach(b => b.addEventListener('click', async () => {
     if(progressLeadLift === b.dataset.lift) return;
     progressLeadLift = b.dataset.lift;
