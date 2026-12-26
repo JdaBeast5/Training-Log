@@ -6,6 +6,8 @@
 // Real page, Chromium, the iPhone Duo open screen (951x587, insets 0/84/34/0), dark and light:
 //  1. On Today, History (also with no day shown), Food and Learn, the right page's pixel row at y 22 (sampled across the
 //     page) is the ground. Sabotage: a copy without the rule draws the hairline there.
+//  3. Today: a card first in the DOM but drawn mid-page under the moved-up lead keeps
+//     its rule (the first-child rule doesn't apply on Today).
 //  2. CSSOM: the rule is in the open-posture @media block, for .split-secondary's first
 //     child and Learn's node after its nav pane.
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -135,7 +137,22 @@ test('2: CSSOM: the rule is in the open-posture @media block', async assert => {
   const block = SRC.lastIndexOf('@media', at);
   const cond = SRC.slice(block, SRC.indexOf('{', block));
   assert.ok(/min-width:\s*760px/.test(cond), 'inside the open-posture @media: ' + cond.trim());
-  assert.ok(m.includes('.split-secondary > :nth-child(1 of :not([hidden]') && m.includes(':empty))') && m.includes('.split-secondary > :is(.exercise-detail-card, .history-day-card)') && m.includes(':root body.open-posture #learnView.posture-split > .split-primary + *'), 'the three selectors');
+  assert.ok(m.includes('.posture-split:not(#todayView) > .split-secondary > :nth-child(1 of :not([hidden]') && m.includes(':empty))') && m.includes('.split-secondary > :is(.exercise-detail-card, .history-day-card)') && m.includes(':root body.open-posture #learnView.posture-split > .split-primary + *'), 'the three selectors');
+});
+
+test('3: Today unfolded: a card first in the DOM but drawn mid-page (under the moved-up lead) keeps its rule', async assert => {
+  try{
+    const page = await openView(OPEN, 'today', 'dark', INSETS);
+    const r = await page.evaluate(async () => { const sec = document.querySelector('#todayView > .split-secondary');
+      const c = document.createElement('div'); c.className = 'card'; c.id = 'ruleProbe'; c.textContent = 'A card'; sec.prepend(c); // as programCard is, on some days
+      await new Promise(r => setTimeout(r, 100));
+      const t = document.createElement('div'); t.className = 'card'; document.body.appendChild(t); const base = getComputedStyle(t).borderTopWidth; t.remove();
+      const lead = document.getElementById('exerciseDetailCard');
+      return {top: c.getBoundingClientRect().top, leadTop: lead.getBoundingClientRect().top, bt: getComputedStyle(c).borderTopWidth, base}; });
+    assert.ok(r.top > r.leadTop + 40, `anchor: the card is drawn under the lead (${r.top} vs ${r.leadTop})`);
+    assert.strictEqual(r.bt, r.base, 'it keeps the card rule');
+    await page.done();
+  }finally{ await done(); }
 });
 
 run();
