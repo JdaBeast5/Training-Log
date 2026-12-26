@@ -1,4 +1,5 @@
 'use strict';
+// v3.938 (UX-143): localStorage snapshots leave out 'diag:' keys, the device's diagnostics note (viewport seen), which the app writes on its own after launch and on resizes.
 // v3.833 (owner bug, fix "Widen range"): History calendar taps on days outside the
 // list's date range did nothing. #historyExportRange defaults to "Last 30 days";
 // the calendar makes a [data-jump-date] button for every trained day, but
@@ -94,7 +95,7 @@ const trainedIn = (page, prefix) => page.evaluate(async p => { const m = await f
 test('criterion 1: a September day (outside "Last 30 days") widens the range to 90 days and scrolls to its card; nothing is stored', async (assert)=>{
   const {page, context, errors} = await openHistory();
   try{
-    const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+    const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('diag:')).sort().map(k => [k, localStorage.getItem(k)])));
     assert.strictEqual(await page.evaluate(() => document.getElementById('historyExportRange').value), '30', 'anchor: the default range');
     const sept = await trainedIn(page, '2026-09');
     assert.ok(sept.length, 'anchor: the fixture trains in September');
@@ -104,7 +105,7 @@ test('criterion 1: a September day (outside "Last 30 days") widens the range to 
     assert.strictEqual(r.range, '90');
     assert.ok(r.card, 'its card is in the list');
     assert.ok(r.top != null && r.top >= -2 && r.top < 844 / 2, 'scrolled to it: top ' + r.top);
-    const after = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+    const after = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('diag:')).sort().map(k => [k, localStorage.getItem(k)])));
     assert.strictEqual(after, before, 'no stored data changes');
     assert.deepStrictEqual(errors, []);
   } finally { await context.close(); }

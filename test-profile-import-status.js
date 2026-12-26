@@ -1,4 +1,5 @@
 'use strict';
+// v3.938 (UX-143): localStorage snapshots leave out 'diag:' keys, the device's diagnostics note (viewport seen), which the app writes on its own after launch and on resizes.
 // v3.879 (QA-MIN-C, QA review 2026-12-22): Profile and restore say what happened.
 //  - QA-6: cancelling the restore confirm left "Reading backup file…" showing.
 //  - QA-7: an age of -5, 0 or 7 was kept (or the old one kept) under "Saved". Ages run
@@ -45,12 +46,12 @@ async function app({scheme = 'dark', width = 402, view = 'today'} = {}, fn){
 
 test('QA-6: cancelling the restore confirm says "Nothing was changed." and changes nothing', async (assert)=>{
   const r = await app({view: 'settings'}, async page => {
-    const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+    const before = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('diag:')).sort().map(k => [k, localStorage.getItem(k)])));
     const backup = {exportedAt: '2026-11-01T00:00:00Z', schemaVersion: 1, data: {'trainingLog_usr1:water-2026-11-01': '3'}};
     await page.setInputFiles('#importDataInput', {name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))});
     await page.waitForFunction(() => !/Reading/.test(document.getElementById('importDataStatus').textContent), null, {timeout: 5000}).catch(() => {});
     await page.waitForTimeout(200);
-    const after = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k)])));
+    const after = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).filter(k => !k.startsWith('diag:')).sort().map(k => [k, localStorage.getItem(k)])));
     return {dialog: page.__dialog || '', status: await page.textContent('#importDataStatus'), same: before === after};
   });
   assert.ok(/^Restore backup/.test(r.dialog), 'anchor: the real confirm opened: ' + r.dialog.slice(0, 40));

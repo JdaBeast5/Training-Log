@@ -8931,7 +8931,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.937';
+const APP_VERSION = '3.938';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11611,6 +11611,9 @@ const WHATS_NEW = {
   ]},
   '3.937': { headline: 'The session summary and weekly recap fit an upright foldable', points: [
     'Held upright, the session summary and the weekly recap now put the result on the top half and what comes next, with Share and Done, on the bottom half, instead of running across the fold.',
+  ]},
+  '3.938': { headline: 'Diagnostics remembers the last screen sizes it saw', points: [
+    'Settings, Diagnostics: the Screen row now lists the last five screen sizes the app saw, after opening or turning the phone, to help track down layout problems on foldables. It stays on this phone and is never part of a backup.',
   ]},
 };
 
@@ -61478,7 +61481,8 @@ function describeFirstMonth(days, lastBackupKey, todayKey){
 // viewport and pixel ratio, the device screen and orientation, the visual
 // viewport's zoom and offset, the four safe-area insets (read from a probe
 // padded with env(), removed again) and whether the open-posture layout and a
-// two-segment viewport match. Read-only; nothing is stored.
+// two-segment viewport match. Read-only; nothing is stored (the "viewport seen"
+// note it shows is recordViewportSeen's, v3.938).
 function checkScreen(){
   const num = v => String(Math.round(Number(v) * 1000) / 1000);
   const parts = [`${window.innerWidth}×${window.innerHeight}`, `@${num(window.devicePixelRatio || 1)}x`];
@@ -61502,6 +61506,7 @@ function checkScreen(){
   parts.push(`open posture: ${matches(OPEN_POSTURE_QUERY) ? 'yes' : 'no'}`);
   parts.push(`two segments: ${matches('(horizontal-viewport-segments: 2)') ? 'yes' : 'no'}`);
   parts.push(describeViewportHeights(readViewportHeights())); // v3.919 (UX-127)
+  if(typeof describeViewportSeen === 'function' && typeof readViewportSeen === 'function') parts.push(describeViewportSeen(readViewportSeen())); // v3.938 (UX-143)
   return {ok:true, detail: parts.join(' · ')};
 }
 // v3.919 (UX-127): the page's heights as CSS resolves them: the small, large
@@ -61533,6 +61538,57 @@ function describeViewportHeights(h){
   // v3.925 (UX-130): and the fold line, so a photo confirms where the app thinks the glass folds.
   return `innerHeight ${v(h.inner)} · visual ${v(h.vv)} · 100svh ${v(h.svh)} · 100lvh ${v(h.lvh)} · 100dvh ${v(h.dvh)} · fold ${v(h.fold)} (50lvh) · screen/2 ${v(h.screenHalf)} · ${h.mode}`;
 }
+// v3.938 (UX-143, owner's Go 2026-12-26): "viewport seen". The Duo has given 951x587 and
+// 951x669 sideways, and upright a fixed layer of 951 while scrolling and 869 while a
+// sheet holds the page, with no known trigger. So the Screen row keeps the last 5
+// readings (time, orientation, innerHeight, 100lvh, 100svh, scroll-locked, after launch
+// or after a rotate, a height change, or a sheet locking or freeing the page), oldest
+// first. A diagnostics note on the device, not user data: its own localStorage key,
+// outside window.storage, so a backup never carries it and a restore leaves it alone.
+const VIEWPORT_SEEN_KEY = 'diag:viewport-seen';
+const VIEWPORT_SEEN_MAX = 5;
+function readViewportSeen(){
+  try{ const v = JSON.parse(localStorage.getItem(VIEWPORT_SEEN_KEY) || '[]'); return Array.isArray(v) ? v.filter(e => e && typeof e === 'object') : []; }catch(e){ return []; }
+}
+function recordViewportSeen(cause){
+  const h = readViewportHeights();
+  const sc = window.screen;
+  const entry = {
+    at: new Date().toISOString().slice(11, 19),
+    orientation: sc && sc.orientation && sc.orientation.type ? sc.orientation.type : (window.innerHeight > window.innerWidth ? 'portrait' : 'landscape'),
+    inner: h.inner, lvh: h.lvh, svh: h.svh,
+    locked: !!(document.body && document.body.classList.contains('scroll-locked')),
+    cause,
+  };
+  const list = readViewportSeen().concat([entry]).slice(-VIEWPORT_SEEN_MAX);
+  try{ localStorage.setItem(VIEWPORT_SEEN_KEY, JSON.stringify(list)); }catch(e){}
+  return list;
+}
+function describeViewportSeen(list){
+  if(!list.length) return 'viewport seen: none yet';
+  const v = x => x == null ? 'n/a' : String(x);
+  return 'viewport seen: ' + list.map(e => `${e.at} ${e.orientation} ${v(e.inner)}/${v(e.lvh)}/${v(e.svh)}${e.locked ? ' locked' : ''} after ${e.cause}`).join('; ')
+    + ' (innerHeight/100lvh/100svh)';
+}
+(function watchViewportSeen(){
+  let width = window.innerWidth, height = window.innerHeight, timer = 0;
+  const later = (cause, ms) => { clearTimeout(timer); timer = setTimeout(() => { width = window.innerWidth; height = window.innerHeight; recordViewportSeen(cause); }, ms); };
+  window.addEventListener('load', () => later('launch', 600));
+  window.addEventListener('resize', () => {
+    if(Math.abs(window.innerWidth - width) >= 100) return later('rotate', 400); // a rotate or a fold
+    // The same width at another height (the Duo's 669 and 587 sideways), but not a keyboard.
+    const typing = document.activeElement && document.activeElement.matches && document.activeElement.matches('input, textarea, select, [contenteditable]');
+    if(!typing && Math.abs(window.innerHeight - height) >= 40) later('resize', 400);
+  });
+  // A sheet locking or freeing the page (upright, the fixed layer is 869 locked, 951 not).
+  if(typeof MutationObserver !== 'undefined') document.addEventListener('DOMContentLoaded', () => {
+    let locked = document.body.classList.contains('scroll-locked');
+    new MutationObserver(() => {
+      const now = document.body.classList.contains('scroll-locked');
+      if(now !== locked){ locked = now; later(now ? 'lock' : 'unlock', 300); }
+    }).observe(document.body, {attributes: true, attributeFilter: ['class']});
+  });
+})();
 // v3.919 (UX-127): the paint test. For 10 seconds the page's canvas floods
 // magenta, the laid-out area is tinted yellow, and green and cyan rules mark
 // where 100lvh and 100svh end, with the heights written in the middle. If the
