@@ -2612,6 +2612,15 @@
   }
   body.fold-across .settings-modal.active .settings-panel{transform:translateY(0);}
   body.fold-across .settings-panel::before{content:''; display:block; flex:0 0 auto; width:38px; height:5px; border-radius:3px; background:rgba(var(--surface-white-rgb),0.25); margin:0 auto 6px;}
+  /* v3.929 (UX-137): upright, every sheet is the bottom page, as Settings is: full
+     width, its top 12px under the fold (--fold-y; half the layer without it), its
+     content scrolling. The coach sheet takes that height, so its composer stays at
+     the foot; the set sheet's Save stays in view. Finish and recap are UX-140's. */
+  body.fold-across :is(.sub-modal-overlay:not(.finish-sheet) .sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel, .set-sheet){
+    max-width:none; width:100%; max-height:calc(100% - var(--fold-y, 50%) - 12px); overflow-y:auto; overscroll-behavior-y:contain;
+  }
+  body.fold-across .coach-fab-panel{height:calc(100% - var(--fold-y, 50%) - 12px); min-height:0;}
+  body.fold-across .set-sheet .set-sheet-save{position:sticky; bottom:0;}
   /* v3.928 (UX-136): opening a sheet moves nothing behind it. Upright on the Duo,
      iOS's fixed layer is the large viewport (lvh: 951) until body.scroll-locked
      pins the page, then the small one (svh: 869): the bottom:0 tab bar jumped up
@@ -8795,7 +8804,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.928';
+const APP_VERSION = '3.929';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11448,6 +11457,9 @@ const WHATS_NEW = {
   ]},
   '3.928': { headline: 'Opening a sheet no longer moves the page', points: [
     'On a foldable opened from the home screen, opening Settings or another sheet no longer makes the tab bar jump or the page behind it shift, and the strip under the sheet is painted.',
+  ]},
+  '3.929': { headline: 'Every sheet is the bottom page on an upright foldable', points: [
+    'Held upright, the coach, a lift\'s history, Search, More and the set sheet now open as the bottom page, full width and just below the fold, like Settings. The coach\'s message box and the set sheet\'s Save stay in view.',
   ]},
 };
 

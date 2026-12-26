@@ -10862,7 +10862,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Tests: `test-sheet-no-shift.js` (4: jsdom lock cycle plus sabotage; CSSOM; Chromium 669x869 with Log, the chips and the bar unmoved with Settings open and closed). Chromium is never standalone, so the harness's Duo shots are identical to UX-134. `test-neutral-rgba-consolidation`'s pinned count is 45 (the restated Settings shadow).
   - Device check still to do: open and close Settings upright with Paint test on.
 
-### UX-137: Upright, every sheet is the bottom page — S
+### UX-137: Upright, every sheet is the bottom page — S — **done (v3.929, PR #580)**
 - **Problem:** upright, the coach sheet, lift history and set sheet cross the fold. More and Search clear it but are 520pt cards, so they don't match Settings' full-width bottom page.
 - **Owner's words:** "Check the other pages as well, not just today tab"; "Yes, go with the two pages design."
 - **Spec:** under `body.fold-across`, for `.sub-modal-overlay:not(.finish-sheet) .sub-modal-sheet`, `.calendar-modal-sheet`, `.coach-fab-panel` and `.set-sheet`:
@@ -10879,6 +10879,12 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - check 4 passes;
   - 402 and sideways are pixel-identical.
 - **Depends:** UX-130, UX-136. **Render first:** no (Settings is the approved precedent; the proposal sheet shows it). **Status:** ready.
+- **Built v3.929 (PR #580):** under `body.fold-across`, the four families (`.sub-modal-overlay:not(.finish-sheet) .sub-modal-sheet`, `.calendar-modal-sheet`, `.coach-fab-panel`, `.set-sheet`) are `max-width:none; width:100%`, with their content scrolling.
+  - Their `max-height` is `calc(100% - var(--fold-y, 50%) - 12px)`, not the card's `100dvh`. The layer is 100lvh standalone (UX-136) and `--fold-y` is set only standalone, so `100%` of the layer with Settings' `50%` fallback puts the top at fold + 12 either way.
+  - The coach panel has that `height` and `min-height:0`. The set sheet's Save is `position:sticky; bottom:0`.
+  - Chromium 669x869: chat, exhistory and setsheet start at 487.5; Search and More are shorter, so they start lower. All are 669 wide; Save and the composer are on screen.
+  - Tests: `test-upright-sheets.js` (4: CSSOM; Chromium for the five sheets; the phone keeps 520/560; sabotage on a served copy without the coach height fails).
+  - The harness's Duo shots are identical to UX-136. A contact sheet of the five upright sheets was sent. Review: no important findings.
 
 ### UX-138: Upright pages for every split tab (Food, History, Care, Coach, Learn; Progress's lead) — M
 - **Problem:** upright, each tab is one long column. At rest, headers and controls sit on the fold, and only Today has pages, so it reads inconsistently once UX-131 ships.
