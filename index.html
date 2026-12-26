@@ -2680,6 +2680,24 @@
   /* v3.935 (UX-142): so the bottom page is the screen's width (it clips sideways, and the rail bleeds to the edges); its content stays on the column. */
   body.fold-across #analysisView.posture-split > .split-secondary{margin-left:calc((var(--gutter-l) + var(--wrap-side-margin, 0px)) * -1); margin-right:calc((var(--gutter-r) + var(--wrap-side-margin, 0px)) * -1);
     padding-left:calc(var(--gutter-l) + var(--wrap-side-margin, 0px)); padding-right:calc(var(--gutter-r) + var(--wrap-side-margin, 0px));}
+  /* v3.937 (UX-140): upright on the Duo, the finish sheet and the weekly recap are a stacked
+     spread, as they are two pages unfolded (UX-90): the result (.sheet-page-l) is the top
+     page, from the screen's top (under the clock) to 12px above the fold; what's next and
+     Share/Done (.sheet-page-r) the bottom page, from 12px under it to the foot (the card
+     preview stays hidden upright, as on the phone and in the owner's render).
+     Each scrolls on its own; the DOM order is the phone's. Finish drops the plate picture
+     in the best-set card here only, so the result fits the top page (owner's pick). */
+  body.fold-across .finish-sheet{justify-content:flex-start; align-items:stretch; padding:0;}
+  body.fold-across .finish-sheet > .sub-modal-sheet{position:fixed; inset:0; width:100%; max-width:none; height:100%; max-height:none; margin:0;
+    display:flex; flex-direction:column; gap:24px; padding:0; border:0; border-radius:0; box-shadow:none; background:var(--ground); overflow:visible;}
+  body.fold-across .finish-sheet > .sub-modal-sheet::before{display:none;}
+  body.fold-across .finish-sheet .sheet-page{display:flex; flex-direction:column; min-height:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; background:var(--surface-1);}
+  body.fold-across .finish-sheet .sheet-page-l{flex:none; height:calc(var(--fold-y, 50%) - 12px); border-radius:0 0 28px 28px;
+    padding:calc(env(safe-area-inset-top, 0px) + 12px) var(--gutter-r, 18px) 18px var(--gutter-l, 18px);}
+  body.fold-across .finish-sheet .sheet-page-r{flex:1 1 auto; border-radius:28px 28px 0 0;
+    padding:6px var(--gutter-r, 18px) calc(env(safe-area-inset-bottom, 0px) + 18px) var(--gutter-l, 18px);}
+  body.fold-across .finish-sheet .sheet-page > *{flex:none;}
+  body.fold-across #finishBest > :not(.finish-best-label):not(.finish-best-fig):not(.finish-best-was){display:none;}
   /* v3.928 (UX-136): opening a sheet moves nothing behind it. Upright on the Duo,
      iOS's fixed layer is the large viewport (lvh: 951) until body.scroll-locked
      pins the page, then the small one (svh: 869): the bottom:0 tab bar jumped up
@@ -2705,6 +2723,7 @@
     body.open-posture.scroll-locked .set-sheet{bottom:calc(12px + env(safe-area-inset-bottom, 0px) - (100lvh - 100svh));}
     /* Open, --above-bar is the inset + 12px (nothing sits at the foot; the rail is at the side). */
     /* v3.932 (UX-138): the upright two-page tab is lvh tall too (dvh shrinks under the lock). */
+    body.fold-across .finish-sheet > .sub-modal-sheet{top:0; bottom:auto; height:100lvh;} /* v3.937 (UX-140): the stacked spread too (the fixed layer is svh under the lock) */
     body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap{height:100lvh;}
     body.open-posture.scroll-locked > :not(.wrap){--above-bar:calc(env(safe-area-inset-bottom, 0px) + 12px - (100lvh - 100svh));} /* not .wrap: its panes size from --above-bar */
     /* The sheets in those lvh layers are sized in lvh too (dvh follows the locked, shorter viewport). */
@@ -8912,7 +8931,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.936';
+const APP_VERSION = '3.937';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11589,6 +11608,9 @@ const WHATS_NEW = {
   ]},
   '3.936': { headline: 'No stray line at the top of an unfolded right page', points: [
     'Unfolded, the right page on Today, History, Food and Learn no longer starts with a thin line across its top.',
+  ]},
+  '3.937': { headline: 'The session summary and weekly recap fit an upright foldable', points: [
+    'Held upright, the session summary and the weekly recap now put the result on the top half and what comes next, with Share and Done, on the bottom half, instead of running across the fold.',
   ]},
 };
 
