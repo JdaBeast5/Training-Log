@@ -120,7 +120,9 @@ test('criterion 3: the wrappers and preview are display:contents and hidden ever
     });
     // Outside the open posture: the phone's own finish-sheet rules (pre-existing), plus exactly the two new ones.
     assert.ok(r.topSpread.includes('.sheet-page') && r.topSpread.includes('.finish-card'), 'the two phone-safe rules are outside: ' + r.topSpread.filter(s => /sheet-page|finish-card/.test(s)));
-    assert.deepStrictEqual(r.topSpread.filter(s => /sheet-page|finish-card/.test(s)), ['.sheet-page', '.finish-card'], 'and no other wrapper or preview rule is');
+    // v3.937 (UX-140): upright on the Duo (body.fold-across, never a phone) the wrappers are the stacked spread's pages.
+    assert.deepStrictEqual(r.topSpread.filter(s => /sheet-page|finish-card/.test(s) && !/^body\.fold-across /.test(s)), ['.sheet-page', '.finish-card'], 'and no other wrapper or preview rule is (outside the upright spread)');
+    assert.ok(r.topSpread.filter(s => /sheet-page|finish-card/.test(s) && /^body\.fold-across /.test(s)).every(s => !/finish-card/.test(s)), 'the upright spread leaves the preview hidden');
     assert.ok(r.openSpread.length >= 30, 'the spread rules live in the open-posture block (' + r.openSpread.length + ')');
     assert.ok(r.openSpread.includes('.finish-sheet > .sub-modal-sheet') && r.openSpread.includes('.finish-sheet .sub-modal-close'), 'anchor: the sheet and the close rules');
     // A spread rule that leaked out of the block would apply on phones: none of the block's selectors is also top level.

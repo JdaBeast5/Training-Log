@@ -68,7 +68,7 @@ const FIXED_ALLOWED = {
   'toasts and moments': ['.undo-toast', '.food-add-pop', '.celebrate-banner', '.confetti-piece', '.pull-refresh-indicator'],
   'rest timer': ['.rest-timer', '.gym-dock', '.gym-offer'],
   // 2026-12-25 (v3.925, UX-130): upright on the Duo, Settings' panel is pinned from the fold to the foot.
-  'sheets and overlays': ['body.fold-across .settings-panel', '.set-sheet-scrim', '.set-sheet', '.sub-modal-overlay', '.settings-modal', '.photo-lightbox', '.barcode-scanner-overlay', '.coach-fab-modal', '.calendar-modal-overlay', '.user-picker-overlay', '.launch'],
+  'sheets and overlays': ['body.fold-across .settings-panel', 'body.fold-across .finish-sheet > .sub-modal-sheet' /* v3.937 (UX-140): the upright spread fills the screen */, '.set-sheet-scrim', '.set-sheet', '.sub-modal-overlay', '.settings-modal', '.photo-lightbox', '.barcode-scanner-overlay', '.coach-fab-modal', '.calendar-modal-overlay', '.user-picker-overlay', '.launch'],
   'compact day header (only once scrolled past the title)': ['.sticky-day-header'],
   'backdating jump-back (only while backdating)': ['.today-fab'],
   // v3.925 (UX-130): #foldProbe is an invisible, zero-width measuring box for the fold (foldY()).
