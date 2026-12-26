@@ -10915,7 +10915,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - 402 and sideways are pixel-identical.
 - **Depends:** UX-130, UX-131, UX-136, UX-137. **Render first: yes.** Show `tools/design/foldable/device-review/all-pages/upright-*-now-vs-proposal.png`, plus a History-month-on-the-bottom and a Progress render (to make); the owner picks History's order. **Renders made (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/1-history-options.png` (option A: day on top, month on the bottom page, recommended; option B: month on top, day below) and `tools/design/foldable/device-review/renders-ux138-140/2-progress.png` (the lead on top, the dashboard below). **Owner's picks (2026-12-25, relayed by the coordinator):** History "Calendar bottom (Recommended)", which is option A, the selected day on top and the month on the bottom page; Progress "Yes, split it (Recommended)". **Status: ready.** **Status:** ready after the pick. It doesn't drop a feature or change stored data.
 
-### UX-139: Sideways, nothing crosses or clips at a page edge — S — **done (v3.931, PR pending)**
+### UX-139: Sideways, nothing crosses or clips at a page edge — S — **done (v3.931, PR #582)**
 - **Problem:** Progress's jump-rail strip spans both pages, the fold and the clock column. The lift chips and Food's action row are cut at 464. Right-page text is flush at 487.5. The left page's chevrons touch 463. Learn scrolls 2px sideways on Masterclass.
 - **Spec:**
   - Open posture: `.analysis-index` spans the left page only, still sticky in it.
@@ -10928,7 +10928,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - the strip's right edge ≤ the left page's right edge.
   - CSSOM: the mask is scoped to open posture. **Sabotage:** the old full-width strip fails the test.
 - **Depends:** none (UX-143's 669 size for the second run). **Render first:** no. **Status:** ready.
-- **Built v3.931 (PR pending):** in the open block, scoped to `body.open-posture`. Each page keeps 12px on its crease side, so content stands 24pt from the fold:
+- **Built v3.931 (PR #582):** in the open block, scoped to `body.open-posture`. Each page keeps 12px on its crease side, so content stands 24pt from the fold:
   - the left pane has a 12px margin (a margin, so a pane that is itself a card ends its rule there too);
   - the right page has 24px of padding, and Learn's right column a 12px margin;
   - the left page's fixed chrome (header, date bar, sticky day header, rest timer, undo toast) is 12px narrower, its hinge restatement included.
