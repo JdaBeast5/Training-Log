@@ -6537,6 +6537,14 @@
        scrolls fades out at its end instead of being cut off at the page's edge. */
     :root body.open-posture .posture-split > .split-primary{margin-right:12px;} /* a margin, so a pane that is itself a card ends its rule there too */
     :root body.open-posture .posture-split > .split-secondary{padding-left:24px;}
+    /* v3.936 (UX-141): a right page opens without a rule along its top (the top card's
+       border drew a stray hairline at y 22: Today's lift, History's day, Food's add pane).
+       The top card is the lead card moved up (order:-1; Today's session list has no top
+       border), else the first child that shows (not an empty slot; History with no day shown;
+       not on Today, whose first child in the DOM sits mid-page under the moved-up lead); Learn's right column is the view's own, after its nav pane. */
+    :root body.open-posture .posture-split:not(#todayView) > .split-secondary > :nth-child(1 of :not([hidden], [style*="display: none"], [style*="display:none"], :empty)),
+    :root body.open-posture .posture-split > .split-secondary > :is(.exercise-detail-card, .history-day-card),
+    :root body.open-posture #learnView.posture-split > .split-primary + *{border-top:0;}
     :root body.open-posture #learnView.posture-split > :not(.split-primary){margin-left:12px;}
     :root body.open-posture #learnNavPane .mc-index-meta{padding-right:2px;} /* an opened row's chevron, turned 90deg, is wider than tall: 2px so it stays in the pane (no sideways scroll) */
     :root body.open-posture #analysisView{column-gap:calc(var(--pane-gap) + 24px);}
@@ -8904,7 +8912,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.935';
+const APP_VERSION = '3.936';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11578,6 +11586,9 @@ const WHATS_NEW = {
   ]},
   '3.935': { headline: 'Progress\'s section bar runs edge to edge on wider screens', points: [
     'On an upright foldable or a small tablet, the row of section buttons on Progress now runs to the screen\'s edges, with its first button lined up with the cards below.',
+  ]},
+  '3.936': { headline: 'No stray line at the top of an unfolded right page', points: [
+    'Unfolded, the right page on Today, History, Food and Learn no longer starts with a thin line across its top.',
   ]},
 };
 

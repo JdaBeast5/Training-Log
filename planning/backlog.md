@@ -10993,13 +10993,15 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Render (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/3-finish-recap.png`. Finish upright drops the plate picture inside the best-set card so the result fits the top page (it stays sideways and on the phone); the recap fits as it is. **Owner's pick (2026-12-25, relayed by the coordinator):** "Yes, split it (Recommended)", including dropping the plate picture upright only. **Status: ready.**
 - **Depends:** UX-130, UX-137. **Render first: yes.** **Status:** ready after the render.
 
-### UX-141: Sideways right pages: no stray hairline, no empty bands — S
+### UX-141: Sideways right pages: no stray hairline, no empty bands — S — **part 1 built (v3.936, PR #588); Progress's column needs the owner**
 - **Problem:** History, Learn and Food's right pages open with a hairline at about y 22 (the first section's top rule). Progress's right page is empty beside the title and under "Sets per muscle" (about 350–455).
 - **Spec:**
   - `.split-secondary > :first-child` (and Learn's and Progress's right-column first child) gets `border-top:0`.
   - Progress, open posture: the dashboard's second column starts at the top with a running head ("This week"), and the first Analysis group's cards fill it under "Sets per muscle". That's grid placement only.
 - **Acceptance (Playwright `--duo`):** the right page's pixel row at y 22 equals the ground; the Progress right column has no gap > 48pt above the strip. CSSOM: the first-child rule.
 - **Depends:** UX-139. **Render first:** no for the hairline; a small render for Progress's column. **Status:** ready (Progress's part after the render).
+- **Built, part 1, v3.936 (PR #588):** the hairline. Open posture, the right page's top card gets `border-top:0`: the lead cards moved up (`.exercise-detail-card`, `.history-day-card`), else the first child that shows (`:nth-child(1 of :not([hidden], …))`, History with no day shown; not on Today, where the first child in the DOM sits mid-page), and Learn's `.split-primary + *` (Today's lift, History's day, Food's add pane and Learn's first card drew it at y 22). Progress's right column has no hairline today (its first right-column items have no top border), so nothing there. Test: `test-open-right-page-rule.js` (4).
+- **Progress's column (part 2): needs the owner.** Rendering it showed grid placement alone can't fill the band. With the first group's cards moved up into the right column, the shared grid rows leave a gap of the same size on the left; with the group header and intro moved beside the jump rail, the cards stop pairing and the header narrows. A clean version means a layout decision (for example the muscle ledger and next-session line under the chart on the left, so the dashboard's two columns start together, or a "This week" right column that holds a fixed set of cards). Asked through the coordinator.
 
 ### UX-142: Progress's jump-rail strip bleeds to the screen edges upright — S — **built (v3.935, PR #587)**
 - **Problem:** at 669 the strip runs from x 14.5 to 654 while content is at 32. It's half-bled, with an odd inset and an early fade.
