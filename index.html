@@ -1295,6 +1295,12 @@
     }
     body:not(.open-posture) .cover-chips{grid-template-columns:repeat(auto-fill, minmax(92px, 1fr));}
     body:not(.open-posture) .cover-chips:not(:has(> :nth-child(7))){grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr);}
+    /* v3.935 (UX-142): Progress's jump rail bleeds to the screen's edges too, its first
+       chip on the column's edge (it bled only to the 640 column's, half in). */
+    body:not(.open-posture) .analysis-index:not([hidden]){
+      margin-left:calc((var(--gutter-l) + var(--wrap-side-margin, 0px)) * -1); margin-right:calc((var(--gutter-r) + var(--wrap-side-margin, 0px)) * -1);
+      padding-left:calc(var(--gutter-l) + var(--wrap-side-margin, 0px)); padding-right:calc(var(--gutter-r) + var(--wrap-side-margin, 0px));
+    }
   }
   /* v3.920 (UX-128): the upright Duo's top and bottom pages (syncFoldAcross).
      The cover is its content's height; what isn't the set to log goes after
@@ -2668,7 +2674,12 @@
   body.fold-across #analysisView.posture-split > #progressLead.split-primary > .pl-answer{grid-column:1; grid-row:3; align-self:end;}
   body.fold-across #analysisView.posture-split > #progressLead.split-primary > .e1rm-chart{grid-column:2; grid-row:3; align-self:end; width:100%; height:128px;}
   body.fold-across #analysisView.posture-split > #progressLead.split-primary > .pl-next{grid-row:4;}
-  body.fold-across #analysisView.posture-split > .split-secondary > .analysis-index:not([hidden]){top:-12px; margin-top:0;}
+  body.fold-across #analysisView.posture-split > .split-secondary > .analysis-index:not([hidden]){top:-12px; margin-top:0;
+    margin-left:calc((var(--gutter-l) + var(--wrap-side-margin, 0px)) * -1); margin-right:calc((var(--gutter-r) + var(--wrap-side-margin, 0px)) * -1);
+    padding-left:calc(var(--gutter-l) + var(--wrap-side-margin, 0px)); padding-right:calc(var(--gutter-r) + var(--wrap-side-margin, 0px));} /* v3.935 (UX-142): to the screen's edges, as on the phone */
+  /* v3.935 (UX-142): so the bottom page is the screen's width (it clips sideways, and the rail bleeds to the edges); its content stays on the column. */
+  body.fold-across #analysisView.posture-split > .split-secondary{margin-left:calc((var(--gutter-l) + var(--wrap-side-margin, 0px)) * -1); margin-right:calc((var(--gutter-r) + var(--wrap-side-margin, 0px)) * -1);
+    padding-left:calc(var(--gutter-l) + var(--wrap-side-margin, 0px)); padding-right:calc(var(--gutter-r) + var(--wrap-side-margin, 0px));}
   /* v3.928 (UX-136): opening a sheet moves nothing behind it. Upright on the Duo,
      iOS's fixed layer is the large viewport (lvh: 951) until body.scroll-locked
      pins the page, then the small one (svh: 869): the bottom:0 tab bar jumped up
@@ -8893,7 +8904,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.934';
+const APP_VERSION = '3.935';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11564,6 +11575,9 @@ const WHATS_NEW = {
   ]},
   '3.934': { headline: 'Your place is kept when a foldable turns upright', points: [
     'Turning a foldable upright or back now keeps what you were reading in view on Food, Progress, History, Care, Coach and Learn, instead of starting each page at its top. Upright, the page you last scrolled or tapped is the one whose place is kept. With a sheet open, the pages still start at their tops.',
+  ]},
+  '3.935': { headline: 'Progress\'s section bar runs edge to edge on wider screens', points: [
+    'On an upright foldable or a small tablet, the row of section buttons on Progress now runs to the screen\'s edges, with its first button lined up with the cards below.',
   ]},
 };
 

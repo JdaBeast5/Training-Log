@@ -10941,7 +10941,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Why:** the rest of UX-138 (owner's pick: "Yes, split it (Recommended)").
 - **Spec:** as UX-138's Progress exception: `#progressLead` is the top page and the dashboard the bottom page. `isAppScroll`, the posture anchor and the jump rail learn the new scrollers, each with a test. Renders: `tools/design/foldable/device-review/renders-ux138-140/2-progress.png`; mock overrides in `mock-index.diff`.
 - **Depends:** UX-138 part 1. **Status:** ready.
-- **Built, v3.933 (PR #585):** `syncAnalysisPages` makes Progress a split tab upright while its lead shows (the classes set there, not in the markup), gathering with `pageSplit`, the gather `arrangeSplitsForPosture` now shares; `analysisCardsRoot` is where the jump rail, group headers, print report and AI card find the cards. The lead keeps its lift chips on top (the mock dropped them; nothing asked for that) with the chart beside the figure. Test: `test-upright-progress.js` (7).
+- **Built, v3.933 (PR #585):** `syncAnalysisPages` makes Progress a split tab upright while its lead shows (the classes set there, not in the markup), gathering with `pageSplit`, the gather `arrangeSplitsForPosture` now shares; `analysisCardsRoot` is where the jump rail, group headers, print report and AI card find the cards. The lead keeps its lift chips on top (the mock dropped them; nothing asked for that) with the chart beside the figure. **Owner's answer (2026-12-26, relayed by the coordinator):** "Keep the chips (Recommended)". Test: `test-upright-progress.js` (7).
 
 ### UX-138c: Keep the reading place across the upright turn — S–M — **built (v3.934, PR #586)**
 - **Why:** UX-138 part 1 starts a paged tab's pages at their tops when the Duo turns upright or back, rather than restore a place measured in the other layout. Sixteen review passes showed the restore needs its own design.
@@ -11001,11 +11001,12 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Acceptance (Playwright `--duo`):** the right page's pixel row at y 22 equals the ground; the Progress right column has no gap > 48pt above the strip. CSSOM: the first-child rule.
 - **Depends:** UX-139. **Render first:** no for the hairline; a small render for Progress's column. **Status:** ready (Progress's part after the render).
 
-### UX-142: Progress's jump-rail strip bleeds to the screen edges upright — S
+### UX-142: Progress's jump-rail strip bleeds to the screen edges upright — S — **built (v3.935, PR #587)**
 - **Problem:** at 669 the strip runs from x 14.5 to 654 while content is at 32. It's half-bled, with an odd inset and an early fade.
 - **Spec:** at ≥ 560, not open posture, the strip's negative margins and padding add `var(--wrap-side-margin, 0px)`, as `.cover` does (index.html ~1292).
 - **Acceptance (Playwright `port-progress`):** the background spans 0–669, the first chip's left equals the content's left (32.5), and 402 is pixel-identical. **Sabotage:** the old margins fail the test.
 - **Depends:** none. **Render first:** no. **Status:** ready.
+- **Built, v3.935 (PR #587):** as specced at ≥ 560 not open (`.analysis-index`). Upright the rail is in Progress's bottom page since UX-138b, which clips sideways, so that page is the screen's width too (padding keeps its content on the column). Measured upright: the rail 0–669, the first chip at 32.5 (was 32.5–636.5, chip 50.5). Test: `test-progress-rail-bleed.js` (3).
 
 ### UX-143: The harness and Diagnostics know every viewport case — S (tooling + Diagnostics)
 - **Problem:** the device has given 951x587 and 951x669 sideways. Upright it gives fixed = 951 while scrolling and 869 while locked. The harness models one case per posture, and the trigger for 587 against 669 is unknown.
