@@ -11026,3 +11026,9 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - whatever pins UX-128/129's fold maths (grep `fold-across` in `test-*.js`).
 
 `test-learn-tab-card-order.js` must pass unchanged.
+
+### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S
+- **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
+- **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
+- **Acceptance:** each file passes 10 runs in a row while `check.sh` runs alongside (a loaded machine), and its existing sabotage checks still fail as they did.
+- **Depends:** none. **Status:** ready (tests only; no app change, no version bump beyond the run's own).

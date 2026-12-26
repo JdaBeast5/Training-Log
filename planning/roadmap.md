@@ -517,7 +517,7 @@ This is the one order every build run follows. It supersedes the "Requested buil
      - 97w. **BL-181 (audit S1):** programmed moves flag the joints they load *(ready; render-time)*
      - 97x. **BL-182 (audit S2):** Depth Jumps come with their landing drill *(ready; appends and a render-time note)*
      - 97y. Then QA F3–F8 and the tooling note: **BL-174, BL-175, BL-176, BL-177, BL-178, BL-179, BL-180** *(ready; no stored data)*
-     - 97z. Then the audit's history-safe fixes in card order: **BL-183, BL-184, BL-185, BL-187, BL-188, BL-190 to BL-198, BL-200 to BL-208**, then ~~BL-209~~ (moved to 97y0, ahead of the foldable fixes) *(ready; no stored data)*
+     - 97z. Then the audit's history-safe fixes in card order: **BL-183, BL-184, BL-185, BL-187, BL-188, BL-190 to BL-198, BL-200 to BL-208**, then ~~BL-209~~ (moved to 97y0, ahead of the foldable fixes), then **ENG-17** (the three flaky Chromium tests wait on real conditions; coordinator, 2026-12-26) *(ready; no stored data)*
      - **Foldable device findings (2026-12-25, coordinator-agreed; specs in `backlog.md` → "Foldables: the owner's device findings"):** slotted after BL-180 (97y) and ahead of 97z, because UX-130 fixes shipped work.
        - 97y0. **BL-209 first** (coordinator, 2026-12-25): the clinician questions (tooling only) are time-sensitive for the 8 January review, so BL-209 is built right after BL-180, ahead of 97y1, and leaves its place at the end of 97z.
        - 97y1. **UX-130:** the upright fold at 50lvh for the cover, the crease guide and Settings; harness at 669x869 *(ready; bug in shipped work; no stored data)*
