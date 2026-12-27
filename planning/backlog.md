@@ -11047,3 +11047,15 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Why:** found in UX-141 part 2's review. While the lead shows, only the Insights group's header, intro and cards fill the right column beside it. Collapse Insights (or have none of its cards), and the right page is blank beside the rest of the lead; the next group starts under the lead.
 - **Spec (needs a render):** whichever group comes first and shows takes the right column's top (its header, intro and cards), or the collapsed header's room goes to the next group. Grid placement; the jump rail stays first.
 - **Depends:** UX-141 part 2. **Render first:** yes. **Status:** needs-owner (the render).
+
+### TOOL-04: The harness's --base/--rev shot settles like the worktree's — S (tooling, low priority)
+- **Why:** coordinator, 2026-12-27, in the release check for v3.938. `today-dark-402-rm` differs by about 6.2% between the worktree shot and the `--base`/`--rev` shot of the same commit, and between runs. The milestone banner hasn't settled when the base shot is taken (see UXR-5c), and the settle rule ("the DOM quiet for 400 ms") lands at different points, because a late DOM change (such as v3.938's launch reading) restarts it.
+- **Spec:** before a shot, also wait for the celebrate banner's and the undo pill's clearance to stop changing (`--celebrate-clear`, `--toast-clear` stable over two frames), and for `document.fonts.ready`, in both paths. Keep TOOL-01's determinism rule.
+- **Acceptance:** `today-dark-402-rm`, run three times with `--base` set to the same commit, gives byte-identical shots on both sides.
+- **Depends:** none. **Status:** ready (tooling only, no version).
+
+### UXR-5c: The milestone banner settles over Log set on a phone — S
+- **Why:** found in the v3.938 release check (builder, 2026-12-27). At 402x874, once the page has settled, the "8 weeks in a row" banner sits at 633–776, over Log set (736–792), with `--celebrate-clear` at 98px. Measured at 0–4 s after settling on 3.936 (live) and on 3.938 alike. UXR-5 means it to take the lowest free slot clear of the cover's buttons. A harness shot taken early sometimes shows it above Log, so it starts there and something later measures it again onto Log.
+- **Spec:** find the late re-measure (a `syncCelebrateIfUp` call after the cover re-renders, or the climb's `minTop`/no-room branch) and keep the banner clear of `#upNextLog`. If no slot above it fits, it goes to the top (`celebrate-top`), as designed.
+- **Acceptance:** Chromium 402x874 with the fixture's milestone: from load to 4 s, the banner's bottom stays at or above Log set's top. **Sabotage:** the old measure fails. The 956 and Duo states don't change.
+- **Depends:** none. **Status:** ready (no stored data). A hotfix only with the owner's yes (it covers the main button while the banner is up; a tap dismisses it).
