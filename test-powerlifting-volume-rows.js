@@ -11,6 +11,8 @@
 //  2. The default 5-day plan's top singles are unchanged (the rows that qualified before).
 //  3. The note doesn't change the parsed sets (3 sets, top rep 3 / 5).
 //  4. A volume row's history from before (a single, then back-offs) still reads the back-offs.
+//  5. The finish sheet's Next time (the real nextTimeSuggestion) reads the back-offs too,
+//     today's session included. Sabotage: without the strip it reads the old single.
 //  Sabotage: a copy without the volume check gives d3 and d5 two top singles each.
 const { makeRunner, readIndexSource, extractFunction, extractConst, runSandbox } = require('./testHelpers.js');
 const { test, run } = makeRunner('test-powerlifting-volume-rows.js');
@@ -55,6 +57,33 @@ test('1 (sabotage): without the volume check, d3 and d5 open two top singles eac
   assert.strictEqual(SRC.split(site).length - 1, 1, 'anchor: one check');
   const [singles] = runSandbox(chunks(SRC.replace(site, '')), `__capture.push(${SINGLES('PROGRAM_DAY_COUNT_VARIANTS.powerlifting[3].days')});`);
   assert.ok(singles.d3.length === 2 && singles.d5.length === 2, JSON.stringify(singles));
+});
+
+const NT_SITE = "analyzeProgressionSignal(volumeRow ? buildPastSessions(stripTopSingles(log), null) : past, ex, category, program)";
+const nextTimeSignal = (src) => runSandbox([
+  "var selectedLogDate = '2026-12-27';",
+  extractConst(src, 'VOLUME_ROW_NOTE'),
+  ...['isVolumeRow', 'stripTopSingles', 'buildPastSessions', 'sessionTopOf', 'nextTimeSuggestion'].map(n => extractFunction(src, n)),
+  // Stubs at the edges: the signal's input is captured; nothing past it is under test here.
+  "function topSetOf(e){ let b = null; (e.sets||[]).forEach(s => { if(s.reps > 0 && (!b || s.weight > b.weight)) b = s; }); return b; }",
+  "function isMissedSet(){ return false; }",
+  "var seen = null; function analyzeProgressionSignal(p){ seen = p.map(x => [x.date, x.weight, x.minRepsAtTop]); return null; }",
+  "function recentBestE1RM(){ return null; } function priorSetForSlot(){ return null; } function computeSuggestedSet(){ return null; }",
+  "function toDisplayWeight(w){ return w; }",
+], `const log = [
+    {date: '2026-12-20', sets: [{weight: 405, reps: 1}, {weight: 365, reps: 3}, {weight: 365, reps: 3}]},
+    {date: '2026-12-27', sets: [{weight: 370, reps: 3}, {weight: 370, reps: 3}, {weight: 370, reps: 3}]}];
+  nextTimeSuggestion({ex: {name: 'Deadlift', sets: '3×3 (about 75%)'}, log, category: 'hinge'}, '2026-12-27', 'powerlifting', false, 2);
+  __capture.push(seen);`)[0];
+
+test('5: the finish sheet\'s Next time reads a volume row\'s back-offs, today included', assert => {
+  assert.strictEqual(SRC.split(NT_SITE).length - 1, 1, 'anchor: one strip in nextTimeSuggestion');
+  assert.deepStrictEqual(nextTimeSignal(SRC), [['2026-12-27', 370, 3], ['2026-12-20', 365, 3]], 'today, then the old session\'s back-offs');
+});
+
+test('5 (sabotage): without the strip, Next time reads the old single', assert => {
+  const seen = nextTimeSignal(SRC.replace(NT_SITE, 'analyzeProgressionSignal(past, ex, category, program)'));
+  assert.deepStrictEqual(seen[1], ['2026-12-20', 405, 1], JSON.stringify(seen));
 });
 
 run();
