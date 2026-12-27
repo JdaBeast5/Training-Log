@@ -2299,4 +2299,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.950 BL-195 (PR #605, into release-next, on #604):** the climbing shoulder tip and the Scapular Control masterclass no longer say balance work prevents impingement (audit O4).
 - **v3.951 BL-196 (PR #606, into release-next, on #605):** Calf Raise and Standing Calf Raise cue a 1–2 s pause in the bottom stretch (audit O6).
 - **v3.952 BL-197 (PR #607, into release-next, on #606):** the Strength 2-day overview says squat, press and pull get two sessions each and the hinge one (audit M1).
-- **v3.953 BL-198 (PR #PR, into release-next):** Strength 5/6/7-day Upper · Hypertrophy (d4) gain Cable Fly and Overhead Triceps Extension as keyByName rows (audit M2); no storage writes.
+- **v3.953 BL-198 (PR #608, into release-next):** Strength 5/6/7-day Upper · Hypertrophy (d4) gain Cable Fly and Overhead Triceps Extension as keyByName rows (audit M2); no storage writes.
