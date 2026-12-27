@@ -10502,7 +10502,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none (appends).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-192: Cycling, Running and Swimming say pyramidal, not polarized (audit O1)
+### BL-192: Cycling, Running and Swimming say pyramidal, not polarized (audit O1) — **built (v3.946, PR #PR)**
 - **Why:** Three overviews say "polarized" while each week holds threshold work. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O1`.
 - **Change:** The report's copy for Road cycling, and the same idea for Running and Swimming.
 - **Acceptance criteria:**

@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.945';
+const APP_VERSION = '3.946';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11653,6 +11653,9 @@ const WHATS_NEW = {
   '3.945': { headline: 'The cycle guide matches the research', points: [
     'The follicular and ovulation cards no longer say those phases are your best window or your strength peak: research finds no reliable phase effect on strength or recovery. The follicular card also drops a weakly supported line about carbohydrates.',
   ]},
+  '3.946': { headline: 'Running, Swimming and Road cycling describe their weeks as they are', points: [
+    'Their overviews now say pyramidal (mostly easy, some threshold, a little very hard) instead of polarized, because each week includes threshold work. That mix suits most non-elite athletes. The sessions themselves are unchanged.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -13532,7 +13535,7 @@ const programs = {
   },
 
   cycling: {
-    label: 'Cycling', short: 'Pick Road or Mountain below — polarized ride training + strength', overview: 'Two disciplines, Road and Mountain, each with its own intensity structure and skills. Road is structured FTP and interval power work; Mountain adds technical trail skill and grip and upper-body endurance. Pick a style below to see its program — they share a training backbone but differ in emphasis.',
+    label: 'Cycling', short: 'Pick Road or Mountain below — mostly easy ride training + strength', overview: 'Two disciplines, Road and Mountain, each with its own intensity structure and skills. Road is structured FTP and interval power work; Mountain adds technical trail skill and grip and upper-body endurance. Pick a style below to see its program — they share a training backbone but differ in emphasis.',
     days: {} // populated at runtime from CYCLING_STYLES based on the selected discipline
   },
 
@@ -13807,7 +13810,7 @@ const programs = {
   // approach it is named for. Do not add tempo/threshold volume to "fill it
   // out": the small threshold share is the design, not a gap.
   running: {
-    label: 'Running / Endurance', short: 'Jack Daniels-style paced running progression', overview: 'Polarized running: mostly easy miles, two hard sessions (tempo and intervals) and a long run, with paces set Jack Daniels-style so easy days stay easy. A heavy lifting day improves running economy, and a recovery run doubles as a lighter strength day. For training toward a race or endurance goal with a structured plan.',
+    label: 'Running / Endurance', short: 'Jack Daniels-style paced running progression', overview: 'Pyramidal running: mostly easy miles, two hard sessions (tempo and intervals) and a long run, with paces set Jack Daniels-style so easy days stay easy. A heavy lifting day improves running economy, and a recovery run doubles as a lighter strength day. For training toward a race or endurance goal with a structured plan.',
     days: {
       d1: {
         label:'Day 1', sub:'Easy Run + Strides', plate:'p-red', plateNum:'25', duration:'~35 min',
@@ -14199,7 +14202,7 @@ const programs = {
   // rather than strictly polarized, so a low-heavy distribution here is
   // expected rather than a shortfall.
   swimming: {
-    label: 'Swimming', short: 'Polarized pool training — easy aerobic base, threshold, and speed work', overview: 'Polarized pool training — easy aerobic swims, technique/kick/pull work, a threshold swim, speed intervals and a long swim — plus a dryland day for the posterior shoulder, which takes the load in swimming. The shoulder work is prehab, not proven prevention; the evidence is uncertain, as the citation notes explain. For swim performance with structured sessions, not the same set every time.',
+    label: 'Swimming', short: 'Mostly easy pool training — aerobic base, threshold, and speed work', overview: 'Pyramidal pool training (mostly easy, some threshold, a little very hard) — easy aerobic swims, technique/kick/pull work, a threshold swim, speed intervals and a long swim — plus a dryland day for the posterior shoulder, which takes the load in swimming. The shoulder work is prehab, not proven prevention; the evidence is uncertain, as the citation notes explain. For swim performance with structured sessions, not the same set every time.',
     days: {
       d1: {
         label:'Day 1', sub:'Aerobic Base Swim', plate:'p-red', plateNum:'25', duration:'~35 min',
@@ -15989,7 +15992,7 @@ const COMBAT_STYLES = {
 // technical trail climbs demand.
 const CYCLING_STYLES = {
   road: {
-    label: 'Road', short: 'Structured power-based intervals — FTP, hill repeats, sprints', overview: 'Structured power intervals — FTP threshold, hill repeats, sprint and cadence — inside a mostly easy week, the polarized model endurance research favours, with a long ride and core work to close. One nuance: recreational riders may respond better to a pyramidal distribution, which this doesn\'t adjust for yet. For structure instead of riding by feel.',
+    label: 'Road', short: 'Structured power-based intervals — FTP, hill repeats, sprints', overview: 'Structured power intervals — FTP threshold, hill repeats, sprint and cadence — inside a mostly easy week: a pyramidal mix (lots of easy riding, some threshold, a little very hard), which suits most non-elite riders, with a long ride and core work to close. The easy days stay easy so the hard ones can be hard. For structure instead of riding by feel.',
     days: {
       d1: { label:'Day 1', sub:'Endurance Base Ride', plate:'p-red', plateNum:'25', duration:'~65 min',
         exercises:[
@@ -25751,7 +25754,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     // (DAYS_PER_WEEK_ORIGINAL.running), used as-is.
     6: {
       short: 'The full 5-day program plus a 2nd easy run',
-      overview: 'The 5-day program plus another easy run, not a third hard session; adding tempo work to fill the week would break the polarized design.',
+      overview: 'The 5-day program plus another easy run, not a third hard session; adding tempo work to fill the week would break the mostly easy design.',
       days: {
         d1: { label:'Day 1', sub:'Easy Run + Strides', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
@@ -27985,7 +27988,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     road: {
       1: {
         short: 'Endurance ride + cadence — the floor for this program',
-        overview: 'One Zone 2 endurance ride with a few short cadence primers. Polarized training needs a mostly easy week around a few hard efforts, which one ride can\'t give, so it stays easy.',
+        overview: 'One Zone 2 endurance ride with a few short cadence primers. A week of training needs mostly easy riding around a few hard efforts, which one ride can\'t give, so it stays easy.',
         days: {
           d1: { label:'Day 1', sub:'Endurance Ride + Cadence', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
@@ -28011,7 +28014,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
       },
       2: {
         short: 'Endurance Base Ride and FTP / Threshold Intervals, dedicated days',
-        overview: 'An endurance base ride and an FTP/threshold interval session: the aerobic base plus the one hard effort the polarized model calls for.',
+        overview: 'An endurance base ride and an FTP/threshold interval session: the aerobic base plus the one hard effort a mostly easy week calls for.',
         days: {
           d1: { label:'Day 1', sub:'Endurance Base Ride', plate:'p-red', plateNum:'25', duration:'~65 min',
             exercises:[

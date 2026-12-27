@@ -104,7 +104,7 @@ const PROGRAM_SOURCES = {
   },
 
   running: {
-    intro: 'Most of the week is easy running with two genuinely hard sessions and one long run, plus a heavy lifting day — the polarized model, with strength work that is actually heavy enough to change your running economy.',
+    intro: 'Most of the week is easy running with two genuinely hard sessions and one long run, plus a heavy lifting day — a pyramidal week (mostly easy, some threshold, a little very hard), with strength work that is actually heavy enough to change your running economy.',
     tier: 'meta',
     school: 'Mostly easy running with a few hard sessions, plus heavy strength work.',
     primary: 'Eihara Y, Takao K, Sugiyama T, et al. Heavy Resistance Training Versus Plyometric Training for Improving Running Economy and Running Time Trial Performance: A Systematic Review and Meta-analysis. Sports Med Open. 2022;8:138. doi:10.1186/s40798-022-00511-1. Updated on a currency check with a larger, more recent synthesis of the same question: Llanos-Lagos C, Ramirez-Campillo R, Moran J, Sáez de Villarreal E. The Effect of Strength Training Methods on Middle-Distance and Long-Distance Runners\' Athletic Performance: A Systematic Review with Meta-analysis. Sports Med. 2024;54(7):1801-1833. doi:10.1007/s40279-024-02018-z — found the benefit is SPEED-DEPENDENT rather than one method being flatly better: heavy-load strength training helped most at higher running speeds, plyometric training helped most below ~12 km/h, and combining two or more methods outperformed either alone, with trivial effects on VO2max/running economy at threshold specifically. Effects on sprint capacity and vVO2max were also trivial.',
