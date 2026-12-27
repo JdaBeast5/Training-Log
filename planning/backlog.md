@@ -10534,7 +10534,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Follow-up (not built, coordinator 2026-12-27):** the AI coach's desk persona (`desk:` in the coach persona table) still says "countering desk-posture patterns". It is a prompt, not shown text; reword it the same way if the coach's framing is ever revisited.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-194: Bodybuilding's deload tip doesn't promise joint protection (audit O3)
+### BL-194: Bodybuilding's deload tip doesn't promise joint protection (audit O3) — **built (v3.949, PR #604)**
 - **Why:** "A lighter week prevents joint wear" is stated as fact. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O3`.
 - **Change:** "A lighter week every 4–6 weeks (the app schedules every 5th) lets fatigue clear so the next block starts fresh."
 - **Acceptance criteria:**
