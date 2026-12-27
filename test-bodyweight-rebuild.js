@@ -26,9 +26,9 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 
 // v3.942 (BL-184): the snapshots predate the 3-day Powerlifting volume rows' "(about 75%)" notes; those two
 // annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
-// v3.947 (BL-185, BL-191): the snapshots predate the Bodybuilding appended rows; they are taken out here so the
+// v3.947 (BL-185, BL-191), v3.953 (BL-198): the snapshots predate the appended Bodybuilding and Strength rows; they are taken out here so the
 // snapshot still guards everything else (test-bodybuilding-ppl-twice.js covers them).
-const src0 = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.947 \(BL-1(?:85|91)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
+const src0 = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.9(?:47|53) \(BL-1(?:85|91|98)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
 // v3.946 (BL-192, audit O1): the endurance overviews no longer say polarized; undone here so the
 // v3.787 hashes still guard everything else (test-endurance-pyramidal.js covers the new copy).
 const BL192_UNDO = [
