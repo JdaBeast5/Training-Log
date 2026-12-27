@@ -9,7 +9,15 @@
 // into assertions.
 const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner } = require('./testHelpers.js');
 
-const src = readIndexSource();
+// v3.945 (BL-190, audit W7): the follicular and ovulation physical lines and the follicular
+// nutrition line changed; they are undone here so the v3.518 snapshot still guards every
+// other line (test-cycle-phase-evidence.js covers the new ones).
+const BL190_UNDO = [
+  ["physical:'Energy often feels better once bleeding ends, though research finds no reliable phase effect on strength or recovery.', // v3.945 (BL-190, audit W7)", "physical:'Often the best window for recovery and tissue repair — many report their best strength, endurance, and energy here.',"],
+  ["physical:'Some people feel strong here; research doesn\\'t show a reliable strength peak. A small rise in ligament laxity has been reported around this window.', // v3.945 (BL-190, audit W7)", "physical:'Often peak strength and power output for many — but research also shows a small, real increase in ligament laxity (notably ACL) around this window.',"],
+  ["nutrition:'Standard training nutrition applies well.', // v3.945 (BL-190, audit W7): the carbohydrate claim's evidence is weak", "nutrition:'Standard training nutrition applies well — the body handles carbohydrates efficiently here.',"],
+];
+const src = BL190_UNDO.reduce((s, [now, was]) => { if(s.split(now).length !== 2) throw new Error('BL-190 undo anchor missing: ' + now.slice(0, 40)); return s.replace(now, was); }, readIndexSource());
 
 const chunks = [
   extractFunction(src, 'getTodayKey'),
