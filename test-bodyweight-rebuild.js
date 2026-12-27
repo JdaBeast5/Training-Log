@@ -72,7 +72,9 @@ const BL193_UNDO = [
   ["Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.'", "Breaking up sitting matters as much as the other six days combined.'", 9],
 ];
 const src1 = BL192_UNDO.reduce((s, [now, was]) => { if(s.split(now).length !== 2) throw new Error('BL-192 undo anchor: ' + now.slice(0, 50)); return s.replace(now, was); }, src0);
-const src = BL193_UNDO.reduce((s, [now, was, n]) => { if(s.split(now).length !== n + 1) throw new Error('BL-193 undo anchor: ' + now.slice(0, 50)); return s.split(now).join(was); }, src1);
+// v3.952 (BL-197, audit M1): the Strength 2-day overview's pattern count, undone here so the snapshot still guards the rest.
+const src2 = BL193_UNDO.reduce((s, [now, was, n]) => { if(s.split(now).length !== n + 1) throw new Error('BL-193 undo anchor: ' + now.slice(0, 50)); return s.split(now).join(was); }, src1);
+const src = src2.replace('so squat, press and pull get two sessions each; the hinge gets one. With two days,', 'so every pattern is trained twice a week. With two days,');
 const { test, run } = makeRunner('test-bodyweight-rebuild.js');
 
 const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(c => extractConst(src, c));
