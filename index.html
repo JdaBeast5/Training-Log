@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.942';
+const APP_VERSION = '3.943';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11643,6 +11643,9 @@ const WHATS_NEW = {
   ]},
   '3.942': { headline: 'Powerlifting\'s 3-day volume lifts stay volume days', points: [
     'On the 3-day Powerlifting plan, each day\'s second lift (Deadlift on Day 3, Squat on Day 5) is now marked "about 75%" and, in RPE mode, aims for RPE 7 with no heavy single, so each day has one heavy lift.',
+  ]},
+  '3.943': { headline: 'Pike Push-ups rest like a press', points: [
+    'Pike Push-up now rests 2½ minutes like other presses, not 45 seconds as mobility, and asks you to stop 1–3 reps short instead of 0–2. As a press it no longer gets the drop set offered on the workout screen after the last set (Drop set in the set sheet is still there), and the weekly volume check reads its sets as a press.',
   ]},
 };
 
@@ -35887,6 +35890,9 @@ const RIR_NO_LABEL_CATEGORIES = ['cardio', 'core', 'grapple']; // v3.785 (BL-123
 // held for 5 s, not a set taken near failure.
 // v3.808 (BL-131): the Achilles protocol is a fixed 15 with discomfort
 // expected (Alfredson 1998); its cue carries the pain rule, so no effort label.
+// v3.943 (BL-187, audit W4): Pike Push-up (and its elevated rung) is a compound,
+// head-down press filed under shoulder: never mobility rest, and kept 1–3 reps short.
+const PIKE_PRESS_NAME = /^(?:Elevated )?Pike Push-up$/;
 const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop|Cossack Squat|Jefferson Curl/i; // v3.838 (BL-148): + the loaded mobility lifts
 // v3.815 (BL-139): a row's own effort target, {kind:'rpe'|'rir', min, max}
 // (RPE 5-10, RIR 0-5), as a label in BL-10's shape; null when absent or invalid.
@@ -35938,7 +35944,7 @@ function targetRirLabel(ex, program, inDeload){
   if(inDeload) return RIR_TARGETS.deload;
   if(program === 'medical' || program === 'senior') return RIR_TARGETS.clinical;
   if(tier === 'strength') return RIR_TARGETS.strength;
-  return COMPOUND_CATEGORIES.has(category) ? RIR_TARGETS.compound : RIR_TARGETS.isolation;
+  return COMPOUND_CATEGORIES.has(category) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(ex.name)) ? RIR_TARGETS.compound : RIR_TARGETS.isolation; // v3.943 (BL-187)
 }
 // v3.651 (BL-79): one loadable step for a lift, in display units: twice the
 // smallest plate on a barbell, the dumbbell increment, else 5 lb or 2.5 kg.
@@ -36026,7 +36032,7 @@ function restUnitKind(ex){
   const unitKind = c && c.unit && NON_REP_UNITS.test(c.unit);
   // v3.785 (BL-123): a grappling drill resets briefly: timed rounds as rounds, rep drills as drills.
   if(cat === 'grapple') return unitKind ? 'rounds' : 'drill';
-  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight)
+  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight && !(typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name))) // v3.943 (BL-187)
     || (typeof EXERCISE_MOVE !== 'undefined' && EXERCISE_MOVE[name] === 'mobility');
   if(!unitKind) return mobility ? 'mobility' : cardioRestKind(ex);
   const secs = /^s|^sec/.test(c.unit), dist = /^(?:m|yds?|yards?)$/.test(c.unit);
@@ -42536,7 +42542,8 @@ function setSheetExercise(row){
 // rounded to 5% (25 → 15 is "40% lighter"); otherwise the usual 25% / 20%.
 function dropSetCue(name, n, from, to){
   const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[name] : null;
-  const words = info && COMPOUND_CATEGORIES.has(info.category) ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
+  const compound = (info && COMPOUND_CATEGORIES.has(info.category)) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)); // v3.943 (BL-187): as the row's label
+  const words = compound ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
   const f = parseFloat(from), t = parseFloat(to);
   const pct = f > 0 && t >= 0 && t < f ? Math.round((1 - t / f) * 20) * 5 : (n === 1 ? 25 : 20);
   return `Drop ${n} · ${pct}% lighter, no rest · ${words}`;
