@@ -10523,7 +10523,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** needs wording (exercise auditor). Low priority (coordinator, 2026-12-27).
 
-### BL-193: Desk Worker states its premise as a model, not a fact (audit O2) — **built (v3.948, PR #PR)**
+### BL-193: Desk Worker states its premise as a model, not a fact (audit O2) — **built (v3.948, PR #603)**
 - **Why:** "Upper/lower crossed syndrome — the postural pattern prolonged sitting produces" and "matters as much as the other six days combined". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O2`.
 - **Change:** The report's short, overview and d3 lines (both places the d3 note appears).
 - **Acceptance criteria:**
