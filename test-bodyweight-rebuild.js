@@ -65,7 +65,14 @@ const BL192_UNDO = [
   "the aerobic base plus the one hard effort the polarized model calls for."
   ]
   ];
-const src = BL192_UNDO.reduce((s, [now, was]) => { if(s.split(now).length !== 2) throw new Error('BL-192 undo anchor: ' + now.slice(0, 50)); return s.replace(now, was); }, src0);
+// v3.948 (BL-193, audit O2): Desk Worker's premise lines, undone the same way (test-desk-premise.js covers them).
+const BL193_UNDO = [
+  ["short: 'Strength and mobility for people who sit a lot'", "short: 'Corrective training for upper/lower crossed syndrome — the postural pattern prolonged sitting produces'", 1],
+  ["overview: 'Built around the stiffness many people feel from long sitting — tight hips and chest,", "overview: 'Corrective work for the posture prolonged sitting produces — tight hips and chest,", 1],
+  ["Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.'", "Breaking up sitting matters as much as the other six days combined.'", 9],
+];
+const src1 = BL192_UNDO.reduce((s, [now, was]) => { if(s.split(now).length !== 2) throw new Error('BL-192 undo anchor: ' + now.slice(0, 50)); return s.replace(now, was); }, src0);
+const src = BL193_UNDO.reduce((s, [now, was, n]) => { if(s.split(now).length !== n + 1) throw new Error('BL-193 undo anchor: ' + now.slice(0, 50)); return s.split(now).join(was); }, src1);
 const { test, run } = makeRunner('test-bodyweight-rebuild.js');
 
 const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(c => extractConst(src, c));
