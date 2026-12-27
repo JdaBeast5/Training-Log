@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.939';
+const APP_VERSION = '3.940';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11634,6 +11634,9 @@ const WHATS_NEW = {
   ]},
   '3.939': { headline: 'Progress fills both pages of an unfolded foldable', points: [
     'Unfolded, Progress keeps your estimated max, its chart, the next session and this week\'s sets on the left page, and starts the dashboard at the top of the right page, so neither page has an empty band.',
+  ]},
+  '3.940': { headline: 'The streak banner no longer covers Log set', points: [
+    'When a streak milestone opens as the app starts, its banner now settles above Log set instead of on top of it.',
   ]},
 };
 
@@ -38413,6 +38416,21 @@ function syncCelebrateClearance(){
 }
 // Measure the banner again while it's up (the cover or the Undo pill under it moved).
 function syncCelebrateIfUp(){ if(typeof syncCelebrateClearance === 'function' && document.querySelector('#celebrateBanner.active')) syncCelebrateClearance(); }
+// v3.940 (UXR-5c): and whenever the cover, or what sits above it (Today itself, the page's
+// header, the date bar, the banner rail), changes size while it's up, and once the fonts are in. Shown at launch,
+// the banner was measured before the header had collapsed (Log set 48px lower), and nothing
+// measured it again: the cover moved without resizing, so on a phone it came to rest over Log set.
+(function watchCelebrateCover(){
+  const again = () => { if(typeof syncCelebrateIfUp === 'function') syncCelebrateIfUp(); };
+  const watch = () => {
+    if(typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(again);
+    // #todayView too: a card above the cover growing moves the cover without resizing it.
+    for(const sel of ['#upNext', '#todayView', '.wrap > header', '#logDateBar', '#appBannerRail']){ const el = document.querySelector(sel); if(el) ro.observe(el, {box: 'border-box'}); }
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else setTimeout(watch, 0);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+})();
 // Scrolling moves the cover under the pill: measure again while it's up
 // (capture, so a pane's own scroll counts too, unfolded).
 document.addEventListener('scroll', ()=>{

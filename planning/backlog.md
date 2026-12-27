@@ -11054,8 +11054,9 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Acceptance:** `today-dark-402-rm`, run three times with `--base` set to the same commit, gives byte-identical shots on both sides.
 - **Depends:** none. **Status:** ready (tooling only, no version).
 
-### UXR-5c: The milestone banner settles over Log set on a phone — S
+### UXR-5c: The milestone banner settles over Log set on a phone — S — **built (v3.940)**
 - **Why:** found in the v3.938 release check (builder, 2026-12-27). At 402x874, once the page has settled, the "8 weeks in a row" banner sits at 633–776, over Log set (736–792), with `--celebrate-clear` at 98px. Measured at 0–4 s after settling on 3.936 (live) and on 3.938 alike. UXR-5 means it to take the lowest free slot clear of the cover's buttons. A harness shot taken early sometimes shows it above Log, so it starts there and something later measures it again onto Log.
 - **Spec:** find the late re-measure (a `syncCelebrateIfUp` call after the cover re-renders, or the climb's `minTop`/no-room branch) and keep the banner clear of `#upNextLog`. If no slot above it fits, it goes to the top (`celebrate-top`), as designed.
 - **Acceptance:** Chromium 402x874 with the fixture's milestone: from load to 4 s, the banner's bottom stays at or above Log set's top. **Sabotage:** the old measure fails. The 956 and Duo states don't change.
 - **Depends:** none. **Status:** ready (no stored data). A hotfix only with the owner's yes (it covers the main button while the banner is up; a tap dismisses it).
+- **Built, v3.940:** the cause was a stale measure, not the climb: shown at launch, the banner was measured while the page's header was still 26px tall; it then collapsed, moving the cover (and Log set) up 48px without resizing it, and nothing measured again. `watchCelebrateCover` measures it again when `#upNext`, `#todayView`, `.wrap > header`, `#logDateBar` or `#appBannerRail` changes size (ResizeObserver, border-box) and once `document.fonts.ready`. Coordinator agreed it isn't hotfix-class (2026-12-27). Test: `test-celebrate-settles.js` (3).
