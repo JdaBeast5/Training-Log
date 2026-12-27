@@ -10544,7 +10544,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-195: The climbing shoulder tip drops the impingement cause (audit O4)
+### BL-195: The climbing shoulder tip drops the impingement cause (audit O4) — **built (v3.950, PR #PR)**
 - **Why:** A tip and a masterclass line say skipping antagonist work causes impingement. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O4`.
 - **Change:** The report's line in `TIPS_BY_PROGRAM` and `content-masterclasses.js:1004`.
 - **Acceptance criteria:**

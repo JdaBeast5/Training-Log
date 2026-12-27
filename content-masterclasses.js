@@ -1001,7 +1001,7 @@ const STRENGTH_TECHNIQUE_DETAILS = {
   'Scapular Control in Pressing': {points:[
     'Setup: Pin the shoulder blades back before the first rep; reset between reps.',
     'Execution: Hold that position through the hardest last reps.',
-    'Common mistake: Blades drifting forward as sets get hard; add rowing and rear-delt work to prevent impingement.',
+    'Common mistake: Blades drifting forward as sets get hard; rowing and rear-delt work help you hold them back.',
   ]},
   'Barbell Row: Setup & Torso Angle': {points:[
     'Setup: Hinge to a near-parallel torso, knees soft, spine neutral, arms long.',
