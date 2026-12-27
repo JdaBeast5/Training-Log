@@ -17,7 +17,9 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 
 // v3.942 (BL-184): the snapshots predate the 3-day Powerlifting volume rows' "(about 75%)" notes; those two
 // annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
-const src = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},");
+// v3.947 (BL-185, BL-191): the snapshots predate the Bodybuilding appended rows (6/7-day and 4-day); those rows are taken out here so the
+// snapshot still guards everything else (BL-185's own test covers them).
+const src = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.947 \(BL-1(?:85|91)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
 const { test, run } = makeRunner('test-volume-modifier-gate.js');
 
 const chunks = [

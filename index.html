@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.946';
+const APP_VERSION = '3.947';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11656,6 +11656,11 @@ const WHATS_NEW = {
   '3.946': { headline: 'Running, Swimming and Road cycling describe their weeks as they are', points: [
     'Their overviews now say pyramidal (mostly easy, some threshold, a little very hard) instead of polarized, because each week includes threshold work. That mix suits most non-elite athletes. The sessions themselves are unchanged.',
   ]},
+  '3.947': { headline: 'Bodybuilding trains side delts, hamstrings and arms more evenly', points: [
+    'On the 6- and 7-day Bodybuilding plans, Push A now ends with Lateral Raise and Legs B with Seated Leg Curl, so side delts and hamstrings are trained twice a week.',
+    'On the 4-day plan, Upper A adds Overhead Triceps Extension and Lateral Raise, and Upper B adds Incline DB Curl.',
+    'The new rows come after any exercises you added yourself, so your own rows and their edits stay as they were. If your body goal already adds Lateral Raise to that day, you keep that row and its history.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12389,8 +12394,10 @@ async function relocateStampedEntries(scopes, backupKey){
     for(const dayId of Object.keys(days)){
       const day = days[dayId];
       if(!day || day.rest || !inScope(dayId)) continue;
-      (day.exercises || []).forEach((ex, i)=> slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n, style})}));
+      // v3.947 (BL-185, BL-191): a row added later (keyByName) has a name key, not a position.
+      (day.exercises || []).forEach((ex, i)=>{ if(!ex.keyByName) slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n, style})}); });
       const named = (prefix, name)=>{ const slug = slugifyExerciseName(name || ''); if(slug) slots.push({dayId, name, key: exKeyForLocation({program, dayId, idx: prefix + slug, style})}); };
+      (day.exercises || []).forEach(ex=>{ if(ex.keyByName) named('f-', ex.name); });
       try{ (getBodyGoalFocusExercises(bodyGoal, program, day) || []).forEach(ex => named('f-', ex.name)); }catch(e){}
       try{
         const custom = style ? (parseLog(await get(`custom-ex:${program}:${style}:${dayId}`)) || []) : (await getCustomExercises(program, dayId) || []);
@@ -12514,7 +12521,8 @@ async function migrateVariantKeysV11(){
     if(tail.length && !(tail.length === 2 && tail[0] === 'sub')) return null;
     return {program, style, dayId, idx: Number(idxStr), subSlug: tail.length ? tail[1] : null, rest: tail.length ? ':' + tail.join(':') : ''};
   };
-  const slotIn = (days, dayId, idx)=> ((days || {})[dayId] && days[dayId].exercises || [])[idx];
+  // v3.947 (BL-185, BL-191): a row added later (keyByName) has no numeric slot.
+  const slotIn = (days, dayId, idx)=>{ const ex = ((days || {})[dayId] && days[dayId].exercises || [])[idx]; return ex && ex.keyByName ? undefined : ex; };
   // The layout you're on now, for this key's program (and style): the tie-break
   // when several layouts hold the same exercise at that slot.
   const activeFor = (k)=>{
@@ -12638,7 +12646,7 @@ async function migrateTrailingSlotsV9(){
   for(const {program, style, dayId} of days.values()){
     const day = trailingDayFor(program, style, dayId, dayCount);
     if(!day || !Array.isArray(day.exercises)) continue;
-    const L = day.exercises.length;
+    const L = day.exercises.filter(ex=> !ex.keyByName).length; // v3.947: rows added later aren't positional
     const focus = bodyGoal ? getBodyGoalFocusExercises(bodyGoal, program, day) : [];
     let custom = [];
     { const v = await get(style ? `custom-ex:${program}:${style}:${dayId}` : `custom-ex:${program}:${dayId}`); try{ custom = v ? JSON.parse(v) : []; }catch(e){ custom = []; } }
@@ -23077,6 +23085,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Lat Pulldown', sets:'3×10-12'},
             {name:'Overhead Press', sets:'3×10-12'},
             {name:'DB Curl', sets:'2×12-15'},
+            {name:'Overhead Triceps Extension', sets:'2×10-15', keyByName:true}, // v3.947 (BL-191, audit W8): triceps to 4 direct sets (keyed by name, after your own rows)
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-191, audit W8): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Lower A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23097,6 +23107,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Triceps Pushdown', sets:'2×12-15'},
             {name:'Lat Pulldown', sets:'3×10-12'}, // v3.710 (BL-37)
             {name:'Face Pull', sets:'2×15-20'},
+            {name:'Incline DB Curl', sets:'2×10-12', keyByName:true}, // v3.947 (BL-191, audit W8): biceps to 4 direct sets (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower B', plate:'p-green', plateNum:'10', duration:'~60 min',
@@ -23118,7 +23129,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     // (DAYS_PER_WEEK_ORIGINAL.bodybuilding), used as-is.
     6: {
       short: 'Push/Pull/Legs ×2 — the standard advanced bodybuilding split',
-      overview: 'Push/Pull/Legs twice through, the standard advanced split: every muscle twice a week, with different exercises in the A and B sessions (a flat press one day, incline the next).',
+      overview: 'Push/Pull/Legs twice through, the standard advanced split: most muscles twice a week, with different exercises in the A and B sessions (a flat press one day, incline the next).',
       days: {
         d1: { label:'Day 1', sub:'Push A', plate:'p-red', plateNum:'25', duration:'~55 min',
           exercises:[
@@ -23126,6 +23137,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-185, audit W3a): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23169,6 +23181,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
+            {name:'Seated Leg Curl', sets:'3×10-12', keyByName:true}, // v3.947 (BL-185, audit W3a): hamstrings twice a week (keyed by name, after your own rows)
           ]
         },
       }
@@ -23183,6 +23196,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-185, audit W3a): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23226,6 +23240,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
+            {name:'Seated Leg Curl', sets:'3×10-12', keyByName:true}, // v3.947 (BL-185, audit W3a): hamstrings twice a week (keyed by name, after your own rows)
           ]
         },
       }
@@ -34518,6 +34533,10 @@ function slotIdOf(ex, i){
   if(!slug) return ex.__srcIndex ?? i; // a name with no letters or digits keeps its position rather than share 'c-'
   if(ex.isCustom) return 'c-' + slug;
   if(ex.isBodyGoalFocus) return 'f-' + slug;
+  // v3.947 (BL-185, BL-191; owner "Go with no data change"): a built-in row added to a
+  // day after people had trained it keys by name, as the body-goal focus row does, so a
+  // V-Taper Lateral Raise already logged on that day carries on there; nothing moves.
+  if(ex.keyByName) return 'f-' + slug;
   if(ex.accumulatedAccessory) return 'a-' + slug;
   // v3.562 (BL-74, owner (a) 2026-11-08): a built-in row keys by its AUTHORED
   // position (__srcIndex, tagged in renderWorkout before overrides and
@@ -34671,6 +34690,13 @@ async function buildExerciseLocationIndex(){
         // v3.564 (BL-35): a replaced slot's plain key holds the OLD exercise's sets, so index it under legacyName.
         const name = canonicalExName(ex.legacyName || ex.name); // v3.549 (BL-54): keyed by the canonical name
         if(!index[name]) index[name] = [];
+        // v3.947 (BL-185, BL-191): a row added later (keyByName) logs at its name key,
+        // one key whatever the day count, so it is listed once, there.
+        if(ex.keyByName && typeof slugifyExerciseName === 'function'){
+          const kIdx = 'f-' + slugifyExerciseName(ex.name);
+          if(!index[name].some(l => l.program === progKey && l.dayId === dayId && l.idx === kIdx && l.style === style)) index[name].push({program: progKey, dayId, idx: kIdx, style, variant: null});
+          return;
+        }
         index[name].push({program: progKey, dayId, idx, style, variant: variant || null});
       });
     });
@@ -37422,7 +37448,14 @@ async function renderWorkout(){
   // removals, reordering, accumulation and session-length trimming have all
   // moved things around — so the render index is not a usable key. Every
   // transform below spreads {...ex}, so this rides along untouched.
-  let fullExercises = [...day.exercises, ...focusExercises, ...customExercises]
+  // v3.947 (BL-185, BL-191; owner "Go with no data change"): rows added to a day later
+  // (keyByName) come after your own and the focus rows, so no override index you saved
+  // moves; one a focus row already gives (V-Taper's Lateral Raise, same history key) is
+  // left out, so that row keeps its place.
+  // Likewise one you already added yourself (a custom row of that name keeps its history).
+  const ownNames = new Set(customExercises.map(c=> canonicalExerciseName(c.name)));
+  const addedRows = day.exercises.filter(ex=> ex.keyByName && !focusExercises.some(f=> f.name === ex.name) && !ownNames.has(canonicalExerciseName(ex.name)));
+  let fullExercises = [...day.exercises.filter(ex=> !ex.keyByName), ...focusExercises, ...customExercises, ...addedRows]
     .map((ex, idx)=> ({...ex, __srcIndex: idx}));
 
   // Goal-aware volume runs first so everything after it works from the
@@ -44372,7 +44405,9 @@ function getBodyGoalFocusExercises(bodyGoal, program, day){
   const home = (typeof HOME_BODY_GOAL_FOCUS !== 'undefined' && HOME_BODY_GOAL_FOCUS[match.label] || {})[program];
   // Skip any focus exercise that's already programmed today, so we never duplicate one
   return (home || match.exercises)
-    .filter(ex=> !day.exercises.some(dayEx=>dayEx.name === ex.name))
+    // v3.947 (BL-185, BL-191): a row added to the day later (keyByName) doesn't count, so
+    // the focus row stays where it was; renderWorkout leaves that added row out instead.
+    .filter(ex=> !day.exercises.some(dayEx=>dayEx.name === ex.name && !dayEx.keyByName))
     .map(ex=> ({...ex, isBodyGoalFocus:true, focusLabel: match.label}));
 }
 
@@ -54295,13 +54330,30 @@ function parseExKey(key){
   }else{
     days = progDef && progDef.days;
   }
-  const dayDef = days && days[dayId];
-  if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx]) return null;
+  let dayDef = days && days[dayId];
+  // v3.947 (BL-185, BL-191): a row added to a day later (keyByName) keys by name
+  // (f-<slug>, one key whatever the day count), so it resolves by name: in today's
+  // layout, else any day-count variant's same day. A numeric key never names one.
+  let kbIdx = -1;
+  if(Number.isNaN(idx) && /^f-/.test(parts[at + 1] || '') && typeof slugifyExerciseName === 'function'){
+    const slug = parts[at + 1].slice(2);
+    const findIn = d => d && d.exercises ? d.exercises.findIndex(e => e && e.keyByName && slugifyExerciseName(e.name) === slug) : -1;
+    kbIdx = findIn(dayDef);
+    if(kbIdx < 0 && variant == null && !styleDef){
+      for(const v of Object.values(PROGRAM_DAY_COUNT_VARIANTS[program] || {})){
+        const d = v && v.days && v.days[dayId];
+        const k = findIn(d);
+        if(k >= 0){ dayDef = d; kbIdx = k; break; }
+      }
+    }
+    if(kbIdx < 0) return null;
+  }else if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx] || dayDef.exercises[idx].keyByName) return null;
+  const rowIdx = kbIdx >= 0 ? kbIdx : idx;
   const progLabel = (progDef || {}).label || program;
   const programLabel = styleDef ? `${progLabel} (${styleDef.label})` : progLabel;
   return {
-    program, dayId, idx,
-    exDef: legacyExDef(dayDef.exercises[idx], after),
+    program, dayId, idx: rowIdx,
+    exDef: legacyExDef(dayDef.exercises[rowIdx], after),
     dayLabel: `${programLabel} · ${dayDef.label}`,
     programLabel, dayName: dayDef.label, // v3.631 (BL-22): the CSV's columns
   };
@@ -62119,7 +62171,11 @@ async function openExerciseEditor(ex, srcIndex){
   // The authored prescription, recovered from the program rather than from the
   // rendered row — the row may already show an accumulation set added on top.
   const day = dayDefs[activeDay];
-  const authored = (day && day.exercises && day.exercises[srcIndex]) ? day.exercises[srcIndex].sets : ex.sets;
+  // v3.947 (BL-185, BL-191): srcIndex counts in render order, where rows added later
+  // (keyByName) come after focus and custom rows, so find the authored row by what it is.
+  const authoredRow = !day || !day.exercises || ex.isCustom || ex.isBodyGoalFocus ? null
+    : ex.keyByName ? day.exercises.find(d => d.keyByName && d.name === (ex.__originalName || ex.name)) : day.exercises[srcIndex];
+  const authored = authoredRow ? authoredRow.sets : ex.sets;
 
   body.innerHTML = `
     <div class="history-hint">Applies to this exercise on this day, every week. The program is untouched — reset any time.</div>

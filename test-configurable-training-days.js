@@ -842,8 +842,13 @@ test('bodybuilding\'s 6-day Push/Pull/Legs ×2 plan uses genuinely different exe
     __capture.push(namesOf(PROGRAM_DAY_COUNT_VARIANTS.bodybuilding[6].days.d1));
     __capture.push(namesOf(PROGRAM_DAY_COUNT_VARIANTS.bodybuilding[6].days.d5));
   `);
-  const overlap = pushA.filter(name => pushB.includes(name));
-  assert.strictEqual(overlap.length, 0, `Push A and Push B should share zero identical exercises, found: ${overlap.join(', ')}`);
+  // Re-pinned 2026-12-27 (v3.947, BL-185, audit W3a): Push A now ends with
+  // an appended Lateral Raise so side delts get two sessions a week, which
+  // Push B already has. That one shared isolation row is deliberate; any
+  // other overlap still fails, so a copy-pasted B session is still caught.
+  const ALLOWED = ['Lateral Raise'];
+  const overlap = pushA.filter(name => pushB.includes(name) && !ALLOWED.includes(name));
+  assert.strictEqual(overlap.length, 0, `Push A and Push B should share no identical exercises beyond BL-185's side-delt row, found: ${overlap.join(', ')}`);
 });
 
 // Found via user review, not authored test-first: strength's 5/6/7-day
