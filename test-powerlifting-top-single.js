@@ -18,9 +18,9 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 const src = readIndexSource();
 const { test, run } = makeRunner('test-powerlifting-top-single.js');
 
-const LOAD = ['BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS', 'BARBELL_EXERCISES', 'LB_PER_KG', 'TOP_SINGLE_LIFTS', 'TOP_SINGLE_BACKOFF', 'TOP_SINGLE_WEEKLY_CAP'].map(c => extractConst(src, c))
+const LOAD = ['BARBELL_STANDARDS', 'DUMBBELL_DEFAULTS', 'BARBELL_EXERCISES', 'LB_PER_KG', 'TOP_SINGLE_LIFTS', 'TOP_SINGLE_BACKOFF', 'TOP_SINGLE_WEEKLY_CAP', 'VOLUME_ROW_NOTE'].map(c => extractConst(src, c)) // v3.942 (BL-184): + the volume-row note
   .concat(['parseSetCount', 'parseTopRep', 'parseBottomRep', 'rirFromRpe', 'loadForRpeTarget', 'roundToIncrement', 'snapToLoadable', 'getEquipment', 'isBarbellExercise',
-    'isDumbbellExercise', 'toDisplayWeight', 'trimUnitNum', 'isTopSingleRow', 'singleRpeFor', 'topSingleSuggestion', 'recommendNextSet'].map(f => extractFunction(src, f)));
+    'isDumbbellExercise', 'toDisplayWeight', 'trimUnitNum', 'isVolumeRow', 'isTopSingleRow', 'singleRpeFor', 'topSingleSuggestion', 'recommendNextSet'].map(f => extractFunction(src, f)));
 const run1 = (body, mode = 'rpe') => runSandbox([`var loadSuggestionMode = ${JSON.stringify(mode)};`, ...LOAD], body)[0];
 const PROG = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS'].map(c => extractConst(src, c));
 
