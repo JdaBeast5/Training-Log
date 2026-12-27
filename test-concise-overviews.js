@@ -62,7 +62,8 @@ const MUST_KEEP = {
   'COMBAT_STYLES.mma': [/transitions/, /not the live skill/],
   'COMBAT_STYLES.taekwondo': [/hip mobility/, /landing base/],
   'COMBAT_STYLES.taiChi': [/fall risk/, /60 and over/, /don't expect or add intensity/],
-  'CYCLING_STYLES.road': [/FTP/, /polarized/, /pyramidal/],
+  // 2026-12-27 (v3.946, BL-192, audit O1): Road is pyramidal by time in zone, not polarized; the point it keeps.
+  'CYCLING_STYLES.road': [/FTP/, /pyramidal mix/, /suits most non-elite riders/],
   'CYCLING_STYLES.mountain': [/descend/, /trail time/],
   'YOGA_STYLES.flow': [/Restorative/, /moderate intensity/, /not calorie burn/],
   'YOGA_STYLES.hot': [/hydration/, /doesn't clearly beat unheated yoga/, /pregnancy/, /medical clearance/],
