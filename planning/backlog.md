@@ -10460,7 +10460,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-188: The Dip cues agree on depth (audit W5)
+### BL-188: The Dip cues agree on depth (audit W5) — **built (v3.944, PR #599)**
 - **Why:** Cue 1 says below the elbows; cue 3 says level, not deeper. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W5`.
 - **Change:** Cue 1: "Support yourself on parallel bars or rings, then lower under control."
 - **Acceptance criteria:**
