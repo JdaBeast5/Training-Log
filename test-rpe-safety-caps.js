@@ -266,7 +266,9 @@ test('criterion 11: all three analyzeProgressionSignal( call sites pass a fourth
   assert.strictEqual(calls.length, 4, 'call sites: ' + JSON.stringify(calls));
   for(const a of calls){
     assert.strictEqual(a.length, 4, 'four arguments: ' + a.join(', '));
-    assert.ok(a[3] === 'activeProgram' || (a[0] === 'past' && a[3] === 'program'), a.join(', '));
+    // 2026-12-27 (v3.942, BL-184): Next time's first argument strips a volume row's old singles.
+    const nextTimeFirst = a[0] === 'past' || a[0] === 'volumeRow ? buildPastSessions(stripTopSingles(log), null) : past';
+    assert.ok(a[3] === 'activeProgram' || (nextTimeFirst && a[3] === 'program'), a.join(', '));
   }
 });
 

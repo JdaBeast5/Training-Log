@@ -18,7 +18,9 @@ const vm = require('vm');
 const crypto = require('crypto');
 const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, makeRunner } = require('./testHelpers.js');
 
-const src = readIndexSource();
+// v3.942 (BL-184): the snapshots predate the 3-day Powerlifting volume rows' "(about 75%)" notes; those two
+// annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
+const src = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},");
 const { test, run } = makeRunner('test-accessory-appends.js');
 const DATA = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'EXERCISE_MUSCLES', 'ACCUMULATION_ACCESSORY_POOL'].map(c => extractConst(src, c));
 const data = body => runSandbox([...DATA, extractFunction(src, 'parseSetCount')], body)[0];

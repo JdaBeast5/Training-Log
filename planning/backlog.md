@@ -10415,7 +10415,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 - **Built, v3.941 (PR #596):** re-verified against the current code first (weeks 3–4 asked RPE 8.5 and 9 on a 5×5 labelled 2–3 RIR). `rpeTargetForDay` caps at `STRENGTH_ROW_RPE_CAP` (8) where `rpeCtx.strengthRow` (`isStrengthRangeRow`: the row's label is `RIR_TARGETS.strength`), outside a deload and not over a row's own RPE (BL-139). Both `rpeCtx` sites set it (renderWorkout, nextTimeSuggestion). The badge and the RPE-mode load follow. Test: `test-strength-row-rpe-cap.js` (5).
 
-### BL-184: Powerlifting 3-day volume lifts stay volume days in RPE mode (audit W2)
+### BL-184: Powerlifting 3-day volume lifts stay volume days in RPE mode (audit W2) — **built (v3.942, PR #597)**
 - **Why:** `isTopSingleRow` turns Deadlift 3×3 (d3) and Squat 3×5 (d5) into top singles, so Deadlift gets an RPE-8 single 48 h apart. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W2`.
 - **Change:** Only the day's first competition lift is a top-single row; the second is capped at RPE 7 with no single. Add "(about 75%)" to the two volume rows' sets text (BL-76 parses it; not part of the key).
 - **Acceptance criteria:**
@@ -10425,6 +10425,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+- **Built, v3.942 (PR #597):** re-verified (d3 and d5 each opened two top singles in RPE mode). The two volume rows' sets now end "(about 75%)"; `isVolumeRow` reads that note, `isTopSingleRow` excludes it and `rpeTargetForDay` caps it at RPE 7 (`rpeCtx.volumeRow`, both sites). So "the day's first competition lift" is marked in the table rather than worked out from row order: every other plan (5-day included) is unchanged by construction. A volume row's old top singles (logged before) are still stripped from its history (`signalSessionsFor`, renderWorkout's signal), so they never read as misses. Test: `test-powerlifting-volume-rows.js` (5). Re-pinned: `test-low-day-variants.js` and `test-rep-parse-qualifiers.js` (279→281); the v3.757, v3.787 and BL-07 snapshots undo the two annotations before hashing.
 
 ### BL-185: Bodybuilding 6/7-day: side delts and hamstrings twice a week (audit W3(a))
 - **Why:** The split says "every muscle twice a week" but side delts get 3 sets once and hamstrings once. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W3`.

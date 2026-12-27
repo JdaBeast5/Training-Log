@@ -44,8 +44,8 @@ test('criterion 1: the 2- and 4-day appends and Powerlifting 3-day', (assert)=>{
   assert.deepStrictEqual(b2.d1.ex.slice(0, 4).map(e => e[0]), ['Flat Bench Press', 'Squat', 'Lat Pulldown', 'Lateral Raise'], 'appends only');
   assert.deepStrictEqual(p3, {
     d1: {sub: 'Squat Heavy + Bench Volume', duration: '~60 min', ex: [['Squat', '5×5'], ['Bench Press', '3×6'], ['Leg Press', '3×8-10'], ['Weighted Sit-up', '3×12']]},
-    d3: {sub: 'Bench Heavy + Deadlift Volume', duration: '~60 min', ex: [['Bench Press', '5×5'], ['Deadlift', '3×3'], ['Barbell Row', '4×6-8'], ['Triceps Pushdown', '3×10-12']]},
-    d5: {sub: 'Deadlift Heavy + Squat Volume', duration: '~65 min', ex: [['Deadlift', '5×3'], ['Squat', '3×5'], ['Romanian Deadlift', '3×8'], ['Hanging Leg Raise', '3×10-12']]},
+    d3: {sub: 'Bench Heavy + Deadlift Volume', duration: '~60 min', ex: [['Bench Press', '5×5'], ['Deadlift', '3×3 (about 75%)'], ['Barbell Row', '4×6-8'], ['Triceps Pushdown', '3×10-12']]}, // v3.942 (BL-184): the volume rows say so
+    d5: {sub: 'Deadlift Heavy + Squat Volume', duration: '~65 min', ex: [['Deadlift', '5×3'], ['Squat', '3×5 (about 75%)'], ['Romanian Deadlift', '3×8'], ['Hanging Leg Raise', '3×10-12']]},
   });
 });
 

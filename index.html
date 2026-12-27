@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.941';
+const APP_VERSION = '3.942';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11640,6 +11640,9 @@ const WHATS_NEW = {
   ]},
   '3.941': { headline: 'Heavy sets aim where their label says', points: [
     'In RPE mode, heavy sets of 5 reps or fewer now aim for RPE 8 at most in the hardest weeks of the cycle, matching their "2–3 reps short" label. Sets of more reps still build to RPE 9.',
+  ]},
+  '3.942': { headline: 'Powerlifting\'s 3-day volume lifts stay volume days', points: [
+    'On the 3-day Powerlifting plan, each day\'s second lift (Deadlift on Day 3, Squat on Day 5) is now marked "about 75%" and, in RPE mode, aims for RPE 7 with no heavy single, so each day has one heavy lift.',
   ]},
 };
 
@@ -23566,7 +23569,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d3: { label:'Day 3', sub:'Bench Heavy + Deadlift Volume', plate:'p-blue', plateNum:'20', duration:'~60 min',
           exercises:[
             {name:'Bench Press', sets:'5×5'},
-            {name:'Deadlift', sets:'3×3'},
+            {name:'Deadlift', sets:'3×3 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Barbell Row', sets:'4×6-8'},
             {name:'Triceps Pushdown', sets:'3×10-12'},
           ]
@@ -23576,7 +23579,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d5: { label:'Day 5', sub:'Deadlift Heavy + Squat Volume', plate:'p-yellow', plateNum:'15', duration:'~65 min',
           exercises:[
             {name:'Deadlift', sets:'5×3'},
-            {name:'Squat', sets:'3×5'},
+            {name:'Squat', sets:'3×5 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Romanian Deadlift', sets:'3×8'},
             {name:'Hanging Leg Raise', sets:'3×10-12'},
           ]
@@ -35181,9 +35184,16 @@ function targetRpeForWeek(week){
 const TOP_SINGLE_LIFTS = ['Squat', 'Bench Press', 'Deadlift'];
 const TOP_SINGLE_BACKOFF = 0.9;
 const TOP_SINGLE_WEEKLY_CAP = 1.05; // one mis-rated single can't lift next week's by more than 5%
+// v3.942 (BL-184, audit W2): a volume row ("(about 75%)" in its sets, as the 3-day plan's
+// second lift each day) is never a top single, and its RPE target stops at 7, so a day opens
+// at most one single (Deadlift was getting an RPE-8 single on d3 and again 48 h later on d5).
+const VOLUME_ROW_NOTE = /\(about \d+%\)\s*$/;
+const VOLUME_ROW_RPE_CAP = 7;
+function isVolumeRow(ex){ return !!(ex && VOLUME_ROW_NOTE.test(ex.sets || '')); }
 function isTopSingleRow(ex, program){
   if(program !== 'powerlifting' || typeof loadSuggestionMode === 'undefined' || loadSuggestionMode !== 'rpe') return false;
   if(!ex || !TOP_SINGLE_LIFTS.includes(ex.name) || ex.isCustom || ex.isBodyGoalFocus || ex.__isSubbed) return false;
+  if(typeof isVolumeRow === 'function' && isVolumeRow(ex)) return false; // v3.942 (BL-184)
   const top = parseTopRep(ex.sets || '');
   return parseSetCount(ex.sets || '') >= 3 && top != null && top <= 5;
 }
@@ -35211,7 +35221,8 @@ function stripTopSingles(log){
   return (log || []).map(e => (e && Array.isArray(e.sets) && e.sets.length >= 2 && e.sets[0] && Number(e.sets[0].reps) === 1) ? {...e, sets: e.sets.slice(1)} : e);
 }
 function signalSessionsFor(log, ex, program){
-  return buildPastSessions(isTopSingleRow(ex, program) ? stripTopSingles(log) : log);
+  // v3.942 (BL-184): and a volume row's old top singles (logged before it stopped being one).
+  return buildPastSessions(isTopSingleRow(ex, program) || (typeof isVolumeRow === 'function' && isVolumeRow(ex)) ? stripTopSingles(log) : log);
 }
 
 // v3.765 (BL-42): Olympic lifting by percentage of your best lift. Each listed
@@ -35354,6 +35365,8 @@ function rpeTargetForDay(rpeCtx, inDeload){
   // label); hypertrophy and isolation rows keep the week's. Not a row's own RPE (BL-139): its label
   // shows that number.
   if(t != null && rpeCtx.strengthRow && rpeCtx.rowRpe == null && !inDeload && t > STRENGTH_ROW_RPE_CAP) t = STRENGTH_ROW_RPE_CAP;
+  // v3.942 (BL-184): a volume row ("(about 75%)") stops at RPE 7.
+  if(t != null && rpeCtx.volumeRow && rpeCtx.rowRpe == null && !inDeload && t > VOLUME_ROW_RPE_CAP) t = VOLUME_ROW_RPE_CAP;
   return (t != null && rpeCtx.easier && t > EASIER_DAY_RPE) ? EASIER_DAY_RPE : t;
 }
 const STRENGTH_ROW_RPE_CAP = 8;
@@ -37624,11 +37637,12 @@ async function renderWorkout(){
       const rpeCtx = {e1rm: recentBestE1RM(pastSessions), stepE1rm: recentBestE1RM(pastSessions, {plain: true}), week: mesoWeek, program: activeProgram, category: exCategory, // v3.640 (BL-34)
         easier: easierToday ? (easierDayWhy || true) : null, // v3.641 (BL-32)
         rowRpe: rowRpeShown(ex, activeProgram), // v3.815 (BL-139): only where the row shows its own label
-        strengthRow: isStrengthRangeRow(ex, activeProgram)}; // v3.941 (BL-183)
+        strengthRow: isStrengthRangeRow(ex, activeProgram), // v3.941 (BL-183)
+        volumeRow: isVolumeRow(ex)}; // v3.942 (BL-184)
       // v3.763 (BL-41): a top-single row's signal reads its back-offs (the single
       // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
       const topSingleRow = isTopSingleRow(ex, activeProgram);
-      const signal = analyzeProgressionSignal(topSingleRow ? buildPastSessions(stripTopSingles(ownLogs[i])) : pastSessions, ex, exCategory, activeProgram);
+      const signal = analyzeProgressionSignal(topSingleRow || isVolumeRow(ex) ? buildPastSessions(stripTopSingles(ownLogs[i])) : pastSessions, ex, exCategory, activeProgram); // v3.942 (BL-184): a volume row's old singles too
       const singleRpe = topSingleRow ? singleRpeFor(peakPhase, inDeloadWeek && !peakPhase) : null;
       const topSingle = topSingleRow && singleRpe != null;
       if(topSingle) topSingleAttr = ' data-top-single="1"';
@@ -38760,9 +38774,11 @@ function nextTimeSuggestion(inp, dateKey, program, inDeload, week){
   const today = (log || []).find(e=> e.date === dateKey);
   if(!today || !(today.sets || []).some(st=> st && st.weight != null && st.reps != null)) return null;
   const past = buildPastSessions(log, null);
-  const signal = analyzeProgressionSignal(past, ex, category, program);
+  // v3.942 (BL-184): a volume row's old top singles stay out of the signal, as on the cover.
+  const volumeRow = typeof isVolumeRow === 'function' && isVolumeRow(ex);
+  const signal = analyzeProgressionSignal(volumeRow ? buildPastSessions(stripTopSingles(log), null) : past, ex, category, program);
   const rpeCtx = {e1rm: recentBestE1RM(past), stepE1rm: recentBestE1RM(past, {plain: true}), week, program, category, // v3.640 (BL-34)
-    rowRpe: typeof rowRpeShown === 'function' ? rowRpeShown(ex, program) : null, strengthRow: typeof isStrengthRangeRow === 'function' && isStrengthRangeRow(ex, program)}; // v3.941 (BL-183): with the row's own RPE, as renderWorkout's, so the cap never undercuts it
+    rowRpe: typeof rowRpeShown === 'function' ? rowRpeShown(ex, program) : null, strengthRow: typeof isStrengthRangeRow === 'function' && isStrengthRangeRow(ex, program), volumeRow}; // v3.941 (BL-183); v3.942 (BL-184): with the row's own RPE, as renderWorkout's, so the cap never undercuts it
   const basis = priorSetForSlot(today, 0, ex, false);
   // With nothing to change, the set fields ghost today's own numbers (as
   // renderWorkout's placeholders do), so that is what next time holds at.
