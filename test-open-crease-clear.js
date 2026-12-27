@@ -8,7 +8,8 @@
 //  2. Chromium at 951x587 and 951x669, the Duo's insets: on Today, Food, Progress,
 //     History, Care, Coach, Learn and a masterclass, no visible text or tap target
 //     (clipped by its scrollers, invisible layers skipped) meets 463.5-487.5; every
-//     pane's scrollWidth <= clientWidth; the strip ends at or before the left page.
+//     pane's scrollWidth <= clientWidth; the strip keeps to one page (the left until
+//     v3.939; the right while the lead shows since, UX-141 part 2, owner-approved).
 //  Sabotage (a served copy with the strip spanning both pages): 2 fails.
 const fs = require('fs'), path = require('path'), http = require('http');
 const { makeRunner } = require('./testHelpers.js');
@@ -119,13 +120,13 @@ const CHECK = () => {
     if(c.r > lo && c.l < hi) hits.push('target ' + (el.id || el.className || el.tagName));
   }
   const panes = [...document.querySelectorAll('.posture-split > .split-primary, .posture-split > .split-secondary')].filter(e => e.getClientRects().length).map(e => ({id: e.id || e.className, sw: e.scrollWidth, cw: e.clientWidth}));
-  const ai = document.querySelector('#analysisView > .analysis-index'); const strip = ai && ai.getClientRects().length ? ai.getBoundingClientRect().right : null;
-  return {open: document.body.classList.contains('open-posture'), hits, panes, strip, leftEdge: innerWidth / 2 - 12};
+  const ai = document.querySelector('#analysisView > .analysis-index'); const sr = ai && ai.getClientRects().length ? ai.getBoundingClientRect() : null; const strip = sr ? sr.right : null, stripLeft = sr ? sr.left : null;
+  return {open: document.body.classList.contains('open-posture'), hits, panes, strip, stripLeft, leftEdge: innerWidth / 2 - 12, rightEdge: innerWidth / 2 + 12};
 };
 const innerWidthHalf = () => 951 / 2;
 const VIEWS = [['today'], ['log'], ['analysis'], ['history'], ['care'], ['coach'], ['learn'], ['learn', true]];
 
-test('2: Chromium 951x587 and 951x669: nothing visible meets the crease band; no pane scrolls sideways; the strip ends at the left page', async assert => {
+test('2: Chromium 951x587 and 951x669: nothing visible meets the crease band; no pane scrolls sideways; the strip keeps to one page', async assert => {
   for(const h of [587, 669]) for(const [view, mc] of VIEWS){
     const label = `${h} ${view}${mc ? ' masterclass' : ''}`;
     const page = await openView({width: 951, height: h}, view, mc);
@@ -135,12 +136,14 @@ test('2: Chromium 951x587 and 951x669: nothing visible meets the crease band; no
     for(const p of r.panes) assert.ok(p.sw <= p.cw, `${label}: ${p.id} scrollWidth ${p.sw} <= clientWidth ${p.cw}`);
     const paneRight = await page.evaluate(() => { const p = document.querySelector('.wrap > .posture-split:not([style*="none"]) > .split-primary'); return p && p.getClientRects().length ? p.getBoundingClientRect().right : null; });
     if(paneRight != null) assert.ok(paneRight <= 951 / 2 - 24 + 0.5, `${label}: the left pane's box (its rules included) ends at ${paneRight}, 24pt from the crease`);
-    if(view === 'analysis') assert.ok(r.strip != null && r.strip <= r.leftEdge + 0.5, `${label}: the strip ends at ${r.strip}, by the left page's edge ${r.leftEdge}`);
+    // v3.939 (UX-141 part 2, owner-approved): while the lead shows, the strip is the right page's; either way it keeps to one page.
+    if(view === 'analysis') assert.ok(r.strip != null && (r.strip <= r.leftEdge + 0.5 || r.stripLeft >= r.rightEdge - 0.5), `${label}: the strip (${r.stripLeft}-${r.strip}) keeps to one page (left page ends ${r.leftEdge}, right page starts ${r.rightEdge})`);
     if(view === 'analysis'){
       const pair = await page.evaluate(() => { const v = document.getElementById('analysisView'); const kids = [...v.children].filter(k => k.getClientRects().length);
-        const out = []; kids.forEach((k, i) => { if(k.matches('.history-hint')){ const next = kids[i + 1]; if(next && next.classList.contains('card')) out.push({hintTop: Math.round(k.getBoundingClientRect().top), hintBottom: Math.round(k.getBoundingClientRect().bottom), cardTop: Math.round(next.getBoundingClientRect().top), cardLeft: Math.round(next.getBoundingClientRect().left), firstCol: Math.round(v.getBoundingClientRect().left)}); } }); return out; });
+        const out = []; kids.forEach((k, i) => { if(k.matches('.history-hint')){ const next = kids[i + 1]; if(next && next.classList.contains('card')) out.push({hintTop: Math.round(k.getBoundingClientRect().top), hintBottom: Math.round(k.getBoundingClientRect().bottom), hintLeft: Math.round(k.getBoundingClientRect().left), cardTop: Math.round(next.getBoundingClientRect().top), cardLeft: Math.round(next.getBoundingClientRect().left), firstCol: Math.round(v.getBoundingClientRect().left)}); } }); return out; });
       assert.ok(pair.length >= 1, label + ': anchor, a hint followed by a card');
-      for(const p of pair) assert.ok(p.cardTop >= p.hintBottom - 1 && p.cardLeft <= p.firstCol + 20, `${label}: the card after a hint starts under it in the first column (${JSON.stringify(p)})`);
+      // v3.939 (UX-141 part 2): in the hint's own column (the first group's is the right page's while the lead shows).
+      for(const p of pair) assert.ok(p.cardTop >= p.hintBottom - 1 && Math.abs(p.cardLeft - p.hintLeft) <= 20, `${label}: the card after a hint starts under it in its column (${JSON.stringify(p)})`);
     }
     if(view === 'analysis'){ // the lift chips scrolled to their end: the last chip ends clear of the 24px fade
       const end = await page.evaluate(() => { const row = document.querySelector('.pl-lifts'); if(!row || !row.getClientRects().length) return null; row.scrollLeft = 1e6;
@@ -175,12 +178,15 @@ test('2b: the empty Progress tab at 951x587 (every card hidden, the first-run ca
 
 test('sabotage: with the strip spanning both pages again, 2\'s strip check fails', async assert => {
   const rule = ':root body.open-posture #analysisView > .analysis-index{grid-column:1; margin-right:0; padding-right:24px;}';
-  TRANSFORM = t => t.replace(rule, '');
+  // v3.939: and the right page's rule (UX-141 part 2), so the strip spans both pages.
+  const rule2 = /    :root body\.open-posture #analysisView:has\(> \.progress-lead:not\(\[hidden\]\)\) > #analysisIndex\{[^\n]*\n/;
+  TRANSFORM = t => t.replace(rule, '').replace(rule2, '');
   try{
     assert.strictEqual(SRC.split(rule).length - 1, 1, 'anchor: one rule');
+    assert.strictEqual((SRC.match(new RegExp(rule2.source, 'g')) || []).length, 1, 'anchor: one right-page rule');
     const page = await openView({width: 951, height: 587}, 'analysis');
     const r = await page.evaluate(CHECK);
-    assert.ok(r.strip > r.leftEdge + 0.5, `the strip runs to ${r.strip}, past the left page`);
+    assert.ok(r.strip > r.leftEdge + 0.5 && r.stripLeft < r.rightEdge - 0.5, `the strip (${r.stripLeft}-${r.strip}) spans both pages`);
     await page.done();
   }finally{ TRANSFORM = null; if(shared){ await shared.browser.close(); shared.server.close(); shared = null; } }
 });

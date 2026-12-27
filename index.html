@@ -6574,6 +6574,23 @@
     :root body.open-posture .progress-lead:not(:has(> .pl-answer)) > .muscle-ledger{justify-self:start; width:calc((100% - var(--pane-gap) - 24px) / 2); box-sizing:border-box;} /* with no answer beside it, a column wide, not across the crease */
     /* Full-width rows would sit on the crease: they still span both columns (so the cards after them pair as before) but are a column wide. */
     :root body.open-posture #analysisView > :is(.analysis-group-header, .history-hint, .history-export-row, #analysisExportBtn, #analysisFirstRun){justify-self:start; width:calc((100% - var(--pane-gap) - 24px) / 2); box-sizing:border-box;}
+    /* v3.939 (UX-141 part 2, owner 2026-12-26: "Yes, build it (Recommended)", render
+       tools/design/foldable/device-review/renders-ux138-140/4-progress-open.png): while the
+       lead shows, it is the left column alone, the answer, its chart, then the next session
+       and the week's sets under it; the right column starts at the top too, with the jump
+       rail, the first group's header and intro, and its cards flowing in under them. Grid
+       placement only (column 2, the rows in order, so a hidden rail leaves no empty row);
+       with no lead, as before. With Insights collapsed, the right page is blank beside the
+       rest of the lead: UX-141c. (:not(#analysisExportBtn) only matches the
+       weight of the UX-139 rule that narrows headers to a column.) */
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])){grid-template-rows:auto auto auto auto 1fr;} /* the lead's height, beyond the right column's first rows, goes to the last of its rows only (a spanning item's surplus goes to a flexible track), so the rail, header and intro keep together */
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead{grid-column:1 / 2; grid-row:1 / span 5; display:flex; flex-direction:column; align-self:start; min-width:0; max-width:none;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead > *{min-width:0; width:100%; box-sizing:border-box;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead > .pl-next{margin-top:14px;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead > .muscle-ledger{margin-top:16px;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #analysisIndex{grid-column:2; margin-left:0; padding-left:0; margin-right:0; padding-right:0;} /* the column's edges, as the cards: not under the right inset (the sensor column) */
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > .analysis-group-header[data-group="insights"]:not(#analysisExportBtn){grid-column:2; justify-self:stretch; width:auto;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > .analysis-group-header[data-group="insights"] + .history-hint:not(#analysisExportBtn){grid-column:2; justify-self:stretch; width:auto;}
     body.open-posture :is(.pl-lifts, .quick-add-row){-webkit-mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent);}
     /* The end room as a trailing spacer, not padding (older WebKit leaves a flex scroller's end padding out of its scroll range): a row that fits, or is scrolled to its end, isn't faded. */
     body.open-posture :is(.pl-lifts, .quick-add-row)::after{content:''; flex:0 0 24px;}
@@ -8931,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.938';
+const APP_VERSION = '3.939';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11614,6 +11631,9 @@ const WHATS_NEW = {
   ]},
   '3.938': { headline: 'Diagnostics remembers the last screen sizes it saw', points: [
     'Settings, Diagnostics: the Screen row now lists the last five screen sizes the app saw, after opening or turning the phone, to help track down layout problems on foldables. It stays on this phone and is never part of a backup.',
+  ]},
+  '3.939': { headline: 'Progress fills both pages of an unfolded foldable', points: [
+    'Unfolded, Progress keeps your estimated max, its chart, the next session and this week\'s sets on the left page, and starts the dashboard at the top of the right page, so neither page has an empty band.',
   ]},
 };
 
