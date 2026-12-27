@@ -38774,9 +38774,11 @@ function nextTimeSuggestion(inp, dateKey, program, inDeload, week){
   const today = (log || []).find(e=> e.date === dateKey);
   if(!today || !(today.sets || []).some(st=> st && st.weight != null && st.reps != null)) return null;
   const past = buildPastSessions(log, null);
-  const signal = analyzeProgressionSignal(past, ex, category, program);
+  // v3.942 (BL-184): a volume row's old top singles stay out of the signal, as on the cover.
+  const volumeRow = typeof isVolumeRow === 'function' && isVolumeRow(ex);
+  const signal = analyzeProgressionSignal(volumeRow ? buildPastSessions(stripTopSingles(log), null) : past, ex, category, program);
   const rpeCtx = {e1rm: recentBestE1RM(past), stepE1rm: recentBestE1RM(past, {plain: true}), week, program, category, // v3.640 (BL-34)
-    rowRpe: typeof rowRpeShown === 'function' ? rowRpeShown(ex, program) : null, strengthRow: typeof isStrengthRangeRow === 'function' && isStrengthRangeRow(ex, program), volumeRow: typeof isVolumeRow === 'function' && isVolumeRow(ex)}; // v3.941 (BL-183); v3.942 (BL-184): with the row's own RPE, as renderWorkout's, so the cap never undercuts it
+    rowRpe: typeof rowRpeShown === 'function' ? rowRpeShown(ex, program) : null, strengthRow: typeof isStrengthRangeRow === 'function' && isStrengthRangeRow(ex, program), volumeRow}; // v3.941 (BL-183); v3.942 (BL-184): with the row's own RPE, as renderWorkout's, so the cap never undercuts it
   const basis = priorSetForSlot(today, 0, ex, false);
   // With nothing to change, the set fields ghost today's own numbers (as
   // renderWorkout's placeholders do), so that is what next time holds at.
