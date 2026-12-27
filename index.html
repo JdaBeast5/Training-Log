@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.942';
+const APP_VERSION = '3.943';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11643,6 +11643,9 @@ const WHATS_NEW = {
   ]},
   '3.942': { headline: 'Powerlifting\'s 3-day volume lifts stay volume days', points: [
     'On the 3-day Powerlifting plan, each day\'s second lift (Deadlift on Day 3, Squat on Day 5) is now marked "about 75%" and, in RPE mode, aims for RPE 7 with no heavy single, so each day has one heavy lift.',
+  ]},
+  '3.943': { headline: 'Bodybuilding 6- and 7-day: side delts and hamstrings twice a week', points: [
+    'On the 6- and 7-day Bodybuilding plans, Push A now ends with Lateral Raise and Legs B with Seated Leg Curl, so side delts and hamstrings are trained twice a week.',
   ]},
 };
 
@@ -23106,7 +23109,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     // (DAYS_PER_WEEK_ORIGINAL.bodybuilding), used as-is.
     6: {
       short: 'Push/Pull/Legs ×2 — the standard advanced bodybuilding split',
-      overview: 'Push/Pull/Legs twice through, the standard advanced split: every muscle twice a week, with different exercises in the A and B sessions (a flat press one day, incline the next).',
+      overview: 'Push/Pull/Legs twice through, the standard advanced split: most muscles twice a week, with different exercises in the A and B sessions (a flat press one day, incline the next).',
       days: {
         d1: { label:'Day 1', sub:'Push A', plate:'p-red', plateNum:'25', duration:'~55 min',
           exercises:[
@@ -23114,6 +23117,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
+            {name:'Lateral Raise', sets:'3×12-20'}, // v3.943 (BL-185, audit W3a): side delts twice a week (appended: no slot moves)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23157,6 +23161,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
+            {name:'Seated Leg Curl', sets:'3×10-12'}, // v3.943 (BL-185, audit W3a): hamstrings twice a week (appended)
           ]
         },
       }
@@ -23171,6 +23176,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
+            {name:'Lateral Raise', sets:'3×12-20'}, // v3.943 (BL-185, audit W3a): side delts twice a week (appended: no slot moves)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23214,6 +23220,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
+            {name:'Seated Leg Curl', sets:'3×10-12'}, // v3.943 (BL-185, audit W3a): hamstrings twice a week (appended)
           ]
         },
       }

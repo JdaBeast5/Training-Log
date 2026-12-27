@@ -2289,3 +2289,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.940 UXR-5c (PR #595, into release-next):** the milestone banner is measured again when the cover or the header above it changes size. Lesson: a ResizeObserver on an element doesn't see it move; watch what sits above it too. The undo pill (`syncUndoToastClearance` without the banner) may have the same stale-measure exposure at launch: not seen, flagged.
 - **v3.941 BL-183 (PR #596, into release-next):** RPE mode caps strength-range rows at RPE 8 (audit W1). First of 97z.
 - **v3.942 BL-184 (PR #597, into release-next):** the 3-day Powerlifting volume rows are marked "(about 75%)": no top single, RPE 7 cap.
+- **v3.943 BL-185 (PR #PR, on #597):** Bodybuilding 6/7-day appends (Lateral Raise on Push A, Seated Leg Curl on Legs B).

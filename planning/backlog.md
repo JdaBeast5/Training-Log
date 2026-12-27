@@ -10427,7 +10427,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 - **Built, v3.942 (PR #597):** re-verified (d3 and d5 each opened two top singles in RPE mode). The two volume rows' sets now end "(about 75%)"; `isVolumeRow` reads that note, `isTopSingleRow` excludes it and `rpeTargetForDay` caps it at RPE 7 (`rpeCtx.volumeRow`, both sites). So "the day's first competition lift" is marked in the table rather than worked out from row order: every other plan (5-day included) is unchanged by construction. A volume row's old top singles (logged before) are still stripped from its history (`signalSessionsFor`, renderWorkout's signal), so they never read as misses. Test: `test-powerlifting-volume-rows.js` (5). Re-pinned: `test-low-day-variants.js` and `test-rep-parse-qualifiers.js` (279→281); the v3.757, v3.787 and BL-07 snapshots undo the two annotations before hashing.
 
-### BL-185: Bodybuilding 6/7-day: side delts and hamstrings twice a week (audit W3(a))
+### BL-185: Bodybuilding 6/7-day: side delts and hamstrings twice a week (audit W3(a)) — **built (v3.943)**
 - **Why:** The split says "every muscle twice a week" but side delts get 3 sets once and hamstrings once. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W3`.
 - **Change:** Append Lateral Raise 3×12-20 to Push A (d1) and Seated Leg Curl 3×10-12 to Legs B (d7) of both variants; overview to "most muscles twice a week". Appends only. The Pull B duplicate is BL-186.
 - **Acceptance criteria:**
@@ -10437,6 +10437,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none (appends).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+- **Built, v3.943:** re-verified (side delts 3 sets once; hamstrings on Legs A only). Appended to both variants' Push A (Lateral Raise 3×12-20) and Legs B (Seated Leg Curl 3×10-12); the 6-day overview says "most muscles" (the 7-day's doesn't claim it). Test: `test-bodybuilding-ppl-twice.js` (4).
 
 ### BL-186: Bodybuilding 6/7-day Pull B: replace the repeated row (audit W3(b))
 - **Why:** Pull B is Seated Cable Row then Cable Row, which `EXERCISE_CANONICAL` treats as one lift (6 sets, merged history). Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W3`.
