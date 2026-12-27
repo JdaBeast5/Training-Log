@@ -12521,7 +12521,8 @@ async function migrateVariantKeysV11(){
     if(tail.length && !(tail.length === 2 && tail[0] === 'sub')) return null;
     return {program, style, dayId, idx: Number(idxStr), subSlug: tail.length ? tail[1] : null, rest: tail.length ? ':' + tail.join(':') : ''};
   };
-  const slotIn = (days, dayId, idx)=> ((days || {})[dayId] && days[dayId].exercises || [])[idx];
+  // v3.947 (BL-185, BL-191): a row added later (keyByName) has no numeric slot.
+  const slotIn = (days, dayId, idx)=>{ const ex = ((days || {})[dayId] && days[dayId].exercises || [])[idx]; return ex && ex.keyByName ? undefined : ex; };
   // The layout you're on now, for this key's program (and style): the tie-break
   // when several layouts hold the same exercise at that slot.
   const activeFor = (k)=>{
@@ -34689,6 +34690,13 @@ async function buildExerciseLocationIndex(){
         // v3.564 (BL-35): a replaced slot's plain key holds the OLD exercise's sets, so index it under legacyName.
         const name = canonicalExName(ex.legacyName || ex.name); // v3.549 (BL-54): keyed by the canonical name
         if(!index[name]) index[name] = [];
+        // v3.947 (BL-185, BL-191): a row added later (keyByName) logs at its name key,
+        // one key whatever the day count, so it is listed once, there.
+        if(ex.keyByName && typeof slugifyExerciseName === 'function'){
+          const kIdx = 'f-' + slugifyExerciseName(ex.name);
+          if(!index[name].some(l => l.program === progKey && l.dayId === dayId && l.idx === kIdx && l.style === style)) index[name].push({program: progKey, dayId, idx: kIdx, style, variant: null});
+          return;
+        }
         index[name].push({program: progKey, dayId, idx, style, variant: variant || null});
       });
     });
@@ -62166,7 +62174,7 @@ async function openExerciseEditor(ex, srcIndex){
   // v3.947 (BL-185, BL-191): srcIndex counts in render order, where rows added later
   // (keyByName) come after focus and custom rows, so find the authored row by what it is.
   const authoredRow = !day || !day.exercises || ex.isCustom || ex.isBodyGoalFocus ? null
-    : ex.keyByName ? day.exercises.find(d => d.keyByName && d.name === ex.name) : day.exercises[srcIndex];
+    : ex.keyByName ? day.exercises.find(d => d.keyByName && d.name === (ex.__originalName || ex.name)) : day.exercises[srcIndex];
   const authored = authoredRow ? authoredRow.sets : ex.sets;
 
   body.innerHTML = `

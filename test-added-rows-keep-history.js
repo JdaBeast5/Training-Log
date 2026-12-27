@@ -40,7 +40,7 @@ function serve(transform){
 
 // Push A on the 6-day plan, with a custom row whose sets were edited (an override at the
 // index it had before v3.947), and, with V-Taper, a logged focus Lateral Raise.
-async function pushA(bodyGoal, transform, customName = 'Cable Fly'){
+async function pushA(bodyGoal, transform, customName = 'Cable Fly', probe = null){
   const { chromium } = require('playwright');
   const server = await serve(transform); const browser = await chromium.launch();
   try{
@@ -57,6 +57,7 @@ async function pushA(bodyGoal, transform, customName = 'Cable Fly'){
     await page.waitForSelector('#quickStart:not([hidden])', {timeout: 30000});
     await page.click('#quickStartSkip');
     await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
+    if(probe){ const out = await page.evaluate(probe); return {...out, errors}; }
     const r = await page.evaluate(async ([bodyGoal, customName]) => {
       await saveDaysPerWeekPref(6); applyDaysPerWeekProgramData();
       activeProgram = 'bodybuilding'; dayDefs = programs.bodybuilding.days; activeDay = 'd1'; savedBodyGoal = bodyGoal;
@@ -87,11 +88,15 @@ async function pushA(bodyGoal, transform, customName = 'Cable Fly'){
       // parseExKey makes of name keys and of a numeric key at an added row's index.
       const programDefault = async (ex, srcIndex) => { await openExerciseEditor(ex, srcIndex); const b = document.querySelector('#exEditSetsHelp b:last-of-type'); const v = b ? b.textContent : null; document.getElementById('exEditOverlay').classList.remove('open'); return v; };
       const editor = {custom: await programDefault({name: customName, sets: '3×12-15', isCustom: true}, customAt),
-        added: added ? await programDefault({...added}, rows.length - 1) : null};
+        added: added ? await programDefault({...added}, rows.length - 1) : null,
+        addedSwapped: added ? await programDefault({...added, name: 'Cable Lateral Raise', __originalName: 'Lateral Raise', sets: '4×12-20'}, rows.length - 1) : null};
+      // Another program's fallback reads the added row where it logs: its name key, once.
+      exerciseLocationIndex = null;
+      const locs = ((await getExerciseLocationIndex())[canonicalExName('Lateral Raise')] || []).filter(l => l.program === 'bodybuilding' && l.dayId === 'd1').map(exKeyForLocation);
       const parsedName = k => { const x = parseExKey(k); return x ? x.exDef.name + ' @' + x.dayName : null; };
       const parse = {legCurl: parsedName('ex:bodybuilding:d7:f-seated-leg-curl'), inclineCurl4: parsedName('ex:bodybuilding:d4:f-incline-db-curl'),
-        lateral: parsedName('ex:bodybuilding:d1:f-lateral-raise'), numericAtAdded: parseExKey('ex:bodybuilding:v6:d1:' + day.exercises.indexOf(added)), glute: parseExKey('ex:bodybuilding:d1:f-hip-thrust')};
-      return {rows, customAt, authored, oldFocusNames: oldFocus.map(e => e.name), keys, addedLog, editor, parse, same: dump() === before};
+        lateral: parsedName('ex:bodybuilding:d1:f-lateral-raise'), numericAtAdded: parseExKey('ex:bodybuilding:v6:d1:' + day.exercises.indexOf(added)), addedIdx: day.exercises.indexOf(added), glute: parseExKey('ex:bodybuilding:d1:f-hip-thrust')};
+      return {rows, customAt, authored, oldFocusNames: oldFocus.map(e => e.name), keys, addedLog, editor, parse, locs, same: dump() === before};
     }, [bodyGoal, customName]);
     return {...r, errors};
   }finally{ await browser.close(); server.close(); }
@@ -127,13 +132,47 @@ test('no body goal: the added Lateral Raise shows last, after the custom row, wh
 
 test('review fixes: the editor\'s program defaults, a custom row of the same name, and History\'s key reading', async (assert) => {
   const r = await pushA('');
-  assert.deepStrictEqual(r.editor, {custom: '3×12-15', added: '3×12-20'}, 'each row\'s own program default');
-  assert.deepStrictEqual(r.parse, {legCurl: 'Seated Leg Curl @Day 7', inclineCurl4: 'Incline DB Curl @Day 4', lateral: 'Lateral Raise @Day 1', numericAtAdded: null, glute: null},
+  assert.deepStrictEqual(r.editor, {custom: '3×12-15', added: '3×12-20', addedSwapped: '3×12-20'}, 'each row\'s own program default, a swapped added row too');
+  assert.ok(r.locs.includes('ex:bodybuilding:d1:f-lateral-raise'), 'the location index lists the name key: ' + r.locs);
+  assert.strictEqual(r.locs.filter(k => k === 'ex:bodybuilding:d1:f-lateral-raise').length, 1, 'once');
+  assert.ok(!r.locs.includes('ex:bodybuilding:v6:d1:' + r.parse.addedIdx) && !r.locs.includes('ex:bodybuilding:v7:d1:' + r.parse.addedIdx), 'no dead numeric key at the added row: ' + r.locs);
+  assert.deepStrictEqual(r.parse, {legCurl: 'Seated Leg Curl @Day 7', inclineCurl4: 'Incline DB Curl @Day 4', lateral: 'Lateral Raise @Day 1', numericAtAdded: null, addedIdx: r.parse.addedIdx, glute: null},
     'name keys of added rows reach History (a 4-day one from the 6-day layout too); a numeric key never names an added row; other focus keys are as before');
   const dup = await pushA('', null, 'Lateral Raise');
   assert.deepStrictEqual(dup.rows.filter(x => x.name === 'Lateral Raise').map(x => x.sets), ['5×5'], 'your own Lateral Raise, edited, and no second one');
   assert.ok(dup.same, 'no storage writes');
   assert.deepStrictEqual([...r.errors, ...dup.errors], []);
+});
+
+// A pending v11 move (an old install) never moves a stamped plain-key entry into a numeric
+// key at an added row's place, which nothing reads; it does what it did before BL-185.
+const V11_NOW = "const slotIn = (days, dayId, idx)=>{ const ex = ((days || {})[dayId] && days[dayId].exercises || [])[idx]; return ex && ex.keyByName ? undefined : ex; };";
+const V11_OLD = "const slotIn = (days, dayId, idx)=> ((days || {})[dayId] && days[dayId].exercises || [])[idx];";
+const v11 = transform => pushA('', transform, 'Cable Fly', async () => {
+  await saveDaysPerWeekPref(6); applyDaysPerWeekProgramData();
+  const k = PROGRAM_DAY_COUNT_VARIANTS.bodybuilding[6].days.d1.exercises.findIndex(e => e.keyByName && e.name === 'Lateral Raise');
+  await window.storage.set('ex:bodybuilding:d1:' + k, JSON.stringify([{date: '2026-01-05', n: 'Lateral Raise', sets: [{weight: 20, reps: 12}]}]));
+  await migrateVariantKeysV11();
+  const has = async key => { try{ const r = await window.storage.get(key); return !!(r && r.value); }catch(e){ return false; } };
+  const v3Holds = (PROGRAM_DAY_COUNT_VARIANTS.bodybuilding[3].days.d1.exercises[k] || {}).name === 'Lateral Raise';
+  return {k, v3Holds, moved: await has('ex:bodybuilding:v6:d1:' + k) || await has('ex:bodybuilding:v7:d1:' + k), atV3: await has('ex:bodybuilding:v3:d1:' + k), kept: await has('ex:bodybuilding:d1:' + k)};
+});
+
+test('a pending v11 move sends an entry at an added row\'s place where it went before BL-185, never to a dead key', async (assert) => {
+  const r = await v11();
+  assert.ok(r.k >= 0, 'anchor: the added row');
+  assert.strictEqual(r.moved, false, 'not into the 6- or 7-day numeric key, which nothing reads');
+  // As before BL-185: the one layout with a Lateral Raise at that place (3-day Day 1) takes it.
+  assert.ok(r.v3Holds, 'premise: 3-day Day 1 has Lateral Raise at that place');
+  assert.deepStrictEqual({atV3: r.atV3, kept: r.kept}, {atV3: true, kept: false}, 'moved where it went before the added rows existed');
+  assert.deepStrictEqual(r.errors, []);
+});
+
+test('v11 (sabotage): with the old slot lookup, it moves into a key nothing reads', async (assert) => {
+  const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.strictEqual(src.split(V11_NOW).length - 1, 1, 'anchor: one slotIn');
+  const r = await v11(s => s.replace(V11_NOW, V11_OLD));
+  assert.strictEqual(r.moved, true, JSON.stringify(r));
 });
 
 test('sabotage: with the added rows inline (the old order), the custom row\'s edit is lost', async (assert) => {
