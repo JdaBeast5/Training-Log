@@ -2297,4 +2297,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.948 BL-193 (PR #603, into release-next, on #602):** Desk Worker's short, overview, 9 rest-day notes and recommender reason state the premise as a model (audit O2); the notes name blood sugar.
 - **v3.949 BL-194 (PR #604, into release-next):** the Bodybuilding deload tip says a lighter week lets fatigue clear, not that it prevents joint wear (audit O3).
 - **v3.950 BL-195 (PR #605, into release-next, on #604):** the climbing shoulder tip and the Scapular Control masterclass no longer say balance work prevents impingement (audit O4).
-- **v3.951 BL-196 (PR #PR, into release-next, on #605):** Calf Raise and Standing Calf Raise cue a 1–2 s pause in the bottom stretch (audit O6).
+- **v3.951 BL-196 (PR #606, into release-next, on #605):** Calf Raise and Standing Calf Raise cue a 1–2 s pause in the bottom stretch (audit O6).

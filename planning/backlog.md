@@ -10564,7 +10564,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** needs wording (exercise auditor). Low priority (coordinator, 2026-12-27).
 
-### BL-196: Calf raise cues pause in the stretch (audit O6) — **built (v3.951, PR #PR)**
+### BL-196: Calf raise cues pause in the stretch (audit O6) — **built (v3.951, PR #606)**
 - **Why:** The cues pause at the top; lengthened-range calf work grew the calf about twice as much. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O6`.
 - **Change:** "Pause 1–2 s in the bottom stretch; don't bounce out of it." Keep full extension at the top.
 - **Acceptance criteria:**
