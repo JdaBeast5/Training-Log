@@ -11044,6 +11044,17 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 
 `test-learn-tab-card-order.js` must pass unchanged.
 
+### BL-213: Custom and body-goal rows' sets reach History, PRs and volume (from #602 review)
+- **Why:** `parseExKey` reads the slot after the day id as a number, so a name-keyed slot (`c-<slug>` for a row you added, `f-<slug>` for a body-goal focus row; BL-72) resolves to nothing, and `readExCorpus` drops it. Sets logged on those rows never reach History's day cards, PR detection, the weekly muscle volume check, Analysis or the CSV export. Since v3.947 only the added built-in rows (`keyByName`, BL-185/BL-191) resolve.
+- **Change:** In `parseExKey`, resolve a `c-` slug against that day's custom list and an `f-` slug against the focus rows (or by the stamped name in the entries), returning an `exDef` with that name. Read-only: nothing stored is moved or rewritten.
+- **Acceptance criteria:**
+  1. A set logged on a custom row and on a focus row appears in History, PRs and the weekly volume check.
+  2. Keys that don't resolve today still don't (no other change to the corpus).
+- **Test plan:** jsdom or Chromium with stored custom and focus logs; sabotage: drop the new branch and criterion 1 fails.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (read-only). It changes what History, PRs and volume show: sets already logged on those rows appear for the first time, so a PR or a volume adjustment can change. Worth one What's New line.
+- **Status:** ready (no stored-data change). Owner may want to know first that past sets will start to count (coordinator, 2026-12-27).
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
