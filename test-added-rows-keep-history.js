@@ -8,6 +8,10 @@
 //  - Without a body goal, the added Lateral Raise shows last, after a custom row, and that
 //    custom row's saved edit (an override at its index) still applies.
 //  - The localStorage after render is byte-identical to before (no storage writes).
+//  - Review fixes: the exercise editor's "Program default" is each row's own; a custom row of
+//    the same name stands in for the added row (no duplicate); History's parseExKey reads an
+//    added row's name key (in today's layout or another day count's) and never names one
+//    from a numeric key.
 // Real app in Chromium: renderWorkout, getBodyGoalFocusExercises, slotIdOf, applyExOverrides.
 // Sabotage: served with the old order (added rows inline), the custom row's edit is lost.
 const fs = require('fs');
@@ -36,7 +40,7 @@ function serve(transform){
 
 // Push A on the 6-day plan, with a custom row whose sets were edited (an override at the
 // index it had before v3.947), and, with V-Taper, a logged focus Lateral Raise.
-async function pushA(bodyGoal, transform){
+async function pushA(bodyGoal, transform, customName = 'Cable Fly'){
   const { chromium } = require('playwright');
   const server = await serve(transform); const browser = await chromium.launch();
   try{
@@ -53,7 +57,7 @@ async function pushA(bodyGoal, transform){
     await page.waitForSelector('#quickStart:not([hidden])', {timeout: 30000});
     await page.click('#quickStartSkip');
     await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
-    const r = await page.evaluate(async (bodyGoal) => {
+    const r = await page.evaluate(async ([bodyGoal, customName]) => {
       await saveDaysPerWeekPref(6); applyDaysPerWeekProgramData();
       activeProgram = 'bodybuilding'; dayDefs = programs.bodybuilding.days; activeDay = 'd1'; savedBodyGoal = bodyGoal;
       const day = programs.bodybuilding.days.d1;
@@ -61,8 +65,8 @@ async function pushA(bodyGoal, transform){
       const authored = day.exercises.filter(ex => !ex.keyByName).length;
       const oldFocus = bodyGoal ? BODY_GOAL_FOCUS.find(f => f.pattern.test(bodyGoal)).exercises.filter(ex => !day.exercises.some(d => d.name === ex.name && !d.keyByName)) : [];
       const customAt = authored + oldFocus.length;
-      await saveCustomExercises('bodybuilding', 'd1', [{name: 'Cable Fly', sets: '3×12-15'}]);
-      await window.storage.set(exOverrideKey('bodybuilding', 'd1'), JSON.stringify({[customAt]: {name: 'Cable Fly', sets: '5×5'}}));
+      await saveCustomExercises('bodybuilding', 'd1', [{name: customName, sets: '3×12-15'}]);
+      await window.storage.set(exOverrideKey('bodybuilding', 'd1'), JSON.stringify({[customAt]: {name: customName, sets: '5×5'}}));
       if(bodyGoal) await window.storage.set('ex:bodybuilding:d1:f-lateral-raise', JSON.stringify([{date: '2026-12-20', sets: [{weight: 25, reps: 15}, {weight: 25, reps: 15}, {weight: 25, reps: 14}]}]));
       const dump = () => JSON.stringify(Object.keys(localStorage).filter(k => !/diag:/.test(k)).sort().map(k => [k, localStorage.getItem(k)]));
       const before = dump();
@@ -78,8 +82,17 @@ async function pushA(bodyGoal, transform){
       const keys = {added: exKey('bodybuilding', 'd1', slotIdOf(added, day.exercises.indexOf(added))),
         focus: exKey('bodybuilding', 'd1', slotIdOf({name: 'Lateral Raise', isBodyGoalFocus: true}, 99))};
       const addedLog = (await getExLog('d1', slotIdOf(added, day.exercises.indexOf(added)))).map(e => e.sets.map(s => s.weight));
-      return {rows, customAt, authored, oldFocusNames: oldFocus.map(e => e.name), keys, addedLog, same: dump() === before};
-    }, bodyGoal);
+      // Review fixes: the editor's "Program default" for the custom row and the added row
+      // (the real openExerciseEditor, called as a row's Edit does), and what History's
+      // parseExKey makes of name keys and of a numeric key at an added row's index.
+      const programDefault = async (ex, srcIndex) => { await openExerciseEditor(ex, srcIndex); const b = document.querySelector('#exEditSetsHelp b:last-of-type'); const v = b ? b.textContent : null; document.getElementById('exEditOverlay').classList.remove('open'); return v; };
+      const editor = {custom: await programDefault({name: customName, sets: '3×12-15', isCustom: true}, customAt),
+        added: added ? await programDefault({...added}, rows.length - 1) : null};
+      const parsedName = k => { const x = parseExKey(k); return x ? x.exDef.name + ' @' + x.dayName : null; };
+      const parse = {legCurl: parsedName('ex:bodybuilding:d7:f-seated-leg-curl'), inclineCurl4: parsedName('ex:bodybuilding:d4:f-incline-db-curl'),
+        lateral: parsedName('ex:bodybuilding:d1:f-lateral-raise'), numericAtAdded: parseExKey('ex:bodybuilding:v6:d1:' + day.exercises.indexOf(added)), glute: parseExKey('ex:bodybuilding:d1:f-hip-thrust')};
+      return {rows, customAt, authored, oldFocusNames: oldFocus.map(e => e.name), keys, addedLog, editor, parse, same: dump() === before};
+    }, [bodyGoal, customName]);
     return {...r, errors};
   }finally{ await browser.close(); server.close(); }
 }
@@ -110,6 +123,17 @@ test('no body goal: the added Lateral Raise shows last, after the custom row, wh
   assert.strictEqual(r.rows[r.customAt].sets, '5×5', 'the saved edit still applies');
   assert.ok(r.same, 'no storage writes');
   assert.deepStrictEqual(r.errors, []);
+});
+
+test('review fixes: the editor\'s program defaults, a custom row of the same name, and History\'s key reading', async (assert) => {
+  const r = await pushA('');
+  assert.deepStrictEqual(r.editor, {custom: '3×12-15', added: '3×12-20'}, 'each row\'s own program default');
+  assert.deepStrictEqual(r.parse, {legCurl: 'Seated Leg Curl @Day 7', inclineCurl4: 'Incline DB Curl @Day 4', lateral: 'Lateral Raise @Day 1', numericAtAdded: null, glute: null},
+    'name keys of added rows reach History (a 4-day one from the 6-day layout too); a numeric key never names an added row; other focus keys are as before');
+  const dup = await pushA('', null, 'Lateral Raise');
+  assert.deepStrictEqual(dup.rows.filter(x => x.name === 'Lateral Raise').map(x => x.sets), ['5×5'], 'your own Lateral Raise, edited, and no second one');
+  assert.ok(dup.same, 'no storage writes');
+  assert.deepStrictEqual([...r.errors, ...dup.errors], []);
 });
 
 test('sabotage: with the added rows inline (the old order), the custom row\'s edit is lost', async (assert) => {

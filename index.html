@@ -12394,8 +12394,10 @@ async function relocateStampedEntries(scopes, backupKey){
     for(const dayId of Object.keys(days)){
       const day = days[dayId];
       if(!day || day.rest || !inScope(dayId)) continue;
-      (day.exercises || []).forEach((ex, i)=> slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n, style})}));
+      // v3.947 (BL-185, BL-191): a row added later (keyByName) has a name key, not a position.
+      (day.exercises || []).forEach((ex, i)=>{ if(!ex.keyByName) slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n, style})}); });
       const named = (prefix, name)=>{ const slug = slugifyExerciseName(name || ''); if(slug) slots.push({dayId, name, key: exKeyForLocation({program, dayId, idx: prefix + slug, style})}); };
+      (day.exercises || []).forEach(ex=>{ if(ex.keyByName) named('f-', ex.name); });
       try{ (getBodyGoalFocusExercises(bodyGoal, program, day) || []).forEach(ex => named('f-', ex.name)); }catch(e){}
       try{
         const custom = style ? (parseLog(await get(`custom-ex:${program}:${style}:${dayId}`)) || []) : (await getCustomExercises(program, dayId) || []);
@@ -12643,7 +12645,7 @@ async function migrateTrailingSlotsV9(){
   for(const {program, style, dayId} of days.values()){
     const day = trailingDayFor(program, style, dayId, dayCount);
     if(!day || !Array.isArray(day.exercises)) continue;
-    const L = day.exercises.length;
+    const L = day.exercises.filter(ex=> !ex.keyByName).length; // v3.947: rows added later aren't positional
     const focus = bodyGoal ? getBodyGoalFocusExercises(bodyGoal, program, day) : [];
     let custom = [];
     { const v = await get(style ? `custom-ex:${program}:${style}:${dayId}` : `custom-ex:${program}:${dayId}`); try{ custom = v ? JSON.parse(v) : []; }catch(e){ custom = []; } }
@@ -37442,7 +37444,9 @@ async function renderWorkout(){
   // (keyByName) come after your own and the focus rows, so no override index you saved
   // moves; one a focus row already gives (V-Taper's Lateral Raise, same history key) is
   // left out, so that row keeps its place.
-  const addedRows = day.exercises.filter(ex=> ex.keyByName && !focusExercises.some(f=> f.name === ex.name));
+  // Likewise one you already added yourself (a custom row of that name keeps its history).
+  const ownNames = new Set(customExercises.map(c=> canonicalExerciseName(c.name)));
+  const addedRows = day.exercises.filter(ex=> ex.keyByName && !focusExercises.some(f=> f.name === ex.name) && !ownNames.has(canonicalExerciseName(ex.name)));
   let fullExercises = [...day.exercises.filter(ex=> !ex.keyByName), ...focusExercises, ...customExercises, ...addedRows]
     .map((ex, idx)=> ({...ex, __srcIndex: idx}));
 
@@ -54318,13 +54322,30 @@ function parseExKey(key){
   }else{
     days = progDef && progDef.days;
   }
-  const dayDef = days && days[dayId];
-  if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx]) return null;
+  let dayDef = days && days[dayId];
+  // v3.947 (BL-185, BL-191): a row added to a day later (keyByName) keys by name
+  // (f-<slug>, one key whatever the day count), so it resolves by name: in today's
+  // layout, else any day-count variant's same day. A numeric key never names one.
+  let kbIdx = -1;
+  if(Number.isNaN(idx) && /^f-/.test(parts[at + 1] || '') && typeof slugifyExerciseName === 'function'){
+    const slug = parts[at + 1].slice(2);
+    const findIn = d => d && d.exercises ? d.exercises.findIndex(e => e && e.keyByName && slugifyExerciseName(e.name) === slug) : -1;
+    kbIdx = findIn(dayDef);
+    if(kbIdx < 0 && variant == null && !styleDef){
+      for(const v of Object.values(PROGRAM_DAY_COUNT_VARIANTS[program] || {})){
+        const d = v && v.days && v.days[dayId];
+        const k = findIn(d);
+        if(k >= 0){ dayDef = d; kbIdx = k; break; }
+      }
+    }
+    if(kbIdx < 0) return null;
+  }else if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx] || dayDef.exercises[idx].keyByName) return null;
+  const rowIdx = kbIdx >= 0 ? kbIdx : idx;
   const progLabel = (progDef || {}).label || program;
   const programLabel = styleDef ? `${progLabel} (${styleDef.label})` : progLabel;
   return {
-    program, dayId, idx,
-    exDef: legacyExDef(dayDef.exercises[idx], after),
+    program, dayId, idx: rowIdx,
+    exDef: legacyExDef(dayDef.exercises[rowIdx], after),
     dayLabel: `${programLabel} · ${dayDef.label}`,
     programLabel, dayName: dayDef.label, // v3.631 (BL-22): the CSV's columns
   };
@@ -62142,7 +62163,11 @@ async function openExerciseEditor(ex, srcIndex){
   // The authored prescription, recovered from the program rather than from the
   // rendered row — the row may already show an accumulation set added on top.
   const day = dayDefs[activeDay];
-  const authored = (day && day.exercises && day.exercises[srcIndex]) ? day.exercises[srcIndex].sets : ex.sets;
+  // v3.947 (BL-185, BL-191): srcIndex counts in render order, where rows added later
+  // (keyByName) come after focus and custom rows, so find the authored row by what it is.
+  const authoredRow = !day || !day.exercises || ex.isCustom || ex.isBodyGoalFocus ? null
+    : ex.keyByName ? day.exercises.find(d => d.keyByName && d.name === ex.name) : day.exercises[srcIndex];
+  const authored = authoredRow ? authoredRow.sets : ex.sets;
 
   body.innerHTML = `
     <div class="history-hint">Applies to this exercise on this day, every week. The program is untouched — reset any time.</div>
