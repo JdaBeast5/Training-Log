@@ -1,4 +1,5 @@
 'use strict';
+// v3.938 (UX-143): localStorage snapshots leave out 'diag:' keys, the device's diagnostics note (viewport seen), which the app writes on its own after launch and on resizes.
 // v3.853 (owner 2026-12-21: "allow any of the + or - buttons to be held,
 // which should then continuously go in the direction it goes ... just hold it
 // once and let go when it gets up or down to the weight necessary").
@@ -175,10 +176,10 @@ test('the cover\'s rest-screen steppers hold too, and nothing is stored while st
   await withApp('strength', async page => {
     await page.evaluate(() => startRestTimer(120));
     await page.waitForTimeout(200);
-    const before = await page.evaluate(() => [document.getElementById('upNextReps').value, JSON.stringify(Object.entries(localStorage).sort())]);
+    const before = await page.evaluate(() => [document.getElementById('upNextReps').value, JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('diag:')).sort())]);
     assert.ok(before[0] !== '', 'anchor: the cover has reps (' + before[0] + ')');
     await hold(page, '#coverRest .cover-step[data-field="reps"] button[data-step="1"]', 1000);
-    const after = await page.evaluate(() => [document.getElementById('upNextReps').value, JSON.stringify(Object.entries(localStorage).sort())]);
+    const after = await page.evaluate(() => [document.getElementById('upNextReps').value, JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('diag:')).sort())]);
     assert.strictEqual(Number(after[0]), Number(before[0]) + 7, 'the hold: 7 steps');
     assert.strictEqual(after[1], before[1], 'nothing stored while stepping');
   });

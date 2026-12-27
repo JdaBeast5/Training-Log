@@ -10983,7 +10983,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   - Pinned formulas updated with notes: `test-duo-open-posture-layout`, `test-open-header`, `test-open-screen-2-0`, `test-foldable-hinge`.
   - Review: six passes; the last found nothing.
 
-### UX-140: Upright, the finish sheet and weekly recap as a stacked spread — M
+### UX-140: Upright, the finish sheet and weekly recap as a stacked spread — M — **built (v3.937, PR #590)**
 - **Problem:** upright, both are the phone sheet and cross the fold. Sideways they are the approved spread (UX-90).
 - **Spec:** under `fold-across`, `.finish-sheet > .sub-modal-sheet` is a column with `gap:24px`:
   - `.sheet-page-l` (the result) runs from the top (under the clock) to fold−12, with 28 radii and scrolling inside;
@@ -10992,6 +10992,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Acceptance:** jsdom: the rules exist and the phone rules are unchanged; **sabotage:** dropping the gap fails the test. Playwright: port-finish and port-recap pass check 4; the left page's bottom ≤ 463.5 and the right page's top ≥ 487.5; Share and Done are visible.
 - **Render (2026-12-25):** `tools/design/foldable/device-review/renders-ux138-140/3-finish-recap.png`. Finish upright drops the plate picture inside the best-set card so the result fits the top page (it stays sideways and on the phone); the recap fits as it is. **Owner's pick (2026-12-25, relayed by the coordinator):** "Yes, split it (Recommended)", including dropping the plate picture upright only. **Status: ready.**
 - **Depends:** UX-130, UX-137. **Render first: yes.** **Status:** ready after the render.
+- **Built, v3.937 (PR #590):** as specced, a top-level `fold-across` block (the sheet fixed to the screen, a column with a 24px gap on the ground; each page --surface-1, 28px radii on the fold side, scrolling on its own; the plate picture hidden upright). Harness: `port-finish` and `port-recap` (check 4 passes; the base fails it). Test: `test-upright-finish-spread.js` (3).
 
 ### UX-141: Sideways right pages: no stray hairline, no empty bands — S — **part 1 built (v3.936, PR #588); Progress's column needs the owner**
 - **Problem:** History, Learn and Food's right pages open with a hairline at about y 22 (the first section's top rule). Progress's right page is empty beside the title and under "Sets per muscle" (about 350–455).
@@ -11010,13 +11011,15 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Depends:** none. **Render first:** no. **Status:** ready.
 - **Built, v3.935 (PR #587):** as specced at ≥ 560 not open (`.analysis-index`). Upright the rail is in Progress's bottom page since UX-138b, which clips sideways, so that page is the screen's width too (padding keeps its content on the column). Measured upright: the rail 0–669, the first chip at 32.5 (was 32.5–636.5, chip 50.5). Test: `test-progress-rail-bleed.js` (3).
 
-### UX-143: The harness and Diagnostics know every viewport case — S (tooling + Diagnostics)
+### UX-143: The harness and Diagnostics know every viewport case — S (tooling + Diagnostics) — **harness half built (tooling, no version); Diagnostics half built (v3.938)**
 - **Problem:** the device has given 951x587 and 951x669 sideways. Upright it gives fixed = 951 while scrolling and 869 while locked. The harness models one case per posture, and the trigger for 587 against 669 is unknown.
 - **Spec:**
   - Harness: add a 951x669 `duo-full` set, `DUO_PORT` 669x869 with `--fold-y:475.5px` injected, the crease check at 475.5, and port-* states for every tab and sheet (as in `all-pages/harness-scratch.diff`). Add an open/close-Settings pair per posture that asserts UX-136's invariance.
   - Diagnostics' Screen row adds "viewport seen": the last 5 readings (time, orientation, innerHeight, 100lvh, 100svh, scroll-locked, after launch or after rotate). Kept in `window.storage` with the diagnostics state, not in backups. This absorbs UX-133.
 - **Acceptance:** the harness is deterministic across two runs at both sideways sizes. jsdom: the note keeps at most 5 entries with the stubbed values. **Sabotage:** not trimming fails the test.
 - **Depends:** none. **Render first:** no. **Status:** ready. It doesn't change stored user data (diagnostics state, like the paint test's).
+- **Built, harness half (PR #591, tooling, no version):** `--duo` now also shoots 951x669 sideways (`DUO_FULL`, `full-*` states: the six tabs and Settings) and every sheet upright (`port-masterclass/more/chat/search/exhistory/setsheet`). `DUO_PORT` 669x869 with `--fold-y:475.5px` and the crease check at 475.5 were already in (v3.925). Three `pair-settings*` states (587, 669, upright) open and close Settings and print `settings pair ok/FAIL` for UX-136's invariance (all three ok). The sheet openers are one function shared by `--tabs` and `--duo`. Deterministic: seven states at both sideways sizes, two runs, byte-identical PNGs. Check 7 FAILs with Settings open at 587 and 669 alike (the rail under the sheet's backdrop): pre-existing, not changed here.
+- **Diagnostics half, v3.938 (PR #592). Owner's Go (2026-12-26, in the builder session): "Yes".** "Viewport seen" in the Screen row: the last 5 readings (time, orientation, innerHeight, 100lvh, 100svh, scroll-locked, after launch or a rotate), recorded after launch, a rotate (width change of 100+), a height change of 40+ (not while typing) and a sheet locking or freeing the page, debounced. Kept in its own localStorage key, `diag:viewport-seen`, not in `window.storage`: the backup exports every `window.storage` key but API keys, so a key there would have been in backups; this way neither backup nor restore touches it and the backup code is unchanged. Absorbs UX-133. Test: `test-viewport-seen.js` (5).
 
 **Order:** UX-130 → UX-131 → UX-136 → UX-137 → UX-139 → UX-138 (after the owner's pick) → UX-142 → UX-141 → UX-140 (after the render) → UX-143. UX-143's harness half can go first, because it makes every later contact sheet honest. UX-134 (rest-state status strip) stays as carded.
 
@@ -11025,6 +11028,12 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - whatever pins UX-128/129's fold maths (grep `fold-across` in `test-*.js`).
 
 `test-learn-tab-card-order.js` must pass unchanged.
+
+### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S
+- **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
+- **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
+- **Acceptance:** each file passes 10 runs in a row while `check.sh` runs alongside (a loaded machine), and its existing sabotage checks still fail as they did.
+- **Depends:** none. **Status:** ready (tests only; no app change, no version bump beyond the run's own).
 
 ### ENG-18: What's New shows a whole release bundle
 - **Status:** ready. Coordinator, 2026-12-26, found in review of the release-bundle rule (§4b).

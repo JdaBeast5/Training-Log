@@ -1,4 +1,5 @@
 'use strict';
+// v3.938 (UX-143): localStorage snapshots leave out 'diag:' keys, the device's diagnostics note (viewport seen), which the app writes on its own after launch and on resizes.
 // v3.903 (BL-171, owner 2026-12-23, relayed): bring your data. The store app runs on its own origin,
 // so a web-app log doesn't carry over; in the store app, the first run's quick start offers "Bring
 // your data from the web app", which opens the existing import (#importDataInput: the same checks and
@@ -65,10 +66,10 @@ test('BL-171 criterion 1: in the store app the quick start\'s first step offers 
 test('BL-171 criteria 2 and 3: a tap opens the existing import\'s picker and stores nothing; a chosen file runs the existing import, its message on this screen', async (assert)=>{
   const r = await app(true, async page => {
     await firstStep(page);
-    const before = await page.evaluate(() => Object.keys(localStorage).sort());
+    const before = await page.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('diag:')).sort());
     const [chooser] = await Promise.all([page.waitForEvent('filechooser', {timeout: 5000}), page.locator('#quickStartBringData').click()]);
     const target = await chooser.element().evaluate(el => el.id);
-    const afterCancel = await page.evaluate(() => Object.keys(localStorage).sort());
+    const afterCancel = await page.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('diag:')).sort());
     // a file that isn't a backup: the existing import's own check answers, and this screen shows it
     await page.evaluate(() => { sessionStorage.setItem(RAW_PREFIX + 'new-profile', activeUserId); window.__markerSet = sessionStorage.getItem(RAW_PREFIX + 'new-profile'); });
     await page.evaluate(() => { window.__locked = false; const q = document.getElementById('quickStart'); new MutationObserver(() => { if([...q.querySelectorAll('button')].some(b => b.disabled)) window.__locked = true; }).observe(q, {subtree: true, attributes: true, attributeFilter: ['disabled']}); });
