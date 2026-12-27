@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.944';
+const APP_VERSION = '3.945';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11649,6 +11649,9 @@ const WHATS_NEW = {
   ]},
   '3.944': { headline: 'One depth for Dips', points: [
     'The Dip\'s form cues now agree: lower until your shoulder is level with your elbow, not below it.',
+  ]},
+  '3.945': { headline: 'The cycle guide matches the research', points: [
+    'The follicular and ovulation cards no longer say those phases are your best window or your strength peak: research finds no reliable phase effect on strength or recovery. The follicular card also drops a weakly supported line about carbohydrates.',
   ]},
 };
 
@@ -51851,15 +51854,15 @@ const CYCLE_PHASES = [
   {
     key:'follicular', name:'Follicular Phase',
     hormones:'Estrogen rises steadily through this phase while progesterone stays low.',
-    physical:'Often the best window for recovery and tissue repair — many report their best strength, endurance, and energy here.',
+    physical:'Energy often feels better once bleeding ends, though research finds no reliable phase effect on strength or recovery.', // v3.945 (BL-190, audit W7)
     mental:'Often elevated mood, motivation, and confidence as estrogen climbs.',
     training:'Research shows no reliable phase effect on strength or muscle gain. Train to your plan and adjust to how you feel on the day.',
-    nutrition:'Standard training nutrition applies well — the body handles carbohydrates efficiently here.',
+    nutrition:'Standard training nutrition applies well.', // v3.945 (BL-190, audit W7): the carbohydrate claim's evidence is weak
   },
   {
     key:'ovulation', name:'Ovulation',
     hormones:'Estrogen peaks and LH surges, with a small testosterone bump — a brief 1-2 day window.',
-    physical:'Often peak strength and power output for many — but research also shows a small, real increase in ligament laxity (notably ACL) around this window.',
+    physical:'Some people feel strong here; research doesn\'t show a reliable strength peak. A small rise in ligament laxity has been reported around this window.', // v3.945 (BL-190, audit W7)
     mental:'Often peak confidence and sociability for many people.',
     training:'Research shows no reliable phase effect on strength or muscle gain. Train to your plan and adjust to how you feel on the day. Warm up thoroughly and keep clean joint mechanics.',
     nutrition:'No major shift needed — normal fueling and hydration.',
