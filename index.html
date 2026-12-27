@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.940';
+const APP_VERSION = '3.941';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11637,6 +11637,9 @@ const WHATS_NEW = {
   ]},
   '3.940': { headline: 'The streak banner no longer covers Log set', points: [
     'When a streak milestone opens as the app starts, its banner now settles above Log set instead of on top of it.',
+  ]},
+  '3.941': { headline: 'Heavy sets aim where their label says', points: [
+    'In RPE mode, heavy sets of 5 reps or fewer now aim for RPE 8 at most in the hardest weeks of the cycle, matching their "2–3 reps short" label. Sets of more reps still build to RPE 9.',
   ]},
 };
 
@@ -35346,7 +35349,17 @@ function rpeTargetForDay(rpeCtx, inDeload){
   let t = rpeTargetFor(rpeCtx.week, inDeload, rpeCtx.program, rpeCtx.category);
   // Not where the app sets no RPE target (speed work), and never past the clinical cap.
   if(t != null && rpeCtx.rowRpe != null && !inDeload && rpeCtx.program !== 'medical' && rpeCtx.program !== 'senior') t = rpeCtx.rowRpe; // a clinical program keeps its own targets, as its label does
+  // v3.941 (BL-183, audit W1): a strength-range row (5 reps or fewer) is labelled "2–3 RIR (last
+  // set 1–2)", so the week's target stops at RPE 8 there (weeks 3–4 asked 8.5 and 9, past its own
+  // label); hypertrophy and isolation rows keep the week's. Not a row's own RPE (BL-139): its label
+  // shows that number.
+  if(t != null && rpeCtx.strengthRow && rpeCtx.rowRpe == null && !inDeload && t > STRENGTH_ROW_RPE_CAP) t = STRENGTH_ROW_RPE_CAP;
   return (t != null && rpeCtx.easier && t > EASIER_DAY_RPE) ? EASIER_DAY_RPE : t;
+}
+const STRENGTH_ROW_RPE_CAP = 8;
+// v3.941 (BL-183): the row shows the strength band (its label is RIR_TARGETS.strength).
+function isStrengthRangeRow(ex, program){
+  return typeof targetRirLabel === 'function' && typeof RIR_TARGETS !== 'undefined' && targetRirLabel(ex, program, false) === RIR_TARGETS.strength;
 }
 
 function rpeTargetFor(week, inDeload, program, category){
@@ -37610,7 +37623,8 @@ async function renderWorkout(){
       // for every set of every exercise on the day.
       const rpeCtx = {e1rm: recentBestE1RM(pastSessions), stepE1rm: recentBestE1RM(pastSessions, {plain: true}), week: mesoWeek, program: activeProgram, category: exCategory, // v3.640 (BL-34)
         easier: easierToday ? (easierDayWhy || true) : null, // v3.641 (BL-32)
-        rowRpe: rowRpeShown(ex, activeProgram)}; // v3.815 (BL-139): only where the row shows its own label
+        rowRpe: rowRpeShown(ex, activeProgram), // v3.815 (BL-139): only where the row shows its own label
+        strengthRow: isStrengthRangeRow(ex, activeProgram)}; // v3.941 (BL-183)
       // v3.763 (BL-41): a top-single row's signal reads its back-offs (the single
       // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
       const topSingleRow = isTopSingleRow(ex, activeProgram);
@@ -38747,7 +38761,8 @@ function nextTimeSuggestion(inp, dateKey, program, inDeload, week){
   if(!today || !(today.sets || []).some(st=> st && st.weight != null && st.reps != null)) return null;
   const past = buildPastSessions(log, null);
   const signal = analyzeProgressionSignal(past, ex, category, program);
-  const rpeCtx = {e1rm: recentBestE1RM(past), stepE1rm: recentBestE1RM(past, {plain: true}), week, program, category}; // v3.640 (BL-34)
+  const rpeCtx = {e1rm: recentBestE1RM(past), stepE1rm: recentBestE1RM(past, {plain: true}), week, program, category, // v3.640 (BL-34)
+    rowRpe: typeof rowRpeShown === 'function' ? rowRpeShown(ex, program) : null, strengthRow: typeof isStrengthRangeRow === 'function' && isStrengthRangeRow(ex, program)}; // v3.941 (BL-183): with the row's own RPE, as renderWorkout's, so the cap never undercuts it
   const basis = priorSetForSlot(today, 0, ex, false);
   // With nothing to change, the set fields ghost today's own numbers (as
   // renderWorkout's placeholders do), so that is what next time holds at.
