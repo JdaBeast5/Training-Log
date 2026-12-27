@@ -10402,7 +10402,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
   - **Data written while v3.910 was live** (from 03:19 UTC): Drop Landing sets logged on the 18 days, and edits saved to their custom rows, are kept in storage but hidden after the hotfix. Recovering them would need a migration (the owner's Go), only if he trained those days in that window.
   - **Next design, the owner's call:** (a) a migration plus table appends; (b) the name-keyed row (work in progress on `claude/auto-bl-182`, which hit six more interactions: superset render, ticks stored by index, trimming, notes on user rows, no remove path); (c) in weeks 1–4 the Depth Jump row itself becomes Drop Landing 3×5, as its cue says (no new row; to be verified).
 
-### BL-183: In RPE mode, a heavy row's label and badge agree (audit W1) — **built (v3.941)**
+### BL-183: In RPE mode, a heavy row's label and badge agree (audit W1) — **built (v3.941, PR #596)**
 - **Why:** Week 4 shows "2–3 RIR (last set 1–2)" on the row and "RPE 9, about 1 rep left" on the badge. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W1`.
 - **Change:** Option (a), the report's recommendation: cap the week target at RPE 8 on strength-range rows; hypertrophy and isolation rows keep 9. Render-only.
 - **Acceptance criteria:**
@@ -10413,7 +10413,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
-- **Built, v3.941:** re-verified against the current code first (weeks 3–4 asked RPE 8.5 and 9 on a 5×5 labelled 2–3 RIR). `rpeTargetForDay` caps at `STRENGTH_ROW_RPE_CAP` (8) where `rpeCtx.strengthRow` (`isStrengthRangeRow`: the row's label is `RIR_TARGETS.strength`), outside a deload and not over a row's own RPE (BL-139). Both `rpeCtx` sites set it (renderWorkout, nextTimeSuggestion). The badge and the RPE-mode load follow. Test: `test-strength-row-rpe-cap.js` (5).
+- **Built, v3.941 (PR #596):** re-verified against the current code first (weeks 3–4 asked RPE 8.5 and 9 on a 5×5 labelled 2–3 RIR). `rpeTargetForDay` caps at `STRENGTH_ROW_RPE_CAP` (8) where `rpeCtx.strengthRow` (`isStrengthRangeRow`: the row's label is `RIR_TARGETS.strength`), outside a deload and not over a row's own RPE (BL-139). Both `rpeCtx` sites set it (renderWorkout, nextTimeSuggestion). The badge and the RPE-mode load follow. Test: `test-strength-row-rpe-cap.js` (5).
 
 ### BL-184: Powerlifting 3-day volume lifts stay volume days in RPE mode (audit W2)
 - **Why:** `isTopSingleRow` turns Deadlift 3×3 (d3) and Squat 3×5 (d5) into top singles, so Deadlift gets an RPE-8 single 48 h apart. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W2`.
