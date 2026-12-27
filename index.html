@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.947';
+const APP_VERSION = '3.948';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11660,6 +11660,9 @@ const WHATS_NEW = {
     'On the 6- and 7-day Bodybuilding plans, Push A now ends with Lateral Raise and Legs B with Seated Leg Curl, so side delts and hamstrings are trained twice a week.',
     'On the 4-day plan, Upper A adds Overhead Triceps Extension and Lateral Raise, and Upper B adds Incline DB Curl.',
     'The new rows come after any exercises you added yourself, so your own rows and their edits stay as they were. If your body goal already adds Lateral Raise to that day, you keep that row and its history.',
+  ]},
+  '3.948': { headline: 'Desk Worker says what the research supports', points: [
+    'Desk Worker no longer says sitting causes a postural syndrome that it corrects. It is now described as strength and mobility for people who sit a lot, in its overview, About this program and Tips. Its rest-day note and Tips say breaking up long sitting helps blood sugar and how you feel.',
   ]},
 };
 
@@ -14405,7 +14408,7 @@ const programs = {
   // built from the existing library — this is a targeted remix of mobility
   // and corrective work already in the app, not a new modality.
   desk: {
-    label: 'Desk Worker / Posture', short: 'Corrective training for upper/lower crossed syndrome — the postural pattern prolonged sitting produces', overview: 'Corrective work for the posture prolonged sitting produces — tight hips and chest, weak glutes and upper back — paired with full-body strength, not just stretching. Reset, thoracic-mobility, strength and mobility-flow days fill the week, and even the rest day has short movement breaks, the best-evidenced part of the program. Sessions are short enough to fit around a workday.',
+    label: 'Desk Worker / Posture', short: 'Strength and mobility for people who sit a lot', overview: 'Built around the stiffness many people feel from long sitting — tight hips and chest, weak glutes and upper back — paired with full-body strength, not just stretching. Reset, thoracic-mobility, strength and mobility-flow days fill the week, and even the rest day has short movement breaks, the best-evidenced part of the program. Sessions are short enough to fit around a workday.',
     days: {
       d1: {
         label:'Day 1', sub:'Upper Body Posture Reset', plate:'p-red', plateNum:'25', duration:'~25 min',
@@ -14429,7 +14432,7 @@ const programs = {
       },
       d3: {
         label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-        note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.'
+        note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.'
       },
       d4: {
         label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
@@ -26709,11 +26712,11 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d3: { label:'Day 3', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d4: { label:'Day 4', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d5: { label:'Day 5', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -26736,7 +26739,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d3: { label:'Day 3', sub:'Hip & Lower Body Reset', plate:'p-blue', plateNum:'20', duration:'~25 min',
           exercises:[
             {name:'Couch Stretch', sets:'2×30-45s/side', noWeight:true},
@@ -26749,7 +26752,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d5: { label:'Day 5', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -26770,7 +26773,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d3: { label:'Day 3', sub:'Hip & Lower Body Reset', plate:'p-blue', plateNum:'20', duration:'~25 min',
           exercises:[
             {name:'Couch Stretch', sets:'2×30-45s/side', noWeight:true},
@@ -26820,7 +26823,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d3: { label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d4: { label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
             {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8-10/side', noWeight:true},
@@ -26870,7 +26873,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d3: { label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d4: { label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
             {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8-10/side', noWeight:true},
@@ -26930,7 +26933,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d3: { label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d4: { label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
             {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8-10/side', noWeight:true},
@@ -45547,13 +45550,13 @@ const TIPS_BY_PROGRAM = {
     "<b>Track power output over time, not just weight.</b> Bar speed on Power Cleans and distance on Med Ball Throws are often better progress signals here than added load alone.",
   ],
   desk: [
-    "<b>Movement breaks matter as much as the workouts.</b> 2-3 minutes up and moving every 30-60 minutes during the workday is genuinely as important as the 6 structured days — don't skip that habit on Day 3.",
-    "<b>Strengthen the weak side, stretch the tight side.</b> Sitting tightens your pecs, upper traps, and hip flexors while weakening your deep neck flexors, lower traps, and glutes — this program deliberately targets both halves of each pair, not just one.",
-    "<b>Consistency beats intensity here.</b> Short, frequent corrective work reliably outperforms occasional long sessions for postural patterns that built up over years of daily sitting.",
-    "<b>A standing or walking break during calls counts.</b> This doesn't have to look like formal exercise to still be undoing hours of static sitting posture.",
-    "<b>Desk setup matters alongside training.</b> Monitor height, chair support, and keyboard position can undo or reinforce everything this program is working on.",
+    "<b>Movement breaks are the best-supported part of this plan.</b> 2-3 minutes up and moving every 30-60 minutes of the workday helps blood sugar after meals and how you feel — keep the habit on Day 3 too.", // v3.948 (BL-193, audit O2)
+    "<b>Strengthen one side, loosen the other.</b> Many people who sit a lot feel tight in the chest, upper traps and hip flexors and weak in the upper back and glutes — this program works both halves of each pair, not just one.",
+    "<b>Consistency beats intensity here.</b> Short, frequent sessions you actually do beat occasional long ones.",
+    "<b>A standing or walking break during calls counts.</b> It doesn't have to look like formal exercise to break up a long stretch of sitting.",
+    "<b>Desk setup matters alongside training.</b> Monitor height, chair support, and keyboard position can make long days at a desk more comfortable.",
     "<b>Progress here often means less discomfort, not more reps.</b> A day with less neck tension or lower back stiffness is the program working, even if the exercises themselves feel unchanged.",
-    "<b>This pairs well with any other program you're running.</b> These corrective patterns matter regardless of what else you're training — desk posture doesn't undo itself just because you also lift or run.",
+    "<b>This pairs well with any other program you're running.</b> Breaking up long sitting and keeping your hips and upper back moving help whatever else you train.",
   ],
   hyrox: [
     "<b>Pacing beats raw effort on every station.</b> A wall ball or SkiErg set that starts too hard and falls apart is slower overall than one held at a sustainable rhythm — race and train at a pace you can actually hold.",
@@ -45996,7 +45999,7 @@ async function recommendProgram(p, trendStatus, allow){
     cycling: 'Structured, mostly-easy ride training builds serious aerobic conditioning while staying easy on the joints — pick Road or Mountain based on how you actually ride.',
     boxingsc: 'Boxing Strength & Conditioning builds the rotational power, single-leg strength, and round-based conditioning that actually drives punching power — the physical base underneath the skill work in Combat.',
     medical: 'Medically Modified prioritizes what\'s safe and appropriate for your specific condition or recovery stage, with your care team\'s clearance — not a body-composition goal the way other programs are.',
-    desk: 'Desk Worker / Posture directly targets the tight-here, weak-there pattern (Janda\'s "upper/lower crossed syndrome") that hours of sitting produces — a good fit alongside whatever other training you\'re doing.',
+    desk: 'Desk Worker / Posture builds strength and mobility around the stiffness many people feel from hours of sitting — a good fit alongside whatever other training you\'re doing.', // v3.948 (BL-193, audit O2): a model, not a known cause
     hyrox: 'HYROX pairs functional-fitness stations with running intervals — a demanding, race-tested way to build the engine and full-body strength this goal calls for.',
     grappling: 'BJJ/Grappling burns real calories through constant positional work while building a wiry, functional kind of strength combat sports are known for.',
     bodyweight: 'Bodyweight training builds real, joint-friendly strength using progressions you can do nearly anywhere, no equipment required.',

@@ -10523,7 +10523,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** needs wording (exercise auditor). Low priority (coordinator, 2026-12-27).
 
-### BL-193: Desk Worker states its premise as a model, not a fact (audit O2)
+### BL-193: Desk Worker states its premise as a model, not a fact (audit O2) — **built (v3.948, PR #603)**
 - **Why:** "Upper/lower crossed syndrome — the postural pattern prolonged sitting produces" and "matters as much as the other six days combined". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O2`.
 - **Change:** The report's short, overview and d3 lines (both places the d3 note appears).
 - **Acceptance criteria:**
@@ -10531,6 +10531,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** A content check. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
+- **Follow-up (not built, coordinator 2026-12-27):** the AI coach's desk persona (`desk:` in the coach persona table) still says "countering desk-posture patterns". It is a prompt, not shown text; reword it the same way if the coach's framing is ever revisited.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
 ### BL-194: Bodybuilding's deload tip doesn't promise joint protection (audit O3)
@@ -11044,9 +11045,21 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 
 `test-learn-tab-card-order.js` must pass unchanged.
 
+### BL-213: Custom and body-goal rows' sets reach History, PRs and volume (from #602 review)
+- **Why:** `parseExKey` reads the slot after the day id as a number, so a name-keyed slot (`c-<slug>` for a row you added, `f-<slug>` for a body-goal focus row; BL-72) resolves to nothing, and `readExCorpus` drops it. Sets logged on those rows never reach History's day cards, PR detection, the weekly muscle volume check, Analysis or the CSV export. Since v3.947 only the added built-in rows (`keyByName`, BL-185/BL-191) resolve.
+- **Change:** In `parseExKey`, resolve a `c-` slug against that day's custom list and an `f-` slug against the focus rows (or by the stamped name in the entries), returning an `exDef` with that name. Read-only: nothing stored is moved or rewritten.
+- **Acceptance criteria:**
+  1. A set logged on a custom row and on a focus row appears in History, PRs and the weekly volume check.
+  2. Keys that don't resolve today still don't (no other change to the corpus).
+- **Test plan:** jsdom or Chromium with stored custom and focus logs; sabotage: drop the new branch and criterion 1 fails.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (read-only). It changes what History, PRs and volume show: sets already logged on those rows appear for the first time, so a PR or a volume adjustment can change. Worth one What's New line.
+- **Status:** ready (no stored-data change). Owner may want to know first that past sets will start to count (coordinator, 2026-12-27).
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
+- **Also (2026-12-27, coordinator):** `test-hold-steppers.js` ("with owned bells, a hold stops at your heaviest one") failed once under full-suite load on BL-193's run and passed alone twice: it times a press-and-hold. Same treatment: wait on the stepper's state, not the clock.
 - **Acceptance:** each file passes 10 runs in a row while `check.sh` runs alongside (a loaded machine), and its existing sabotage checks still fail as they did.
 - **Depends:** none. **Status:** ready (tests only; no app change, no version bump beyond the run's own).
 

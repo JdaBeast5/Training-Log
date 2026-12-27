@@ -49,7 +49,8 @@ const MUST_KEEP = {
   'programs.watersports': [/Kayaking/, /Land-based/, /None of these teach the water skill/],
   'programs.climbing': [/antagonist-and-shoulder/, /years, not weeks/, /overuse/],
   'programs.boxingsc': [/not punches or defense/, /not a substitute for learning to box/],
-  'programs.desk': [/prolonged sitting/, /movement breaks/, /best-evidenced/],
+  // 2026-12-27 (v3.948, BL-193, audit O2): the premise as a model ("the stiffness many people feel"), not a cause.
+  'programs.desk': [/long sitting/, /movement breaks/, /best-evidenced/],
   'programs.hyrox': [/compromised running/, /brick intervals/, /harder than a typical endurance plan/],
   'programs.grappling': [/live positional rolling/, /conditioning in its own right/],
   'programs.pilates': [/no ballistic movement/, /not gentle stretching/],
