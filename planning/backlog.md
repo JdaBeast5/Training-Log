@@ -10544,7 +10544,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-195: The climbing shoulder tip drops the impingement cause (audit O4)
+### BL-195: The climbing shoulder tip drops the impingement cause (audit O4) — **built (v3.950, PR #605)**
 - **Why:** A tip and a masterclass line say skipping antagonist work causes impingement. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O4`.
 - **Change:** The report's line in `TIPS_BY_PROGRAM` and `content-masterclasses.js:1004`.
 - **Acceptance criteria:**
@@ -10553,6 +10553,16 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, `content-masterclasses.js`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-195b: Two masterclass points stop naming impingement as a fault's result (from BL-195)
+- **Why:** BL-195 (v3.950) took the "prevents impingement" claims out. Two strength masterclass points in `content-masterclasses.js` (`STRENGTH_TECHNIQUE_DETAILS`) still frame impingement as the result of a form fault: "Flaring the elbows to 90°, which invites impingement at the front of the shoulder" and "Sinking far deeper for range, a common route to impingement". Impingement as a mechanical cause is no longer the accepted model (Lewis 2016).
+- **Change:** Wording from the exercise auditor: keep the form cue (elbows in, don't sink deeper than the shoulder allows), drop impingement as the stated mechanism.
+- **Acceptance criteria:**
+  1. No masterclass point names impingement as a fault's result.
+- **Test plan:** Extend `test-shoulder-balance-evidence.js`'s check.
+- **Files:** `content-masterclasses.js`, the test.
+- **Stored data:** none.
+- **Status:** needs wording (exercise auditor). Low priority (coordinator, 2026-12-27).
 
 ### BL-196: Calf raise cues pause in the stretch (audit O6)
 - **Why:** The cues pause at the top; lengthened-range calf work grew the calf about twice as much. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O6`.
