@@ -1,0 +1,123 @@
+'use strict';
+// v3.947 (BL-185, BL-191; owner "Go with no data change"): rows added to a day after
+// people had trained it (keyByName) key by name, as the body-goal focus row does, and
+// render after your own and the focus rows. Nothing stored moves or is written.
+//  - A V-Taper user's focus Lateral Raise on 6-day Push A keeps its place, its sets and
+//    its history (ex:bodybuilding:d1:f-lateral-raise), and the added Lateral Raise is
+//    left out (the focus row already gives it).
+//  - Without a body goal, the added Lateral Raise shows last, after a custom row, and that
+//    custom row's saved edit (an override at its index) still applies.
+//  - The localStorage after render is byte-identical to before (no storage writes).
+// Real app in Chromium: renderWorkout, getBodyGoalFocusExercises, slotIdOf, applyExOverrides.
+// Sabotage: served with the old order (added rows inline), the custom row's edit is lost.
+const fs = require('fs');
+const path = require('path');
+const http = require('http');
+const { makeRunner } = require('./testHelpers.js');
+const { test, run } = makeRunner('test-added-rows-keep-history.js');
+const ROOT = __dirname;
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2'};
+const ORDER_NOW = "let fullExercises = [...day.exercises.filter(ex=> !ex.keyByName), ...focusExercises, ...customExercises, ...addedRows]";
+const ORDER_OLD = "let fullExercises = [...day.exercises, ...focusExercises, ...customExercises]";
+function serve(transform){
+  const server = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    if(p.endsWith('/')) p += 'index.html';
+    const file = path.join(ROOT, path.normalize(p));
+    if(!file.startsWith(ROOT + path.sep)){ res.writeHead(403); res.end(); return; }
+    fs.readFile(file, (err, buf) => {
+      if(err){ res.writeHead(404); res.end(); return; }
+      if(transform && p === '/index.html') buf = Buffer.from(transform(buf.toString('utf8')));
+      res.writeHead(200, {'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store'}); res.end(buf);
+    });
+  });
+  return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
+}
+
+// Push A on the 6-day plan, with a custom row whose sets were edited (an override at the
+// index it had before v3.947), and, with V-Taper, a logged focus Lateral Raise.
+async function pushA(bodyGoal, transform){
+  const { chromium } = require('playwright');
+  const server = await serve(transform); const browser = await chromium.launch();
+  try{
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const context = await browser.newContext({viewport: {width: 402, height: 874}, serviceWorkers: 'block', reducedMotion: 'reduce'});
+    await context.route('**/*', r => (r.request().url().startsWith(origin) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
+    await context.addInitScript(() => { try{ if(!sessionStorage.getItem('__fresh')){ localStorage.clear(); sessionStorage.setItem('__fresh', '1'); } sessionStorage.setItem('launch-played', '1'); }catch(e){} });
+    const page = await context.newPage();
+    const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
+    await page.goto(origin + '/index.html', {waitUntil: 'load'});
+    await page.waitForSelector('#newUserNameInput', {state: 'visible', timeout: 30000});
+    await page.fill('#newUserNameInput', 'Sam');
+    await page.click('#newUserCreateBtn');
+    await page.waitForSelector('#quickStart:not([hidden])', {timeout: 30000});
+    await page.click('#quickStartSkip');
+    await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
+    const r = await page.evaluate(async (bodyGoal) => {
+      await saveDaysPerWeekPref(6); applyDaysPerWeekProgramData();
+      activeProgram = 'bodybuilding'; dayDefs = programs.bodybuilding.days; activeDay = 'd1'; savedBodyGoal = bodyGoal;
+      const day = programs.bodybuilding.days.d1;
+      // The layout before v3.947: authored rows (no added row), then focus, then custom.
+      const authored = day.exercises.filter(ex => !ex.keyByName).length;
+      const oldFocus = bodyGoal ? BODY_GOAL_FOCUS.find(f => f.pattern.test(bodyGoal)).exercises.filter(ex => !day.exercises.some(d => d.name === ex.name && !d.keyByName)) : [];
+      const customAt = authored + oldFocus.length;
+      await saveCustomExercises('bodybuilding', 'd1', [{name: 'Cable Fly', sets: '3×12-15'}]);
+      await window.storage.set(exOverrideKey('bodybuilding', 'd1'), JSON.stringify({[customAt]: {name: 'Cable Fly', sets: '5×5'}}));
+      if(bodyGoal) await window.storage.set('ex:bodybuilding:d1:f-lateral-raise', JSON.stringify([{date: '2026-12-20', sets: [{weight: 25, reps: 15}, {weight: 25, reps: 15}, {weight: 25, reps: 14}]}]));
+      const dump = () => JSON.stringify(Object.keys(localStorage).filter(k => !/diag:/.test(k)).sort().map(k => [k, localStorage.getItem(k)]));
+      const before = dump();
+      await renderWorkout();
+      await new Promise(res => setTimeout(res, 300));
+      const rows = [...document.querySelectorAll('#exerciseList .ex-name[data-name]')].map(n => {
+        const block = n.closest('.exercise-block');
+        return {name: n.dataset.name, sets: block ? block.querySelector('.ex-sets span').textContent : null, focus: /added for your body goal/.test(n.textContent)};
+      });
+      // The key each Lateral Raise reads (real slotIdOf and exKey, with the 6-day variant active),
+      // and what getExLog finds there.
+      const added = day.exercises.find(ex => ex.keyByName && ex.name === 'Lateral Raise');
+      const keys = {added: exKey('bodybuilding', 'd1', slotIdOf(added, day.exercises.indexOf(added))),
+        focus: exKey('bodybuilding', 'd1', slotIdOf({name: 'Lateral Raise', isBodyGoalFocus: true}, 99))};
+      const addedLog = (await getExLog('d1', slotIdOf(added, day.exercises.indexOf(added)))).map(e => e.sets.map(s => s.weight));
+      return {rows, customAt, authored, oldFocusNames: oldFocus.map(e => e.name), keys, addedLog, same: dump() === before};
+    }, bodyGoal);
+    return {...r, errors};
+  }finally{ await browser.close(); server.close(); }
+}
+
+test('V-Taper: the focus Lateral Raise keeps its place, sets and history; no second Lateral Raise; nothing stored changes', async (assert) => {
+  const r = await pushA('Classic Muscular');
+  const names = r.rows.map(x => x.name);
+  assert.ok(r.oldFocusNames.includes('Lateral Raise'), 'premise: V-Taper added Lateral Raise to Push A before');
+  assert.strictEqual(names.filter(n => n === 'Lateral Raise').length, 1, 'one Lateral Raise: ' + names);
+  const lr = r.rows[r.authored + r.oldFocusNames.indexOf('Lateral Raise')];
+  assert.strictEqual(lr.name, 'Lateral Raise', 'at the focus row\'s old place: ' + names);
+  assert.strictEqual(lr.sets, '3×15', 'the focus row\'s own sets');
+  assert.ok(lr.focus, 'still marked as the body-goal row');
+  assert.deepStrictEqual(r.keys, {added: 'ex:bodybuilding:d1:f-lateral-raise', focus: 'ex:bodybuilding:d1:f-lateral-raise'}, 'the added row and the focus row read one key');
+  assert.deepStrictEqual(r.addedLog, [[25, 25, 25]], 'so the logged focus history is the added row\'s too');
+  assert.strictEqual(r.rows[r.customAt].name, 'Cable Fly');
+  assert.strictEqual(r.rows[r.customAt].sets, '5×5', 'the custom row keeps its edit');
+  assert.ok(r.same, 'no storage writes');
+  assert.deepStrictEqual(r.errors, []);
+});
+
+test('no body goal: the added Lateral Raise shows last, after the custom row, which keeps its edit', async (assert) => {
+  const r = await pushA('');
+  const names = r.rows.map(x => x.name);
+  assert.strictEqual(names[names.length - 1], 'Lateral Raise', 'last: ' + names);
+  assert.strictEqual(r.rows[names.length - 1].sets, '3×12-20');
+  assert.strictEqual(r.rows[r.customAt].name, 'Cable Fly');
+  assert.strictEqual(r.rows[r.customAt].sets, '5×5', 'the saved edit still applies');
+  assert.ok(r.same, 'no storage writes');
+  assert.deepStrictEqual(r.errors, []);
+});
+
+test('sabotage: with the added rows inline (the old order), the custom row\'s edit is lost', async (assert) => {
+  const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.strictEqual(src.split(ORDER_NOW).length - 1, 1, 'anchor: one order site');
+  const r = await pushA('', s => s.replace(ORDER_NOW, ORDER_OLD));
+  const fly = r.rows.find(x => x.name === 'Cable Fly');
+  assert.strictEqual(fly.sets, '3×12-15', 'the edit is dropped as stale: ' + JSON.stringify(r.rows.map(x => x.name)));
+});
+
+run();

@@ -11656,8 +11656,10 @@ const WHATS_NEW = {
   '3.946': { headline: 'Running, Swimming and Road cycling describe their weeks as they are', points: [
     'Their overviews now say pyramidal (mostly easy, some threshold, a little very hard) instead of polarized, because each week includes threshold work. That mix suits most non-elite athletes. The sessions themselves are unchanged.',
   ]},
-  '3.947': { headline: 'Bodybuilding 6- and 7-day: side delts and hamstrings twice a week', points: [
+  '3.947': { headline: 'Bodybuilding trains side delts, hamstrings and arms more evenly', points: [
     'On the 6- and 7-day Bodybuilding plans, Push A now ends with Lateral Raise and Legs B with Seated Leg Curl, so side delts and hamstrings are trained twice a week.',
+    'On the 4-day plan, Upper A adds Overhead Triceps Extension and Lateral Raise, and Upper B adds Incline DB Curl.',
+    'The new rows come after any exercises you added yourself, so your own rows and their edits stay as they were. If your body goal already adds Lateral Raise to that day, you keep that row and its history.',
   ]},
 };
 
@@ -23080,6 +23082,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Lat Pulldown', sets:'3×10-12'},
             {name:'Overhead Press', sets:'3×10-12'},
             {name:'DB Curl', sets:'2×12-15'},
+            {name:'Overhead Triceps Extension', sets:'2×10-15', keyByName:true}, // v3.947 (BL-191, audit W8): triceps to 4 direct sets (keyed by name, after your own rows)
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-191, audit W8): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Lower A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23100,6 +23104,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Triceps Pushdown', sets:'2×12-15'},
             {name:'Lat Pulldown', sets:'3×10-12'}, // v3.710 (BL-37)
             {name:'Face Pull', sets:'2×15-20'},
+            {name:'Incline DB Curl', sets:'2×10-12', keyByName:true}, // v3.947 (BL-191, audit W8): biceps to 4 direct sets (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower B', plate:'p-green', plateNum:'10', duration:'~60 min',
@@ -23129,7 +23134,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
-            {name:'Lateral Raise', sets:'3×12-20'}, // v3.943 (BL-185, audit W3a): side delts twice a week (appended: no slot moves)
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-185, audit W3a): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23173,7 +23178,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
-            {name:'Seated Leg Curl', sets:'3×10-12'}, // v3.943 (BL-185, audit W3a): hamstrings twice a week (appended)
+            {name:'Seated Leg Curl', sets:'3×10-12', keyByName:true}, // v3.947 (BL-185, audit W3a): hamstrings twice a week (keyed by name, after your own rows)
           ]
         },
       }
@@ -23188,7 +23193,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
-            {name:'Lateral Raise', sets:'3×12-20'}, // v3.943 (BL-185, audit W3a): side delts twice a week (appended: no slot moves)
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-185, audit W3a): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23232,7 +23237,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
-            {name:'Seated Leg Curl', sets:'3×10-12'}, // v3.943 (BL-185, audit W3a): hamstrings twice a week (appended)
+            {name:'Seated Leg Curl', sets:'3×10-12', keyByName:true}, // v3.947 (BL-185, audit W3a): hamstrings twice a week (keyed by name, after your own rows)
           ]
         },
       }
@@ -34525,6 +34530,10 @@ function slotIdOf(ex, i){
   if(!slug) return ex.__srcIndex ?? i; // a name with no letters or digits keeps its position rather than share 'c-'
   if(ex.isCustom) return 'c-' + slug;
   if(ex.isBodyGoalFocus) return 'f-' + slug;
+  // v3.947 (BL-185, BL-191; owner "Go with no data change"): a built-in row added to a
+  // day after people had trained it keys by name, as the body-goal focus row does, so a
+  // V-Taper Lateral Raise already logged on that day carries on there; nothing moves.
+  if(ex.keyByName) return 'f-' + slug;
   if(ex.accumulatedAccessory) return 'a-' + slug;
   // v3.562 (BL-74, owner (a) 2026-11-08): a built-in row keys by its AUTHORED
   // position (__srcIndex, tagged in renderWorkout before overrides and
@@ -37429,7 +37438,12 @@ async function renderWorkout(){
   // removals, reordering, accumulation and session-length trimming have all
   // moved things around — so the render index is not a usable key. Every
   // transform below spreads {...ex}, so this rides along untouched.
-  let fullExercises = [...day.exercises, ...focusExercises, ...customExercises]
+  // v3.947 (BL-185, BL-191; owner "Go with no data change"): rows added to a day later
+  // (keyByName) come after your own and the focus rows, so no override index you saved
+  // moves; one a focus row already gives (V-Taper's Lateral Raise, same history key) is
+  // left out, so that row keeps its place.
+  const addedRows = day.exercises.filter(ex=> ex.keyByName && !focusExercises.some(f=> f.name === ex.name));
+  let fullExercises = [...day.exercises.filter(ex=> !ex.keyByName), ...focusExercises, ...customExercises, ...addedRows]
     .map((ex, idx)=> ({...ex, __srcIndex: idx}));
 
   // Goal-aware volume runs first so everything after it works from the
@@ -44379,7 +44393,9 @@ function getBodyGoalFocusExercises(bodyGoal, program, day){
   const home = (typeof HOME_BODY_GOAL_FOCUS !== 'undefined' && HOME_BODY_GOAL_FOCUS[match.label] || {})[program];
   // Skip any focus exercise that's already programmed today, so we never duplicate one
   return (home || match.exercises)
-    .filter(ex=> !day.exercises.some(dayEx=>dayEx.name === ex.name))
+    // v3.947 (BL-185, BL-191): a row added to the day later (keyByName) doesn't count, so
+    // the focus row stays where it was; renderWorkout leaves that added row out instead.
+    .filter(ex=> !day.exercises.some(dayEx=>dayEx.name === ex.name && !dayEx.keyByName))
     .map(ex=> ({...ex, isBodyGoalFocus:true, focusLabel: match.label}));
 }
 

@@ -842,7 +842,7 @@ test('bodybuilding\'s 6-day Push/Pull/Legs ×2 plan uses genuinely different exe
     __capture.push(namesOf(PROGRAM_DAY_COUNT_VARIANTS.bodybuilding[6].days.d1));
     __capture.push(namesOf(PROGRAM_DAY_COUNT_VARIANTS.bodybuilding[6].days.d5));
   `);
-  // Re-pinned 2026-12-27 (v3.943, BL-185, audit W3a): Push A now ends with
+  // Re-pinned 2026-12-27 (v3.947, BL-185, audit W3a): Push A now ends with
   // an appended Lateral Raise so side delts get two sessions a week, which
   // Push B already has. That one shared isolation row is deliberate; any
   // other overlap still fails, so a copy-pasted B session is still caught.

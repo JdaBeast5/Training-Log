@@ -10427,7 +10427,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 - **Built, v3.942 (PR #597):** re-verified (d3 and d5 each opened two top singles in RPE mode). The two volume rows' sets now end "(about 75%)"; `isVolumeRow` reads that note, `isTopSingleRow` excludes it and `rpeTargetForDay` caps it at RPE 7 (`rpeCtx.volumeRow`, both sites). So "the day's first competition lift" is marked in the table rather than worked out from row order: every other plan (5-day included) is unchanged by construction. A volume row's old top singles (logged before) are still stripped from its history (`signalSessionsFor`, renderWorkout's signal), so they never read as misses. Test: `test-powerlifting-volume-rows.js` (5). Re-pinned: `test-low-day-variants.js` and `test-rep-parse-qualifiers.js` (279→281); the v3.757, v3.787 and BL-07 snapshots undo the two annotations before hashing.
 
-### BL-185: Bodybuilding 6/7-day: side delts and hamstrings twice a week (audit W3(a)) — **built (v3.943)**
+### BL-185: Bodybuilding 6/7-day: side delts and hamstrings twice a week (audit W3(a)) — **built (v3.947, PR #PR, with BL-191; owner "Go with no data change")**
 - **Why:** The split says "every muscle twice a week" but side delts get 3 sets once and hamstrings once. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W3`.
 - **Change:** Append Lateral Raise 3×12-20 to Push A (d1) and Seated Leg Curl 3×10-12 to Legs B (d7) of both variants; overview to "most muscles twice a week". Appends only. The Pull B duplicate is BL-186.
 - **Acceptance criteria:**
@@ -10492,7 +10492,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-191: Bodybuilding 4-day: enough arm and side-delt work (audit W8)
+### BL-191: Bodybuilding 4-day: enough arm and side-delt work (audit W8) — **built (v3.947, PR #PR, with BL-185)**
 - **Why:** Biceps and triceps get 2 direct sets and side delts 3 at 1×/wk. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W8`.
 - **Change:** Append Overhead Triceps Extension 2×10-15 and Lateral Raise 3×12-20 to Upper A (d1), and Incline DB Curl 2×10-12 to Upper B (d4).
 - **Acceptance criteria:**
@@ -10512,6 +10512,16 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
+
+### BL-192b: The swimming and cycling Tips cards say mostly easy, not "the polarized model" (from BL-192)
+- **Why:** BL-192 (v3.946) made the Running, Swimming and Road cycling overviews say pyramidal, because each week holds threshold work. The swimming and cycling Tips cards still say "The polarized model (roughly 80% easy, 20% hard) consistently outperforms…", which overstates the evidence (Silva Oliveira et al. 2024: a small, outcome-specific edge) and no longer matches the overviews.
+- **Change:** Wording from the exercise auditor: keep "most of it should feel easy", drop the claim that the polarized model consistently beats other approaches.
+- **Acceptance criteria:**
+  1. No Tips card claims the polarized model consistently outperforms other distributions.
+- **Test plan:** A content check on the real tips.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** needs wording (exercise auditor). Low priority (coordinator, 2026-12-27).
 
 ### BL-193: Desk Worker states its premise as a model, not a fact (audit O2)
 - **Why:** "Upper/lower crossed syndrome — the postural pattern prolonged sitting produces" and "matters as much as the other six days combined". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md O2`.
