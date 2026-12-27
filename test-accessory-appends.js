@@ -20,7 +20,8 @@ const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox,
 
 // v3.942 (BL-184): the snapshots predate the 3-day Powerlifting volume rows' "(about 75%)" notes; those two
 // annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
-const src = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},");
+// v3.952 (BL-197, audit M1): the Strength 2-day overview's pattern count, undone here so the snapshot still guards the rest.
+const src = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace('so squat, press and pull get two sessions each; the hinge gets one. With two days,', 'so every pattern is trained twice a week. With two days,');
 const { test, run } = makeRunner('test-accessory-appends.js');
 const DATA = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'EXERCISE_MUSCLES', 'ACCUMULATION_ACCESSORY_POOL'].map(c => extractConst(src, c));
 const data = body => runSandbox([...DATA, extractFunction(src, 'parseSetCount')], body)[0];

@@ -10574,7 +10574,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-197: Strength 2-day overview counts its patterns honestly (audit M1)
+### BL-197: Strength 2-day overview counts its patterns honestly (audit M1) — **built (v3.952, PR #PR)**
 - **Why:** "Every pattern is trained twice a week" while three patterns appear once. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M1`.
 - **Change:** "Squat, press and pull get two sessions each; the hinge gets one."
 - **Acceptance criteria:**

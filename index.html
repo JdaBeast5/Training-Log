@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.951';
+const APP_VERSION = '3.952';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11672,6 +11672,9 @@ const WHATS_NEW = {
   ]},
   '3.951': { headline: 'Calf raises pause in the stretch', points: [
     'Calf Raise and Standing Calf Raise now cue a 1–2 second pause in the bottom stretch instead of at the top, because training calves in the stretched position grew them about twice as much. Full extension at the top stays.',
+  ]},
+  '3.952': { headline: 'The Strength 2-day overview counts its patterns', points: [
+    'The 2-day Strength & Size overview now says squat, press and pull get two sessions each and the hinge gets one, instead of every pattern twice.',
   ]},
 };
 
@@ -22716,7 +22719,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     },
     2: {
       short: 'Two full-body sessions a week, not a fragmented split',
-      overview: 'Two full-body sessions, each led by a different big lift, so every pattern is trained twice a week. With two days, an upper/lower split would hit each muscle only once.',
+      overview: 'Two full-body sessions, each led by a different big lift, so squat, press and pull get two sessions each; the hinge gets one. With two days, an upper/lower split would hit each muscle only once.',
       days: {
         d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~60 min',
           exercises:[
