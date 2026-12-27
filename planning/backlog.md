@@ -10994,7 +10994,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Depends:** UX-130, UX-137. **Render first: yes.** **Status:** ready after the render.
 - **Built, v3.937 (PR #590):** as specced, a top-level `fold-across` block (the sheet fixed to the screen, a column with a 24px gap on the ground; each page --surface-1, 28px radii on the fold side, scrolling on its own; the plate picture hidden upright). Harness: `port-finish` and `port-recap` (check 4 passes; the base fails it). Test: `test-upright-finish-spread.js` (3).
 
-### UX-141: Sideways right pages: no stray hairline, no empty bands — S — **part 1 built (v3.936, PR #588); Progress's column needs the owner**
+### UX-141: Sideways right pages: no stray hairline, no empty bands — S — **part 1 built (v3.936, PR #588); part 2 built (v3.939, PR #593)**
 - **Problem:** History, Learn and Food's right pages open with a hairline at about y 22 (the first section's top rule). Progress's right page is empty beside the title and under "Sets per muscle" (about 350–455).
 - **Spec:**
   - `.split-secondary > :first-child` (and Learn's and Progress's right-column first child) gets `border-top:0`.
@@ -11003,6 +11003,8 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
 - **Depends:** UX-139. **Render first:** no for the hairline; a small render for Progress's column. **Status:** ready (Progress's part after the render).
 - **Built, part 1, v3.936 (PR #588):** the hairline. Open posture, the right page's top card gets `border-top:0`: the lead cards moved up (`.exercise-detail-card`, `.history-day-card`), else the first child that shows (`:nth-child(1 of :not([hidden], …))`, History with no day shown; not on Today, where the first child in the DOM sits mid-page), and Learn's `.split-primary + *` (Today's lift, History's day, Food's add pane and Learn's first card drew it at y 22). Progress's right column has no hairline today (its first right-column items have no top border), so nothing there. Test: `test-open-right-page-rule.js` (4).
 - **Progress's column (part 2): needs the owner.** Rendering it showed grid placement alone can't fill the band. With the first group's cards moved up into the right column, the shared grid rows leave a gap of the same size on the left; with the group header and intro moved beside the jump rail, the cards stop pairing and the header narrows. A clean version means a layout decision (for example the muscle ledger and next-session line under the chart on the left, so the dashboard's two columns start together, or a "This week" right column that holds a fixed set of cards). Asked through the coordinator.
+- **Owner's pick (2026-12-26, relayed):** "Move under the chart (Recommended)". **Render approved (2026-12-26, relayed):** "Yes, build it (Recommended)", with the section bar moving to the right column (`tools/design/foldable/device-review/renders-ux138-140/4-progress-open.png`).
+- **Built, part 2, v3.939 (PR #593):** open-block rules scoped to `#analysisView:has(> .progress-lead:not([hidden]))`: the lead is column 1, rows 1–5, as one column; the jump rail and the first group's header and intro are column 2, rows 1–3; the cards flow in under them. With no lead, as before. The right column's items take column 2 in order (no pinned rows), and the view's fifth row is `1fr`, so a tall lead's surplus goes there and the rail, header and intro keep together. Re-pinned on purpose: `test-open-crease-clear.js` (the strip keeps to one page; a card after a hint starts in the hint's column; the sabotage removes both strip rules). Test: `test-open-progress-columns.js` (4).
 
 ### UX-142: Progress's jump-rail strip bleeds to the screen edges upright — S — **built (v3.935, PR #587)**
 - **Problem:** at 669 the strip runs from x 14.5 to 654 while content is at 32. It's half-bled, with an odd inset and an early fade.
@@ -11040,3 +11042,20 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **What:** `showWhatsNew` shows only the last five unseen entries (`unseen.slice(-5)`). A bundle of more than five changes hides the oldest. Show every unseen entry, newest first, in the existing sheet, scrolling, or collapse those past five under "And <n> more".
 - **Acceptance:** with eight unseen entries, all eight are reachable in the sheet. With three, nothing changes. A jsdom test calls the real `showWhatsNew`, with a sabotage check (restore `slice(-5)`, and the test fails).
 - **Depends:** none. It doesn't change stored data: `whats-new-last-seen` is written exactly as today.
+
+### UX-141c: Unfolded Progress with Insights collapsed: the right page beside the lead — S
+- **Why:** found in UX-141 part 2's review. While the lead shows, only the Insights group's header, intro and cards fill the right column beside it. Collapse Insights (or have none of its cards), and the right page is blank beside the rest of the lead; the next group starts under the lead.
+- **Spec (needs a render):** whichever group comes first and shows takes the right column's top (its header, intro and cards), or the collapsed header's room goes to the next group. Grid placement; the jump rail stays first.
+- **Depends:** UX-141 part 2. **Render first:** yes. **Status:** needs-owner (the render).
+
+### TOOL-04: The harness's --base/--rev shot settles like the worktree's — S (tooling, low priority)
+- **Why:** coordinator, 2026-12-27, in the release check for v3.938. `today-dark-402-rm` differs by about 6.2% between the worktree shot and the `--base`/`--rev` shot of the same commit, and between runs. The milestone banner hasn't settled when the base shot is taken (see UXR-5c), and the settle rule ("the DOM quiet for 400 ms") lands at different points, because a late DOM change (such as v3.938's launch reading) restarts it.
+- **Spec:** before a shot, also wait for the celebrate banner's and the undo pill's clearance to stop changing (`--celebrate-clear`, `--toast-clear` stable over two frames), and for `document.fonts.ready`, in both paths. Keep TOOL-01's determinism rule.
+- **Acceptance:** `today-dark-402-rm`, run three times with `--base` set to the same commit, gives byte-identical shots on both sides.
+- **Depends:** none. **Status:** ready (tooling only, no version).
+
+### UXR-5c: The milestone banner settles over Log set on a phone — S
+- **Why:** found in the v3.938 release check (builder, 2026-12-27). At 402x874, once the page has settled, the "8 weeks in a row" banner sits at 633–776, over Log set (736–792), with `--celebrate-clear` at 98px. Measured at 0–4 s after settling on 3.936 (live) and on 3.938 alike. UXR-5 means it to take the lowest free slot clear of the cover's buttons. A harness shot taken early sometimes shows it above Log, so it starts there and something later measures it again onto Log.
+- **Spec:** find the late re-measure (a `syncCelebrateIfUp` call after the cover re-renders, or the climb's `minTop`/no-room branch) and keep the banner clear of `#upNextLog`. If no slot above it fits, it goes to the top (`celebrate-top`), as designed.
+- **Acceptance:** Chromium 402x874 with the fixture's milestone: from load to 4 s, the banner's bottom stays at or above Log set's top. **Sabotage:** the old measure fails. The 956 and Duo states don't change.
+- **Depends:** none. **Status:** ready (no stored data). A hotfix only with the owner's yes (it covers the main button while the banner is up; a tap dismisses it).
