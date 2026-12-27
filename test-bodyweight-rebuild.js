@@ -26,9 +26,46 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 
 // v3.942 (BL-184): the snapshots predate the 3-day Powerlifting volume rows' "(about 75%)" notes; those two
 // annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
-// v3.943 (BL-185): the snapshots predate the Bodybuilding 6/7-day appends; those four rows are taken out here so the
-// snapshot still guards everything else (BL-185's own test covers them).
-const src = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+'\}, \/\/ v3\.943 \(BL-185[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
+// v3.947 (BL-185, BL-191): the snapshots predate the Bodybuilding appended rows; they are taken out here so the
+// snapshot still guards everything else (test-bodybuilding-ppl-twice.js covers them).
+const src0 = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+'\}, \/\/ v3\.943 \(BL-185[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
+// v3.946 (BL-192, audit O1): the endurance overviews no longer say polarized; undone here so the
+// v3.787 hashes still guard everything else (test-endurance-pyramidal.js covers the new copy).
+const BL192_UNDO = [
+  [
+  "short: 'Pick Road or Mountain below — mostly easy ride training + strength'",
+  "short: 'Pick Road or Mountain below — polarized ride training + strength'"
+  ],
+  [
+  "overview: 'Pyramidal running: mostly easy miles, two hard sessions",
+  "overview: 'Polarized running: mostly easy miles, two hard sessions"
+  ],
+  [
+  "short: 'Mostly easy pool training — aerobic base, threshold, and speed work'",
+  "short: 'Polarized pool training — easy aerobic base, threshold, and speed work'"
+  ],
+  [
+  "overview: 'Pyramidal pool training (mostly easy, some threshold, a little very hard) — easy aerobic swims,",
+  "overview: 'Polarized pool training — easy aerobic swims,"
+  ],
+  [
+  "inside a mostly easy week: a pyramidal mix (lots of easy riding, some threshold, a little very hard), which suits most non-elite riders, with a long ride and core work to close. The easy days stay easy so the hard ones can be hard. For structure",
+  "inside a mostly easy week, the polarized model endurance research favours, with a long ride and core work to close. One nuance: recreational riders may respond better to a pyramidal distribution, which this doesn\\'t adjust for yet. For structure"
+  ],
+  [
+  "adding tempo work to fill the week would break the mostly easy design.",
+  "adding tempo work to fill the week would break the polarized design."
+  ],
+  [
+  "A week of training needs mostly easy riding around a few hard efforts, which one ride can\\'t give, so it stays easy.",
+  "Polarized training needs a mostly easy week around a few hard efforts, which one ride can\\'t give, so it stays easy."
+  ],
+  [
+  "the aerobic base plus the one hard effort a mostly easy week calls for.",
+  "the aerobic base plus the one hard effort the polarized model calls for."
+  ]
+  ];
+const src = BL192_UNDO.reduce((s, [now, was]) => { if(s.split(now).length !== 2) throw new Error('BL-192 undo anchor: ' + now.slice(0, 50)); return s.replace(now, was); }, src0);
 const { test, run } = makeRunner('test-bodyweight-rebuild.js');
 
 const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(c => extractConst(src, c));

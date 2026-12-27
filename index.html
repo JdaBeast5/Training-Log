@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.943';
+const APP_VERSION = '3.947';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11644,7 +11644,19 @@ const WHATS_NEW = {
   '3.942': { headline: 'Powerlifting\'s 3-day volume lifts stay volume days', points: [
     'On the 3-day Powerlifting plan, each day\'s second lift (Deadlift on Day 3, Squat on Day 5) is now marked "about 75%" and, in RPE mode, aims for RPE 7 with no heavy single, so each day has one heavy lift.',
   ]},
-  '3.943': { headline: 'Bodybuilding 6- and 7-day: side delts and hamstrings twice a week', points: [
+  '3.943': { headline: 'Pike Push-ups rest like a press', points: [
+    'Pike Push-up now rests 2½ minutes like other presses, not 45 seconds as mobility, and asks you to stop 1–3 reps short instead of 0–2. As a press it no longer gets the drop set offered on the workout screen after the last set (Drop set in the set sheet is still there), and the weekly volume check reads its sets as a press.',
+  ]},
+  '3.944': { headline: 'One depth for Dips', points: [
+    'The Dip\'s form cues now agree: lower until your shoulder is level with your elbow, not below it.',
+  ]},
+  '3.945': { headline: 'The cycle guide matches the research', points: [
+    'The follicular and ovulation cards no longer say those phases are your best window or your strength peak: research finds no reliable phase effect on strength or recovery. The follicular card also drops a weakly supported line about carbohydrates.',
+  ]},
+  '3.946': { headline: 'Running, Swimming and Road cycling describe their weeks as they are', points: [
+    'Their overviews now say pyramidal (mostly easy, some threshold, a little very hard) instead of polarized, because each week includes threshold work. That mix suits most non-elite athletes. The sessions themselves are unchanged.',
+  ]},
+  '3.947': { headline: 'Bodybuilding 6- and 7-day: side delts and hamstrings twice a week', points: [
     'On the 6- and 7-day Bodybuilding plans, Push A now ends with Lateral Raise and Legs B with Seated Leg Curl, so side delts and hamstrings are trained twice a week.',
   ]},
 };
@@ -13526,7 +13538,7 @@ const programs = {
   },
 
   cycling: {
-    label: 'Cycling', short: 'Pick Road or Mountain below — polarized ride training + strength', overview: 'Two disciplines, Road and Mountain, each with its own intensity structure and skills. Road is structured FTP and interval power work; Mountain adds technical trail skill and grip and upper-body endurance. Pick a style below to see its program — they share a training backbone but differ in emphasis.',
+    label: 'Cycling', short: 'Pick Road or Mountain below — mostly easy ride training + strength', overview: 'Two disciplines, Road and Mountain, each with its own intensity structure and skills. Road is structured FTP and interval power work; Mountain adds technical trail skill and grip and upper-body endurance. Pick a style below to see its program — they share a training backbone but differ in emphasis.',
     days: {} // populated at runtime from CYCLING_STYLES based on the selected discipline
   },
 
@@ -13801,7 +13813,7 @@ const programs = {
   // approach it is named for. Do not add tempo/threshold volume to "fill it
   // out": the small threshold share is the design, not a gap.
   running: {
-    label: 'Running / Endurance', short: 'Jack Daniels-style paced running progression', overview: 'Polarized running: mostly easy miles, two hard sessions (tempo and intervals) and a long run, with paces set Jack Daniels-style so easy days stay easy. A heavy lifting day improves running economy, and a recovery run doubles as a lighter strength day. For training toward a race or endurance goal with a structured plan.',
+    label: 'Running / Endurance', short: 'Jack Daniels-style paced running progression', overview: 'Pyramidal running: mostly easy miles, two hard sessions (tempo and intervals) and a long run, with paces set Jack Daniels-style so easy days stay easy. A heavy lifting day improves running economy, and a recovery run doubles as a lighter strength day. For training toward a race or endurance goal with a structured plan.',
     days: {
       d1: {
         label:'Day 1', sub:'Easy Run + Strides', plate:'p-red', plateNum:'25', duration:'~35 min',
@@ -14193,7 +14205,7 @@ const programs = {
   // rather than strictly polarized, so a low-heavy distribution here is
   // expected rather than a shortfall.
   swimming: {
-    label: 'Swimming', short: 'Polarized pool training — easy aerobic base, threshold, and speed work', overview: 'Polarized pool training — easy aerobic swims, technique/kick/pull work, a threshold swim, speed intervals and a long swim — plus a dryland day for the posterior shoulder, which takes the load in swimming. The shoulder work is prehab, not proven prevention; the evidence is uncertain, as the citation notes explain. For swim performance with structured sessions, not the same set every time.',
+    label: 'Swimming', short: 'Mostly easy pool training — aerobic base, threshold, and speed work', overview: 'Pyramidal pool training (mostly easy, some threshold, a little very hard) — easy aerobic swims, technique/kick/pull work, a threshold swim, speed intervals and a long swim — plus a dryland day for the posterior shoulder, which takes the load in swimming. The shoulder work is prehab, not proven prevention; the evidence is uncertain, as the citation notes explain. For swim performance with structured sessions, not the same set every time.',
     days: {
       d1: {
         label:'Day 1', sub:'Aerobic Base Swim', plate:'p-red', plateNum:'25', duration:'~35 min',
@@ -15983,7 +15995,7 @@ const COMBAT_STYLES = {
 // technical trail climbs demand.
 const CYCLING_STYLES = {
   road: {
-    label: 'Road', short: 'Structured power-based intervals — FTP, hill repeats, sprints', overview: 'Structured power intervals — FTP threshold, hill repeats, sprint and cadence — inside a mostly easy week, the polarized model endurance research favours, with a long ride and core work to close. One nuance: recreational riders may respond better to a pyramidal distribution, which this doesn\'t adjust for yet. For structure instead of riding by feel.',
+    label: 'Road', short: 'Structured power-based intervals — FTP, hill repeats, sprints', overview: 'Structured power intervals — FTP threshold, hill repeats, sprint and cadence — inside a mostly easy week: a pyramidal mix (lots of easy riding, some threshold, a little very hard), which suits most non-elite riders, with a long ride and core work to close. The easy days stay easy so the hard ones can be hard. For structure instead of riding by feel.',
     days: {
       d1: { label:'Day 1', sub:'Endurance Base Ride', plate:'p-red', plateNum:'25', duration:'~65 min',
         exercises:[
@@ -25749,7 +25761,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     // (DAYS_PER_WEEK_ORIGINAL.running), used as-is.
     6: {
       short: 'The full 5-day program plus a 2nd easy run',
-      overview: 'The 5-day program plus another easy run, not a third hard session; adding tempo work to fill the week would break the polarized design.',
+      overview: 'The 5-day program plus another easy run, not a third hard session; adding tempo work to fill the week would break the mostly easy design.',
       days: {
         d1: { label:'Day 1', sub:'Easy Run + Strides', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
@@ -27983,7 +27995,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     road: {
       1: {
         short: 'Endurance ride + cadence — the floor for this program',
-        overview: 'One Zone 2 endurance ride with a few short cadence primers. Polarized training needs a mostly easy week around a few hard efforts, which one ride can\'t give, so it stays easy.',
+        overview: 'One Zone 2 endurance ride with a few short cadence primers. A week of training needs mostly easy riding around a few hard efforts, which one ride can\'t give, so it stays easy.',
         days: {
           d1: { label:'Day 1', sub:'Endurance Ride + Cadence', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
@@ -28009,7 +28021,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
       },
       2: {
         short: 'Endurance Base Ride and FTP / Threshold Intervals, dedicated days',
-        overview: 'An endurance base ride and an FTP/threshold interval session: the aerobic base plus the one hard effort the polarized model calls for.',
+        overview: 'An endurance base ride and an FTP/threshold interval session: the aerobic base plus the one hard effort a mostly easy week calls for.',
         days: {
           d1: { label:'Day 1', sub:'Endurance Base Ride', plate:'p-red', plateNum:'25', duration:'~65 min',
             exercises:[
@@ -35894,6 +35906,9 @@ const RIR_NO_LABEL_CATEGORIES = ['cardio', 'core', 'grapple']; // v3.785 (BL-123
 // held for 5 s, not a set taken near failure.
 // v3.808 (BL-131): the Achilles protocol is a fixed 15 with discomfort
 // expected (Alfredson 1998); its cue carries the pain rule, so no effort label.
+// v3.943 (BL-187, audit W4): Pike Push-up (and its elevated rung) is a compound,
+// head-down press filed under shoulder: never mobility rest, and kept 1–3 reps short.
+const PIKE_PRESS_NAME = /^(?:Elevated )?Pike Push-up$/;
 const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop|Cossack Squat|Jefferson Curl/i; // v3.838 (BL-148): + the loaded mobility lifts
 // v3.815 (BL-139): a row's own effort target, {kind:'rpe'|'rir', min, max}
 // (RPE 5-10, RIR 0-5), as a label in BL-10's shape; null when absent or invalid.
@@ -35945,7 +35960,7 @@ function targetRirLabel(ex, program, inDeload){
   if(inDeload) return RIR_TARGETS.deload;
   if(program === 'medical' || program === 'senior') return RIR_TARGETS.clinical;
   if(tier === 'strength') return RIR_TARGETS.strength;
-  return COMPOUND_CATEGORIES.has(category) ? RIR_TARGETS.compound : RIR_TARGETS.isolation;
+  return COMPOUND_CATEGORIES.has(category) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(ex.name)) ? RIR_TARGETS.compound : RIR_TARGETS.isolation; // v3.943 (BL-187)
 }
 // v3.651 (BL-79): one loadable step for a lift, in display units: twice the
 // smallest plate on a barbell, the dumbbell increment, else 5 lb or 2.5 kg.
@@ -36033,7 +36048,7 @@ function restUnitKind(ex){
   const unitKind = c && c.unit && NON_REP_UNITS.test(c.unit);
   // v3.785 (BL-123): a grappling drill resets briefly: timed rounds as rounds, rep drills as drills.
   if(cat === 'grapple') return unitKind ? 'rounds' : 'drill';
-  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight)
+  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight && !(typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name))) // v3.943 (BL-187)
     || (typeof EXERCISE_MOVE !== 'undefined' && EXERCISE_MOVE[name] === 'mobility');
   if(!unitKind) return mobility ? 'mobility' : cardioRestKind(ex);
   const secs = /^s|^sec/.test(c.unit), dist = /^(?:m|yds?|yards?)$/.test(c.unit);
@@ -42543,7 +42558,8 @@ function setSheetExercise(row){
 // rounded to 5% (25 → 15 is "40% lighter"); otherwise the usual 25% / 20%.
 function dropSetCue(name, n, from, to){
   const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[name] : null;
-  const words = info && COMPOUND_CATEGORIES.has(info.category) ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
+  const compound = (info && COMPOUND_CATEGORIES.has(info.category)) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)); // v3.943 (BL-187): as the row's label
+  const words = compound ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
   const f = parseFloat(from), t = parseFloat(to);
   const pct = f > 0 && t >= 0 && t < f ? Math.round((1 - t / f) * 20) * 5 : (n === 1 ? 25 : 20);
   return `Drop ${n} · ${pct}% lighter, no rest · ${words}`;
@@ -51848,15 +51864,15 @@ const CYCLE_PHASES = [
   {
     key:'follicular', name:'Follicular Phase',
     hormones:'Estrogen rises steadily through this phase while progesterone stays low.',
-    physical:'Often the best window for recovery and tissue repair — many report their best strength, endurance, and energy here.',
+    physical:'Energy often feels better once bleeding ends, though research finds no reliable phase effect on strength or recovery.', // v3.945 (BL-190, audit W7)
     mental:'Often elevated mood, motivation, and confidence as estrogen climbs.',
     training:'Research shows no reliable phase effect on strength or muscle gain. Train to your plan and adjust to how you feel on the day.',
-    nutrition:'Standard training nutrition applies well — the body handles carbohydrates efficiently here.',
+    nutrition:'Standard training nutrition applies well.', // v3.945 (BL-190, audit W7): the carbohydrate claim's evidence is weak
   },
   {
     key:'ovulation', name:'Ovulation',
     hormones:'Estrogen peaks and LH surges, with a small testosterone bump — a brief 1-2 day window.',
-    physical:'Often peak strength and power output for many — but research also shows a small, real increase in ligament laxity (notably ACL) around this window.',
+    physical:'Some people feel strong here; research doesn\'t show a reliable strength peak. A small rise in ligament laxity has been reported around this window.', // v3.945 (BL-190, audit W7)
     mental:'Often peak confidence and sociability for many people.',
     training:'Research shows no reliable phase effect on strength or muscle gain. Train to your plan and adjust to how you feel on the day. Warm up thoroughly and keep clean joint mechanics.',
     nutrition:'No major shift needed — normal fueling and hydration.',
