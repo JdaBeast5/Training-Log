@@ -10449,7 +10449,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** **changes a slot (history key).**
 - **Status:** needs-owner: the owner's own "Go" in the builder session, after a reminder to export a backup first (owner 2026-12-24, relayed: "Both, I'll Go in builder").
 
-### BL-187: Pike Push-up rests and reads as a compound press (audit W4) — **built (v3.943, PR #PR)**
+### BL-187: Pike Push-up rests and reads as a compound press (audit W4) — **built (v3.943, PR #598)**
 - **Why:** Shoulder plus no weight makes it "Mobility · easy pace" with 45 s and "0–2 RIR" on 15 rows. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W4`.
 - **Change:** Exempt Pike Push-up by name from the mobility rule and give it "1–3 RIR" (as `RIR_NO_LABEL_NAME` works).
 - **Acceptance criteria:**
