@@ -10481,7 +10481,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** **changes stored swap choices.**
 - **Status:** needs-owner: the owner's own "Go" in the builder session, after a backup reminder.
 
-### BL-190: The cycle card's physical lines match the evidence (audit W7) — **built (v3.945, PR #PR)**
+### BL-190: The cycle card's physical lines match the evidence (audit W7) — **built (v3.945, PR #600)**
 - **Why:** BL-13 fixed the training lines, but the follicular and ovulation `physical` lines still promise a best window and peak strength. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md W7`.
 - **Change:** The report's two replacement lines; optionally drop the carbohydrate line.
 - **Acceptance criteria:**
