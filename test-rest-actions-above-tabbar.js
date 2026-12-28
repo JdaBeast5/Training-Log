@@ -51,16 +51,39 @@ async function app({scheme = 'dark', width = 402, height = 874, view = 'today', 
 }
 
 
+// ENG-17 (2026-12-28): wait for the states the old fixed delays stood for. A tap is done when
+// the cover's state changes (its button label, or the rest starting); the rest layout is done
+// when nothing in the cover animates and the rest buttons and steppers hold still for three
+// frames. A loaded machine then can't measure a half-laid-out cover.
+async function tapToRest(page){
+  for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){
+    const before = await page.evaluate(() => document.getElementById('upNextLog').textContent + '|' + document.getElementById('upNext').className);
+    await page.click('#upNextLog');
+    await page.waitForFunction(b => document.getElementById('upNextLog').textContent + '|' + document.getElementById('upNext').className !== b, before, {timeout: 5000}).catch(() => {});
+  }
+  await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
+  await coverSettled(page);
+}
+async function coverSettled(page){
+  await page.evaluate(() => new Promise(resolve => {
+    const ids = ['coverRestAdd', 'coverRestSkip', 'coverSteppers', 'upNextLog'];
+    const snap = () => ids.map(id => { const e = document.getElementById(id); if(!e) return ''; const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.left].map(Math.round).join(','); }).join(';');
+    let last = null, same = 0, frames = 0;
+    const tick = () => {
+      const s = snap(), moving = document.getElementById('upNext').getAnimations({subtree: true}).some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity);
+      same = (s === last && !moving) ? same + 1 : 0; last = s; frames++;
+      if(same >= 3 || frames > 600) resolve(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }));
+}
+
 // Logs the cover's set at width x height and reports what is under the centre
 // of each rest button (the button itself, or the tab bar over it).
 async function restingAt(width, height){
   return app({width, height}, async (page, errors) => {
     // Warm-ups log without a rest; the first working set starts one (as a lifter taps through).
-    for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){
-      await page.click('#upNextLog'); await page.waitForTimeout(250);
-    }
-    await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
-    await page.waitForTimeout(400);
+    await tapToRest(page);
     return page.evaluate(() => {
       const hit = id => { const el = document.getElementById(id); const r = el.getBoundingClientRect();
         const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -87,9 +110,7 @@ test('criterion 3 (UX-67 kept): at 375 x 932 and 956 the steppers stay above the
   for(const height of [932, 956]){
     const m = await app({width: 375, height}, async page => {
       const logBox = await page.evaluate(() => { const r = document.getElementById('upNextLog').getBoundingClientRect(); return {top: r.top, bottom: r.bottom}; });
-      for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){ await page.click('#upNextLog'); await page.waitForTimeout(250); }
-      await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
-      await page.waitForTimeout(400);
+      await tapToRest(page);
       return page.evaluate(log => { const s = document.getElementById('coverRestSkip').getBoundingClientRect();
         return {order: getComputedStyle(document.getElementById('coverSteppers')).order, skipBottom: s.bottom, logBottom: log.bottom,
           onTop: (() => { const el = document.elementFromPoint(s.left + s.width / 2, s.top + s.height / 2); return !!el && (el.id === 'coverRestSkip' || document.getElementById('coverRestSkip').contains(el)); })()}; }, logBox);
@@ -103,11 +124,10 @@ test('criterion 3 (UX-67 kept): at 375 x 932 and 956 the steppers stay above the
 
 for(const height of [812, 844, 900]) test(`review fix: at 375 x ${height} with a Care caution and the chips showing, the rest buttons are still on top, and the caution follows them`, async (assert)=>{
   const m = await app({width: 375, height}, async page => {
-    for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){ await page.click('#upNextLog'); await page.waitForTimeout(250); }
-    await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
+    await tapToRest(page);
     // The caution as renderUpNext fills it for a resting area (the text is long on purpose).
     await page.evaluate(() => { const c = document.getElementById('upNextCaution'); c.textContent = 'Your shoulder is marked as resting in Care. This move loads it: keep it light and pain-free, or swap it for Isometric Shoulder Hold today.'; c.hidden = false; });
-    await page.waitForTimeout(300);
+    await coverSettled(page); // the caution and chips laid out
     return page.evaluate(() => {
       const on = id => { const el = document.getElementById(id), r = el.getBoundingClientRect(), top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && (top === el || el.contains(top)); };
       const c = document.getElementById('upNextCaution').getBoundingClientRect(), s = document.getElementById('coverRestSkip').getBoundingClientRect();

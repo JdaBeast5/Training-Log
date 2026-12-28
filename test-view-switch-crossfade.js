@@ -129,17 +129,38 @@ test('reduced motion: instant: no .view-enter, the outgoing view hidden at once'
 
 test('v3.890 (Chromium): after a tab tap no animation is left by 200 ms, the new view is visible on its first frame, and a second visit runs no card animation', async (assert)=>{
   const r = await app({motion: 'no-preference'}, async page => {
+    // ENG-17 (2026-12-28): the 200 ms budget is measured from the tap's own frame, by each
+    // animation's own timing (delay plus duration), not by a wall clock a busy machine delays.
+    // Every animation on the view at its first frame, and any its render starts just after,
+    // must end within 200 ms of its own start, and nothing may still be running after them.
     const tap = async (id, view) => page.evaluate(async ([id, view]) => {
-      document.getElementById(id).click(); const t0 = performance.now(); // review: from the end of the tap's own (synchronous) work; the window is about animation
+      document.getElementById(id).click();
       await new Promise(r => requestAnimationFrame(() => r()));
       const v = document.getElementById(view), firstOpacity = Number(getComputedStyle(v).opacity), shown = getComputedStyle(v).display !== 'none';
-      await new Promise(r => setTimeout(r, Math.max(0, 200 - (performance.now() - t0))));
-      const left = document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && (a.effect.target === v || v.contains(a.effect.target)));
-      const cardAnims = document.getAnimations().filter(a => a.playState === 'running' && a.animationName === 'cardRise' && a.effect && a.effect.target && v.contains(a.effect.target) && a.effect.target.matches('.card'));
+      const mine = a => a.effect && a.effect.target && (a.effect.target === v || v.contains(a.effect.target));
+      const atFirst = document.getAnimations().filter(a => mine(a) && a.playState !== 'finished');
+      const longer = a => !(a.effect.getComputedTiming().endTime <= 200);
+      const cardAnims = atFirst.filter(a => a.animationName === 'cardRise' && a.effect.target.matches('.card'));
       const viewAnims = document.getAnimations().filter(a => a.effect && a.effect.target === v).map(a => a.animationName);
+      await Promise.all(atFirst.map(a => a.finished.catch(() => {})));
+      // One the render cancels, or whose element it replaces (Food rebuilds its rows), isn't left running.
+      const playedOut = a => a.playState === 'finished' && a.effect.target.isConnected;
+      const over = atFirst.filter(a => playedOut(a) && longer(a));
+      // Animations the switch's render started a little after the first frame (a row's rise)
+      // are held to the same 200 ms of their own; once they're done, nothing may still run.
+      const later = document.getAnimations().filter(a => mine(a) && a.playState === 'running' && !atFirst.includes(a));
+      await Promise.all(later.map(a => a.finished.catch(() => {})));
+      const lateOver = later.filter(a => playedOut(a) && longer(a));
+      await new Promise(r => requestAnimationFrame(() => r()));
+      const still = document.getAnimations().filter(a => mine(a) && a.playState === 'running' && !atFirst.includes(a) && !later.includes(a));
+      const left = [...over, ...lateOver, ...still];
       return {shown, firstOpacity, left: left.map(a => a.animationName || a.constructor.name), cardAnims: cardAnims.length, viewAnims};
     }, [id, view]);
-    await page.evaluate(async () => { await addFoodToLog({name: 'Apple', cal: 95, pro: 0, carb: 25, fat: 0}); await new Promise(r => setTimeout(r, 600)); }); // a row Food rebuilds on each visit
+    await page.evaluate(async () => { await addFoodToLog({name: 'Apple', cal: 95, pro: 0, carb: 25, fat: 0}); }); // a row Food rebuilds on each visit
+    // The row is in and no longer new: buildSwipeItem lets a row rise until it has been seen
+    // for 600 ms (seenSwipeRows), so the first tap below measures the switch, not this row.
+    await page.waitForFunction(() => [...document.querySelectorAll('#logView .swipe-item')].some(x => /Apple/.test(x.textContent))
+      && [...seenSwipeRows.values()].every(t0 => performance.now() - t0 > 600), null, {timeout: 10000});
     const first = await tap('navLog', 'logView');
     await tap('navToday', 'todayView');
     const second = await tap('navLog', 'logView');
