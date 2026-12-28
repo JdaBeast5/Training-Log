@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.956';
+const APP_VERSION = '3.957';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11687,6 +11687,9 @@ const WHATS_NEW = {
   ]},
   '3.956': { headline: 'Hangboard sets rest 3 minutes', points: [
     'Hangboard Max Hang and Hangboard Repeaters now rest 3 minutes between sets, as max-hang protocols do, so each hang can be a full effort. Other holds keep their rest.',
+  ]},
+  '3.957': { headline: 'Hot Yoga\'s caution is stated as a caution', points: [
+    'Hot Yoga\'s day notes now say heat can make you feel more flexible than usual, so stay inside your normal range, instead of describing a ligament-injury mechanism that research hasn\'t shown. The Yin day says the same about its long holds.',
   ]},
 };
 
@@ -16559,7 +16562,7 @@ const YOGA_STYLES = {
       },
       d2: {
         label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-        note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+        note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
         exercises:[
           {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Plank', sets:'3×45s', noWeight:true},
@@ -16574,7 +16577,7 @@ const YOGA_STYLES = {
       },
       d4: {
         label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-        note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+        note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
         exercises:[
           {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -16585,7 +16588,7 @@ const YOGA_STYLES = {
       },
       d5: {
         label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-        note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+        note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
         exercises:[
           {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
@@ -31979,7 +31982,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d2: { label:'Day 2', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and don\'t stack another heated session without a real break.' },
           d3: { label:'Day 3', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -32013,7 +32016,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -32056,7 +32059,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -32068,7 +32071,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and don\'t stack another heated session without a real break.' },
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-            note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+            note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
             exercises:[
               {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -32078,7 +32081,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-            note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+            note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
             exercises:[
               {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
@@ -32110,7 +32113,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -32122,7 +32125,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and don\'t stack another heated session without a real break.' },
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-            note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+            note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
             exercises:[
               {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -32132,7 +32135,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-            note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+            note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
             exercises:[
               {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
@@ -32175,7 +32178,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -32187,7 +32190,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and take a real break before another heated session.' },
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-            note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+            note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
             exercises:[
               {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -32197,7 +32200,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-            note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+            note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
             exercises:[
               {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},

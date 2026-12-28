@@ -2303,3 +2303,5 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.954 BL-200 (PR #609, into release-next, on #608):** Nordic Curl cites the team-sport trial result instead of 'one of the best injury-prevention exercises'; Neck Bridges drops its safety-promise cue (audit M4).
 - **v3.955 BL-201 (PR #610, into release-next, on #609):** interval repeats of 4 min or more rest 180 s (REST_BY_UNIT.intervalLong; audit M5); shorter repeats keep 90 s.
 - **v3.956 BL-202 (PR #612, into release-next):** Hangboard Max Hang and Repeaters rest 180 s (REST_BY_UNIT.hangboard; audit M6); the estimate counts the same.
+- **BL-203 held:** the per-muscle ledger needs auditor muscle mappings for ~48 bodyweight moves and a decision on counting reps-only sets; a program-based hide gate failed review.
+- **v3.957 BL-204 (PR #PR, into release-next, on #612):** Hot Yoga's 14 day notes (incl. the Yin day, from review) state heat's caution, not a ligament-injury mechanism (audit M8).
