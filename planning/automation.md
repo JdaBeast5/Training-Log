@@ -208,6 +208,9 @@ The owner: "I don't think users would appreciate having to get a bunch of update
   - writes a plain list of what users will see.
 
   - for each foldable item, adds a device check line written by the foldable session: posture, Paint test on or off, and what the owner should see (Chromium can't reproduce iOS's viewport behaviour).
+  - runs the robot walk-through (ENG-20) on its head, once it exists. A failure means no release PR; the failure goes to the builder.
+  - adds a **5-minute phone check** for the owner, to run on the test site (ENG-19, test.platestep.app) before he merges: the release's own changes, plus logging a set, finishing a workout and opening History. Owner's pick (2026-12-28): "Your 5-minute phone check (Recommended)".
+  - states **Undo-safe: yes/no** (ENG-21): yes only if the bundle bumps no `SCHEMA_VERSION` and changes no stored shape.
 
   Merging it is the only thing that makes the bundle live.
 - **Hotfixes**, only for data at risk, logging broken, or the app unusable on a device the owner uses (for example the Duo's tab bar out of reach; owner: "Yes, count it (Recommended)"), and only with the owner's own yes each time:
