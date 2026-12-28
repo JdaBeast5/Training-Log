@@ -11082,7 +11082,8 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 
 `test-learn-tab-card-order.js` must pass unchanged.
 
-### BL-213: Custom and body-goal rows' sets reach History, PRs and volume (from #602 review)
+### BL-213: Custom and body-goal rows' sets reach History, PRs and volume (from #602 review) — **built (v3.963, PR #622)**
+- **Found while building:** a routine of your own keys as `ex:custom:<id>:<day>:c-<slug>`, and parseExKey read `custom` as the program, so none of a bring-your-own routine's sets ever reached History, PRs or volume. Fixed in the same PR (the same gap). Bonus `a-<slug>` keys (peak-week accessories) still don't resolve: carded BL-215.
 - **Why:** `parseExKey` reads the slot after the day id as a number, so a name-keyed slot (`c-<slug>` for a row you added, `f-<slug>` for a body-goal focus row; BL-72) resolves to nothing, and `readExCorpus` drops it. Sets logged on those rows never reach History's day cards, PR detection, the weekly muscle volume check, Analysis or the CSV export. Since v3.947 only the added built-in rows (`keyByName`, BL-185/BL-191) resolve.
 - **Change:** In `parseExKey`, resolve a `c-` slug against that day's custom list and an `f-` slug against the focus rows (or by the stamped name in the entries), returning an `exDef` with that name. Read-only: nothing stored is moved or rewritten.
 - **Acceptance criteria:**
@@ -11103,6 +11104,18 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, a test.
 - **Stored data:** likely yes (where an override is saved): needs the owner's Go and a backup reminder.
 - **Status:** needs-owner (stored data).
+
+### BL-215: Peak-week bonus accessories' sets reach History, PRs and volume (from #622)
+- **Why:** in the peak weeks of a block, `applyAccumulationAccessory` adds a bonus row from `ACCUMULATION_ACCESSORY_POOL`, for example Leg Press on powerbuilding's d1. It keys as `a-<slug>` (BL-72, `slotIdOf`). `parseExKey` resolves `c-` and `f-` keys (v3.963, BL-213) but not `a-` keys, so `readExCorpus` drops them, and those sets never reach History, PR detection, Progress, weekly volume or the CSV.
+- **Change:** in `parseExKey`, treat an `a-<slug>` key as a named slot. In `namedSlotExDef`, name it from that program and day's `ACCUMULATION_ACCESSORY_POOL` row, or else from the stamp on its sets. This is read-only: nothing stored moves.
+- **Acceptance criteria:**
+  1. A set logged on a peak-week bonus row appears in History, PRs and the weekly volume, with the pool row's prescription.
+  2. An `a-` key that matches no pool row and has no stamp stays dropped.
+  3. Other keys are unchanged.
+- **Test plan:** extend `test-named-slot-corpus.js` (sandbox over the real readers). Sabotage: drop the `a-` branch and criterion 1 fails; its current criterion-5 `a-` case moves to criterion 2.
+- **Files:** `index.html`, `test-named-slot-corpus.js`.
+- **Stored data:** none (read-only). Past bonus sets appear for the first time, so a record or a volume suggestion can change. That's worth a What's New line.
+- **Status:** ready, after #622 merges (it builds on `namedSlotExDef`).
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).

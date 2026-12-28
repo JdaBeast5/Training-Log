@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.962';
+const APP_VERSION = '3.963';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11706,6 +11706,9 @@ const WHATS_NEW = {
   '3.962': { headline: 'Bodyweight sets count in sets per muscle', points: [
     'Progress\'s "Sets per muscle this week" now counts sets logged with reps or a hold time and no weight, such as pull-ups and push-ups. The volume suggestions still count only sets with a weight.',
   ]},
+  '3.963': { headline: 'Exercises you added show in History and records', points: [
+    'Sets logged on exercises you added to a day, on your body-goal focus exercises and in routines of your own now show in History, personal records, Progress and the weekly volume check. They were saved all along but left out of those screens, so past sets can appear for the first time and a record can change.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12949,6 +12952,7 @@ function buildNamespacedStorage(userId){
       // ones that throw. An over-eager bump costs one re-read; a missed one
       // hands a stale corpus to every trend on the Analysis tab.
       if(k && k.indexOf('ex:') === 0) bumpExCorpusGen();
+      if(k && (k.indexOf('custom-ex:') === 0 || k === 'custom-programs')) bumpExCorpusGen(); // v3.963 (BL-213): they name custom rows' history ('custom-programs' is CUSTOM_PROGRAM_KEY, defined later)
       if(k && k.indexOf('workout:') === 0) bumpWorkoutGen();
       if(k && k.indexOf('foodlog:') === 0) bumpFoodLogGen();
       if(k && k.indexOf('water:') === 0) bumpWaterGen();
@@ -12972,6 +12976,7 @@ function buildNamespacedStorage(userId){
     },
     delete: async (k)=>{
       if(k && k.indexOf('ex:') === 0) bumpExCorpusGen();
+      if(k && (k.indexOf('custom-ex:') === 0 || k === 'custom-programs')) bumpExCorpusGen(); // v3.963 (BL-213): they name custom rows' history ('custom-programs' is CUSTOM_PROGRAM_KEY, defined later)
       if(k && k.indexOf('workout:') === 0) bumpWorkoutGen();
       if(k && k.indexOf('foodlog:') === 0) bumpFoodLogGen();
       if(k && k.indexOf('water:') === 0) bumpWaterGen();
@@ -19328,6 +19333,8 @@ function installCustomPrograms(map){
     programs[key] = def;
     installed++;
   });
+  // v3.963 (BL-213): a routine's history reads through programs[key], so a corpus read before it was installed is stale.
+  if(installed && typeof bumpExCorpusGen === 'function') bumpExCorpusGen();
   return installed;
 }
 
@@ -44448,7 +44455,9 @@ function focusBodyGoalFor(program){
 // exercise added under one style used to bleed into every other style
 // sharing that day slot, and deleting it in one style deleted it
 // everywhere.
-function customExStorageKey(program, dayId){
+function customExStorageKey(program, dayId, style){
+  // v3.963 (BL-213): a given style (a stored key's own), not the active one.
+  if(style != null && ['combat', 'cycling', 'watersports', 'medical'].includes(program)) return `custom-ex:${program}:${style}:${dayId}`;
   if(program === 'combat') return `custom-ex:${program}:${activeMartialArt}:${dayId}`;
   if(program === 'cycling') return `custom-ex:${program}:${activeCyclingStyle}:${dayId}`;
   if(program === 'watersports') return `custom-ex:${program}:${activeWatersportsStyle}:${dayId}`;
@@ -46659,7 +46668,7 @@ function buildWorkoutCsv(corpus, unit, distUnit){
     if(!parsed) return;
     const program = parsed.programLabel || parsed.program || '';
     const day = parsed.dayName || parsed.dayId || '';
-    const slotOrder = [parsed.program, String(parsed.dayId), Number(parsed.idx)];
+    const slotOrder = [parsed.program, String(parsed.dayId), parsed.named ? 1e6 : Number(parsed.idx)]; // v3.963 (BL-213): a named slot (c-, f-) after the numbered ones
     (log || []).forEach(entry=>{
       if(!entry || !/^\d{4}-\d{2}-\d{2}$/.test(String(entry.date))) return;
       const name = entry.n || (exDef && exDef.name) || '';
@@ -54372,7 +54381,10 @@ function parseExKey(key){
   // index) holds the OLD exercise's sets, so History, PRs and volume name it by
   // legacyName. The new exercise's own ':sub:' key keeps its name.
   const legacyExDef = (exDef, afterIdx) => (exDef && exDef.legacyName && afterIdx !== 'sub') ? {...exDef, name: exDef.legacyName, sets: exDef.legacySets || exDef.sets} : exDef;
-  const program = parts[1];
+  // v3.963 (BL-213): a routine of your own keys as ex:custom:<id>:<dayId>:c-<slug>
+  // (its program key holds a colon), so its id is part of the program.
+  const ownRoutine = typeof CUSTOM_PROGRAM_PREFIX === 'string' && parts[1] + ':' === CUSTOM_PROGRAM_PREFIX && parts.length >= 5;
+  const program = ownRoutine ? parts[1] + ':' + parts[2] : parts[1];
   // Programs whose keys carry a style segment (exKey): one rule for all of
   // them. v3.536 (BL-53): medical joins, so medical, prenatal, postpartum and
   // rehab logs reach PRs, History and volume.
@@ -54381,7 +54393,7 @@ function parseExKey(key){
   // v3.709 (BL-52): [style:][v<N>:]dayId:idx. A yoga key carries a style only
   // when it isn't Flow's (Flow keeps the shared keys); a day-count variant's
   // key carries v<N> and is read against that variant's days.
-  let at = 2, style = null, styleDef = null;
+  let at = ownRoutine ? 3 : 2, style = null, styleDef = null;
   if(STYLE_TABLES[program] && (program !== 'yoga' || Object.prototype.hasOwnProperty.call(YOGA_STYLES, parts[2]))){
     style = parts[2]; styleDef = STYLE_TABLES[program]()[style]; at = 3;
     if(!styleDef) return null;
@@ -54409,7 +54421,7 @@ function parseExKey(key){
   // v3.947 (BL-185, BL-191): a row added to a day later (keyByName) keys by name
   // (f-<slug>, one key whatever the day count), so it resolves by name: in today's
   // layout, else any day-count variant's same day. A numeric key never names one.
-  let kbIdx = -1;
+  let kbIdx = -1, named = null;
   if(Number.isNaN(idx) && /^f-/.test(parts[at + 1] || '') && typeof slugifyExerciseName === 'function'){
     const slug = parts[at + 1].slice(2);
     const findIn = d => d && d.exercises ? d.exercises.findIndex(e => e && e.keyByName && slugifyExerciseName(e.name) === slug) : -1;
@@ -54421,11 +54433,22 @@ function parseExKey(key){
         if(k >= 0){ dayDef = d; kbIdx = k; break; }
       }
     }
-    if(kbIdx < 0) return null;
+    // v3.963 (BL-213): otherwise it's a body-goal focus row's key (BL-72), named by readExCorpus,
+    // on a program that shows focus rows.
+    if(kbIdx < 0){
+      if(styleDef || typeof FOCUS_ELIGIBLE_PROGRAMS === 'undefined' || !FOCUS_ELIGIBLE_PROGRAMS.includes(program)) return null;
+      named = parts[at + 1];
+    }
+  }else if(Number.isNaN(idx) && /^c-./.test(parts[at + 1] || '')){
+    named = parts[at + 1]; // v3.963 (BL-213): a row you added (BL-72), named by readExCorpus
   }else if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx] || dayDef.exercises[idx].keyByName) return null;
   const rowIdx = kbIdx >= 0 ? kbIdx : idx;
   const progLabel = (progDef || {}).label || program;
   const programLabel = styleDef ? `${progLabel} (${styleDef.label})` : progLabel;
+  if(named){
+    if(!dayDef || !dayDef.label) return null;
+    return {program, style, dayId, idx: named, named, sub: after === 'sub', exDef: null, dayLabel: `${programLabel} · ${dayDef.label}`, programLabel, dayName: dayDef.label};
+  }
   return {
     program, dayId, idx: rowIdx,
     exDef: legacyExDef(dayDef.exercises[rowIdx], after),
@@ -54456,6 +54479,30 @@ function parseExKey(key){
 // MUTATED. Sort or splice a copy. A consumer that needs to mutate should
 // `.map()` first — the cost of that is one consumer's worth of allocation
 // rather than eight passes over storage.
+// v3.963 (BL-213): the exercise a name-keyed slot (c-<slug>, f-<slug>; BL-72)
+// holds: that day's custom row of that name, else a body-goal focus row of that
+// name, else the name its sets were stamped with (BL-51). Its prescription
+// comes from the row it found. null when nothing names it.
+async function namedSlotExDef(parsed, log){
+  const slot = parsed.named, slug = slot.slice(2);
+  const same = n => typeof n === 'string' && (slugifyExerciseName(n) === slug || slugifyExerciseName(canonicalExerciseName(n)) === slug);
+  let found = null;
+  // A substitute's key (:sub:) holds the substitute's sets: named by their stamp only.
+  if(parsed.sub){}
+  else if(slot[0] === 'c'){
+    try{
+      const res = await window.storage.get(customExStorageKey(parsed.program, parsed.dayId, parsed.style));
+      const list = res && res.value ? JSON.parse(res.value) : [];
+      found = (Array.isArray(list) ? list : []).find(c => c && same(c.name)) || null;
+    }catch(e){}
+  }else{
+    const homes = Object.values(typeof HOME_BODY_GOAL_FOCUS !== 'undefined' ? HOME_BODY_GOAL_FOCUS : {}).flatMap(h => Object.values(h || {}));
+    found = [BODY_GOAL_FOCUS.map(f => f.exercises), homes].flat(2).find(e => e && same(e.name)) || null;
+  }
+  if(found) return {name: canonicalExerciseName(found.name), sets: found.sets || ''};
+  const stamped = (log || []).map(entryOwnerName).find(n => typeof n === 'string' && n);
+  return stamped ? {name: canonicalExerciseName(stamped), sets: ''} : null;
+}
 let exCorpusCache = null;      // the published result
 let exCorpusCacheGen = -1;     // the generation it was read at
 let exCorpusInflight = null;   // {gen, promise} — concurrent callers share a pass
@@ -54491,6 +54538,12 @@ async function readExCorpus(){
         const item = await window.storage.get(key);
         if(item && item.value) log = JSON.parse(item.value).map(normalizeExEntry);
       }catch(e){}
+      // v3.963 (BL-213): a custom or focus row's key is named here, so its sets reach
+      // History, PRs and volume. Read-only; a key it can't name is dropped as before.
+      if(parsed.named){
+        parsed.exDef = await namedSlotExDef(parsed, log);
+        if(!parsed.exDef) continue;
+      }
       // v3.716 (BL-107): a slot's log can hold another exercise's entries (a
       // stamp, BL-51; or a changed slot's old exercise, BL-38). Those go in a
       // row of their own, named by that exercise (foreign: no prescription,
