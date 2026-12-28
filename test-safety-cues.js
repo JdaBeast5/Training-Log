@@ -171,7 +171,8 @@ test('BL-05b criteria 2-3 (re-pinned by BL-35): the 6 v3.527 Neck Bridges positi
 const BL25 = {
   'Hip Thrust': 'Lock out and pause 1 s; squats and hip thrusts grow glutes about equally, so use whichever you can load and feel.',
   'DB Curl': 'Lower under control in about 2 s; full stretch at the bottom with arms straight.',
-  'Leg Press': 'Lower as deep as your lower back stays flat on the pad.',
+  // Re-pinned 2026-12-28 (v3.959, BL-206, audit M10): cue 2 no longer repeats cue 1.
+  'Leg Press': 'Lower as deep as you can while your lower back stays on the pad.',
   'Deadlift': 'Push the floor away; hips and shoulders rise together until the bar passes the knees.',
   'Lateral Raise': 'Raise in the plane of the shoulder blade, slightly forward; stop at shoulder height.',
   'Dragon Flag': 'Start with tuck or single-leg negatives; stop if your lower back arches off the bench.',
