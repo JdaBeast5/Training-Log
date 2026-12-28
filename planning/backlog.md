@@ -10683,7 +10683,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-207: Rest-category quirks: L-sits, Dragon Flag, leg curls (audit M11)
+### BL-207: Rest-category quirks: L-sits, Dragon Flag, leg curls (audit M11) — **built (v3.960, PR #618)**
 - **Why:** L-sit Hold, Tuck L-sit and Dragon Flag rest 45 s as mobility; Leg Curl, Seated and Sliding Leg Curl rest 120–150 s as compounds. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M11`.
 - **Change:** Name-level exceptions next to `RIR_NO_LABEL_NAME`: the holds 90–120 s, the curls 90 s.
 - **Acceptance criteria:**
