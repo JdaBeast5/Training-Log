@@ -11137,7 +11137,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - It runs in under 3 minutes.
 - **Depends:** none. It doesn't change stored data or app code.
 
-### ENG-21: Quick undo for a bad release — S (owner, 2026-12-28) — **built (PR #PR)**
+### ENG-21: Quick undo for a bad release — S (owner, 2026-12-28) — **built (PR #615)**
 - **Status:** ready. Owner's pick: "Quick undo (Recommended)".
 - **What:** a documented, rehearsed way to put the previous release back within minutes if one breaks something, written into §4b.
   - **The undo PR:** `claude/hotfix-undo-<ver>` from `Branch-1`, a PR into `Branch-1` that restores the previous release's files, with `VERSION`/`APP_VERSION` set to the live version plus `.1` (as for hotfixes), so phones pick it up.
