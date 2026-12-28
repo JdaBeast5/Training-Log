@@ -10626,7 +10626,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-202: Hangboard max hangs rest 3 minutes (audit M6) — **built (v3.956, PR #PR)**
+### BL-202: Hangboard max hangs rest 3 minutes (audit M6) — **built (v3.956, PR #612)**
 - **Why:** Max Hang 6×10s rests 120 s; protocols usually rest about 3 min (the report could not read the primary text: its section 5, item 6). Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M6`.
 - **Change:** A 180 s hold rest for the hangboard rows.
 - **Acceptance criteria:**
