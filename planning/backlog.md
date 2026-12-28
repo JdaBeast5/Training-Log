@@ -10693,7 +10693,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-208: Mobility's overview promises range, not tissue change (audit M12) — **built (v3.961, PR #PR)**
+### BL-208: Mobility's overview promises range, not tissue change (audit M12) — **built (v3.961, PR #619)**
 - **Why:** "Held long enough to change tissue". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M12`.
 - **Change:** "Held long enough to improve your range". (The report also notes the d4 Nordic Curl 3×5-8 could start at 2×3-5, without proposing it as the fix; left out unless the owner asks.)
 - **Acceptance criteria:**
