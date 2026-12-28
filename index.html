@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.955';
+const APP_VERSION = '3.956';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11684,6 +11684,9 @@ const WHATS_NEW = {
   ]},
   '3.955': { headline: 'Long intervals rest longer', points: [
     'Interval repeats of 4 minutes or more, like FTP 3×10 min and Hill Repeats 6×5 min, now rest 3 minutes instead of 90 seconds, so each one can be done at its target effort. Shorter intervals keep their 90 seconds.',
+  ]},
+  '3.956': { headline: 'Hangboard sets rest 3 minutes', points: [
+    'Hangboard Max Hang and Hangboard Repeaters now rest 3 minutes between sets, as max-hang protocols do, so each hang can be a full effort. Other holds keep their rest.',
   ]},
 };
 
@@ -33640,7 +33643,10 @@ function parseEstimatedMinutes(ex, setCount){
     const hi = secMatch[3] ? Number(secMatch[3]) : lo;
     const sides = /\/\s*side/i.test(setsStr) ? 2 : 1;
     const workMin = count * ((lo+hi)/2) * sides / 60;
-    const restMin = Math.max(0, count-1) * 0.75; // ~45 sec between hold-based sets
+    // v3.956 (BL-202): hangboard sets rest what the timer gives them (3 min).
+    // The timer's own seconds, so a rest you set on the row and the clinical rest count too.
+    const hangRest = typeof ex === 'object' && typeof restUnitKind === 'function' && typeof getDefaultRestSeconds === 'function' && restUnitKind(ex) === 'hangboard' ? getDefaultRestSeconds(ex) / 60 : null;
+    const restMin = Math.max(0, count-1) * (hangRest != null ? hangRest : 0.75); // ~45 sec between hold-based sets
     return workMin + restMin;
   }
 
@@ -36091,6 +36097,9 @@ function restUnitKind(ex){
   // v3.806 (BL-129): a rest written into the prescription ("4×2 min (rest 1-2
   // min)") wins on every program; getDefaultRestSeconds reads its seconds.
   if(typeof writtenRestSeconds === 'function' && writtenRestSeconds(sets) != null) return 'written';
+  // v3.956 (BL-202, audit M6): hangboard max hangs and repeater sets rest about 3 min
+  // between efforts (max-hang protocols, coaching practice), not a generic hold's 2.
+  if(/^Hangboard /.test(name)) return 'hangboard';
   const trailing = /^\d+(?:-\d+)?\s*(reps?|breaths?|min)[^×]*×\s*\d+\s*$/i.exec(sets);
   if(trailing) return /^reps?$/i.test(trailing[1]) ? 'multiplier' : 'flow';
   const swim = /\d+\s*×\s*(\d+)\s*m\b/i.exec(sets);
@@ -36148,7 +36157,7 @@ function writtenRestSeconds(sets){
 function clinicalRestKind(ex, unitKind){
   const prog = typeof activeProgram !== 'undefined' ? activeProgram : null;
   if(prog !== 'medical' && prog !== 'senior') return unitKind;
-  if(unitKind === 'mobility' || unitKind === 'hold') return 'clinicalEasy';
+  if(unitKind === 'mobility' || unitKind === 'hold' || unitKind === 'hangboard') return 'clinicalEasy'; // v3.956 (BL-202): a hang stays a clinical easy reset
   if(unitKind) return unitKind;
   const c = typeof prescriptionCount === 'function' ? prescriptionCount((ex && ex.sets) || '') : null;
   if(c && c.unit && typeof NON_REP_UNITS !== 'undefined' && NON_REP_UNITS.test(c.unit)) return 'clinicalEasy';
@@ -36161,6 +36170,7 @@ const REST_BY_UNIT = {
   hold: {sec: 120, label: 'Max holds · near-full recovery'},
   interval: {sec: 90, label: 'Intervals · partial recovery'},
   intervalLong: {sec: 180, label: 'Long intervals · fuller recovery'}, // v3.955 (BL-201, audit M5)
+  hangboard: {sec: 180, label: 'Hangboard · full recovery'}, // v3.956 (BL-202, audit M6)
   flow: {sec: 30, label: 'Flow · move on when ready'},
   multiplier: {sec: 60, label: 'Rounds of reps · short reset'},
   swimShort: {sec: 20, label: 'Swim repeats · short rest'},
