@@ -2312,3 +2312,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.958 BL-205 (PR #616, into release-next):** the Bodybuilding protein tip leads with the daily total (audit M9).
 - **v3.959 BL-206 (PR #617, into release-next, on #616):** Pause Squat says 'the bounce out of the bottom'; Leg Press cue 2 no longer repeats cue 1 (audit M10).
 - **v3.960 BL-207 (PR #618, into release-next):** L-sits rest 120 s and Dragon Flag 90 s (not mobility); the leg curls rest as isolation (audit M11). Flagged: leg curls still show the compound RIR band.
+- **v3.961 BL-208 (PR #619, into release-next, on #618):** Mobility's overview, About this program intro and source line say 'improve your range', not 'change tissue' (audit M12). That closes the 23-item audit queue apart from the held BL-203 and the owner-gated BL-199, BL-189, BL-186, BL-210 to BL-212.
