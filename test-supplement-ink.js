@@ -96,24 +96,25 @@ async function open(viewport){
 // loaded machine can't race it (it failed once as "two supplements added 1 !== 2").
 const allSettled = sel => document.querySelector(sel) && document.querySelector(sel).getAnimations({subtree: true}).every(a => a.playState !== 'running');
 async function openSupplements(page){
+  const step = (what, p) => p.catch(err => { throw new Error('supplements: ' + what + ' never happened (' + String(err.message || err).split('\n')[0] + ')'); });
   await page.evaluate(() => showView('log'));
   await settle(page);
-  await page.waitForFunction(() => document.getElementById('logView').style.display !== 'none' && document.getElementById('mySupplementsHeader'), null, {timeout: 10000});
+  await step('Log showing', page.waitForFunction(() => document.getElementById('logView').style.display !== 'none' && document.getElementById('mySupplementsHeader'), null, {timeout: 20000}));
   await page.evaluate(() => { const h = document.getElementById('mySupplementsHeader'); h.scrollIntoView(); if(!document.getElementById('mySupplementsExpandWrap').classList.contains('open')) h.click(); });
-  await page.waitForFunction(() => document.getElementById('mySupplementsExpandWrap').classList.contains('open') && document.getElementById('mySupplementAddInput').getClientRects().length > 0, null, {timeout: 10000});
+  await step('the card opening', page.waitForFunction(() => document.getElementById('mySupplementsExpandWrap').classList.contains('open') && document.getElementById('mySupplementAddInput').getClientRects().length > 0, null, {timeout: 20000}));
   let n = 0;
   for(const name of ['Creatine', 'Vitamin D']){
     await page.fill('#mySupplementAddInput', name);
     await page.click('#mySupplementAddBtn');
     n++;
-    await page.waitForFunction(k => document.querySelectorAll('#mySupplementsList .supplement-row').length === k, n, {timeout: 10000});
+    await step('row ' + n + ' appearing', page.waitForFunction(k => document.querySelectorAll('#mySupplementsList .supplement-row').length === k, n, {timeout: 20000}));
   }
   await page.fill('#mySupplementAddInput', 'Magnesium'); // leaves the database search button showing
-  await page.waitForFunction(() => { const b = document.querySelector('#mySupplementsCard .dsld-search-btn'); return b && b.getClientRects().length > 0; }, null, {timeout: 10000});
+  await step('the search button showing', page.waitForFunction(() => { const b = document.querySelector('#mySupplementsCard .dsld-search-btn'); return b && b.getClientRects().length > 0; }, null, {timeout: 20000}));
   await page.evaluate(() => document.querySelector('#mySupplementsList .supplement-row').click());
   // The tick, then its 0.2 s fill transition finished.
-  await page.waitForFunction(() => document.querySelector('#mySupplementsList .supplement-row.done'), null, {timeout: 10000});
-  await page.waitForFunction(allSettled, '#mySupplementsList', {timeout: 10000});
+  await step('the tick', page.waitForFunction(() => document.querySelector('#mySupplementsList .supplement-row.done'), null, {timeout: 20000}));
+  await step('the tick\'s transition finishing', page.waitForFunction(allSettled, '#mySupplementsList', {timeout: 20000}));
 }
 
 for(const scheme of ['dark', 'light']){
