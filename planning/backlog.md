@@ -11098,7 +11098,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Built, v3.940 (PR #595):** the cause was a stale measure, not the climb: shown at launch, the banner was measured while the page's header was still 26px tall; it then collapsed, moving the cover (and Log set) up 48px without resizing it, and nothing measured again. `watchCelebrateCover` measures it again when `#upNext`, `#todayView`, `.wrap > header`, `#logDateBar` or `#appBannerRail` changes size (ResizeObserver, border-box) and once `document.fonts.ready`. Coordinator agreed it isn't hotfix-class (2026-12-27). Test: `test-celebrate-settles.js` (3).
 
 ### ENG-19: A test site that mirrors the next release — M (owner, 2026-12-28)
-- **Status:** needs-owner for setup (a new repo and one DNS record), then ready. Build it after the current audit queue ("when we're done with everything").
+- **Status:** needs-owner for setup (a new repo and one DNS record), then ready. **Priority: next**, ahead of the remaining audit items (owner, 2026-12-28: "Yes, build it next (Recommended)"). Test users are coming soon, and the owner doesn't want them to be the ones who find a broken update.
 - **Owner's picks (2026-12-28):**
   - It shows the next release: it mirrors `release-next`, updating within minutes of each merge there.
   - It's a second GitHub repo served by GitHub Pages at **test.platestep.app**, a separate website, so its data never mixes with the real app's. The owner chose it after the coordinator corrected an earlier option: a second repo at `jdabeast5.github.io/<name>/` shares the real app's origin, so its storage, IndexedDB and service-worker caches would collide with the live app's.
@@ -11112,3 +11112,29 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - The installed test app reads "Platestep Test", with the test icon.
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
+
+### ENG-20: A robot walk-through before every release — M (owner, 2026-12-28)
+- **Status:** ready. **Priority: next**, built while ENG-19 waits on its setup steps. Owner's pick: "Robot walk-through (Recommended)".
+- **Why:** test users are coming. The owner: "I don't want them to have to tell me that a new update broke something or made something wrong".
+- **What:** a Chromium script (Playwright, which is already installed) that drives the real app from a clean start, the way a person would:
+  - a phone and a Duo viewport;
+  - pick a program, start today's workout, log sets on two exercises, finish, and see the recap;
+  - open History and Progress, and see the logged sets there;
+  - export a backup, clear the site's data, import the backup, and see the same History.
+  - It fails on any uncaught page error or console error, and on any step that can't find what it expects.
+  - It writes a short pass/fail list with a screenshot per step.
+- **Where it runs:** on the head of `release-next` before every release PR (§4b). The release PR isn't offered to the owner unless it passes. It also runs on every auto-PR's head.
+- **Acceptance:**
+  - It passes on today's `release-next`.
+  - **Sabotage:** break `logSet`, then break backup import. Each makes it fail at the right step.
+  - It runs in under 3 minutes.
+- **Depends:** none. It doesn't change stored data or app code.
+
+### ENG-21: Quick undo for a bad release — S (owner, 2026-12-28)
+- **Status:** ready. Owner's pick: "Quick undo (Recommended)".
+- **What:** a documented, rehearsed way to put the previous release back within minutes if one breaks something, written into §4b.
+  - **The undo PR:** `claude/hotfix-undo-<ver>` from `Branch-1`, a PR into `Branch-1` that restores the previous release's files, with `VERSION`/`APP_VERSION` set to the live version plus `.1` (as for hotfixes), so phones pick it up.
+  - **Data:** an undo is only safe for a release that didn't bump `SCHEMA_VERSION` or change a stored shape, because older code mustn't read newer data. Each release PR states "Undo-safe: yes/no". When it's no, the fix goes forward as a hotfix instead.
+  - It still needs the owner's yes and his merge, like any hotfix.
+- **Acceptance:** a dry run on a scratch branch shows the undo diff restores the previous release byte-for-byte except the version lines, and `check.sh` passes on it. Every release PR carries the "Undo-safe" line.
+- **Depends:** none.
