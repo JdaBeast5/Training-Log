@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.963';
+const APP_VERSION = '3.964';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11708,6 +11708,9 @@ const WHATS_NEW = {
   ]},
   '3.963': { headline: 'Exercises you added show in History and records', points: [
     'Sets logged on exercises you added to a day, on your body-goal focus exercises and in routines of your own now show in History, personal records, Progress and the weekly volume check. They were saved all along but left out of those screens, so past sets can appear for the first time and a record can change.',
+  ]},
+  '3.964': { headline: 'Peak-week bonus exercises show in History and records', points: [
+    'Sets logged on the extra exercise a block adds in its peak weeks now show in History, personal records, Progress and the weekly volume check. Past sets can appear for the first time, so a record can change.',
   ]},
 };
 
@@ -54441,6 +54444,10 @@ function parseExKey(key){
     }
   }else if(Number.isNaN(idx) && /^c-./.test(parts[at + 1] || '')){
     named = parts[at + 1]; // v3.963 (BL-213): a row you added (BL-72), named by readExCorpus
+  }else if(Number.isNaN(idx) && /^a-./.test(parts[at + 1] || '')){
+    // v3.964 (BL-215): a peak-week bonus row (BL-72), on a program that has them.
+    if(styleDef || typeof ACCUMULATION_ACCESSORY_POOL === 'undefined' || !ACCUMULATION_ACCESSORY_POOL[program]) return null;
+    named = parts[at + 1];
   }else if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx] || dayDef.exercises[idx].keyByName) return null;
   const rowIdx = kbIdx >= 0 ? kbIdx : idx;
   const progLabel = (progDef || {}).label || program;
@@ -54481,7 +54488,8 @@ function parseExKey(key){
 // rather than eight passes over storage.
 // v3.963 (BL-213): the exercise a name-keyed slot (c-<slug>, f-<slug>; BL-72)
 // holds: that day's custom row of that name, else a body-goal focus row of that
-// name, else the name its sets were stamped with (BL-51). Its prescription
+// name (v3.964, BL-215: an a-<slug> key, that day's peak-week bonus row), else
+// the name its sets were stamped with (BL-51). Its prescription
 // comes from the row it found. null when nothing names it.
 async function namedSlotExDef(parsed, log){
   const slot = parsed.named, slug = slot.slice(2);
@@ -54495,6 +54503,9 @@ async function namedSlotExDef(parsed, log){
       const list = res && res.value ? JSON.parse(res.value) : [];
       found = (Array.isArray(list) ? list : []).find(c => c && same(c.name)) || null;
     }catch(e){}
+  }else if(slot[0] === 'a'){
+    const bonus = (ACCUMULATION_ACCESSORY_POOL[parsed.program] || {})[parsed.dayId]; // v3.964 (BL-215)
+    found = bonus && same(bonus.name) ? bonus : null;
   }else{
     const homes = Object.values(typeof HOME_BODY_GOAL_FOCUS !== 'undefined' ? HOME_BODY_GOAL_FOCUS : {}).flatMap(h => Object.values(h || {}));
     found = [BODY_GOAL_FOCUS.map(f => f.exercises), homes].flat(2).find(e => e && same(e.name)) || null;

@@ -25,7 +25,7 @@ const { test, run } = makeRunner('test-named-slot-corpus.js');
 
 const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'MEDICAL_STYLES',
   'YOGA_STYLES', 'EXERCISE_CANONICAL', 'EXERCISE_MUSCLES', 'exerciseInfo', 'CUSTOM_PROGRAM_PREFIX', 'BODY_GOAL_FOCUS', 'HOME_BODY_GOAL_FOCUS',
-  'LEDGER_MUSCLES', 'FOCUS_ELIGIBLE_PROGRAMS', 'LB_PER_KG', 'M_PER_MI', 'M_PER_KM'].map(c => extractConst(src, c));
+  'LEDGER_MUSCLES', 'FOCUS_ELIGIBLE_PROGRAMS', 'ACCUMULATION_ACCESSORY_POOL', 'LB_PER_KG', 'M_PER_MI', 'M_PER_KM'].map(c => extractConst(src, c));
 const FNS = ['normalizeExEntry', 'parseExKey', 'slugifyExerciseName', 'customExStorageKey', 'namedSlotExDef', 'canonicalExName', 'exerciseNameIndex',
   'canonicalExerciseName', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners', 'readExCorpus', 'readExCorpusWithImported',
   'groupCorpusByExercise', 'isMissedSet', 'topSetOf', 'sessionTopOf', 'estimated1RM', 'reconstructAllPRs', 'setCountOf',
@@ -107,8 +107,8 @@ test('criterion 4: a styled program reads its custom list by the key\'s own styl
   assert.strictEqual(out.day, 'Medically Modified (Hypertension / Cardiac-Modified) · Day 1');
 });
 
-test('criterion 5: keys that didn\'t resolve still don\'t: a missing day, an unknown program, a bonus a- key, a numeric slot past the day', async (assert)=>{
-  const keys = ['ex:bodybuilding:d99:c-cable-fly', 'ex:nosuch:d1:c-cable-fly', 'ex:custom:zzz:d1:c-cable-fly', 'ex:bodybuilding:d1:a-cable-fly', 'ex:bodybuilding:d1:99', 'ex:custom:abc:d1:0'];
+test('criterion 5: keys that didn\'t resolve still don\'t: a missing day, an unknown program, a bonus a- key on a program without bonus rows, a numeric slot past the day', async (assert)=>{
+  const keys = ['ex:bodybuilding:d99:c-cable-fly', 'ex:nosuch:d1:c-cable-fly', 'ex:custom:zzz:d1:c-cable-fly', 'ex:running:d1:a-cable-fly' /* v3.964 (BL-215): a- keys resolve only where a bonus pool exists */, 'ex:bodybuilding:d1:99', 'ex:custom:abc:d1:0'];
   const extra = Object.fromEntries(keys.map(k => [k, JSON.stringify([S('2026-11-18', 'Cable Fly', [[30, 12]])])]));
   const {out} = await sandbox(store(extra), `${rows} __out = {parsed: ${JSON.stringify(keys)}.map(k => parseExKey(k)), inCorpus: ${JSON.stringify(keys)}.filter(k => row(k))};`);
   assert.deepStrictEqual(out.parsed, keys.map(() => null));
@@ -161,6 +161,33 @@ test('review fix: writing or deleting a custom list or the routines key starts a
     await step('install again', () => installCustomPrograms({'custom:abc': {label: 'R', days: {d1: {label: 'D', exercises: []}}}}));
     return seen; })()`, ctx);
   return r.then(seen => assert.deepStrictEqual(JSON.parse(JSON.stringify(seen)), ['custom-ex set:1', 'custom-ex delete:1', 'routines set:1', 'other key:0', 'install:1', 'install again:0']));
+});
+
+// v3.964 (BL-215): the peak-week bonus row (applyAccumulationAccessory) keys as a-<slug>.
+test('BL-215 criterion 1: a peak-week bonus row\'s sets reach History, PRs and weekly volume, with the pool row\'s prescription', async (assert)=>{
+  const LP = 'ex:powerbuilding:d1:a-leg-press';
+  const {out, writes} = await sandbox(store({[LP]: JSON.stringify([S('2026-11-18', 'Leg Press', [[270, 12], [270, 12], [290, 10]])])}), `${rows}
+    const days = await buildDayLog();
+    const prs = await reconstructAllPRs();
+    __out = {lp: row('${LP}'), pool: ACCUMULATION_ACCESSORY_POOL.powerbuilding.d1,
+      h18: (days['2026-11-18'] || {exercises: []}).exercises.map(e => e.name + ' ' + e.topWeight),
+      pr: prs.some(p => (p.exercise || p.name) === 'Leg Press'),
+      quads: computeWeeklyMuscleSets(await readExCorpus(), '2026-11-16').quads};`);
+  assert.deepStrictEqual(out.pool, {name: 'Leg Press', sets: '3×12-15'}, 'anchor: the real pool row');
+  assert.deepStrictEqual(out.lp, {name: 'Leg Press', sets: '3×12-15', day: 'Powerbuilding · Day 1', program: 'powerbuilding', n: 1});
+  assert.ok(out.h18.includes('Leg Press 290'), out.h18.join(' | '));
+  assert.strictEqual(out.pr, true);
+  assert.strictEqual(out.quads, 3);
+  assert.deepStrictEqual(writes, []);
+});
+
+test('BL-215 criterion 2: an a- key no pool row names is named by its stamp; with neither it stays dropped', async (assert)=>{
+  const {out} = await sandbox(store({
+    'ex:bodybuilding:d1:a-cable-fly': JSON.stringify([S('2026-11-18', 'Cable Fly', [[30, 12]])]),
+    'ex:bodybuilding:d1:a-mystery': JSON.stringify([{date: '2026-11-18', sets: [{weight: 30, reps: 12}]}]),
+  }), `${rows} __out = {cf: row('ex:bodybuilding:d1:a-cable-fly'), mystery: row('ex:bodybuilding:d1:a-mystery')};`);
+  assert.deepStrictEqual(out.cf, {name: 'Cable Fly', sets: '', day: 'Bodybuilding · Day 1', program: 'bodybuilding', n: 1});
+  assert.strictEqual(out.mystery, null);
 });
 
 run();

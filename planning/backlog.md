@@ -11105,7 +11105,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** likely yes (where an override is saved): needs the owner's Go and a backup reminder.
 - **Status:** needs-owner (stored data).
 
-### BL-215: Peak-week bonus accessories' sets reach History, PRs and volume (from #622)
+### BL-215: Peak-week bonus accessories' sets reach History, PRs and volume (from #622) — **built (v3.964, PR #624)**
 - **Why:** in the peak weeks of a block, `applyAccumulationAccessory` adds a bonus row from `ACCUMULATION_ACCESSORY_POOL`, for example Leg Press on powerbuilding's d1. It keys as `a-<slug>` (BL-72, `slotIdOf`). `parseExKey` resolves `c-` and `f-` keys (v3.963, BL-213) but not `a-` keys, so `readExCorpus` drops them, and those sets never reach History, PR detection, Progress, weekly volume or the CSV.
 - **Change:** in `parseExKey`, treat an `a-<slug>` key as a named slot. In `namedSlotExDef`, name it from that program and day's `ACCUMULATION_ACCESSORY_POOL` row, or else from the stamp on its sets. This is read-only: nothing stored moves.
 - **Acceptance criteria:**
