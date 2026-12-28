@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.964';
+const APP_VERSION = '3.965';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11711,6 +11711,9 @@ const WHATS_NEW = {
   ]},
   '3.964': { headline: 'Peak-week bonus exercises show in History and records', points: [
     'Sets logged on the extra exercise a block adds in its peak weeks now show in History, personal records, Progress and the weekly volume check. Past sets can appear for the first time, so a record can change.',
+  ]},
+  '3.965': { headline: 'Leg curls aim closer to failure', points: [
+    'Leg Curl, Seated Leg Curl and Sliding Leg Curl now read "0–2 RIR" (stop 0–2 reps short), as other single-joint moves do, instead of the "1–3 RIR" for big compound lifts. Strength-range and clinical rows keep their own targets.',
   ]},
 };
 
@@ -36052,6 +36055,7 @@ function targetRirLabel(ex, program, inDeload){
   if(inDeload) return RIR_TARGETS.deload;
   if(program === 'medical' || program === 'senior') return RIR_TARGETS.clinical;
   if(tier === 'strength') return RIR_TARGETS.strength;
+  if(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(ex.name)) return RIR_TARGETS.isolation; // v3.965 (BL-207b): the leg curls, filed under hinge
   return COMPOUND_CATEGORIES.has(category) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(ex.name)) ? RIR_TARGETS.compound : RIR_TARGETS.isolation; // v3.943 (BL-187)
 }
 // v3.651 (BL-79): one loadable step for a lift, in display units: twice the
@@ -42669,7 +42673,7 @@ function setSheetExercise(row){
 // rounded to 5% (25 → 15 is "40% lighter"); otherwise the usual 25% / 20%.
 function dropSetCue(name, n, from, to){
   const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[name] : null;
-  const compound = (info && COMPOUND_CATEGORIES.has(info.category)) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)); // v3.943 (BL-187): as the row's label
+  const compound = (info && COMPOUND_CATEGORIES.has(info.category) && !(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(name))) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)); // v3.943 (BL-187), v3.965 (BL-207b): as the row's label
   const words = compound ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
   const f = parseFloat(from), t = parseFloat(to);
   const pct = f > 0 && t >= 0 && t < f ? Math.round((1 - t / f) * 20) * 5 : (n === 1 ? 25 : 20);
