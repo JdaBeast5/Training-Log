@@ -11082,7 +11082,8 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 
 `test-learn-tab-card-order.js` must pass unchanged.
 
-### BL-213: Custom and body-goal rows' sets reach History, PRs and volume (from #602 review)
+### BL-213: Custom and body-goal rows' sets reach History, PRs and volume (from #602 review) — **built (v3.963, PR #622)**
+- **Found while building:** a routine of your own keys as `ex:custom:<id>:<day>:c-<slug>`, and parseExKey read `custom` as the program, so none of a bring-your-own routine's sets ever reached History, PRs or volume. Fixed in the same PR (the same gap). Bonus `a-<slug>` keys (peak-week accessories) still don't resolve; not carded yet.
 - **Why:** `parseExKey` reads the slot after the day id as a number, so a name-keyed slot (`c-<slug>` for a row you added, `f-<slug>` for a body-goal focus row; BL-72) resolves to nothing, and `readExCorpus` drops it. Sets logged on those rows never reach History's day cards, PR detection, the weekly muscle volume check, Analysis or the CSV export. Since v3.947 only the added built-in rows (`keyByName`, BL-185/BL-191) resolve.
 - **Change:** In `parseExKey`, resolve a `c-` slug against that day's custom list and an `f-` slug against the focus rows (or by the stamped name in the entries), returning an `exDef` with that name. Read-only: nothing stored is moved or rewritten.
 - **Acceptance criteria:**
