@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.954';
+const APP_VERSION = '3.955';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11681,6 +11681,9 @@ const WHATS_NEW = {
   ]},
   '3.954': { headline: 'Two cues stop promising protection', points: [
     'Nordic Curl now says what the trials found: in team sports it roughly halved hamstring strains when done consistently. Neck Bridges drops a line that promised safer moments under an opponent.',
+  ]},
+  '3.955': { headline: 'Long intervals rest longer', points: [
+    'Interval repeats of 4 minutes or more, like FTP 3×10 min and Hill Repeats 6×5 min, now rest 3 minutes instead of 90 seconds, so each one can be done at its target effort. Shorter intervals keep their 90 seconds.',
   ]},
 };
 
@@ -33609,7 +33612,10 @@ function parseEstimatedMinutes(ex, setCount){
     // v3.806 (BL-129): a rest written into the prescription is the one the timer
     // gives ("4×2 min (rest 1-2 min)": 2 min), so the estimate counts it too.
     const written = typeof writtenRestSeconds === 'function' ? writtenRestSeconds(setsStr) : null;
-    return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : 1);
+    // v3.955 (BL-201): long interval repeats rest what the timer gives them (3 min).
+    const longRest = written == null && typeof ex === 'object' && typeof restUnitKind === 'function' && typeof REST_BY_UNIT !== 'undefined'
+      && restUnitKind(ex) === 'intervalLong' ? REST_BY_UNIT.intervalLong.sec / 60 : null;
+    return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : longRest != null ? longRest : 1);
   }
   const timeMatch = setsStr.match(/(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*min/);
   if(timeMatch){
@@ -36102,7 +36108,13 @@ function restUnitKind(ex){
   if(/\brounds?\b/i.test(sets) || cat === 'punch' || cat === 'kick') return 'rounds';
   if((dist && c.hi <= 40) || (secs && c.hi <= 20 && (/sprint/i.test(name) || cat === 'cardio' || cat === 'jump'))) return 'sprint';
   if(secs && (cat === 'pull' || cat === 'push' || cat === 'shoulder')) return 'hold';
-  if(cat === 'cardio' || /sprint|interval|row|erg|run|bike|ski|swim/i.test(name)) return 'interval';
+  // v3.955 (BL-201, audit M5): repeats of 4 min or more (FTP 3×10 min, Hill Repeats
+  // 6×5 min) rest 3 min; about 2 min gave the best quality even on 4-min intervals
+  // (Seiler & Hetlelid 2005). One block of minutes isn't repeats.
+  if(cat === 'cardio' || /sprint|interval|row|erg|run|bike|ski|swim/i.test(name)){
+    const longRepeats = /^min/.test(c.unit) && c.lo >= 4 && (typeof parseSetCount !== 'function' || (parseSetCount(sets) || 0) >= 2);
+    return longRepeats ? 'intervalLong' : 'interval';
+  }
   return mobility ? 'mobility' : cardioRestKind(ex);
 }
 // v3.713 (BL-99): cardio that no unit rule placed never reads "Hypertrophy":
@@ -36148,6 +36160,7 @@ const REST_BY_UNIT = {
   sprint: {sec: 120, label: 'Sprints · near-full recovery'},
   hold: {sec: 120, label: 'Max holds · near-full recovery'},
   interval: {sec: 90, label: 'Intervals · partial recovery'},
+  intervalLong: {sec: 180, label: 'Long intervals · fuller recovery'}, // v3.955 (BL-201, audit M5)
   flow: {sec: 30, label: 'Flow · move on when ready'},
   multiplier: {sec: 60, label: 'Rounds of reps · short reset'},
   swimShort: {sec: 20, label: 'Swim repeats · short rest'},

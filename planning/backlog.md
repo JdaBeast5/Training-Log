@@ -10616,7 +10616,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-201: Long intervals get longer rest (audit M5)
+### BL-201: Long intervals get longer rest (audit M5) — **built (v3.955, PR #610)**
 - **Why:** FTP 3×10 min and Hill Repeats 6×5 min rest 90 s. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M5`.
 - **Change:** Interval rows of 4 min or more rest 180 s; shorter ones stay at 90 s.
 - **Acceptance criteria:**
