@@ -2311,3 +2311,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **ENG-19 merged (platestep-test #1):** the test site mirrors release-next; it refuses to run on github.io. The owner sets test.platestep.app as its custom domain.
 - **v3.958 BL-205 (PR #616, into release-next):** the Bodybuilding protein tip leads with the daily total (audit M9).
 - **v3.959 BL-206 (PR #617, into release-next, on #616):** Pause Squat says 'the bounce out of the bottom'; Leg Press cue 2 no longer repeats cue 1 (audit M10).
+- **v3.960 BL-207 (PR #PR, into release-next):** L-sits rest 120 s and Dragon Flag 90 s (not mobility); the leg curls rest as isolation (audit M11). Flagged: leg curls still show the compound RIR band.

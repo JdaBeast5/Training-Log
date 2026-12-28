@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.959';
+const APP_VERSION = '3.960';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11696,6 +11696,9 @@ const WHATS_NEW = {
   ]},
   '3.959': { headline: 'Clearer Pause Squat and Leg Press cues', points: [
     'Pause Squat now says the pause takes away the bounce out of the bottom, and Leg Press\'s second cue says to lower as deep as you can while your lower back stays on the pad, instead of repeating the first.',
+  ]},
+  '3.960': { headline: 'Truer rest for L-sits, Dragon Flag and leg curls', points: [
+    'L-sit holds now rest 2 minutes and Dragon Flag 90 seconds, as the hard efforts they are, instead of 45 seconds as mobility. Leg curls rest as single-joint moves (90 seconds, or 75 for higher reps) instead of 2 to 2½ minutes.',
   ]},
 };
 
@@ -33654,7 +33657,8 @@ function parseEstimatedMinutes(ex, setCount){
     const workMin = count * ((lo+hi)/2) * sides / 60;
     // v3.956 (BL-202): hangboard sets rest what the timer gives them (3 min).
     // The timer's own seconds, so a rest you set on the row and the clinical rest count too.
-    const hangRest = typeof ex === 'object' && typeof restUnitKind === 'function' && typeof getDefaultRestSeconds === 'function' && restUnitKind(ex) === 'hangboard' ? getDefaultRestSeconds(ex) / 60 : null;
+    const hangRest = typeof ex === 'object' && typeof restUnitKind === 'function' && typeof getDefaultRestSeconds === 'function'
+      && (restUnitKind(ex) === 'hangboard' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(ex.name || ''))) ? getDefaultRestSeconds(ex) / 60 : null; // v3.960 (BL-207): + the L-sits
     const restMin = Math.max(0, count-1) * (hangRest != null ? hangRest : 0.75); // ~45 sec between hold-based sets
     return workMin + restMin;
   }
@@ -35976,6 +35980,11 @@ const RIR_NO_LABEL_CATEGORIES = ['cardio', 'core', 'grapple']; // v3.785 (BL-123
 // v3.943 (BL-187, audit W4): Pike Push-up (and its elevated rung) is a compound,
 // head-down press filed under shoulder: never mobility rest, and kept 1–3 reps short.
 const PIKE_PRESS_NAME = /^(?:Elevated )?Pike Push-up$/;
+// v3.960 (BL-207, audit M11): two rest exceptions by name. Near-maximal core efforts filed
+// under core with no weight aren't mobility (the L-sits rest as max holds, Dragon Flag as a
+// set); the leg curls, filed under hinge, are isolation moves and rest as isolation.
+const HARD_CORE_NAME = /^(?:Tuck )?L-sit Hold$|^Dragon Flag$/;
+const ISOLATION_BY_NAME = /^(?:Seated |Sliding )?Leg Curl$/;
 const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop|Cossack Squat|Jefferson Curl/i; // v3.838 (BL-148): + the loaded mobility lifts
 // v3.815 (BL-139): a row's own effort target, {kind:'rpe'|'rir', min, max}
 // (RPE 5-10, RIR 0-5), as a label in BL-10's shape; null when absent or invalid.
@@ -36118,14 +36127,15 @@ function restUnitKind(ex){
   const unitKind = c && c.unit && NON_REP_UNITS.test(c.unit);
   // v3.785 (BL-123): a grappling drill resets briefly: timed rounds as rounds, rep drills as drills.
   if(cat === 'grapple') return unitKind ? 'rounds' : 'drill';
-  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight && !(typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name))) // v3.943 (BL-187)
+  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight && !(typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)) // v3.943 (BL-187)
+    && !(typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(name))) // v3.960 (BL-207)
     || (typeof EXERCISE_MOVE !== 'undefined' && EXERCISE_MOVE[name] === 'mobility');
   if(!unitKind) return mobility ? 'mobility' : cardioRestKind(ex);
   const secs = /^s|^sec/.test(c.unit), dist = /^(?:m|yds?|yards?)$/.test(c.unit);
   if(/jump rope/i.test(name)) return 'jumpRope';
   if(/\brounds?\b/i.test(sets) || cat === 'punch' || cat === 'kick') return 'rounds';
   if((dist && c.hi <= 40) || (secs && c.hi <= 20 && (/sprint/i.test(name) || cat === 'cardio' || cat === 'jump'))) return 'sprint';
-  if(secs && (cat === 'pull' || cat === 'push' || cat === 'shoulder')) return 'hold';
+  if(secs && (cat === 'pull' || cat === 'push' || cat === 'shoulder' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(name)))) return 'hold'; // v3.960 (BL-207): + the L-sits
   // v3.955 (BL-201, audit M5): repeats of 4 min or more (FTP 3×10 min, Hill Repeats
   // 6×5 min) rest 3 min; about 2 min gave the best quality even on 4-min intervals
   // (Seiler & Hetlelid 2005). One block of minutes isn't repeats.
@@ -36212,7 +36222,7 @@ function getDefaultRestSeconds(ex){
   if(unitKind === 'written') return writtenRestSeconds(ex.sets);
   if(unitKind) return REST_BY_UNIT[unitKind].sec;
   const info = ex && exerciseInfo[ex.name];
-  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category);
+  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category) && !(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(ex.name)); // v3.960 (BL-207)
   const tier = getRepRangeTier(ex && ex.sets);
   if(tier === 'strength') return 240; // 3-5 min range, using the midpoint
   // v3.556 (BL-14): rest above 60 s helps hypertrophy slightly, with no added
@@ -36230,7 +36240,7 @@ function getDefaultRestSeconds(ex){
 function getRestReasonLabel(ex){
   if(typeof rowRestSeconds === 'function' && rowRestSeconds(ex) != null) return 'Your rest'; // v3.815 (BL-139)
   const info = ex && exerciseInfo[ex.name];
-  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category);
+  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category) && !(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(ex.name)); // v3.960 (BL-207)
   const tier = getRepRangeTier(ex && ex.sets);
   let unitKind = typeof restUnitKind === 'function' ? restUnitKind(ex) : null;
   if(typeof clinicalRestKind === 'function') unitKind = clinicalRestKind(ex, unitKind); // v3.806 (BL-129)

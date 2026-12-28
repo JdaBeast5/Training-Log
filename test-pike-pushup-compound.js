@@ -23,8 +23,9 @@ const { test, run } = makeRunner('test-pike-pushup-compound.js');
 const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
 const MOVE = SRC.includes('const EXERCISE_MOVE =') ? [extractConst(SRC, 'EXERCISE_MOVE')] : [];
 const RIR_SITE = "  return COMPOUND_CATEGORIES.has(category) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(ex.name)) ? RIR_TARGETS.compound : RIR_TARGETS.isolation; // v3.943 (BL-187)\n";
-const REST_SITE = " && !(typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name))) // v3.943 (BL-187)\n";
-const without = src => src.replace(RIR_SITE, "  return COMPOUND_CATEGORIES.has(category) ? RIR_TARGETS.compound : RIR_TARGETS.isolation;\n").replace(REST_SITE, ")\n");
+// Re-anchored 2026-12-28 (v3.960, BL-207): the line now continues with the hard-core exemption.
+const REST_SITE = " && !(typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)) // v3.943 (BL-187)";
+const without = src => src.replace(RIR_SITE, "  return COMPOUND_CATEGORIES.has(category) ? RIR_TARGETS.compound : RIR_TARGETS.isolation;\n").replace(REST_SITE, '');
 
 const rows = (src) => runSandbox([INFO, ...MOVE,
   ...['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'WARMUP_ELIGIBLE_CATEGORIES', 'COMPOUND_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT',
