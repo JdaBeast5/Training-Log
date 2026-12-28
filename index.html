@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.965';
+const APP_VERSION = '3.966';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11714,6 +11714,9 @@ const WHATS_NEW = {
   ]},
   '3.965': { headline: 'Leg curls aim closer to failure', points: [
     'Leg Curl, Seated Leg Curl and Sliding Leg Curl now read "0–2 RIR" (stop 0–2 reps short), as other single-joint moves do, instead of the "1–3 RIR" for big compound lifts. Strength-range and clinical rows keep their own targets.',
+  ]},
+  '3.966': { headline: 'Truer time estimates for strength holds', points: [
+    'Days with strength holds, such as Front Lever Hold or Planche Lean, now estimate the 2-minute rest the timer gives between them, instead of 45 seconds. Yoga and stretch holds keep their short rest.',
   ]},
 };
 
@@ -33677,7 +33680,7 @@ function parseEstimatedMinutes(ex, setCount){
     // v3.956 (BL-202): hangboard sets rest what the timer gives them (3 min).
     // The timer's own seconds, so a rest you set on the row and the clinical rest count too.
     const hangRest = typeof ex === 'object' && typeof restUnitKind === 'function' && typeof getDefaultRestSeconds === 'function'
-      && (restUnitKind(ex) === 'hangboard' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(ex.name || ''))) ? getDefaultRestSeconds(ex) / 60 : null; // v3.960 (BL-207): + the L-sits
+      && (restUnitKind(ex) === 'hangboard' || restUnitKind(ex) === 'hold' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(ex.name || ''))) ? getDefaultRestSeconds(ex) / 60 : null; // v3.960 (BL-207): + the L-sits; v3.966 (BL-207c): + every max hold
     const restMin = Math.max(0, count-1) * (hangRest != null ? hangRest : 0.75); // ~45 sec between hold-based sets
     return workMin + restMin;
   }
