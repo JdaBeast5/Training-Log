@@ -4,7 +4,7 @@
 1. **ENG-19**, the test site at test.platestep.app. Built and merged (platestep-test PR #1): the mirror workflow, its tests, and a guard that stops the test copy on any github.io address. The owner sets the custom domain in that repo's Settings → Pages.
 2. **ENG-20**, the robot walk-through (`test-walkthrough.js`). Built (#614).
 3. **ENG-21**, quick undo. Built (#615).
-Then the audit queue resumes at BL-205. BL-203 is held: needs (a) auditor muscle mappings, and (b) is decided (owner: count no-weight sets in the weekly ledger only; revisit the volume adjustments once (a) lands).
+Then the audit queue resumes at BL-205. BL-203: (b) is built (v3.962, PR #621: no-weight sets count in the weekly ledger only); (a) is held for the auditor's muscle mappings, and then the owner revisits the volume adjustments.
 
 **The rest band reads as a timer (2026-12-08, against v3.794, `origin/Branch-1` d92b9f6).** The owner's screenshots: the bright band at the top of the rest cover didn't read as time running out. He chose to keep a countdown band that reads as one. One item, UX-112 (`needs-owner`: he picks option A, B or C; A is recommended), in a new section before "Tooling and docs". Renders are in `tools/design/rest-band/renders/`. It isn't a stored-data change.
 
@@ -10642,7 +10642,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-203: The muscle-sets ledger sees bodyweight work, or hides where it can't (audit M7) — **held (2026-12-28)**: the 'hide' option, gated on the active program, failed review (it hides real counted sets on Olympic, kettlebell and non-block custom programs, and flips with the program selected); needs (a) auditor muscle mappings for the bodyweight moves and (b) a decision on counting reps-only sets (ledger only, recommended, or also the volume adjustments)
+### BL-203: The muscle-sets ledger sees bodyweight work, or hides where it can't (audit M7) — **(b) built (v3.962, PR #621); (a) held** — earlier (2026-12-28): the 'hide' option, gated on the active program, failed review (it hides real counted sets on Olympic, kettlebell and non-block custom programs, and flips with the program selected); needs (a) auditor muscle mappings for the bodyweight moves and (b) a decision on counting reps-only sets (ledger only, recommended, or also the volume adjustments)
 - **Owner (2026-12-28, relayed):** (b) no-weight sets with reps or a hold count in the weekly ledger only; they don't feed muscleWeekVerdict or muscle-volume-adj. Follow-up: when (a), the ~48 EXERCISE_MUSCLES mappings from an auditor pass, lands, the coordinator brings the owner back the question of feeding the volume adjustments. (b) can be built after the safety items; it doesn't need (a) first.
 - **Why:** 47 programmed strength moves (Push-up, Chin-up, Split Squat…) and Back Squat have no `EXERCISE_MUSCLES` entry, and bodyweight sets never count. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M7`.
 - **Change:** Add the entries and count a bodyweight set when it has reps or a hold time; or hide the ledger on programs it doesn't cover. Decide by re-reading BL-20 when building.
@@ -11092,6 +11092,17 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, a test.
 - **Stored data:** none (read-only). It changes what History, PRs and volume show: sets already logged on those rows appear for the first time, so a PR or a volume adjustment can change. Worth one What's New line.
 - **Status:** ready (no stored-data change). Owner may want to know first that past sets will start to count (coordinator, 2026-12-27).
+
+### BL-214: Added rows keep their saved edits when custom or focus rows change (from #621 review)
+- **Why:** `renderWorkout` puts the added built-in rows (`keyByName`, BL-185/BL-191, v3.947) after the custom and focus rows, and `applyExOverrides` keys overrides by list position (`overrides[String(i)]`). Adding or deleting a custom exercise, or a body-goal focus row appearing or going, shifts every added row's index; the saved override then fails its name check and is dropped as stale. Example: remove Bodybuilding Day 2's Lateral Raise, then add a custom exercise to Day 2: the Lateral Raise comes back. Custom rows already shift the same way when focus rows change (pre-existing).
+- **Change:** key overrides for `keyByName` rows by name (as `slotIdOf` already does with `f-<slug>`), reading the old index-keyed override once when it still matches by name.
+- **Acceptance criteria:**
+  1. Removing an added row, then adding a custom row on that day, keeps it removed; the same for a changed set count and an order.
+  2. Overrides on the program's own rows are unchanged.
+- **Test plan:** jsdom with the real `renderWorkout`/`applyExOverrides` and stored overrides; sabotage: key by index again and criterion 1 fails.
+- **Files:** `index.html`, a test.
+- **Stored data:** likely yes (where an override is saved): needs the owner's Go and a backup reminder.
+- **Status:** needs-owner (stored data).
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).

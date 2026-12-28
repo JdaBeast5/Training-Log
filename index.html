@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.961';
+const APP_VERSION = '3.962';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11702,6 +11702,9 @@ const WHATS_NEW = {
   ]},
   '3.961': { headline: 'Mobility says what holding a stretch does', points: [
     'Mobility & Flexibility now says its holds improve your range, instead of claiming they change the tissue. Most of the gain from stretching comes from tolerating the stretch better.',
+  ]},
+  '3.962': { headline: 'Bodyweight sets count in sets per muscle', points: [
+    'Progress\'s "Sets per muscle this week" now counts sets logged with reps or a hold time and no weight, such as pull-ups and push-ups. The volume suggestions still count only sets with a weight.',
   ]},
 };
 
@@ -60767,7 +60770,10 @@ const EXERCISE_MUSCLES = {
 // neutral line says more isn't needed (alignment note, auditor N3).
 const LEDGER_FLOOR = 10, LEDGER_PLENTY = 20;
 // Fractional sets per muscle for the 7 days from weekStartKey. A set counts
-// when it has weight and reps (setCountOf, the same test the group rows use).
+// when it has weight and reps (as setCountOf), or no weight and more than 0
+// reps: a timed hold saves its seconds as reps. v3.962 (BL-203b, owner 2026-12-28: "tally only for now"): no-weight
+// sets count here only; the group rows, muscleWeekVerdict and the volume
+// adjustments keep setCountOf's weight-and-reps test.
 function computeWeeklyMuscleSets(corpus, weekStartKey){
   const start = new Date(weekStartKey + 'T00:00:00');
   const end = new Date(start); end.setDate(end.getDate() + 7);
@@ -60778,7 +60784,7 @@ function computeWeeklyMuscleSets(corpus, weekStartKey){
     for(const entry of log || []){
       const d = new Date(entry.date + 'T00:00:00');
       if(d < start || d >= end) continue;
-      const n = setCountOf(entry);
+      const n = (entry.sets || []).filter(s => s.weight != null ? s.reps != null : Number(s.reps) > 0).length; // v3.962 (BL-203b): weighted as setCountOf; no weight needs reps above 0
       if(!n) continue;
       for(const mu of m.p) out[mu] = (out[mu] || 0) + n;
       for(const mu of m.s) out[mu] = (out[mu] || 0) + 0.5 * n;
