@@ -78,7 +78,9 @@ const src2 = BL193_UNDO.reduce((s, [now, was, n]) => { if(s.split(now).length !=
 const src3 = src2.split('Heat can make you feel more flexible than usual; stay inside your normal range.').join('Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.')
   .split('Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.').join('Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.')
   .split('long, deep yin holds feel easier to push too far in full heat,').join('long, deep yin holds in full heat compound the risk to ligaments,');
-const src = src3.replace('so squat, press and pull get two sessions each; the hinge gets one. With two days,', 'so every pattern is trained twice a week. With two days,');
+// v3.961 (BL-208, audit M12): Mobility's overview, undone the same way (test-mobility-range.js covers it).
+const src4 = src3.replace('held long enough to improve your range, plus a full-body flow', 'held long enough to change tissue, plus a full-body flow');
+const src = src4.replace('so squat, press and pull get two sessions each; the hinge gets one. With two days,', 'so every pattern is trained twice a week. With two days,');
 const { test, run } = makeRunner('test-bodyweight-rebuild.js');
 
 const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(c => extractConst(src, c));
