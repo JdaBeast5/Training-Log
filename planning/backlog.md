@@ -10646,7 +10646,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none (derived view).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-204: Hot Yoga's caution is stated as a caution (audit M8) — **built (v3.957, PR #PR)**
+### BL-204: Hot Yoga's caution is stated as a caution (audit M8) — **built (v3.957, PR #613)**
 - **Why:** Two lines state a ligament-injury mechanism that a 2025 review didn't find. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M8`.
 - **Change:** "Heat can make you feel more flexible than usual; stay inside your normal range."
 - **Acceptance criteria:**
