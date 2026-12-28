@@ -1,9 +1,9 @@
 # Backlog
 
 **Safety work comes first (owner, 2026-12-28).** Test users are coming, and the owner: "I will soon have test users and I don't want them to have to tell me that a new update broke something or made something wrong". Build order, ahead of every other ready item:
-1. **ENG-19**, the test site at test.platestep.app. Built (the mirror workflow and its tests, in `JdaBeast5/platestep-test`); the first push to that empty repo and turning on Pages wait for the owner's approval in the builder session (auto mode blocked them).
-2. **ENG-20**, the robot walk-through (`test-walkthrough.js`).
-3. **ENG-21**, quick undo.
+1. **ENG-19**, the test site at test.platestep.app. Built and merged (platestep-test PR #1): the mirror workflow, its tests, and a guard that stops the test copy on any github.io address. The owner sets the custom domain in that repo's Settings → Pages.
+2. **ENG-20**, the robot walk-through (`test-walkthrough.js`). Built (#614).
+3. **ENG-21**, quick undo. Built (#615).
 Then the audit queue resumes at BL-205. BL-203 is held: needs (a) auditor muscle mappings, and (b) is decided (owner: count no-weight sets in the weekly ledger only; revisit the volume adjustments once (a) lands).
 
 **The rest band reads as a timer (2026-12-08, against v3.794, `origin/Branch-1` d92b9f6).** The owner's screenshots: the bright band at the top of the rest cover didn't read as time running out. He chose to keep a countdown band that reads as one. One item, UX-112 (`needs-owner`: he picks option A, B or C; A is recommended), in a new section before "Tooling and docs". Renders are in `tools/design/rest-band/renders/`. It isn't a stored-data change.
@@ -10663,7 +10663,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-205: Bodybuilding's protein tip leads with the daily total (audit M9)
+### BL-205: Bodybuilding's protein tip leads with the daily total (audit M9) — **built (v3.958, PR #616)**
 - **Why:** "4-5 protein-containing meals beats one huge dose". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M9`.
 - **Change:** "Spread protein over 3–5 meals; total daily protein matters most."
 - **Acceptance criteria:**
@@ -11104,7 +11104,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Depends:** none. **Status:** ready (no stored data). A hotfix only with the owner's yes (it covers the main button while the banner is up; a tap dismisses it).
 - **Built, v3.940 (PR #595):** the cause was a stale measure, not the climb: shown at launch, the banner was measured while the page's header was still 26px tall; it then collapsed, moving the cover (and Log set) up 48px without resizing it, and nothing measured again. `watchCelebrateCover` measures it again when `#upNext`, `#todayView`, `.wrap > header`, `#logDateBar` or `#appBannerRail` changes size (ResizeObserver, border-box) and once `document.fonts.ready`. Coordinator agreed it isn't hotfix-class (2026-12-27). Test: `test-celebrate-settles.js` (3).
 
-### ENG-19: A test site that mirrors the next release — M (owner, 2026-12-28)
+### ENG-19: A test site that mirrors the next release — M (owner, 2026-12-28) — **built (platestep-test PR #1, merged 2026-12-28)**
 - **Status:** needs-owner for setup (a new repo and one DNS record), then ready. **Priority: next**, ahead of the remaining audit items (owner, 2026-12-28: "Yes, build it next (Recommended)"). Test users are coming soon, and the owner doesn't want them to be the ones who find a broken update.
 - **Owner's picks (2026-12-28):**
   - It shows the next release: it mirrors `release-next`, updating within minutes of each merge there.
