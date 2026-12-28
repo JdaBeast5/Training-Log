@@ -74,7 +74,11 @@ const BL193_UNDO = [
 const src1 = BL192_UNDO.reduce((s, [now, was]) => { if(s.split(now).length !== 2) throw new Error('BL-192 undo anchor: ' + now.slice(0, 50)); return s.replace(now, was); }, src0);
 // v3.952 (BL-197, audit M1): the Strength 2-day overview's pattern count, undone here so the snapshot still guards the rest.
 const src2 = BL193_UNDO.reduce((s, [now, was, n]) => { if(s.split(now).length !== n + 1) throw new Error('BL-193 undo anchor: ' + now.slice(0, 50)); return s.split(now).join(was); }, src1);
-const src = src2.replace('so squat, press and pull get two sessions each; the hinge gets one. With two days,', 'so every pattern is trained twice a week. With two days,');
+// v3.957 (BL-204, audit M8): Hot Yoga's two notes, undone the same way (test-hot-yoga-caution.js covers them).
+const src3 = src2.split('Heat can make you feel more flexible than usual; stay inside your normal range.').join('Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.')
+  .split('Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.').join('Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.')
+  .split('long, deep yin holds feel easier to push too far in full heat,').join('long, deep yin holds in full heat compound the risk to ligaments,');
+const src = src3.replace('so squat, press and pull get two sessions each; the hinge gets one. With two days,', 'so every pattern is trained twice a week. With two days,');
 const { test, run } = makeRunner('test-bodyweight-rebuild.js');
 
 const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(c => extractConst(src, c));

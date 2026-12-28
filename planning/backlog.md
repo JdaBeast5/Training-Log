@@ -10636,7 +10636,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-203: The muscle-sets ledger sees bodyweight work, or hides where it can't (audit M7)
+### BL-203: The muscle-sets ledger sees bodyweight work, or hides where it can't (audit M7) — **held (2026-12-28)**: the 'hide' option, gated on the active program, failed review (it hides real counted sets on Olympic, kettlebell and non-block custom programs, and flips with the program selected); needs (a) auditor muscle mappings for the bodyweight moves and (b) a decision on counting reps-only sets (ledger only, recommended, or also the volume adjustments)
 - **Why:** 47 programmed strength moves (Push-up, Chin-up, Split Squat…) and Back Squat have no `EXERCISE_MUSCLES` entry, and bodyweight sets never count. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M7`.
 - **Change:** Add the entries and count a bodyweight set when it has reps or a hold time; or hide the ledger on programs it doesn't cover. Decide by re-reading BL-20 when building.
 - **Acceptance criteria:**
@@ -10646,7 +10646,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none (derived view).
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-204: Hot Yoga's caution is stated as a caution (audit M8)
+### BL-204: Hot Yoga's caution is stated as a caution (audit M8) — **built (v3.957, PR #613)**
 - **Why:** Two lines state a ligament-injury mechanism that a 2025 review didn't find. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M8`.
 - **Change:** "Heat can make you feel more flexible than usual; stay inside your normal range."
 - **Acceptance criteria:**
