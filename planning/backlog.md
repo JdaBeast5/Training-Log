@@ -1,5 +1,11 @@
 # Backlog
 
+**Safety work comes first (owner, 2026-12-28).** Test users are coming, and the owner: "I will soon have test users and I don't want them to have to tell me that a new update broke something or made something wrong". Build order, ahead of every other ready item:
+1. **ENG-19**, the test site at test.platestep.app. Built (the mirror workflow and its tests, in `JdaBeast5/platestep-test`); the first push to that empty repo and turning on Pages wait for the owner's approval in the builder session (auto mode blocked them).
+2. **ENG-20**, the robot walk-through (`test-walkthrough.js`).
+3. **ENG-21**, quick undo.
+Then the audit queue resumes at BL-205. BL-203 is held: needs (a) auditor muscle mappings, and (b) is decided (owner: count no-weight sets in the weekly ledger only; revisit the volume adjustments once (a) lands).
+
 **The rest band reads as a timer (2026-12-08, against v3.794, `origin/Branch-1` d92b9f6).** The owner's screenshots: the bright band at the top of the rest cover didn't read as time running out. He chose to keep a countdown band that reads as one. One item, UX-112 (`needs-owner`: he picks option A, B or C; A is recommended), in a new section before "Tooling and docs". Renders are in `tools/design/rest-band/renders/`. It isn't a stored-data change.
 
 **Clinical fixes and bring your own routine, part 2 (2026-12-13, against v3.798).**
@@ -10637,6 +10643,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
 ### BL-203: The muscle-sets ledger sees bodyweight work, or hides where it can't (audit M7) — **held (2026-12-28)**: the 'hide' option, gated on the active program, failed review (it hides real counted sets on Olympic, kettlebell and non-block custom programs, and flips with the program selected); needs (a) auditor muscle mappings for the bodyweight moves and (b) a decision on counting reps-only sets (ledger only, recommended, or also the volume adjustments)
+- **Owner (2026-12-28, relayed):** (b) no-weight sets with reps or a hold count in the weekly ledger only; they don't feed muscleWeekVerdict or muscle-volume-adj. Follow-up: when (a), the ~48 EXERCISE_MUSCLES mappings from an auditor pass, lands, the coordinator brings the owner back the question of feeding the volume adjustments. (b) can be built after the safety items; it doesn't need (a) first.
 - **Why:** 47 programmed strength moves (Push-up, Chin-up, Split Squat…) and Back Squat have no `EXERCISE_MUSCLES` entry, and bodyweight sets never count. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M7`.
 - **Change:** Add the entries and count a bodyweight set when it has reps or a hold time; or hide the ledger on programs it doesn't cover. Decide by re-reading BL-20 when building.
 - **Acceptance criteria:**
@@ -11113,7 +11120,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
 
-### ENG-20: A robot walk-through before every release — M (owner, 2026-12-28)
+### ENG-20: A robot walk-through before every release — M (owner, 2026-12-28) — **built (PR #PR)**
 - **Status:** ready. **Priority: next**, built while ENG-19 waits on its setup steps. Owner's pick: "Robot walk-through (Recommended)".
 - **Why:** test users are coming. The owner: "I don't want them to have to tell me that a new update broke something or made something wrong".
 - **What:** a Chromium script (Playwright, which is already installed) that drives the real app from a clean start, the way a person would:
