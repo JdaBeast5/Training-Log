@@ -10693,6 +10693,26 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
+### BL-207b: Leg curls read the isolation effort label — S (from BL-207 review)
+- **Why:** BL-207 (v3.960) rests Leg Curl, Seated Leg Curl and Sliding Leg Curl as isolation moves (`ISOLATION_BY_NAME`), but `targetRirLabel` still gives them the compound "1–3 RIR", because their category is hinge (`COMPOUND_CATEGORIES`). An isolation move takes "0–2 RIR" everywhere else in the app.
+- **Change:** in `targetRirLabel`, a row matching `ISOLATION_BY_NAME` takes `RIR_TARGETS.isolation` (strength-range and clinical rules still win). Check what follows the label, as BL-187's review did: the drop set cue, the cover's drop offer (isolation only, so leg curls would gain it) and the weekly volume ceiling (RPE 9 to 10).
+- **Acceptance criteria:**
+  1. The three leg curls read "0–2 RIR"; every other row's label is unchanged.
+- **Test plan:** sandbox over every row with the real `targetRirLabel`; sabotage: drop the name check.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (coordinator, 2026-12-28).
+
+### BL-207c: Timed holds' session estimate counts the timer's rest — S (from BL-207 review)
+- **Why:** `parseEstimatedMinutes`' seconds branch counts 45 s between holds, but the rest timer gives max holds (`REST_BY_UNIT.hold`, pull, push and shoulder holds such as Front Lever Hold 5×10s) 120 s. BL-202 and BL-207 fixed the hangboard rows and the L-sits; the other holds still estimate short. Older than v3.960.
+- **Change:** in that branch, read `getDefaultRestSeconds(ex)` for every row whose `restUnitKind` is `hold` (or for every timed row), so the estimate follows the timer.
+- **Acceptance criteria:**
+  1. A Front Lever Hold 5×10s estimate counts 4 rests of 2 min; yoga and stretch holds keep their short rest.
+- **Test plan:** the real `parseEstimatedMinutes` over every timed row; sabotage: drop the timer read.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (coordinator, 2026-12-28).
+
 ### BL-208: Mobility's overview promises range, not tissue change (audit M12) — **built (v3.961, PR #619)**
 - **Why:** "Held long enough to change tissue". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M12`.
 - **Change:** "Held long enough to improve your range". (The report also notes the d4 Nordic Curl 3×5-8 could start at 2×3-5, without proposing it as the fix; left out unless the owner asks.)
