@@ -56,28 +56,36 @@ async function app({scheme = 'dark', width = 402, height = 874, view = 'today', 
 // when nothing in the cover animates and the rest buttons and steppers hold still for three
 // frames. A loaded machine then can't measure a half-laid-out cover.
 async function tapToRest(page){
+  // What changes with every tap: the button, the warm-up or set label, the target and the state.
+  const sig = () => page.evaluate(() => ['upNextLog', 'upNextLabel', 'upNextTarget', 'upNextLift'].map(id => (document.getElementById(id) || {}).textContent).join('|') + '|' + document.getElementById('upNext').className);
   for(let k = 0; k < 8 && !(await page.evaluate(() => document.getElementById('upNext').classList.contains('is-resting'))); k++){
-    const before = await page.evaluate(() => document.getElementById('upNextLog').textContent + '|' + document.getElementById('upNext').className);
+    const before = await sig();
     await page.click('#upNextLog');
-    await page.waitForFunction(b => document.getElementById('upNextLog').textContent + '|' + document.getElementById('upNext').className !== b, before, {timeout: 5000}).catch(() => {});
+    await page.waitForFunction(b => ['upNextLog', 'upNextLabel', 'upNextTarget', 'upNextLift'].map(id => (document.getElementById(id) || {}).textContent).join('|') + '|' + document.getElementById('upNext').className !== b, before, {timeout: 10000})
+      .catch(() => { throw new Error('a tap on the cover changed nothing (step ' + (k + 1) + ')'); });
   }
   await page.waitForFunction(() => document.getElementById('upNext').classList.contains('is-resting'), null, {timeout: 5000});
   await coverSettled(page);
 }
+// Still for 300 ms of frames (nothing in the cover animating, the rest buttons, steppers and
+// Log button in place); a cover that never settles within 5 s fails rather than being measured.
 async function coverSettled(page){
-  await page.evaluate(() => new Promise(resolve => {
-    const ids = ['coverRestAdd', 'coverRestSkip', 'coverSteppers', 'upNextLog'];
-    const snap = () => ids.map(id => { const e = document.getElementById(id); if(!e) return ''; const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.left].map(Math.round).join(','); }).join(';');
-    let last = null, same = 0, frames = 0;
+  const ok = await page.evaluate(() => new Promise(resolve => {
+    const ids = ['coverRestAdd', 'coverRestSkip', 'coverSteppers', 'upNextLog', 'upNextCaution', 'upNextChips'];
+    const snap = () => ids.map(id => { const e = document.getElementById(id); if(!e) return ''; const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.left, r.height].map(Math.round).join(','); }).join(';');
+    let last = null, since = null; const start = document.timeline.currentTime;
     const tick = () => {
-      const s = snap(), moving = document.getElementById('upNext').getAnimations({subtree: true}).some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity);
-      same = (s === last && !moving) ? same + 1 : 0; last = s; frames++;
-      if(same >= 3 || frames > 600) resolve(); else requestAnimationFrame(tick);
+      const now = document.timeline.currentTime, s = snap();
+      const moving = document.getElementById('upNext').getAnimations({subtree: true}).some(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity);
+      if(s !== last || moving){ last = s; since = now; }
+      if(now - since >= 300) return resolve(true);
+      if(now - start > 5000) return resolve(false);
+      requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
   }));
+  if(!ok) throw new Error('the cover never held still for 300 ms');
 }
-
 // Logs the cover's set at width x height and reports what is under the centre
 // of each rest button (the button itself, or the tab bar over it).
 async function restingAt(width, height){

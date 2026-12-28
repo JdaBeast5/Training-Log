@@ -129,32 +129,35 @@ test('reduced motion: instant: no .view-enter, the outgoing view hidden at once'
 
 test('v3.890 (Chromium): after a tab tap no animation is left by 200 ms, the new view is visible on its first frame, and a second visit runs no card animation', async (assert)=>{
   const r = await app({motion: 'no-preference'}, async page => {
-    // ENG-17 (2026-12-28): the 200 ms budget is measured from the tap's own frame, by each
-    // animation's own timing (delay plus duration), not by a wall clock a busy machine delays.
-    // Every animation on the view at its first frame, and any its render starts just after,
-    // must end within 200 ms of its own start, and nothing may still be running after them.
+    // ENG-17 (2026-12-28): the 200 ms budget is measured from the tap's own frame (timeline
+    // time, not a wall clock a busy machine delays). Every frame from the tap until 200 ms have
+    // passed and everything has stopped, each animation on the view is recorded; one that
+    // plays out must end within 200 ms of the tap frame. An infinite one, or one still running
+    // after 3 s, is left. One the render cancels (its row rebuilt) doesn't run; its
+    // replacement is recorded and judged.
     const tap = async (id, view) => page.evaluate(async ([id, view]) => {
       document.getElementById(id).click();
       await new Promise(r => requestAnimationFrame(() => r()));
+      const t0 = document.timeline.currentTime;
       const v = document.getElementById(view), firstOpacity = Number(getComputedStyle(v).opacity), shown = getComputedStyle(v).display !== 'none';
       const mine = a => a.effect && a.effect.target && (a.effect.target === v || v.contains(a.effect.target));
       const atFirst = document.getAnimations().filter(a => mine(a) && a.playState !== 'finished');
-      const longer = a => !(a.effect.getComputedTiming().endTime <= 200);
       const cardAnims = atFirst.filter(a => a.animationName === 'cardRise' && a.effect.target.matches('.card'));
       const viewAnims = document.getAnimations().filter(a => a.effect && a.effect.target === v).map(a => a.animationName);
-      await Promise.all(atFirst.map(a => a.finished.catch(() => {})));
-      // One the render cancels, or whose element it replaces (Food rebuilds its rows), isn't left running.
-      const playedOut = a => a.playState === 'finished' && a.effect.target.isConnected;
-      const over = atFirst.filter(a => playedOut(a) && longer(a));
-      // Animations the switch's render started a little after the first frame (a row's rise)
-      // are held to the same 200 ms of their own; once they're done, nothing may still run.
-      const later = document.getAnimations().filter(a => mine(a) && a.playState === 'running' && !atFirst.includes(a));
-      await Promise.all(later.map(a => a.finished.catch(() => {})));
-      const lateOver = later.filter(a => playedOut(a) && longer(a));
-      await new Promise(r => requestAnimationFrame(() => r()));
-      const still = document.getAnimations().filter(a => mine(a) && a.playState === 'running' && !atFirst.includes(a) && !later.includes(a));
-      const left = [...over, ...lateOver, ...still];
-      return {shown, firstOpacity, left: left.map(a => a.animationName || a.constructor.name), cardAnims: cardAnims.length, viewAnims};
+      const seen = new Set(atFirst), left = new Set();
+      for(;;){
+        for(const a of document.getAnimations()) if(mine(a) && a.playState === 'running') seen.add(a);
+        const now = document.timeline.currentTime;
+        for(const a of seen){
+          if(a.effect.getComputedTiming().iterations === Infinity) left.add(a);
+          else if(a.playState === 'finished' && a.effect.target.isConnected && a.startTime != null && (a.startTime - t0) + a.effect.getComputedTiming().endTime > 200 + 1) left.add(a);
+        }
+        const running = [...seen].filter(a => a.playState === 'running' && !left.has(a));
+        if(now - t0 >= 200 && !running.length) break;
+        if(now - t0 > 3000){ running.forEach(a => left.add(a)); break; }
+        await new Promise(r => requestAnimationFrame(() => r()));
+      }
+      return {shown, firstOpacity, left: [...left].map(a => a.animationName || a.constructor.name), cardAnims: cardAnims.length, viewAnims};
     }, [id, view]);
     await page.evaluate(async () => { await addFoodToLog({name: 'Apple', cal: 95, pro: 0, carb: 25, fat: 0}); }); // a row Food rebuilds on each visit
     // The row is in and no longer new: buildSwipeItem lets a row rise until it has been seen
