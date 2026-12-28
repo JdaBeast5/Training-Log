@@ -95,7 +95,7 @@ async function pushA(bodyGoal, transform, customName = 'Cable Fly', probe = null
       const locs = ((await getExerciseLocationIndex())[canonicalExName('Lateral Raise')] || []).filter(l => l.program === 'bodybuilding' && l.dayId === 'd1').map(exKeyForLocation);
       const parsedName = k => { const x = parseExKey(k); return x ? x.exDef.name + ' @' + x.dayName : null; };
       const parse = {legCurl: parsedName('ex:bodybuilding:d7:f-seated-leg-curl'), inclineCurl4: parsedName('ex:bodybuilding:d4:f-incline-db-curl'),
-        lateral: parsedName('ex:bodybuilding:d1:f-lateral-raise'), numericAtAdded: parseExKey('ex:bodybuilding:v6:d1:' + day.exercises.indexOf(added)), addedIdx: day.exercises.indexOf(added), glute: parseExKey('ex:bodybuilding:d1:f-hip-thrust')};
+        lateral: parsedName('ex:bodybuilding:d1:f-lateral-raise'), numericAtAdded: parseExKey('ex:bodybuilding:v6:d1:' + day.exercises.indexOf(added)), addedIdx: day.exercises.indexOf(added), glute: (p => p && {named: p.named, exDef: p.exDef})(parseExKey('ex:bodybuilding:d1:f-hip-thrust'))};
       return {rows, customAt, authored, oldFocusNames: oldFocus.map(e => e.name), keys, addedLog, editor, parse, locs, same: dump() === before};
     }, [bodyGoal, customName]);
     return {...r, errors};
@@ -136,7 +136,7 @@ test('review fixes: the editor\'s program defaults, a custom row of the same nam
   assert.ok(r.locs.includes('ex:bodybuilding:d1:f-lateral-raise'), 'the location index lists the name key: ' + r.locs);
   assert.strictEqual(r.locs.filter(k => k === 'ex:bodybuilding:d1:f-lateral-raise').length, 1, 'once');
   assert.ok(!r.locs.includes('ex:bodybuilding:v6:d1:' + r.parse.addedIdx) && !r.locs.includes('ex:bodybuilding:v7:d1:' + r.parse.addedIdx), 'no dead numeric key at the added row: ' + r.locs);
-  assert.deepStrictEqual(r.parse, {legCurl: 'Seated Leg Curl @Day 7', inclineCurl4: 'Incline DB Curl @Day 4', lateral: 'Lateral Raise @Day 1', numericAtAdded: null, addedIdx: r.parse.addedIdx, glute: null},
+  assert.deepStrictEqual(r.parse, {legCurl: 'Seated Leg Curl @Day 7', inclineCurl4: 'Incline DB Curl @Day 4', lateral: 'Lateral Raise @Day 1', numericAtAdded: null, addedIdx: r.parse.addedIdx, glute: {named: 'f-hip-thrust', exDef: null} /* v3.963 (BL-213): a focus key no added row names is a named slot, which readExCorpus names (test-named-slot-corpus.js) */},
     'name keys of added rows reach History (a 4-day one from the 6-day layout too); a numeric key never names an added row; other focus keys are as before');
   const dup = await pushA('', null, 'Lateral Raise');
   assert.deepStrictEqual(dup.rows.filter(x => x.name === 'Lateral Raise').map(x => x.sets), ['5×5'], 'your own Lateral Raise, edited, and no second one');
