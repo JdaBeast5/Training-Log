@@ -10663,7 +10663,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-205: Bodybuilding's protein tip leads with the daily total (audit M9) — **built (v3.958, PR #PR)**
+### BL-205: Bodybuilding's protein tip leads with the daily total (audit M9) — **built (v3.958, PR #616)**
 - **Why:** "4-5 protein-containing meals beats one huge dose". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M9`.
 - **Change:** "Spread protein over 3–5 meals; total daily protein matters most."
 - **Acceptance criteria:**

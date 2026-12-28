@@ -2309,4 +2309,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **ENG-20 (PR #614, on #613):** `test-walkthrough.js`, the robot walk-through, runs in check.sh (about 20 s). It must pass on release-next's head before a release PR is offered (§4b).
 - **ENG-21 (PR #615):** the quick-undo procedure is in automation.md §4b, rehearsed on a scratch branch (3.938 back to 3.936: only the version lines and one What's New entry differ; check.sh green). test-footer-contrast accepts a three-part version (hotfix and undo stamps).
 - **ENG-19 merged (platestep-test #1):** the test site mirrors release-next; it refuses to run on github.io. The owner sets test.platestep.app as its custom domain.
-- **v3.958 BL-205 (PR #PR, into release-next):** the Bodybuilding protein tip leads with the daily total (audit M9).
+- **v3.958 BL-205 (PR #616, into release-next):** the Bodybuilding protein tip leads with the daily total (audit M9).
