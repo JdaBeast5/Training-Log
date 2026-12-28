@@ -11120,7 +11120,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
 
-### ENG-20: A robot walk-through before every release — M (owner, 2026-12-28) — **built (PR #PR)**
+### ENG-20: A robot walk-through before every release — M (owner, 2026-12-28) — **built (PR #614)**
 - **Status:** ready. **Priority: next**, built while ENG-19 waits on its setup steps. Owner's pick: "Robot walk-through (Recommended)".
 - **Why:** test users are coming. The owner: "I don't want them to have to tell me that a new update broke something or made something wrong".
 - **What:** a Chromium script (Playwright, which is already installed) that drives the real app from a clean start, the way a person would:
