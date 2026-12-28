@@ -10606,7 +10606,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** **moves a row (history key)**, unless the append option is chosen.
 - **Status:** needs-owner: the owner's own "Go" in the builder session, after a backup reminder.
 
-### BL-200: Cues that promise protection are reworded (audit M4) — **built (v3.954, PR #PR)**
+### BL-200: Cues that promise protection are reworded (audit M4) — **built (v3.954, PR #609)**
 - **Why:** Nordic Curl's "one of the best … injury-prevention exercises" and Neck Bridges' "makes those moments safer". Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M4`.
 - **Change:** The report's Nordic line (van Dyk 2019); drop the Neck Bridges line.
 - **Acceptance criteria:**
