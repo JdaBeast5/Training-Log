@@ -10673,7 +10673,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-206: Pause Squat and Leg Press cues (audit M10) — **built (v3.959, PR #PR)**
+### BL-206: Pause Squat and Leg Press cues (audit M10) — **built (v3.959, PR #617)**
 - **Why:** Pause Squat says "stretch-reflex crutch"; Leg Press cues 1 and 2 repeat each other. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M10`.
 - **Change:** "The bounce out of the bottom"; Leg Press cue 2: "Lower as deep as you can while your lower back stays on the pad."
 - **Acceptance criteria:**
