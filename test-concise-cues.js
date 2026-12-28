@@ -57,10 +57,11 @@ function cues(){
 // 2026-12-08 (v3.790): + Care's four other swaps, 3 cues each (358 -> 362, 1084 -> 1096).
 // 2026-12-14 (v3.816, BL-143): + the 18 common lifts imported routines name, 3 cues each (362 -> 380, 1096 -> 1150).
 // 2026-12-20 (v3.838, BL-148): + 15 kettlebell and loaded-mobility entries, 3 cues each (380 -> 395, 1150 -> 1195); Swing and Goblet Squat rewritten, still 3 each.
-test('REAL data: no cue was dropped — 395 exercises, 1195 cues', (assert)=>{
+// 2026-12-27 (v3.954, BL-200, audit M4): Neck Bridges drops its safety-promise cue, 4 to 3 (395, 1195 -> 1194).
+test('REAL data: no cue was dropped — 395 exercises, 1194 cues', (assert)=>{
   const c = cues();
   assert.strictEqual(Object.keys(c).length, 395);
-  assert.strictEqual(Object.values(c).flat().length, 1195);
+  assert.strictEqual(Object.values(c).flat().length, 1194);
 });
 
 // v3.812 (BL-136): the owner's approved pelvic-floor cue (31 words) keeps its
