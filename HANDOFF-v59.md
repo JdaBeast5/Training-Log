@@ -2302,3 +2302,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.953 BL-198 (PR #608, into release-next):** Strength 5/6/7-day Upper · Hypertrophy (d4) gain Cable Fly and Overhead Triceps Extension as keyByName rows (audit M2); no storage writes.
 - **v3.954 BL-200 (PR #609, into release-next, on #608):** Nordic Curl cites the team-sport trial result instead of 'one of the best injury-prevention exercises'; Neck Bridges drops its safety-promise cue (audit M4).
 - **v3.955 BL-201 (PR #610, into release-next, on #609):** interval repeats of 4 min or more rest 180 s (REST_BY_UNIT.intervalLong; audit M5); shorter repeats keep 90 s.
+- **v3.956 BL-202 (PR #PR, into release-next):** Hangboard Max Hang and Repeaters rest 180 s (REST_BY_UNIT.hangboard; audit M6); the estimate counts the same.
