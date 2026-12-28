@@ -217,6 +217,21 @@ The owner: "I don't think users would appreciate having to get a bunch of update
   - A branch `claude/hotfix-<id>` from `Branch-1`, with a PR into `Branch-1`.
   - It takes the live version plus `.1` (for example 3.936.1 when `Branch-1` is at 3.936; `compareVersions` orders it below 3.937). It doesn't take a number above `release-next`'s: users who got the hotfix would store that as last seen and never see the bundle's notes.
   - Once it merges, `Branch-1` is merged into `release-next`. Version lines keep `release-next`'s higher version, and both What's New entries stay.
+- **Quick undo (ENG-21; owner's pick, 2026-12-28: "Quick undo (Recommended)").** If a release breaks something, the previous release goes back within minutes, as a hotfix: it needs the owner's yes and his merge.
+  - **Only when it's safe.** The broken release says **Undo-safe: yes** (no `SCHEMA_VERSION` bump, no changed stored shape), and so does every hotfix merged after it: the undo drops those too, and older code must never read newer data. Otherwise, fix forward with an ordinary hotfix.
+  - **The undo PR:** `claude/hotfix-undo-<live version>` from `Branch-1`, a PR into `Branch-1`. `P` is the previous release: the first parent of the broken release's merge commit on `Branch-1`. Only the app's shipped files and its tests go back (never `planning/`, `PRODUCT.md`, the handoffs, `.claude/`, `tools/`, `package*.json` or the Capacitor files), and renames count as a delete plus an add:
+    ```
+    git switch -c claude/hotfix-undo-<live> origin/Branch-1
+    P=$(git rev-parse <release merge commit>^1)
+    APP=":(glob)*.html sw.js manifest.json icon.svg :(glob)*.png :(glob)fonts/** :(glob)content-*.js :(glob)test-* testHelpers.js check.sh"   # root files only
+    git checkout $P -- $(git diff --no-renames --name-only --diff-filter=MD $P HEAD -- $APP)
+    git rm $(git diff --no-renames --name-only --diff-filter=A $P HEAD -- $APP)   # files the bad release added, if any
+    git checkout HEAD -- test-footer-contrast.js   # until P has ENG-21's version-stamp pattern
+    ```
+    Then add a part to the version: `APP_VERSION` and sw.js `VERSION` become the live version plus `.1`, or, when the live version is already a hotfix (3.957.1), its last part plus one (3.957.2). It sorts below the next release, as any hotfix does. Add one `WHATS_NEW` entry for it: "We put back the version before the last update while we fix a problem in it. Your logs and settings are unchanged."
+  - **Check:** `git diff --no-renames $P -- $APP` shows only the two version lines, that entry and (until P has it) the footer test's pattern; `check.sh` passes, which includes the robot walk-through (ENG-20).
+  - **After it merges,** `release-next` keeps its own tree: `git merge -s ours origin/Branch-1` on a `claude/hotfix-undo-<live>-catchup` branch, then a PR into `release-next`; `git diff <release-next before> HEAD` must be empty. A plain merge would carry the undo into `release-next` and drop the release's work there. The broken items are fixed forward on `release-next`.
+  - **Rehearsed 2026-12-28** on a scratch branch (not pushed): undoing 3.938 to 3.936 (`b6c21d4^1`) gave exactly that diff and a green `check.sh`, once the footer test accepted the extra version part.
 - **Read `Branch-1` as `release-next` in §1 to §6.** That covers every PR base, catch-up merge, baseline checkout and "Branch-1 has moved" check. The exceptions are this section's release and hotfix PRs.
 - **Nothing else goes straight to `Branch-1`.** Never push to `release-next` either: it changes only through PRs, like `Branch-1`.
 
