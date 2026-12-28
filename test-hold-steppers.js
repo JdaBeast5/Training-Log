@@ -49,7 +49,7 @@ async function withApp(program, fn){
     await page.clock.install({time: Date.parse('2026-11-03T14:00:00Z')});
     await page.goto(origin + '/index.html', {waitUntil: 'load'});
     await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
-    await page.waitForTimeout(300);
+    await page.waitForFunction(() => document.querySelectorAll('#exerciseList .set-row .ex-weight').length > 0, null, {timeout: 10000}); // ENG-17: the day's rows are in
     await page.evaluate(() => document.querySelectorAll('.sub-modal-overlay.active').forEach(o => o.classList.remove('active')));
     await fn(page, errors);
     return errors;
@@ -71,7 +71,9 @@ async function hold(page, sel, ms, {leaveAt} = {}){
   await page.locator(sel).hover(); // waits until the button is stable (the sheet slides in)
   const box = await page.locator(sel).boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 50); // a moment ahead, never in the past
+  // ENG-17 (2026-12-28): pause far enough ahead that a loaded machine can't overtake it (50 ms
+  // ahead could already be in the past by the time pauseAt ran, which Playwright refuses).
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 2000);
   await page.mouse.down();
   if(leaveAt != null){
     await page.clock.runFor(leaveAt);
@@ -175,7 +177,7 @@ test('with owned bells, a hold stops at your heaviest one (a tap still steps pas
 test('the cover\'s rest-screen steppers hold too, and nothing is stored while stepping', async (assert)=>{
   await withApp('strength', async page => {
     await page.evaluate(() => startRestTimer(120));
-    await page.waitForTimeout(200);
+    await page.waitForSelector('#coverRest .cover-step[data-field="reps"] button[data-step="1"]', {state: 'visible', timeout: 10000}); // ENG-17: the rest steppers are up
     const before = await page.evaluate(() => [document.getElementById('upNextReps').value, JSON.stringify(Object.entries(localStorage).filter(([k]) => !k.startsWith('diag:')).sort())]);
     assert.ok(before[0] !== '', 'anchor: the cover has reps (' + before[0] + ')');
     await hold(page, '#coverRest .cover-step[data-field="reps"] button[data-step="1"]', 1000);
