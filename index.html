@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.952';
+const APP_VERSION = '3.953';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11675,6 +11675,9 @@ const WHATS_NEW = {
   ]},
   '3.952': { headline: 'The Strength 2-day overview counts its patterns', points: [
     'The 2-day Strength & Size overview now says squat, press and pull get two sessions each and the hinge gets one, instead of every pattern twice.',
+  ]},
+  '3.953': { headline: 'Strength 5- to 7-day keep their chest and triceps work', points: [
+    'On the 5-, 6- and 7-day Strength & Size plans, Upper · Hypertrophy now ends with Cable Fly and Overhead Triceps Extension, as the default plan does, so chest work no longer drops when you add a training day. They come after any exercises you added yourself.',
   ]},
 };
 
@@ -22825,6 +22828,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Pull-ups (or assisted)', sets:'3×AMRAP'},
             {name:'Lateral Raise', sets:'3×12-15', superTag:'Superset with next'},
             {name:'Face Pull', sets:'3×15'},
+            {name:'Cable Fly', sets:'2×12-15', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
+            {name:'Overhead Triceps Extension', sets:'3×10-12', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~55 min',
@@ -22882,6 +22887,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Pull-ups (or assisted)', sets:'3×AMRAP'},
             {name:'Lateral Raise', sets:'3×12-15', superTag:'Superset with next'},
             {name:'Face Pull', sets:'3×15'},
+            {name:'Cable Fly', sets:'2×12-15', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
+            {name:'Overhead Triceps Extension', sets:'3×10-12', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~55 min',
@@ -22946,6 +22953,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Pull-ups (or assisted)', sets:'3×AMRAP'},
             {name:'Lateral Raise', sets:'3×12-15', superTag:'Superset with next'},
             {name:'Face Pull', sets:'3×15'},
+            {name:'Cable Fly', sets:'2×12-15', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
+            {name:'Overhead Triceps Extension', sets:'3×10-12', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~55 min',

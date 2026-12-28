@@ -10584,7 +10584,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-198: Strength 5/6/7-day keep the 4-day plan's BL-39 appends (audit M2)
+### BL-198: Strength 5/6/7-day keep the 4-day plan's BL-39 appends (audit M2) — **built (v3.953, PR #608)**
 - **Why:** Upper · Hypertrophy on the 5/6/7-day variants lacks Cable Fly and Overhead Triceps Extension, so chest drops to 8 sets. Full evidence: `planning/reviews/exercise-audit-2026-12-24.md M2`.
 - **Change:** Append Cable Fly 2×12-15 and Overhead Triceps Extension 3×10-12 to d4 of each.
 - **Acceptance criteria:**

@@ -17,9 +17,9 @@ const vm = require('vm');
 const crypto = require('crypto');
 const { exKeyChunks, readIndexSource, extractFunction, extractConst, runSandbox, runJsdom, makeRunner } = require('./testHelpers.js');
 
-// v3.947 (BL-185, BL-191): the snapshots predate the Bodybuilding appended rows (6/7-day and 4-day); those rows are taken out here so the
+// v3.947 (BL-185, BL-191), v3.953 (BL-198): the snapshots predate the appended Bodybuilding and Strength rows (6/7-day and 4-day); those rows are taken out here so the
 // snapshot still guards everything else (BL-185's own test covers them).
-const src = readIndexSource().replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.947 \(BL-1(?:85|91)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
+const src = readIndexSource().replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.9(?:47|53) \(BL-1(?:85|91|98)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
 const { test, run } = makeRunner('test-bodybuilding-upper-detail.js');
 const DATA = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'EXERCISE_MUSCLES'].map(c => extractConst(src, c));
 const data = body => runSandbox([...DATA, extractFunction(src, 'parseSetCount')], body)[0];
