@@ -11140,7 +11140,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only).
 - **Status:** ready.
 
-### BL-218: Long interval repeats' estimate follows the timer (from #635 review)
+### BL-218: Long interval repeats' estimate follows the timer (from #635 review) — **built (v3.969, PR #636)**
 - **Why:** `parseEstimatedMinutes`' rounds branch counts `REST_BY_UNIT.intervalLong` (3 min) between long repeats (BL-201), not `getDefaultRestSeconds(ex)`, so a rest set on the row (`rowRestSeconds`, BL-139) or a clinical rest isn't counted. A custom 6×5 min row with a 60 s rest estimates 15 min of rest instead of 5. The seconds branch already reads the timer (BL-202, BL-207, BL-207c).
 - **Change:** read `getDefaultRestSeconds(ex) / 60` when `restUnitKind(ex) === 'intervalLong'`.
 - **Acceptance criteria:**
