@@ -11331,7 +11331,7 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
   - **Sabotage:** removing the guard fails each case.
 - **Depends:** none. **Render first:** no. **Status:** ready. No stored data.
 
-### UX-145: If 100lvh can't be trusted, fall back safely — S
+### UX-145: If 100lvh can't be trusted, fall back safely — S — **built (v3.973, PR #641)**
 - **Corrected 2026-12-29, before any build:** the first version bounded `100lvh` by `window.screen`. The owner's Diagnostics readout (v3.910, open sideways) is "951×587 @3x · screen 461×678 · orientation landscape-secondary". So on the Duo, `window.screen` reports the folded outer screen even when the phone is open, and that version would have marked every open session untrusted. Nothing here uses `window.screen`.
 - **Problem:** the foldable fixes (UX-130's fold at 50lvh, UX-136's bar and overlays anchored to 100lvh, both standalone only) rely on `100lvh` being the glass's height. Under the WebKit bugs above, it can be wrong for a session. The fold line and the tab bar would then sit in the wrong place until a relaunch.
 - **Spec:**
