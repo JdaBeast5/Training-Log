@@ -8949,7 +8949,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.975';
+const APP_VERSION = '3.976';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11742,6 +11742,9 @@ const WHATS_NEW = {
   ]},
   '3.975': { headline: 'Steadier video form checks on iPhone', points: [
     'Coach\'s video form check reads frames more reliably on iPhone, and its first frame comes from the right moment. If the phone blocks video playback, as Low Power Mode can, it now says so and asks you to turn Low Power Mode off, instead of getting stuck on frame 1.',
+  ]},
+  '3.976': { headline: 'Powerlifting 3-day volume days stay volume days', points: [
+    'On the 3-day Powerlifting plan, Day 3\'s Deadlift and Day 5\'s Squat stay lighter volume work after you edit their sets, instead of turning back into a heavy top single two days before the heavy day.',
   ]},
 };
 
@@ -23688,7 +23691,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d3: { label:'Day 3', sub:'Bench Heavy + Deadlift Volume', plate:'p-blue', plateNum:'20', duration:'~60 min',
           exercises:[
             {name:'Bench Press', sets:'5×5'},
-            {name:'Deadlift', sets:'3×3 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
+            {name:'Deadlift', sets:'3×3 (about 75%)', volumeRow:true}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Barbell Row', sets:'4×6-8'},
             {name:'Triceps Pushdown', sets:'3×10-12'},
           ]
@@ -23698,7 +23701,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d5: { label:'Day 5', sub:'Deadlift Heavy + Squat Volume', plate:'p-yellow', plateNum:'15', duration:'~65 min',
           exercises:[
             {name:'Deadlift', sets:'5×3'},
-            {name:'Squat', sets:'3×5 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
+            {name:'Squat', sets:'3×5 (about 75%)', volumeRow:true}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Romanian Deadlift', sets:'3×8'},
             {name:'Hanging Leg Raise', sets:'3×10-12'},
           ]
@@ -35365,7 +35368,9 @@ const TOP_SINGLE_WEEKLY_CAP = 1.05; // one mis-rated single can't lift next week
 // at most one single (Deadlift was getting an RPE-8 single on d3 and again 48 h later on d5).
 const VOLUME_ROW_NOTE = /\(about \d+%\)\s*$/;
 const VOLUME_ROW_RPE_CAP = 7;
-function isVolumeRow(ex){ return !!(ex && VOLUME_ROW_NOTE.test(ex.sets || '')); }
+// v3.976 (BL-222): the authored rows carry volumeRow:true, which an edited prescription
+// (an override replaces ex.sets, "3×4") keeps; the note still marks a row written with it.
+function isVolumeRow(ex){ return !!(ex && (ex.volumeRow === true || VOLUME_ROW_NOTE.test(ex.sets || ''))); }
 function isTopSingleRow(ex, program){
   if(program !== 'powerlifting' || typeof loadSuggestionMode === 'undefined' || loadSuggestionMode !== 'rpe') return false;
   if(!ex || !TOP_SINGLE_LIFTS.includes(ex.name) || ex.isCustom || ex.isBodyGoalFocus || ex.__isSubbed) return false;
