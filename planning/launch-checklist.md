@@ -391,3 +391,83 @@ Why this date (the reasoning he approved):
   - 13 backlog items still say "shipped … awaiting merge" though they're merged: BL-82, BL-83, UX-66 to UX-73, UX-67, UX-69 and BL-87. UX-09b says "ready" but shipped in v3.599. BIZ-11 still reads `needs-owner`, though BIZ-27 and C superseded it.
   - None of these affects the loop, because none reads `ready` for unbuilt work. The builder's next record step, or a planning PR, should tidy them.
 - **The longer promise:** the research-based sentence is longer than the old one. BIZ-35's PR checks the first screen at 320 and 402 px.
+
+---
+
+## Re-date proposal (2026-12-29)
+
+**Why:** the owner picked "Propose new dates (Recommended)" on 2026-12-29. No tester has started, so neither the 14 Dec start (§4) nor the 21 Dec start (§2, decision 9) happened, and four weeks of testing can no longer end before Tue 19 Jan. Written by the project-manager against `release-next` at v3.965, with `Branch-1` (live) at v3.938. **Every date below is proposed, needs owner.** Nothing above this section is changed. Once the owner answers, one planning PR carries the chosen dates into `soft-launch.md`, `roadmap.md` (Phase 5), `pitch.md` (Owner's answers) and `marketing.md`.
+
+### 1. The dated steps today, and what slipped
+
+| Step | Date in the files | Where | Status in the files | Slipped? |
+|---|---|---|---|---|
+| Soft-launch invites | Wed 9 Dec | `soft-launch.md` §2 | not sent | **yes** |
+| Testers install | Sat 12 – Sun 13 Dec | `soft-launch.md` §2 | not started | **yes** |
+| Soft-launch start, week 1 | Mon 14 Dec, 4 weeks (§4, `soft-launch.md` title and §2); replaced by **Mon 21 Dec, 3 weeks to Sun 10 Jan** (§2, decision 9, owner 2026-12-13) | here, `soft-launch.md`, `roadmap.md` | "Planned, not started" | **yes**, both |
+| Clinician's review | **Fri 8 Jan 2027** | `backlog.md` BIZ-36 status; `roadmap.md` 97y0 | booked (BIZ-36 dropped on that basis, 2026-12-22); BL-129 to BL-137 and BL-209 done | no |
+| Second clinical reviewer (Prenatal, Postpartum, Hypertension, Diabetes, Obesity, Bariatric) | none | §2, decision 12 | being sought | not dated |
+| Exit review | Mon 11 Jan | `soft-launch.md` §2, §4 | not reached | **yes** (no test to review) |
+| Go/no-go; last stop-ship fix | Tue 12 Jan; Fri 15 Jan | `soft-launch.md` §2 | not reached | **yes** |
+| Public web launch | **Tue 19 Jan 2027** | At a glance, §5; `roadmap.md` Phase 5; `pitch.md` | approved 2026-11-30 | **yes**: needs the soft launch first, and the public-copy gate isn't met (§3 below) |
+| Plus on sale | March 2027, exact day open (O-14), at least 30 days after it's announced on launch day | §2 O-14; `roadmap.md` 99–99b | open | moves with the launch day |
+| Google Play | "after the web launch", once the store-app track is ready; 12 opted-in testers for 14 days (O-16) | §2 O-16; `roadmap.md` 97r–97t; `marketing.md` §4 | not dated | not dated |
+| iOS (App Store) | "2028" (O-17), but "Android first, then iOS", with the Apple account after the LLC (`roadmap.md`, owner 2026-12-23, relayed) | §2 O-17; `roadmap.md` | not dated; the two lines disagree | not dated |
+
+**Owner tasks whose dates have passed** (all still ☐ in §2; the files may lag what's actually done): O-2 the LLC (12 Dec), O-5 the bank account (12 Dec), O-9b Buttondown (about 14 Dec), O-6 Stripe (15 Dec) and O-10 the handles ("this week", 6 Dec). O-7a (about 4 Jan) and O-11 (about 8 Jan) can't hold either.
+
+**A date check:** in 2027, Martin Luther King Jr. Day is **Mon 18 Jan** and Washington's Birthday (Presidents' Day) is **Mon 15 Feb**. Both are federal holidays on Mondays ([fedpayscale.org, 2027 federal holidays](https://fedpayscale.org/holidays/2027/); [fedratecalc.com](https://fedratecalc.com/federal-holidays-2027/); both follow OPM's list, [opm.gov](https://www.opm.gov/Operating_Status_Schedules/fedhol), which didn't show its 2027 table when this was written). Tue 19 Jan itself isn't a holiday, as §5 already says.
+
+### 2. Proposed dates (all proposed, needs owner)
+
+The rules used: about 4 weeks of testing; public steps only on a Tuesday, Wednesday or Thursday, and never on a US holiday; time after each twice-weekly release (Tuesday and Friday, `automation.md` §4b) for the 5-minute phone check on the test site before anyone relies on it; and the clinician's review stays on 8 Jan.
+
+| Step | Proposed date | Reason |
+|---|---|---|
+| Release testers will install | **Tue 5 Jan** (release PR into `Branch-1`); phone check Tue 5 – Wed 6 Jan | Fri 1 Jan is New Year's Day, so this is the first normal release slot. It brings live from v3.938 up to `release-next`. |
+| No release | **Fri 8 Jan** (skip it, or hold it until after the install weekend) | Testers install on 9–10 Jan, and they should get a release that has passed its phone check. |
+| Invites sent | **Mon 4 Jan** | The holidays are over, and the original plan gave invites 5 days before week 1. |
+| Install message and guide | **Thu 7 Jan** | Goes out after the Tue 5 Jan release passes its phone check. |
+| Testers install | **Sat 9 – Sun 10 Jan** | Same weekend install as `soft-launch.md` §2. |
+| Clinician's review | **Fri 8 Jan** (unchanged) | The owner set it. It blocks nothing here, since no tester is recruited for those programs (`soft-launch.md` §1). Its edits become builds for the Tue 19 Jan or Fri 22 Jan release. |
+| Soft launch, weeks 1–4 | **Mon 11 Jan – Sun 7 Feb**; check-ins Sun 17, 24, 31 Jan and 7 Feb | 4 full weeks, starting on a Monday like the existing week prompts (`soft-launch.md` §3.3), with no holiday weeks. MLK Day only shortens week 2. |
+| Exit review | **Mon 8 Feb** | The day after the last check-in, as in the current plan. It's private, so a Monday is fine. |
+| Go/no-go | **Tue 9 Feb** | Leaves a day to fix stop-ship issues before the release cut. |
+| Last stop-ship fix merged into `release-next` | **Thu 11 Feb** | Ready for the Fri 12 Feb release. |
+| Launch release | **Fri 12 Feb**; phone check Sat 13 – Tue 16 Feb | It carries everything launch needs: the public-copy gate, MKT-14b's form and `about.html` made indexable. There's no Tue 16 Feb release (launch freeze). |
+| Day −1 steps (domains forward, handles go public) | **Tue 16 Feb** | Not Mon 15 Feb, which is Presidents' Day. These are owner steps, not merges. |
+| **Public web launch** | **Wed 17 Feb 2027** | The first Tuesday-to-Thursday day after a full phone check of the launch release. It avoids the Presidents' Day weekend and the Tuesday right after it. |
+| Fallback launch day | **Wed 24 Feb** | Used if go/no-go says "fix first": the fixes go in the Fri 19 Feb release and get checked over that weekend. |
+| Plus announced; earliest Plus day | Announced Wed 17 Feb, so the earliest day is **Fri 19 Mar**. Suggest **Tue 23 Mar** for O-14 | 30 days' notice (O-14). That keeps the owner's "March". |
+| Play closed test | **Thu 18 Feb – Thu 4 Mar** at the earliest (14 days, 12 or more opted-in testers recruited in week 4) | A public test track counts as a public step (`roadmap.md` Phase 5 gate), so it starts after the web launch. This also depends on the store-app track, which this plan doesn't assess. |
+| Play production listing | **No earlier than Tue 16 Mar** (Tue–Thu) | Allows for Google's review of production access after the 14 days. That review time is unverified. Play's fold-state rule applies from April 2027 (UX-85, slot 86a), so UX-85 should be merged before this. |
+| iOS | **Not dated** | It waits for the LLC, a D-U-N-S number (O-15) and the Apple organisation account. Re-date it once Play is live. |
+| O-9b Buttondown endpoint | **by Fri 29 Jan** | MKT-14b needs time to build and merge before the Fri 12 Feb release. |
+| O-7a counsel's read (privacy page, "What's free") | **by Fri 5 Feb** | BIZ-16 and BIZ-18 must merge into `release-next` by Thu 11 Feb. |
+| O-11 trademark knockout re-run; intent-to-use decision | knockout in the week of **Mon 8 Feb**; decide by **Wed 10 Feb** | "The week before launch", as O-11 already says. |
+
+**The 3-week alternative** (the owner's 2026-12-13 length): weeks Mon 11 – Sun 31 Jan, exit review Mon 1 Feb, go/no-go Tue 2 Feb, launch release Fri 5 Feb, **public launch Wed 10 Feb**. It's one week sooner, with one fewer Sunday of feedback. The 4-week plan is recommended, because the first week starts right after the holidays and week 4's stranger test and backup check need a quiet week.
+
+### 3. What blocks the 17 Feb date, as the files stand
+
+- **BIZ-18 now waits for Platestep Plus** (owner 2026-12-24, `backlog.md` BIZ-18), but the public-copy gate (`roadmap.md` Phase 5, item 2) allows no public step until BIZ-18 is merged. BIZ-29 is built (v3.906) and stays inert until the key is pasted, and BIZ-34 and BIZ-33 wait for 2027-02-01. A February web launch needs either the reworked "What's free" text frozen and BIZ-18 merged by Thu 11 Feb, or a changed gate.
+- **MKT-14b** needs the Buttondown endpoint (O-9b).
+- **BIZ-16's wording** waits for the owner and counsel (O-7a).
+- **The second clinical reviewer** isn't booked. Without BIZ-36, nothing yet says whether those seven programs launch on the first review alone.
+
+### 4. Decisions only the owner can make
+
+1. **The soft-launch length:** 4 weeks (Mon 11 Jan – Sun 7 Feb; recommended) or 3 weeks (to Sun 31 Jan, as decided on 2026-12-13).
+2. **The public web launch:** Wed 17 Feb (recommended; Wed 10 Feb on the 3-week plan), replacing Tue 19 Jan. Fallback Wed 24 Feb.
+3. **The release calendar around the test:** Tue 5 Jan as the release testers install, with no Fri 8 Jan release; and a launch freeze from the Fri 12 Feb release to launch day.
+4. **BIZ-18 and the gate:** does "waits for Plus" mean BIZ-18 ships once the reworked "What's free" is final and Plus is built (as v3.906 is), so the web launch can be in February? Or does the web launch move to after Plus goes on sale in March?
+5. **The Plus day (O-14):** Tue 23 Mar suggested; the earliest is Fri 19 Mar, if it's announced on 17 Feb.
+6. **The second clinical reviewer:** do Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs launch on the 8 Jan review alone, or wait for the second reviewer? Waiting would need a held-back state like BIZ-36, which was dropped.
+7. **Play and iOS:** confirm Play's production target as no earlier than Tue 16 Mar (it depends on the store-app track). Decide which iOS line stands: O-17's "2028", or "after Play, once the LLC exists" (2026-12-23).
+8. **The owner's task dates:** confirm the new by-dates for O-9b (Fri 29 Jan), O-7a (Fri 5 Feb) and O-11 (Wed 10 Feb), and mark any of O-2, O-5, O-6 and O-10 that are already done.
+
+### Owner's answers (2026-12-29)
+- **Soft-launch length:** "4 weeks (Recommended)". Mon 11 Jan – Sun 7 Feb 2027, exit review Mon 8 Feb, go/no-go Tue 9 Feb, public web launch **Wed 17 Feb 2027** (fallback Wed 24 Feb). These dates are now decided, not proposed.
+- **BIZ-18 and the public-copy gate:** "Ship it before launch (Recommended)". BIZ-18 ships once the reworked "What's free" wording is final (Plus is already built), so a February launch is possible.
+- **Release calendar:** "Yes (Recommended)". Tue 5 Jan is the release testers install, there's no Fri 8 Jan release, and a launch freeze runs from Fri 12 Feb to launch day.
+- **Still open:** decisions 5–8 above (the Plus day, the clinical programs and the second reviewer, Play and iOS, and the O-task by-dates). A follow-up planning PR carries the decided dates into `soft-launch.md`, `roadmap.md`, `pitch.md` and `marketing.md`.
