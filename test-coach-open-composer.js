@@ -26,7 +26,8 @@ function page(){
   const w = dom.window;
   const vv = new w.EventTarget(); vv.height = 669;
   Object.defineProperty(w, 'visualViewport', {value: vv, configurable: true});
-  w.eval(`${extractFunction(src, 'syncCoachViewportHeight')}\n${LISTENER_COUNT ? LISTENER : ''}`);
+  // v3.971 (UX-144): the height goes through visualHeight(), which trusts a short one only while a text field has focus.
+  w.eval(`${extractFunction(src, 'visualHeight')}\n${extractFunction(src, 'isTextEntry')}\n${extractFunction(src, 'syncCoachViewportHeight')}\n${LISTENER_COUNT ? LISTENER : ''}`);
   return { w, vv, coach: w.document.getElementById('coachView'), vvh: () => w.document.documentElement.style.getPropertyValue('--coach-vvh') };
 }
 
@@ -37,6 +38,7 @@ test('anchor: exactly one visualViewport resize listener, calling syncCoachViewp
 test('criterion 1: on Coach, a keyboard (visualViewport 669 then 360) sets --coach-vvh to 360px; on another view it is not set', (assert)=>{
   const p = page();
   p.coach.style.display = '';
+  p.w.document.getElementById('coachChatInput').focus(); // the keyboard is up for the composer (UX-144)
   p.vv.dispatchEvent(new p.w.Event('resize'));
   assert.strictEqual(p.vvh(), '669px');
   p.vv.height = 360;

@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.970';
+const APP_VERSION = '3.971';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11726,6 +11726,9 @@ const WHATS_NEW = {
   ]},
   '3.969': { headline: 'Long intervals estimate the rest you set', points: [
     'In a routine of your own, a day\'s estimated time now counts the rest you set on a long interval exercise (repeats of 4 minutes or more), instead of always 3 minutes between repeats.',
+  ]},
+  '3.971': { headline: 'Coach stays open when the screen misreports its size', points: [
+    'If the phone briefly reports a broken screen height, Coach and its chat panel now keep their normal size instead of collapsing or jumping up the screen.',
   ]},
 };
 
@@ -57871,11 +57874,21 @@ document.getElementById('coachChatSend').addEventListener('click', ()=> sendCoac
 // v3.722 (UX-81): unfolded, the Coach pane's height follows the visual
 // viewport while the keyboard is up, so the composer stays above it. One CSS
 // variable, set only while Coach is the active view; cleared otherwise.
+// v3.971 (UX-144): the visual viewport's height, only when it can be believed:
+// finite, above 0 and no taller than the window (a pixel of rounding allowed).
+// A height shorter than the window is the keyboard, so it counts only while a
+// text field has focus. Anything else reads as the window's own height.
+function visualHeight(){
+  const vv = window.visualViewport, h = vv ? Number(vv.height) : NaN, ih = window.innerHeight;
+  if(!Number.isFinite(h) || h <= 0 || h > ih + 1) return ih;
+  if(h < ih && !isTextEntry(document.activeElement)) return ih;
+  return h;
+}
 function syncCoachViewportHeight(){
   const vv = window.visualViewport, root = document.documentElement;
   const coach = document.getElementById('coachView');
   if(!vv || !coach || coach.style.display === 'none'){ root.style.removeProperty('--coach-vvh'); return; }
-  root.style.setProperty('--coach-vvh', Math.round(vv.height) + 'px');
+  root.style.setProperty('--coach-vvh', Math.round(visualHeight()) + 'px'); // v3.971 (UX-144)
 }
 if(window.visualViewport) window.visualViewport.addEventListener('resize', syncCoachViewportHeight);
 document.getElementById('coachChatInput').addEventListener('keydown', (e)=>{
@@ -57952,7 +57965,7 @@ if(window.visualViewport){
     const panel = document.getElementById('coachFabPanel');
     if(!panel) return;
     const vv = window.visualViewport;
-    const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const keyboardHeight = Math.max(0, window.innerHeight - visualHeight() - vv.offsetTop); // v3.971 (UX-144)
     panel.style.marginBottom = keyboardHeight > 60 ? `${keyboardHeight + 14}px` : '90px';
   };
   window.visualViewport.addEventListener('resize', adjustFabPanelForKeyboard);
