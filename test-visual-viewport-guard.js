@@ -5,7 +5,7 @@
 // and ≤ innerHeight + 1, and a shorter one only while a text field has focus;
 // otherwise innerHeight. syncCoachViewportHeight and adjustFabPanelForKeyboard use it.
 // Real: visualHeight, isTextEntry, syncCoachViewportHeight and the source of
-// adjustFabPanelForKeyboard (sliced from index.html), in jsdom with a stubbed
+// adjustFabPanelForKeyboard, in jsdom with a stubbed
 // visualViewport.
 // Sabotage: visualHeight returning vv.height as given fails every case but the
 // focused one.
@@ -14,9 +14,7 @@ const { readIndexSource, extractFunction, makeRunner } = require('./testHelpers.
 
 const SRC = readIndexSource();
 const { test, run } = makeRunner('test-visual-viewport-guard.js');
-const START = '  const adjustFabPanelForKeyboard = ()=>{\n';
-const a = SRC.indexOf(START); if(a < 0 || SRC.indexOf(START, a + 1) >= 0) throw new Error('anchor: adjustFabPanelForKeyboard, once');
-const FAB = SRC.slice(a, SRC.indexOf('\n  };\n', a) + 5);
+const FAB = extractFunction(SRC, 'adjustFabPanelForKeyboard');
 const GUARD = extractFunction(SRC, 'visualHeight');
 const NAIVE = 'function visualHeight(){ return window.visualViewport.height; }';
 
@@ -26,7 +24,7 @@ function measure(height, focused, guard = GUARD){
   Object.defineProperty(w, 'innerHeight', {value: 869, configurable: true});
   w.visualViewport = {height, offsetTop: 0};
   w.eval([guard, extractFunction(SRC, 'isTextEntry'), extractFunction(SRC, 'syncCoachViewportHeight'),
-    FAB.replace('const adjustFabPanelForKeyboard', 'window.adjustFabPanelForKeyboard')].join('\n'));
+    FAB].join('\n'));
   if(focused) w.document.getElementById('field').focus();
   w.syncCoachViewportHeight(); w.adjustFabPanelForKeyboard();
   const mb = w.document.getElementById('coachFabPanel').style.marginBottom;
@@ -55,6 +53,32 @@ test('sabotage: without the guard, each broken case fails', assert => {
   assert.notDeepStrictEqual(measure(869 + 50, false, NAIVE), {vvh: '869px', offset: 0});
   assert.notDeepStrictEqual(measure(500, false, NAIVE), {vvh: '869px', offset: 0});
   assert.deepStrictEqual(measure(500, true, NAIVE), {vvh: '500px', offset: 369}, 'the focused case is the same either way');
+});
+
+// Foldable design check (option c): innerHeight stuck short after the keyboard (520) with vv
+// back at 869 writes 520; when the heal puts innerHeight back, --coach-vvh follows with no vv event.
+function stuckThenHealed(withResync){
+  const dom = new JSDOM('<!DOCTYPE html><body><div id="coachView"></div><div id="coachFabPanel"></div></body>', {runScripts: 'outside-only'});
+  const w = dom.window;
+  let ih = 520; Object.defineProperty(w, 'innerHeight', {get: () => ih, configurable: true});
+  w.visualViewport = {height: 869, offsetTop: 0};
+  w.eval([GUARD, extractFunction(SRC, 'isTextEntry'), extractFunction(SRC, 'syncCoachViewportHeight'), FAB,
+    withResync ? extractFunction(SRC, 'resyncViewportReaders') : 'function resyncViewportReaders(){}',
+    "window.addEventListener('resize', resyncViewportReaders);"].join('\n'));
+  w.syncCoachViewportHeight();
+  const stuck = w.document.documentElement.style.getPropertyValue('--coach-vvh');
+  ih = 869; w.dispatchEvent(new w.Event('resize')); // the heal's reflow: a window resize, no visualViewport event
+  return {stuck, healed: w.document.documentElement.style.getPropertyValue('--coach-vvh')};
+}
+test('foldable check: innerHeight stuck at 520 (vv 869) writes 520px; after the heal it becomes 869px with no vv event', assert => {
+  assert.deepStrictEqual(stuckThenHealed(true), {stuck: '520px', healed: '869px'});
+  assert.deepStrictEqual(stuckThenHealed(false), {stuck: '520px', healed: '520px'}, 'sabotage: without the re-run it stays 520px');
+});
+
+test('anchor: the heal re-reads after a step ran, and a window resize re-reads', assert => {
+  const code = SRC.replace(/\/\/[^\n]*/g, '');
+  assert.strictEqual(code.split('if(healViewport()) resyncViewportReaders();').length - 1, 1);
+  assert.strictEqual(code.split("window.addEventListener('resize', resyncViewportReaders);").length - 1, 1);
 });
 
 run();

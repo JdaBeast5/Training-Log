@@ -11128,7 +11128,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (it reads overrides; `muscle-volume-adj` is recomputed as always).
 - **Status:** ready after BL-214 merges.
 
-### BL-219: Named-slot history survives a days-per-week change (from #626 review) — **closed: not a bug (verified 2026-12-29)**
+### BL-217: Named-slot history survives a days-per-week change (from #626 review) — **closed: not a bug (verified 2026-12-29)**
 - **Verified:** every layout of every program with day-count variants (`programs[p].days` and each `PROGRAM_DAY_COUNT_VARIANTS` entry, styled ones included) has all seven day ids, d1 to d7. A day a layout doesn't train is a rest day still labelled "Day N", so `parseExKey` always finds `dayDef` for a named key and nothing drops out after a days-per-week change. Nothing to build. (Swept in a sandbox over the real tables while starting the build.)
 - **Why:** `parseExKey` resolves a named key (`c-`, `f-`, `a-`; BL-213, BL-215) only against today's `programs[program].days`, which `applyDaysPerWeekProgramData` swaps to the active day-count variant. Named keys carry no `v<N>` (exKeyBase), so a custom, focus or bonus row logged on a day the current layout doesn't have (a 6-day d6 after switching to 4 days) resolves to nothing, and its sets drop out of History, PRs and volume. Only the keyByName `f-` branch already falls back to the other variants' days.
 - **Change:** when `dayDef` is missing for a named key, look the day up in `PROGRAM_DAY_COUNT_VARIANTS[program]` (as the keyByName branch does) for its label; the name still comes from `namedSlotExDef`.
@@ -11140,7 +11140,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only).
 - **Status:** ready.
 
-### BL-220: Long interval repeats' estimate follows the timer (from #635 review) — **built (v3.969, PR #636)**
+### BL-218: Long interval repeats' estimate follows the timer (from #635 review) — **built (v3.969, PR #636)**
 - **Why:** `parseEstimatedMinutes`' rounds branch counts `REST_BY_UNIT.intervalLong` (3 min) between long repeats (BL-201), not `getDefaultRestSeconds(ex)`, so a rest set on the row (`rowRestSeconds`, BL-139) or a clinical rest isn't counted. A custom 6×5 min row with a 60 s rest estimates 15 min of rest instead of 5. The seconds branch already reads the timer (BL-202, BL-207, BL-207c).
 - **Change:** read `getDefaultRestSeconds(ex) / 60` when `restUnitKind(ex) === 'intervalLong'`.
 - **Acceptance criteria:**
@@ -11156,6 +11156,28 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Acceptance:** passes 10 runs in a row while `check.sh` runs alongside; its sabotage checks still fail as before.
 - **Files:** `test-update-banner-same-build.js`.
 - **Stored data:** none (test only; no version bump).
+- **Status:** ready.
+
+### BL-222: A volume row stays a volume row after you edit its sets (from #639 review) — S
+- **Why:** Powerlifting 3-day's Deadlift (Day 3) and Squat (Day 5) are volume rows (BL-184's "(about 75%)" in the prescription). `isVolumeRow` reads that text from `ex.sets`, and `applyExOverrides` replaces `ex.sets` with your edited string ("3×4"), so the row loses the marker and becomes a top-single row again: its RPE 8.5–9 single comes back 48 h before Day 5's heavy single, the double that BL-184 stopped.
+- **Change:** mark the authored rows with a flag (for example `volumeRow:true`) that survives an override, and have `isVolumeRow` read the flag; keep the "(about 75%)" label in the prescription.
+- **Acceptance criteria:**
+  1. With Day 3's Deadlift edited to 3×4, it is still a volume row (no top single, the volume RPE).
+  2. Every other row's top-single and volume status is unchanged.
+- **Test plan:** sandbox with the real `isVolumeRow`, `isTopSingleRow` and `applyExOverrides`; sabotage: read the text again.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready.
+
+### BL-223: The session heads-up and program-fit counts skip added rows the day hides (from #639 review) — S
+- **Why:** `getSessionHeadsUpInsight` and `computeProgramFitTrend` loop over the raw `day.exercises`, which includes rows added later (`keyByName`, BL-185). `renderWorkout` hides such a row when a body-goal focus row or one of your own rows has its name, but these checks still read its `f-<slug>` log (which can hold that focus row's history) and can count it ("N exercises flagged today").
+- **Change:** build their list as `renderWorkout` does: skip a `keyByName` row that a focus row or custom row of that name stands in for.
+- **Acceptance criteria:**
+  1. With a custom "Lateral Raise" on 6-day Bodybuilding Push A, the added Lateral Raise isn't counted by either check.
+  2. Without one, it is counted as before.
+- **Test plan:** sandbox with the real functions and a stored decrease signal; sabotage: the raw list.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
 - **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
@@ -11205,7 +11227,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
 
-### BL-217: A "Copy report" button in App Health Check (tester intake, option A) — S
+### BL-219: A "Copy report" button in App Health Check (tester intake, option A) — S (renumbered from a duplicate BL-217)
 - **Why:** test users are coming, and the owner doesn't want an update that broke something to be found by them first. A fixed report shape is what lets a report be acted on (planning/tester-intake.md, from the Duet assistant, 2026-12-28).
 - **Change:** a button in App Health Check that copies a plain-text block to the clipboard: the footer stamp, build freshness, service-worker state, install mode, screen size, OS and browser, the date, then the empty lines "What I was doing:" and "What happened:". It sends nothing, stores nothing, and never includes a profile name, logs, body data or API keys.
 - **Acceptance criteria:**
@@ -11217,7 +11239,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
-### BL-218: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S
+### BL-220: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S (renumbered from a duplicate BL-218)
 - **Why:** the app pins claude-sonnet-5-5 and claude-haiku-5-5. Newer models can return stop reasons the app doesn't know. A schema-constrained reply that stops for any reason other than end_turn, but still has text, goes to the JSON parser and fails there with a generic error (Duet watch note, 2026-12-28; checked by the coordinator against index.html ~56100).
 - **Change:** on calls that pass a schema, a stop_reason other than end_turn throws a clear "No answer came back — the reply stopped early (<reason>)" before parsing. Calls without a schema are unchanged.
 - **Acceptance criteria:**
@@ -11227,6 +11249,30 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (low priority). Before any switch of the model IDs, every AI feature is also tested by hand on the new model.
+
+### BL-221: iPhone form video review: no stall on frame 1 and no wrong first frame — M (bug, from a Claude chat review, 2026-12-29)
+- **What the user sees:** in Coach, "Upload or record a clip" can stop at "Got stuck reading frame 1 of 8" on a short, good clip, or stay on "Reading video frames…" for good. Frame 1 can come from the very start of the clip instead of its seek time.
+- **Why (checked by the coordinator against `extractVideoFrames` on release-next, v3.969):**
+  1. The decoder wake `try{ await video.play(); video.pause(); }catch(e){}` swallows a rejected play(). Low Power Mode rejects muted play() with NotAllowedError (WebKit bug 216887), so seeking then runs at readyState 1, which is the original iOS failure. play() also runs after `await getApiKey()`, outside the user's tap.
+  2. The frame seek accepts `timeupdate` as well as `seeked` without checking `video.seeking`; the pause() just before can queue a timeupdate that resolves the first seek early (from reading the code against the spec).
+  3. The Infinity/NaN-duration probe waits for `timeupdate` with no timeout of its own.
+  4. No `requestVideoFrameCallback` (iOS 15.4+), which WebKit recommends for capturing a frame after a seek (WebKit bug 236604).
+- **Change:**
+  - check whether play() succeeded; if it was blocked, show a clear message (for example, "Your phone blocked video playback — turn off Low Power Mode and try again"), or start capture from the tap;
+  - accept `timeupdate` only once `video.seeking` is false, and prefer `requestVideoFrameCallback` where it exists;
+  - give the duration probe its own timeout with a clear error.
+  Keep the existing "Fixed by:" mechanics (element in the DOM, readyState≥2 wait, per-stage timeouts) and update that comment.
+- **Acceptance criteria:**
+  1. A fake video whose play() rejects gives the clear message (or the tap-started fallback), never a seek at readyState 1.
+  2. A fake video that fires a stale timeupdate while `seeking` is true does not resolve the seek.
+  3. A fake video that never fires timeupdate during the duration probe fails with the clear error within the timeout.
+  4. When `requestVideoFrameCallback` exists it is used for the capture.
+- **Test plan:** real invocation of `extractVideoFrames` in jsdom with a fake HTMLVideoElement (the existing test only matches source text). Sabotage: restore the empty catch, and criterion 1 fails; drop the seeking check, and criterion 2 fails.
+- **Device check (not run yet):** a 10–20 s iPhone clip in Coach on the test copy, with Low Power Mode off and then on.
+- **Files:** `index.html`, a test; the CLAUDE.md fragile-area note stays as is until checked on a device.
+- **Stored data:** none.
+- **Status:** ready (medium). If the Low Power Mode run fails on the device, it goes in before the tester release (Tue 5 Jan).
+- **Sources:** https://bugs.webkit.org/show_bug.cgi?id=216887 · https://bugs.webkit.org/show_bug.cgi?id=236604 · https://web-platform-dx.github.io/web-features-explorer/features/request-video-frame-callback
 
 ### ENG-22: A release QA pass before each release PR — S (from the team setup review, 2026-12-28)
 - **Why:** nobody owned release testing (planning/reviews/team-setup-review-2026-12-28.md).
