@@ -11250,7 +11250,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready (low priority). Before any switch of the model IDs, every AI feature is also tested by hand on the new model.
 
-### BL-221: iPhone form video review: no stall on frame 1 and no wrong first frame — M (bug, from a Claude chat review, 2026-12-29)
+### BL-221: iPhone form video review: no stall on frame 1 and no wrong first frame — M (bug, from a Claude chat review, 2026-12-29) — **built (v3.975, PR #644; device check pending)**
 - **What the user sees:** in Coach, "Upload or record a clip" can stop at "Got stuck reading frame 1 of 8" on a short, good clip, or stay on "Reading video frames…" for good. Frame 1 can come from the very start of the clip instead of its seek time.
 - **Why (checked by the coordinator against `extractVideoFrames` on release-next, v3.969):**
   1. The decoder wake `try{ await video.play(); video.pause(); }catch(e){}` swallows a rejected play(). Low Power Mode rejects muted play() with NotAllowedError (WebKit bug 216887), so seeking then runs at readyState 1, which is the original iOS failure. play() also runs after `await getApiKey()`, outside the user's tap.
