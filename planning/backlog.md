@@ -11197,7 +11197,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
 
-### BL-217: A "Copy report" button in App Health Check (tester intake, option A) — S
+### BL-219: A "Copy report" button in App Health Check (tester intake, option A) — S (renumbered from a duplicate BL-217)
 - **Why:** test users are coming, and the owner doesn't want an update that broke something to be found by them first. A fixed report shape is what lets a report be acted on (planning/tester-intake.md, from the Duet assistant, 2026-12-28).
 - **Change:** a button in App Health Check that copies a plain-text block to the clipboard: the footer stamp, build freshness, service-worker state, install mode, screen size, OS and browser, the date, then the empty lines "What I was doing:" and "What happened:". It sends nothing, stores nothing, and never includes a profile name, logs, body data or API keys.
 - **Acceptance criteria:**
@@ -11209,7 +11209,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
-### BL-218: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S
+### BL-220: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S (renumbered from a duplicate BL-218)
 - **Why:** the app pins claude-sonnet-5-5 and claude-haiku-5-5. Newer models can return stop reasons the app doesn't know. A schema-constrained reply that stops for any reason other than end_turn, but still has text, goes to the JSON parser and fails there with a generic error (Duet watch note, 2026-12-28; checked by the coordinator against index.html ~56100).
 - **Change:** on calls that pass a schema, a stop_reason other than end_turn throws a clear "No answer came back — the reply stopped early (<reason>)" before parsing. Calls without a schema are unchanged.
 - **Acceptance criteria:**
@@ -11219,6 +11219,30 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (low priority). Before any switch of the model IDs, every AI feature is also tested by hand on the new model.
+
+### BL-221: iPhone form video review: no stall on frame 1 and no wrong first frame — M (bug, from a Claude chat review, 2026-12-29)
+- **What the user sees:** in Coach, "Upload or record a clip" can stop at "Got stuck reading frame 1 of 8" on a short, good clip, or stay on "Reading video frames…" for good. Frame 1 can come from the very start of the clip instead of its seek time.
+- **Why (checked by the coordinator against `extractVideoFrames` on release-next, v3.969):**
+  1. The decoder wake `try{ await video.play(); video.pause(); }catch(e){}` swallows a rejected play(). Low Power Mode rejects muted play() with NotAllowedError (WebKit bug 216887), so seeking then runs at readyState 1, which is the original iOS failure. play() also runs after `await getApiKey()`, outside the user's tap.
+  2. The frame seek accepts `timeupdate` as well as `seeked` without checking `video.seeking`; the pause() just before can queue a timeupdate that resolves the first seek early (from reading the code against the spec).
+  3. The Infinity/NaN-duration probe waits for `timeupdate` with no timeout of its own.
+  4. No `requestVideoFrameCallback` (iOS 15.4+), which WebKit recommends for capturing a frame after a seek (WebKit bug 236604).
+- **Change:**
+  - check whether play() succeeded; if it was blocked, show a clear message (for example, "Your phone blocked video playback — turn off Low Power Mode and try again"), or start capture from the tap;
+  - accept `timeupdate` only once `video.seeking` is false, and prefer `requestVideoFrameCallback` where it exists;
+  - give the duration probe its own timeout with a clear error.
+  Keep the existing "Fixed by:" mechanics (element in the DOM, readyState≥2 wait, per-stage timeouts) and update that comment.
+- **Acceptance criteria:**
+  1. A fake video whose play() rejects gives the clear message (or the tap-started fallback), never a seek at readyState 1.
+  2. A fake video that fires a stale timeupdate while `seeking` is true does not resolve the seek.
+  3. A fake video that never fires timeupdate during the duration probe fails with the clear error within the timeout.
+  4. When `requestVideoFrameCallback` exists it is used for the capture.
+- **Test plan:** real invocation of `extractVideoFrames` in jsdom with a fake HTMLVideoElement (the existing test only matches source text). Sabotage: restore the empty catch, and criterion 1 fails; drop the seeking check, and criterion 2 fails.
+- **Device check (not run yet):** a 10–20 s iPhone clip in Coach on the test copy, with Low Power Mode off and then on.
+- **Files:** `index.html`, a test; the CLAUDE.md fragile-area note stays as is until checked on a device.
+- **Stored data:** none.
+- **Status:** ready (medium). If the Low Power Mode run fails on the device, it goes in before the tester release (Tue 5 Jan).
+- **Sources:** https://bugs.webkit.org/show_bug.cgi?id=216887 · https://bugs.webkit.org/show_bug.cgi?id=236604 · https://web-platform-dx.github.io/web-features-explorer/features/request-video-frame-callback
 
 ### ENG-22: A release QA pass before each release PR — S (from the team setup review, 2026-12-28)
 - **Why:** nobody owned release testing (planning/reviews/team-setup-review-2026-12-28.md).
