@@ -11169,7 +11169,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
-### BL-223: The session heads-up and program-fit counts skip added rows the day hides (from #639 review) — S
+### BL-223: The session heads-up and program-fit counts skip added rows the day hides (from #639 review) — S — **built (v3.977, PR #648)**
 - **Why:** `getSessionHeadsUpInsight` and `computeProgramFitTrend` loop over the raw `day.exercises`, which includes rows added later (`keyByName`, BL-185). `renderWorkout` hides such a row when a body-goal focus row or one of your own rows has its name, but these checks still read its `f-<slug>` log (which can hold that focus row's history) and can count it ("N exercises flagged today").
 - **Change:** build their list as `renderWorkout` does: skip a `keyByName` row that a focus row or custom row of that name stands in for.
 - **Acceptance criteria:**
