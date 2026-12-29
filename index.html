@@ -8949,7 +8949,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.976';
+const APP_VERSION = '3.977';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11745,6 +11745,9 @@ const WHATS_NEW = {
   ]},
   '3.976': { headline: 'Powerlifting 3-day volume days stay volume days', points: [
     'On the 3-day Powerlifting plan, Day 3\'s Deadlift and Day 5\'s Squat stay lighter volume work after you edit their sets, instead of turning back into a heavy top single two days before the heavy day.',
+  ]},
+  '3.977': { headline: 'Today\'s heads-up counts only what\'s on the day', points: [
+    'The session heads-up and the program fit check no longer count an exercise the day doesn\'t show: one added in a recent update that your own exercise of the same name stands in for.',
   ]},
 };
 
@@ -18645,6 +18648,17 @@ async function getDeficitGuardrailInsight(){
 // whole list one exercise at a time. Reuses the exact same checks the
 // per-exercise caution/badge logic already runs, so the count can never
 // disagree with what's actually shown below.
+// v3.977 (BL-223): whether a row shows on its day. A row added later (keyByName, BL-185)
+// is left out when a body-goal focus row or one of your own rows of its name stands in for
+// it (renderWorkout); every other row shows. The day's checks pass no focus rows: a focus
+// row that stands in shares the added row's history key (f-<slug>) and shows, so its
+// history still counts once there; only your own row (c-<slug>) takes the place (review).
+function addedRowShown(ex, focusExercises, customExercises){
+  if(!ex || !ex.keyByName) return true;
+  if(Array.isArray(focusExercises) && focusExercises.some(f=> f && f.name === ex.name)) return false;
+  const own = canonicalExerciseName(ex.name);
+  return !(Array.isArray(customExercises) && customExercises.some(c=> c && canonicalExerciseName(c.name) === own));
+}
 async function getSessionHeadsUpInsight(){
   const day = dayDefs[activeDay];
   if(!day || day.rest || !day.exercises || !day.exercises.length) return null;
@@ -18658,9 +18672,12 @@ async function getSessionHeadsUpInsight(){
   // instead of the substitute actually being trained.
   const exercisesForCheck = day.exercises.map(ex=>({...ex}));
   await applyExerciseSubs(exercisesForCheck, activeProgram, activeDay);
+  // v3.977 (BL-223): an added row one of your own rows stands in for isn't counted (skipped in place, so the others keep their slots).
+  const customToday = await getCustomExercises(activeProgram, activeDay);
 
   for(let idx=0; idx<exercisesForCheck.length; idx++){
     const ex = exercisesForCheck[idx];
+    if(!addedRowShown(day.exercises[idx], null, customToday)) continue;
     const info = exerciseInfo[ex.name];
     if(!info) continue;
 
@@ -35900,8 +35917,11 @@ async function computeProgramFitTrend(){
     if(day.rest || !day.exercises) continue;
     const exercisesForCheck = day.exercises.map(ex=>({...ex}));
     await applyExerciseSubs(exercisesForCheck, activeProgram, dayId);
+    // v3.977 (BL-223): an added row one of your own rows stands in for isn't counted (skipped in place).
+    const customDay = await getCustomExercises(activeProgram, dayId);
     for(let idx=0; idx<exercisesForCheck.length; idx++){
       const ex = exercisesForCheck[idx];
+      if(!addedRowShown(day.exercises[idx], null, customDay)) continue;
       if(ex.noWeight) continue; // no meaningful weight-based progression signal for bodyweight/time-based entries
       const info = exerciseInfo[ex.name];
       if(!info) continue;
@@ -37614,8 +37634,7 @@ async function renderWorkout(){
   // moves; one a focus row already gives (V-Taper's Lateral Raise, same history key) is
   // left out, so that row keeps its place.
   // Likewise one you already added yourself (a custom row of that name keeps its history).
-  const ownNames = new Set(customExercises.map(c=> canonicalExerciseName(c.name)));
-  const addedRows = day.exercises.filter(ex=> ex.keyByName && !focusExercises.some(f=> f.name === ex.name) && !ownNames.has(canonicalExerciseName(ex.name)));
+  const addedRows = day.exercises.filter(ex=> ex.keyByName && addedRowShown(ex, focusExercises, customExercises)); // v3.977 (BL-223): one rule, shared
   let fullExercises = [...day.exercises.filter(ex=> !ex.keyByName), ...focusExercises, ...customExercises, ...addedRows]
     .map((ex, idx)=> ({...ex, __srcIndex: idx}));
 

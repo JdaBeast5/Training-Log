@@ -11180,6 +11180,17 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
+### BL-224: A removal saved before v3.967 on an added row moves to its name key (from BL-223's review) — S
+- **Why:** BL-214 (v3.967) keys an added row's override (`keyByName`, BL-185) by its name slot `f-<slug>`, and an override saved at the row's position before then is read while it still sits at that position, and moved to the name key on the row's next edit. A **removed** added row is never shown, so it can never be edited, so its old position override never moves. Then adding one of your own exercises shifts the row's position, the old override no longer matches, and the removed exercise comes back: the bug BL-214 fixed, for anyone who removed one before updating.
+- **Change:** a one-time migration (`SCHEMA_VERSION` / `runMigrations`): for each `ex-override:<program>:<day>`, an entry at a numeric key whose `name` is that day's `keyByName` row and whose key is the position that row had before any custom row was added (its place after the program rows and focus rows of that time) is copied to `f-<slug>`. Nothing is deleted (the copy wins; BL-214's read ignores the old one once the name key exists).
+- **Acceptance criteria:**
+  1. A store saved by 3.966 with the added Lateral Raise removed at its old index: after the migration, adding a custom exercise keeps it removed.
+  2. No other override moves; running it twice changes nothing.
+- **Test plan:** jsdom with the real migration over a 3.966-shaped store; sabotage: skip the copy.
+- **Files:** `index.html`, a test.
+- **Stored data:** yes (a migration that copies, never deletes): §4a rules (opens with "Changes saved data:", a test that loads 3.966's data, Undo-safe: no).
+- **Status:** ready.
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
