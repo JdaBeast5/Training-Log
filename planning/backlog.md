@@ -11186,6 +11186,40 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
 
+### BL-217: A "Copy report" button in App Health Check (tester intake, option A) — S
+- **Why:** test users are coming, and the owner doesn't want an update that broke something to be found by them first. A fixed report shape is what lets a report be acted on (planning/tester-intake.md, from the Duet assistant, 2026-12-28).
+- **Change:** a button in App Health Check that copies a plain-text block to the clipboard: the footer stamp, build freshness, service-worker state, install mode, screen size, OS and browser, the date, then the empty lines "What I was doing:" and "What happened:". It sends nothing, stores nothing, and never includes a profile name, logs, body data or API keys.
+- **Acceptance criteria:**
+  1. Tapping the button copies a block holding every field above, read from the same values the Health Check rows show.
+  2. The block contains no profile name, API key, set, weight or measurement, even when they exist.
+  3. It works offline.
+- **Test plan:** jsdom with the real runDiagnostics output and a stubbed clipboard. Sabotage: add the profile name to the block, and criterion 2 fails.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready.
+
+### BL-218: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S
+- **Why:** the app pins claude-sonnet-5-5 and claude-haiku-5-5. Newer models can return stop reasons the app doesn't know. A schema-constrained reply that stops for any reason other than end_turn, but still has text, goes to the JSON parser and fails there with a generic error (Duet watch note, 2026-12-28; checked by the coordinator against index.html ~56100).
+- **Change:** on calls that pass a schema, a stop_reason other than end_turn throws a clear "No answer came back — the reply stopped early (<reason>)" before parsing. Calls without a schema are unchanged.
+- **Acceptance criteria:**
+  1. A schema call with stop_reason "schema_enforcement_failed" and text throws the clear message.
+  2. Calls with end_turn, and calls without a schema, behave as today.
+- **Test plan:** jsdom with fetch stubbed at the network boundary (as in test-ai-cross-metric-effort-fix.js). Sabotage: remove the check, and criterion 1 fails.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready (low priority). Before any switch of the model IDs, every AI feature is also tested by hand on the new model.
+
+### ENG-22: A release QA pass before each release PR — S (from the team setup review, 2026-12-28)
+- **Why:** nobody owned release testing (planning/reviews/team-setup-review-2026-12-28.md).
+- **Change:** before opening a release PR, the coordinator:
+  1. runs check.sh and test-walkthrough.js on the release-next head;
+  2. runs the visual harness against the last release, at phone size and with --duo;
+  3. lists every bundled PR whose body opens with "Changes saved data:", and confirms each one has a load-old-data test;
+  4. writes the 5-minute phone check.
+
+  The owner then runs the 5-minute check and, when the bundle changes saved data or the update path, planning/release-device-pass.md.
+- **Status:** ready (coordinator process; no app code).
+
 ### ENG-20: A robot walk-through before every release — M (owner, 2026-12-28) — **built (PR #614)**
 - **Status:** ready. **Priority: next**, built while ENG-19 waits on its setup steps. Owner's pick: "Robot walk-through (Recommended)".
 - **Why:** test users are coming. The owner: "I don't want them to have to tell me that a new update broke something or made something wrong".
