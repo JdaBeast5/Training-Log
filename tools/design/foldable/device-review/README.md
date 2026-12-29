@@ -81,7 +81,7 @@ What we know: the canvas paints there and 100lvh reaches it. Whether taps land t
 
 ### UX-130: The upright fold is where the glass folds (50lvh), for the cover, the crease guide and Settings — S
 - **Problem:** upright, the code puts the fold at `innerHeight/2` (434.5 on the device) while the crease is at 475.5 = 50lvh. Settings' bottom sheet is `calc(50% − 12px)` of an 869pt overlay, so its top lands at about 446.5, across the crease. The crease guide draws 41pt too high. The harness's `duo-port` is 669x951, so it can't see the error.
-- **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951, screen 669x951.
+- **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951. (Corrected 2026-12-29: the device reports `window.screen` as 461×678, the outer screen, even when open; "669x951" was inferred.)
 - **Spec:** §C. `--fold-y` (50vh then 50lvh) on `body.fold-across`, and a `foldY()` probe reader used by `syncFoldAcross` and `showCreaseGuide`. The Settings panel upright is `position:fixed; top:calc(var(--fold-y) + 12px); bottom:0; height:auto`. The Screen readout adds the fold line. Harness: `DUO_PORT` 669x869, `--fold-y:475.5px` injected, crease check at 475.5.
 - **Acceptance (jsdom):**
   - With `matchMedia` stubbed to match `FOLD_ACROSS_QUERY`, `innerHeight` 869 and the probe's rect stubbed to height 475.5, `syncFoldAcross` writes `--fold-at` from 475.5, not 434.5.

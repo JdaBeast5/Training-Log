@@ -10771,7 +10771,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 
 ### UX-130: The upright fold is where the glass folds (50lvh), for the cover, the crease guide and Settings — S — **done (v3.925, PR #574)**
 - **Problem:** upright, the code puts the fold at `innerHeight/2` (434.5 on the device) while the crease is at 475.5 = 50lvh. Settings' bottom sheet is `calc(50% − 12px)` of an 869pt overlay, so its top lands at about 446.5, across the crease. The crease guide draws 41pt too high. The harness's `duo-port` is 669x951, so it can't see the error.
-- **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951, screen 669x951.
+- **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951. (Corrected 2026-12-29: "screen 669x951" was inferred, not read. The device reports `window.screen` as 461×678, the outer screen, even when open.)
 - **Spec:** the review's §C. `--fold-y` (50vh then 50lvh) on `body.fold-across`, and a `foldY()` probe reader used by `syncFoldAcross` and `showCreaseGuide`. The Settings panel upright is `position:fixed; top:calc(var(--fold-y) + 12px); bottom:0; height:auto`. The Screen readout adds the fold line. Harness: `DUO_PORT` 669x869, `--fold-y:475.5px` injected, crease check at 475.5.
 - **Acceptance (jsdom):**
   - With `matchMedia` stubbed to match `FOLD_ACROSS_QUERY`, `innerHeight` 869 and the probe's rect stubbed to height 475.5, `syncFoldAcross` writes `--fold-at` from 475.5, not 434.5.
@@ -11267,18 +11267,35 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
 - **Depends:** none. **Render first:** no. **Status:** ready. No stored data.
 
 ### UX-145: If 100lvh can't be trusted, fall back safely — S
+- **Corrected 2026-12-29, before any build:** the first version bounded `100lvh` by `window.screen`. The owner's Diagnostics readout (v3.910, open sideways) is "951×587 @3x · screen 461×678 · orientation landscape-secondary". So on the Duo, `window.screen` reports the folded outer screen even when the phone is open, and that version would have marked every open session untrusted. Nothing here uses `window.screen`.
 - **Problem:** the foldable fixes (UX-130's fold at 50lvh, UX-136's bar and overlays anchored to 100lvh, both standalone only) rely on `100lvh` being the glass's height. Under the WebKit bugs above, it can be wrong for a session. The fold line and the tab bar would then sit in the wrong place until a relaunch.
 - **Spec:**
   - A check, `lvhTrusted()`, runs on launch, `resize`, `visibilitychange` (visible) and `orientationchange`. It is skipped while `body.scroll-locked`, so the lock doesn't count as a fault.
-  - It measures a hidden `position:fixed; height:100lvh` probe (reuse UX-130's probe pattern) against two bounds: not less than `innerHeight − 1`, and not more than the screen's height for the current orientation (`screen.height`/`screen.width` by `innerWidth > innerHeight`) + 1.
-  - Outside the bounds: set `body.lvh-untrusted`. Under it, the standalone lvh rules from UX-130 and UX-136 don't apply, and `foldY()` uses half the orientation's screen height (not `innerHeight/2`, which is the old 41pt bug). Back inside the bounds, the class is removed.
+  - It measures a hidden `position:fixed; height:100lvh` probe (reuse UX-130's probe pattern) and checks the gap `lvh − innerHeight`. Trusted when −1 ≤ gap ≤ 100. Every reading so far is 0 or 82: upright 951/869, sideways 669/587 while locked and 669/669 unlocked.
+  - Outside that range: set `body.lvh-untrusted`. Under it, the standalone lvh rules from UX-130 and UX-136 don't apply, and `foldY()` returns the last trusted fold seen in the same orientation this session (kept in memory, not stored). If there's none, it returns `innerHeight/2`, the pre-UX-130 behaviour: imperfect upright, but never broken. Back in range, the class is removed.
   - Diagnostics' "viewport seen" entries (UX-143) add `lvh untrusted` when it's set.
 - **Acceptance (jsdom):**
-  - With the probe stubbed at 951, `innerHeight` 869 and screen 669×951: trusted.
-  - Probe at 700: untrusted, `body.lvh-untrusted` set, and `foldY()` returns 475.5.
-  - Probe at 1200: untrusted.
+  - With `innerHeight` 869: the probe at 951 is trusted. At 700 it's untrusted: `body.lvh-untrusted` is set and `foldY()` returns the last trusted 475.5, or 434.5 when none was seen. At 1200 it's untrusted.
+  - With `innerHeight` 587 and the probe at 669 (sideways, locked readings): trusted.
+  - With `window.screen` stubbed at 461×678 and the probe at 951 / `innerHeight` 869: still trusted. This pins that `screen` is not consulted.
   - With `scroll-locked` set and the probe at 700: no change.
-  - **Sabotage:** dropping the upper bound fails the 1200 case.
+  - **Sabotage:** dropping the upper bound fails the 1200 case; reading `screen` fails the 461×678 case.
   - CSSOM: every standalone `100lvh` rule from UX-130 and UX-136 is under `body:not(.lvh-untrusted)`.
 - **Acceptance (Playwright):** the 402 and `--duo` states are pixel-identical. In Chromium the probe equals `innerHeight`, which counts as trusted.
 - **Depends:** UX-143 (the Diagnostics note). **Render first:** no. **Status:** ready. No stored data.
+
+### UX-146: The harness shoots the Duo's outer screen, and its labels match real devices — S (tooling only)
+- **Problem:**
+  - The Duo's folded outer screen is what the owner uses folded (era 1's front-screen work), and no harness mode shoots it. The device's own readout gives its size as 461×678 @3x (`window.screen`, read while open). Duet's developer-measured figure is 466×678; the readout wins.
+  - The harness and its README label 904×678 "Duo unfolded", a size no iPhone has; it's the generic 4:3 foldable kept for comparability.
+  - The 320×693 toast size matches no current iPhone, and the phone and walkthrough states run without safe areas or standalone.
+- **Spec:**
+  - A `--duo-closed` set at 461×678 @3, portrait, for Today ready and resting, the set sheet, Settings and the tab bar.
+  - Its insets aren't measured yet. Use 59/0/34/0, the usual Pro-class portrait values, labelled "inferred" on the sheet, and ask the owner for one folded Diagnostics photo (via the coordinator) to replace them.
+  - Relabel 904×678 everywhere as "generic 4:3 foldable (not an iPhone)". Note 320×693 as "small-phone stress size (no current iPhone)".
+  - No change to existing state ids or PNG bytes.
+- **Acceptance:**
+  - A default run gives the same state list and bytes as before.
+  - `--duo-closed` runs deterministically twice.
+  - The README lists the sizes with their source: device readout, inferred, or stress.
+- **Depends:** none. **Render first:** no. **Status:** ready. No app code, no stored data.
