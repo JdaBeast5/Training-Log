@@ -11319,7 +11319,7 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
 - the re-add-the-icon step. Removing a Home Screen app can delete its data, so it's never a routine step. If ever needed, it goes on the test copy only, after "export a backup in Settings first".
 - Filing a WebKit bug is the owner's call.
 
-### UX-144: Treat a broken visualViewport reading as missing — S
+### UX-144: Treat a broken visualViewport reading as missing — S — **built (v3.971, PR #639)**
 - **Problem:** two places trust `visualViewport.height` as given:
   - `syncCoachViewportHeight` writes it into `--coach-vvh` unchecked. A reading of 0 makes the Coach pane `min(…, -24px)`, which collapses it.
   - `adjustFabPanelForKeyboard` computes the keyboard as `innerHeight − vv.height − vv.offsetTop`. At 0, it lifts the coach panel by a whole screen.
