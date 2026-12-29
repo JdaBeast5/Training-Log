@@ -10703,7 +10703,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (coordinator, 2026-12-28).
 
-### BL-207c: Timed holds' session estimate counts the timer's rest — S (from BL-207 review)
+### BL-207c: Timed holds' session estimate counts the timer's rest — S (from BL-207 review) — **built (v3.966, PR #626)**
 - **Why:** `parseEstimatedMinutes`' seconds branch counts 45 s between holds, but the rest timer gives max holds (`REST_BY_UNIT.hold`, pull, push and shoulder holds such as Front Lever Hold 5×10s) 120 s. BL-202 and BL-207 fixed the hangboard rows and the L-sits; the other holds still estimate short. Older than v3.960.
 - **Change:** in that branch, read `getDefaultRestSeconds(ex)` for every row whose `restUnitKind` is `hold` (or for every timed row), so the estimate follows the timer.
 - **Acceptance criteria:**
@@ -11127,6 +11127,17 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, a test.
 - **Stored data:** none (it reads overrides; `muscle-volume-adj` is recomputed as always).
 - **Status:** ready after BL-214 merges.
+
+### BL-217: Named-slot history survives a days-per-week change (from #626 review)
+- **Why:** `parseExKey` resolves a named key (`c-`, `f-`, `a-`; BL-213, BL-215) only against today's `programs[program].days`, which `applyDaysPerWeekProgramData` swaps to the active day-count variant. Named keys carry no `v<N>` (exKeyBase), so a custom, focus or bonus row logged on a day the current layout doesn't have (a 6-day d6 after switching to 4 days) resolves to nothing, and its sets drop out of History, PRs and volume. Only the keyByName `f-` branch already falls back to the other variants' days.
+- **Change:** when `dayDef` is missing for a named key, look the day up in `PROGRAM_DAY_COUNT_VARIANTS[program]` (as the keyByName branch does) for its label; the name still comes from `namedSlotExDef`.
+- **Acceptance criteria:**
+  1. A custom row's sets logged on 6-day d6 still appear in History, PRs and volume after switching to 4 days.
+  2. A named key on a day no layout has stays dropped.
+- **Test plan:** extend `test-named-slot-corpus.js` with a day-count switch; sabotage: drop the fallback.
+- **Files:** `index.html`, `test-named-slot-corpus.js`.
+- **Stored data:** none (read-only).
+- **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
