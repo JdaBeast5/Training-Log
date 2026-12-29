@@ -28,7 +28,8 @@ const CHUNKS = [
     'MUSCLE_ADJ_MIN', 'RIR_BAND_BOTTOM'].map(c => extractConst(src, c)),
   ...['isCustomProgramKey', 'volumeModifiersApply', 'parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount', 'cycleWeekOf', 'applyAccumulation',
     'getRepRangeTier', 'targetRirLabel', 'isMissedSet', 'topSetOf', 'sessionTopOf', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'exerciseNameIndex', 'canonicalExerciseName' /* 2026-11-30 (v3.706, BL-90) */, 'dateKeyMinusDays', 'mondayOf',
-    'muscleRirTier', 'muscleRpeCeiling', 'muscleWeekVerdict', 'computeMuscleSetAdjust', 'applyMuscleSetAdjust', 'loadMuscleSetAdjust'].map(f => extractFunction(src, f)),
+    'muscleRirTier', 'muscleRpeCeiling', 'muscleWeekVerdict', 'computeMuscleSetAdjust', 'applyMuscleSetAdjust', 'loadMuscleSetAdjust',
+    'exOverrideForCorpusRow', 'exOverrideSlotIn', 'slotIdOf', 'slugifyExerciseName' /* v3.968 (BL-216) */].map(f => extractFunction(src, f)),
   // Unstamped (legacy) entries count as this slot's own here; stamped ones must carry the name (BL-51).
   `let _exNameIndex = null; function legacyEntriesUnambiguous(){ return true; }
    var D1 = programs.strength.days.d1.exercises;

@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.967';
+const APP_VERSION = '3.968';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11720,6 +11720,9 @@ const WHATS_NEW = {
   ]},
   '3.967': { headline: 'Edits to added exercises stay put', points: [
     'Removing, moving or changing the sets of an exercise added to a day in a recent update now sticks when you add or remove your own exercises on that day, or your body-goal focus exercises change. Before, the change could be lost and the exercise came back.',
+  ]},
+  '3.968': { headline: 'The weekly set suggestion reads your edits to more exercises', points: [
+    'The weekly ±1 set suggestion now judges exercises you added to a day, and exercises added in a recent update, against the sets you gave them, instead of their original prescription. A body-goal exercise is judged against its own sets.',
   ]},
 };
 
@@ -34288,6 +34291,38 @@ function applyMuscleSetAdjust(exercises, adj, program, why){
     return {...ex, sets: replaceSetCount(ex.sets, next), muscleAdjusted: {n: d, reason}};
   });
 }
+// v3.968 (BL-216): the saved override a corpus row was trained with, and the
+// prescription it was trained against. Overrides key by a row's place in the day
+// as renderWorkout lays it out: the program's rows, then the body-goal focus rows,
+// then your custom rows, then rows added to the day later (keyByName), which key by
+// name (BL-214; one saved at their place before still reads). `layout` is that
+// day's {focus, custom} lists. An added row shares its history key with a focus row
+// of the same name: while that focus row shows, the history is the focus row's.
+function exOverrideForCorpusRow(c, overrides, layout){
+  const ex = c.exDef, p = c.parsed;
+  const day = ((programs[p.program] || {}).days || {})[p.dayId];
+  if(!ex || !day || !day.exercises) return overrides[String(p.idx)];
+  // A styled program's days and custom lists follow its style, which this day's layout
+  // doesn't know: its named rows read no override, as before (BL-216 review).
+  if(p.style) return p.named ? undefined : overrides[String(p.idx)];
+  const focus = (layout && layout.focus) || [], custom = (layout && layout.custom) || [];
+  const builtins = day.exercises.filter(e => !e.keyByName).length;
+  const fi = focus.findIndex(f => f.name === ex.name);
+  const asFocus = () => { const ov = overrides[String(builtins + fi)]; return {name: ex.name, ...(ov && ov.name === ex.name ? ov : {}), sets: ov && ov.name === ex.name && ov.sets ? ov.sets : focus[fi].sets}; };
+  if(ex.keyByName || p.named === 'f-' + slugifyExerciseName(ex.name)){
+    if(fi >= 0) return asFocus();
+    if(!ex.keyByName) return undefined;
+    const own = new Set(custom.map(x => canonicalExerciseName(x.name)));
+    const added = day.exercises.filter(e => e.keyByName && !focus.some(f => f.name === e.name) && !own.has(canonicalExerciseName(e.name)));
+    const at = added.findIndex(e => e.name === ex.name);
+    return overrides[exOverrideSlotIn(overrides, ex, at < 0 ? -1 : builtins + focus.length + custom.length + at, true)];
+  }
+  if(p.named && p.named[0] === 'c'){
+    const ci = custom.findIndex(x => canonicalExerciseName(x.name) === canonicalExerciseName(ex.name));
+    return ci < 0 ? undefined : overrides[String(builtins + focus.length + ci)];
+  }
+  return overrides[String(p.idx)];
+}
 // The stored map, recomputed once per 7-day window of the block (counted from
 // 'program-cycle-start', as getMesocycleWeek counts). Returns {adj, why}.
 async function loadMuscleSetAdjust(mesoWeek, program){
@@ -34310,12 +34345,19 @@ async function loadMuscleSetAdjust(mesoWeek, program){
     let corpus = [];
     try{ corpus = await readExCorpus(); }catch(e){}
     // Judge against the rep range you ran: your saved override for that slot, if any.
-    const ovs = {};
+    const ovs = {}, layouts = {};
     const resolved = [];
     for(const c of corpus){
       const pk = c.parsed ? c.parsed.program + ':' + c.parsed.dayId : null;
-      if(pk && !(pk in ovs)) ovs[pk] = await getExOverrides(c.parsed.program, c.parsed.dayId);
-      const ov = pk ? (ovs[pk] || {})[String(c.parsed.idx)] : null;
+      if(pk && !(pk in ovs)){
+        ovs[pk] = await getExOverrides(c.parsed.program, c.parsed.dayId);
+        // v3.968 (BL-216): the day's focus and custom rows, which come before added rows.
+        const day = ((programs[c.parsed.program] || {}).days || {})[c.parsed.dayId];
+        let custom = [];
+        try{ custom = (await getCustomExercises(c.parsed.program, c.parsed.dayId)) || []; }catch(e){}
+        layouts[pk] = {focus: day && typeof getBodyGoalFocusExercises === 'function' ? getBodyGoalFocusExercises(focusBodyGoalFor(c.parsed.program), c.parsed.program, day) : [], custom};
+      }
+      const ov = pk ? exOverrideForCorpusRow(c, ovs[pk] || {}, layouts[pk]) : null; // v3.968 (BL-216)
       resolved.push(ov && ov.sets && !ov.removed && ov.name === c.exDef.name ? {...c, exDef: {...c.exDef, sets: ov.sets}} : c);
     }
     why = sameBlock ? Object.assign({}, saved.why || {}) : {};
