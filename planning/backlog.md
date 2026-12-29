@@ -11239,7 +11239,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
-### BL-220: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S (renumbered from a duplicate BL-218)
+### BL-220: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S (renumbered from a duplicate BL-218) — **built (v3.974, PR #643)**
 - **Why:** the app pins claude-sonnet-5-5 and claude-haiku-5-5. Newer models can return stop reasons the app doesn't know. A schema-constrained reply that stops for any reason other than end_turn, but still has text, goes to the JSON parser and fails there with a generic error (Duet watch note, 2026-12-28; checked by the coordinator against index.html ~56100).
 - **Change:** on calls that pass a schema, a stop_reason other than end_turn throws a clear "No answer came back — the reply stopped early (<reason>)" before parsing. Calls without a schema are unchanged.
 - **Acceptance criteria:**
