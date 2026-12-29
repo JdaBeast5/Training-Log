@@ -28,8 +28,13 @@
 //                   and the crease drawn on the contact sheet, and a geometry
 //                   report (ok / FAIL per check) per state. Output in <out>/duo/.
 //                   --base, --rev and --only work.
+//   --duo-closed    the Duo's folded outer screen (UX-146): 461x678 @3, portrait,
+//                   insets 59/0/34/0 (inferred): Today ready and resting, the set
+//                   sheet, Settings and Food (the tab bar on another tab), dark and
+//                   light. Output in <out>/duo-closed/. --base, --rev and --only work.
 //   --toast         toast-clearance mode (UX-99): Today's cover with the undo pill
-//                   up, at 320x693, 375x812 and 402x874 (dark, DPR 1): resting
+//                   up, at 320x693 (a small-phone stress size, no current iPhone),
+//                   375x812 and 402x874 (dark, DPR 1): resting
 //                   after a set, after warm-up Done and Skip, a superset's
 //                   second lift, the drop offer, and r0's Skip-rest tap. Prints
 //                   "toast check ok / FAIL" per state: elementFromPoint at the
@@ -74,10 +79,10 @@ const LOCALE = 'en-US';
 const DPR = 2;
 
 let CSS_COVERAGE = false; // --css-coverage (UX-15)
-// 904x678 is the generic 4:3 passport foldable (and Play's 4:3 foldable class),
+// 904x678 is a generic 4:3 foldable (not an iPhone: Play's 4:3 foldable class),
 // kept so every *-904 state stays comparable. The iPhone Duo's open screen is
 // DUO (TOOL-03), shot only by --duo.
-const SIZES = { 402: { width: 402, height: 874 }, 904: { width: 904, height: 678 } };
+const SIZES = { 402: { width: 402, height: 874 }, 904: { width: 904, height: 678 } }; // 904: generic 4:3 foldable (not an iPhone)
 
 // ---- The iPhone Duo's open screen (--duo, TOOL-03) ---------------------------
 // planning/design-vision.md §10.1: inferred from the owner's v3.701 screenshots
@@ -113,6 +118,12 @@ SIZES['duo-full'] = { width: DUO_FULL.width, height: DUO_FULL.height };
 // to the device's fold (foldPx) and the crease checks use it.
 const DUO_PORT = { width: 669, height: 869, dpr: 2, insets: { top: 82, right: 0, bottom: 34, left: 0 }, foldPx: 475.5 };
 SIZES['duo-port'] = { width: DUO_PORT.width, height: DUO_PORT.height };
+// UX-146: the folded outer screen, the one the owner uses closed. 461x678 @3 is the
+// device's own readout (window.screen, read while open: "screen 461×678"); Duet's
+// developer-measured 466x678 loses to it. The insets aren't measured yet: 59/0/34/0
+// are the usual Pro-class portrait values, inferred, until a folded Diagnostics photo.
+const DUO_CLOSED = { width: 461, height: 678, dpr: 3, insets: { top: 59, right: 0, bottom: 34, left: 0 }, insetsSource: 'inferred' };
+SIZES['duo-closed'] = { width: DUO_CLOSED.width, height: DUO_CLOSED.height };
 const VIEWS = [
   // [state name, VIEW_RENDERERS key]
   ['today', 'today'],
@@ -365,7 +376,7 @@ function buildTabsStates(){
     ['undo-scrolled', { view: 'today', logSet: true, scrollPast: true, stackCheck: true, fullPage: false }],
   ];
   for(const theme of ['dark', 'light']) for(const [name, extra] of tabs) t(name, theme, 402, extra);
-  // The Duo unfolded: Progress (the dashboard grid) and Learn (a split tab).
+  // At 904 (a generic 4:3 foldable, not an iPhone): Progress (the dashboard grid) and Learn (a split tab).
   t('progress', 'dark', 904, { ...tabs[1][1], leadCheck: true }); // v3.700 (UX-60): prints the lead's geometry
   t('learn', 'dark', 904, { ...tabs[5][1], grow: TABS_GROW.split });
   // A grown viewport already holds the whole panel; a full-page shot would add
@@ -497,7 +508,7 @@ async function runTabsStep(page, state){
 // pill, and checks every visible control in #upNext and the tab bar with
 // elementFromPoint while the pill is up. Printed, never thrown, so a --base run
 // still shoots both sides.
-const TOAST_SIZES = { 320: { width: 320, height: 693 }, 375: { width: 375, height: 812 }, 402: { width: 402, height: 874 } };
+const TOAST_SIZES = { 320: { width: 320, height: 693 }, 375: { width: 375, height: 812 }, 402: { width: 402, height: 874 } }; // 320x693: a small-phone stress size (no current iPhone)
 function buildToastStates(){
   const states = [];
   const t = (id, w, extra) => states.push({
@@ -621,6 +632,33 @@ function buildDuoStates(){
   both(th => `pair-settings-full-${th}-duo`, { view: 'today', settingsPair: true, ...full });
   both(th => `pair-settings-port-${th}-duo`, { view: 'today', settingsPair: true, ...port });
   return states;
+}
+
+// ---- The Duo's outer screen (--duo-closed, UX-146) ------------------------------
+// Portrait, one column, as a phone: Today ready and resting, the set sheet, Settings,
+// and Food (the tab bar with another tab active). No crease and no geometry checks:
+// the outer screen has no fold. Its own states and folder; no other mode changes.
+function buildDuoClosedStates(){
+  const states = [];
+  const both = (name, extra) => { for(const theme of ['dark', 'light']) states.push({
+    id: `closed-${name}-${theme}`, group: 'duoclosed', theme, size: 'duo-closed', insets: DUO_CLOSED.insets, dpr: DUO_CLOSED.dpr,
+    motion: 'no-preference', ...extra, storage: extra.storage || SEEN_MILESTONE }); };
+  both('today', { view: 'today' });
+  both('rest', { view: 'today', rest: true });
+  both('setsheet', { view: 'today', setsheet: true });
+  both('settings', { view: 'today', settings: true });
+  both('food', { view: 'log' });
+  return states;
+}
+async function runDuoClosedStep(page, state = {}){
+  await settle(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  if(state.settings){
+    await page.click('#settingsCog');
+    await page.waitForSelector('#settingsOverlay.active', { timeout: 10000 });
+    await page.waitForTimeout(500); // the sheet's 420 ms rise
+  }
+  await openStateSheets(page, state);
 }
 
 // A --duo state is shot as the screen opens: the page and every pane at the top
@@ -828,7 +866,7 @@ async function checkGroupsOpen(page, state, file){
 
 // ---- CLI -------------------------------------------------------------------
 function parseArgs(argv){
-  const a = { rev: null, base: null, out: path.join(HERE, 'out'), only: null, store: false, today: false, tabs: false, duo: false, toast: false };
+  const a = { rev: null, base: null, out: path.join(HERE, 'out'), only: null, store: false, today: false, tabs: false, duo: false, duoClosed: false, toast: false };
   for(let i = 0; i < argv.length; i++){
     const k = argv[i];
     const v = () => { const x = argv[++i]; if(x === undefined) throw new Error(`${k} needs a value`); return x; };
@@ -840,9 +878,10 @@ function parseArgs(argv){
     else if(k === '--today') a.today = true;
     else if(k === '--tabs') a.tabs = true;
     else if(k === '--duo') a.duo = true;
+    else if(k === '--duo-closed') a.duoClosed = true;
     else if(k === '--toast') a.toast = true;
     else if(k === '--css-coverage') CSS_COVERAGE = true;
-    else if(k === '-h' || k === '--help'){ console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 36).join('\n')); process.exit(0); }
+    else if(k === '-h' || k === '--help'){ console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 45).join('\n')); process.exit(0); }
     else throw new Error(`unknown option ${k}`);
   }
   return a;
@@ -1322,6 +1361,7 @@ async function shootAll({ dir, label }, states, outRoot, fixtures){
       if(state.group === 'today') await runTodayStep(page, state);
       if(state.group === 'tabs') await runTabsStep(page, state);
       if(state.group === 'duo') await runDuoStep(page, state);
+      if(state.group === 'duoclosed') await runDuoClosedStep(page, state);
       if(state.group === 'toast') (run.toastChecks = run.toastChecks || []).push(await runToastStep(page, state));
       if(state.step) await runStoreStep(page, state);
       await settle(page);
@@ -1424,11 +1464,12 @@ async function diffStates(states, headDir, baseDir, diffDir){
 const SHEET_WIDTH = 980;
 const GROUP_TITLES = {
   402: 'iPhone 402×874: Today, Food, Progress, History (dark, then light)',
-  904: 'Duo unfolded 904×678: Today, Food, Progress, History (dark, then light)',
+  904: 'Generic 4:3 foldable (not an iPhone) 904×678: Today, Food, Progress, History (dark, then light)',
   extra: 'Gym mode, rest timer, first-run sheet, finish sheet (402×874, dark and light)',
   reduce: 'Reduce Motion pass (402×874, dark)',
   today: 'Today audit (--today): 402 full page top to bottom, the states, and 904 viewports (dark, then light; DPR 1)',
   duo: `iPhone Duo open screen (--duo): ${DUO.width}×${DUO.height} @${DUO.dpr}x, insets ${DUO.insets.top} / ${DUO.insets.right} / ${DUO.insets.bottom} / ${DUO.insets.left} (t/r/b/l, inferred; UX-92 measures them), the six tabs then Today's states, each row dark | light. Hatched: the safe-area insets (the status column, the home indicator). Cyan: the crease at 50vw. Under each: geometry checks 1-8. Last two rows: held upright, ${DUO_PORT.width}×${DUO_PORT.height}, insets ${DUO_PORT.insets.top} / 0 / ${DUO_PORT.insets.bottom} / 0 (inferred), the fold across at ${DUO_PORT.foldPx} (50lvh, the screen's half; check 4 on y).`,
+  duoclosed: `iPhone Duo outer screen, folded (--duo-closed): ${DUO_CLOSED.width}×${DUO_CLOSED.height} @${DUO_CLOSED.dpr}x (device readout), insets ${DUO_CLOSED.insets.top} / ${DUO_CLOSED.insets.right} / ${DUO_CLOSED.insets.bottom} / ${DUO_CLOSED.insets.left} (t/r/b/l, ${DUO_CLOSED.insetsSource}): Today ready and resting, the set sheet, Settings, Food, each pair dark | light. Hatched: the insets.`,
   tabs: 'Tab audit (--tabs): Food, Progress, History, Care, Coach, Learn, a masterclass, Settings, the More sheet, the coach sheet, a lift history, Search, the profile switcher, and the rest and undo pills, top to bottom (402 dark, then light; then 904 dark; DPR 1)',
 };
 
@@ -1450,6 +1491,12 @@ async function contactSheet(states, headDir, file, meta, report){
         + (ins.bottom ? `<i class="inset-b" style="top:${(D.height - ins.bottom) / D.height * 100}%;right:${ins.right / D.width * 100}%"></i>` : '')
         + (s.portrait ? `<i class="crease across" style="top:${DUO_PORT.foldPx / D.height * 100}%"></i><b class="crease-l across" style="top:${DUO_PORT.foldPx / D.height * 100}%">crease (50lvh, ${DUO_PORT.foldPx})</b></div>` : `<i class="crease"></i><b class="crease-l">crease (50vw)</b></div>`)
         + `<figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}<span class="checks">${res}</span></figcaption></figure>`;
+    }
+    if(s.group === 'duoclosed'){ // UX-146: the insets hatched, labelled with their source in the title
+      const D = DUO_CLOSED, ins = D.insets;
+      return `<figure class="dc${changed ? ' changed' : ''}"><div class="frame"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}">`
+        + `<i class="inset-t" style="height:${ins.top / D.height * 100}%"></i><i class="inset-f" style="height:${ins.bottom / D.height * 100}%"></i></div>`
+        + `<figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}</figcaption></figure>`;
     }
     if(s.group === 'today' || s.group === 'tabs') return `<figure class="${s.size === 904 ? 'tw' : 'tp'}${changed ? ' changed' : ''}"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}"><figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}</figcaption></figure>`;
     return `<figure class="${s.size === 904 ? 'w' : 'p'}${changed ? ' changed' : ''}"><img src="${dataUrl(path.join(headDir, `${s.id}.png`))}"><figcaption>${esc(s.id)}${changed ? ` · ${r.pixels} px` : ''}</figcaption></figure>`;
@@ -1480,13 +1527,17 @@ async function contactSheet(states, headDir, file, meta, report){
     .dw .crease{top:0;bottom:0;left:50%;width:1px;margin-left:-0.5px;background:#00e5ff}
     .dw .crease-l{top:3px;left:50%;margin-left:4px;font:600 9px/1 "DejaVu Sans",sans-serif;color:#00131a;background:#00e5ff;padding:2px 3px;border-radius:2px}
     .dw figcaption{font-size:10px;display:flex;justify-content:space-between;gap:6px}
-    .checks span{margin-left:4px} .checks .f{color:#ff6b86;font-weight:600} .checks .k{color:#7ddc9a} .checks .na{color:#6c6c76}` : ''}
+    .checks span{margin-left:4px} .checks .f{color:#ff6b86;font-weight:600} .checks .k{color:#7ddc9a} .checks .na{color:#6c6c76}` : ''}${states.some(s => s.group === 'duoclosed') ? `
+    .dc,.dc img{width:230px} .gduoclosed{align-items:flex-start}
+    .dc .frame{position:relative;line-height:0} .dc .frame i{position:absolute;display:block;left:0;right:0}
+    .dc .inset-t{top:0;background:repeating-linear-gradient(135deg,rgba(255,196,0,.4) 0 1px,transparent 1px 6px);border-bottom:1px dashed #ffc400}
+    .dc .inset-f{bottom:0;background:repeating-linear-gradient(135deg,rgba(255,196,0,.3) 0 1px,transparent 1px 6px);border-top:1px dashed #ffc400}` : ''}
   </style></head><body>
   <h1>Platestep visual harness: ${esc(meta.label)} (v${esc(meta.appVersion)})</h1>
   <div class="meta">${esc(meta.line)}</div>
   ${section('402')}${section('904')}
   <div class="pair">${section('extra')}${section('reduce')}</div>
-  ${section('today')}${section('tabs')}${section('duo')}
+  ${section('today')}${section('tabs')}${section('duo')}${section('duoclosed')}
   </body></html>`;
   await withPage(async page => {
     await page.setContent(html, { waitUntil: 'load' });
@@ -1646,11 +1697,12 @@ async function main(){
       'store-deload': readFixture('fixture-store-deload.json'),
     });
   }
-  if([args.today, args.tabs, args.duo, args.toast].filter(Boolean).length > 1) throw new Error('--today, --tabs, --duo and --toast are separate modes; run one at a time');
-  let states = args.today ? buildTodayStates() : args.tabs ? buildTabsStates() : args.duo ? buildDuoStates() : args.toast ? buildToastStates() : buildStates();
+  if([args.today, args.tabs, args.duo, args.duoClosed, args.toast].filter(Boolean).length > 1) throw new Error('--today, --tabs, --duo, --duo-closed and --toast are separate modes; run one at a time');
+  let states = args.today ? buildTodayStates() : args.tabs ? buildTabsStates() : args.duo ? buildDuoStates() : args.duoClosed ? buildDuoClosedStates() : args.toast ? buildToastStates() : buildStates();
   if(args.today) args.out = path.join(args.out, 'today');
   if(args.tabs) args.out = path.join(args.out, 'tabs');
   if(args.duo) args.out = path.join(args.out, 'duo');
+  if(args.duoClosed) args.out = path.join(args.out, 'duo-closed');
   if(args.toast) args.out = path.join(args.out, 'toast');
   if(args.only){
     const unknown = args.only.filter(id => !states.some(s => s.id === id));

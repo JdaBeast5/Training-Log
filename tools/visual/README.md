@@ -24,7 +24,7 @@ Other options: `--rev <commit>` shoots a commit instead of the working tree, `--
 
 ## The state matrix (26 states)
 
-- **Views:** Today, Food (the `log` view), Progress (`analysis`) and History, in dark and light, at 402×874 (iPhone) and 904×678 (Duo unfolded). That's 16 states, named `<view>-<theme>-<width>`.
+- **Views:** Today, Food (the `log` view), Progress (`analysis`) and History, in dark and light, at 402×874 (iPhone) and 904×678 (a generic 4:3 foldable, not an iPhone). That's 16 states, named `<view>-<theme>-<width>`.
 - **Extras at 402×874, in dark and light:** the rest timer (`rest-*`, 2:30 left of 4:00 after Bench set 2), and the first-run sheet (`firstrun-*`, an empty device).
 - **Reduce Motion pass:** `today`, `rest` and `firstrun` at 402×874 dark, with `prefers-reduced-motion: reduce` emulated (ids end `-rm`).
 
@@ -88,9 +88,9 @@ Every state seeds the 8-week streak as already celebrated (`week-streak-last-cel
 | `tday-daysheet-<theme>-402` | The day sheet, opened from the cover's headline |
 | `tday-milestone-<theme>-402` | The 8-week streak milestone as it opens on load |
 | `tday-firstrun-<theme>-402` | Full page, Today after creating a first profile ("Sam") at Who's training? |
-| `tday-<theme>-904` | Unfolded, both panes at the top |
-| `tday-left-<theme>-904` | Unfolded, the left pane scrolled 650 px |
-| `tday-right-<theme>-904` | Unfolded, the right pane (the tab) scrolled 1,000 px |
+| `tday-<theme>-904` | At 904, both panes at the top |
+| `tday-left-<theme>-904` | At 904, the left pane scrolled 650 px |
+| `tday-right-<theme>-904` | At 904, the right pane (the tab) scrolled 1,000 px |
 
 A full-page shot draws `position: fixed` elements (the tab bar, the rest pill) where the viewport was, part-way down the page. That's how Playwright's full-page capture works, not a layout bug.
 
@@ -112,8 +112,8 @@ Added 2026-11-24 (TOOL-02) for the tab audit (`planning/backlog.md`, UX-38 to UX
 | `tabs-learn-<theme>-402` | Learn, full page |
 | `tabs-masterclass-<theme>-402` | Learn with the first masterclass that isn't the program's own opened through its index button, full page |
 | `tabs-settings-<theme>-402` | Settings, opened by tapping the cog, the whole sheet |
-| `tabs-progress-dark-904` | Progress on the unfolded Duo (the dashboard grid), groups open, full page |
-| `tabs-learn-dark-904` | Learn on the unfolded Duo, both panes top to bottom |
+| `tabs-progress-dark-904` | Progress at 904 (generic 4:3 foldable) (the dashboard grid), groups open, full page |
+| `tabs-learn-dark-904` | Learn at 904 (generic 4:3 foldable), both panes top to bottom |
 
 That's 18 PNGs: eight tabs in dark and light at 402×874, plus two at 904×678 in dark.
 
@@ -128,10 +128,10 @@ That's 18 PNGs: eight tabs in dark and light at 402×874, plus two at 904×678 i
 node tools/visual/harness.js --duo --base <commit>
 ```
 
-Added 2026-11-30 (TOOL-03, F2 in `planning/design-vision.md` §10.7). The 904×678 states are a generic 4:3 passport foldable with no safe-area insets, so no contact sheet showed what the owner sees on the iPhone Duo's open screen. Three defects (D1 the cog under the clock, D2 the bar over the right pane, D3 the gutter off the crease) only appear once the right inset is emulated. This mode shoots that screen. It doesn't touch the other modes: its states and output are separate (`out/duo/`), and a default run gives the same state list and PNG bytes with or without it. `--base`, `--rev` and `--only` work.
+Added 2026-11-30 (TOOL-03, F2 in `planning/design-vision.md` §10.7). The 904×678 states are a generic 4:3 foldable (not an iPhone) with no safe-area insets, so no contact sheet showed what the owner sees on the iPhone Duo's open screen. Three defects (D1 the cog under the clock, D2 the bar over the right pane, D3 the gutter off the crease) only appear once the right inset is emulated. This mode shoots that screen. It doesn't touch the other modes: its states and output are separate (`out/duo/`), and a default run gives the same state list and PNG bytes with or without it. `--base`, `--rev` and `--only` work.
 
 - **The size:** `DUO` in `harness.js`, **951×669** with safe-area insets **top 0, right 84, bottom 34, left 0**, set through CDP `Emulation.setSafeAreaInsetsOverride` before the page loads. These are inferred from the owner's v3.701 screenshots (§10.1), not measured. UX-92's Settings → Diagnostics → Screen readout measures them; replace them in `DUO`, the one place they live.
-- **`904` stays** as the generic 4:3 passport foldable (and Play's 4:3 foldable class), so every `*-904` state stays comparable.
+- **`904` stays** as a generic 4:3 foldable (not an iPhone; Play's 4:3 foldable class), so every `*-904` state stays comparable.
 - **DPR 2.** At 951 the panes are 412.5 px wide, so the bar, the left pane and their contents sit on half pixels. At DPR 1 those layers rasterised differently run to run (a few anti-aliased pixels), which broke byte identity. At DPR 2 every half pixel is a whole device pixel. The geometry report is in CSS px and is the same at either DPR.
 - **Viewport shots,** not full page: the subject is what's on the screen. Each state puts the page and every pane at the top first, and hides the panes' overlay scrollbars (CDP `Emulation.setScrollbarsHidden`), which otherwise flash and fade on their own clock.
 
@@ -163,6 +163,38 @@ That's 22 PNGs. Every state except the milestone seeds the streak as already cel
 6. `#celebrateBanner`, when active, inside the right column (D8).
 
 A `FAIL` is a defect being measured, so it never fails the run: UX-75 to UX-77 fix them. Blocked requests fail the run (exit 2), as in every mode, and page errors fail it (exit 3), as in `--tabs`.
+
+## Duo outer screen mode (`--duo-closed`)
+
+```
+node tools/visual/harness.js --duo-closed --base <commit>
+```
+
+Added 2026-12-29 (UX-146). The Duo folded is a phone in portrait, and it's how the owner uses it closed; no other mode shoots it. This mode shoots the outer screen at **461×678 @3**, portrait, with the insets set through CDP before the page loads. Its states and output are separate (`out/duo-closed/`), there's no crease and no geometry report, and a default run gives the same state list and PNG bytes with or without it. `--base`, `--rev` and `--only` work. Two runs give the same bytes.
+
+| State (each in dark and light) | What |
+|---|---|
+| `closed-today-<theme>` | Today ready: Bench set 3 |
+| `closed-rest-<theme>` | Resting, 2:30 of 4:00 |
+| `closed-setsheet-<theme>` | The set sheet, from the cover's chip |
+| `closed-settings-<theme>` | Settings |
+| `closed-food-<theme>` | Food: the tab bar with another tab active |
+
+The contact sheet hatches the top and bottom insets, and its title says where the insets come from (`DUO_CLOSED.insetsSource`).
+
+## Sizes and where they come from
+
+| Size | Used by | Source |
+|---|---|---|
+| 402×874 | default, `--today`, `--tabs`, `--toast` | iPhone 16/17 Pro class (Apple's spec) |
+| 904×678 | default, `--today`, `--tabs` | **Generic 4:3 foldable (not an iPhone)**: Play's 4:3 foldable class, kept so every `*-904` state stays comparable |
+| 951×669, insets 0/84/34/0 | `--duo` | Duo open, sideways: size from the device's readout; insets inferred from the owner's screenshots |
+| 951×587 | `--duo` (`full-*`) | Duo open, sideways, the shorter reading (device readout) |
+| 669×869, insets 82/0/34/0, fold 475.5 | `--duo` (`port-*`) | Duo open, upright: device readout (innerHeight 869, 100lvh 951); insets inferred |
+| **461×678 @3, insets 59/0/34/0** | `--duo-closed` | Duo folded, the outer screen: size from the device's readout (`window.screen`, read while open, "screen 461×678"; Duet's developer figure 466×678 loses to it); **insets inferred** (Pro-class portrait values) until a folded Diagnostics photo |
+| 440×956 @3 | `--store` | Apple's 6.9" (1320×2868) |
+| 320×693 | `--toast` | **Small-phone stress size (no current iPhone)** |
+| 375×812 | `--toast` | iPhone X/11 Pro/12-13 mini class |
 
 ## Why two runs give the same bytes
 
