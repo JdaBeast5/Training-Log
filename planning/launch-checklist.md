@@ -465,3 +465,9 @@ The rules used: about 4 weeks of testing; public steps only on a Tuesday, Wednes
 6. **The second clinical reviewer:** do Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs launch on the 8 Jan review alone, or wait for the second reviewer? Waiting would need a held-back state like BIZ-36, which was dropped.
 7. **Play and iOS:** confirm Play's production target as no earlier than Tue 16 Mar (it depends on the store-app track). Decide which iOS line stands: O-17's "2028", or "after Play, once the LLC exists" (2026-12-23).
 8. **The owner's task dates:** confirm the new by-dates for O-9b (Fri 29 Jan), O-7a (Fri 5 Feb) and O-11 (Wed 10 Feb), and mark any of O-2, O-5, O-6 and O-10 that are already done.
+
+### Owner's answers (2026-12-29)
+- **Soft-launch length:** "4 weeks (Recommended)". Mon 11 Jan – Sun 7 Feb 2027, exit review Mon 8 Feb, go/no-go Tue 9 Feb, public web launch **Wed 17 Feb 2027** (fallback Wed 24 Feb). These dates are now decided, not proposed.
+- **BIZ-18 and the public-copy gate:** "Ship it before launch (Recommended)". BIZ-18 ships once the reworked "What's free" wording is final (Plus is already built), so a February launch is possible.
+- **Release calendar:** "Yes (Recommended)". Tue 5 Jan is the release testers install, there's no Fri 8 Jan release, and a launch freeze runs from Fri 12 Feb to launch day.
+- **Still open:** decisions 5–8 above (the Plus day, the clinical programs and the second reviewer, Play and iOS, and the O-task by-dates). A follow-up planning PR carries the decided dates into `soft-launch.md`, `roadmap.md`, `pitch.md` and `marketing.md`.
