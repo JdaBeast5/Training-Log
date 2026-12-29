@@ -429,6 +429,66 @@ The questions as they were asked:
 - **Stripe's fees**, as in the checklist.
 - **The share sheet with an image on a real iPhone.** That's why week 3 asks for it.
 
+## 10. The advocate kit (added 2026-12-29, on the owner's dates)
+
+Added against `release-next` after PR #630 set the dates: install weekend **Sat 9 – Sun 10 Jan**, weeks 1–4 **Mon 11 Jan – Sun 7 Feb**, public web launch **Wed 17 Feb 2027** (fallback Wed 24 Feb). §0–§3 above still carry the December dates until the follow-up planning PR re-dates them; where this section and §3.3 differ for weeks 3 and 4, this section is the newer text. Same voice as §3: specific, short, a little dry, no exclamation marks, no hype.
+
+**The rules the kit holds to:**
+- **No incentives.** Nothing is offered for a share, a post, a quote, a review or an invite. The founding promise (§3.1) is for having trained before Plus, not for any of these, and the messages never link the two.
+- **A no is always fine,** and each ask says so. Nobody is chased twice.
+- **No names in the repo.** Who said yes to what lives in the owner's phone note. Counts come back here as numbers only (§4, "After the review").
+- **Card shares stay with people testers know until 17 Feb** (owner, 2026-12-29: "Yes, until Feb 17"). Close-friends stories, group chats and texts are fine; public posts wait for the launch. The kit never asks for anything public before 17 Feb.
+
+### 10.1 Week 3, Mon 25 Jan: the share prompt
+
+This replaces the share sentence in §3.3's week-3 prompt. It tests E2 (`marketing.md` §5) honestly: the question is whether a card is worth sharing on its own merits, so the ask is "only if you would anyway".
+
+> Week 3. Try one thing you haven't used yet: the warm-up sets, the rest timer, a superset or a drop set.
+>
+> And one small thing: when you finish a session or hit a record, Platestep offers a card. **Share a card if you'd post it anyway**, and only then. Somewhere you'd normally share, like a close-friends story, a group chat or a text, is perfect. If you wouldn't have posted it, don't, and tell me why on Sunday. That answer is just as useful. Please keep it to people you know until the public launch on Wed 17 Feb.
+>
+> On Sunday, tell me: did you share one, where, and did the share sheet work? Is there anything on the card you wouldn't want posted?
+
+*For the yoga or circuit tester, add §3.3's week-3 flow-and-interval line unchanged.*
+
+**What the owner notes** (counts only): how many shared at least one card, which kind (session, record, week), whether the share sheet worked on iPhone with an image (§4's last check), and every "I wouldn't post this because…" reason, each becoming a backlog item if it's a card problem.
+
+### 10.2 Week 4, Mon 1 Feb: the three asks
+
+Sent after §3.3's week-4 stranger test and backup check, as a separate message, so the asks don't bury the test.
+
+> Last thing, three questions. Each one is optional, and a no to all three is completely fine.
+>
+> 1. **May I quote you?** If something you've told me would help a stranger decide, I'd like to use it on the launch page or in a post. Reply "yes" with the words you're happy with, and say whether you want your first name on it or nothing at all. I'll mark it as from a friend who tested it. I won't edit it, blend it with anyone else's or use it anywhere you haven't agreed to.
+> 2. **Android only: would you be a Google Play tester?** Google needs at least 12 people to keep the app installed through a closed test for 14 days in a row before it can go on the Play Store. I'm hoping for 15, so a couple of drop-outs don't restart the clock. It would start after the public launch. I'll ask for your Google account email only if and when it starts.
+> 3. **One friend on Wed 17 Feb.** If there's one person who lifts who you think would actually use it, would you send them the link on launch day? Just one, and only if you'd recommend it anyway. I'll send you the link that morning. No need to post anywhere.
+
+**How it's handled:**
+- **Quotes:** only the exact words, with a written yes in a message the owner keeps. The yes names where the quote can go (the landing page, a post, the store). A quote from a friend is labelled as one (FTC endorsement rules, §2.3). No quote goes in a store review field, and no tester is asked to leave a store rating at any point.
+- **Play:** a yes is recorded as a count in §4's results and a name on the phone note. If fewer than 12 say yes, the owner recruits founding members after launch (`launch-checklist.md` O-16); the gap is reported here as a number.
+- **The invite:** on Wed 17 Feb the owner sends each yes the public address in one line ("Here's the link if you still want to send it: …"). Testers report "sent" or "didn't" in their own time. There's no referral code, no tracking parameter and no reward.
+
+### 10.3 The install weekend, Sat 9 – Sun 10 Jan: a 30-second Add to Home Screen script
+
+The owner records this once, on a real iPhone, on the Tue 5 Jan tester release after its phone check, using the built-in screen recording (Control Center). It goes to anyone who's stuck that weekend, and later to `about.html`'s install section. The captions are added on the phone (no voice needed), one per step. Fix each caption to what the share sheet actually says on the owner's iOS version (§9).
+
+| Time | On screen | Caption |
+|---|---|---|
+| 0–4 s | Safari, the address bar showing the app's link | **Open the link in Safari.** |
+| 4–9 s | Tap **Share** (the square with the arrow). If the toolbar hides it, tap **•••** first | **Tap Share.** |
+| 9–15 s | Scroll the sheet down, tap **Add to Home Screen** | **Add to Home Screen.** |
+| 15–19 s | The name field reads "Platestep"; tap **Add** | **Keep the name. Tap Add.** |
+| 19–25 s | The new icon on the Home Screen; tap it; the first screen opens | **Always open it from this icon.** |
+| 25–30 s | Settings in the app, scrolled to **Export my data (backup as JSON)** | **Already have it from another link? Export a backup in Settings first.** |
+
+**The text that goes with it** (for the install weekend):
+
+> Here's a 30-second clip of installing Platestep on iPhone. Use Safari and the exact link I sent. If you already added it from a different link or before this weekend, **export a backup in Settings first** (Settings → Export my data), and only then remove the old icon and add the new one. On iPhone, removing a Home Screen app can delete its data, so the backup comes first, every time.
+
+**Android** (no recording needed unless someone's stuck): Chrome → **⋮** → **Install app** (or **Add to Home screen**), as in §3.2. The same backup-first line applies to any reinstall.
+
+**What the owner notes:** how many installed without help (the exit review's "unaided installs" count, §4), and which step anyone got stuck on.
+
 ## Sources
 
 - [Florida Division of Corporations: file a Florida LLC (fees)](https://dos.fl.gov/sunbiz/start-business/efile/fl-llc/)
