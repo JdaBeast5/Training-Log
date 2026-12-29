@@ -1,5 +1,5 @@
 'use strict';
-// v3.969 (BL-220, from BL-216's review): parseEstimatedMinutes' rounds branch
+// v3.969 (BL-218, from BL-216's review): parseEstimatedMinutes' rounds branch
 // counted a fixed 3 min between long interval repeats (BL-201), so a rest set on
 // the row (rowRestSeconds, BL-139) or a clinical rest wasn't counted. It now reads
 // getDefaultRestSeconds(ex), the timer's own, as the seconds branch does.
@@ -18,7 +18,7 @@ const SRC = readIndexSource();
 const { test, run } = makeRunner('test-long-interval-estimate-row-rest.js');
 const INFO = extractConst(fs.readFileSync(path.join(__dirname, 'content-exercises.js'), 'utf8'), 'exerciseInfo');
 const SITE = "(typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(ex) : REST_BY_UNIT.intervalLong.sec) / 60";
-if(SRC.split(SITE).length !== 2) throw new Error('anchor: the BL-220 read, once');
+if(SRC.split(SITE).length !== 2) throw new Error('anchor: the BL-218 read, once');
 const OLD = SRC.replace(SITE, 'REST_BY_UNIT.intervalLong.sec / 60');
 const go = (src, program, body) => runSandbox([`var activeProgram = '${program}';`, INFO,
   ...['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'WARMUP_ELIGIBLE_CATEGORIES', 'NON_REP_UNITS', 'REST_BY_UNIT', 'CYCLING_STYLES', 'MEDICAL_STYLES', 'PIKE_PRESS_NAME', 'HARD_CORE_NAME', 'ISOLATION_BY_NAME'].map(c => extractConst(src, c)),
