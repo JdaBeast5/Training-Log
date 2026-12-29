@@ -11349,7 +11349,7 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
 - **Acceptance (Playwright):** the 402 and `--duo` states are pixel-identical. In Chromium the probe equals `innerHeight`, which counts as trusted.
 - **Depends:** UX-143 (the Diagnostics note). **Render first:** no. **Status:** ready. No stored data.
 
-### UX-146: The harness shoots the Duo's outer screen, and its labels match real devices — S (tooling only)
+### UX-146: The harness shoots the Duo's outer screen, and its labels match real devices — S (tooling only) — **built (PR #642)**
 - **Problem:**
   - The Duo's folded outer screen is what the owner uses folded (era 1's front-screen work), and no harness mode shoots it. The device's own readout gives its size as 461×678 @3x (`window.screen`, read while open). Duet's developer-measured figure is 466×678; the readout wins.
   - The harness and its README label 904×678 "Duo unfolded", a size no iPhone has; it's the generic 4:3 foldable kept for comparability.
