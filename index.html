@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.971';
+const APP_VERSION = '3.972';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11729,6 +11729,9 @@ const WHATS_NEW = {
   ]},
   '3.971': { headline: 'Coach stays open when the screen misreports its size', points: [
     'If the phone briefly reports a broken screen height, Coach and its chat panel now keep their normal size instead of collapsing or jumping up the screen.',
+  ]},
+  '3.972': { headline: 'Copy a report from App Health Check', points: [
+    'Settings → App Health Check has a Copy report button. It copies the app version, update and offline status, how the app is installed, the screen size, your phone and browser, and the date, with two lines for what you were doing and what happened, ready to paste into a message. Nothing is sent, and no name, workouts or body data are included.',
   ]},
 };
 
@@ -62188,13 +62191,50 @@ function icon(name, opts){
   return svg.replace('<svg ', `<svg width="${size}" height="${size}" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true"${cls} `);
 }
 
+// A check's one line of text, as its row shows it (and the copied report, BL-219).
+function diagDetail(result){ return (result && (result.reason || result.warn || result.detail)) || ''; }
 function diagRow(label, result){
   const state = result.ok ? (result.warn ? 'warn' : 'good') : 'bad';
   const iconName = state === 'good' ? 'check' : state === 'warn' ? 'warning' : 'error';
-  const detail = result.reason || result.warn || result.detail || '';
+  const detail = diagDetail(result);
   return `<div class="diag-row diag-${state}"><span class="diag-icon">${icon(iconName)}</span><span><b>${escapeHtml(label)}</b>${detail ? `<span class="diag-detail">${escapeHtml(detail)}</span>` : ''}</span></div>`;
 }
 
+// v3.972 (BL-219, tester intake option A): a plain-text report for a tester to paste
+// into a message: the footer stamp, the build, worker, install mode and screen as the
+// rows show them, the OS and browser, the date, and two lines to fill in. Built only
+// from those checks: never a profile name, logs, body data or keys. Sends nothing.
+function diagReportText({build, sw, screen}){
+  const install = typeof isStoreApp === 'function' && isStoreApp() ? 'store app'
+    : typeof runningInstalled === 'function' && runningInstalled() ? 'Home Screen app' : 'browser';
+  return [
+    `${APP_NAME} report`,
+    `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`,
+    `Build freshness: ${diagDetail(build)}`,
+    `Service worker: ${diagDetail(sw)}`,
+    `Install mode: ${install}`,
+    `Screen: ${diagDetail(screen)}`,
+    `OS and browser: ${(window.navigator && window.navigator.userAgent) || 'n/a'}`,
+    `Date: ${new Date().toISOString()}`,
+    '',
+    'What I was doing:',
+    '',
+    'What happened:',
+    '',
+  ].join('\n');
+}
+// Copies text: the Clipboard API, else a hidden textarea and execCommand. True when copied.
+async function copyText(text){
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed; top:0; left:0; opacity:0;';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  }catch(e){ return false; }
+}
 async function runDiagnostics(){
   const el = document.getElementById('diagResults');
   if(!el) return;
@@ -62204,15 +62244,15 @@ async function runDiagnostics(){
     checkBuildFreshness(), checkManifest(), checkServiceWorker(), checkStorageHealth(), checkBackupAge(), checkFirstMonth(),
   ]);
 
-  let buildRow;
+  let buildResult; // v3.972 (BL-219): one result, for its row and the copied report
   if(build.ok && build.detail){ // v3.900 (BL-170, review): the store app's "not used" says so
-    buildRow = diagRow('Build freshness', {ok:true, detail:`${build.detail} (v${APP_VERSION})`});
+    buildResult = {ok:true, detail:`${build.detail} (v${APP_VERSION})`};
   } else if(!build.ok){
-    buildRow = diagRow('Build freshness', {ok:false, reason:build.reason});
+    buildResult = {ok:false, reason:build.reason};
   } else if(build.stale){
     // The failure this whole panel exists to surface.
-    buildRow = diagRow('Build freshness', {ok:false,
-      reason:`STALE — running v${build.running}, server has v${build.served}. Tap "Force refresh" below.`});
+    buildResult = {ok:false,
+      reason:`STALE — running v${build.running}, server has v${build.served}. Tap "Force refresh" below.`};
   } else if(!sw.ok){
     // Green here is trivially true when nothing is cached: with no service
     // worker every load comes straight from the server, so running and served
@@ -62221,22 +62261,29 @@ async function runDiagnostics(){
     // first run of this panel showed "Up to date" directly above "Service
     // worker: not registered", which reads as two unrelated facts rather than
     // one explaining the other.
-    buildRow = diagRow('Build freshness', {ok:true, warn:
-      `v${build.running} matches the server — but with no service worker nothing is cached, so this will always match. It becomes a real check once offline support is working.`});
+    buildResult = {ok:true, warn:
+      `v${build.running} matches the server — but with no service worker nothing is cached, so this will always match. It becomes a real check once offline support is working.`};
   } else {
-    buildRow = diagRow('Build freshness', {ok:true, detail:`Up to date (v${build.running})`});
+    buildResult = {ok:true, detail:`Up to date (v${build.running})`};
   }
+  const screen = checkScreen(); // v3.717 (UX-92)
 
-  el.innerHTML = buildRow
+  el.innerHTML = diagRow('Build freshness', buildResult)
     + diagRow('Service worker', sw)
     + diagRow('Manifest', manifest)
     + diagRow('Storage', storage)
     + diagRow('Backup', backup)
     + diagRow('First month', firstMonth)
     + diagRow('Cold start', checkBootPerformance())
-    + diagRow('Screen', checkScreen()) // v3.717 (UX-92)
+    + diagRow('Screen', screen)
     + `<div class="history-hint field-note">App v${APP_VERSION} · schema v${SCHEMA_VERSION}. "Force refresh" reloads the app from the server; your data is untouched.</div>`
-    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button></div>`;
+    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
+  const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
+  if(copyBtn) copyBtn.addEventListener('click', async ()=>{
+    const ok = await copyText(diagReportText({build: buildResult, sw, screen}));
+    copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
+    setTimeout(()=>{ copyBtn.textContent = 'Copy report'; }, 2000);
+  });
   const guideBtn = document.getElementById('diagCreaseGuide'); // v3.717 (UX-92)
   if(guideBtn) guideBtn.addEventListener('click', showCreaseGuide);
   const paintBtn = document.getElementById('diagPaintTest'); // v3.919 (UX-127)

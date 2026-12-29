@@ -11227,7 +11227,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
 
-### BL-219: A "Copy report" button in App Health Check (tester intake, option A) — S (renumbered from a duplicate BL-217)
+### BL-219: A "Copy report" button in App Health Check (tester intake, option A) — S (renumbered from a duplicate BL-217) — **built (v3.972, PR #640)**
 - **Why:** test users are coming, and the owner doesn't want an update that broke something to be found by them first. A fixed report shape is what lets a report be acted on (planning/tester-intake.md, from the Duet assistant, 2026-12-28).
 - **Change:** a button in App Health Check that copies a plain-text block to the clipboard: the footer stamp, build freshness, service-worker state, install mode, screen size, OS and browser, the date, then the empty lines "What I was doing:" and "What happened:". It sends nothing, stores nothing, and never includes a profile name, logs, body data or API keys.
 - **Acceptance criteria:**
@@ -11319,7 +11319,7 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
 - the re-add-the-icon step. Removing a Home Screen app can delete its data, so it's never a routine step. If ever needed, it goes on the test copy only, after "export a backup in Settings first".
 - Filing a WebKit bug is the owner's call.
 
-### UX-144: Treat a broken visualViewport reading as missing — S
+### UX-144: Treat a broken visualViewport reading as missing — S — **built (v3.971, PR #639)**
 - **Problem:** two places trust `visualViewport.height` as given:
   - `syncCoachViewportHeight` writes it into `--coach-vvh` unchecked. A reading of 0 makes the Coach pane `min(…, -24px)`, which collapses it.
   - `adjustFabPanelForKeyboard` computes the keyboard as `innerHeight − vv.height − vv.offsetTop`. At 0, it lifts the coach panel by a whole screen.
