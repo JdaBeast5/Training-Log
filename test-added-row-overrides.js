@@ -1,5 +1,5 @@
 'use strict';
-// v3.965 (BL-214, owner "Yes, build it"): an edit, removal or reorder saved on a
+// v3.967 (BL-214, owner "Yes, build it"): an edit, removal or reorder saved on a
 // row added to a day later (keyByName, BL-185) keys by the row's name slot
 // (f-<slug>), so it survives custom and focus rows changing ahead of it. One
 // saved at the row's index before still applies while its name matches (read
@@ -106,7 +106,7 @@ test('criterion 1: a changed set count on the added row stays when a custom row 
   assert.deepStrictEqual(r.errors, []);
 });
 
-test('criterion 3: an override saved at the added row\'s index before v3.965 still applies there, with nothing written; the next edit moves it to the name key, which then survives a custom row', async (assert) => {
+test('criterion 3: an override saved at the added row\'s index before v3.967 (as 3.966 and earlier save it) still applies there, with nothing written; the next edit moves it to the name key, which then survives a custom row', async (assert) => {
   const r = await inApp(async () => {
     const rows0 = await window.__rows();
     const at = rows0.findIndex(x => x.startsWith('Lateral Raise '));

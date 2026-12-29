@@ -10693,7 +10693,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (owner "Fix all 23", 2026-12-24, relayed).
 
-### BL-207b: Leg curls read the isolation effort label — S (from BL-207 review)
+### BL-207b: Leg curls read the isolation effort label — S (from BL-207 review) — **built (v3.965, PR #625)**
 - **Why:** BL-207 (v3.960) rests Leg Curl, Seated Leg Curl and Sliding Leg Curl as isolation moves (`ISOLATION_BY_NAME`), but `targetRirLabel` still gives them the compound "1–3 RIR", because their category is hinge (`COMPOUND_CATEGORIES`). An isolation move takes "0–2 RIR" everywhere else in the app.
 - **Change:** in `targetRirLabel`, a row matching `ISOLATION_BY_NAME` takes `RIR_TARGETS.isolation` (strength-range and clinical rules still win). Check what follows the label, as BL-187's review did: the drop set cue, the cover's drop offer (isolation only, so leg curls would gain it) and the weekly volume ceiling (RPE 9 to 10).
 - **Acceptance criteria:**
@@ -10703,7 +10703,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** ready (coordinator, 2026-12-28).
 
-### BL-207c: Timed holds' session estimate counts the timer's rest — S (from BL-207 review)
+### BL-207c: Timed holds' session estimate counts the timer's rest — S (from BL-207 review) — **built (v3.966, PR #626)**
 - **Why:** `parseEstimatedMinutes`' seconds branch counts 45 s between holds, but the rest timer gives max holds (`REST_BY_UNIT.hold`, pull, push and shoulder holds such as Front Lever Hold 5×10s) 120 s. BL-202 and BL-207 fixed the hangboard rows and the L-sits; the other holds still estimate short. Older than v3.960.
 - **Change:** in that branch, read `getDefaultRestSeconds(ex)` for every row whose `restUnitKind` is `hold` (or for every timed row), so the estimate follows the timer.
 - **Acceptance criteria:**
@@ -11116,6 +11116,28 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, `test-named-slot-corpus.js`.
 - **Stored data:** none (read-only). Past bonus sets appear for the first time, so a record or a volume suggestion can change. That's worth a What's New line.
 - **Status:** ready, after #622 merges (it builds on `namedSlotExDef`).
+
+### BL-216: The weekly volume check reads an added row's own override (from BL-214 review)
+- **Why:** `loadMuscleSetAdjust` judges each row against your saved rep-range override, looked up as `overrides[String(parsed.idx)]`. For an added row (`keyByName`, BL-185), `parseExKey` gives `idx` as the row's place in `day.exercises`, but its override sits at its render index, after the focus and custom rows (and, once BL-214 lands, at its name slot `f-<slug>`). So an added row's changed sets are missed whenever the day has a focus or custom row, and the check uses the authored prescription. A focus row and an added row of the same name share one history key (`f-<slug>`), so the lookup must also tell which one was trained.
+- **Change:** after BL-214, look an added row's override up by its name slot, and only when the added row (not a focus row of that name) was the one on the day; otherwise the focus row's own override.
+- **Acceptance criteria:**
+  1. An added row with a changed rep range is judged against it with a focus and a custom row on the day.
+  2. A V-Taper focus Lateral Raise is judged against its own override, not the added row's.
+- **Test plan:** sandbox over the real `loadMuscleSetAdjust` with stored overrides; sabotage: the index lookup again.
+- **Files:** `index.html`, a test.
+- **Stored data:** none (it reads overrides; `muscle-volume-adj` is recomputed as always).
+- **Status:** ready after BL-214 merges.
+
+### BL-217: Named-slot history survives a days-per-week change (from #626 review)
+- **Why:** `parseExKey` resolves a named key (`c-`, `f-`, `a-`; BL-213, BL-215) only against today's `programs[program].days`, which `applyDaysPerWeekProgramData` swaps to the active day-count variant. Named keys carry no `v<N>` (exKeyBase), so a custom, focus or bonus row logged on a day the current layout doesn't have (a 6-day d6 after switching to 4 days) resolves to nothing, and its sets drop out of History, PRs and volume. Only the keyByName `f-` branch already falls back to the other variants' days.
+- **Change:** when `dayDef` is missing for a named key, look the day up in `PROGRAM_DAY_COUNT_VARIANTS[program]` (as the keyByName branch does) for its label; the name still comes from `namedSlotExDef`.
+- **Acceptance criteria:**
+  1. A custom row's sets logged on 6-day d6 still appear in History, PRs and volume after switching to 4 days.
+  2. A named key on a day no layout has stays dropped.
+- **Test plan:** extend `test-named-slot-corpus.js` with a day-count switch; sabotage: drop the fallback.
+- **Files:** `index.html`, `test-named-slot-corpus.js`.
+- **Stored data:** none (read-only).
+- **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).

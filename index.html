@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.965';
+const APP_VERSION = '3.967';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11712,7 +11712,13 @@ const WHATS_NEW = {
   '3.964': { headline: 'Peak-week bonus exercises show in History and records', points: [
     'Sets logged on the extra exercise a block adds in its peak weeks now show in History, personal records, Progress and the weekly volume check. Past sets can appear for the first time, so a record can change.',
   ]},
-  '3.965': { headline: 'Edits to added exercises stay put', points: [
+  '3.965': { headline: 'Leg curls aim closer to failure', points: [
+    'Leg Curl, Seated Leg Curl and Sliding Leg Curl now read "0–2 RIR" (stop 0–2 reps short), as other single-joint moves do, instead of the "1–3 RIR" for big compound lifts. Strength-range and clinical rows keep their own targets.',
+  ]},
+  '3.966': { headline: 'Truer time estimates for strength holds', points: [
+    'Days with strength holds, such as Front Lever Hold or Planche Lean, now estimate the 2-minute rest the timer gives between them, instead of 45 seconds. Yoga and stretch holds keep their short rest.',
+  ]},
+  '3.967': { headline: 'Edits to added exercises stay put', points: [
     'Removing, moving or changing the sets of an exercise added to a day in a recent update now sticks when you add or remove your own exercises on that day, or your body-goal focus exercises change. Before, the change could be lost and the exercise came back.',
   ]},
 };
@@ -33677,7 +33683,7 @@ function parseEstimatedMinutes(ex, setCount){
     // v3.956 (BL-202): hangboard sets rest what the timer gives them (3 min).
     // The timer's own seconds, so a rest you set on the row and the clinical rest count too.
     const hangRest = typeof ex === 'object' && typeof restUnitKind === 'function' && typeof getDefaultRestSeconds === 'function'
-      && (restUnitKind(ex) === 'hangboard' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(ex.name || ''))) ? getDefaultRestSeconds(ex) / 60 : null; // v3.960 (BL-207): + the L-sits
+      && (restUnitKind(ex) === 'hangboard' || restUnitKind(ex) === 'hold' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(ex.name || ''))) ? getDefaultRestSeconds(ex) / 60 : null; // v3.960 (BL-207): + the L-sits; v3.966 (BL-207c): + every max hold
     const restMin = Math.max(0, count-1) * (hangRest != null ? hangRest : 0.75); // ~45 sec between hold-based sets
     return workMin + restMin;
   }
@@ -36055,6 +36061,7 @@ function targetRirLabel(ex, program, inDeload){
   if(inDeload) return RIR_TARGETS.deload;
   if(program === 'medical' || program === 'senior') return RIR_TARGETS.clinical;
   if(tier === 'strength') return RIR_TARGETS.strength;
+  if(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(ex.name)) return RIR_TARGETS.isolation; // v3.965 (BL-207b): the leg curls, filed under hinge
   return COMPOUND_CATEGORIES.has(category) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(ex.name)) ? RIR_TARGETS.compound : RIR_TARGETS.isolation; // v3.943 (BL-187)
 }
 // v3.651 (BL-79): one loadable step for a lift, in display units: twice the
@@ -42672,7 +42679,7 @@ function setSheetExercise(row){
 // rounded to 5% (25 → 15 is "40% lighter"); otherwise the usual 25% / 20%.
 function dropSetCue(name, n, from, to){
   const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[name] : null;
-  const compound = (info && COMPOUND_CATEGORIES.has(info.category)) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)); // v3.943 (BL-187): as the row's label
+  const compound = (info && COMPOUND_CATEGORIES.has(info.category) && !(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(name))) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)); // v3.943 (BL-187), v3.965 (BL-207b): as the row's label
   const words = compound ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
   const f = parseFloat(from), t = parseFloat(to);
   const pct = f > 0 && t >= 0 && t < f ? Math.round((1 - t / f) * 20) * 5 : (n === 1 ? 25 : 20);
@@ -62216,7 +62223,7 @@ async function runDiagnostics(){
 // applied to a different lift — which would be the worst outcome here, quietly
 // prescribing 5×3 of something you never chose.
 function exOverrideKey(program, dayId){ return `ex-override:${program}:${dayId}`; }
-// v3.965 (BL-214): a row added to a day later (keyByName, BL-185) comes after the
+// v3.967 (BL-214): a row added to a day later (keyByName, BL-185) comes after the
 // custom and focus rows, so its index moves when they change. Its override keys by
 // its name slot (f-<slug>, as its history does). One saved at its index before
 // still applies while its name matches, and moves to the name key on the next
@@ -62268,7 +62275,7 @@ function applyExOverrides(exercises, overrides){
   // array at all.
   const survivors = [];
   exercises.forEach((ex, i)=>{
-    const ov = overrides[exOverrideSlotIn(overrides, ex, i, true)]; // v3.965 (BL-214)
+    const ov = overrides[exOverrideSlotIn(overrides, ex, i, true)]; // v3.967 (BL-214)
     // Stale override: the program no longer has this exercise at this index.
     // Dropped silently — the alternative is applying someone's 5×3 to whatever
     // lift moved into the slot.
@@ -62385,7 +62392,7 @@ async function openExerciseEditor(ex, srcIndex){
     }
     errEl.textContent = '';
     const next = await getExOverrides(activeProgram, activeDay);
-    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.965 (BL-214)
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
     const existing = next[k] || {};
     // Storing the name alongside is what lets a stale override be detected if a
     // future release changes what sits at this index.
@@ -62401,7 +62408,7 @@ async function openExerciseEditor(ex, srcIndex){
   const resetBtn = document.getElementById('exEditReset');
   if(resetBtn) resetBtn.addEventListener('click', async ()=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.965 (BL-214)
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
     delete next[k];
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
@@ -62410,14 +62417,14 @@ async function openExerciseEditor(ex, srcIndex){
 
   document.getElementById('exEditRemove').addEventListener('click', async ()=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.965 (BL-214)
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
     next[k] = {...(next[k]||{}), name: ex.name, removed: true};
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
     showUndoToast(`${ex.name} removed from this day`, async ()=>{
       const back = await getExOverrides(activeProgram, activeDay);
-      const k = exOverrideSlotIn(back, ex, srcIndex); // v3.965 (BL-214)
+      const k = exOverrideSlotIn(back, ex, srcIndex); // v3.967 (BL-214)
       if(back[k]){
         delete back[k].removed;
         // An entry holding nothing but a name is indistinguishable from no
@@ -62432,7 +62439,7 @@ async function openExerciseEditor(ex, srcIndex){
 
   const move = async (delta)=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.965 (BL-214)
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
     const current = (next[k] && typeof next[k].order === 'number')
       ? next[k].order : srcIndex;
     next[k] = {...(next[k]||{}), name: ex.name, order: Math.max(0, current + delta)};
