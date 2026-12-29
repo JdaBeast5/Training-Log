@@ -437,7 +437,7 @@ Added against `release-next` after PR #630 set the dates: install weekend **Sat 
 - **No incentives.** Nothing is offered for a share, a post, a quote, a review or an invite. The founding promise (§3.1) is for having trained before Plus, not for any of these, and the messages never link the two.
 - **A no is always fine,** and each ask says so. Nobody is chased twice.
 - **No names in the repo.** Who said yes to what lives in the owner's phone note. Counts come back here as numbers only (§4, "After the review").
-- **Nothing public before 17 Feb is asked for.** A tester can post whatever they like; the kit just doesn't ask them to.
+- **Card shares stay with people testers know until 17 Feb** (owner, 2026-12-29: "Yes, until Feb 17"). Close-friends stories, group chats and texts are fine; public posts wait for the launch. The kit never asks for anything public before 17 Feb.
 
 ### 10.1 Week 3, Mon 25 Jan: the share prompt
 
