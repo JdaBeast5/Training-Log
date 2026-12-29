@@ -11200,3 +11200,40 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - It still needs the owner's yes and his merge, like any hotfix.
 - **Acceptance:** a dry run on a scratch branch shows the undo diff restores the previous release byte-for-byte except the version lines, and `check.sh` passes on it. Every release PR carries the "Undo-safe" line.
 - **Depends:** none.
+
+## Foldables: viewport guards from WebKit research (2026-12-28, against v3.965)
+
+Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512, 316008, 336381, 218983, 254868, 244264, 237961). In standalone mode, `visualViewport.height` can read 0 or negative, and `100lvh` can differ from the screen height after a landscape launch, an app switch, a return from a link, or on older installs. One owner photo already showed `visual 0` sideways. The foldable session checked each code claim against release-next (v3.965): the two below are real. Not carded:
+- the "VIEWPORT HEAL misses the lock shrink" claim (the device photos show `innerHeight` unchanged under the lock, so HEAL never sees it);
+- `interactive-widget` (not supported by WebKit);
+- the re-add-the-icon step. Removing a Home Screen app can delete its data, so it's never a routine step. If ever needed, it goes on the test copy only, after "export a backup in Settings first".
+- Filing a WebKit bug is the owner's call.
+
+### UX-144: Treat a broken visualViewport reading as missing — S
+- **Problem:** two places trust `visualViewport.height` as given:
+  - `syncCoachViewportHeight` writes it into `--coach-vvh` unchecked. A reading of 0 makes the Coach pane `min(…, -24px)`, which collapses it.
+  - `adjustFabPanelForKeyboard` computes the keyboard as `innerHeight − vv.height − vv.offsetTop`. At 0, it lifts the coach panel by a whole screen.
+- **Spec:** one helper, `visualHeight()`, returns `vv.height` only when it is finite, > 0 and ≤ `innerHeight + 1`, else `innerHeight`. A value shorter than `innerHeight` is trusted only while a text field is focused (`isTextEntry(document.activeElement)`, which already exists). Both call sites use it. Nothing else changes.
+- **Acceptance (jsdom):**
+  - Stub `visualViewport` with heights 0, −5, NaN and `innerHeight + 50`: `--coach-vvh` equals `innerHeight`, and the panel's keyboard offset is 0.
+  - With a focused input and height 500 of 869: `--coach-vvh` is 500 and the offset is 369.
+  - With no focus and height 500: it falls back to 869.
+  - **Sabotage:** removing the guard fails each case.
+- **Depends:** none. **Render first:** no. **Status:** ready. No stored data.
+
+### UX-145: If 100lvh can't be trusted, fall back safely — S
+- **Problem:** the foldable fixes (UX-130's fold at 50lvh, UX-136's bar and overlays anchored to 100lvh, both standalone only) rely on `100lvh` being the glass's height. Under the WebKit bugs above, it can be wrong for a session. The fold line and the tab bar would then sit in the wrong place until a relaunch.
+- **Spec:**
+  - A check, `lvhTrusted()`, runs on launch, `resize`, `visibilitychange` (visible) and `orientationchange`. It is skipped while `body.scroll-locked`, so the lock doesn't count as a fault.
+  - It measures a hidden `position:fixed; height:100lvh` probe (reuse UX-130's probe pattern) against two bounds: not less than `innerHeight − 1`, and not more than the screen's height for the current orientation (`screen.height`/`screen.width` by `innerWidth > innerHeight`) + 1.
+  - Outside the bounds: set `body.lvh-untrusted`. Under it, the standalone lvh rules from UX-130 and UX-136 don't apply, and `foldY()` uses half the orientation's screen height (not `innerHeight/2`, which is the old 41pt bug). Back inside the bounds, the class is removed.
+  - Diagnostics' "viewport seen" entries (UX-143) add `lvh untrusted` when it's set.
+- **Acceptance (jsdom):**
+  - With the probe stubbed at 951, `innerHeight` 869 and screen 669×951: trusted.
+  - Probe at 700: untrusted, `body.lvh-untrusted` set, and `foldY()` returns 475.5.
+  - Probe at 1200: untrusted.
+  - With `scroll-locked` set and the probe at 700: no change.
+  - **Sabotage:** dropping the upper bound fails the 1200 case.
+  - CSSOM: every standalone `100lvh` rule from UX-130 and UX-136 is under `body:not(.lvh-untrusted)`.
+- **Acceptance (Playwright):** the 402 and `--duo` states are pixel-identical. In Chromium the probe equals `innerHeight`, which counts as trusted.
+- **Depends:** UX-143 (the Diagnostics note). **Render first:** no. **Status:** ready. No stored data.
