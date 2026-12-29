@@ -11128,7 +11128,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (it reads overrides; `muscle-volume-adj` is recomputed as always).
 - **Status:** ready after BL-214 merges.
 
-### BL-217: Named-slot history survives a days-per-week change (from #626 review) — **closed: not a bug (verified 2026-12-29)**
+### BL-219: Named-slot history survives a days-per-week change (from #626 review) — **closed: not a bug (verified 2026-12-29)**
 - **Verified:** every layout of every program with day-count variants (`programs[p].days` and each `PROGRAM_DAY_COUNT_VARIANTS` entry, styled ones included) has all seven day ids, d1 to d7. A day a layout doesn't train is a rest day still labelled "Day N", so `parseExKey` always finds `dayDef` for a named key and nothing drops out after a days-per-week change. Nothing to build. (Swept in a sandbox over the real tables while starting the build.)
 - **Why:** `parseExKey` resolves a named key (`c-`, `f-`, `a-`; BL-213, BL-215) only against today's `programs[program].days`, which `applyDaysPerWeekProgramData` swaps to the active day-count variant. Named keys carry no `v<N>` (exKeyBase), so a custom, focus or bonus row logged on a day the current layout doesn't have (a 6-day d6 after switching to 4 days) resolves to nothing, and its sets drop out of History, PRs and volume. Only the keyByName `f-` branch already falls back to the other variants' days.
 - **Change:** when `dayDef` is missing for a named key, look the day up in `PROGRAM_DAY_COUNT_VARIANTS[program]` (as the keyByName branch does) for its label; the name still comes from `namedSlotExDef`.
@@ -11140,7 +11140,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only).
 - **Status:** ready.
 
-### BL-218: Long interval repeats' estimate follows the timer (from #635 review)
+### BL-220: Long interval repeats' estimate follows the timer (from #635 review) — **built (v3.969, PR #636)**
 - **Why:** `parseEstimatedMinutes`' rounds branch counts `REST_BY_UNIT.intervalLong` (3 min) between long repeats (BL-201), not `getDefaultRestSeconds(ex)`, so a rest set on the row (`rowRestSeconds`, BL-139) or a clinical rest isn't counted. A custom 6×5 min row with a 60 s rest estimates 15 min of rest instead of 5. The seconds branch already reads the timer (BL-202, BL-207, BL-207c).
 - **Change:** read `getDefaultRestSeconds(ex) / 60` when `restUnitKind(ex) === 'intervalLong'`.
 - **Acceptance criteria:**
@@ -11148,6 +11148,14 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test plan:** the real `parseEstimatedMinutes` with a row rest; sabotage: the fixed 3 min.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
+- **Status:** ready.
+
+### ENG-17b: The same-build update banner test waits on a state, not a race (ENG-17 follow-up) — S
+- **Why:** `test-update-banner-same-build.js` ("a real waiting worker … Reload now still applies it") failed once in a full `check.sh` run on #635's head and passed 3/3 alone, on that head and on release-next; the next full run was green (coordinator, 2026-12-29). A flake under load hides real failures and costs reruns.
+- **Spec:** find the fixed wait or the event it races (the worker reaching `installed`/`waiting`, the banner appearing, the reload), and wait on that state instead, as ENG-17 did. Keep every assertion and threshold.
+- **Acceptance:** passes 10 runs in a row while `check.sh` runs alongside; its sabotage checks still fail as before.
+- **Files:** `test-update-banner-same-build.js`.
+- **Stored data:** none (test only; no version bump).
 - **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
