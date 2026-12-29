@@ -102,7 +102,7 @@ test('BL-06 criterion 2: no other exercise\'s cue count changed (snapshot from v
   const before = (name) => name === 'Eccentric Heel Drop' ? 4 : 3;
   const [now] = runSandbox([extractConst(src, 'exerciseInfo')], `const o = {}; for(const k in exerciseInfo) o[k] = exerciseInfo[k].cues.length; __capture.push(o);`);
   const edited = {'Depth Jump': 3, 'Rear Naked Choke Drill': 1, 'Armbar from Guard Drill': 1, 'Clinch Knee Drills': 1,
-                  'Neck Bridges': 1}; // v3.528 (BL-05b)
+                  'Neck Bridges': 0}; // v3.528 (BL-05b) added one; re-pinned 2026-12-27 (v3.954, BL-200, audit M4): its fourth cue is dropped, back to 3
   // Exercises added since the snapshot are outside it: v3.563 (BL-36) Drop Landing; v3.564 (BL-35) the neck isometric.
   const added = ['Drop Landing (stick it)', '4-Way Neck Isometric (hand or band)',
     // v3.570 (BL-60): 12 entries, 3 cues each.
@@ -146,7 +146,9 @@ test('BL-05b criterion 1: Neck Bridges leads with the coach-only line, and keeps
   const items = renderCues('Neck Bridges');
   assert.strictEqual(items[0], 'Only with a coach; otherwise do 4-way neck isometrics, 15 s each way at 50% effort.');
   assert.ok(items.some(t => t.includes('only as far as feels stable and pain-free')), 'MUST_KEEP phrase kept');
-  assert.strictEqual(items.length, 4);
+  // Re-pinned 2026-12-27 (v3.954, BL-200, audit M4): the fourth cue ("makes those moments safer") is dropped.
+  assert.strictEqual(items.length, 3);
+  assert.ok(!items.some(t => /safer to handle/.test(t)), 'the safety promise is gone');
 });
 
 // v3.564 (BL-35): those 6 slots now hold the 4-way neck isometric (4×15s),
@@ -169,7 +171,8 @@ test('BL-05b criteria 2-3 (re-pinned by BL-35): the 6 v3.527 Neck Bridges positi
 const BL25 = {
   'Hip Thrust': 'Lock out and pause 1 s; squats and hip thrusts grow glutes about equally, so use whichever you can load and feel.',
   'DB Curl': 'Lower under control in about 2 s; full stretch at the bottom with arms straight.',
-  'Leg Press': 'Lower as deep as your lower back stays flat on the pad.',
+  // Re-pinned 2026-12-28 (v3.959, BL-206, audit M10): cue 2 no longer repeats cue 1.
+  'Leg Press': 'Lower as deep as you can while your lower back stays on the pad.',
   'Deadlift': 'Push the floor away; hips and shoulders rise together until the bar passes the knees.',
   'Lateral Raise': 'Raise in the plane of the shoulder blade, slightly forward; stop at shoulder height.',
   'Dragon Flag': 'Start with tuck or single-leg negatives; stop if your lower back arches off the bench.',

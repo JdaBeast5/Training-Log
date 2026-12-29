@@ -49,7 +49,8 @@ const MUST_KEEP = {
   'programs.watersports': [/Kayaking/, /Land-based/, /None of these teach the water skill/],
   'programs.climbing': [/antagonist-and-shoulder/, /years, not weeks/, /overuse/],
   'programs.boxingsc': [/not punches or defense/, /not a substitute for learning to box/],
-  'programs.desk': [/prolonged sitting/, /movement breaks/, /best-evidenced/],
+  // 2026-12-27 (v3.948, BL-193, audit O2): the premise as a model ("the stiffness many people feel"), not a cause.
+  'programs.desk': [/long sitting/, /movement breaks/, /best-evidenced/],
   'programs.hyrox': [/compromised running/, /brick intervals/, /harder than a typical endurance plan/],
   'programs.grappling': [/live positional rolling/, /conditioning in its own right/],
   'programs.pilates': [/no ballistic movement/, /not gentle stretching/],
@@ -62,7 +63,8 @@ const MUST_KEEP = {
   'COMBAT_STYLES.mma': [/transitions/, /not the live skill/],
   'COMBAT_STYLES.taekwondo': [/hip mobility/, /landing base/],
   'COMBAT_STYLES.taiChi': [/fall risk/, /60 and over/, /don't expect or add intensity/],
-  'CYCLING_STYLES.road': [/FTP/, /polarized/, /pyramidal/],
+  // 2026-12-27 (v3.946, BL-192, audit O1): Road is pyramidal by time in zone, not polarized; the point it keeps.
+  'CYCLING_STYLES.road': [/FTP/, /pyramidal mix/, /suits most non-elite riders/],
   'CYCLING_STYLES.mountain': [/descend/, /trail time/],
   'YOGA_STYLES.flow': [/Restorative/, /moderate intensity/, /not calorie burn/],
   'YOGA_STYLES.hot': [/hydration/, /doesn't clearly beat unheated yoga/, /pregnancy/, /medical clearance/],

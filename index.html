@@ -6574,6 +6574,23 @@
     :root body.open-posture .progress-lead:not(:has(> .pl-answer)) > .muscle-ledger{justify-self:start; width:calc((100% - var(--pane-gap) - 24px) / 2); box-sizing:border-box;} /* with no answer beside it, a column wide, not across the crease */
     /* Full-width rows would sit on the crease: they still span both columns (so the cards after them pair as before) but are a column wide. */
     :root body.open-posture #analysisView > :is(.analysis-group-header, .history-hint, .history-export-row, #analysisExportBtn, #analysisFirstRun){justify-self:start; width:calc((100% - var(--pane-gap) - 24px) / 2); box-sizing:border-box;}
+    /* v3.939 (UX-141 part 2, owner 2026-12-26: "Yes, build it (Recommended)", render
+       tools/design/foldable/device-review/renders-ux138-140/4-progress-open.png): while the
+       lead shows, it is the left column alone, the answer, its chart, then the next session
+       and the week's sets under it; the right column starts at the top too, with the jump
+       rail, the first group's header and intro, and its cards flowing in under them. Grid
+       placement only (column 2, the rows in order, so a hidden rail leaves no empty row);
+       with no lead, as before. With Insights collapsed, the right page is blank beside the
+       rest of the lead: UX-141c. (:not(#analysisExportBtn) only matches the
+       weight of the UX-139 rule that narrows headers to a column.) */
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])){grid-template-rows:auto auto auto auto 1fr;} /* the lead's height, beyond the right column's first rows, goes to the last of its rows only (a spanning item's surplus goes to a flexible track), so the rail, header and intro keep together */
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead{grid-column:1 / 2; grid-row:1 / span 5; display:flex; flex-direction:column; align-self:start; min-width:0; max-width:none;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead > *{min-width:0; width:100%; box-sizing:border-box;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead > .pl-next{margin-top:14px;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #progressLead > .muscle-ledger{margin-top:16px;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > #analysisIndex{grid-column:2; margin-left:0; padding-left:0; margin-right:0; padding-right:0;} /* the column's edges, as the cards: not under the right inset (the sensor column) */
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > .analysis-group-header[data-group="insights"]:not(#analysisExportBtn){grid-column:2; justify-self:stretch; width:auto;}
+    :root body.open-posture #analysisView:has(> .progress-lead:not([hidden])) > .analysis-group-header[data-group="insights"] + .history-hint:not(#analysisExportBtn){grid-column:2; justify-self:stretch; width:auto;}
     body.open-posture :is(.pl-lifts, .quick-add-row){-webkit-mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 24px), transparent);}
     /* The end room as a trailing spacer, not padding (older WebKit leaves a flex scroller's end padding out of its scroll range): a row that fits, or is scrolled to its end, isn't faded. */
     body.open-posture :is(.pl-lifts, .quick-add-row)::after{content:''; flex:0 0 24px;}
@@ -8931,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.938';
+const APP_VERSION = '3.966';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11615,6 +11632,92 @@ const WHATS_NEW = {
   '3.938': { headline: 'Diagnostics remembers the last screen sizes it saw', points: [
     'Settings, Diagnostics: the Screen row now lists the last five screen sizes the app saw, after opening or turning the phone, to help track down layout problems on foldables. It stays on this phone and is never part of a backup.',
   ]},
+  '3.939': { headline: 'Progress fills both pages of an unfolded foldable', points: [
+    'Unfolded, Progress keeps your estimated max, its chart, the next session and this week\'s sets on the left page, and starts the dashboard at the top of the right page, so neither page has an empty band.',
+  ]},
+  '3.940': { headline: 'The streak banner no longer covers Log set', points: [
+    'When a streak milestone opens as the app starts, its banner now settles above Log set instead of on top of it.',
+  ]},
+  '3.941': { headline: 'Heavy sets aim where their label says', points: [
+    'In RPE mode, heavy sets of 5 reps or fewer now aim for RPE 8 at most in the hardest weeks of the cycle, matching their "2–3 reps short" label. Sets of more reps still build to RPE 9.',
+  ]},
+  '3.942': { headline: 'Powerlifting\'s 3-day volume lifts stay volume days', points: [
+    'On the 3-day Powerlifting plan, each day\'s second lift (Deadlift on Day 3, Squat on Day 5) is now marked "about 75%" and, in RPE mode, aims for RPE 7 with no heavy single, so each day has one heavy lift.',
+  ]},
+  '3.943': { headline: 'Pike Push-ups rest like a press', points: [
+    'Pike Push-up now rests 2½ minutes like other presses, not 45 seconds as mobility, and asks you to stop 1–3 reps short instead of 0–2. As a press it no longer gets the drop set offered on the workout screen after the last set (Drop set in the set sheet is still there), and the weekly volume check reads its sets as a press.',
+  ]},
+  '3.944': { headline: 'One depth for Dips', points: [
+    'The Dip\'s form cues now agree: lower until your shoulder is level with your elbow, not below it.',
+  ]},
+  '3.945': { headline: 'The cycle guide matches the research', points: [
+    'The follicular and ovulation cards no longer say those phases are your best window or your strength peak: research finds no reliable phase effect on strength or recovery. The follicular card also drops a weakly supported line about carbohydrates.',
+  ]},
+  '3.946': { headline: 'Running, Swimming and Road cycling describe their weeks as they are', points: [
+    'Their overviews now say pyramidal (mostly easy, some threshold, a little very hard) instead of polarized, because each week includes threshold work. That mix suits most non-elite athletes. The sessions themselves are unchanged.',
+  ]},
+  '3.947': { headline: 'Bodybuilding trains side delts, hamstrings and arms more evenly', points: [
+    'On the 6- and 7-day Bodybuilding plans, Push A now ends with Lateral Raise and Legs B with Seated Leg Curl, so side delts and hamstrings are trained twice a week.',
+    'On the 4-day plan, Upper A adds Overhead Triceps Extension and Lateral Raise, and Upper B adds Incline DB Curl.',
+    'The new rows come after any exercises you added yourself, so your own rows and their edits stay as they were. If your body goal already adds Lateral Raise to that day, you keep that row and its history.',
+  ]},
+  '3.948': { headline: 'Desk Worker says what the research supports', points: [
+    'Desk Worker no longer says sitting causes a postural syndrome that it corrects. It is now described as strength and mobility for people who sit a lot, in its overview, About this program and Tips. Its rest-day note and Tips say breaking up long sitting helps blood sugar and how you feel.',
+  ]},
+  '3.949': { headline: 'The Bodybuilding deload tip says what a lighter week does', points: [
+    'The deload tip now says a lighter week lets fatigue clear so the next block starts fresh, instead of claiming it prevents joint wear, which no trial shows.',
+  ]},
+  '3.950': { headline: 'Shoulder tips say what balance work does', points: [
+    'The Rock Climbing shoulder tip and the Scapular Control in Pressing masterclass no longer say pushing, rowing or rear-delt work prevents impingement. They now say it keeps the shoulder balanced and strong, which is sensible practice rather than proven prevention.',
+  ]},
+  '3.951': { headline: 'Calf raises pause in the stretch', points: [
+    'Calf Raise and Standing Calf Raise now cue a 1–2 second pause in the bottom stretch instead of at the top, because training calves in the stretched position grew them about twice as much. Full extension at the top stays.',
+  ]},
+  '3.952': { headline: 'The Strength 2-day overview counts its patterns', points: [
+    'The 2-day Strength & Size overview now says squat, press and pull get two sessions each and the hinge gets one, instead of every pattern twice.',
+  ]},
+  '3.953': { headline: 'Strength 5- to 7-day keep their chest and triceps work', points: [
+    'On the 5-, 6- and 7-day Strength & Size plans, Upper · Hypertrophy now ends with Cable Fly and Overhead Triceps Extension, as the default plan does, so chest work no longer drops when you add a training day. They come after any exercises you added yourself.',
+  ]},
+  '3.954': { headline: 'Two cues stop promising protection', points: [
+    'Nordic Curl now says what the trials found: in team sports it roughly halved hamstring strains when done consistently. Neck Bridges drops a line that promised safer moments under an opponent.',
+  ]},
+  '3.955': { headline: 'Long intervals rest longer', points: [
+    'Interval repeats of 4 minutes or more, like FTP 3×10 min and Hill Repeats 6×5 min, now rest 3 minutes instead of 90 seconds, so each one can be done at its target effort. Shorter intervals keep their 90 seconds.',
+  ]},
+  '3.956': { headline: 'Hangboard sets rest 3 minutes', points: [
+    'Hangboard Max Hang and Hangboard Repeaters now rest 3 minutes between sets, as max-hang protocols do, so each hang can be a full effort. Other holds keep their rest.',
+  ]},
+  '3.957': { headline: 'Hot Yoga\'s caution is stated as a caution', points: [
+    'Hot Yoga\'s day notes now say heat can make you feel more flexible than usual, so stay inside your normal range, instead of describing a ligament-injury mechanism that research hasn\'t shown. The Yin day says the same about its long holds.',
+  ]},
+  '3.958': { headline: 'The protein tip leads with the daily total', points: [
+    'Bodybuilding\'s protein tip now says total daily protein matters most, spread over 3–5 meals, instead of claiming several meals beat one large dose.',
+  ]},
+  '3.959': { headline: 'Clearer Pause Squat and Leg Press cues', points: [
+    'Pause Squat now says the pause takes away the bounce out of the bottom, and Leg Press\'s second cue says to lower as deep as you can while your lower back stays on the pad, instead of repeating the first.',
+  ]},
+  '3.960': { headline: 'Truer rest for L-sits, Dragon Flag and leg curls', points: [
+    'L-sit holds now rest 2 minutes and Dragon Flag 90 seconds, as the hard efforts they are, instead of 45 seconds as mobility. Leg curls rest as single-joint moves (90 seconds, or 75 for higher reps) instead of 2 to 2½ minutes.',
+  ]},
+  '3.961': { headline: 'Mobility says what holding a stretch does', points: [
+    'Mobility & Flexibility now says its holds improve your range, instead of claiming they change the tissue. Most of the gain from stretching comes from tolerating the stretch better.',
+  ]},
+  '3.962': { headline: 'Bodyweight sets count in sets per muscle', points: [
+    'Progress\'s "Sets per muscle this week" now counts sets logged with reps or a hold time and no weight, such as pull-ups and push-ups. The volume suggestions still count only sets with a weight.',
+  ]},
+  '3.963': { headline: 'Exercises you added show in History and records', points: [
+    'Sets logged on exercises you added to a day, on your body-goal focus exercises and in routines of your own now show in History, personal records, Progress and the weekly volume check. They were saved all along but left out of those screens, so past sets can appear for the first time and a record can change.',
+  ]},
+  '3.964': { headline: 'Peak-week bonus exercises show in History and records', points: [
+    'Sets logged on the extra exercise a block adds in its peak weeks now show in History, personal records, Progress and the weekly volume check. Past sets can appear for the first time, so a record can change.',
+  ]},
+  '3.965': { headline: 'Leg curls aim closer to failure', points: [
+    'Leg Curl, Seated Leg Curl and Sliding Leg Curl now read "0–2 RIR" (stop 0–2 reps short), as other single-joint moves do, instead of the "1–3 RIR" for big compound lifts. Strength-range and clinical rows keep their own targets.',
+  ]},
+  '3.966': { headline: 'Truer time estimates for strength holds', points: [
+    'Days with strength holds, such as Front Lever Hold or Planche Lean, now estimate the 2-minute rest the timer gives between them, instead of 45 seconds. Yoga and stretch holds keep their short rest.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -12348,8 +12451,10 @@ async function relocateStampedEntries(scopes, backupKey){
     for(const dayId of Object.keys(days)){
       const day = days[dayId];
       if(!day || day.rest || !inScope(dayId)) continue;
-      (day.exercises || []).forEach((ex, i)=> slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n, style})}));
+      // v3.947 (BL-185, BL-191): a row added later (keyByName) has a name key, not a position.
+      (day.exercises || []).forEach((ex, i)=>{ if(!ex.keyByName) slots.push({dayId, name: ex.name, key: exKeyForLocation({program, dayId, idx: i, variant: n, style})}); });
       const named = (prefix, name)=>{ const slug = slugifyExerciseName(name || ''); if(slug) slots.push({dayId, name, key: exKeyForLocation({program, dayId, idx: prefix + slug, style})}); };
+      (day.exercises || []).forEach(ex=>{ if(ex.keyByName) named('f-', ex.name); });
       try{ (getBodyGoalFocusExercises(bodyGoal, program, day) || []).forEach(ex => named('f-', ex.name)); }catch(e){}
       try{
         const custom = style ? (parseLog(await get(`custom-ex:${program}:${style}:${dayId}`)) || []) : (await getCustomExercises(program, dayId) || []);
@@ -12473,7 +12578,8 @@ async function migrateVariantKeysV11(){
     if(tail.length && !(tail.length === 2 && tail[0] === 'sub')) return null;
     return {program, style, dayId, idx: Number(idxStr), subSlug: tail.length ? tail[1] : null, rest: tail.length ? ':' + tail.join(':') : ''};
   };
-  const slotIn = (days, dayId, idx)=> ((days || {})[dayId] && days[dayId].exercises || [])[idx];
+  // v3.947 (BL-185, BL-191): a row added later (keyByName) has no numeric slot.
+  const slotIn = (days, dayId, idx)=>{ const ex = ((days || {})[dayId] && days[dayId].exercises || [])[idx]; return ex && ex.keyByName ? undefined : ex; };
   // The layout you're on now, for this key's program (and style): the tie-break
   // when several layouts hold the same exercise at that slot.
   const activeFor = (k)=>{
@@ -12597,7 +12703,7 @@ async function migrateTrailingSlotsV9(){
   for(const {program, style, dayId} of days.values()){
     const day = trailingDayFor(program, style, dayId, dayCount);
     if(!day || !Array.isArray(day.exercises)) continue;
-    const L = day.exercises.length;
+    const L = day.exercises.filter(ex=> !ex.keyByName).length; // v3.947: rows added later aren't positional
     const focus = bodyGoal ? getBodyGoalFocusExercises(bodyGoal, program, day) : [];
     let custom = [];
     { const v = await get(style ? `custom-ex:${program}:${style}:${dayId}` : `custom-ex:${program}:${dayId}`); try{ custom = v ? JSON.parse(v) : []; }catch(e){ custom = []; } }
@@ -12855,6 +12961,7 @@ function buildNamespacedStorage(userId){
       // ones that throw. An over-eager bump costs one re-read; a missed one
       // hands a stale corpus to every trend on the Analysis tab.
       if(k && k.indexOf('ex:') === 0) bumpExCorpusGen();
+      if(k && (k.indexOf('custom-ex:') === 0 || k === 'custom-programs')) bumpExCorpusGen(); // v3.963 (BL-213): they name custom rows' history ('custom-programs' is CUSTOM_PROGRAM_KEY, defined later)
       if(k && k.indexOf('workout:') === 0) bumpWorkoutGen();
       if(k && k.indexOf('foodlog:') === 0) bumpFoodLogGen();
       if(k && k.indexOf('water:') === 0) bumpWaterGen();
@@ -12878,6 +12985,7 @@ function buildNamespacedStorage(userId){
     },
     delete: async (k)=>{
       if(k && k.indexOf('ex:') === 0) bumpExCorpusGen();
+      if(k && (k.indexOf('custom-ex:') === 0 || k === 'custom-programs')) bumpExCorpusGen(); // v3.963 (BL-213): they name custom rows' history ('custom-programs' is CUSTOM_PROGRAM_KEY, defined later)
       if(k && k.indexOf('workout:') === 0) bumpWorkoutGen();
       if(k && k.indexOf('foodlog:') === 0) bumpFoodLogGen();
       if(k && k.indexOf('water:') === 0) bumpWaterGen();
@@ -13494,7 +13602,7 @@ const programs = {
   },
 
   cycling: {
-    label: 'Cycling', short: 'Pick Road or Mountain below — polarized ride training + strength', overview: 'Two disciplines, Road and Mountain, each with its own intensity structure and skills. Road is structured FTP and interval power work; Mountain adds technical trail skill and grip and upper-body endurance. Pick a style below to see its program — they share a training backbone but differ in emphasis.',
+    label: 'Cycling', short: 'Pick Road or Mountain below — mostly easy ride training + strength', overview: 'Two disciplines, Road and Mountain, each with its own intensity structure and skills. Road is structured FTP and interval power work; Mountain adds technical trail skill and grip and upper-body endurance. Pick a style below to see its program — they share a training backbone but differ in emphasis.',
     days: {} // populated at runtime from CYCLING_STYLES based on the selected discipline
   },
 
@@ -13702,7 +13810,7 @@ const programs = {
   // a full range improves ROM on its own, which is why the strength programs
   // in this app do not need bolted-on stretching to be complete.
   mobility: {
-    label: 'Mobility & Flexibility', short: 'Joint prep, range of motion & recovery', overview: 'Static and controlled range-of-motion work for the joints that limit most people — hips, ankles, shoulders, thoracic spine and posterior chain — held long enough to change tissue, plus a full-body flow and an active-recovery flow. It\'s not a strength program: run it alongside one, or on its own during a deload. For when stiffness is limiting your lifts or everyday movement.',
+    label: 'Mobility & Flexibility', short: 'Joint prep, range of motion & recovery', overview: 'Static and controlled range-of-motion work for the joints that limit most people — hips, ankles, shoulders, thoracic spine and posterior chain — held long enough to improve your range, plus a full-body flow and an active-recovery flow. It\'s not a strength program: run it alongside one, or on its own during a deload. For when stiffness is limiting your lifts or everyday movement.',
     days: {
       d1: {
         label:'Day 1', sub:'Hips & Ankles', plate:'p-red', plateNum:'25', duration:'~30 min',
@@ -13769,7 +13877,7 @@ const programs = {
   // approach it is named for. Do not add tempo/threshold volume to "fill it
   // out": the small threshold share is the design, not a gap.
   running: {
-    label: 'Running / Endurance', short: 'Jack Daniels-style paced running progression', overview: 'Polarized running: mostly easy miles, two hard sessions (tempo and intervals) and a long run, with paces set Jack Daniels-style so easy days stay easy. A heavy lifting day improves running economy, and a recovery run doubles as a lighter strength day. For training toward a race or endurance goal with a structured plan.',
+    label: 'Running / Endurance', short: 'Jack Daniels-style paced running progression', overview: 'Pyramidal running: mostly easy miles, two hard sessions (tempo and intervals) and a long run, with paces set Jack Daniels-style so easy days stay easy. A heavy lifting day improves running economy, and a recovery run doubles as a lighter strength day. For training toward a race or endurance goal with a structured plan.',
     days: {
       d1: {
         label:'Day 1', sub:'Easy Run + Strides', plate:'p-red', plateNum:'25', duration:'~35 min',
@@ -14161,7 +14269,7 @@ const programs = {
   // rather than strictly polarized, so a low-heavy distribution here is
   // expected rather than a shortfall.
   swimming: {
-    label: 'Swimming', short: 'Polarized pool training — easy aerobic base, threshold, and speed work', overview: 'Polarized pool training — easy aerobic swims, technique/kick/pull work, a threshold swim, speed intervals and a long swim — plus a dryland day for the posterior shoulder, which takes the load in swimming. The shoulder work is prehab, not proven prevention; the evidence is uncertain, as the citation notes explain. For swim performance with structured sessions, not the same set every time.',
+    label: 'Swimming', short: 'Mostly easy pool training — aerobic base, threshold, and speed work', overview: 'Pyramidal pool training (mostly easy, some threshold, a little very hard) — easy aerobic swims, technique/kick/pull work, a threshold swim, speed intervals and a long swim — plus a dryland day for the posterior shoulder, which takes the load in swimming. The shoulder work is prehab, not proven prevention; the evidence is uncertain, as the citation notes explain. For swim performance with structured sessions, not the same set every time.',
     days: {
       d1: {
         label:'Day 1', sub:'Aerobic Base Swim', plate:'p-red', plateNum:'25', duration:'~35 min',
@@ -14356,7 +14464,7 @@ const programs = {
   // built from the existing library — this is a targeted remix of mobility
   // and corrective work already in the app, not a new modality.
   desk: {
-    label: 'Desk Worker / Posture', short: 'Corrective training for upper/lower crossed syndrome — the postural pattern prolonged sitting produces', overview: 'Corrective work for the posture prolonged sitting produces — tight hips and chest, weak glutes and upper back — paired with full-body strength, not just stretching. Reset, thoracic-mobility, strength and mobility-flow days fill the week, and even the rest day has short movement breaks, the best-evidenced part of the program. Sessions are short enough to fit around a workday.',
+    label: 'Desk Worker / Posture', short: 'Strength and mobility for people who sit a lot', overview: 'Built around the stiffness many people feel from long sitting — tight hips and chest, weak glutes and upper back — paired with full-body strength, not just stretching. Reset, thoracic-mobility, strength and mobility-flow days fill the week, and even the rest day has short movement breaks, the best-evidenced part of the program. Sessions are short enough to fit around a workday.',
     days: {
       d1: {
         label:'Day 1', sub:'Upper Body Posture Reset', plate:'p-red', plateNum:'25', duration:'~25 min',
@@ -14380,7 +14488,7 @@ const programs = {
       },
       d3: {
         label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-        note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.'
+        note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.'
       },
       d4: {
         label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
@@ -15951,7 +16059,7 @@ const COMBAT_STYLES = {
 // technical trail climbs demand.
 const CYCLING_STYLES = {
   road: {
-    label: 'Road', short: 'Structured power-based intervals — FTP, hill repeats, sprints', overview: 'Structured power intervals — FTP threshold, hill repeats, sprint and cadence — inside a mostly easy week, the polarized model endurance research favours, with a long ride and core work to close. One nuance: recreational riders may respond better to a pyramidal distribution, which this doesn\'t adjust for yet. For structure instead of riding by feel.',
+    label: 'Road', short: 'Structured power-based intervals — FTP, hill repeats, sprints', overview: 'Structured power intervals — FTP threshold, hill repeats, sprint and cadence — inside a mostly easy week: a pyramidal mix (lots of easy riding, some threshold, a little very hard), which suits most non-elite riders, with a long ride and core work to close. The easy days stay easy so the hard ones can be hard. For structure instead of riding by feel.',
     days: {
       d1: { label:'Day 1', sub:'Endurance Base Ride', plate:'p-red', plateNum:'25', duration:'~65 min',
         exercises:[
@@ -16483,7 +16591,7 @@ const YOGA_STYLES = {
       },
       d2: {
         label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-        note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+        note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
         exercises:[
           {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Plank', sets:'3×45s', noWeight:true},
@@ -16498,7 +16606,7 @@ const YOGA_STYLES = {
       },
       d4: {
         label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-        note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+        note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
         exercises:[
           {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -16509,7 +16617,7 @@ const YOGA_STYLES = {
       },
       d5: {
         label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-        note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+        note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
         exercises:[
           {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
           {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
@@ -19234,6 +19342,8 @@ function installCustomPrograms(map){
     programs[key] = def;
     installed++;
   });
+  // v3.963 (BL-213): a routine's history reads through programs[key], so a corpus read before it was installed is stale.
+  if(installed && typeof bumpExCorpusGen === 'function') bumpExCorpusGen();
   return installed;
 }
 
@@ -22655,7 +22765,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     },
     2: {
       short: 'Two full-body sessions a week, not a fragmented split',
-      overview: 'Two full-body sessions, each led by a different big lift, so every pattern is trained twice a week. With two days, an upper/lower split would hit each muscle only once.',
+      overview: 'Two full-body sessions, each led by a different big lift, so squat, press and pull get two sessions each; the hinge gets one. With two days, an upper/lower split would hit each muscle only once.',
       days: {
         d1: { label:'Day 1', sub:'Full Body A', plate:'p-red', plateNum:'25', duration:'~60 min',
           exercises:[
@@ -22761,6 +22871,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Pull-ups (or assisted)', sets:'3×AMRAP'},
             {name:'Lateral Raise', sets:'3×12-15', superTag:'Superset with next'},
             {name:'Face Pull', sets:'3×15'},
+            {name:'Cable Fly', sets:'2×12-15', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
+            {name:'Overhead Triceps Extension', sets:'3×10-12', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~55 min',
@@ -22818,6 +22930,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Pull-ups (or assisted)', sets:'3×AMRAP'},
             {name:'Lateral Raise', sets:'3×12-15', superTag:'Superset with next'},
             {name:'Face Pull', sets:'3×15'},
+            {name:'Cable Fly', sets:'2×12-15', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
+            {name:'Overhead Triceps Extension', sets:'3×10-12', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~55 min',
@@ -22882,6 +22996,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Pull-ups (or assisted)', sets:'3×AMRAP'},
             {name:'Lateral Raise', sets:'3×12-15', superTag:'Superset with next'},
             {name:'Face Pull', sets:'3×15'},
+            {name:'Cable Fly', sets:'2×12-15', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
+            {name:'Overhead Triceps Extension', sets:'3×10-12', keyByName:true}, // v3.953 (BL-198, audit M2): as the default plan's BL-39 append (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower · Hypertrophy', plate:'p-green', plateNum:'10', duration:'~55 min',
@@ -23036,6 +23152,8 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Lat Pulldown', sets:'3×10-12'},
             {name:'Overhead Press', sets:'3×10-12'},
             {name:'DB Curl', sets:'2×12-15'},
+            {name:'Overhead Triceps Extension', sets:'2×10-15', keyByName:true}, // v3.947 (BL-191, audit W8): triceps to 4 direct sets (keyed by name, after your own rows)
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-191, audit W8): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Lower A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23056,6 +23174,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Triceps Pushdown', sets:'2×12-15'},
             {name:'Lat Pulldown', sets:'3×10-12'}, // v3.710 (BL-37)
             {name:'Face Pull', sets:'2×15-20'},
+            {name:'Incline DB Curl', sets:'2×10-12', keyByName:true}, // v3.947 (BL-191, audit W8): biceps to 4 direct sets (keyed by name, after your own rows)
           ]
         },
         d5: { label:'Day 5', sub:'Lower B', plate:'p-green', plateNum:'10', duration:'~60 min',
@@ -23077,7 +23196,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     // (DAYS_PER_WEEK_ORIGINAL.bodybuilding), used as-is.
     6: {
       short: 'Push/Pull/Legs ×2 — the standard advanced bodybuilding split',
-      overview: 'Push/Pull/Legs twice through, the standard advanced split: every muscle twice a week, with different exercises in the A and B sessions (a flat press one day, incline the next).',
+      overview: 'Push/Pull/Legs twice through, the standard advanced split: most muscles twice a week, with different exercises in the A and B sessions (a flat press one day, incline the next).',
       days: {
         d1: { label:'Day 1', sub:'Push A', plate:'p-red', plateNum:'25', duration:'~55 min',
           exercises:[
@@ -23085,6 +23204,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-185, audit W3a): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23128,6 +23248,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
+            {name:'Seated Leg Curl', sets:'3×10-12', keyByName:true}, // v3.947 (BL-185, audit W3a): hamstrings twice a week (keyed by name, after your own rows)
           ]
         },
       }
@@ -23142,6 +23263,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Overhead Press', sets:'3×8-10'},
             {name:'Cable Fly', sets:'3×12-15'},
             {name:'Triceps Pushdown', sets:'3×12-15'},
+            {name:'Lateral Raise', sets:'3×12-20', keyByName:true}, // v3.947 (BL-185, audit W3a): side delts twice a week (keyed by name, after your own rows)
           ]
         },
         d2: { label:'Day 2', sub:'Pull A', plate:'p-blue', plateNum:'20', duration:'~55 min',
@@ -23185,6 +23307,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             {name:'Calf Raise', sets:'3×15'},
             {name:'Cable Crunch', sets:'3×15'},
             {name:'Hanging Leg Raise', sets:'3×12'},
+            {name:'Seated Leg Curl', sets:'3×10-12', keyByName:true}, // v3.947 (BL-185, audit W3a): hamstrings twice a week (keyed by name, after your own rows)
           ]
         },
       }
@@ -23540,7 +23663,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d3: { label:'Day 3', sub:'Bench Heavy + Deadlift Volume', plate:'p-blue', plateNum:'20', duration:'~60 min',
           exercises:[
             {name:'Bench Press', sets:'5×5'},
-            {name:'Deadlift', sets:'3×3'},
+            {name:'Deadlift', sets:'3×3 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Barbell Row', sets:'4×6-8'},
             {name:'Triceps Pushdown', sets:'3×10-12'},
           ]
@@ -23550,7 +23673,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d5: { label:'Day 5', sub:'Deadlift Heavy + Squat Volume', plate:'p-yellow', plateNum:'15', duration:'~65 min',
           exercises:[
             {name:'Deadlift', sets:'5×3'},
-            {name:'Squat', sets:'3×5'},
+            {name:'Squat', sets:'3×5 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Romanian Deadlift', sets:'3×8'},
             {name:'Hanging Leg Raise', sets:'3×10-12'},
           ]
@@ -25713,7 +25836,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     // (DAYS_PER_WEEK_ORIGINAL.running), used as-is.
     6: {
       short: 'The full 5-day program plus a 2nd easy run',
-      overview: 'The 5-day program plus another easy run, not a third hard session; adding tempo work to fill the week would break the polarized design.',
+      overview: 'The 5-day program plus another easy run, not a third hard session; adding tempo work to fill the week would break the mostly easy design.',
       days: {
         d1: { label:'Day 1', sub:'Easy Run + Strides', plate:'p-red', plateNum:'25', duration:'~35 min',
           exercises:[
@@ -26653,11 +26776,11 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d3: { label:'Day 3', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d4: { label:'Day 4', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d5: { label:'Day 5', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -26680,7 +26803,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d3: { label:'Day 3', sub:'Hip & Lower Body Reset', plate:'p-blue', plateNum:'20', duration:'~25 min',
           exercises:[
             {name:'Couch Stretch', sets:'2×30-45s/side', noWeight:true},
@@ -26693,7 +26816,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d4: { label:'Day 4', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d5: { label:'Day 5', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d6: { label:'Day 6', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
           note:'Full rest day. Keep taking movement breaks during your workday even on rest days — that habit runs independent of your training schedule.' },
         d7: { label:'Day 7', sub:'Full Rest', plate:'p-off', plateNum:'OFF', duration:'', rest:true,
@@ -26714,7 +26837,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d2: { label:'Day 2', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d3: { label:'Day 3', sub:'Hip & Lower Body Reset', plate:'p-blue', plateNum:'20', duration:'~25 min',
           exercises:[
             {name:'Couch Stretch', sets:'2×30-45s/side', noWeight:true},
@@ -26764,7 +26887,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d3: { label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d4: { label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
             {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8-10/side', noWeight:true},
@@ -26814,7 +26937,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d3: { label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d4: { label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
             {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8-10/side', noWeight:true},
@@ -26874,7 +26997,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           ]
         },
         d3: { label:'Day 3', sub:'Rest / Movement Snacks', plate:'p-white', plateNum:'—', duration:'~10 min', rest:true,
-          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up sitting matters as much as the other six days combined.' },
+          note:'No structured session: get up and move for 2-3 minutes every 30-60 minutes of your workday. Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.' },
         d4: { label:'Day 4', sub:'Thoracic Mobility & Upper Strength', plate:'p-yellow', plateNum:'15', duration:'~25 min',
           exercises:[
             {name:'Thoracic Spine Rotation (Open Book)', sets:'2×8-10/side', noWeight:true},
@@ -27947,7 +28070,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
     road: {
       1: {
         short: 'Endurance ride + cadence — the floor for this program',
-        overview: 'One Zone 2 endurance ride with a few short cadence primers. Polarized training needs a mostly easy week around a few hard efforts, which one ride can\'t give, so it stays easy.',
+        overview: 'One Zone 2 endurance ride with a few short cadence primers. A week of training needs mostly easy riding around a few hard efforts, which one ride can\'t give, so it stays easy.',
         days: {
           d1: { label:'Day 1', sub:'Endurance Ride + Cadence', plate:'p-red', plateNum:'25', duration:'~40 min',
             exercises:[
@@ -27973,7 +28096,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
       },
       2: {
         short: 'Endurance Base Ride and FTP / Threshold Intervals, dedicated days',
-        overview: 'An endurance base ride and an FTP/threshold interval session: the aerobic base plus the one hard effort the polarized model calls for.',
+        overview: 'An endurance base ride and an FTP/threshold interval session: the aerobic base plus the one hard effort a mostly easy week calls for.',
         days: {
           d1: { label:'Day 1', sub:'Endurance Base Ride', plate:'p-red', plateNum:'25', duration:'~65 min',
             exercises:[
@@ -31890,7 +32013,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d2: { label:'Day 2', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and don\'t stack another heated session without a real break.' },
           d3: { label:'Day 3', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -31924,7 +32047,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -31967,7 +32090,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -31979,7 +32102,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and don\'t stack another heated session without a real break.' },
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-            note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+            note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
             exercises:[
               {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -31989,7 +32112,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-            note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+            note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
             exercises:[
               {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
@@ -32021,7 +32144,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -32033,7 +32156,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and don\'t stack another heated session without a real break.' },
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-            note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+            note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
             exercises:[
               {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -32043,7 +32166,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-            note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+            note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
             exercises:[
               {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
@@ -32086,7 +32209,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d2: { label:'Day 2', sub:'Hot Power Flow', plate:'p-blue', plateNum:'20', duration:'~45 min',
-            note:'Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.',
+            note:'Heat can make you feel more flexible than usual; stay inside your normal range.',
             exercises:[
               {name:'Chair Pose', sets:'3×10 breaths', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Plank', sets:'3×45s', noWeight:true},
@@ -32098,7 +32221,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
           d3: { label:'Day 3', sub:'Rest / Hydration Reset', plate:'p-white', plateNum:'—', duration:'~20 min', rest:true,
             note:'A full rest day. Back-to-back heated sessions add up to real heat and fluid stress: drink water with electrolytes, and take a real break before another heated session.' },
           d4: { label:'Day 4', sub:'Hot Hatha & Alignment', plate:'p-yellow', plateNum:'15', duration:'~45 min',
-            note:'Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.',
+            note:'Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.',
             exercises:[
               {name:'Tree Pose', sets:'3×30s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Triangle Pose', sets:'3×40s/side', noWeight:true},
@@ -32108,7 +32231,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
             ]
           },
           d5: { label:'Day 5', sub:'Warm Yin (Reduced Heat)', plate:'p-green', plateNum:'10', duration:'~45 min',
-            note:'A warm room, not full class heat: long, deep yin holds in full heat compound the risk to ligaments, so this day backs the temperature off.',
+            note:'A warm room, not full class heat: long, deep yin holds feel easier to push too far in full heat, so this day backs the temperature off.',
             exercises:[
               {name:'Pigeon Pose', sets:'2×90s/side', noWeight:true, group:{kind:'flow', size:5, roundRest:30}},
               {name:'Butterfly Pose', sets:'2×90s', noWeight:true},
@@ -33526,7 +33649,10 @@ function parseEstimatedMinutes(ex, setCount){
     // v3.806 (BL-129): a rest written into the prescription is the one the timer
     // gives ("4×2 min (rest 1-2 min)": 2 min), so the estimate counts it too.
     const written = typeof writtenRestSeconds === 'function' ? writtenRestSeconds(setsStr) : null;
-    return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : 1);
+    // v3.955 (BL-201): long interval repeats rest what the timer gives them (3 min).
+    const longRest = written == null && typeof ex === 'object' && typeof restUnitKind === 'function' && typeof REST_BY_UNIT !== 'undefined'
+      && restUnitKind(ex) === 'intervalLong' ? REST_BY_UNIT.intervalLong.sec / 60 : null;
+    return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : longRest != null ? longRest : 1);
   }
   const timeMatch = setsStr.match(/(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*min/);
   if(timeMatch){
@@ -33551,7 +33677,11 @@ function parseEstimatedMinutes(ex, setCount){
     const hi = secMatch[3] ? Number(secMatch[3]) : lo;
     const sides = /\/\s*side/i.test(setsStr) ? 2 : 1;
     const workMin = count * ((lo+hi)/2) * sides / 60;
-    const restMin = Math.max(0, count-1) * 0.75; // ~45 sec between hold-based sets
+    // v3.956 (BL-202): hangboard sets rest what the timer gives them (3 min).
+    // The timer's own seconds, so a rest you set on the row and the clinical rest count too.
+    const hangRest = typeof ex === 'object' && typeof restUnitKind === 'function' && typeof getDefaultRestSeconds === 'function'
+      && (restUnitKind(ex) === 'hangboard' || restUnitKind(ex) === 'hold' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(ex.name || ''))) ? getDefaultRestSeconds(ex) / 60 : null; // v3.960 (BL-207): + the L-sits; v3.966 (BL-207c): + every max hold
+    const restMin = Math.max(0, count-1) * (hangRest != null ? hangRest : 0.75); // ~45 sec between hold-based sets
     return workMin + restMin;
   }
 
@@ -34477,6 +34607,10 @@ function slotIdOf(ex, i){
   if(!slug) return ex.__srcIndex ?? i; // a name with no letters or digits keeps its position rather than share 'c-'
   if(ex.isCustom) return 'c-' + slug;
   if(ex.isBodyGoalFocus) return 'f-' + slug;
+  // v3.947 (BL-185, BL-191; owner "Go with no data change"): a built-in row added to a
+  // day after people had trained it keys by name, as the body-goal focus row does, so a
+  // V-Taper Lateral Raise already logged on that day carries on there; nothing moves.
+  if(ex.keyByName) return 'f-' + slug;
   if(ex.accumulatedAccessory) return 'a-' + slug;
   // v3.562 (BL-74, owner (a) 2026-11-08): a built-in row keys by its AUTHORED
   // position (__srcIndex, tagged in renderWorkout before overrides and
@@ -34630,6 +34764,13 @@ async function buildExerciseLocationIndex(){
         // v3.564 (BL-35): a replaced slot's plain key holds the OLD exercise's sets, so index it under legacyName.
         const name = canonicalExName(ex.legacyName || ex.name); // v3.549 (BL-54): keyed by the canonical name
         if(!index[name]) index[name] = [];
+        // v3.947 (BL-185, BL-191): a row added later (keyByName) logs at its name key,
+        // one key whatever the day count, so it is listed once, there.
+        if(ex.keyByName && typeof slugifyExerciseName === 'function'){
+          const kIdx = 'f-' + slugifyExerciseName(ex.name);
+          if(!index[name].some(l => l.program === progKey && l.dayId === dayId && l.idx === kIdx && l.style === style)) index[name].push({program: progKey, dayId, idx: kIdx, style, variant: null});
+          return;
+        }
         index[name].push({program: progKey, dayId, idx, style, variant: variant || null});
       });
     });
@@ -35155,9 +35296,16 @@ function targetRpeForWeek(week){
 const TOP_SINGLE_LIFTS = ['Squat', 'Bench Press', 'Deadlift'];
 const TOP_SINGLE_BACKOFF = 0.9;
 const TOP_SINGLE_WEEKLY_CAP = 1.05; // one mis-rated single can't lift next week's by more than 5%
+// v3.942 (BL-184, audit W2): a volume row ("(about 75%)" in its sets, as the 3-day plan's
+// second lift each day) is never a top single, and its RPE target stops at 7, so a day opens
+// at most one single (Deadlift was getting an RPE-8 single on d3 and again 48 h later on d5).
+const VOLUME_ROW_NOTE = /\(about \d+%\)\s*$/;
+const VOLUME_ROW_RPE_CAP = 7;
+function isVolumeRow(ex){ return !!(ex && VOLUME_ROW_NOTE.test(ex.sets || '')); }
 function isTopSingleRow(ex, program){
   if(program !== 'powerlifting' || typeof loadSuggestionMode === 'undefined' || loadSuggestionMode !== 'rpe') return false;
   if(!ex || !TOP_SINGLE_LIFTS.includes(ex.name) || ex.isCustom || ex.isBodyGoalFocus || ex.__isSubbed) return false;
+  if(typeof isVolumeRow === 'function' && isVolumeRow(ex)) return false; // v3.942 (BL-184)
   const top = parseTopRep(ex.sets || '');
   return parseSetCount(ex.sets || '') >= 3 && top != null && top <= 5;
 }
@@ -35185,7 +35333,8 @@ function stripTopSingles(log){
   return (log || []).map(e => (e && Array.isArray(e.sets) && e.sets.length >= 2 && e.sets[0] && Number(e.sets[0].reps) === 1) ? {...e, sets: e.sets.slice(1)} : e);
 }
 function signalSessionsFor(log, ex, program){
-  return buildPastSessions(isTopSingleRow(ex, program) ? stripTopSingles(log) : log);
+  // v3.942 (BL-184): and a volume row's old top singles (logged before it stopped being one).
+  return buildPastSessions(isTopSingleRow(ex, program) || (typeof isVolumeRow === 'function' && isVolumeRow(ex)) ? stripTopSingles(log) : log);
 }
 
 // v3.765 (BL-42): Olympic lifting by percentage of your best lift. Each listed
@@ -35323,7 +35472,19 @@ function rpeTargetForDay(rpeCtx, inDeload){
   let t = rpeTargetFor(rpeCtx.week, inDeload, rpeCtx.program, rpeCtx.category);
   // Not where the app sets no RPE target (speed work), and never past the clinical cap.
   if(t != null && rpeCtx.rowRpe != null && !inDeload && rpeCtx.program !== 'medical' && rpeCtx.program !== 'senior') t = rpeCtx.rowRpe; // a clinical program keeps its own targets, as its label does
+  // v3.941 (BL-183, audit W1): a strength-range row (5 reps or fewer) is labelled "2–3 RIR (last
+  // set 1–2)", so the week's target stops at RPE 8 there (weeks 3–4 asked 8.5 and 9, past its own
+  // label); hypertrophy and isolation rows keep the week's. Not a row's own RPE (BL-139): its label
+  // shows that number.
+  if(t != null && rpeCtx.strengthRow && rpeCtx.rowRpe == null && !inDeload && t > STRENGTH_ROW_RPE_CAP) t = STRENGTH_ROW_RPE_CAP;
+  // v3.942 (BL-184): a volume row ("(about 75%)") stops at RPE 7.
+  if(t != null && rpeCtx.volumeRow && rpeCtx.rowRpe == null && !inDeload && t > VOLUME_ROW_RPE_CAP) t = VOLUME_ROW_RPE_CAP;
   return (t != null && rpeCtx.easier && t > EASIER_DAY_RPE) ? EASIER_DAY_RPE : t;
+}
+const STRENGTH_ROW_RPE_CAP = 8;
+// v3.941 (BL-183): the row shows the strength band (its label is RIR_TARGETS.strength).
+function isStrengthRangeRow(ex, program){
+  return typeof targetRirLabel === 'function' && typeof RIR_TARGETS !== 'undefined' && targetRirLabel(ex, program, false) === RIR_TARGETS.strength;
 }
 
 function rpeTargetFor(week, inDeload, program, category){
@@ -35838,6 +35999,14 @@ const RIR_NO_LABEL_CATEGORIES = ['cardio', 'core', 'grapple']; // v3.785 (BL-123
 // held for 5 s, not a set taken near failure.
 // v3.808 (BL-131): the Achilles protocol is a fixed 15 with discomfort
 // expected (Alfredson 1998); its cue carries the pain rule, so no effort label.
+// v3.943 (BL-187, audit W4): Pike Push-up (and its elevated rung) is a compound,
+// head-down press filed under shoulder: never mobility rest, and kept 1–3 reps short.
+const PIKE_PRESS_NAME = /^(?:Elevated )?Pike Push-up$/;
+// v3.960 (BL-207, audit M11): two rest exceptions by name. Near-maximal core efforts filed
+// under core with no weight aren't mobility (the L-sits rest as max holds, Dragon Flag as a
+// set); the leg curls, filed under hinge, are isolation moves and rest as isolation.
+const HARD_CORE_NAME = /^(?:Tuck )?L-sit Hold$|^Dragon Flag$/;
+const ISOLATION_BY_NAME = /^(?:Seated |Sliding )?Leg Curl$/;
 const RIR_NO_LABEL_NAME = /\bCARs\b|stretch|mobility|breathing|Scapular Retraction|Eccentric Heel Drop|Cossack Squat|Jefferson Curl/i; // v3.838 (BL-148): + the loaded mobility lifts
 // v3.815 (BL-139): a row's own effort target, {kind:'rpe'|'rir', min, max}
 // (RPE 5-10, RIR 0-5), as a label in BL-10's shape; null when absent or invalid.
@@ -35889,7 +36058,8 @@ function targetRirLabel(ex, program, inDeload){
   if(inDeload) return RIR_TARGETS.deload;
   if(program === 'medical' || program === 'senior') return RIR_TARGETS.clinical;
   if(tier === 'strength') return RIR_TARGETS.strength;
-  return COMPOUND_CATEGORIES.has(category) ? RIR_TARGETS.compound : RIR_TARGETS.isolation;
+  if(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(ex.name)) return RIR_TARGETS.isolation; // v3.965 (BL-207b): the leg curls, filed under hinge
+  return COMPOUND_CATEGORIES.has(category) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(ex.name)) ? RIR_TARGETS.compound : RIR_TARGETS.isolation; // v3.943 (BL-187)
 }
 // v3.651 (BL-79): one loadable step for a lift, in display units: twice the
 // smallest plate on a barbell, the dumbbell increment, else 5 lb or 2.5 kg.
@@ -35968,6 +36138,9 @@ function restUnitKind(ex){
   // v3.806 (BL-129): a rest written into the prescription ("4×2 min (rest 1-2
   // min)") wins on every program; getDefaultRestSeconds reads its seconds.
   if(typeof writtenRestSeconds === 'function' && writtenRestSeconds(sets) != null) return 'written';
+  // v3.956 (BL-202, audit M6): hangboard max hangs and repeater sets rest about 3 min
+  // between efforts (max-hang protocols, coaching practice), not a generic hold's 2.
+  if(/^Hangboard /.test(name)) return 'hangboard';
   const trailing = /^\d+(?:-\d+)?\s*(reps?|breaths?|min)[^×]*×\s*\d+\s*$/i.exec(sets);
   if(trailing) return /^reps?$/i.test(trailing[1]) ? 'multiplier' : 'flow';
   const swim = /\d+\s*×\s*(\d+)\s*m\b/i.exec(sets);
@@ -35977,15 +36150,22 @@ function restUnitKind(ex){
   const unitKind = c && c.unit && NON_REP_UNITS.test(c.unit);
   // v3.785 (BL-123): a grappling drill resets briefly: timed rounds as rounds, rep drills as drills.
   if(cat === 'grapple') return unitKind ? 'rounds' : 'drill';
-  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight)
+  const mobility = ((cat === 'core' || cat === 'shoulder') && ex.noWeight && !(typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)) // v3.943 (BL-187)
+    && !(typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(name))) // v3.960 (BL-207)
     || (typeof EXERCISE_MOVE !== 'undefined' && EXERCISE_MOVE[name] === 'mobility');
   if(!unitKind) return mobility ? 'mobility' : cardioRestKind(ex);
   const secs = /^s|^sec/.test(c.unit), dist = /^(?:m|yds?|yards?)$/.test(c.unit);
   if(/jump rope/i.test(name)) return 'jumpRope';
   if(/\brounds?\b/i.test(sets) || cat === 'punch' || cat === 'kick') return 'rounds';
   if((dist && c.hi <= 40) || (secs && c.hi <= 20 && (/sprint/i.test(name) || cat === 'cardio' || cat === 'jump'))) return 'sprint';
-  if(secs && (cat === 'pull' || cat === 'push' || cat === 'shoulder')) return 'hold';
-  if(cat === 'cardio' || /sprint|interval|row|erg|run|bike|ski|swim/i.test(name)) return 'interval';
+  if(secs && (cat === 'pull' || cat === 'push' || cat === 'shoulder' || (typeof HARD_CORE_NAME !== 'undefined' && HARD_CORE_NAME.test(name)))) return 'hold'; // v3.960 (BL-207): + the L-sits
+  // v3.955 (BL-201, audit M5): repeats of 4 min or more (FTP 3×10 min, Hill Repeats
+  // 6×5 min) rest 3 min; about 2 min gave the best quality even on 4-min intervals
+  // (Seiler & Hetlelid 2005). One block of minutes isn't repeats.
+  if(cat === 'cardio' || /sprint|interval|row|erg|run|bike|ski|swim/i.test(name)){
+    const longRepeats = /^min/.test(c.unit) && c.lo >= 4 && (typeof parseSetCount !== 'function' || (parseSetCount(sets) || 0) >= 2);
+    return longRepeats ? 'intervalLong' : 'interval';
+  }
   return mobility ? 'mobility' : cardioRestKind(ex);
 }
 // v3.713 (BL-99): cardio that no unit rule placed never reads "Hypertrophy":
@@ -36019,7 +36199,7 @@ function writtenRestSeconds(sets){
 function clinicalRestKind(ex, unitKind){
   const prog = typeof activeProgram !== 'undefined' ? activeProgram : null;
   if(prog !== 'medical' && prog !== 'senior') return unitKind;
-  if(unitKind === 'mobility' || unitKind === 'hold') return 'clinicalEasy';
+  if(unitKind === 'mobility' || unitKind === 'hold' || unitKind === 'hangboard') return 'clinicalEasy'; // v3.956 (BL-202): a hang stays a clinical easy reset
   if(unitKind) return unitKind;
   const c = typeof prescriptionCount === 'function' ? prescriptionCount((ex && ex.sets) || '') : null;
   if(c && c.unit && typeof NON_REP_UNITS !== 'undefined' && NON_REP_UNITS.test(c.unit)) return 'clinicalEasy';
@@ -36031,6 +36211,8 @@ const REST_BY_UNIT = {
   sprint: {sec: 120, label: 'Sprints · near-full recovery'},
   hold: {sec: 120, label: 'Max holds · near-full recovery'},
   interval: {sec: 90, label: 'Intervals · partial recovery'},
+  intervalLong: {sec: 180, label: 'Long intervals · fuller recovery'}, // v3.955 (BL-201, audit M5)
+  hangboard: {sec: 180, label: 'Hangboard · full recovery'}, // v3.956 (BL-202, audit M6)
   flow: {sec: 30, label: 'Flow · move on when ready'},
   multiplier: {sec: 60, label: 'Rounds of reps · short reset'},
   swimShort: {sec: 20, label: 'Swim repeats · short rest'},
@@ -36063,7 +36245,7 @@ function getDefaultRestSeconds(ex){
   if(unitKind === 'written') return writtenRestSeconds(ex.sets);
   if(unitKind) return REST_BY_UNIT[unitKind].sec;
   const info = ex && exerciseInfo[ex.name];
-  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category);
+  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category) && !(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(ex.name)); // v3.960 (BL-207)
   const tier = getRepRangeTier(ex && ex.sets);
   if(tier === 'strength') return 240; // 3-5 min range, using the midpoint
   // v3.556 (BL-14): rest above 60 s helps hypertrophy slightly, with no added
@@ -36081,7 +36263,7 @@ function getDefaultRestSeconds(ex){
 function getRestReasonLabel(ex){
   if(typeof rowRestSeconds === 'function' && rowRestSeconds(ex) != null) return 'Your rest'; // v3.815 (BL-139)
   const info = ex && exerciseInfo[ex.name];
-  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category);
+  const isCompound = info && WARMUP_ELIGIBLE_CATEGORIES.includes(info.category) && !(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(ex.name)); // v3.960 (BL-207)
   const tier = getRepRangeTier(ex && ex.sets);
   let unitKind = typeof restUnitKind === 'function' ? restUnitKind(ex) : null;
   if(typeof clinicalRestKind === 'function') unitKind = clinicalRestKind(ex, unitKind); // v3.806 (BL-129)
@@ -37358,7 +37540,14 @@ async function renderWorkout(){
   // removals, reordering, accumulation and session-length trimming have all
   // moved things around — so the render index is not a usable key. Every
   // transform below spreads {...ex}, so this rides along untouched.
-  let fullExercises = [...day.exercises, ...focusExercises, ...customExercises]
+  // v3.947 (BL-185, BL-191; owner "Go with no data change"): rows added to a day later
+  // (keyByName) come after your own and the focus rows, so no override index you saved
+  // moves; one a focus row already gives (V-Taper's Lateral Raise, same history key) is
+  // left out, so that row keeps its place.
+  // Likewise one you already added yourself (a custom row of that name keeps its history).
+  const ownNames = new Set(customExercises.map(c=> canonicalExerciseName(c.name)));
+  const addedRows = day.exercises.filter(ex=> ex.keyByName && !focusExercises.some(f=> f.name === ex.name) && !ownNames.has(canonicalExerciseName(ex.name)));
+  let fullExercises = [...day.exercises.filter(ex=> !ex.keyByName), ...focusExercises, ...customExercises, ...addedRows]
     .map((ex, idx)=> ({...ex, __srcIndex: idx}));
 
   // Goal-aware volume runs first so everything after it works from the
@@ -37587,11 +37776,13 @@ async function renderWorkout(){
       // for every set of every exercise on the day.
       const rpeCtx = {e1rm: recentBestE1RM(pastSessions), stepE1rm: recentBestE1RM(pastSessions, {plain: true}), week: mesoWeek, program: activeProgram, category: exCategory, // v3.640 (BL-34)
         easier: easierToday ? (easierDayWhy || true) : null, // v3.641 (BL-32)
-        rowRpe: rowRpeShown(ex, activeProgram)}; // v3.815 (BL-139): only where the row shows its own label
+        rowRpe: rowRpeShown(ex, activeProgram), // v3.815 (BL-139): only where the row shows its own label
+        strengthRow: isStrengthRangeRow(ex, activeProgram), // v3.941 (BL-183)
+        volumeRow: isVolumeRow(ex)}; // v3.942 (BL-184)
       // v3.763 (BL-41): a top-single row's signal reads its back-offs (the single
       // still feeds rpeCtx.e1rm above, through BL-34's adjustment).
       const topSingleRow = isTopSingleRow(ex, activeProgram);
-      const signal = analyzeProgressionSignal(topSingleRow ? buildPastSessions(stripTopSingles(ownLogs[i])) : pastSessions, ex, exCategory, activeProgram);
+      const signal = analyzeProgressionSignal(topSingleRow || isVolumeRow(ex) ? buildPastSessions(stripTopSingles(ownLogs[i])) : pastSessions, ex, exCategory, activeProgram); // v3.942 (BL-184): a volume row's old singles too
       const singleRpe = topSingleRow ? singleRpeFor(peakPhase, inDeloadWeek && !peakPhase) : null;
       const topSingle = topSingleRow && singleRpe != null;
       if(topSingle) topSingleAttr = ' data-top-single="1"';
@@ -38393,6 +38584,21 @@ function syncCelebrateClearance(){
 }
 // Measure the banner again while it's up (the cover or the Undo pill under it moved).
 function syncCelebrateIfUp(){ if(typeof syncCelebrateClearance === 'function' && document.querySelector('#celebrateBanner.active')) syncCelebrateClearance(); }
+// v3.940 (UXR-5c): and whenever the cover, or what sits above it (Today itself, the page's
+// header, the date bar, the banner rail), changes size while it's up, and once the fonts are in. Shown at launch,
+// the banner was measured before the header had collapsed (Log set 48px lower), and nothing
+// measured it again: the cover moved without resizing, so on a phone it came to rest over Log set.
+(function watchCelebrateCover(){
+  const again = () => { if(typeof syncCelebrateIfUp === 'function') syncCelebrateIfUp(); };
+  const watch = () => {
+    if(typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(again);
+    // #todayView too: a card above the cover growing moves the cover without resizing it.
+    for(const sel of ['#upNext', '#todayView', '.wrap > header', '#logDateBar', '#appBannerRail']){ const el = document.querySelector(sel); if(el) ro.observe(el, {box: 'border-box'}); }
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else setTimeout(watch, 0);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+})();
 // Scrolling moves the cover under the pill: measure again while it's up
 // (capture, so a pane's own scroll counts too, unfolded).
 document.addEventListener('scroll', ()=>{
@@ -38708,8 +38914,11 @@ function nextTimeSuggestion(inp, dateKey, program, inDeload, week){
   const today = (log || []).find(e=> e.date === dateKey);
   if(!today || !(today.sets || []).some(st=> st && st.weight != null && st.reps != null)) return null;
   const past = buildPastSessions(log, null);
-  const signal = analyzeProgressionSignal(past, ex, category, program);
-  const rpeCtx = {e1rm: recentBestE1RM(past), stepE1rm: recentBestE1RM(past, {plain: true}), week, program, category}; // v3.640 (BL-34)
+  // v3.942 (BL-184): a volume row's old top singles stay out of the signal, as on the cover.
+  const volumeRow = typeof isVolumeRow === 'function' && isVolumeRow(ex);
+  const signal = analyzeProgressionSignal(volumeRow ? buildPastSessions(stripTopSingles(log), null) : past, ex, category, program);
+  const rpeCtx = {e1rm: recentBestE1RM(past), stepE1rm: recentBestE1RM(past, {plain: true}), week, program, category, // v3.640 (BL-34)
+    rowRpe: typeof rowRpeShown === 'function' ? rowRpeShown(ex, program) : null, strengthRow: typeof isStrengthRangeRow === 'function' && isStrengthRangeRow(ex, program), volumeRow}; // v3.941 (BL-183); v3.942 (BL-184): with the row's own RPE, as renderWorkout's, so the cap never undercuts it
   const basis = priorSetForSlot(today, 0, ex, false);
   // With nothing to change, the set fields ghost today's own numbers (as
   // renderWorkout's placeholders do), so that is what next time holds at.
@@ -42467,7 +42676,8 @@ function setSheetExercise(row){
 // rounded to 5% (25 → 15 is "40% lighter"); otherwise the usual 25% / 20%.
 function dropSetCue(name, n, from, to){
   const info = typeof exerciseInfo !== 'undefined' ? exerciseInfo[name] : null;
-  const words = info && COMPOUND_CATEGORIES.has(info.category) ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
+  const compound = (info && COMPOUND_CATEGORIES.has(info.category) && !(typeof ISOLATION_BY_NAME !== 'undefined' && ISOLATION_BY_NAME.test(name))) || (typeof PIKE_PRESS_NAME !== 'undefined' && PIKE_PRESS_NAME.test(name)); // v3.943 (BL-187), v3.965 (BL-207b): as the row's label
+  const words = compound ? RIR_TARGETS.compound.words : RIR_TARGETS.isolation.words;
   const f = parseFloat(from), t = parseFloat(to);
   const pct = f > 0 && t >= 0 && t < f ? Math.round((1 - t / f) * 20) * 5 : (n === 1 ? 25 : 20);
   return `Drop ${n} · ${pct}% lighter, no rest · ${words}`;
@@ -44255,7 +44465,9 @@ function focusBodyGoalFor(program){
 // exercise added under one style used to bleed into every other style
 // sharing that day slot, and deleting it in one style deleted it
 // everywhere.
-function customExStorageKey(program, dayId){
+function customExStorageKey(program, dayId, style){
+  // v3.963 (BL-213): a given style (a stored key's own), not the active one.
+  if(style != null && ['combat', 'cycling', 'watersports', 'medical'].includes(program)) return `custom-ex:${program}:${style}:${dayId}`;
   if(program === 'combat') return `custom-ex:${program}:${activeMartialArt}:${dayId}`;
   if(program === 'cycling') return `custom-ex:${program}:${activeCyclingStyle}:${dayId}`;
   if(program === 'watersports') return `custom-ex:${program}:${activeWatersportsStyle}:${dayId}`;
@@ -44287,7 +44499,9 @@ function getBodyGoalFocusExercises(bodyGoal, program, day){
   const home = (typeof HOME_BODY_GOAL_FOCUS !== 'undefined' && HOME_BODY_GOAL_FOCUS[match.label] || {})[program];
   // Skip any focus exercise that's already programmed today, so we never duplicate one
   return (home || match.exercises)
-    .filter(ex=> !day.exercises.some(dayEx=>dayEx.name === ex.name))
+    // v3.947 (BL-185, BL-191): a row added to the day later (keyByName) doesn't count, so
+    // the focus row stays where it was; renderWorkout leaves that added row out instead.
+    .filter(ex=> !day.exercises.some(dayEx=>dayEx.name === ex.name && !dayEx.keyByName))
     .map(ex=> ({...ex, isBodyGoalFocus:true, focusLabel: match.label}));
 }
 
@@ -45274,11 +45488,11 @@ const TIPS_BY_PROGRAM = {
   ],
   bodybuilding: [
     "<b>Mind-muscle connection over raw weight.</b> Control the tempo, feel the target muscle working, not just moving the bar.",
-    "<b>Spread protein across meals.</b> 4-5 protein-containing meals beats one huge dose for muscle protein synthesis.",
+    "<b>Hit your daily protein total.</b> Spread protein over 3–5 meals; total daily protein matters most.", // v3.958 (BL-205, audit M9)
     "<b>Progressive volume, not just load.</b> Add a set or rep before adding weight — hypertrophy responds to volume as much as intensity.",
     "<b>Sleep 7–9 hrs:</b> short sleep lowers training performance and recovery.",
     "<b>Track physique photos monthly.</b> The mirror lies day to day; consistent-lighting photos show the real change.",
-    "<b>Deload every 4–6 weeks (the app schedules every 5th).</b> A lighter week prevents joint wear from constant high-volume training.",
+    "<b>Deload every 4–6 weeks (the app schedules every 5th).</b> A lighter week lets fatigue clear so the next block starts fresh.", // v3.949 (BL-194, audit O3)
     "<b>Posing practice counts as training.</b> Use the Posing Practice card to build muscle control and stage presence.",
   ],
   oly: [
@@ -45410,7 +45624,7 @@ const TIPS_BY_PROGRAM = {
   ],
   climbing: [
     "<b>Fingers recover slower than muscles.</b> Never hangboard on consecutive days — this is the single most common way climbers overuse and injure a pulley.",
-    "<b>Shoulder health is not optional accessory work.</b> Climbing is pulling-dominant by nature; skipping antagonist/external-rotation work is how shoulder impingement shows up months later.",
+    "<b>Shoulder health is not optional accessory work.</b> Climbing is pull-heavy; pushing and external-rotation work keeps the shoulder balanced and strong (sensible practice, not proven prevention).", // v3.950 (BL-195, audit O4)
     "<b>Max hangs build strength, repeaters build endurance.</b> You need both — don't drop one because the other feels more productive.",
     "<b>Core tension shows up on the wall, not just in training.</b> Front levers and L-sits aren't showing off — that's the same tension that keeps your feet on small holds.",
     "<b>Hip mobility is an underrated climbing skill.</b> High steps and flags are a mobility problem as often as a strength problem.",
@@ -45427,13 +45641,13 @@ const TIPS_BY_PROGRAM = {
     "<b>Track power output over time, not just weight.</b> Bar speed on Power Cleans and distance on Med Ball Throws are often better progress signals here than added load alone.",
   ],
   desk: [
-    "<b>Movement breaks matter as much as the workouts.</b> 2-3 minutes up and moving every 30-60 minutes during the workday is genuinely as important as the 6 structured days — don't skip that habit on Day 3.",
-    "<b>Strengthen the weak side, stretch the tight side.</b> Sitting tightens your pecs, upper traps, and hip flexors while weakening your deep neck flexors, lower traps, and glutes — this program deliberately targets both halves of each pair, not just one.",
-    "<b>Consistency beats intensity here.</b> Short, frequent corrective work reliably outperforms occasional long sessions for postural patterns that built up over years of daily sitting.",
-    "<b>A standing or walking break during calls counts.</b> This doesn't have to look like formal exercise to still be undoing hours of static sitting posture.",
-    "<b>Desk setup matters alongside training.</b> Monitor height, chair support, and keyboard position can undo or reinforce everything this program is working on.",
+    "<b>Movement breaks are the best-supported part of this plan.</b> 2-3 minutes up and moving every 30-60 minutes of the workday helps blood sugar after meals and how you feel — keep the habit on Day 3 too.", // v3.948 (BL-193, audit O2)
+    "<b>Strengthen one side, loosen the other.</b> Many people who sit a lot feel tight in the chest, upper traps and hip flexors and weak in the upper back and glutes — this program works both halves of each pair, not just one.",
+    "<b>Consistency beats intensity here.</b> Short, frequent sessions you actually do beat occasional long ones.",
+    "<b>A standing or walking break during calls counts.</b> It doesn't have to look like formal exercise to break up a long stretch of sitting.",
+    "<b>Desk setup matters alongside training.</b> Monitor height, chair support, and keyboard position can make long days at a desk more comfortable.",
     "<b>Progress here often means less discomfort, not more reps.</b> A day with less neck tension or lower back stiffness is the program working, even if the exercises themselves feel unchanged.",
-    "<b>This pairs well with any other program you're running.</b> These corrective patterns matter regardless of what else you're training — desk posture doesn't undo itself just because you also lift or run.",
+    "<b>This pairs well with any other program you're running.</b> Breaking up long sitting and keeping your hips and upper back moving help whatever else you train.",
   ],
   hyrox: [
     "<b>Pacing beats raw effort on every station.</b> A wall ball or SkiErg set that starts too hard and falls apart is slower overall than one held at a sustainable rhythm — race and train at a pace you can actually hold.",
@@ -45876,7 +46090,7 @@ async function recommendProgram(p, trendStatus, allow){
     cycling: 'Structured, mostly-easy ride training builds serious aerobic conditioning while staying easy on the joints — pick Road or Mountain based on how you actually ride.',
     boxingsc: 'Boxing Strength & Conditioning builds the rotational power, single-leg strength, and round-based conditioning that actually drives punching power — the physical base underneath the skill work in Combat.',
     medical: 'Medically Modified prioritizes what\'s safe and appropriate for your specific condition or recovery stage, with your care team\'s clearance — not a body-composition goal the way other programs are.',
-    desk: 'Desk Worker / Posture directly targets the tight-here, weak-there pattern (Janda\'s "upper/lower crossed syndrome") that hours of sitting produces — a good fit alongside whatever other training you\'re doing.',
+    desk: 'Desk Worker / Posture builds strength and mobility around the stiffness many people feel from hours of sitting — a good fit alongside whatever other training you\'re doing.', // v3.948 (BL-193, audit O2): a model, not a known cause
     hyrox: 'HYROX pairs functional-fitness stations with running intervals — a demanding, race-tested way to build the engine and full-body strength this goal calls for.',
     grappling: 'BJJ/Grappling burns real calories through constant positional work while building a wiry, functional kind of strength combat sports are known for.',
     bodyweight: 'Bodyweight training builds real, joint-friendly strength using progressions you can do nearly anywhere, no equipment required.',
@@ -46464,7 +46678,7 @@ function buildWorkoutCsv(corpus, unit, distUnit){
     if(!parsed) return;
     const program = parsed.programLabel || parsed.program || '';
     const day = parsed.dayName || parsed.dayId || '';
-    const slotOrder = [parsed.program, String(parsed.dayId), Number(parsed.idx)];
+    const slotOrder = [parsed.program, String(parsed.dayId), parsed.named ? 1e6 : Number(parsed.idx)]; // v3.963 (BL-213): a named slot (c-, f-) after the numbered ones
     (log || []).forEach(entry=>{
       if(!entry || !/^\d{4}-\d{2}-\d{2}$/.test(String(entry.date))) return;
       const name = entry.n || (exDef && exDef.name) || '';
@@ -51772,15 +51986,15 @@ const CYCLE_PHASES = [
   {
     key:'follicular', name:'Follicular Phase',
     hormones:'Estrogen rises steadily through this phase while progesterone stays low.',
-    physical:'Often the best window for recovery and tissue repair — many report their best strength, endurance, and energy here.',
+    physical:'Energy often feels better once bleeding ends, though research finds no reliable phase effect on strength or recovery.', // v3.945 (BL-190, audit W7)
     mental:'Often elevated mood, motivation, and confidence as estrogen climbs.',
     training:'Research shows no reliable phase effect on strength or muscle gain. Train to your plan and adjust to how you feel on the day.',
-    nutrition:'Standard training nutrition applies well — the body handles carbohydrates efficiently here.',
+    nutrition:'Standard training nutrition applies well.', // v3.945 (BL-190, audit W7): the carbohydrate claim's evidence is weak
   },
   {
     key:'ovulation', name:'Ovulation',
     hormones:'Estrogen peaks and LH surges, with a small testosterone bump — a brief 1-2 day window.',
-    physical:'Often peak strength and power output for many — but research also shows a small, real increase in ligament laxity (notably ACL) around this window.',
+    physical:'Some people feel strong here; research doesn\'t show a reliable strength peak. A small rise in ligament laxity has been reported around this window.', // v3.945 (BL-190, audit W7)
     mental:'Often peak confidence and sociability for many people.',
     training:'Research shows no reliable phase effect on strength or muscle gain. Train to your plan and adjust to how you feel on the day. Warm up thoroughly and keep clean joint mechanics.',
     nutrition:'No major shift needed — normal fueling and hydration.',
@@ -54177,7 +54391,10 @@ function parseExKey(key){
   // index) holds the OLD exercise's sets, so History, PRs and volume name it by
   // legacyName. The new exercise's own ':sub:' key keeps its name.
   const legacyExDef = (exDef, afterIdx) => (exDef && exDef.legacyName && afterIdx !== 'sub') ? {...exDef, name: exDef.legacyName, sets: exDef.legacySets || exDef.sets} : exDef;
-  const program = parts[1];
+  // v3.963 (BL-213): a routine of your own keys as ex:custom:<id>:<dayId>:c-<slug>
+  // (its program key holds a colon), so its id is part of the program.
+  const ownRoutine = typeof CUSTOM_PROGRAM_PREFIX === 'string' && parts[1] + ':' === CUSTOM_PROGRAM_PREFIX && parts.length >= 5;
+  const program = ownRoutine ? parts[1] + ':' + parts[2] : parts[1];
   // Programs whose keys carry a style segment (exKey): one rule for all of
   // them. v3.536 (BL-53): medical joins, so medical, prenatal, postpartum and
   // rehab logs reach PRs, History and volume.
@@ -54186,7 +54403,7 @@ function parseExKey(key){
   // v3.709 (BL-52): [style:][v<N>:]dayId:idx. A yoga key carries a style only
   // when it isn't Flow's (Flow keeps the shared keys); a day-count variant's
   // key carries v<N> and is read against that variant's days.
-  let at = 2, style = null, styleDef = null;
+  let at = ownRoutine ? 3 : 2, style = null, styleDef = null;
   if(STYLE_TABLES[program] && (program !== 'yoga' || Object.prototype.hasOwnProperty.call(YOGA_STYLES, parts[2]))){
     style = parts[2]; styleDef = STYLE_TABLES[program]()[style]; at = 3;
     if(!styleDef) return null;
@@ -54210,13 +54427,45 @@ function parseExKey(key){
   }else{
     days = progDef && progDef.days;
   }
-  const dayDef = days && days[dayId];
-  if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx]) return null;
+  let dayDef = days && days[dayId];
+  // v3.947 (BL-185, BL-191): a row added to a day later (keyByName) keys by name
+  // (f-<slug>, one key whatever the day count), so it resolves by name: in today's
+  // layout, else any day-count variant's same day. A numeric key never names one.
+  let kbIdx = -1, named = null;
+  if(Number.isNaN(idx) && /^f-/.test(parts[at + 1] || '') && typeof slugifyExerciseName === 'function'){
+    const slug = parts[at + 1].slice(2);
+    const findIn = d => d && d.exercises ? d.exercises.findIndex(e => e && e.keyByName && slugifyExerciseName(e.name) === slug) : -1;
+    kbIdx = findIn(dayDef);
+    if(kbIdx < 0 && variant == null && !styleDef){
+      for(const v of Object.values(PROGRAM_DAY_COUNT_VARIANTS[program] || {})){
+        const d = v && v.days && v.days[dayId];
+        const k = findIn(d);
+        if(k >= 0){ dayDef = d; kbIdx = k; break; }
+      }
+    }
+    // v3.963 (BL-213): otherwise it's a body-goal focus row's key (BL-72), named by readExCorpus,
+    // on a program that shows focus rows.
+    if(kbIdx < 0){
+      if(styleDef || typeof FOCUS_ELIGIBLE_PROGRAMS === 'undefined' || !FOCUS_ELIGIBLE_PROGRAMS.includes(program)) return null;
+      named = parts[at + 1];
+    }
+  }else if(Number.isNaN(idx) && /^c-./.test(parts[at + 1] || '')){
+    named = parts[at + 1]; // v3.963 (BL-213): a row you added (BL-72), named by readExCorpus
+  }else if(Number.isNaN(idx) && /^a-./.test(parts[at + 1] || '')){
+    // v3.964 (BL-215): a peak-week bonus row (BL-72), on a program that has them.
+    if(styleDef || typeof ACCUMULATION_ACCESSORY_POOL === 'undefined' || !ACCUMULATION_ACCESSORY_POOL[program]) return null;
+    named = parts[at + 1];
+  }else if(!dayDef || !dayDef.exercises || !dayDef.exercises[idx] || dayDef.exercises[idx].keyByName) return null;
+  const rowIdx = kbIdx >= 0 ? kbIdx : idx;
   const progLabel = (progDef || {}).label || program;
   const programLabel = styleDef ? `${progLabel} (${styleDef.label})` : progLabel;
+  if(named){
+    if(!dayDef || !dayDef.label) return null;
+    return {program, style, dayId, idx: named, named, sub: after === 'sub', exDef: null, dayLabel: `${programLabel} · ${dayDef.label}`, programLabel, dayName: dayDef.label};
+  }
   return {
-    program, dayId, idx,
-    exDef: legacyExDef(dayDef.exercises[idx], after),
+    program, dayId, idx: rowIdx,
+    exDef: legacyExDef(dayDef.exercises[rowIdx], after),
     dayLabel: `${programLabel} · ${dayDef.label}`,
     programLabel, dayName: dayDef.label, // v3.631 (BL-22): the CSV's columns
   };
@@ -54244,6 +54493,34 @@ function parseExKey(key){
 // MUTATED. Sort or splice a copy. A consumer that needs to mutate should
 // `.map()` first — the cost of that is one consumer's worth of allocation
 // rather than eight passes over storage.
+// v3.963 (BL-213): the exercise a name-keyed slot (c-<slug>, f-<slug>; BL-72)
+// holds: that day's custom row of that name, else a body-goal focus row of that
+// name (v3.964, BL-215: an a-<slug> key, that day's peak-week bonus row), else
+// the name its sets were stamped with (BL-51). Its prescription
+// comes from the row it found. null when nothing names it.
+async function namedSlotExDef(parsed, log){
+  const slot = parsed.named, slug = slot.slice(2);
+  const same = n => typeof n === 'string' && (slugifyExerciseName(n) === slug || slugifyExerciseName(canonicalExerciseName(n)) === slug);
+  let found = null;
+  // A substitute's key (:sub:) holds the substitute's sets: named by their stamp only.
+  if(parsed.sub){}
+  else if(slot[0] === 'c'){
+    try{
+      const res = await window.storage.get(customExStorageKey(parsed.program, parsed.dayId, parsed.style));
+      const list = res && res.value ? JSON.parse(res.value) : [];
+      found = (Array.isArray(list) ? list : []).find(c => c && same(c.name)) || null;
+    }catch(e){}
+  }else if(slot[0] === 'a'){
+    const bonus = (ACCUMULATION_ACCESSORY_POOL[parsed.program] || {})[parsed.dayId]; // v3.964 (BL-215)
+    found = bonus && same(bonus.name) ? bonus : null;
+  }else{
+    const homes = Object.values(typeof HOME_BODY_GOAL_FOCUS !== 'undefined' ? HOME_BODY_GOAL_FOCUS : {}).flatMap(h => Object.values(h || {}));
+    found = [BODY_GOAL_FOCUS.map(f => f.exercises), homes].flat(2).find(e => e && same(e.name)) || null;
+  }
+  if(found) return {name: canonicalExerciseName(found.name), sets: found.sets || ''};
+  const stamped = (log || []).map(entryOwnerName).find(n => typeof n === 'string' && n);
+  return stamped ? {name: canonicalExerciseName(stamped), sets: ''} : null;
+}
 let exCorpusCache = null;      // the published result
 let exCorpusCacheGen = -1;     // the generation it was read at
 let exCorpusInflight = null;   // {gen, promise} — concurrent callers share a pass
@@ -54279,6 +54556,12 @@ async function readExCorpus(){
         const item = await window.storage.get(key);
         if(item && item.value) log = JSON.parse(item.value).map(normalizeExEntry);
       }catch(e){}
+      // v3.963 (BL-213): a custom or focus row's key is named here, so its sets reach
+      // History, PRs and volume. Read-only; a key it can't name is dropped as before.
+      if(parsed.named){
+        parsed.exDef = await namedSlotExDef(parsed, log);
+        if(!parsed.exDef) continue;
+      }
       // v3.716 (BL-107): a slot's log can hold another exercise's entries (a
       // stamp, BL-51; or a changed slot's old exercise, BL-38). Those go in a
       // row of their own, named by that exercise (foreign: no prescription,
@@ -60558,7 +60841,10 @@ const EXERCISE_MUSCLES = {
 // neutral line says more isn't needed (alignment note, auditor N3).
 const LEDGER_FLOOR = 10, LEDGER_PLENTY = 20;
 // Fractional sets per muscle for the 7 days from weekStartKey. A set counts
-// when it has weight and reps (setCountOf, the same test the group rows use).
+// when it has weight and reps (as setCountOf), or no weight and more than 0
+// reps: a timed hold saves its seconds as reps. v3.962 (BL-203b, owner 2026-12-28: "tally only for now"): no-weight
+// sets count here only; the group rows, muscleWeekVerdict and the volume
+// adjustments keep setCountOf's weight-and-reps test.
 function computeWeeklyMuscleSets(corpus, weekStartKey){
   const start = new Date(weekStartKey + 'T00:00:00');
   const end = new Date(start); end.setDate(end.getDate() + 7);
@@ -60569,7 +60855,7 @@ function computeWeeklyMuscleSets(corpus, weekStartKey){
     for(const entry of log || []){
       const d = new Date(entry.date + 'T00:00:00');
       if(d < start || d >= end) continue;
-      const n = setCountOf(entry);
+      const n = (entry.sets || []).filter(s => s.weight != null ? s.reps != null : Number(s.reps) > 0).length; // v3.962 (BL-203b): weighted as setCountOf; no weight needs reps above 0
       if(!n) continue;
       for(const mu of m.p) out[mu] = (out[mu] || 0) + n;
       for(const mu of m.s) out[mu] = (out[mu] || 0) + 0.5 * n;
@@ -62034,7 +62320,11 @@ async function openExerciseEditor(ex, srcIndex){
   // The authored prescription, recovered from the program rather than from the
   // rendered row — the row may already show an accumulation set added on top.
   const day = dayDefs[activeDay];
-  const authored = (day && day.exercises && day.exercises[srcIndex]) ? day.exercises[srcIndex].sets : ex.sets;
+  // v3.947 (BL-185, BL-191): srcIndex counts in render order, where rows added later
+  // (keyByName) come after focus and custom rows, so find the authored row by what it is.
+  const authoredRow = !day || !day.exercises || ex.isCustom || ex.isBodyGoalFocus ? null
+    : ex.keyByName ? day.exercises.find(d => d.keyByName && d.name === (ex.__originalName || ex.name)) : day.exercises[srcIndex];
+  const authored = authoredRow ? authoredRow.sets : ex.sets;
 
   body.innerHTML = `
     <div class="history-hint">Applies to this exercise on this day, every week. The program is untouched — reset any time.</div>

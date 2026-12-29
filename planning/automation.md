@@ -16,7 +16,7 @@ This is the operating manual for the scheduled runs. Each run takes **one** `rea
 2. **Never touch work the run didn't make.** A run never stashes, commits, resets or deletes changes that aren't its own. The only leftovers it may discard are those of an earlier, cut-off run, on a local `claude/auto-*` branch, in that item's files (§4 step 1). Anything else in the tree means someone else is using the checkout: the run stops and touches nothing.
 3. **No rebases, no force pushes.** A branch that has been pushed is only ever added to. When `Branch-1` moves under a `claude/auto-*` PR, the run merges `origin/Branch-1` into the PR branch (§4 step 2).
 4. **One item per run.** Usage limits are real. A run that finishes early does not start a second item.
-5. **One open auto-PR at a time.** Every PR bumps `APP_VERSION`, sw.js `VERSION` and `WHATS_NEW`, so two open PRs would collide. A run first checks for an open `claude/auto-*` PR. If one exists, it stops politely (§4, step 2).
+5. **One open auto-PR at a time** (superseded by §4a: runs stack PRs, with no cap). Every PR bumps `APP_VERSION`, sw.js `VERSION` and `WHATS_NEW`, so two open PRs would collide. A run first checks for an open `claude/auto-*` PR. If one exists, it stops politely (§4, step 2).
 6. **Never live.** Runs push only to their own branch, `claude/auto-<item-id>` (for example `claude/auto-bl-01`), and open a PR into `Branch-1`. Runs never merge, never push to `Branch-1`, never deploy, and never enable auto-merge. `Branch-1` deploys to GitHub Pages, so going live needs the owner's explicit yes every time.
 7. **Out of scope for runs:** `android/`, `capacitor.config.json`, `stage-www.sh` and the `@capacitor/*` deps (CLAUDE.md). Runs also never add a dependency, never change a scheduled task, never change environment settings, and never install a skill. Each of those is a question for the owner.
 8. **"Done" means merged.** An item counts as done only once its PR is merged into `Branch-1`. A `ready (after BL-xx)` item waits until BL-xx is marked done **on `origin/Branch-1`**.
@@ -191,7 +191,13 @@ The owner asked for ready items to be built back to back instead of one PR at a 
 - **Stacked PRs.** Each item branches from the previous item's branch, not from `origin/Branch-1`, so versions stay in sequence. Every PR still targets `Branch-1`. Its body starts with "Merge #<previous> first". After the earlier PR merges, a later PR shows only its own change. The baseline for a stacked item is the previous item's green after-bump suite.
 - **Open auto-PRs no longer stop a run.** Step 2's upkeep checks still run on each open auto-PR. A run then continues from the top of the newest open stack. It never opens a second, competing stack.
 - **Questions with a recommendation.** When a build hits a question that the backlog, the PR or an agent already answers with a recommended option, the run takes the recommendation and says so in the PR. Test re-pins outside `Files:` fall here too: a count that moves because of the item's own data change.
-- **Still stops for the owner.** Any of these is skipped, never built: a new stored key or data shape, a migration not already approved as written, a change to which stored key a slot reads, a medical or legal claim beyond the spec, money, or anything outside the app. The item becomes `needs-owner` with a one-line recommendation in its Status, and the run moves on to the next item. These questions are collected in the run report.
+- **Still stops for the owner.** Any of these is skipped, never built: a medical or legal claim beyond the spec, money, anything outside the app, or a product choice the backlog leaves open (no recommended option). The item becomes `needs-owner` with a one-line recommendation in its Status, and the run moves on to the next item. These questions are collected in the run report.
+- **Saved-data changes are built, not held (owner, 2026-12-28).** A new stored key or data shape, a migration, or a change to which stored key a slot reads no longer waits for the owner's Go typed in the builder session. Owner: "I want you to have the builder keep building, since the repos get pushed to a testing environment first anyway"; he then picked "Data-change Go (Recommended)". The owner's merge is the approval. Such a PR:
+  - opens its body with **Changes saved data:** and one plain sentence on what is stored differently;
+  - never deletes or overwrites what a user already saved: old data is read as before, or carried over by a migration;
+  - has a test that loads data saved by the current release and checks it still reads the same, plus the usual sabotage check;
+  - makes the release that carries it say **Undo-safe: no** if it bumps `SCHEMA_VERSION` or changes a stored shape (§4b), and the release PR reminds the owner to export a backup (Settings → Export backup) before he merges.
+- **No cap on open PRs (owner, 2026-12-28).** A run never stops because PRs are waiting: it keeps stacking on the newest open PR until nothing is buildable. Owner's pick: "2-PR cap (Recommended)", removing the pause at two open PRs. The owner merges the newest PR to bring in the whole stack.
 - **Blocker PRs.** A question that stops one item no longer needs its own draft PR. Its `needs-owner` status rides in the next item's record commit. If no item ships in the run, a planning-only blocker PR carries the statuses, as before.
 - **Merge order.** The owner merges oldest first. If a later PR is merged first, it carries the earlier ones with it. That's fine: each has its own commit and can be reverted on its own.
 - **Run report.** One `PR READY:` line per PR, in merge order, then the `needs-owner` questions, each with its recommendation.
@@ -208,12 +214,30 @@ The owner: "I don't think users would appreciate having to get a bunch of update
   - writes a plain list of what users will see.
 
   - for each foldable item, adds a device check line written by the foldable session: posture, Paint test on or off, and what the owner should see (Chromium can't reproduce iOS's viewport behaviour).
+  - runs the robot walk-through (ENG-20) on its head, once it exists. A failure means no release PR; the failure goes to the builder.
+  - adds a **5-minute phone check** for the owner, to run on the test site (ENG-19, test.platestep.app) before he merges: the release's own changes, plus logging a set, finishing a workout and opening History. Owner's pick (2026-12-28): "Your 5-minute phone check (Recommended)".
+  - states **Undo-safe: yes/no** (ENG-21): yes only if the bundle bumps no `SCHEMA_VERSION` and changes no stored shape.
 
   Merging it is the only thing that makes the bundle live.
 - **Hotfixes**, only for data at risk, logging broken, or the app unusable on a device the owner uses (for example the Duo's tab bar out of reach; owner: "Yes, count it (Recommended)"), and only with the owner's own yes each time:
   - A branch `claude/hotfix-<id>` from `Branch-1`, with a PR into `Branch-1`.
   - It takes the live version plus `.1` (for example 3.936.1 when `Branch-1` is at 3.936; `compareVersions` orders it below 3.937). It doesn't take a number above `release-next`'s: users who got the hotfix would store that as last seen and never see the bundle's notes.
   - Once it merges, `Branch-1` is merged into `release-next`. Version lines keep `release-next`'s higher version, and both What's New entries stay.
+- **Quick undo (ENG-21; owner's pick, 2026-12-28: "Quick undo (Recommended)").** If a release breaks something, the previous release goes back within minutes, as a hotfix: it needs the owner's yes and his merge.
+  - **Only when it's safe.** The broken release says **Undo-safe: yes** (no `SCHEMA_VERSION` bump, no changed stored shape), and so does every hotfix merged after it: the undo drops those too, and older code must never read newer data. Otherwise, fix forward with an ordinary hotfix.
+  - **The undo PR:** `claude/hotfix-undo-<live version>` from `Branch-1`, a PR into `Branch-1`. `P` is the previous release: the first parent of the broken release's merge commit on `Branch-1`. Only the app's shipped files and its tests go back (never `planning/`, `PRODUCT.md`, the handoffs, `.claude/`, `tools/`, `package*.json` or the Capacitor files), and renames count as a delete plus an add:
+    ```
+    git switch -c claude/hotfix-undo-<live> origin/Branch-1
+    P=$(git rev-parse <release merge commit>^1)
+    APP=":(glob)*.html sw.js manifest.json icon.svg :(glob)*.png :(glob)fonts/** :(glob)content-*.js :(glob)test-* testHelpers.js check.sh"   # root files only
+    git checkout $P -- $(git diff --no-renames --name-only --diff-filter=MD $P HEAD -- $APP)
+    git rm $(git diff --no-renames --name-only --diff-filter=A $P HEAD -- $APP)   # files the bad release added, if any
+    git checkout HEAD -- test-footer-contrast.js   # until P has ENG-21's version-stamp pattern
+    ```
+    Then add a part to the version: `APP_VERSION` and sw.js `VERSION` become the live version plus `.1`, or, when the live version is already a hotfix (3.957.1), its last part plus one (3.957.2). It sorts below the next release, as any hotfix does. Add one `WHATS_NEW` entry for it: "We put back the version before the last update while we fix a problem in it. Your logs and settings are unchanged."
+  - **Check:** `git diff --no-renames $P -- $APP` shows only the two version lines, that entry and (until P has it) the footer test's pattern; `check.sh` passes, which includes the robot walk-through (ENG-20).
+  - **After it merges,** `release-next` keeps its own tree: `git merge -s ours origin/Branch-1` on a `claude/hotfix-undo-<live>-catchup` branch, then a PR into `release-next`; `git diff <release-next before> HEAD` must be empty. A plain merge would carry the undo into `release-next` and drop the release's work there. The broken items are fixed forward on `release-next`.
+  - **Rehearsed 2026-12-28** on a scratch branch (not pushed): undoing 3.938 to 3.936 (`b6c21d4^1`) gave exactly that diff and a green `check.sh`, once the footer test accepted the extra version part.
 - **Read `Branch-1` as `release-next` in §1 to §6.** That covers every PR base, catch-up merge, baseline checkout and "Branch-1 has moved" check. The exceptions are this section's release and hotfix PRs.
 - **Nothing else goes straight to `Branch-1`.** Never push to `release-next` either: it changes only through PRs, like `Branch-1`.
 

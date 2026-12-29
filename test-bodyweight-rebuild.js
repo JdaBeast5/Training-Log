@@ -24,7 +24,63 @@ const vm = require('vm');
 const crypto = require('crypto');
 const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner } = require('./testHelpers.js');
 
-const src = readIndexSource();
+// v3.942 (BL-184): the snapshots predate the 3-day Powerlifting volume rows' "(about 75%)" notes; those two
+// annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
+// v3.947 (BL-185, BL-191), v3.953 (BL-198): the snapshots predate the appended Bodybuilding and Strength rows; they are taken out here so the
+// snapshot still guards everything else (test-bodybuilding-ppl-twice.js covers them).
+const src0 = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.9(?:47|53) \(BL-1(?:85|91|98)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
+// v3.946 (BL-192, audit O1): the endurance overviews no longer say polarized; undone here so the
+// v3.787 hashes still guard everything else (test-endurance-pyramidal.js covers the new copy).
+const BL192_UNDO = [
+  [
+  "short: 'Pick Road or Mountain below — mostly easy ride training + strength'",
+  "short: 'Pick Road or Mountain below — polarized ride training + strength'"
+  ],
+  [
+  "overview: 'Pyramidal running: mostly easy miles, two hard sessions",
+  "overview: 'Polarized running: mostly easy miles, two hard sessions"
+  ],
+  [
+  "short: 'Mostly easy pool training — aerobic base, threshold, and speed work'",
+  "short: 'Polarized pool training — easy aerobic base, threshold, and speed work'"
+  ],
+  [
+  "overview: 'Pyramidal pool training (mostly easy, some threshold, a little very hard) — easy aerobic swims,",
+  "overview: 'Polarized pool training — easy aerobic swims,"
+  ],
+  [
+  "inside a mostly easy week: a pyramidal mix (lots of easy riding, some threshold, a little very hard), which suits most non-elite riders, with a long ride and core work to close. The easy days stay easy so the hard ones can be hard. For structure",
+  "inside a mostly easy week, the polarized model endurance research favours, with a long ride and core work to close. One nuance: recreational riders may respond better to a pyramidal distribution, which this doesn\\'t adjust for yet. For structure"
+  ],
+  [
+  "adding tempo work to fill the week would break the mostly easy design.",
+  "adding tempo work to fill the week would break the polarized design."
+  ],
+  [
+  "A week of training needs mostly easy riding around a few hard efforts, which one ride can\\'t give, so it stays easy.",
+  "Polarized training needs a mostly easy week around a few hard efforts, which one ride can\\'t give, so it stays easy."
+  ],
+  [
+  "the aerobic base plus the one hard effort a mostly easy week calls for.",
+  "the aerobic base plus the one hard effort the polarized model calls for."
+  ]
+  ];
+// v3.948 (BL-193, audit O2): Desk Worker's premise lines, undone the same way (test-desk-premise.js covers them).
+const BL193_UNDO = [
+  ["short: 'Strength and mobility for people who sit a lot'", "short: 'Corrective training for upper/lower crossed syndrome — the postural pattern prolonged sitting produces'", 1],
+  ["overview: 'Built around the stiffness many people feel from long sitting — tight hips and chest,", "overview: 'Corrective work for the posture prolonged sitting produces — tight hips and chest,", 1],
+  ["Breaking up long sitting every 30–60 minutes is one of the best-supported parts of this plan, for blood sugar and how you feel.'", "Breaking up sitting matters as much as the other six days combined.'", 9],
+];
+const src1 = BL192_UNDO.reduce((s, [now, was]) => { if(s.split(now).length !== 2) throw new Error('BL-192 undo anchor: ' + now.slice(0, 50)); return s.replace(now, was); }, src0);
+// v3.952 (BL-197, audit M1): the Strength 2-day overview's pattern count, undone here so the snapshot still guards the rest.
+const src2 = BL193_UNDO.reduce((s, [now, was, n]) => { if(s.split(now).length !== n + 1) throw new Error('BL-193 undo anchor: ' + now.slice(0, 50)); return s.split(now).join(was); }, src1);
+// v3.957 (BL-204, audit M8): Hot Yoga's two notes, undone the same way (test-hot-yoga-caution.js covers them).
+const src3 = src2.split('Heat can make you feel more flexible than usual; stay inside your normal range.').join('Heat makes muscles feel looser than the ligaments underneath are, which is when overstretching injuries happen. Stay inside your normal range.')
+  .split('Slower than the flow days, in the same heat. Heat can make you feel more flexible than usual, so keep each hold inside your normal range.').join('Slower than the flow days, in the same heat. Alignment matters more here, because static holds in heat give overstretched ligaments longer to get hurt.')
+  .split('long, deep yin holds feel easier to push too far in full heat,').join('long, deep yin holds in full heat compound the risk to ligaments,');
+// v3.961 (BL-208, audit M12): Mobility's overview, undone the same way (test-mobility-range.js covers it).
+const src4 = src3.replace('held long enough to improve your range, plus a full-body flow', 'held long enough to change tissue, plus a full-body flow');
+const src = src4.replace('so squat, press and pull get two sessions each; the hinge gets one. With two days,', 'so every pattern is trained twice a week. With two days,');
 const { test, run } = makeRunner('test-bodyweight-rebuild.js');
 
 const TABLES = ['programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'HOME_SWAP_PROGRAMS', 'HOME_POOL_EXTRAS'].map(c => extractConst(src, c));

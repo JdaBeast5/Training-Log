@@ -64,7 +64,7 @@ test('criterion 3: weighted slots with a per-limb or bracketed note and no rep t
   const stillNull = qualified.filter((s, i) => tops[i] == null);
   // 2026-12-20 (v3.839, BL-149): + Hybrid Movement's 9 weighted per-limb slots (ATG, Single-Leg RDL, Cossack, the KB press, row and clean, the get-up, two carries), all parsed.
   // 2026-12-20 (v3.841, BL-150): + the same rows across Hybrid's six variants (52), all parsed.
-  assert.strictEqual(qualified.length, 279, 'v3.529: 255; v3.530 (BL-62): +7 Sandbag Lunges (10/leg); v3.532 (BL-61): +3 bare Single-Leg Bound 3×6 gain /leg; v3.559 (BL-56): -48 slots that became noWeight (Single-Leg Bound, Bulgarian Split Squat, Side Plank and others, no longer weighted); v3.710 (BL-37): +1 weighted Bulgarian Split Squat 3×8-12/leg (Bodybuilding 3-day d3)');
+  assert.strictEqual(qualified.length, 281, 'v3.942 (BL-184): +2 the 3-day Powerlifting volume rows (about 75%); v3.529: 255; v3.530 (BL-62): +7 Sandbag Lunges (10/leg); v3.532 (BL-61): +3 bare Single-Leg Bound 3×6 gain /leg; v3.559 (BL-56): -48 slots that became noWeight (Single-Leg Bound, Bulgarian Split Squat, Side Plank and others, no longer weighted); v3.710 (BL-37): +1 weighted Bulgarian Split Squat 3×8-12/leg (Bodybuilding 3-day d3)');
   // 2026-12-20 (v3.839, BL-149): + Hybrid's two timed carries (3×30s/side): seconds, not reps, so no rep target is right.
   // 2026-12-20 (v3.841, BL-150): + 14 timed carries across Hybrid's variants (3×30s/side, and the Skill & Engine day's 4×30s/side).
   assert.strictEqual(stillNull.length, 23, 'v3.528: 185');

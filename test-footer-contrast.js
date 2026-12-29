@@ -55,7 +55,8 @@ test('criterion 2: the footer\'s text is unchanged: two lines, the slogan then t
   assert.strictEqual(f.children.length, 2);
   assert.strictEqual(f.children[0].textContent, 'Plate by plate, step by step.');
   // The stamp Diagnostics and support read, pinned as a literal format (not rebuilt from the function's own template).
-  assert.match(f.children[1].textContent, /^Platestep v\d+\.\d+ · schema v\d+$/);
+  // ENG-21 (2026-12-28): a hotfix or an undo adds a part to the live version (3.957.1, then 3.957.2; §4b).
+  assert.match(f.children[1].textContent, /^Platestep v\d+\.\d+(?:\.\d+)* · schema v\d+$/);
   assert.strictEqual(f.children[1].textContent.split(' v')[1].split(' ')[0], window.__v);
   assert.strictEqual(f.textContent, 'Plate by plate, step by step.' + f.children[1].textContent);
 });
