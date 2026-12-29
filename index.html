@@ -33660,7 +33660,7 @@ function parseEstimatedMinutes(ex, setCount){
     const written = typeof writtenRestSeconds === 'function' ? writtenRestSeconds(setsStr) : null;
     // v3.955 (BL-201): long interval repeats rest what the timer gives them (3 min).
     const longRest = written == null && typeof ex === 'object' && typeof restUnitKind === 'function' && typeof REST_BY_UNIT !== 'undefined'
-      && restUnitKind(ex) === 'intervalLong' ? (typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(ex) : REST_BY_UNIT.intervalLong.sec) / 60 : null; // v3.969 (BL-218): the timer's own, with a row's rest and the clinical rest
+      && restUnitKind(ex) === 'intervalLong' ? (typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(ex) : REST_BY_UNIT.intervalLong.sec) / 60 : null; // v3.969 (BL-220): the timer's own, with a row's rest and the clinical rest
     return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : longRest != null ? longRest : 1);
   }
   const timeMatch = setsStr.match(/(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*min/);
