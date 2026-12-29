@@ -8949,7 +8949,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.974';
+const APP_VERSION = '3.975';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11739,6 +11739,9 @@ const WHATS_NEW = {
   ]},
   '3.974': { headline: 'Clearer message when an AI answer stops early', points: [
     'If an AI feature\'s structured answer stops before it\'s finished, the app now says "No answer came back — the reply stopped early" instead of a generic error from reading a cut-off answer.',
+  ]},
+  '3.975': { headline: 'Steadier video form checks on iPhone', points: [
+    'Coach\'s video form check reads frames more reliably on iPhone, and its first frame comes from the right moment. If the phone blocks video playback, as Low Power Mode can, it now says so and asks you to turn Low Power Mode off, instead of getting stuck on frame 1.',
   ]},
 };
 
@@ -57708,6 +57711,12 @@ async function submitSupplementRequest(){
 // (invisibly) to the page, a timeout at every stage so nothing can hang
 // silently, and a progress callback so the caller can show real progress
 // instead of one static "reading video" message.
+// v3.975 (BL-221): and, since, three gaps closed. A play() the phone refuses (Low
+// Power Mode rejects even muted play: WebKit bug 216887) now stops with a clear
+// message rather than seeking at readyState 1 anyway; a frame's seek takes
+// `timeupdate` only once video.seeking is false (the pause before the first seek
+// can queue a stale one), and uses requestVideoFrameCallback where the browser has
+// it (WebKit bug 236604); and the Infinity-duration probe has its own timeout.
 // Progress photos already get capped to a sane resolution before encoding
 // (see PROGRESS_PHOTO_MAX_DIM) — video frames were never getting the same
 // treatment, so a phone recording at 1080p or 4K sent four full-resolution
@@ -57767,8 +57776,14 @@ function extractVideoFrames(file, frameCount, onProgress){
         // breaks — this is checked for and worked around before anything
         // else runs.
         if(!isFinite(duration) || isNaN(duration)){
-          await new Promise((res)=>{
+          await new Promise((res, rej)=>{
+            // v3.975 (BL-221): a timeout of its own, so a clip that never moves fails clearly.
+            const probeTimeout = setTimeout(()=>{
+              video.removeEventListener('timeupdate', onTimeUpdate);
+              rej(new Error("Could not determine that video's length — try re-exporting or trimming the clip."));
+            }, 5000);
             const onTimeUpdate = ()=>{
+              clearTimeout(probeTimeout);
               video.removeEventListener('timeupdate', onTimeUpdate);
               // Wait for the rewind to actually land before resolving. This
               // used to resolve immediately, leaving a seek in flight while the
@@ -57838,7 +57853,18 @@ function extractVideoFrames(file, frameCount, onProgress){
             setTimeout(()=>{ video.removeEventListener('loadeddata', onData); res(); }, 4000);
           });
         }
-        try{ await video.play(); video.pause(); }catch(e){ /* best effort */ }
+        // v3.975 (BL-221): a refused play() is no longer swallowed. Seeking at readyState 1
+        // from an element that never played is the original stall, so then it stops here
+        // with a reason. With decoded data already there (readyState >= 2), it goes on as
+        // before, and a stalled seek still gets its own message (review).
+        try{ await video.play(); video.pause(); }
+        catch(e){
+          // Blocked by the device (NotAllowedError: Low Power Mode, an autoplay setting) with
+          // nothing decoded yet: stop with the reason. Any other failure tries the seek, as before.
+          if(video.readyState < 2 && e && e.name === 'NotAllowedError'){
+            throw new Error('Video playback was blocked on this device — if Low Power Mode is on, turn it off and try again.');
+          }
+        }
 
         for(let i=0; i<times.length; i++){
           if(settled) return; // a previous iteration already failed/timed out
@@ -57855,24 +57881,47 @@ function extractVideoFrames(file, frameCount, onProgress){
             // round to the same frame.
             if(Math.abs(video.currentTime - times[i]) < 0.01){ grab(); return res(); }
 
-            let done = false;
+            let done = false, frameWait = 0;
             const finish = (fn)=>{
               if(done) return; done = true;
-              clearTimeout(seekTimeout);
+              clearTimeout(seekTimeout); clearTimeout(frameWait); clearTimeout(staleWait);
               video.removeEventListener('seeked', onSeeked);
-              video.removeEventListener('timeupdate', onSeeked);
+              video.removeEventListener('timeupdate', onTimeUpdate);
               fn();
             };
+            const take = ()=> finish(()=>{ grab(); res(); });
+            // v3.975 (BL-221): where the browser has requestVideoFrameCallback (iOS 15.4+),
+            // the frame it presents after the seek is the one drawn. Asked before the seek;
+            // `seeked` then gives it a moment, and takes the frame itself if none comes.
+            const rvfc = typeof video.requestVideoFrameCallback === 'function';
+            // Only a frame from the settled seek, near its target: one still on its way from
+            // the play()/pause() above would be the clip's opening frame (review).
+            const onFrame = (now, meta)=>{
+              const mt = meta && typeof meta.mediaTime === 'number' ? meta.mediaTime : null;
+              if(video.seeking || (mt != null && Math.abs(mt - times[i]) > Math.min(0.2, duration / (frameCount + 1) / 2))){ if(!done) video.requestVideoFrameCallback(onFrame); return; }
+              take();
+            };
+            if(rvfc) video.requestVideoFrameCallback(onFrame);
             // timeupdate as well as seeked: some iOS builds move the playhead
             // and repaint without ever dispatching `seeked`. Either event means
             // there is a frame to draw, and `done` makes sure only one wins.
-            const onSeeked = ()=> finish(()=>{ grab(); res(); });
+            const onSeeked = ()=>{ if(rvfc){ if(!frameWait) frameWait = setTimeout(take, 300); } else take(); };
+            // v3.975 (BL-221): a timeupdate while the seek is still running is stale (the
+            // pause() before the first seek can queue one): only a settled playhead counts.
+            // Some iOS builds never clear `seeking`: from a second timeupdate during the seek
+            // (the playhead really moving, not the one the pause queued), the frame is taken
+            // 1.5 s on, as before (review; unverified on a device).
+            let staleWait = 0, seekingTicks = 0;
+            const onTimeUpdate = ()=>{
+              if(!video.seeking){ onSeeked(); return; }
+              if(++seekingTicks >= 2 && !staleWait) staleWait = setTimeout(()=>{ if(!done) onSeeked(); }, 1500);
+            };
             const seekTimeout = setTimeout(()=> finish(()=> rej(new Error(
               `Got stuck reading frame ${i+1} of ${times.length} at ${times[i].toFixed(1)}s — try a shorter clip, or re-export it from Photos.`
             ))), 6000);
 
             video.addEventListener('seeked', onSeeked);
-            video.addEventListener('timeupdate', onSeeked);
+            video.addEventListener('timeupdate', onTimeUpdate);
             video.currentTime = times[i];
           });
         }
