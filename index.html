@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.968';
+const APP_VERSION = '3.969';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11723,6 +11723,9 @@ const WHATS_NEW = {
   ]},
   '3.968': { headline: 'The weekly set suggestion reads your edits to more exercises', points: [
     'The weekly ±1 set suggestion now judges exercises you added to a day, and exercises added in a recent update, against the sets you gave them, instead of their original prescription. A body-goal exercise is judged against its own sets.',
+  ]},
+  '3.969': { headline: 'Long intervals estimate the rest you set', points: [
+    'A day\'s estimated time now counts the rest you set on a long interval exercise (repeats of 4 minutes or more), instead of always 3 minutes between repeats.',
   ]},
 };
 
@@ -33657,7 +33660,7 @@ function parseEstimatedMinutes(ex, setCount){
     const written = typeof writtenRestSeconds === 'function' ? writtenRestSeconds(setsStr) : null;
     // v3.955 (BL-201): long interval repeats rest what the timer gives them (3 min).
     const longRest = written == null && typeof ex === 'object' && typeof restUnitKind === 'function' && typeof REST_BY_UNIT !== 'undefined'
-      && restUnitKind(ex) === 'intervalLong' ? REST_BY_UNIT.intervalLong.sec / 60 : null;
+      && restUnitKind(ex) === 'intervalLong' ? (typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(ex) : REST_BY_UNIT.intervalLong.sec) / 60 : null; // v3.969 (BL-218): the timer's own, with a row's rest and the clinical rest
     return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : longRest != null ? longRest : 1);
   }
   const timeMatch = setsStr.match(/(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*min/);

@@ -11128,7 +11128,8 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (it reads overrides; `muscle-volume-adj` is recomputed as always).
 - **Status:** ready after BL-214 merges.
 
-### BL-217: Named-slot history survives a days-per-week change (from #626 review)
+### BL-217: Named-slot history survives a days-per-week change (from #626 review) — **closed: not a bug (verified 2026-12-29)**
+- **Verified:** every layout of every program with day-count variants (`programs[p].days` and each `PROGRAM_DAY_COUNT_VARIANTS` entry, styled ones included) has all seven day ids, d1 to d7. A day a layout doesn't train is a rest day still labelled "Day N", so `parseExKey` always finds `dayDef` for a named key and nothing drops out after a days-per-week change. Nothing to build. (Swept in a sandbox over the real tables while starting the build.)
 - **Why:** `parseExKey` resolves a named key (`c-`, `f-`, `a-`; BL-213, BL-215) only against today's `programs[program].days`, which `applyDaysPerWeekProgramData` swaps to the active day-count variant. Named keys carry no `v<N>` (exKeyBase), so a custom, focus or bonus row logged on a day the current layout doesn't have (a 6-day d6 after switching to 4 days) resolves to nothing, and its sets drop out of History, PRs and volume. Only the keyByName `f-` branch already falls back to the other variants' days.
 - **Change:** when `dayDef` is missing for a named key, look the day up in `PROGRAM_DAY_COUNT_VARIANTS[program]` (as the keyByName branch does) for its label; the name still comes from `namedSlotExDef`.
 - **Acceptance criteria:**
