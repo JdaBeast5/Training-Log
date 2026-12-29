@@ -11117,7 +11117,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only). Past bonus sets appear for the first time, so a record or a volume suggestion can change. That's worth a What's New line.
 - **Status:** ready, after #622 merges (it builds on `namedSlotExDef`).
 
-### BL-216: The weekly volume check reads an added row's own override (from BL-214 review)
+### BL-216: The weekly volume check reads an added row's own override (from BL-214 review) — **built (v3.968, PR #635)**
 - **Why:** `loadMuscleSetAdjust` judges each row against your saved rep-range override, looked up as `overrides[String(parsed.idx)]`. For an added row (`keyByName`, BL-185), `parseExKey` gives `idx` as the row's place in `day.exercises`, but its override sits at its render index, after the focus and custom rows (and, once BL-214 lands, at its name slot `f-<slug>`). So an added row's changed sets are missed whenever the day has a focus or custom row, and the check uses the authored prescription. A focus row and an added row of the same name share one history key (`f-<slug>`), so the lookup must also tell which one was trained.
 - **Change:** after BL-214, look an added row's override up by its name slot, and only when the added row (not a focus row of that name) was the one on the day; otherwise the focus row's own override.
 - **Acceptance criteria:**
@@ -11137,6 +11137,16 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test plan:** extend `test-named-slot-corpus.js` with a day-count switch; sabotage: drop the fallback.
 - **Files:** `index.html`, `test-named-slot-corpus.js`.
 - **Stored data:** none (read-only).
+- **Status:** ready.
+
+### BL-218: Long interval repeats' estimate follows the timer (from #635 review)
+- **Why:** `parseEstimatedMinutes`' rounds branch counts `REST_BY_UNIT.intervalLong` (3 min) between long repeats (BL-201), not `getDefaultRestSeconds(ex)`, so a rest set on the row (`rowRestSeconds`, BL-139) or a clinical rest isn't counted. A custom 6×5 min row with a 60 s rest estimates 15 min of rest instead of 5. The seconds branch already reads the timer (BL-202, BL-207, BL-207c).
+- **Change:** read `getDefaultRestSeconds(ex) / 60` when `restUnitKind(ex) === 'intervalLong'`.
+- **Acceptance criteria:**
+  1. A 6×5 min row with its own 60 s rest estimates 5 rests of 1 min; FTP 3×10 min still estimates 2 rests of 3 min.
+- **Test plan:** the real `parseEstimatedMinutes` with a row rest; sabotage: the fixed 3 min.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
 - **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
