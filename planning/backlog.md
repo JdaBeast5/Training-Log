@@ -11150,7 +11150,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
-### ENG-17b: The same-build update banner test waits on a state, not a race (ENG-17 follow-up) — S
+### ENG-17b: The same-build update banner test waits on a state, not a race (ENG-17 follow-up) — S — **built (PR #PRN)**
 - **Why:** `test-update-banner-same-build.js` ("a real waiting worker … Reload now still applies it") failed once in a full `check.sh` run on #635's head and passed 3/3 alone, on that head and on release-next; the next full run was green (coordinator, 2026-12-29). A flake under load hides real failures and costs reruns.
 - **Spec:** find the fixed wait or the event it races (the worker reaching `installed`/`waiting`, the banner appearing, the reload), and wait on that state instead, as ENG-17 did. Keep every assertion and threshold.
 - **Acceptance:** passes 10 runs in a row while `check.sh` runs alongside; its sabotage checks still fail as before.

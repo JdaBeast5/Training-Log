@@ -57,6 +57,22 @@ test('a real waiting worker: an older running page says "Update ready"; once the
     const seed = {};
     for(const [k, v] of Object.entries(FIX)) seed[k] = v === '__APP_VERSION__' ? APP_VERSION : v;
     Object.assign(seed, {[NS + 'active-view']: 'today', [NS + 'weekly-recap-seen']: '2026-11-02'});
+    // ENG-17b: waitingWorkerVersion gives the waiting worker 1.5 s to answer, then reads
+    // "no answer" (an older build's wording, by design). A loaded machine can take longer
+    // to wake worker B, so the relaunch below would test that fallback, not the same-build
+    // case. Each page records when GET_VERSION was asked and answered (a wrap of
+    // MessageChannel, read only), so the test knows which case it got.
+    await context.addInitScript(() => {
+      const MC = window.MessageChannel; if(!MC) return;
+      window.__versionAsks = [];
+      window.MessageChannel = function(){
+        const ch = new MC(), rec = {at: performance.now(), answered: null};
+        window.__versionAsks.push(rec);
+        // Timestamp the reply; the app's own onmessage handler is left as it is.
+        ch.port1.addEventListener('message', () => { if(rec.answered == null) rec.answered = performance.now(); });
+        return ch;
+      };
+    });
     await context.addInitScript(s => { try{ if(!localStorage.getItem('__seeded')){ localStorage.clear(); for(const k of Object.keys(s)) localStorage.setItem(k, s[k]); localStorage.setItem('__seeded', '1'); } sessionStorage.setItem('launch-played', '1'); }catch(e){} }, seed);
     let page = await context.newPage();
     const errors = [];
@@ -80,13 +96,21 @@ test('a real waiting worker: an older running page says "Update ready"; once the
     // Criterion 1: relaunch online. The network-first shell runs B while B still waits.
     // The new page opens before the old one closes: with no client left, Chromium may
     // activate the waiting worker on its own, and the update would no longer wait.
+    // ENG-17b: if worker B's answer missed the app's 1.5 s window (the fallback, right but
+    // not this case), relaunch again, up to 3 times; the worker was just woken by the ask.
     const oldPage = page;
-    page = await context.newPage();
-    page.on('pageerror', e => errors.push(String(e.message || e)));
-    await page.goto(origin + '/index.html', {waitUntil: 'load'}); await booted(page);
-    await poll(page, async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.waiting); }, 'worker B still waiting');
+    let answeredInTime = false;
+    for(let tries = 0; tries < 3 && !answeredInTime; tries++){
+      if(tries) await page.close();
+      page = await context.newPage();
+      page.on('pageerror', e => errors.push(String(e.message || e)));
+      await page.goto(origin + '/index.html', {waitUntil: 'load'}); await booted(page);
+      await poll(page, async () => { const r = await navigator.serviceWorker.getRegistration(); return !!(r && r.waiting); }, 'worker B still waiting');
+      await page.waitForSelector('#updateReloadBtn', {timeout: 20000});
+      answeredInTime = await page.evaluate(() => (window.__versionAsks || []).some(a => a.answered != null && a.answered - a.at < 1500));
+    }
     await oldPage.close();
-    await page.waitForSelector('#updateReloadBtn', {timeout: 20000});
+    assert.ok(answeredInTime, 'anchor: worker B answered GET_VERSION inside the app\'s 1.5 s window on a relaunch');
     assert.strictEqual(await page.evaluate(() => APP_VERSION), '9.999', 'anchor: the relaunched page runs build B');
     const same = await banner(page);
     assert.strictEqual(same.title, 'Finish the update', 'the same build: the title no longer says an update is ready');
