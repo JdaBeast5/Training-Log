@@ -536,7 +536,8 @@ This is the one order every build run follows. It supersedes the "Requested buil
        - 97y13. **UX-140:** upright finish and recap as a stacked spread *(ready; owner picked 2026-12-25: split, plate picture dropped upright only)*
        - 97y14. **UX-143:** the harness and Diagnostics know every viewport case *(ready; its harness half may go first)*
        - 97y15. **UX-144:** treat a broken visualViewport reading as missing (Coach pane, coach panel) *(ready; no stored data; specs in `backlog.md` → "Foldables: viewport guards from WebKit research")*
-       - 97y16. **UX-145:** if 100lvh can't be trusted, fall back safely *(ready; no stored data)*
+       - 97y16. **UX-145:** if 100lvh can't be trusted, fall back safely *(ready; spec corrected 2026-12-29: no `window.screen`; no stored data)*
+       - 97y17. **UX-146:** harness shoots the Duo's outer screen (461×678); real-device labels *(ready; tooling only)*
      - *Needs the owner's own Go in the builder session, with a backup reminder:* **BL-186** (Pull B's repeated row), **BL-189** (wrong-muscle substitutes), **BL-199** (the second leg curl).
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.**
