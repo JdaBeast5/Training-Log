@@ -58,7 +58,7 @@ function page({viewport = true, orientation = true, posture = true} = {}){
      async function checkFirstMonth(){ return {ok:true, detail:'ok'}; } function checkBootPerformance(){ return {ok:true, detail:'ok'}; }
      function icon(){ return ''; } const APP_VERSION = '3.717', SCHEMA_VERSION = 13, WHATS_NEW = {};`,
     extractConst(src, 'OPEN_POSTURE_QUERY'),
-    ...['escapeHtml', 'readViewportHeights', 'describeViewportHeights', 'checkScreen', 'foldY', 'showCreaseGuide', 'showPaintTest', 'diagDetail' /* v3.972 (BL-217) */, 'diagRow', 'diagReportText', 'copyText', 'runDiagnostics'].map(f => extractFunction(src, f)),
+    ...['escapeHtml', 'readViewportHeights', 'describeViewportHeights', 'checkScreen', 'foldY', 'showCreaseGuide', 'showPaintTest', 'diagDetail' /* v3.972 (BL-219) */, 'diagRow', 'diagReportText', 'copyText', 'runDiagnostics'].map(f => extractFunction(src, f)),
     `window.checkScreen = checkScreen; window.runDiagnostics = runDiagnostics; window.__OPQ = OPEN_POSTURE_QUERY;`].join('\n\n');
   w.document.body.appendChild(el);
   return w;

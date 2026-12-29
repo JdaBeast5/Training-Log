@@ -62191,7 +62191,7 @@ function icon(name, opts){
   return svg.replace('<svg ', `<svg width="${size}" height="${size}" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true"${cls} `);
 }
 
-// A check's one line of text, as its row shows it (and the copied report, BL-217).
+// A check's one line of text, as its row shows it (and the copied report, BL-219).
 function diagDetail(result){ return (result && (result.reason || result.warn || result.detail)) || ''; }
 function diagRow(label, result){
   const state = result.ok ? (result.warn ? 'warn' : 'good') : 'bad';
@@ -62200,7 +62200,7 @@ function diagRow(label, result){
   return `<div class="diag-row diag-${state}"><span class="diag-icon">${icon(iconName)}</span><span><b>${escapeHtml(label)}</b>${detail ? `<span class="diag-detail">${escapeHtml(detail)}</span>` : ''}</span></div>`;
 }
 
-// v3.972 (BL-217, tester intake option A): a plain-text report for a tester to paste
+// v3.972 (BL-219, tester intake option A): a plain-text report for a tester to paste
 // into a message: the footer stamp, the build, worker, install mode and screen as the
 // rows show them, the OS and browser, the date, and two lines to fill in. Built only
 // from those checks: never a profile name, logs, body data or keys. Sends nothing.
@@ -62244,7 +62244,7 @@ async function runDiagnostics(){
     checkBuildFreshness(), checkManifest(), checkServiceWorker(), checkStorageHealth(), checkBackupAge(), checkFirstMonth(),
   ]);
 
-  let buildResult; // v3.972 (BL-217): one result, for its row and the copied report
+  let buildResult; // v3.972 (BL-219): one result, for its row and the copied report
   if(build.ok && build.detail){ // v3.900 (BL-170, review): the store app's "not used" says so
     buildResult = {ok:true, detail:`${build.detail} (v${APP_VERSION})`};
   } else if(!build.ok){
@@ -62278,7 +62278,7 @@ async function runDiagnostics(){
     + diagRow('Screen', screen)
     + `<div class="history-hint field-note">App v${APP_VERSION} · schema v${SCHEMA_VERSION}. "Force refresh" reloads the app from the server; your data is untouched.</div>`
     + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
-  const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-217)
+  const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
   if(copyBtn) copyBtn.addEventListener('click', async ()=>{
     const ok = await copyText(diagReportText({build: buildResult, sw, screen}));
     copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';

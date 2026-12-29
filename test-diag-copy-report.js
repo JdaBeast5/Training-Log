@@ -1,5 +1,5 @@
 'use strict';
-// v3.972 (BL-217, tester intake option A): App Health Check's "Copy report" copies a
+// v3.972 (BL-219, tester intake option A): App Health Check's "Copy report" copies a
 // plain-text block: the footer stamp, build freshness, service worker, install mode,
 // screen, OS and browser, the date, then "What I was doing:" and "What happened:".
 // It sends nothing, stores nothing, and holds no profile name, keys, sets or body data.
