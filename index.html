@@ -33663,7 +33663,7 @@ function parseEstimatedMinutes(ex, setCount){
     const written = typeof writtenRestSeconds === 'function' ? writtenRestSeconds(setsStr) : null;
     // v3.955 (BL-201): long interval repeats rest what the timer gives them (3 min).
     const longRest = written == null && typeof ex === 'object' && typeof restUnitKind === 'function' && typeof REST_BY_UNIT !== 'undefined'
-      && restUnitKind(ex) === 'intervalLong' ? (typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(ex) : REST_BY_UNIT.intervalLong.sec) / 60 : null; // v3.969 (BL-220): the timer's own, with a row's rest and the clinical rest
+      && restUnitKind(ex) === 'intervalLong' ? (typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(ex) : REST_BY_UNIT.intervalLong.sec) / 60 : null; // v3.969 (BL-218): the timer's own, with a row's rest and the clinical rest
     return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : longRest != null ? longRest : 1);
   }
   const timeMatch = setsStr.match(/(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*min/);
@@ -57960,14 +57960,22 @@ document.getElementById('coachFab').addEventListener('click', ()=>{
 // is up, so the panel's position is driven by real, current keyboard
 // height rather than trusting any one browser to always get fixed-position
 // + keyboard interaction right on its own.
+function adjustFabPanelForKeyboard(){
+  const panel = document.getElementById('coachFabPanel');
+  const vv = window.visualViewport;
+  if(!panel || !vv) return;
+  const keyboardHeight = Math.max(0, window.innerHeight - visualHeight() - vv.offsetTop); // v3.971 (UX-144)
+  panel.style.marginBottom = keyboardHeight > 60 ? `${keyboardHeight + 14}px` : '90px';
+}
+// v3.971 (UX-144, foldable check): the two readers of visualHeight(), again. A
+// visualViewport reading taller than a stuck-short innerHeight is set aside, so when
+// the heal (or any window resize) puts innerHeight right, nothing on vv fires: re-read.
+function resyncViewportReaders(){
+  syncCoachViewportHeight();
+  adjustFabPanelForKeyboard();
+}
+window.addEventListener('resize', resyncViewportReaders);
 if(window.visualViewport){
-  const adjustFabPanelForKeyboard = ()=>{
-    const panel = document.getElementById('coachFabPanel');
-    if(!panel) return;
-    const vv = window.visualViewport;
-    const keyboardHeight = Math.max(0, window.innerHeight - visualHeight() - vv.offsetTop); // v3.971 (UX-144)
-    panel.style.marginBottom = keyboardHeight > 60 ? `${keyboardHeight + 14}px` : '90px';
-  };
   window.visualViewport.addEventListener('resize', adjustFabPanelForKeyboard);
   window.visualViewport.addEventListener('scroll', adjustFabPanelForKeyboard);
 }
@@ -58031,7 +58039,7 @@ function healViewport(){
 let viewportHealTimer = null;
 function scheduleViewportHeal(){
   if(viewportHealTimer) clearTimeout(viewportHealTimer);
-  viewportHealTimer = setTimeout(()=>{ viewportHealTimer = null; healViewport(); }, 350); // once the keyboard has settled (each viewport resize restarts it)
+  viewportHealTimer = setTimeout(()=>{ viewportHealTimer = null; if(healViewport()) resyncViewportReaders(); }, 350); // once the keyboard has settled (each viewport resize restarts it); v3.971 (UX-144): re-read after a heal
 }
 noteViewportSize();
 window.addEventListener('resize', noteViewportSize);
