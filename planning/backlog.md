@@ -11094,7 +11094,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only). It changes what History, PRs and volume show: sets already logged on those rows appear for the first time, so a PR or a volume adjustment can change. Worth one What's New line.
 - **Status:** ready (no stored-data change). Owner may want to know first that past sets will start to count (coordinator, 2026-12-27).
 
-### BL-214: Added rows keep their saved edits when custom or focus rows change (from #621 review)
+### BL-214: Added rows keep their saved edits when custom or focus rows change (from #621 review) — **built (v3.967, PR #631)**
 - **Why:** `renderWorkout` puts the added built-in rows (`keyByName`, BL-185/BL-191, v3.947) after the custom and focus rows, and `applyExOverrides` keys overrides by list position (`overrides[String(i)]`). Adding or deleting a custom exercise, or a body-goal focus row appearing or going, shifts every added row's index; the saved override then fails its name check and is dropped as stale. Example: remove Bodybuilding Day 2's Lateral Raise, then add a custom exercise to Day 2: the Lateral Raise comes back. Custom rows already shift the same way when focus rows change (pre-existing).
 - **Change:** key overrides for `keyByName` rows by name (as `slotIdOf` already does with `f-<slug>`), reading the old index-keyed override once when it still matches by name.
 - **Acceptance criteria:**
@@ -11103,7 +11103,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test plan:** jsdom with the real `renderWorkout`/`applyExOverrides` and stored overrides; sabotage: key by index again and criterion 1 fails.
 - **Files:** `index.html`, a test.
 - **Stored data:** likely yes (where an override is saved): needs the owner's Go and a backup reminder.
-- **Status:** needs-owner (stored data).
+- **Status:** built under §4a's saved-data rules (owner "Yes, build it", 2026-12-28; #623). An index-keyed override still applies at its index; the next edit of that row carries it to the name key, contents kept.
 
 ### BL-215: Peak-week bonus accessories' sets reach History, PRs and volume (from #622) — **built (v3.964, PR #624)**
 - **Why:** in the peak weeks of a block, `applyAccumulationAccessory` adds a bonus row from `ACCUMULATION_ACCESSORY_POOL`, for example Leg Press on powerbuilding's d1. It keys as `a-<slug>` (BL-72, `slotIdOf`). `parseExKey` resolves `c-` and `f-` keys (v3.963, BL-213) but not `a-` keys, so `readExCorpus` drops them, and those sets never reach History, PR detection, Progress, weekly volume or the CSV.

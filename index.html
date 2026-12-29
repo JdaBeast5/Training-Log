@@ -8948,7 +8948,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.966';
+const APP_VERSION = '3.967';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11717,6 +11717,9 @@ const WHATS_NEW = {
   ]},
   '3.966': { headline: 'Truer time estimates for strength holds', points: [
     'Days with strength holds, such as Front Lever Hold or Planche Lean, now estimate the 2-minute rest the timer gives between them, instead of 45 seconds. Yoga and stretch holds keep their short rest.',
+  ]},
+  '3.967': { headline: 'Edits to added exercises stay put', points: [
+    'Removing, moving or changing the sets of an exercise added to a day in a recent update now sticks when you add or remove your own exercises on that day, or your body-goal focus exercises change. Before, the change could be lost and the exercise came back.',
   ]},
 };
 
@@ -62220,6 +62223,24 @@ async function runDiagnostics(){
 // applied to a different lift — which would be the worst outcome here, quietly
 // prescribing 5×3 of something you never chose.
 function exOverrideKey(program, dayId){ return `ex-override:${program}:${dayId}`; }
+// v3.967 (BL-214): a row added to a day later (keyByName, BL-185) comes after the
+// custom and focus rows, so its index moves when they change. Its override keys by
+// its name slot (f-<slug>, as its history does). One saved at its index before
+// still applies while its name matches, and moves to the name key on the next
+// edit (the editor's own read; readOnly leaves the object as it is).
+function exOverrideSlotIn(overrides, ex, i, readOnly){
+  const idx = String(i);
+  if(!(ex && ex.keyByName)) return idx;
+  const k = String(slotIdOf(ex, i));
+  if(overrides[k]) return k;
+  // Only at the row's own index: a numbered override of that name elsewhere may be
+  // a removed focus or custom row's (BL-214 review).
+  const old = overrides[idx] && overrides[idx].name === ex.name ? idx : null;
+  if(old == null) return k;
+  if(readOnly) return old;
+  overrides[k] = overrides[old]; delete overrides[old];
+  return k;
+}
 
 async function getExOverrides(program, dayId){
   try{
@@ -62254,7 +62275,7 @@ function applyExOverrides(exercises, overrides){
   // array at all.
   const survivors = [];
   exercises.forEach((ex, i)=>{
-    const ov = overrides[String(i)];
+    const ov = overrides[exOverrideSlotIn(overrides, ex, i, true)]; // v3.967 (BL-214)
     // Stale override: the program no longer has this exercise at this index.
     // Dropped silently — the alternative is applying someone's 5×3 to whatever
     // lift moved into the slot.
@@ -62315,7 +62336,7 @@ async function openExerciseEditor(ex, srcIndex){
   title.textContent = ex.name;
 
   const overrides = await getExOverrides(activeProgram, activeDay);
-  const ov = overrides[String(srcIndex)];
+  const ov = overrides[exOverrideSlotIn(overrides, ex, srcIndex)];
   const isOverridden = !!(ov && ov.name === ex.name);
   // The authored prescription, recovered from the program rather than from the
   // rendered row — the row may already show an accumulation set added on top.
@@ -62371,10 +62392,11 @@ async function openExerciseEditor(ex, srcIndex){
     }
     errEl.textContent = '';
     const next = await getExOverrides(activeProgram, activeDay);
-    const existing = next[String(srcIndex)] || {};
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    const existing = next[k] || {};
     // Storing the name alongside is what lets a stale override be detected if a
     // future release changes what sits at this index.
-    next[String(srcIndex)] = {...existing, name: ex.name, sets: check.value};
+    next[k] = {...existing, name: ex.name, sets: check.value};
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
@@ -62386,7 +62408,8 @@ async function openExerciseEditor(ex, srcIndex){
   const resetBtn = document.getElementById('exEditReset');
   if(resetBtn) resetBtn.addEventListener('click', async ()=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    delete next[String(srcIndex)];
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    delete next[k];
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
@@ -62394,18 +62417,20 @@ async function openExerciseEditor(ex, srcIndex){
 
   document.getElementById('exEditRemove').addEventListener('click', async ()=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    next[String(srcIndex)] = {...(next[String(srcIndex)]||{}), name: ex.name, removed: true};
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    next[k] = {...(next[k]||{}), name: ex.name, removed: true};
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
     showUndoToast(`${ex.name} removed from this day`, async ()=>{
       const back = await getExOverrides(activeProgram, activeDay);
-      if(back[String(srcIndex)]){
-        delete back[String(srcIndex)].removed;
+      const k = exOverrideSlotIn(back, ex, srcIndex); // v3.967 (BL-214)
+      if(back[k]){
+        delete back[k].removed;
         // An entry holding nothing but a name is indistinguishable from no
         // override at all, and leaving it would keep the "Reset" button
         // showing for an exercise that is already at its default.
-        if(Object.keys(back[String(srcIndex)]).length <= 1) delete back[String(srcIndex)];
+        if(Object.keys(back[k]).length <= 1) delete back[k];
       }
       await saveExOverrides(activeProgram, activeDay, back);
       renderWorkout();
@@ -62414,9 +62439,10 @@ async function openExerciseEditor(ex, srcIndex){
 
   const move = async (delta)=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    const current = (next[String(srcIndex)] && typeof next[String(srcIndex)].order === 'number')
-      ? next[String(srcIndex)].order : srcIndex;
-    next[String(srcIndex)] = {...(next[String(srcIndex)]||{}), name: ex.name, order: Math.max(0, current + delta)};
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    const current = (next[k] && typeof next[k].order === 'number')
+      ? next[k].order : srcIndex;
+    next[k] = {...(next[k]||{}), name: ex.name, order: Math.max(0, current + delta)};
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
