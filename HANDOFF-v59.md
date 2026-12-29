@@ -2326,3 +2326,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.972 BL-219 (PR #640):** Copy report in App Health Check (diagReportText, copyText; diagDetail shared with diagRow). Next: UX-145 (corrected spec, #634), UX-146, BL-220, BL-221; then BL-222, BL-223, ENG-17b.
 - **v3.973 UX-145 (PR #641, on #640):** lvhTrusted() and body.lvh-untrusted; five additions by design check (see the PR). Still unverified on the Duo itself.
 - **UX-146 (PR #642, on #641; tooling only):** harness --duo-closed (461×678 @3, insets inferred). Ask the owner for a folded Diagnostics photo to replace the insets in DUO_CLOSED.
+- **v3.974 BL-220 (PR #643, on #642):** schema calls that stop early say so before parsing.

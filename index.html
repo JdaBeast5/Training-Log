@@ -8949,7 +8949,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.973';
+const APP_VERSION = '3.974';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11736,6 +11736,9 @@ const WHATS_NEW = {
   ]},
   '3.973': { headline: 'A safe fallback for the fold and the tab bar', points: [
     'On a folding phone used as a Home Screen app, if the phone reports a screen height that can\'t be right, the fold line, the tab bar and the sheets go back to their plain layout until the reading is right again, instead of sitting in the wrong place until the app is reopened.',
+  ]},
+  '3.974': { headline: 'Clearer message when an AI answer stops early', points: [
+    'If an AI feature\'s structured answer stops before it\'s finished, the app now says "No answer came back — the reply stopped early" instead of a generic error from reading a cut-off answer.',
   ]},
 };
 
@@ -56251,6 +56254,13 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
           ? `the ${used ? used + '-token ' : ''}limit was reached before any answer was written — this is a budget problem, not a prompt problem`
           : `the response came back with no text (stop reason: ${data.stop_reason || 'unknown'})`;
         throw new Error(`No answer came back — ${reason}.`);
+      }
+      // v3.974 (BL-220): a reply held to a schema that stopped for any reason but
+      // end_turn isn't the whole answer, so it never reaches the JSON parser (whose
+      // error says nothing useful). Newer models can return stop reasons this app
+      // doesn't know. Calls without a schema are unchanged.
+      if(payload.output_config && payload.output_config.format && data.stop_reason && data.stop_reason !== 'end_turn'){
+        throw new Error(`No answer came back — the reply stopped early (${data.stop_reason}).`);
       }
       return text;
     }
