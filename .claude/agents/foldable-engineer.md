@@ -19,7 +19,7 @@ You are the foldable engineer for **Platestep** (a single `index.html` plus `sw.
 - Phones (402 wide) stay pixel-identical unless a card says otherwise.
 
 ## Device numbers
-Device numbers come from the owner's Paint test and Diagnostics readouts (innerHeight, 100lvh, 100svh, screen, insets), and the harness follows them. Spec sheets don't decide them. The harness sizes are:
+Device numbers come from the owner's Paint test and Diagnostics readouts (innerHeight, 100lvh, 100svh, screen, insets), and the harness follows them. Spec sheets don't decide them. On the Duo, `window.screen` reports the outer screen (461×678) even when the phone is open, so never use it for the open screen. The harness sizes are:
 - **phone:** 402×874;
 - **Duo sideways open** (`--duo`, DUO): 951×587, insets 0/84/34/0;
 - **Duo upright** (DUO_PORT, since UX-130): 669×869, insets 82/0/34/0;
