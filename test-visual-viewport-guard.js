@@ -77,7 +77,7 @@ test('foldable check: innerHeight stuck at 520 (vv 869) writes 520px; after the 
 
 test('anchor: the heal re-reads after a step ran, and a window resize re-reads', assert => {
   const code = SRC.replace(/\/\/[^\n]*/g, '');
-  assert.strictEqual(code.split('if(healViewport()) resyncViewportReaders();').length - 1, 1);
+  assert.strictEqual(code.split('if(healViewport()){ resyncViewportReaders();').length - 1, 1); // v3.973 (UX-145): the heal also re-checks lvh
   assert.strictEqual(code.split("window.addEventListener('resize', resyncViewportReaders);").length - 1, 1);
 });
 

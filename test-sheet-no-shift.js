@@ -15,6 +15,8 @@
 //  3. Chromium at 669x869 (fold 475.5): Log and the chips have the same rects
 //     with Settings open and closed.
 const fs = require('fs'), path = require('path'), http = require('http');
+// v3.973 (UX-145): the standalone lvh rules sit under body:not(.lvh-untrusted) (checked in test-lvh-trust.js); matched here without it.
+const lvhNorm = sel => String(sel).replace(/:not\(\.lvh-untrusted\)/g, '');
 const { makeRunner } = require('./testHelpers.js');
 const { test, run } = makeRunner('test-sheet-no-shift.js');
 
@@ -122,11 +124,11 @@ function rules(){
 test('2: standalone, upright and open, the bar and every lock layer are placed in 100lvh; the sheets paint the band; floating rows keep beside the bar; no scroll-locked rule moves the bar', assert => {
   const R = rules();
   const sa = R.filter(x => /display-mode: standalone/.test(x.media));
-  const bar = sa.find(x => x.r.selectorText === 'body.fold-across .nav-pills:not([hidden])');
+  const bar = sa.find(x => lvhNorm(x.r.selectorText) === 'body.fold-across .nav-pills:not([hidden])');
   assert.ok(bar, 'the upright bar rule (standalone)');
   assert.match(bar.r.style.getPropertyValue('top'), /100lvh/);
   assert.strictEqual(bar.r.style.getPropertyValue('bottom'), 'auto');
-  const layers = sa.find(x => /^body\.fold-across :is\(/.test(x.r.selectorText) && x.r.style.getPropertyValue('height') === '100lvh');
+  const layers = sa.find(x => /^body\.fold-across :is\(/.test(lvhNorm(x.r.selectorText)) && x.r.style.getPropertyValue('height') === '100lvh');
   assert.ok(layers, 'the sheets\' layers are 100lvh, upright');
   // Every overlay class the scroll lock knows (SCROLL_LOCK_OVERLAYS' elements), plus the set sheet's scrim.
   const ids = SRC.match(/const SCROLL_LOCK_OVERLAYS = \[([\s\S]*?)\];/)[1].match(/'([A-Za-z]+)'/g).map(x => x.slice(1, -1));
@@ -135,28 +137,28 @@ test('2: standalone, upright and open, the bar and every lock layer are placed i
   for(const c of [...classes, 'set-sheet-scrim', 'routine-builder']) assert.ok(layers.r.selectorText.includes('.' + c), '.' + c + ' is in the 100lvh list'); // the routine builder also sets the lock (anyOverlayOpen)
   for(const x of sa) assert.match(x.r.selectorText, /fold-across|open-posture/, 'every standalone rule here is a Duo rule: ' + x.r.selectorText);
   // v3.930: the open posture collapses the same way under the lock (the owner's sideways photos: 587 locked, 669 unlocked).
-  const rail = sa.find(x => x.r.selectorText === 'body.open-posture .nav-pills:not([hidden])');
+  const rail = sa.find(x => lvhNorm(x.r.selectorText) === 'body.open-posture .nav-pills:not([hidden])');
   assert.ok(rail && rail.r.style.getPropertyValue('top') === '0px' && rail.r.style.getPropertyValue('height') === '100lvh', 'open: the rail runs 100lvh from the top');
-  const cog = sa.find(x => x.r.selectorText === 'body.open-posture .wrap > header .settings-cog');
+  const cog = sa.find(x => lvhNorm(x.r.selectorText) === 'body.open-posture .wrap > header .settings-cog');
   assert.ok(cog && /100lvh/.test(cog.r.style.getPropertyValue('top')) && cog.r.style.getPropertyValue('bottom') === 'auto', 'open: the rail\'s cog is anchored from the top');
-  const openLayers = sa.find(x => /^body\.open-posture :is\(/.test(x.r.selectorText) && x.r.style.getPropertyValue('height') === '100lvh');
+  const openLayers = sa.find(x => /^body\.open-posture :is\(/.test(lvhNorm(x.r.selectorText)) && x.r.style.getPropertyValue('height') === '100lvh');
   assert.ok(openLayers, 'open: the sheets\' layers are 100lvh');
   for(const c of [...classes, 'set-sheet-scrim', 'routine-builder']) assert.ok(openLayers.r.selectorText.includes('.' + c), 'open: .' + c + ' is in the 100lvh list');
-  const openSheet = sa.find(x => x.r.selectorText === 'body.open-posture.scroll-locked .set-sheet');
+  const openSheet = sa.find(x => lvhNorm(x.r.selectorText) === 'body.open-posture.scroll-locked .set-sheet');
   assert.ok(openSheet && /100lvh - 100svh/.test(openSheet.r.style.getPropertyValue('bottom')), 'open: locked, the floating set sheet keeps its place');
-  const openAbove = sa.find(x => x.r.selectorText === 'body.open-posture.scroll-locked > :not(.wrap)');
+  const openAbove = sa.find(x => lvhNorm(x.r.selectorText) === 'body.open-posture.scroll-locked > :not(.wrap)');
   assert.ok(openAbove && /safe-area-inset-bottom/.test(openAbove.r.style.getPropertyValue('--above-bar')) && !/nav-rail-h/.test(openAbove.r.style.getPropertyValue('--above-bar')), 'open: locked, --above-bar is the inset + 12px less the band (not the side rail\'s height)');
-  const openSizes = sa.find(x => x.r.selectorText === 'body.open-posture :is(.sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel)');
+  const openSizes = sa.find(x => lvhNorm(x.r.selectorText) === 'body.open-posture :is(.sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel)');
   assert.ok(openSizes && /100lvh/.test(openSizes.r.style.getPropertyValue('max-height')), 'open: the sheets are sized in lvh, as their layers');
-  const wrap = sa.find(x => /^:root body\.open-posture:has\(.*\) \.wrap$/.test(x.r.selectorText));
+  const wrap = sa.find(x => /^:root body\.open-posture:has\(.*\) \.wrap$/.test(lvhNorm(x.r.selectorText)));
   assert.ok(wrap && wrap.r.style.getPropertyValue('height') === '100lvh', 'open: the two-page tab is 100lvh tall');
-  const finish = sa.find(x => x.r.selectorText === 'body.open-posture .finish-sheet > .sub-modal-sheet');
+  const finish = sa.find(x => lvhNorm(x.r.selectorText) === 'body.open-posture .finish-sheet > .sub-modal-sheet');
   assert.ok(finish && /100lvh/.test(finish.r.style.getPropertyValue('height')), 'open: the finish sheet\'s height in lvh');
-  const moves = R.filter(x => /scroll-locked/.test(x.r.selectorText || '') && /nav-pills/.test(x.r.selectorText) && (x.r.style.getPropertyValue('top') || x.r.style.getPropertyValue('bottom')));
+  const moves = R.filter(x => /scroll-locked/.test(x.r.selectorText || '') && /nav-pills/.test(lvhNorm(x.r.selectorText)) && (x.r.style.getPropertyValue('top') || x.r.style.getPropertyValue('bottom')));
   assert.deepStrictEqual(moves.map(x => x.r.selectorText), [], 'no scroll-locked rule moves the bar');
-  const panel = sa.find(x => x.r.selectorText === 'body.fold-across .settings-modal .settings-panel');
+  const panel = sa.find(x => lvhNorm(x.r.selectorText) === 'body.fold-across .settings-modal .settings-panel');
   assert.ok(panel && /calc\(100lvh - 100svh\)/.test(panel.r.style.getPropertyValue('box-shadow')), 'the upright Settings sheet paints the band under it');
-  const above = sa.find(x => x.r.selectorText === 'body.fold-across.scroll-locked > :not(.wrap)'); // v3.932: not .wrap (its bottom pages size from --above-bar)
+  const above = sa.find(x => lvhNorm(x.r.selectorText) === 'body.fold-across.scroll-locked > :not(.wrap)'); // v3.932: not .wrap (its bottom pages size from --above-bar)
   assert.ok(above && /100lvh - 100svh/.test(above.r.style.getPropertyValue('--above-bar')), 'locked, the floating rows\' --above-bar follows the bar');
 });
 
