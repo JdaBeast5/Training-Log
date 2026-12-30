@@ -13,6 +13,7 @@ const src = readIndexSource();
 function picker(users){
   const { window } = runJsdom(extractElementById(src, 'userPickerOverlay'), `
     window.getUserList = () => ${JSON.stringify(users)};
+    window.findOrphanProfiles = () => []; // v3.986 (BL-212): no damaged list here (test-user-list-rebuild.js)
     window.activeUserId = ${users.length ? "'1'" : 'null'};
     window.switchToUser = () => {};`,
     [extractFunction(src, 'escapeHtml'), extractFunction(src, 'showUserPicker'), 'showUserPicker();']);
