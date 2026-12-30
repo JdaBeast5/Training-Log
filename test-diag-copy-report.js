@@ -14,7 +14,7 @@ const { readIndexSource, extractFunction, makeRunner } = require('./testHelpers.
 
 const SRC = readIndexSource();
 const { test, run } = makeRunner('test-diag-copy-report.js');
-const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'describeBackupAge' /* v3.983 (BL-229) */, 'diagReportText', 'copyText', 'runDiagnostics'];
+const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'diagLocalTime', 'describeRecentErrors', 'recentErrorsReportLines' /* v3.984 (BL-228) */, 'describeBackupAge' /* v3.983 (BL-229) */, 'diagReportText', 'copyText', 'runDiagnostics'];
 
 // env (v3.982, UX-147): how the app is open: store, installed (Home Screen), apple (iPhone or iPad).
 async function tap(source = SRC, env = {installed: true}){
@@ -73,9 +73,10 @@ test('1: Copy report copies every field, each as its row shows it', async assert
   assert.strictEqual(lines[6], 'Backup: ' + r.rows['Backup']);
   assert.strictEqual(r.rows['Backup'], 'Last backup 2 days ago.', 'anchor: the Backup row');
   assert.strictEqual(lines[7], 'Screen: ' + r.rows['Screen']);
-  assert.strictEqual(lines[8], 'OS and browser: ' + r.ua);
-  assert.match(lines[9], /^Date: \d{4}-\d{2}-\d{2}T/);
-  assert.deepStrictEqual(lines.slice(10), ['', 'What I was doing:', '', 'What happened:', '']);
+  assert.strictEqual(lines[8], 'Recent errors: none', 'v3.984 (BL-228): none recorded (test-diag-recent-errors.js has the entries)');
+  assert.strictEqual(lines[9], 'OS and browser: ' + r.ua);
+  assert.match(lines[10], /^Date: \d{4}-\d{2}-\d{2}T/);
+  assert.deepStrictEqual(lines.slice(11), ['', 'What I was doing:', '', 'What happened:', '']);
   assert.ok(!lines.some(l => /^(First month|Cold start|Manifest):/.test(l)), 'First month, Cold start and Manifest stay off the block');
   assert.strictEqual(r.label, 'Copied');
 });
@@ -111,7 +112,7 @@ test('UX-147 criteria 1-2: each case draws its "Opened as" row (the iPhone tab a
 
 test('UX-147 criterion 3: row order is Build freshness, Service worker, Opened as, then the rest unchanged', async assert => {
   const r = await tap();
-  assert.deepStrictEqual(r.order, ['Build freshness', 'Service worker', 'Opened as', 'Manifest', 'Storage', 'Backup', 'First month', 'Cold start', 'Screen']);
+  assert.deepStrictEqual(r.order, ['Build freshness', 'Service worker', 'Opened as', 'Manifest', 'Storage', 'Backup', 'First month', 'Cold start', 'Recent errors' /* v3.984 (BL-228) */, 'Screen']);
 });
 
 // v3.983 (BL-229): with no backup ever taken, the Backup line is the row's own text.
