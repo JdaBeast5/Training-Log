@@ -11314,7 +11314,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Device check:** run a form check in Coach on the iPhone; the reply should end with a full sentence and the "one cue" the prompt asks for.
 
-### BL-238: A long clip in Coach no longer closes the app without a word (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.991, PR #PENDING)**
+### BL-238: A long clip in Coach no longer closes the app without a word (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.991, PR #666)**
 - **Why:** on the owner's iPhone, a long clip in Coach dropped the app back to before the video was picked, with no message (relayed by the coordinator; the owner's "Send the notes" is server-verified). Most likely, iOS reloaded the page under memory pressure while decoding the clip. The 80 MB cap sat in front of the video element, but a big 1080p or 4K clip under 80 MB could still exhaust memory, and the 60 s check only runs after metadata loads. The crashing clip's length and size aren't known.
 - **Change:**
   1. The cap is now `MAX_VIDEO_MB` = 40, still checked before any video element exists. 1080p at 30 fps is about 60 MB a minute, so 40 MB is about 40 s; 4K is about three times that.
