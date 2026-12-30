@@ -29,6 +29,7 @@ function page({stored, src = SRC, failCopy = false, failRead = null} = {}){
     function canonicalExerciseName(n){ return n === 'db curl' ? 'Dumbbell Curl' : n; }
     ${extractConst(src, 'RAW_PREFIX')} ${extractFunction(src, 'buildNamespacedStorage')}
     ${['customExStorageKey', 'customExListOk', 'getCustomExercises', 'saveCustomExercises'].map(f => extractFunction(src, f)).join('\n')}
+    ${extractConst(src, 'CUSTOM_EX_SAVE_FAILED')}
     window.storage = buildNamespacedStorage('1');
     ${failRead ? `const __get = window.storage.get; window.storage.get = async k => { if(k === ${JSON.stringify(failRead)}) throw new Error('SecurityError'); return __get(k); };` : ''}`);
   const raw = k => w.localStorage.getItem(NS + k);
@@ -95,8 +96,25 @@ test('review: a read that fails (not "not found") on the list or on the copy ski
 test('review: the Add-exercise form checks a skipped save, says so and keeps the form open', assert => {
   const i = SRC.indexOf('list.push({name, sets, noWeight});');
   const block = SRC.slice(i, i + 600);
-  assert.match(block, /if\(await saveCustomExercises\(activeProgram, activeDay, list\) === false\)\{\s*statusEl\.textContent = 'Couldn\\u2019t save: storage is full\. Free some space \(Settings, Backup & restore\), then try again\.';\s*return;\s*\}/);
+  assert.match(block, /if\(await saveCustomExercises\(activeProgram, activeDay, list\) === false\)\{\s*statusEl\.textContent = CUSTOM_EX_SAVE_FAILED;\s*return;\s*\}/);
   assert.ok(block.indexOf('return;') < block.indexOf("nameInput.value = '';"), 'it returns before the form is cleared and closed');
+});
+
+test('review: a main write that only reaches memory (storage full) returns false, so callers say so', async assert => {
+  const p = page({stored: JSON.stringify([{name: 'Curl'}])});
+  const set = p.w.Storage.prototype.setItem;
+  p.w.Storage.prototype.setItem = function(k, v){ if(k === NS + KEY) throw new Error('QuotaExceededError'); return set.call(this, k, v); };
+  assert.strictEqual(await p.save([{name: 'Curl'}, {name: 'Cable Crunch'}]), false);
+  assert.match(extractConst(SRC, 'CUSTOM_EX_SAVE_FAILED'), /storage is full/);
+});
+
+test('review: every caller acts on a skipped save (the add form, the delete button, creating and editing a routine)', assert => {
+  const code = SRC.replace(/\/\/[^\n]*/g, '');
+  const calls = [...code.matchAll(/saveCustomExercises\(/g)].length - 1; // less the declaration
+  const checked = [...code.matchAll(/saveCustomExercises\([^;]*?\) === false/g)].length;
+  assert.strictEqual(calls, 5, 'anchor: five callers');
+  assert.strictEqual(checked, 5, 'each checks === false');
+  for(const f of ['createCustomProgram', 'updateCustomProgram']) assert.match(extractFunction(SRC, f), /if\(saveFailed\) return \{ok:false, error: CUSTOM_EX_SAVE_FAILED/, f + ' returns the error its caller shows');
 });
 
 test('sabotage: without the kept copy, the first save loses the damaged value', async assert => {
