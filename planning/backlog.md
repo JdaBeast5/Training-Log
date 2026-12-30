@@ -11169,7 +11169,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
-### BL-223: The session heads-up and program-fit counts skip added rows the day hides (from #639 review) — S
+### BL-223: The session heads-up and program-fit counts skip added rows the day hides (from #639 review) — S — **built (v3.977, PR #648)**
 - **Why:** `getSessionHeadsUpInsight` and `computeProgramFitTrend` loop over the raw `day.exercises`, which includes rows added later (`keyByName`, BL-185). `renderWorkout` hides such a row when a body-goal focus row or one of your own rows has its name, but these checks still read its `f-<slug>` log (which can hold that focus row's history) and can count it ("N exercises flagged today").
 - **Change:** build their list as `renderWorkout` does: skip a `keyByName` row that a focus row or custom row of that name stands in for.
 - **Acceptance criteria:**
@@ -11178,6 +11178,17 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test plan:** sandbox with the real functions and a stored decrease signal; sabotage: the raw list.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
+- **Status:** ready.
+
+### BL-224: A removal saved before v3.967 on an added row moves to its name key (from BL-223's review) — S
+- **Why:** BL-214 (v3.967) keys an added row's override (`keyByName`, BL-185) by its name slot `f-<slug>`, and an override saved at the row's position before then is read while it still sits at that position, and moved to the name key on the row's next edit. A **removed** added row is never shown, so it can never be edited, so its old position override never moves. Then adding one of your own exercises shifts the row's position, the old override no longer matches, and the removed exercise comes back: the bug BL-214 fixed, for anyone who removed one before updating.
+- **Change:** a one-time migration (`SCHEMA_VERSION` / `runMigrations`): for each `ex-override:<program>:<day>`, an entry at a numeric key whose `name` is that day's `keyByName` row and whose key is the position that row had before any custom row was added (its place after the program rows and focus rows of that time) is copied to `f-<slug>`. Nothing is deleted (the copy wins; BL-214's read ignores the old one once the name key exists).
+- **Acceptance criteria:**
+  1. A store saved by 3.966 with the added Lateral Raise removed at its old index: after the migration, adding a custom exercise keeps it removed.
+  2. No other override moves; running it twice changes nothing.
+- **Test plan:** jsdom with the real migration over a 3.966-shaped store; sabotage: skip the copy.
+- **Files:** `index.html`, a test.
+- **Stored data:** yes (a migration that copies, never deletes): §4a rules (opens with "Changes saved data:", a test that loads 3.966's data, Undo-safe: no).
 - **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
