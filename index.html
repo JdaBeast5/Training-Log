@@ -11879,18 +11879,23 @@ function heldSchemaStamp(){
 }
 // v3.978 (BL-224): v18 copies an added row's pre-3.967 position entry to its name slot and
 // keeps the position entry (3.966 reads it). Once you reset the row, or undo its removal,
-// in the editor, that position entry would apply again (exOverrideSlotIn falls back to
-// it at the row's own index): the reset also clears a same-named entry at the row's
-// position. Your own reset, not a migration's.
-function clearStaleAddedRowEntry(overrides, ex, srcIndex, slot){
+// in the editor, that position entry would apply again whenever the row sits at that
+// index (exOverrideSlotIn falls back to it): the reset also clears every same-named entry
+// after the day's program rows (minIndex), wherever the row sat when it was saved (review:
+// your own row count may have changed since). Your own reset, not a migration's.
+function programRowCount(day){ return ((day && day.exercises) || []).filter(e => !e.keyByName).length; }
+function clearStaleAddedRowEntry(overrides, ex, srcIndex, slot, minIndex){
   if(!ex || !ex.keyByName) return;
-  const idx = String(srcIndex);
-  if(idx === slot || overrides[slot]) return;
-  const old = overrides[idx];
-  if(!old || old.name !== ex.name) return;
-  if(old.removed) delete old.removed;
-  delete old.sets; delete old.order;
-  if(Object.keys(old).length <= 1) delete overrides[idx];
+  if(String(srcIndex) === slot || overrides[slot]) return;
+  const floor = Number.isFinite(minIndex) ? minIndex : Number(srcIndex);
+  for(const k of Object.keys(overrides)){
+    if(!/^\d+$/.test(k) || Number(k) < floor) continue;
+    const old = overrides[k];
+    if(!old || old.name !== ex.name) continue;
+    if(old.removed) delete old.removed;
+    delete old.sets; delete old.order;
+    if(Object.keys(old).length <= 1) delete overrides[k];
+  }
 }
 // v3.978 (BL-224): the v18 copy (see runMigrations). Returns the number of entries copied;
 // a read or write that fails sets addedRowCopyFailed, which holds the stamp for a retry.
@@ -62766,7 +62771,7 @@ async function openExerciseEditor(ex, srcIndex){
     const next = await getExOverrides(activeProgram, activeDay);
     const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
     delete next[k];
-    clearStaleAddedRowEntry(next, ex, srcIndex, k); // v3.978 (BL-224): a reset clears v18's position copy too
+    clearStaleAddedRowEntry(next, ex, srcIndex, k, programRowCount(dayDefs[activeDay])); // v3.978 (BL-224): a reset clears v18's position copy too
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
@@ -62789,7 +62794,7 @@ async function openExerciseEditor(ex, srcIndex){
         // showing for an exercise that is already at its default.
         if(Object.keys(back[k]).length <= 1) delete back[k];
       }
-      clearStaleAddedRowEntry(back, ex, srcIndex, k); // v3.978 (BL-224): so the undo isn't undone by v18's position copy
+      clearStaleAddedRowEntry(back, ex, srcIndex, k, programRowCount(dayDefs[activeDay])); // v3.978 (BL-224): so the undo isn't undone by v18's position copy
       await saveExOverrides(activeProgram, activeDay, back);
       renderWorkout();
     });

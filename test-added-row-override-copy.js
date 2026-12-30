@@ -116,14 +116,16 @@ test('review fixes 2: with a focus goal, 3.966 put focus rows before the added r
 });
 
 test('review fixes 3: after the copy, the editor\'s Reset and Undo clear the position copy, so they still take effect', async assert => {
-  const [r] = await runSandboxAsync([extractFunction(SRC, 'clearStaleAddedRowEntry')], `
+  const [r] = await runSandboxAsync([extractFunction(SRC, 'clearStaleAddedRowEntry'), extractFunction(SRC, 'programRowCount')], `
     const lr = {name: 'Lateral Raise', keyByName: true};
     const reset = {'4': {name: 'Lateral Raise', sets: '4×12'}}; delete reset['f-lateral-raise']; clearStaleAddedRowEntry(reset, lr, 4, 'f-lateral-raise');
     const undo = {'4': {name: 'Lateral Raise', removed: true}}; clearStaleAddedRowEntry(undo, lr, 4, 'f-lateral-raise');
     const other = {'4': {name: 'Bench Press', sets: '5×5'}}; clearStaleAddedRowEntry(other, lr, 4, 'f-lateral-raise');
     const prog = {'4': {name: 'Lateral Raise', sets: '4×12'}}; clearStaleAddedRowEntry(prog, {name: 'Lateral Raise'}, 4, '4');
-    __capture.push({reset, undo, other, prog});`);
-  assert.deepStrictEqual(r, {reset: {}, undo: {}, other: {'4': {name: 'Bench Press', sets: '5×5'}}, prog: {'4': {name: 'Lateral Raise', sets: '4×12'}}});
+    // Review: the row now sits at 5 (a row of your own ahead); the copy's entry is at 4. Cleared too, above the program rows (4).
+    const moved = {'4': {name: 'Lateral Raise', removed: true}, '2': {name: 'Lateral Raise', sets: '3×8'}}; clearStaleAddedRowEntry(moved, lr, 5, 'f-lateral-raise', 4);
+    __capture.push({reset, undo, other, prog, moved});`);
+  assert.deepStrictEqual(r, {reset: {}, undo: {}, other: {'4': {name: 'Bench Press', sets: '5×5'}}, prog: {'4': {name: 'Lateral Raise', sets: '4×12'}}, moved: {'2': {name: 'Lateral Raise', sets: '3×8'}}});
   const ed = extractFunction(SRC, 'openExerciseEditor');
   assert.strictEqual(ed.split('clearStaleAddedRowEntry(').length - 1, 2, 'Reset and Undo both call it');
 });
