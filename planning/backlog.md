@@ -11209,7 +11209,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Spec (needs a render):** whichever group comes first and shows takes the right column's top (its header, intro and cards), or the collapsed header's room goes to the next group. Grid placement; the jump rail stays first.
 - **Depends:** UX-141 part 2. **Render first:** yes. **Status:** needs-owner (the render).
 
-### TOOL-04: The harness's --base/--rev shot settles like the worktree's — S (tooling, low priority)
+### TOOL-04: The harness's --base/--rev shot settles like the worktree's — S (tooling, low priority) — **built (PR #651)**
 - **Why:** coordinator, 2026-12-27, in the release check for v3.938. `today-dark-402-rm` differs by about 6.2% between the worktree shot and the `--base`/`--rev` shot of the same commit, and between runs. The milestone banner hasn't settled when the base shot is taken (see UXR-5c), and the settle rule ("the DOM quiet for 400 ms") lands at different points, because a late DOM change (such as v3.938's launch reading) restarts it.
 - **Spec:** before a shot, also wait for the celebrate banner's and the undo pill's clearance to stop changing (`--celebrate-clear`, `--toast-clear` stable over two frames), and for `document.fonts.ready`, in both paths. Keep TOOL-01's determinism rule.
 - **Acceptance:** `today-dark-402-rm`, run three times with `--base` set to the same commit, gives byte-identical shots on both sides.
