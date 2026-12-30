@@ -17,7 +17,7 @@ const SRC = readIndexSource();
 const { test, run } = makeRunner('test-coach-video-limits.js');
 const START = "document.getElementById('coachVideoInput').addEventListener('change', async (e)=>{";
 const HANDLER = (src => { const i = src.indexOf(START); if(i < 0 || src.indexOf(START, i + 1) !== -1) throw new Error('anchor: the handler, once'); return src.slice(i, src.indexOf('\n});', i) + 4); });
-const HELPERS = src => ['MAX_VIDEO_MB', 'COACH_VIDEO_READING_KEY', 'COACH_VIDEO_INTERRUPTED_MS'].map(c => extractConst(src, c)).join('\n')
+const HELPERS = src => 'let coachVideoReadingNow = false;\n' + ['MAX_VIDEO_MB', 'COACH_VIDEO_READING_KEY', 'COACH_VIDEO_INTERRUPTED_MS'].map(c => extractConst(src, c)).join('\n')
   + '\n' + ['markCoachVideoReading', 'clearCoachVideoReading', 'noteInterruptedCoachVideo'].map(f => extractFunction(src, f)).join('\n');
 
 // extract: 'ok' resolves frames; 'fail' rejects; 'hang' never settles (the page "reloads" mid-read).
@@ -81,6 +81,15 @@ test('3: a reload mid-read is explained once at the next start, then the note is
   assert.strictEqual(old.localStorage.getItem(NOTE), null, 'removed anyway');
   assert.strictEqual(page({stored: {[NOTE]: '{not json'}}).noteInterruptedCoachVideo(), false, 'damaged: nothing, no throw');
   assert.strictEqual(page().noteInterruptedCoachVideo(), false, 'none: nothing');
+});
+
+test('review: Coach shown again while a clip is still being read says nothing and keeps the note and the progress bar', async assert => {
+  const w = page({extract: 'hang'}); w.__pick(35); await settle();
+  const before = w.document.getElementById('coachResult').innerHTML;
+  assert.match(before, /coach-progress/, 'anchor: the progress bar is up');
+  assert.strictEqual(w.noteInterruptedCoachVideo(), false);
+  assert.strictEqual(w.document.getElementById('coachResult').innerHTML, before, 'progress left as it was');
+  assert.ok(w.localStorage.getItem(NOTE), 'the note stays, for a real reload');
 });
 
 test('3: the note is said when the Coach view renders (not at start-up behind another view), and never goes through window.storage (so never into a backup)', assert => {

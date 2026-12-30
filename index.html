@@ -58570,14 +58570,17 @@ document.getElementById('floatingChatInput').addEventListener('keydown', (e)=>{
 const MAX_VIDEO_MB = 40;
 const COACH_VIDEO_READING_KEY = 'diag:coach-video-reading';
 const COACH_VIDEO_INTERRUPTED_MS = 10 * 60 * 1000;
+let coachVideoReadingNow = false; // a read running in this page: its own note isn't a reload's (review)
 function markCoachVideoReading(file){
+  coachVideoReadingNow = true;
   try{ localStorage.setItem(COACH_VIDEO_READING_KEY, JSON.stringify({at: Date.now(), mb: Math.round(file.size / 1024 / 1024)})); }catch(e){}
 }
-function clearCoachVideoReading(){ try{ localStorage.removeItem(COACH_VIDEO_READING_KEY); }catch(e){} }
+function clearCoachVideoReading(){ coachVideoReadingNow = false; try{ localStorage.removeItem(COACH_VIDEO_READING_KEY); }catch(e){} }
 // When Coach is shown (VIEW_RENDERERS.coach): a note left behind means the app reloaded while
 // reading a clip. Said once, in the Coach card, when it was recent; removed either way. Kept
 // until Coach is opened, so it's never cleared unseen behind another view (review).
 function noteInterruptedCoachVideo(){
+  if(coachVideoReadingNow) return false; // Coach shown again mid-read: the note is this read's, left alone
   let rec = null;
   try{ rec = JSON.parse(localStorage.getItem(COACH_VIDEO_READING_KEY) || 'null'); }catch(e){}
   clearCoachVideoReading();
