@@ -87,15 +87,37 @@ test('criterion 2: an unhandled rejection adds an entry; seven distinct keep the
   for(let i = 0; i < 3; i++) fire(p2.w, 'same');
   assert.strictEqual(p2.stored().length, 1);
   assert.strictEqual(p2.stored()[0].count, 3);
-  for(let i = 0; i < 200; i++) fire(p2.w, 'same');
-  assert.strictEqual(p2.stored()[0].count, 99, 'capped');
-  let writes = 0; const set = p2.w.Storage.prototype.setItem;
-  p2.w.Storage.prototype.setItem = function(){ writes++; return set.apply(this, arguments); };
-  fire(p2.w, 'same');
-  assert.strictEqual(writes, 0, 'no more writes once capped');
+  // The count stops at 99 (counts carry across page loads).
+  const p4 = page({seed: [{at: '2026-12-30T10:00:00.000Z', v: '3.984', msg: 'same', where: 'index.html:1234:5', count: 98}]});
+  let writes = 0; const set = p4.w.Storage.prototype.setItem;
+  p4.w.Storage.prototype.setItem = function(){ writes++; return set.apply(this, arguments); };
+  fire(p4.w, 'same'); fire(p4.w, 'same'); fire(p4.w, 'same');
+  assert.strictEqual(p4.stored()[0].count, 99, 'capped');
+  assert.strictEqual(writes, 1, 'no more writes once capped');
+  // Review: two errors taking turns are two entries with counts, and the first crash stays.
+  const p5 = page();
+  fire(p5.w, 'the first crash');
+  for(let i = 0; i < 6; i++){ fire(p5.w, 'loop A'); fire(p5.w, 'loop B'); }
+  assert.deepStrictEqual(p5.stored().map(e => [e.msg, e.count]), [['the first crash', 1], ['loop A', 6], ['loop B', 6]]);
+  // Review: at most 20 writes per page load.
+  const p6 = page(); let w6 = 0; const set6 = p6.w.Storage.prototype.setItem;
+  p6.w.Storage.prototype.setItem = function(){ w6++; return set6.apply(this, arguments); };
+  for(let i = 0; i < 30; i++) fire(p6.w, 'distinct ' + i);
+  assert.strictEqual(w6, 20, 'the write budget');
+  assert.strictEqual(p6.stored()[4].msg, 'distinct 19');
   const p3 = page();
   reject(p3.w, 'plain string'); reject(p3.w, {code: 7});
   assert.deepStrictEqual(p3.stored().map(e => e.msg), ['plain string', 'Unhandled promise rejection']);
+});
+
+test('review: the browser\'s ResizeObserver loop notice and a detail-less cross-origin "Script error." are not recorded', assert => {
+  const {w, stored} = page();
+  fire(w, 'ResizeObserver loop completed with undelivered notifications.');
+  fire(w, 'ResizeObserver loop limit exceeded');
+  fire(w, 'Script error.', '', 0, 0);
+  assert.strictEqual(stored(), null, 'nothing written');
+  fire(w, 'TypeError: x is undefined');
+  assert.strictEqual(stored().length, 1, 'anchor: a real error still is');
 });
 
 test('criterion 3: localStorage throwing (set or get) never throws out of the listener', assert => {
@@ -129,9 +151,9 @@ test('sabotage: without the quoted-text scrub, criterion 1 fails on "Fixture"; w
   const noScrub = page({early: EARLY.replace(scrub, "return String(text == null ? '' : text); (''\n    .replace(").replace(".slice(0, 140);\n}", ".slice(0, 140));\n}")});
   fire(noScrub.w, `Unexpected token 'a', "172 lb Fixture" is not valid JSON`);
   assert.ok(/Fixture/.test(noScrub.stored()[0].msg), 'the unscrubbed message keeps the stored text');
-  const dedupe = 'if(last && last.msg === msg && last.where === where){';
+  const dedupe = 'if(list[i].msg === msg && list[i].where === where) same = i;';
   assert.strictEqual(EARLY.split(dedupe).length, 2, 'anchor: the de-duplication, once');
-  const noDedupe = page({early: EARLY.replace(dedupe, 'if(false){')});
+  const noDedupe = page({early: EARLY.replace(dedupe, 'if(false) same = i;')});
   for(let i = 0; i < 3; i++) fire(noDedupe.w, 'same');
   assert.notStrictEqual(noDedupe.stored().length, 1, 'three entries, not one with count 3');
 });

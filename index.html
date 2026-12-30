@@ -6669,10 +6669,12 @@
 // never carries it and a restore leaves it alone. Quoted text in a message is
 // replaced, because a JSON error can quote stored text (which could be body data).
 var DIAG_ERRORS_KEY = 'diag:errors', DIAG_ERRORS_MAX = 5, DIAG_ERRORS_COUNT_CAP = 99;
+// At most this many writes per page load, so errors that take turns in a loop can't keep writing.
+var DIAG_ERRORS_WRITE_BUDGET = 20, diagErrorWrites = 0;
 function scrubErrorText(text){
   // "…", `…`, and '…' unless the ' is inside a word (Safari's "Can't find variable").
   return String(text == null ? '' : text)
-    .replace(/"[^"]*(?:"|$)|`[^`]*(?:`|$)|(^|[^A-Za-z0-9])'[^']*(?:'|$)/g, function(m, pre){ return (pre || '') + '"…"'; })
+    .replace(/\x22[^\x22]*(?:\x22|$)|\x60[^\x60]*(?:\x60|$)|(^|[^A-Za-z0-9])\x27[^\x27]*(?:\x27|$)/g, function(m, pre){ return (pre || '') + '"…"'; }) // quote marks as \x22 \x60 \x27, so no tool misreads a quote in the pattern as a string
     .slice(0, 140);
 }
 function readAppErrors(){
@@ -6680,6 +6682,9 @@ function readAppErrors(){
 }
 function recordAppError(message, source, line, col){
   try{
+    // Not faults: the browser's ResizeObserver loop notice, and a cross-origin error with no detail.
+    if(/^ResizeObserver loop/.test(String(message || '')) || (message === 'Script error.' && !source)) return;
+    if(diagErrorWrites >= DIAG_ERRORS_WRITE_BUDGET) return;
     var where = '';
     if(source){
       where = String(source).split(/[?#]/)[0].split('/').pop() || '';
@@ -6688,15 +6693,19 @@ function recordAppError(message, source, line, col){
     var msg = scrubErrorText(message || 'Unknown error');
     var at = new Date().toISOString();
     var v = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'boot';
-    var list = readAppErrors();
-    var last = list[list.length - 1];
-    if(last && last.msg === msg && last.where === where){
-      // The same error again: one entry with a count, which stops at 99, so a loop can't keep writing.
-      if((last.count || 1) >= DIAG_ERRORS_COUNT_CAP) return;
-      last.count = (last.count || 1) + 1; last.at = at; last.v = v;
+    var list = readAppErrors(), same = -1;
+    for(var i = 0; i < list.length; i++) if(list[i].msg === msg && list[i].where === where) same = i;
+    if(same >= 0){
+      // The same error again (anywhere in the list): one entry with a count, which stops at 99,
+      // moved to the end as the newest, so two errors taking turns don't push out the first crash.
+      var hit = list.splice(same, 1)[0];
+      if((hit.count || 1) >= DIAG_ERRORS_COUNT_CAP && same === list.length) return;
+      hit.count = Math.min(DIAG_ERRORS_COUNT_CAP, (hit.count || 1) + 1); hit.at = at; hit.v = v;
+      list.push(hit);
     } else {
       list.push({at: at, v: v, msg: msg, where: where, count: 1});
     }
+    diagErrorWrites++;
     try{ localStorage.setItem(DIAG_ERRORS_KEY, JSON.stringify(list.slice(-DIAG_ERRORS_MAX))); }catch(e){}
   }catch(e){}
 }
