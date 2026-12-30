@@ -11251,7 +11251,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the migration's writes and its stamp): §4a. Undo-safe: yes (no shape changes).
 - **Status:** ready (low priority: it needs a storage read failure during the one v18 run).
 
-### BL-232: Video frames: a seek with one in-seek timeupdate and no `seeked` (from UX-147's review) — S
+### BL-232: Video frames: a seek with one in-seek timeupdate and no `seeked` (from UX-147's review) — S — **built (v3.988, PR #663; device check needed)**
 - **Why:** BL-221 (v3.975) made `extractVideoFrames` ignore a `timeupdate` while `video.seeking` is true. It starts the 1.5 s fallback only from a second such tick, so it can skip the stale tick that `pause()` queues. On an iOS build without `requestVideoFrameCallback` (before 15.4) that fires exactly one `timeupdate` during the seek, leaves `seeking` stuck and never fires `seeked`, nothing takes the frame, and the 6 s timeout fails the check. Before v3.975, the first `timeupdate` took the frame. It's unconfirmed whether any build does this. Video frame extraction is a known fragile area (CLAUDE.md).
 - **Change:** when `rvfc` is false, start `staleWait` on the first in-seek tick too. (The stale `pause()` tick matters most for the rVFC path, where a frame callback is pending.) Keep `done` as the single winner.
 - **Acceptance criteria:**
