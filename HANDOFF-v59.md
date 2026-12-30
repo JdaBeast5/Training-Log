@@ -2339,3 +2339,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.982 UX-147 (PR #655, on #654):** describeInstallMode(); 'Opened as' row in App Health Check; the copied report reads the same result. Carded BL-232. Next: BL-229.
 - **v3.983 BL-229 (PR #656, on #655):** Copy report adds Storage and Backup lines. Carded BL-233. Next: BL-228 (saved data: diag:errors in raw localStorage).
 - **v3.984 BL-228 (PR #657, on #656):** diag:errors (raw localStorage, outside backups) from an early error script; 'Recent errors' row and report lines. Review also fixed BL-226's export label on #654 (merged forward through #655, #656). Next: BL-227 (saved data).
+- **v3.985 BL-227 (PR #658, on #657):** diag:last-version / diag:last-update (raw localStorage, outside backups); 'Last update' row and report line. Carded BL-234, UX-148, BL-230 case. Next: BL-212 (saved data; keep the damaged copy, delete nothing).

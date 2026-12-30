@@ -180,7 +180,7 @@ test('sabotage: without the quoted-text scrub, criterion 1 fails on "Fixture"; w
 });
 
 // Criterion 4: the real runDiagnostics (checks stubbed as in test-diag-copy-report.js).
-const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode', 'diagLocalTime', 'describeRecentErrors', 'recentErrorsReportLines', 'diagReportText', 'copyText', 'runDiagnostics'];
+const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode', 'diagLocalTime', 'describeRecentErrors', 'recentErrorsReportLines', 'readLastUpdate', 'describeLastUpdate' /* v3.985 (BL-227) */, 'diagReportText', 'copyText', 'runDiagnostics'];
 async function diagnose(seed){
   const dom = new JSDOM('<!DOCTYPE html><body><div id="diagResults"></div></body>', {runScripts: 'outside-only', url: 'https://platestep.test/'});
   const w = dom.window, copied = [];

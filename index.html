@@ -9017,7 +9017,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.984';
+const APP_VERSION = '3.985';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11837,6 +11837,9 @@ const WHATS_NEW = {
   ]},
   '3.984': { headline: 'App Health Check lists recent errors', points: [
     'If something goes wrong in the app, it now keeps a short note of the last five errors on this device. App Health Check shows them in a "Recent errors" row, and Copy report includes them. The note stays on this device, is never sent anywhere and isn\'t part of your backups. Quoted text is removed from each message, so it holds none of your data.',
+  ]},
+  '3.985': { headline: 'App Health Check says when the app last updated', points: [
+    'App Health Check has a new "Last update" row: which version the app updated from and to on this device, and when. Copy report includes it, so a bug report can say whether it started after an update.',
   ]},
 };
 
@@ -62274,6 +62277,39 @@ function describeViewportHeights(h){
   // v3.925 (UX-130): and the fold line, so a photo confirms where the app thinks the glass folds.
   return `innerHeight ${v(h.inner)} · visual ${v(h.vv)} · 100svh ${v(h.svh)} · 100lvh ${v(h.lvh)} · 100dvh ${v(h.dvh)} · fold ${v(h.fold)} (50lvh) · screen/2 ${v(h.screenHalf)} · ${h.mode}`;
 }
+// v3.985 (BL-227, tester intake option C): when the app last updated on this device.
+// The bug template asks "Started after an update?" and testers mostly won't know.
+// At every load the version is compared with the last one this device ran; a change
+// is noted with its time. Raw localStorage, outside window.storage (as
+// diag:viewport-seen), so it's per device, never in a backup, and a restore leaves it.
+const LAST_VERSION_KEY = 'diag:last-version', LAST_UPDATE_KEY = 'diag:last-update';
+function recordVersionSeen(){
+  try{
+    const last = localStorage.getItem(LAST_VERSION_KEY);
+    if(last === APP_VERSION) return;
+    if(last) localStorage.setItem(LAST_UPDATE_KEY, JSON.stringify({from: last, to: APP_VERSION, at: new Date().toISOString()}));
+    localStorage.setItem(LAST_VERSION_KEY, APP_VERSION);
+  }catch(e){}
+}
+try{ recordVersionSeen(); }catch(e){}
+function readLastUpdate(){
+  try{ const v = JSON.parse(localStorage.getItem(LAST_UPDATE_KEY) || 'null'); return v && typeof v === 'object' && v.from && v.to ? v : null; }catch(e){ return null; }
+}
+const DIAG_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function describeLastUpdate(rec){
+  if(!rec){
+    // Builds before v3.985 kept no version, so the first one noted may itself be an
+    // update: say since which version, not "since this copy first opened" (review).
+    let since = APP_VERSION;
+    try{ since = localStorage.getItem(LAST_VERSION_KEY) || APP_VERSION; }catch(e){}
+    return {ok:true, detail:`No update recorded since v${since}`};
+  }
+  const d = new Date(rec.at);
+  const when = isNaN(d) ? 'time unknown' : `${DIAG_MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const back = typeof compareVersions === 'function' && compareVersions(rec.to, rec.from) < 0 ? ' (an earlier version)' : '';
+  return {ok:true, detail:`v${rec.from} → v${rec.to}, ${when}${back}`};
+}
+
 // v3.938 (UX-143, owner's Go 2026-12-26): "viewport seen". The Duo has given 951x587 and
 // 951x669 sideways, and upright a fixed layer of 951 while scrolling and 869 while a
 // sheet holds the page, with no known trigger. So the Screen row keeps the last 5
@@ -62621,11 +62657,12 @@ function describeInstallMode(){
   if(typeof isAppleTouchDevice === 'function' && isAppleTouchDevice()) return {ok:true, warn:'Browser tab. The Home Screen icon keeps a separate log from this tab.'};
   return {ok:true, detail:'Browser tab'};
 }
-function diagReportText({build, sw, install, storage, backup, screen, errors}){
+function diagReportText({build, sw, install, storage, backup, screen, errors, lastUpdate}){
   return [
     `${APP_NAME} report`,
     `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`,
     `Build freshness: ${diagDetail(build)}`,
+    `Last update: ${diagDetail(lastUpdate || describeLastUpdate(readLastUpdate()))}`, // v3.985 (BL-227)
     `Service worker: ${diagDetail(sw)}`,
     `Install mode: ${diagDetail(install || describeInstallMode())}`,
     `Storage: ${diagDetail(storage)}`, // v3.983 (BL-229): storage and the last backup, as their rows show them
@@ -62687,8 +62724,10 @@ async function runDiagnostics(){
   const screen = checkScreen(); // v3.717 (UX-92)
   const install = describeInstallMode(); // v3.982 (UX-147): one result, for its row and the copied report
   const errors = typeof readAppErrors === 'function' ? readAppErrors() : []; // v3.984 (BL-228): one read, for its row and the copied report
+  const lastUpdate = describeLastUpdate(readLastUpdate()); // v3.985 (BL-227): one result, for its row and the copied report
 
   el.innerHTML = diagRow('Build freshness', buildResult)
+    + diagRow('Last update', lastUpdate)
     + diagRow('Service worker', sw)
     + diagRow('Opened as', install)
     + diagRow('Manifest', manifest)
@@ -62702,7 +62741,7 @@ async function runDiagnostics(){
     + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
   const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
   if(copyBtn) copyBtn.addEventListener('click', async ()=>{
-    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen, errors}));
+    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen, errors, lastUpdate}));
     copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
     setTimeout(()=>{ copyBtn.textContent = 'Copy report'; }, 2000);
   });
