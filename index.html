@@ -8950,7 +8950,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.982';
+const APP_VERSION = '3.983';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11764,6 +11764,9 @@ const WHATS_NEW = {
   ]},
   '3.982': { headline: 'App Health Check says how the app is open', points: [
     'App Health Check has a new "Opened as" row: Store app, Home Screen app or Browser tab. On iPhone and iPad, a browser tab gets a warning, because the Home Screen icon keeps a separate log from the tab. Copy report uses the same words.',
+  ]},
+  '3.983': { headline: 'Copy report includes storage and backup', points: [
+    'App Health Check\'s Copy report now includes the Storage and Backup lines, as the screen shows them, so a report about lost data has what it needs. It still holds no name, logs or body data.',
   ]},
 };
 
@@ -62520,13 +62523,15 @@ function describeInstallMode(){
   if(typeof isAppleTouchDevice === 'function' && isAppleTouchDevice()) return {ok:true, warn:'Browser tab. The Home Screen icon keeps a separate log from this tab.'};
   return {ok:true, detail:'Browser tab'};
 }
-function diagReportText({build, sw, install, screen}){
+function diagReportText({build, sw, install, storage, backup, screen}){
   return [
     `${APP_NAME} report`,
     `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`,
     `Build freshness: ${diagDetail(build)}`,
     `Service worker: ${diagDetail(sw)}`,
     `Install mode: ${diagDetail(install || describeInstallMode())}`,
+    `Storage: ${diagDetail(storage)}`, // v3.983 (BL-229): storage and the last backup, as their rows show them
+    `Backup: ${diagDetail(backup)}`,
     `Screen: ${diagDetail(screen)}`,
     `OS and browser: ${(window.navigator && window.navigator.userAgent) || 'n/a'}`,
     `Date: ${new Date().toISOString()}`,
@@ -62596,7 +62601,7 @@ async function runDiagnostics(){
     + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
   const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
   if(copyBtn) copyBtn.addEventListener('click', async ()=>{
-    const ok = await copyText(diagReportText({build: buildResult, sw, install, screen}));
+    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen}));
     copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
     setTimeout(()=>{ copyBtn.textContent = 'Copy report'; }, 2000);
   });

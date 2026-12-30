@@ -2337,3 +2337,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.980 BL-225 (PR #653):** bringDataSource(); the Home Screen copy's first run offers the Safari backup. Carded BL-230. Next: BL-226.
 - **v3.981 BL-226 (PR #654, stacked on release-next after #653 merged):** startBackupExport(); Export now on the install hint and both backup reminders; the export handler runs one at a time. Carded BL-231. Next: UX-147.
 - **v3.982 UX-147 (PR #655, on #654):** describeInstallMode(); 'Opened as' row in App Health Check; the copied report reads the same result. Carded BL-232. Next: BL-229.
+- **v3.983 BL-229 (PR #656, on #655):** Copy report adds Storage and Backup lines. Carded BL-233. Next: BL-228 (saved data: diag:errors in raw localStorage).

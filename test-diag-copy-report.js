@@ -14,7 +14,7 @@ const { readIndexSource, extractFunction, makeRunner } = require('./testHelpers.
 
 const SRC = readIndexSource();
 const { test, run } = makeRunner('test-diag-copy-report.js');
-const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'diagReportText', 'copyText', 'runDiagnostics'];
+const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'describeBackupAge' /* v3.983 (BL-229) */, 'diagReportText', 'copyText', 'runDiagnostics'];
 
 // env (v3.982, UX-147): how the app is open: store, installed (Home Screen), apple (iPhone or iPad).
 async function tap(source = SRC, env = {installed: true}){
@@ -40,7 +40,7 @@ async function tap(source = SRC, env = {installed: true}){
     async function checkManifest(){ return {ok: true, detail: 'ok'}; }
     async function checkServiceWorker(){ return {ok: true, detail: 'active · cache v3.972'}; }
     async function checkStorageHealth(){ return {ok: true, detail: '1.2 MB used'}; }
-    async function checkBackupAge(){ return {ok: true, detail: 'Last backup 2 days ago'}; }
+    async function checkBackupAge(){ return describeBackupAge(${JSON.stringify(env.lastBackup === undefined ? '2026-12-28' : env.lastBackup)}, '2026-12-30'); } // v3.983 (BL-229): the real wording
     async function checkFirstMonth(){ return {ok: true, detail: 'Started 2026-11-01'}; }
     function checkBootPerformance(){ return {ok: true, detail: '420 ms'}; }
     function checkScreen(){ return {ok: true, detail: '869×1229 · @3x · standalone'}; }
@@ -68,10 +68,15 @@ test('1: Copy report copies every field, each as its row shows it', async assert
   assert.strictEqual(lines[3], 'Service worker: ' + r.rows['Service worker']);
   assert.strictEqual(lines[4], 'Install mode: ' + r.rows['Opened as']);
   assert.strictEqual(r.rows['Opened as'], 'Home Screen app', 'anchor: the row (v3.982, UX-147)');
-  assert.strictEqual(lines[5], 'Screen: ' + r.rows['Screen']);
-  assert.strictEqual(lines[6], 'OS and browser: ' + r.ua);
-  assert.match(lines[7], /^Date: \d{4}-\d{2}-\d{2}T/);
-  assert.deepStrictEqual(lines.slice(8), ['', 'What I was doing:', '', 'What happened:', '']);
+  assert.strictEqual(lines[5], 'Storage: ' + r.rows['Storage']); // v3.983 (BL-229)
+  assert.strictEqual(r.rows['Storage'], '1.2 MB used', 'anchor: the Storage row');
+  assert.strictEqual(lines[6], 'Backup: ' + r.rows['Backup']);
+  assert.strictEqual(r.rows['Backup'], 'Last backup 2 days ago.', 'anchor: the Backup row');
+  assert.strictEqual(lines[7], 'Screen: ' + r.rows['Screen']);
+  assert.strictEqual(lines[8], 'OS and browser: ' + r.ua);
+  assert.match(lines[9], /^Date: \d{4}-\d{2}-\d{2}T/);
+  assert.deepStrictEqual(lines.slice(10), ['', 'What I was doing:', '', 'What happened:', '']);
+  assert.ok(!lines.some(l => /^(First month|Cold start|Manifest):/.test(l)), 'First month, Cold start and Manifest stay off the block');
   assert.strictEqual(r.label, 'Copied');
 });
 
@@ -107,6 +112,23 @@ test('UX-147 criteria 1-2: each case draws its "Opened as" row (the iPhone tab a
 test('UX-147 criterion 3: row order is Build freshness, Service worker, Opened as, then the rest unchanged', async assert => {
   const r = await tap();
   assert.deepStrictEqual(r.order, ['Build freshness', 'Service worker', 'Opened as', 'Manifest', 'Storage', 'Backup', 'First month', 'Cold start', 'Screen']);
+});
+
+// v3.983 (BL-229): with no backup ever taken, the Backup line is the row's own text.
+test('BL-229 criterion 3: no backup ever: the Backup line reads the row\'s "No backup has ever been taken on this device. …"', async assert => {
+  const r = await tap(SRC, {installed: true, lastBackup: null});
+  assert.strictEqual(r.rows['Backup'], 'No backup has ever been taken on this device. Everything is in this browser and nowhere else.', 'anchor: the row');
+  assert.strictEqual(r.states['Backup'], 'bad');
+  const lines = r.copied[0].split('\n');
+  assert.strictEqual(lines[6], 'Backup: ' + r.rows['Backup']);
+  assert.ok(lines.some(l => l === 'Storage: ' + r.rows['Storage']), 'the Storage line too');
+});
+
+test('BL-229 sabotage: with the Backup line dropped, criteria 1 and 3 fail', async assert => {
+  const site = "    `Backup: ${diagDetail(backup)}`,\n";
+  if(SRC.split(site).length !== 2) throw new Error('anchor: the Backup line, once');
+  const r = await tap(SRC.replace(site, ''), {installed: true, lastBackup: null});
+  assert.notStrictEqual(r.copied[0].split('\n')[6], 'Backup: ' + r.rows['Backup'], 'criterion 1 and 3\'s check fails on the sabotaged block');
 });
 
 test('UX-147 sabotage: with the report\'s old inline expression back, the iPhone tab case disagrees with its row', async assert => {
