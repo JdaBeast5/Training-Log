@@ -11246,6 +11246,16 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready (low priority; worth a device check on an older iPhone first, if one is to hand).
 
+### BL-233: The ±1 set suggestion reads a past variant's rows against today's day layout (from BL-229's review) — S
+- **Why:** `exOverrideForCorpusRow` (BL-216) and its layout in `loadMuscleSetAdjust` read `programs[p.program].days[p.dayId]`. At runtime that is the *active* day-count variant (`programs[key].days` is swapped at 33165/33173). So history logged under a different day count is counted against today's builtins, focus rows and added rows. Its focus-row and pre-3.967 position overrides can then read the wrong slot, or none. The review called this a base-vs-variant mismatch. Checked: it only affects rows from a day count that isn't active now.
+- **Change:** look the row's day up from the day count it was logged under, if the corpus row carries it. If it doesn't, read no position-based override for a row whose day layout isn't known, as styled programs already do (BL-216 review).
+- **Acceptance criteria:**
+  1. A row logged under 4 days a week, read while on 3, isn't judged against an override from a different slot.
+  2. Rows from the active day count are unchanged (BL-216's tests pass).
+- **Test plan:** extend BL-216's test. Sabotage: the current lookup, and criterion 1 fails.
+- **Stored data:** none (read only). Undo-safe: yes.
+- **Status:** ready (low priority; needs a day-count change with saved overrides on the same day). First check whether corpus rows record their day count.
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
