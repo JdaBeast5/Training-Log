@@ -173,7 +173,8 @@ test('the move waits for its inputs: runMigrations marks it pending and stamps 8
   // 2026-11-30 (v3.711, BL-38): v13 (base Bodybuilding Upper Detail) follows.
   // 2026-12-07 (v3.758, BL-39): v14 (the appended accessories) follows; v3.759 (BL-40): v15 (the wall squat).
   // 2026-12-07 (v3.778, BL-119): v16 (the Bodyweight rebuild). 2026-12-08 (v3.788, BL-126): v17 (its 7-day plan).
-  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 17;/);
+  // 2026-12-30 (v3.978, BL-224): v18 (the added rows' override copy).
+  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 18;/);
   const rm = extractFunction(src, 'runMigrations');
   assert.match(rm, /if\(version < 9\) trailingSlotsMovePending = true;/);
   assert.match(rm, /const stamp = heldSchemaStamp\(\);/);
