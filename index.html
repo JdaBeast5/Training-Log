@@ -19754,13 +19754,15 @@ async function createCustomProgram(name, dayCount, days, schedule){
   map[key] = def;
   await writeCustomPrograms(map);
   installCustomPrograms(map);
+  let saveFailed = false;
   if(Array.isArray(days)){
     for(let i = 0; i < Object.keys(def.days).filter(id => !def.days[id].rest).length; i++){
       const list = days[i] && Array.isArray(days[i].exercises) ? days[i].exercises : [];
-      if(list.length) await saveCustomExercises(key, 'd' + (i + 1), list);
+      if(list.length && await saveCustomExercises(key, 'd' + (i + 1), list) === false) saveFailed = true; // v3.996 (BL-236)
     }
   }
   exerciseLocationIndex = null; // v3.729 (BL-96)
+  if(saveFailed) return {ok:false, error: CUSTOM_EX_SAVE_FAILED, key, def};
   return {ok:true, key, def};
 }
 
@@ -21375,9 +21377,11 @@ async function updateCustomProgram(key, name, days, schedule){
     map[key] = def;
     await writeCustomPrograms(map);
     programs[key] = def;
-    for(let i = 0; i < ids.length; i++) await saveCustomExercises(key, ids[i], (days[i] && days[i].exercises) || []);
+    let saveFailed = false;
+    for(let i = 0; i < ids.length; i++) if(await saveCustomExercises(key, ids[i], (days[i] && days[i].exercises) || []) === false) saveFailed = true; // v3.996 (BL-236)
     for(const id of Object.keys(old)) if(!merged[id]){ try{ await window.storage.delete(customExStorageKey(key, id)); }catch(e){} }
     exerciseLocationIndex = null;
+    if(saveFailed) return {ok:false, error: CUSTOM_EX_SAVE_FAILED, key, def};
     return {ok:true, key, def};
   }
   const fresh = makeCustomProgram(check.value, days.length, days);
@@ -21388,9 +21392,11 @@ async function updateCustomProgram(key, name, days, schedule){
   map[key] = def;
   await writeCustomPrograms(map);
   programs[key] = def;
-  for(let i = 0; i < days.length; i++) await saveCustomExercises(key, 'd' + (i + 1), days[i].exercises);
+  let saveFailed = false;
+  for(let i = 0; i < days.length; i++) if(await saveCustomExercises(key, 'd' + (i + 1), days[i].exercises) === false) saveFailed = true; // v3.996 (BL-236)
   for(const id of Object.keys(old)) if(!merged[id]){ try{ await window.storage.delete(customExStorageKey(key, id)); }catch(e){} }
   exerciseLocationIndex = null;
+  if(saveFailed) return {ok:false, error: CUSTOM_EX_SAVE_FAILED, key, def};
   return {ok:true, key, def};
 }
 async function startRoutine(){
@@ -38868,7 +38874,10 @@ async function renderWorkout(){
       deleteCustomBtn.addEventListener('click', async (e)=>{
         e.stopPropagation();
         const list = await getCustomExercises(activeProgram, activeDay);
-        await saveCustomExercises(activeProgram, activeDay, list.filter(c=>canonicalExerciseName(c.name) !== canonicalExerciseName(ex.name))); // v3.706 (BL-90)
+        if(await saveCustomExercises(activeProgram, activeDay, list.filter(c=>canonicalExerciseName(c.name) !== canonicalExerciseName(ex.name))) === false){ // v3.706 (BL-90); v3.996 (BL-236): a skipped save says so
+          if(!memberEl.querySelector('.custom-ex-save-failed')) memberEl.insertAdjacentHTML('beforeend', `<div class="care-banner care-banner-caution custom-ex-save-failed">${escapeHtml(CUSTOM_EX_SAVE_FAILED)}</div>`);
+          return;
+        }
         renderWorkout();
       });
     }
@@ -44946,10 +44955,12 @@ async function saveCustomExercises(program, dayId, list){
     }
     if(!kept){ exerciseLocationIndex = null; return false; }
   }
-  try{ await window.storage.set(key, JSON.stringify(list)); }catch(e){}
+  let ok = true;
+  try{ const r = await window.storage.set(key, JSON.stringify(list)); if(r && r.degraded) ok = false; }catch(e){ ok = false; } // review: a write that only reached memory isn't saved
   exerciseLocationIndex = null; // v3.729 (BL-96): the by-name index lists custom rows
-  return true;
+  return ok;
 }
+const CUSTOM_EX_SAVE_FAILED = 'Couldn\u2019t save your exercises: storage is full. Free some space (Settings, Backup & restore), then try again.'; // v3.996 (BL-236)
 
 function getBodyGoalFocusExercises(bodyGoal, program, day){
   if(!bodyGoal || day.rest) return [];
@@ -51307,7 +51318,7 @@ document.getElementById('addCustomExerciseSubmit').addEventListener('click', asy
   list.push({name, sets, noWeight});
   // v3.996 (BL-236, review): a save skipped to protect a damaged list says so, and keeps the form.
   if(await saveCustomExercises(activeProgram, activeDay, list) === false){
-    statusEl.textContent = 'Couldn\u2019t save: storage is full. Free some space (Settings, Backup & restore), then try again.';
+    statusEl.textContent = CUSTOM_EX_SAVE_FAILED;
     return;
   }
 
