@@ -11280,7 +11280,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the migration's writes): §4a. It runs only where v18 hasn't run yet, so a fix here reaches only devices still on 3.977 or older.
 - **Status:** ready (low priority; check first).
 
-### UX-148: The fold sync re-runs when the lvh-untrusted class changes (from BL-227's review) — S
+### UX-148: The fold sync re-runs when the lvh-untrusted class changes (from BL-227's review) — S — **built as a test pin (PR #PENDING)**
 - **Foldable session's design check (2026-12-30): no app change needed.** `watchFoldAcross` already observes `body`'s class (a `MutationObserver` with `attributeFilter:['class']`) and re-runs `syncFoldAcross` in the next frame, so a flip of `lvh-untrusted` already re-syncs the fold. Build it as a **test-only pin**: render the cover under fold-across with a trusted fold of 475.5, flip the class after a fold pass, and check `--fold-push` matches the trusted fold by the next frame; flip back and it re-measures. Sabotage: remove the body observer. No version bump. Mark "built as a test pin" when done.
 - **Why:** `lvhTrusted()` (UX-145) toggles `body.lvh-untrusted` inside resize, load and visibility handlers. The JS that reads `foldY()` (the cover's `--fold-push` and fold-fits sync) isn't re-run when the class flips. If the flip lands after that event's fold pass, `--fold-push` keeps the bad fold until the next resize. Seen only in review; not observed on the Duo.
 - **Change:** when the class actually changes, call the fold sync once, in a `requestAnimationFrame`.
