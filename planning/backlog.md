@@ -11339,7 +11339,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready.
 
-### BL-241: The Coach video error banner shows the message as text (from BL-237's review) — XS — priority P2 — **built (v3.993, PR #PENDING)**
+### BL-241: The Coach video error banner shows the message as text (from BL-237's review) — XS — priority P2 — **built (v3.993, PR #668)**
 - **Why:** the banner put `err.message` into `innerHTML` unescaped, and the API's own error text reaches it, so markup in that text would render as part of the page.
 - **Change:** `escapeHtml(err.message)`. Also, from review: the neighbouring reload note (BL-238) shows its stored size only when it's a finite number.
 - **Test:** `test-coach-video-limits.js` (the real handler): a message holding `<img onerror>` shows as text and makes no element; a note whose size is markup shows no size and makes no element. Sabotage: unescaped, it makes one.

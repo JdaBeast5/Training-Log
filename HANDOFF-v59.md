@@ -2351,3 +2351,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.990 BL-237 (PR #665, on #664):** form feedback 5000/medium/90s with {wholeAnswer:true} (a non-end_turn stop throws). Carded BL-240 (first numbered BL-238). Flagged the unescaped err.message in the Coach video banner.
 - **v3.991 BL-238 (PR #666, on #665):** MAX_VIDEO_MB 40 (~40 s at 1080p) before any video element; card names it; diag:coach-video-reading explains a mid-read reload when Coach is shown. Next: BL-239.
 - **v3.992 BL-239 (PR #667, on #666):** card asks for one fixed side-on angle with the phone propped up; prompt allows for a moving camera. #666 fixed (coachVideoReadingNow), merged forward. Queue: BL-240 (photo comparison budget, ready), BL-236 (P3), BL-230 (after Jan 5).
+- **v3.993 BL-241 (PR #668, on #667):** escaped the Coach video banner, and the reload note's size. Carded BL-243. Next: BL-240.
