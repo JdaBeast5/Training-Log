@@ -11589,7 +11589,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Stored data:** **yes.** A new device-only key, `diag:errors`, outside backups. It holds no user data (criterion 1). The PR opens with "Changes saved data: the app keeps a note of its last five errors on this device, outside your backups." Undo-safe: **yes**, because no `SCHEMA_VERSION` bump and no existing key changes shape; an older build ignores the key.
 - **Status:** ready.
 
-### BL-227: App Health Check says when the app last updated (tester intake, option C) — S — priority P2, batch order 6
+### BL-227: App Health Check says when the app last updated (tester intake, option C) — S — priority P2, batch order 6 — **built (v3.985, PR #658)**
 - **Why:** the bug template asks "Started after an update: yes / no / not sure" (tester-intake §2), and testers mostly won't know. Nothing on the device records an update:
   - `whats-new-last-seen` is per profile, overwritten on each boot (43776–43811), and has no date;
   - the "Updated to" banner (43743) shows only after Reload now.
