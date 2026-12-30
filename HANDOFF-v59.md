@@ -2354,3 +2354,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.993 BL-241 (PR #668, on #667):** escaped the Coach video banner, and the reload note's size. Carded BL-243. Next: BL-240.
 - **v3.994 BL-240 (PR #669, on #668):** photo comparison 4000/medium/90s with wholeAnswer. Queue: BL-243 (P3), BL-236 (P3), BL-230 (after Jan 5).
 - **v3.995 BL-243 (PR #670, on #669):** five more AI banners escaped (all seven now). Carded BL-244 (P2). Next: BL-236.
+- **v3.996 BL-236 (PR #671, on #670):** cleaned reads, a kept copy (custom-ex-damaged:<key>) before the first save, the save skipped when the copy or a read fails. Queue: BL-244 (P2), BL-230 (after Jan 5).
