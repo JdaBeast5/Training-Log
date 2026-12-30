@@ -11498,7 +11498,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Stored data:** none (`last-backup` is written by the existing export, as today). Undo-safe: yes.
 - **Status:** ready.
 
-### UX-147: App Health Check says how the app is open — S — priority P1, batch order 3
+### UX-147: App Health Check says how the app is open — S — priority P1, batch order 3 — **built (v3.982, PR #655)**
 - **Why:** tester-intake §2's second check before carding is "iPhone in browser mode: ask whether they normally use the icon", because the icon and a Safari tab keep separate logs. The copied report (BL-219) has an "Install mode" line, but the Health Check screen has no such row (`runDiagnostics` 62497 draws Build freshness, Service worker, Manifest, Storage, Backup, First month, Cold start and Screen). Most testers will send a screenshot, not a copied report (tester-intake §1).
 - **Change:**
   - Add an "Opened as" row after Service worker, from one new function, `describeInstallMode()`:
