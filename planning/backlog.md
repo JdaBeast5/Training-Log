@@ -11290,7 +11290,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready (low priority; ask the foldable session for a design check first).
 
-### BL-235: A damaged custom-exercise list can't break Today's render through the weekly set check (from BL-232's review) — S — priority P2 — **built (v3.989, PR #PENDING)**
+### BL-235: A damaged custom-exercise list can't break Today's render through the weekly set check (from BL-232's review) — S — priority P2 — **built (v3.989, PR #664; fix commit 0f83a6b cherry-picks onto release-3.979)**
 - **Why:** `loadMuscleSetAdjust` (BL-216) reads each logged day's custom list with `getCustomExercises`, which returns a non-array value as it is and keeps `null` entries. `exOverrideForCorpusRow` then calls `custom.map(x => canonicalExerciseName(x.name))` and `custom.findIndex(...)`, which throw on `{}` or `[null]`. `renderWorkout` awaits `loadMuscleSetAdjust` with no catch, so on an accumulation week the day's workout list fails to render: logging is broken for that user. It needs damaged stored data, which is how BL-176's root-list case was found too.
 - **Change:** in `loadMuscleSetAdjust`, use the list only if `Array.isArray`, and keep only entries with a string `name`. Optionally also guard the `loadMuscleSetAdjust` call site in `renderWorkout`, so a failure there leaves the day unadjusted instead of blank.
 - **Acceptance criteria:** *(sandbox, the real loader)* with `custom-ex:<program>:<day>` stored as `'{}'` and as `'[null]'`, and a logged added or custom row on that day, `loadMuscleSetAdjust` returns without throwing, and the row reads no custom-position override.
