@@ -47047,7 +47047,9 @@ document.getElementById('exportDataBtn').addEventListener('click', async ()=>{
   // button out of sight, so a second tap there must not start a second file.
   if(btn.dataset.exporting) return;
   btn.dataset.exporting = '1';
-  const originalText = btn.textContent;
+  // The label read once and kept: an export started while the last one's
+  // "Downloaded" still shows must not take that as the label (review).
+  const originalText = btn.dataset.label || (btn.dataset.label = btn.textContent);
   try{
     let keys = [];
     try{

@@ -151,6 +151,15 @@ test('BL-226 review fix: two clicks while the first export runs make one file; a
   assert.strictEqual(f.__renders, 1, 'Today re-rendered after the failure');
   assert.strictEqual(f.document.getElementById('exportDataBtn').textContent, 'Export failed — try again');
   assert.strictEqual(f.localStorage.getItem('trainingLog_usr1:last-backup'), null, 'a failed export moves no date');
+  // Review: a second export while "Downloaded" still shows keeps the real label.
+  const g = mk(false), gb = g.document.getElementById('exportDataBtn');
+  g.setTimeout = (fn, ms) => ms >= 1000 ? (g.__resets = (g.__resets || []).concat([fn])) : setTimeout(fn, ms);
+  gb.click(); await new Promise(r => setTimeout(r, 80));
+  assert.strictEqual(gb.textContent, 'Downloaded');
+  gb.click(); await new Promise(r => setTimeout(r, 80));
+  assert.strictEqual(g.__downloads, 2, 'the second export ran');
+  g.__resets.forEach(fn => fn());
+  assert.strictEqual(gb.textContent, 'Export my data', 'the label comes back, not "Downloaded"');
 });
 
 run();
