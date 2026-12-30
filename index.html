@@ -6672,9 +6672,11 @@ var DIAG_ERRORS_KEY = 'diag:errors', DIAG_ERRORS_MAX = 5, DIAG_ERRORS_COUNT_CAP 
 // At most this many writes per page load, so errors that take turns in a loop can't keep writing.
 var DIAG_ERRORS_WRITE_BUDGET = 20, diagErrorWrites = 0;
 function scrubErrorText(text){
-  // "…", `…`, and '…' unless the ' is inside a word (Safari's "Can't find variable").
+  // "…", `…`, and '…' unless the ' is inside a word (Safari's "Can't find variable"). Each
+  // runs from its first quote mark to the LAST of that kind (or the end), so quotes nested
+  // in quoted JSON (x{"name":"…"}) can't leave stored text between pairs (review).
   return String(text == null ? '' : text)
-    .replace(/\x22[^\x22]*(?:\x22|$)|\x60[^\x60]*(?:\x60|$)|(^|[^A-Za-z0-9])\x27[^\x27]*(?:\x27|$)/g, function(m, pre){ return (pre || '') + '"…"'; }) // quote marks as \x22 \x60 \x27, so no tool misreads a quote in the pattern as a string
+    .replace(/\x22(?:[\s\S]*\x22|[\s\S]*$)|\x60(?:[\s\S]*\x60|[\s\S]*$)|(^|[^A-Za-z0-9])\x27(?:[\s\S]*\x27|[\s\S]*$)/g, function(m, pre){ return (pre || '') + '"…"'; }) // quote marks as \x22 \x60 \x27, so no tool misreads a quote in the pattern as a string
     .slice(0, 140);
 }
 function readAppErrors(){

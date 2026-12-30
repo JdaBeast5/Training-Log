@@ -76,6 +76,16 @@ test('criterion 1: before the main script runs, v is "boot"; a word\'s apostroph
   assert.strictEqual(list[2].msg.length, 140);
 });
 
+test('review: quoted JSON with quotes inside leaves no stored text between pairs', assert => {
+  const {w, stored} = page();
+  fire(w, `Unexpected token 'x', "x{"name":"Jane","note":"knee pain"}" is not valid JSON`);
+  fire(w, 'SyntaxError: JSON.parse: bad `a "b" c` here');
+  const [a, b] = stored();
+  assert.ok(!/Jane|knee|name|note/.test(a.msg), a.msg);
+  assert.strictEqual(a.msg, 'Unexpected token "…", "…" is not valid JSON');
+  assert.strictEqual(b.msg, 'SyntaxError: JSON.parse: bad "…" here');
+});
+
 test('criterion 2: an unhandled rejection adds an entry; seven distinct keep the newest 5; the same error three times is one entry, count 3; the count stops at 99 and stops writing', assert => {
   const {w, stored} = page();
   reject(w, new w.Error('x'));
