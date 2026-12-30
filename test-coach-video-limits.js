@@ -32,7 +32,7 @@ function page({src = SRC, extract = 'ok', stored = {}} = {}){
     function getTodayKey(){ return '2026-12-30'; } var programs = {strength: {label: 'Strength'}}, activeProgram = 'strength';
     async function saveCoachEntry(e){ window.__saved.push(e); } function renderCoach(){}
     var AI_MODEL_DEFAULT = 'm';
-    async function callClaudeVision(){ return 'Good depth.'; }
+    window.__prompts = []; async function callClaudeVision(k, frames, prompt){ window.__prompts.push(prompt); return 'Good depth.'; }
     function extractVideoFrames(file){
       window.__extracts.push({mb: Math.round(file.size / 1048576), noteDuring: localStorage.getItem('diag:coach-video-reading')});
       ${extract === 'ok' ? "return Promise.resolve(['f1', 'f2']);" : extract === 'fail' ? "return Promise.reject(new Error('Got stuck reading frame 1 of 8'));" : 'return new Promise(() => {});'}
@@ -93,6 +93,19 @@ test('3: the note is said when the Coach view renders (not at start-up behind an
 test('2: the real card names the limit (40 seconds at 1080p, not 4K) before picking', assert => {
   const card = new JSDOM(SRC.slice(SRC.lastIndexOf('<div class="card">', SRC.indexOf('id="coachVideoBtn"')), SRC.indexOf('id="coachResult"'))).window.document.body.textContent;
   assert.match(card, /under 40 seconds, at 1080p not 4K/);
+});
+
+// v3.992 (BL-239): one fixed side-on angle, phone propped up; the prompt allows for a moving camera.
+test('BL-239: the card asks for one fixed side-on angle with the phone propped up', assert => {
+  const card = new JSDOM(SRC.slice(SRC.lastIndexOf('<div class="card">', SRC.indexOf('id="coachVideoBtn"')), SRC.indexOf('id="coachResult"'))).window.document.body.textContent;
+  assert.match(card, /Prop your phone up and film one full set from one fixed side-on angle/);
+});
+
+test('BL-239: the prompt the real handler sends tells the coach the angle may change between frames', async assert => {
+  const w = page(); w.__pick(30); await settle();
+  assert.strictEqual(w.__prompts.length, 1, 'anchor: one review sent');
+  assert.match(w.__prompts[0], /The camera may not have stayed still: if the angle or framing changes between frames, judge each frame from its own view, don't read a change of view as a change in form/);
+  assert.match(w.__prompts[0], /sequential stills spread evenly across a video/, 'the rest of the prompt as before');
 });
 
 test('sabotage: without the note, a reload mid-read says nothing', async assert => {

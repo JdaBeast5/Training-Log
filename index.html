@@ -8241,7 +8241,7 @@ window.addEventListener('unhandledrejection', function(e){
          are. -->
     <div class="card">
       <div class="card-title"><span class="card-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5.2" width="10.8" height="9.6" rx="1.5"/><path d="M12.8 8.4 17.8 6v8l-5-2.4Z"/></svg></span>Get Form Feedback</div>
-      <div class="history-hint">Coaching for your <b id="coachPersonaLabel">Strength & Size</b> style. Record a full working set from the side or a 3/4 angle, under 40 seconds, at 1080p not 4K: longer or bigger clips can close the app on iPhone.</div>
+      <div class="history-hint">Coaching for your <b id="coachPersonaLabel">Strength & Size</b> style. Prop your phone up and film one full set from one fixed side-on angle, under 40 seconds, at 1080p not 4K: longer or bigger clips can close the app on iPhone.</div>
       <div class="privacy-note">Your clip goes straight to Anthropic with your own key — no other server. Only the written feedback is saved; the video never is.</div>
       <label class="care-label" for="coachExerciseInput">What exercise/movement is this?</label>
       <input type="text" id="coachExerciseInput" class="care-input" placeholder="e.g. Back Squat, Jab-Cross Combo, Front Double Biceps" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coachExerciseSuggest">
@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.991';
+const APP_VERSION = '3.992';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11859,6 +11859,9 @@ const WHATS_NEW = {
   ]},
   '3.991': { headline: 'Long clips in Coach no longer close the app without a word', points: [
     'A long or 4K clip could close the app while Coach read it. Clips over 40 MB (about 40 seconds at 1080p) are now turned away before reading, with how to shorten them, and the card says so up front. If a clip ever does close the app, Coach says what happened when you come back.',
+  ]},
+  '3.992': { headline: 'Coach asks for one steady side-on view', points: [
+    'The form check now asks you to prop your phone up and film one set from one fixed side-on angle. If the view still moves, the coach allows for it instead of reading a change of angle as a change in your form.',
   ]},
 };
 
@@ -58674,7 +58677,7 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
       const resting = await getRestingRegions();
       if(resting.length) restingRegionLine = ` They've currently marked ${resting.join(', ')} as resting/recovering in their injury log — if you see anything in the frames that looks like it could be a compensation pattern connected to that, mention it, but don't assume it's related if the frames don't actually show anything relevant.`;
     }catch(e){}
-    const prompt = `You are ${persona}. These ${frames.length} frames are sequential stills spread evenly across a video of someone performing a full set of "${exercise}" — early frames show the start of the set, later frames show how it progressed, likely across multiple reps. ${focus ? `They specifically want you to check: ${focus}.` : ''}${priorReviewLine}${restingRegionLine} Give direct, specific feedback on their form based only on what's visible across these frames. Since these frames span the whole set, specifically address whether form holds up consistently from the early frames to the later ones or breaks down as the set goes on (a common sign of fatigue or the weight being too heavy for that rep range) — don't just describe one moment as if it were the whole set. Cover what looks correct, what to fix, whether it's consistent or degrading rep to rep, and one clear cue to focus on next time. Keep it to 5-8 short sentences, no headers or markdown, plain conversational coaching tone. If the frames don't clearly show the movement, say so plainly instead of guessing.`;
+    const prompt = `You are ${persona}. These ${frames.length} frames are sequential stills spread evenly across a video of someone performing a full set of "${exercise}" — early frames show the start of the set, later frames show how it progressed, likely across multiple reps. ${focus ? `They specifically want you to check: ${focus}.` : ''}${priorReviewLine}${restingRegionLine} Give direct, specific feedback on their form based only on what's visible across these frames. Since these frames span the whole set, specifically address whether form holds up consistently from the early frames to the later ones or breaks down as the set goes on (a common sign of fatigue or the weight being too heavy for that rep range) — don't just describe one moment as if it were the whole set. Cover what looks correct, what to fix, whether it's consistent or degrading rep to rep, and one clear cue to focus on next time. Keep it to 5-8 short sentences, no headers or markdown, plain conversational coaching tone. If the frames don't clearly show the movement, say so plainly instead of guessing. The camera may not have stayed still: if the angle or framing changes between frames, judge each frame from its own view, don't read a change of view as a change in form, and say if the angle makes something hard to judge.`; // v3.992 (BL-239): the angle may vary
 
     // v3.990 (BL-237, the owner's iPhone test): 700 tokens cut replies off partway, since the
     // limit covers thinking as well as the answer. 5000 with effort 'medium', as Cross-Metric

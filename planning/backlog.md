@@ -11325,12 +11325,12 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (one device-only diagnostics key, removed after use): §4a. Undo-safe: yes.
 - **Device check:** a 30 s 1080p set reads as before; a 4K or 2-minute clip is turned away with the message.
 
-### BL-239: Coach asks for one fixed side-on angle, and the prompt allows for a moving camera (the owner's iPhone test, 2026-12-30) — S — priority P2
+### BL-239: Coach asks for one fixed side-on angle, and the prompt allows for a moving camera (the owner's iPhone test, 2026-12-30) — S — priority P2 — **built (v3.992, PR #PENDING)**
 - **Why:** `extractVideoFrames(file, 8, …)` takes 8 stills spread across up to 60 s. The prompt calls them sequential and says nothing about the camera moving, and the card doesn't ask for a fixed angle.
 - **Change:** the card copy says to film one set from a single fixed side-on angle, phone propped up. The prompt tells the coach the angle may vary between frames, so a change of view isn't read as a change of form. The copy part is wanted before the testers start (Jan 9–10).
 - **Option for the owner (not built):** scaling the frame count to clip length would read more of a long set, but it raises API cost per review.
 - **Stored data:** none. Undo-safe: yes.
-- **Status:** ready (after BL-238).
+- **Built:** the card reads "Prop your phone up and film one full set from one fixed side-on angle, under 40 seconds, at 1080p not 4K…"; the prompt adds "The camera may not have stayed still: … judge each frame from its own view, don't read a change of view as a change in form, and say if the angle makes something hard to judge." The frame count stays at 8; scaling it to clip length is left as the owner's option above.
 
 ### BL-240: The before/after photo comparison has room for its answer (found building BL-237; numbered BL-238 at first, renumbered since the owner's notes took BL-238 and BL-239) — S — priority P2
 - **Why:** the progress-photo comparison calls `callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 400)`. That's the same budget bug as BL-237: 400 tokens covering thinking and the answer, with no effort set, so its reply can be cut off and shown as complete.
