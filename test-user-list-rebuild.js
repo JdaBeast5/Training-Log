@@ -125,8 +125,8 @@ test('criterion 5: two orphans, one without a user-profile: both offered, in id 
 
 test('review: a profile with only food, water or weight logged (no user-profile, no sets) is found; preference-only keys are not a profile', assert => {
   const p = page({'trainingLog_user-list': '{}', 'trainingLog_usr1766000000000:foodlog:2026-12-20': '[]', 'trainingLog_usr1766000000000:water:2026-12-20': '3',
-    'trainingLog_usr1766100000000:weight-log': '[]', 'trainingLog_usr1766200000000:custom-programs': '{}', 'trainingLog_usr7:theme': 'dark', 'trainingLog_usr7:whats-new-last-seen': '3.9'});
-  assert.deepStrictEqual(p.w.findOrphanProfiles().map(u => u.id).join(','), '1766000000000,1766100000000,1766200000000', 'review: a routine built (custom-programs) counts too');
+    'trainingLog_usr1766100000000:weight-log': '[]', 'trainingLog_usr1766200000000:custom-programs': '{}', 'trainingLog_usr1766300000000:glucose-log': '[]', 'trainingLog_usr1766400000000:bp-log': '[]', 'trainingLog_usr7:theme': 'dark', 'trainingLog_usr7:whats-new-last-seen': '3.9'});
+  assert.deepStrictEqual(p.w.findOrphanProfiles().map(u => u.id).join(','), '1766000000000,1766100000000,1766200000000,1766300000000,1766400000000', 'review: a routine built (custom-programs) and medical logs (glucose, blood pressure) count too');
 });
 
 test('review: creating a profile beside a damaged list keeps the damaged copy and lists the found profiles too', assert => {
