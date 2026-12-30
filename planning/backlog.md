@@ -11354,7 +11354,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready.
 
-### BL-244: Creating a profile beside a damaged list keeps the damaged copy or leaves the list alone (from BL-243's review) — XS — priority P2 — **built (v3.997, PR #PENDING)**
+### BL-244: Creating a profile beside a damaged list keeps the damaged copy or leaves the list alone (from BL-243's review) — XS — priority P2 — **built (v3.997, PR #672)**
 - **Why:** `createNewUser` (BL-212) calls `keepDamagedUserList()` but ignores its result, then writes the list. When storage is too full to keep the copy, the damaged value is replaced with no copy kept, which breaks BL-212's "nothing is deleted". `restoreOrphanProfiles` already checks the result and leaves the list alone.
 - **Change:** if `keepDamagedUserList()` returns false, don't write the list. Show the same "Couldn't save: storage is full" on the create button, as the found-profile button does.
 - **Acceptance:** *(jsdom, `test-user-list-rebuild.js`)* with the `-damaged` write failing, creating a profile leaves `user-list` as it was and says so; with it working, as now.
