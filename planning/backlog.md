@@ -11198,7 +11198,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Acceptance:** each file passes 10 runs in a row while `check.sh` runs alongside (a loaded machine), and its existing sabotage checks still fail as they did.
 - **Depends:** none. **Status:** ready (tests only; no app change, no version bump beyond the run's own).
 
-### ENG-18: What's New shows a whole release bundle
+### ENG-18: What's New shows a whole release bundle — **built (v3.979, PR #650)**
 - **Status:** ready. Coordinator, 2026-12-26, found in review of the release-bundle rule (§4b).
 - **What:** `showWhatsNew` shows only the last five unseen entries (`unseen.slice(-5)`). A bundle of more than five changes hides the oldest. Show every unseen entry, newest first, in the existing sheet, scrolling, or collapse those past five under "And <n> more".
 - **Acceptance:** with eight unseen entries, all eight are reachable in the sheet. With three, nothing changes. A jsdom test calls the real `showWhatsNew`, with a sabotage check (restore `slice(-5)`, and the test fails).
