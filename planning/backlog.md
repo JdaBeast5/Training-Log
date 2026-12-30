@@ -11225,7 +11225,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Also (BL-227's review, 2026-12-30):** a third case of the same kind. `exOverrideSlotIn`'s fallback (BL-214) reads an added row's numbered entry at its own index when the name matches. After a goal change removes the focus rows, that entry can be the focus row's own removal, and the editor moves it into the `f-<slug>` slot. Fix it with the same marker or position check.
 - **Status:** ready (low priority; the two cases need a goal change between the two rows).
 
-### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S
+### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S — **built (v3.987, PR #660)**
 - **Why:** in `copyAddedRowOverrides`, a failed read of `custom-ex:<program>:<day>` or of `user-profile` is swallowed, so the day counts as having no own rows (or no body goal). The copy can then place an added row at the wrong position and copy an own row's sets or removal onto `f-<slug>`. The stamp still moves to 18, so nothing retries. The ex-override read already calls `failed()`.
 - **Careful:** a key that was never written also throws ("not found") in `window.storage`, and most days have no custom rows. So a plain `failed()` in that catch would hold the stamp at 17 for nearly everyone. Only a read error that isn't "not found" should call `failed()` and skip the day.
 - **Change:** in both catches, treat "not found" as empty (as now), and anything else as `failed(); continue;` (for the profile read, `failed(); return 0;`).
@@ -11266,6 +11266,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Status:** ready (low priority; check first).
 
 ### UX-148: The fold sync re-runs when the lvh-untrusted class changes (from BL-227's review) — S
+- **Foldable session's design check (2026-12-30): no app change needed.** `watchFoldAcross` already observes `body`'s class (a `MutationObserver` with `attributeFilter:['class']`) and re-runs `syncFoldAcross` in the next frame, so a flip of `lvh-untrusted` already re-syncs the fold. Build it as a **test-only pin**: render the cover under fold-across with a trusted fold of 475.5, flip the class after a fold pass, and check `--fold-push` matches the trusted fold by the next frame; flip back and it re-measures. Sabotage: remove the body observer. No version bump. Mark "built as a test pin" when done.
 - **Why:** `lvhTrusted()` (UX-145) toggles `body.lvh-untrusted` inside resize, load and visibility handlers. The JS that reads `foldY()` (the cover's `--fold-push` and fold-fits sync) isn't re-run when the class flips. If the flip lands after that event's fold pass, `--fold-push` keeps the bad fold until the next resize. Seen only in review; not observed on the Duo.
 - **Change:** when the class actually changes, call the fold sync once, in a `requestAnimationFrame`.
 - **Acceptance criteria:** *(jsdom or Chromium with the Duo harness)* a bad 100lvh reading that flips the class after the fold pass leaves `--fold-push` matching the trusted fold by the next frame.
