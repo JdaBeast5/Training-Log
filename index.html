@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.996';
+const APP_VERSION = '3.997';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11875,6 +11875,9 @@ const WHATS_NEW = {
   '3.996': { headline: 'A damaged list of your own exercises can\'t block a day', points: [
     'If the saved list of your own exercises for a day was ever damaged, that day could fail to show. The app now reads the exercises it can, and keeps a copy of the damaged list before saving over it.',
   ]},
+  '3.997': { headline: 'A new profile never replaces a damaged list without a copy', points: [
+    'If the profile list on a device is damaged and storage is too full to keep a copy of it, creating a new profile now stops and says so, instead of saving over the damaged list.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -13347,7 +13350,16 @@ function createNewUser(name){
   // v3.986 (BL-212, review): creating a profile beside a damaged list keeps the damaged
   // copy and lists the found profiles too, so they aren't hidden for good.
   const found = !users.length && typeof findOrphanProfiles === 'function' ? findOrphanProfiles() : [];
-  if(found.length){ keepDamagedUserList(); users = found.map(u => ({id: u.id, name: u.name})); }
+  // v3.997 (BL-244): over a damaged list the damaged value is kept first. With profiles found,
+  // if it can't be kept (storage full), the list is left as it is and nothing is created
+  // (returns false), as restoreOrphanProfiles does. With none found it holds no profile to
+  // lose, so the copy is tried and creating goes on either way: a full device is never
+  // left with no way past the picker (review).
+  if(typeof userListDamaged === 'function' && userListDamaged()){
+    const kept = keepDamagedUserList();
+    if(!kept && found.length) return false;
+  }
+  if(found.length) users = found.map(u => ({id: u.id, name: u.name}));
   const newId = String(Date.now());
   users.push({id:newId, name: name || 'New User'});
   setUserList(users);
@@ -13594,7 +13606,7 @@ document.getElementById('newUserCreateBtn').addEventListener('click', ()=>{
   const input = document.getElementById('newUserNameInput');
   const name = input.value.trim();
   if(!name){ input.placeholder = 'Enter a name first'; return; }
-  createNewUser(name);
+  if(createNewUser(name) === false) document.getElementById('newUserCreateBtn').textContent = 'Couldn\u2019t save: storage is full'; // v3.997 (BL-244)
 });
 
 document.getElementById('userPickerCancelBtn').addEventListener('click', ()=>{
