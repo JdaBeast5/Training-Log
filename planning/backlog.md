@@ -11158,7 +11158,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (test only; no version bump).
 - **Status:** ready.
 
-### BL-222: A volume row stays a volume row after you edit its sets (from #639 review) — S
+### BL-222: A volume row stays a volume row after you edit its sets (from #639 review) — S — **built (v3.976, PR #647)**
 - **Why:** Powerlifting 3-day's Deadlift (Day 3) and Squat (Day 5) are volume rows (BL-184's "(about 75%)" in the prescription). `isVolumeRow` reads that text from `ex.sets`, and `applyExOverrides` replaces `ex.sets` with your edited string ("3×4"), so the row loses the marker and becomes a top-single row again: its RPE 8.5–9 single comes back 48 h before Day 5's heavy single, the double that BL-184 stopped.
 - **Change:** mark the authored rows with a flag (for example `volumeRow:true`) that survives an override, and have `isVolumeRow` read the flag; keep the "(about 75%)" label in the prescription.
 - **Acceptance criteria:**
