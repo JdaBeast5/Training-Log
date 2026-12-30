@@ -11346,7 +11346,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test:** `test-coach-video-limits.js` (the real handler): a message holding `<img onerror>` shows as text and makes no element; a note whose size is markup shows no size and makes no element. Sabotage: unescaped, it makes one.
 - **Stored data:** none. Undo-safe: yes.
 
-### BL-243: The other AI error banners show their message as text (found building BL-241) — S — priority P3 — **built (v3.995, PR #PENDING)**
+### BL-243: The other AI error banners show their message as text (found building BL-241) — S — priority P3 — **built (v3.995, PR #670)**
 - **Why:** five more AI features put `err.message` into `innerHTML` unescaped: recipes ("Couldn't find recipes"), the AI estimate ("Couldn't estimate that"), the photo comparison ("Couldn't run that comparison"), meal-photo analysis ("Couldn't analyze that photo") and supplement recommendations ("Couldn't get recommendations"). Same cause as BL-241. The label reader uses `textContent` and is fine. Coach chat's notice (`content:` of a chat entry) depends on how the chat renders notices: check it.
 - **Change:** `escapeHtml(err.message)` at each, as BL-241.
 - **Acceptance:** for each, a message holding markup shows as text (jsdom over the real handler, or one shared test that finds every `innerHTML` banner with `${err.message}` and asserts none is left unescaped, counting real code, not comments).
