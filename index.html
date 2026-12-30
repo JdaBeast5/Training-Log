@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.989';
+const APP_VERSION = '3.990';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11853,6 +11853,9 @@ const WHATS_NEW = {
   ]},
   '3.989': { headline: 'Today\'s workout can\'t be blocked by a damaged custom list', points: [
     'If the saved list of your own exercises for one day was ever damaged, the weekly one-set-more-or-less check could stop Today\'s workout from showing. It now skips that list instead.',
+  ]},
+  '3.990': { headline: 'Form feedback in Coach comes back whole', points: [
+    'Video form feedback in Coach was sometimes cut off partway through. It now has room for the whole answer, and if a reply still stops early, the app says so instead of showing half of it.',
   ]},
 };
 
@@ -56550,7 +56553,8 @@ const AI_MAX_ATTEMPTS = 3;
 
 function aiSleep(ms){ return new Promise(r=> setTimeout(r, ms)); }
 
-async function anthropicRequest(apiKey, payload, timeoutMs){
+// opts (v3.990, BL-237): {wholeAnswer:true} for a reply shown as a finished answer (see below).
+async function anthropicRequest(apiKey, payload, timeoutMs, opts){
   let lastErr = null;
 
   for(let attempt = 1; attempt <= AI_MAX_ATTEMPTS; attempt++){
@@ -56624,6 +56628,13 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
       if(payload.output_config && payload.output_config.format && data.stop_reason && data.stop_reason !== 'end_turn'){
         throw new Error(`No answer came back — the reply stopped early (${data.stop_reason}).`);
       }
+      // v3.990 (BL-237): a caller that shows the reply as a finished answer (Coach's form
+      // feedback) asks for the whole one: a reply that stopped for any reason but end_turn
+      // (max_tokens, or a reason this app doesn't know, as BL-220) isn't shown, or saved,
+      // as if it were complete.
+      if(opts && opts.wholeAnswer && data.stop_reason && data.stop_reason !== 'end_turn'){
+        throw new Error(`No answer came back — the reply stopped early (${data.stop_reason}).`);
+      }
       return text;
     }
 
@@ -56666,7 +56677,7 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
 }
 
 // v3.824 (BL-142): timeoutMs is optional (60 s); a whole routine's transcription takes longer.
-async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema, timeoutMs){
+async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema, timeoutMs, opts){
   const content = [
     ...imageBase64List.map(b64=>({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: b64 } })),
     { type:'text', text: promptText },
@@ -56683,7 +56694,7 @@ async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, 
     max_tokens: maxTokens || 3000,
     messages: [{ role:'user', content }],
     ...(aiOutputConfig(effort, schema) ? { output_config: aiOutputConfig(effort, schema) } : {}),
-  }), timeoutMs || 60000);
+  }), timeoutMs || 60000, opts);
 }
 
 
@@ -58629,7 +58640,10 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
     }catch(e){}
     const prompt = `You are ${persona}. These ${frames.length} frames are sequential stills spread evenly across a video of someone performing a full set of "${exercise}" — early frames show the start of the set, later frames show how it progressed, likely across multiple reps. ${focus ? `They specifically want you to check: ${focus}.` : ''}${priorReviewLine}${restingRegionLine} Give direct, specific feedback on their form based only on what's visible across these frames. Since these frames span the whole set, specifically address whether form holds up consistently from the early frames to the later ones or breaks down as the set goes on (a common sign of fatigue or the weight being too heavy for that rep range) — don't just describe one moment as if it were the whole set. Cover what looks correct, what to fix, whether it's consistent or degrading rep to rep, and one clear cue to focus on next time. Keep it to 5-8 short sentences, no headers or markdown, plain conversational coaching tone. If the frames don't clearly show the movement, say so plainly instead of guessing.`;
 
-    const feedback = await callClaudeVision(apiKey, frames, prompt, 700);
+    // v3.990 (BL-237, the owner's iPhone test): 700 tokens cut replies off partway, since the
+    // limit covers thinking as well as the answer. 5000 with effort 'medium', as Cross-Metric
+    // Insights has (HANDOFF v30), 90 s for eight frames, and only a whole answer is shown.
+    const feedback = await callClaudeVision(apiKey, frames, prompt, 5000, AI_MODEL_DEFAULT, 'medium', undefined, 90000, {wholeAnswer: true});
     clearInterval(tickInterval);
 
     resultEl.innerHTML = `

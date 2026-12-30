@@ -11304,6 +11304,23 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the kept copy, and the save after it): §4a. Undo-safe: yes.
 - **Status:** ready (low priority).
 
+### BL-237: Coach's video form feedback comes back whole (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.990, PR #PENDING)**
+- **Why:** on the owner's own iPhone test, form-feedback replies in Coach were cut off partway through (relayed by the coordinator; the owner's "Send the notes" is server-verified). The Coach video handler called `callClaudeVision(apiKey, frames, prompt, 700)`. On the current models, `max_tokens` covers thinking as well as the answer, and no effort was set. `anthropicRequest` throws only when there is no text at all, so a reply that stopped at `max_tokens` was shown, and saved to the coach log, as if complete.
+- **Change:**
+  - The call uses 5000 tokens, effort `'medium'` (as Cross-Metric Insights does, HANDOFF v30), `AI_MODEL_DEFAULT` and 90 s.
+  - A new opt-in, `{wholeAnswer:true}`, passed through `callClaudeVision` to `anthropicRequest`: a reply whose `stop_reason` isn't `end_turn` (`max_tokens`, or one the app doesn't know) throws BL-220's "No answer came back — the reply stopped early (max_tokens)." The handler then shows its error and saves nothing.
+  - Other callers are unchanged.
+- **Test:** `test-ai-form-feedback-whole.js` runs the handler's own call expression against a stubbed network: the payload has 5000 tokens and effort medium; a stubbed `max_tokens` reply with text gives the stopped-early message; other callers are unchanged. Sabotage: removing the check returns the cut-off text.
+- **Stored data:** none. Undo-safe: yes.
+- **Device check:** run a form check in Coach on the iPhone; the reply should end with a full sentence and the "one cue" the prompt asks for.
+
+### BL-238: The before/after photo comparison has room for its answer (found building BL-237) — S — priority P2
+- **Why:** the progress-photo comparison calls `callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 400)`. That's the same budget bug as BL-237: 400 tokens covering thinking and the answer, with no effort set, so its reply can be cut off and shown as complete.
+- **Change:** as BL-237: a budget of 3000 or more with an effort set, and `{wholeAnswer:true}`.
+- **Acceptance:** *(stubbed fetch)* the comparison's request carries the new budget and effort, and a `max_tokens` reply with text gives the stopped-early message.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready.
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
