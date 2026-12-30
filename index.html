@@ -13025,9 +13025,10 @@ function setUserList(list){ rawSet('user-list', JSON.stringify(list)); }
 // under its own trainingLog_usr<id>: keys. This finds them, read only. Only for a list
 // that is present and damaged: a valid [] (a new device, a deliberate reset) is never
 // damaged, so nothing is offered there. A profile is an id with a user-profile or any
-// logged data (sets, food, water, weight, sleep, measurements, photos, routines), not
+// logged data (sets, food, water, weight, sleep, measurements, photos) or a routine built
+// (custom-programs, custom-ex), not
 // just preferences; its name is the stored profile's, else when it was made.
-const ORPHAN_DATA_KEY = /^usr(\d+):(?:user-profile$|ex:|custom-ex:|foodlog|workout|water|weight-log|sleep-log|measurements-log|activity-dates|progress-photo|has-logged-first-)/;
+const ORPHAN_DATA_KEY = /^usr(\d+):(?:user-profile$|custom-programs$|ex:|custom-ex:|foodlog|workout|water|weight-log|sleep-log|measurements-log|activity-dates|progress-photo|has-logged-first-)/;
 function userListDamaged(){
   const raw = rawGet('user-list');
   if(raw === null || getUserList().length) return false;
