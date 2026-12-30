@@ -11431,7 +11431,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
   - BL-168: owner "Later";
   - UX-138d: ready, but it only affects the Duo; it stays where it is.
 
-### BL-225: An iPhone Home Screen copy's first run offers your Safari backup — S — priority P1, batch order 1
+### BL-225: An iPhone Home Screen copy's first run offers your Safari backup — S — priority P1, batch order 1 — **built (v3.980, PR #653)**
 - **Why:** on iPhone and iPad, the Home Screen copy keeps its own storage, so a new icon opens empty. The install hint (`getInstallHintInsight`, index.html:18596, owner 2026-11-23) already tells a Safari user to export first and import in the new copy. But the import is four levels deep: create a profile, skip or finish the quick start, then Settings → Data & maintenance → Backup & restore → Import backup. That's release-device-pass I-12, and testers do it on the install weekend (9–10 Jan). BL-171 (v3.903, index.html:13293–13333) already offers exactly this on the quick start's first step, but only in the store app (`isStoreApp()`).
 - **Change:** offer the same "bring your data" choice when `runningInstalled() && isAppleTouchDevice()` (18590, 18578) and it isn't the store app. Labels:
   - title: "Bring your log from Safari";
