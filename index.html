@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.987';
+const APP_VERSION = '3.988';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11847,6 +11847,9 @@ const WHATS_NEW = {
   ]},
   '3.987': { headline: 'A safer one-time update of edited rows', points: [
     'The one-time update that moves your edits to rows added to a day later now waits and tries again on the next open if part of your data can\'t be read at that moment, instead of guessing.',
+  ]},
+  '3.988': { headline: 'Video form check on older iPhones', points: [
+    'On iPhones with iOS older than 15.4, the video form check could get stuck reading a frame. It now takes the frame after a short wait instead.',
   ]},
 };
 
@@ -58261,10 +58264,20 @@ function extractVideoFrames(file, frameCount, onProgress){
             // Some iOS builds never clear `seeking`: from a second timeupdate during the seek
             // (the playhead really moving, not the one the pause queued), the frame is taken
             // 1.5 s on, as before (review; unverified on a device).
-            let staleWait = 0, seekingTicks = 0;
+            // v3.988 (BL-232): without requestVideoFrameCallback (iOS before 15.4), a build that
+            // fires one timeupdate during the seek and never `seeked` got no frame and timed out.
+            // There, the first such tick starts a 3 s wait (a slow seek's own `seeked` still wins
+            // well before it, as BL-221's review wanted), and a second shortens it to 1.5 s.
+            // Unverified on a device.
+            let staleWait = 0, staleWaitLong = false, seekingTicks = 0, seekStartedAt = Date.now();
+            const takeLater = ms => { clearTimeout(staleWait); staleWait = setTimeout(()=>{ if(!done) onSeeked(); }, ms); };
             const onTimeUpdate = ()=>{
               if(!video.seeking){ onSeeked(); return; }
-              if(++seekingTicks >= 2 && !staleWait) staleWait = setTimeout(()=>{ if(!done) onSeeked(); }, 1500);
+              seekingTicks++;
+              if(seekingTicks >= 2 && (!staleWait || staleWaitLong)){ staleWaitLong = false; takeLater(1500); }
+              // Not a tick in the seek's first 100 ms: that's the one pause() queued, and a slow
+              // seek's frame isn't there yet (review).
+              else if(seekingTicks === 1 && !rvfc && !staleWait && Date.now() - seekStartedAt > 100){ staleWaitLong = true; takeLater(3000); }
             };
             const seekTimeout = setTimeout(()=> finish(()=> rej(new Error(
               `Got stuck reading frame ${i+1} of ${times.length} at ${times[i].toFixed(1)}s — try a shorter clip, or re-export it from Photos.`
@@ -58272,6 +58285,7 @@ function extractVideoFrames(file, frameCount, onProgress){
 
             video.addEventListener('seeked', onSeeked);
             video.addEventListener('timeupdate', onTimeUpdate);
+            seekStartedAt = Date.now(); // v3.988 (BL-232)
             video.currentTime = times[i];
           });
         }

@@ -11290,6 +11290,13 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready (low priority; ask the foldable session for a design check first).
 
+### BL-235: A damaged custom-exercise list can't break Today's render through the weekly set check (from BL-232's review) — S — priority P2
+- **Why:** `loadMuscleSetAdjust` (BL-216) reads each logged day's custom list with `getCustomExercises`, which returns a non-array value as it is and keeps `null` entries. `exOverrideForCorpusRow` then calls `custom.map(x => canonicalExerciseName(x.name))` and `custom.findIndex(...)`, which throw on `{}` or `[null]`. `renderWorkout` awaits `loadMuscleSetAdjust` with no catch, so on an accumulation week the day's workout list fails to render: logging is broken for that user. It needs damaged stored data, which is how BL-176's root-list case was found too.
+- **Change:** in `loadMuscleSetAdjust`, use the list only if `Array.isArray`, and keep only entries with a string `name`. Optionally also guard the `loadMuscleSetAdjust` call site in `renderWorkout`, so a failure there leaves the day unadjusted instead of blank.
+- **Acceptance criteria:** *(sandbox, the real loader)* with `custom-ex:<program>:<day>` stored as `'{}'` and as `'[null]'`, and a logged added or custom row on that day, `loadMuscleSetAdjust` returns without throwing, and the row reads no custom-position override.
+- **Stored data:** none (read only). Undo-safe: yes.
+- **Status:** ready. Ask the coordinator whether this rides Jan 5: it's in shipped code and can break logging, but only with damaged data.
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
