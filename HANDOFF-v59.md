@@ -2331,3 +2331,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **ENG-17b (PR #646, test only):** the update banner test retries a relaunch whose GET_VERSION answer missed the app's 1.5 s window. Next: BL-222, BL-223.
 - **v3.976 BL-222 (PR #647, on #646):** volumeRow:true on Powerlifting 3-day's two volume rows; isVolumeRow reads it. Next: BL-223.
 - **v3.977 BL-223 (PR #648, on #647):** addedRowShown shared; the heads-up and fit checks skip an added row your own row stands in for. Carded BL-224 (saved-data migration for pre-3.967 removals). The build queue from the coordinator is done.
+- **v3.978 BL-224 (PR #649; changes saved data, SCHEMA_VERSION 18):** v18 copies pre-3.967 added-row overrides (removals, sets, order) at their 3.966 position to f-<slug>; deletes nothing; holds the stamp on failure; the editor's Reset/Undo clear the position copy. Release 3 is Undo-safe: no.
