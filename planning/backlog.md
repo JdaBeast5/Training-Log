@@ -11314,7 +11314,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Device check:** run a form check in Coach on the iPhone; the reply should end with a full sentence and the "one cue" the prompt asks for.
 
-### BL-238: The before/after photo comparison has room for its answer (found building BL-237) — S — priority P2
+### BL-240: The before/after photo comparison has room for its answer (found building BL-237; numbered BL-238 at first, renumbered since the owner's notes took BL-238 and BL-239) — S — priority P2
 - **Why:** the progress-photo comparison calls `callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 400)`. That's the same budget bug as BL-237: 400 tokens covering thinking and the answer, with no effort set, so its reply can be cut off and shown as complete.
 - **Change:** as BL-237: a budget of 3000 or more with an effort set, and `{wholeAnswer:true}`.
 - **Acceptance:** *(stubbed fetch)* the comparison's request carries the new budget and effort, and a `max_tokens` reply with text gives the stopped-early message.
