@@ -13044,7 +13044,7 @@ function setUserList(list){ rawSet('user-list', JSON.stringify(list)); }
 // logged data (sets, food, water, weight, sleep, measurements, photos) or a routine built
 // (custom-programs, custom-ex), not
 // just preferences; its name is the stored profile's, else when it was made.
-const ORPHAN_DATA_KEY = /^usr(\d+):(?:user-profile$|custom-programs$|ex:|custom-ex:|foodlog|workout|water|weight-log|sleep-log|measurements-log|activity-dates|progress-photo|has-logged-first-)/;
+const ORPHAN_DATA_KEY = /^usr(\d+):(?:user-profile$|custom-programs$|ex:|custom-ex:|foodlog|workout|water|weight-log|sleep-log|measurements-log|activity-dates|progress-photo|has-logged-first-|glucose-log|bp-log|injury-log|cycle-data|coach-log|custom-foods|my-supplements)/; // review: the medical and other logs too
 function userListDamaged(){
   const raw = rawGet('user-list');
   if(raw === null || getUserList().length) return false;
