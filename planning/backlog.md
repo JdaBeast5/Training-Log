@@ -11257,7 +11257,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read only). Undo-safe: yes.
 - **Status:** ready (low priority; needs a day-count change with saved overrides on the same day). First check whether corpus rows record their day count.
 
-### BL-234: The v18 copy walks the style programs' day-count layouts too (from BL-227's review) — S — **closed after the check (test pin, PR #PENDING)**
+### BL-234: The v18 copy walks the style programs' day-count layouts too (from BL-227's review) — S — **closed after the check (test pin, PR #661)**
 - **Checked 2026-12-30:** no style program's day-count layout (style → count) or style table (COMBAT, CYCLING, WATERSPORTS, YOGA) has a `keyByName` row, so the v18 copy misses nothing. `test-added-row-override-copy.js` pins it (it fails if one is ever added, which is when the copy must walk those layouts). No app change.
 - **Why:** `copyAddedRowOverrides` (BL-224) reads `Object.values(PROGRAM_DAY_COUNT_VARIANTS[program])` as day-count layouts. For the style programs (cycling, combat, watersports, yoga), that map is keyed by style first and then by count, so those values have no `.days`, and their layouts are skipped. The ±1 set code already handles the nesting (`addVariants(prog, variants[styleKey], styleKey)`, about 35096).
 - **First check:** whether any style program's day has a `keyByName` row. If none does, add a comment saying so and close this card.
