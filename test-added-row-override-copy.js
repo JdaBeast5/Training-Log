@@ -112,7 +112,8 @@ test('BL-231 3: the same for user-profile: a failed read copies nothing and hold
 
 test('BL-231 sabotage: with failed() on every throw, criterion 2 fails (the stamp would hold for nearly everyone)', async assert => {
   const site = "const readFailed = e => !(e && e.message === 'not found');";
-  if(SRC.split(site).length !== 2) throw new Error('anchor: readFailed, once');
+  // 2026-12-30 (v3.996): saveCustomExercises has its own readFailed (BL-236); the copy's is the first, and once within it.
+  if(extractFunction(SRC, 'copyAddedRowOverrides').split(site).length !== 2 || SRC.indexOf(site) > SRC.indexOf('async function copyAddedRowOverrides(){') + extractFunction(SRC, 'copyAddedRowOverrides').length) throw new Error('anchor: readFailed, once in copyAddedRowOverrides, and the first in the file');
   const r = await scenario({...STORE_3966}, `const __failKeys = new Set(); ${realGet}
     const n = await copyAddedRowOverrides(); __capture.push({n, failed: addedRowCopyFailed});`, SRC.replace(site, 'const readFailed = e => true;'));
   assert.notDeepStrictEqual(r, {n: 1, failed: false});

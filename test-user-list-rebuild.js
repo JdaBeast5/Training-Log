@@ -155,6 +155,45 @@ test('storage full: when the damaged copy can\'t be written, the list is left al
   assert.strictEqual(btn.textContent, 'Couldn\u2019t save: storage is full');
 });
 
+// v3.997 (BL-244): creating a profile beside a damaged list keeps the copy first, or, if it
+// can't, leaves the list as it is and creates nothing.
+test('BL-244: with the damaged copy failing, creating a profile leaves the list as it was and returns false', assert => {
+  const p = page(DAMAGED);
+  const set = p.w.Storage.prototype.setItem;
+  p.w.Storage.prototype.setItem = function(k, v){ if(/user-list-damaged/.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); };
+  assert.strictEqual(p.w.createNewUser('Me'), false);
+  assert.strictEqual(p.w.localStorage.getItem('trainingLog_user-list'), '{}', 'the damaged list stays');
+  assert.strictEqual(p.w.localStorage.getItem('trainingLog_user-list-damaged'), null);
+  assert.strictEqual(p.w.localStorage.getItem('trainingLog_active-user'), null, 'nothing opened');
+  assert.strictEqual(p.w.__reloads, 0);
+  // Review: a damaged list with no profile found holds nothing to lose, so a full device can
+  // still create a profile (never stuck at the picker).
+  const q = page({'trainingLog_user-list': 'null'});
+  q.w.Storage.prototype.setItem = function(k, v){ if(/user-list-damaged/.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); };
+  assert.notStrictEqual(q.w.createNewUser('Me'), false);
+  assert.deepStrictEqual([...q.w.getUserList().map(u => u.name)], ['Me'], 'created');
+  // With the copy working, as before.
+  const r = page({'trainingLog_user-list': 'null'});
+  r.w.createNewUser('Me');
+  assert.strictEqual(r.w.localStorage.getItem('trainingLog_user-list-damaged'), 'null', 'the copy is kept');
+  assert.deepStrictEqual([...r.w.getUserList().map(u => u.name)], ['Me']);
+});
+
+test('BL-244: the create button checks the result and says so', assert => {
+  const i = SRC.indexOf("document.getElementById('newUserCreateBtn').addEventListener('click'");
+  assert.match(SRC.slice(i, i + 500), /if\(createNewUser\(name\) === false\) document\.getElementById\('newUserCreateBtn'\)\.textContent = 'Couldn\\u2019t save: storage is full';/);
+});
+
+test('BL-244 sabotage: ignoring the copy\'s result replaces the damaged list with no copy kept', assert => {
+  const site = "    if(!kept && found.length) return false;\n";
+  assert.strictEqual(SRC.split(site).length, 2, 'anchor');
+  const p = page(DAMAGED, SRC.replace(site, ''));
+  const set = p.w.Storage.prototype.setItem;
+  p.w.Storage.prototype.setItem = function(k, v){ if(/user-list-damaged/.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); };
+  p.w.createNewUser('Me');
+  assert.notStrictEqual(p.w.localStorage.getItem('trainingLog_user-list'), '{}', 'the damaged list is gone, with no copy');
+});
+
 test('sabotage: without the -damaged copy, criterion 2 fails; with [] counted as damaged, criterion 3 fails', assert => {
   const copy = "  if(rawGet('user-list-damaged') === null) rawSet('user-list-damaged', raw === null ? '' : raw);\n";
   assert.strictEqual(SRC.split(copy).length, 2, 'anchor: the copy, once');

@@ -38,6 +38,13 @@ test('each banner, built from its own template with the real escapeHtml, shows m
   assert.strictEqual(window.__pwned, undefined);
 });
 
+// v3.996 (review): the meal-photo branch where every photo fails reads results[0].reason.message.
+test('the meal-photo "every photo failed" banner escapes its reason too', assert => {
+  const sites = [...code(SRC).matchAll(/innerHTML\s*=\s*`[^`]*\$\{\s*(escapeHtml\()?\s*\(?\s*results\[0\]\.reason/g)];
+  assert.strictEqual(sites.length, 1, 'anchor: the branch, once');
+  assert.ok(sites[0][1], 'escaped');
+});
+
 test('sabotage: one banner back unescaped, and the guard finds it', assert => {
   const site = "Couldn't find recipes: ${escapeHtml(err.message)}";
   assert.strictEqual(SRC.split(site).length, 2, 'anchor');

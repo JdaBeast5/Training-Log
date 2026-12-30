@@ -11298,7 +11298,8 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read only). Undo-safe: yes.
 - **Status:** ready. Ask the coordinator whether this rides Jan 5: it's in shipped code and can break logging, but only with damaged data.
 
-### BL-236: getCustomExercises returns a damaged list as it is (from BL-235) — S — priority P3
+### BL-236: getCustomExercises returns a damaged list as it is (from BL-235) — S — priority P3 — **built (v3.996, PR #671)**
+- **Built:** reading cleans the list (named entries only, never a non-array) and writes nothing. The first save over a damaged list (non-array, unnamed entries, or unreadable JSON) keeps the raw value under `custom-ex-damaged:<same key>`, in `window.storage`, so a backup carries it. It's never overwritten once kept. If the copy can't be written, the save is skipped. Every `custom-ex:` lister uses the colon, so the copy key isn't picked up as a list.
 - **Why:** `getCustomExercises` returns a non-array stored value as it is (`{}`, `"x"`) and keeps `null` entries. BL-235 hardened the weekly set check's read, but other callers call `.map` / `.forEach` / `.some` on the result directly. One is `renderWorkout` itself (`(await getCustomExercises(activeProgram, activeDay)).map(...)`), so a damaged list for the active day still breaks that day's render. It needs damaged stored data.
 - **Change:** have `getCustomExercises` return `[]` for a non-array value and leave out entries without a string `name`. **Saved-data note:** callers read, edit and then save the list, so the next save would rewrite a damaged value with the cleaned list. Keep the raw damaged value first, as BL-212 keeps a damaged profile list (for example under `custom-ex-damaged:<program>:<day>`, never overwritten), then let the save proceed.
 - **Acceptance:** with the list stored as `{}`, `[null]` or `"x"`, `renderWorkout` renders the day, the custom rows are empty, and the damaged value is kept on the first save. A sound list is unchanged.
@@ -11353,7 +11354,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready.
 
-### BL-244: Creating a profile beside a damaged list keeps the damaged copy or leaves the list alone (from BL-243's review) — XS — priority P2
+### BL-244: Creating a profile beside a damaged list keeps the damaged copy or leaves the list alone (from BL-243's review) — XS — priority P2 — **built (v3.997, PR #672)**
 - **Why:** `createNewUser` (BL-212) calls `keepDamagedUserList()` but ignores its result, then writes the list. When storage is too full to keep the copy, the damaged value is replaced with no copy kept, which breaks BL-212's "nothing is deleted". `restoreOrphanProfiles` already checks the result and leaves the list alone.
 - **Change:** if `keepDamagedUserList()` returns false, don't write the list. Show the same "Couldn't save: storage is full" on the create button, as the found-profile button does.
 - **Acceptance:** *(jsdom, `test-user-list-rebuild.js`)* with the `-damaged` write failing, creating a profile leaves `user-list` as it was and says so; with it working, as now.
