@@ -60,10 +60,10 @@ Tester's words: "…"  Source links:
 - **Severity:** S3, medium.
 
 ## 4. Options to card later (no code yet)
-- **A. Copy report:** a button in App Health Check that copies a plain-text block: the stamp, build freshness, service-worker state, install mode, screen size, OS and browser, the date, then "What I was doing:" and "What happened:". It sends nothing itself, and includes no profile name, logs or API keys. Carded as BL-217.
-- **B. Email this report** (after O-9): the same block as a mailto to support@, with the version in the subject.
-- **C. Last update:** a Health Check line showing the previous version and when the update applied.
-- **D. Recent errors:** the last five uncaught errors (message, version, time), kept outside backups like "viewport seen".
+- **A. Copy report:** a button in App Health Check that copies a plain-text block: the stamp, build freshness, service-worker state, install mode, screen size, OS and browser, the date, then "What I was doing:" and "What happened:". It sends nothing itself, and includes no profile name, logs or API keys. Carded as BL-217, renumbered BL-219; built in v3.972. The Storage and Backup lines are BL-229 (2026-12-30).
+- **B. Email this report** (after O-9): the same block as a mailto to support@, with the version in the subject. Not carded yet: it waits for O-9.
+- **C. Last update:** a Health Check line showing the previous version and when the update applied. Carded as BL-227 (2026-12-30).
+- **D. Recent errors:** the last five uncaught errors (message, version, time), kept outside backups like "viewport seen". Carded as BL-228 (2026-12-30), with quoted text scrubbed from messages.
 - **E. The owner's note template:** section 2 kept as a note on his phone; no card needed.
 
 **Not recommended:** GitHub issue templates (the repo is public) and form services (per §2.3).
