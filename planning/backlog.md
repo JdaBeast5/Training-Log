@@ -11325,7 +11325,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (one device-only diagnostics key, removed after use): §4a. Undo-safe: yes.
 - **Device check:** a 30 s 1080p set reads as before; a 4K or 2-minute clip is turned away with the message.
 
-### BL-239: Coach asks for one fixed side-on angle, and the prompt allows for a moving camera (the owner's iPhone test, 2026-12-30) — S — priority P2 — **built (v3.992, PR #PENDING)**
+### BL-239: Coach asks for one fixed side-on angle, and the prompt allows for a moving camera (the owner's iPhone test, 2026-12-30) — S — priority P2 — **built (v3.992, PR #667)**
 - **Why:** `extractVideoFrames(file, 8, …)` takes 8 stills spread across up to 60 s. The prompt calls them sequential and says nothing about the camera moving, and the card doesn't ask for a fixed angle.
 - **Change:** the card copy says to film one set from a single fixed side-on angle, phone propped up. The prompt tells the coach the angle may vary between frames, so a change of view isn't read as a change of form. The copy part is wanted before the testers start (Jan 9–10).
 - **Option for the owner (not built):** scaling the frame count to clip length would read more of a long set, but it raises API cost per review.
