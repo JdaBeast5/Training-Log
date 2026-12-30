@@ -11463,7 +11463,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Stored data:** none new (the existing import, unchanged). Undo-safe: yes.
 - **Status:** ready.
 
-### BL-226: The install hint and the backup reminders export in one tap — S — priority P1, batch order 2
+### BL-226: The install hint and the backup reminders export in one tap — S — priority P1, batch order 2 — **built (v3.981, PR #654)**
 - **Why:**
   - The install hint and both backup reminders say "Export My Data in your profile". Export lives in the profile card, reached through Settings → Data & maintenance → Backup & restore your data (index.html:7398, 8574). None of these rows has a button.
   - The tester guide asks for a backup every Sunday (`soft-launch.md` §3.2, step 3).
