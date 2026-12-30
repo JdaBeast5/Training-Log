@@ -150,7 +150,8 @@ test('criterion 6: renderWorkout (comments stripped) calls applyMuscleSetAdjust(
   assert.strictEqual(calls.length, 1);
   const acc = body.indexOf('applyAccumulation(fullExercises');
   assert.ok(acc > -1 && acc < calls[0].index, 'after applyAccumulation');
-  assert.match(body.slice(acc, calls[0].index + 120), /^applyAccumulation\(fullExercises, mesoWeek, activeProgram\);\s*const muscleAdj = await loadMuscleSetAdjust\(mesoWeek, activeProgram\);\s*fullExercises = applyMuscleSetAdjust\(fullExercises, muscleAdj\.adj, activeProgram, muscleAdj\.why\);/);
+  // BL-235 (2026-12-30): the check is now guarded, so a failure leaves the day unadjusted (test-volume-check-damaged-custom.js).
+  assert.match(body.slice(acc, calls[0].index + 120), /^applyAccumulation\(fullExercises, mesoWeek, activeProgram\);\s*let muscleAdj = \{adj: \{\}, why: \{\}\};\s*try\{ muscleAdj = await loadMuscleSetAdjust\(mesoWeek, activeProgram\); \}catch\(e\)\{\}\s*fullExercises = applyMuscleSetAdjust\(fullExercises, muscleAdj\.adj, activeProgram, muscleAdj\.why\);/);
   const deload = body.lastIndexOf('applyDeloadVolumeReduction(', calls[0].index);
   assert.ok(deload > -1 && /\}\s*else\s*\{/.test(body.slice(deload, calls[0].index)), 'inside the else of the deload branch');
 });
