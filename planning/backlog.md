@@ -11222,6 +11222,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test plan:** extend `test-added-row-override-copy.js`; sabotage: the name-only clear.
 - **Files:** `index.html`, the test.
 - **Stored data:** yes (the copy writes a marker): §4a; it only runs where v18 has not yet run, or reads the marker when present.
+- **Also (BL-227's review, 2026-12-30):** a third case of the same kind. `exOverrideSlotIn`'s fallback (BL-214) reads an added row's numbered entry at its own index when the name matches. After a goal change removes the focus rows, that entry can be the focus row's own removal, and the editor moves it into the `f-<slug>` slot. Fix it with the same marker or position check.
 - **Status:** ready (low priority; the two cases need a goal change between the two rows).
 
 ### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S
@@ -11255,6 +11256,21 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test plan:** extend BL-216's test. Sabotage: the current lookup, and criterion 1 fails.
 - **Stored data:** none (read only). Undo-safe: yes.
 - **Status:** ready (low priority; needs a day-count change with saved overrides on the same day). First check whether corpus rows record their day count.
+
+### BL-234: The v18 copy walks the style programs' day-count layouts too (from BL-227's review) — S
+- **Why:** `copyAddedRowOverrides` (BL-224) reads `Object.values(PROGRAM_DAY_COUNT_VARIANTS[program])` as day-count layouts. For the style programs (cycling, combat, watersports, yoga), that map is keyed by style first and then by count, so those values have no `.days`, and their layouts are skipped. The ±1 set code already handles the nesting (`addVariants(prog, variants[styleKey], styleKey)`, about 35096).
+- **First check:** whether any style program's day has a `keyByName` row. If none does, add a comment saying so and close this card.
+- **Change, if one does:** when `DAYS_PER_WEEK_STYLE_CONTAINERS` includes the program, go one level deeper.
+- **Acceptance criteria:** a pre-3.967 removal of an added row that exists only in a style program's day-count layout is copied to its `f-<slug>` slot, and BL-224's cases still pass.
+- **Stored data:** yes (the migration's writes): §4a. It runs only where v18 hasn't run yet, so a fix here reaches only devices still on 3.977 or older.
+- **Status:** ready (low priority; check first).
+
+### UX-148: The fold sync re-runs when the lvh-untrusted class changes (from BL-227's review) — S
+- **Why:** `lvhTrusted()` (UX-145) toggles `body.lvh-untrusted` inside resize, load and visibility handlers. The JS that reads `foldY()` (the cover's `--fold-push` and fold-fits sync) isn't re-run when the class flips. If the flip lands after that event's fold pass, `--fold-push` keeps the bad fold until the next resize. Seen only in review; not observed on the Duo.
+- **Change:** when the class actually changes, call the fold sync once, in a `requestAnimationFrame`.
+- **Acceptance criteria:** *(jsdom or Chromium with the Duo harness)* a bad 100lvh reading that flips the class after the fold pass leaves `--fold-push` matching the trusted fold by the next frame.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready (low priority; ask the foldable session for a design check first).
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).

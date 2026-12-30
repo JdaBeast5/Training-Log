@@ -330,6 +330,7 @@ test('REAL invocation: the Settings "What\'s New" button opens the most recent e
     window.diagRow = ()=> '';
     window.describeInstallMode = ()=> ({ok:true}); // v3.982 (UX-147): the Opened as row (test-diag-copy-report.js)
     window.describeRecentErrors = ()=> ({ok:true}); // v3.984 (BL-228): the Recent errors row (test-diag-recent-errors.js)
+    window.describeLastUpdate = ()=> ({ok:true}); window.readLastUpdate = ()=> null; // v3.985 (BL-227): the Last update row (test-diag-last-update.js)
   `;
   const { document, window: win } = runJsdom(bodyHtml, globals, [
     escapeHtmlSrc, whatsNewConstSrc, compareVersionsSrc, renderWhatsNewEntriesSrc, openWhatsNewSrc,

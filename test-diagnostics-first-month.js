@@ -44,7 +44,7 @@ function page(stored = {}, today = '2026-11-23'){
      const APP_VERSION = '3.632', SCHEMA_VERSION = 9, WHATS_NEW = {};
      function getTodayKey(){ return ${JSON.stringify(today)}; }`,
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),
-    ...['escapeHtml', 'dateKeyMinusDays', 'describeFirstMonth', 'checkFirstMonth', 'diagDetail' /* v3.972 (BL-219) */, 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'diagLocalTime', 'describeRecentErrors', 'recentErrorsReportLines' /* v3.984 (BL-228) */, 'diagReportText', 'copyText', 'runDiagnostics'].map(f => extractFunction(src, f)),
+    ...['escapeHtml', 'dateKeyMinusDays', 'describeFirstMonth', 'checkFirstMonth', 'diagDetail' /* v3.972 (BL-219) */, 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'diagLocalTime', 'describeRecentErrors', 'recentErrorsReportLines' /* v3.984 (BL-228) */, 'readLastUpdate', 'describeLastUpdate' /* v3.985 (BL-227) */, 'diagReportText', 'copyText', 'runDiagnostics'].map(f => extractFunction(src, f)),
     `window.storage = buildNamespacedStorage('1');
      window.checkFirstMonth = checkFirstMonth; window.runDiagnostics = runDiagnostics;`].join('\n\n');
   w.document.body.appendChild(el);

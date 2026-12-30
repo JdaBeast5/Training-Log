@@ -14,7 +14,7 @@ const { readIndexSource, extractFunction, makeRunner } = require('./testHelpers.
 
 const SRC = readIndexSource();
 const { test, run } = makeRunner('test-diag-copy-report.js');
-const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'diagLocalTime', 'describeRecentErrors', 'recentErrorsReportLines' /* v3.984 (BL-228) */, 'describeBackupAge' /* v3.983 (BL-229) */, 'diagReportText', 'copyText', 'runDiagnostics'];
+const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'diagLocalTime', 'describeRecentErrors', 'recentErrorsReportLines' /* v3.984 (BL-228) */, 'readLastUpdate', 'describeLastUpdate' /* v3.985 (BL-227) */, 'describeBackupAge' /* v3.983 (BL-229) */, 'diagReportText', 'copyText', 'runDiagnostics'];
 
 // env (v3.982, UX-147): how the app is open: store, installed (Home Screen), apple (iPhone or iPad).
 async function tap(source = SRC, env = {installed: true}){
@@ -65,18 +65,20 @@ test('1: Copy report copies every field, each as its row shows it', async assert
   assert.strictEqual(lines[1], 'Platestep v3.972 · schema v17', 'the footer stamp');
   assert.strictEqual(lines[2], 'Build freshness: ' + r.rows['Build freshness']);
   assert.strictEqual(r.rows['Build freshness'], 'Up to date (v3.972)', 'anchor: the row');
-  assert.strictEqual(lines[3], 'Service worker: ' + r.rows['Service worker']);
-  assert.strictEqual(lines[4], 'Install mode: ' + r.rows['Opened as']);
+  assert.strictEqual(lines[3], 'Last update: ' + r.rows['Last update'], 'v3.985 (BL-227): the row\'s text (test-diag-last-update.js has the cases)');
+  assert.strictEqual(r.rows['Last update'], 'No update recorded since v3.972');
+  assert.strictEqual(lines[4], 'Service worker: ' + r.rows['Service worker']);
+  assert.strictEqual(lines[5], 'Install mode: ' + r.rows['Opened as']);
   assert.strictEqual(r.rows['Opened as'], 'Home Screen app', 'anchor: the row (v3.982, UX-147)');
-  assert.strictEqual(lines[5], 'Storage: ' + r.rows['Storage']); // v3.983 (BL-229)
+  assert.strictEqual(lines[6], 'Storage: ' + r.rows['Storage']); // v3.983 (BL-229)
   assert.strictEqual(r.rows['Storage'], '1.2 MB used', 'anchor: the Storage row');
-  assert.strictEqual(lines[6], 'Backup: ' + r.rows['Backup']);
+  assert.strictEqual(lines[7], 'Backup: ' + r.rows['Backup']);
   assert.strictEqual(r.rows['Backup'], 'Last backup 2 days ago.', 'anchor: the Backup row');
-  assert.strictEqual(lines[7], 'Screen: ' + r.rows['Screen']);
-  assert.strictEqual(lines[8], 'Recent errors: none', 'v3.984 (BL-228): none recorded (test-diag-recent-errors.js has the entries)');
-  assert.strictEqual(lines[9], 'OS and browser: ' + r.ua);
-  assert.match(lines[10], /^Date: \d{4}-\d{2}-\d{2}T/);
-  assert.deepStrictEqual(lines.slice(11), ['', 'What I was doing:', '', 'What happened:', '']);
+  assert.strictEqual(lines[8], 'Screen: ' + r.rows['Screen']);
+  assert.strictEqual(lines[9], 'Recent errors: none', 'v3.984 (BL-228): none recorded (test-diag-recent-errors.js has the entries)');
+  assert.strictEqual(lines[10], 'OS and browser: ' + r.ua);
+  assert.match(lines[11], /^Date: \d{4}-\d{2}-\d{2}T/);
+  assert.deepStrictEqual(lines.slice(12), ['', 'What I was doing:', '', 'What happened:', '']);
   assert.ok(!lines.some(l => /^(First month|Cold start|Manifest):/.test(l)), 'First month, Cold start and Manifest stay off the block');
   assert.strictEqual(r.label, 'Copied');
 });
@@ -106,13 +108,13 @@ test('UX-147 criteria 1-2: each case draws its "Opened as" row (the iPhone tab a
     const r = await tap(SRC, env);
     assert.strictEqual(r.rows['Opened as'], text, name + ': row text');
     assert.strictEqual(r.states['Opened as'], state, name + ': diag-' + state);
-    assert.strictEqual(r.copied[0].split('\n')[4], 'Install mode: ' + text, name + ': report line');
+    assert.strictEqual(r.copied[0].split('\n')[5], 'Install mode: ' + text, name + ': report line');
   }
 });
 
 test('UX-147 criterion 3: row order is Build freshness, Service worker, Opened as, then the rest unchanged', async assert => {
   const r = await tap();
-  assert.deepStrictEqual(r.order, ['Build freshness', 'Service worker', 'Opened as', 'Manifest', 'Storage', 'Backup', 'First month', 'Cold start', 'Recent errors' /* v3.984 (BL-228) */, 'Screen']);
+  assert.deepStrictEqual(r.order, ['Build freshness', 'Last update' /* v3.985 (BL-227) */, 'Service worker', 'Opened as', 'Manifest', 'Storage', 'Backup', 'First month', 'Cold start', 'Recent errors' /* v3.984 (BL-228) */, 'Screen']);
 });
 
 // v3.983 (BL-229): with no backup ever taken, the Backup line is the row's own text.
@@ -121,7 +123,7 @@ test('BL-229 criterion 3: no backup ever: the Backup line reads the row\'s "No b
   assert.strictEqual(r.rows['Backup'], 'No backup has ever been taken on this device. Everything is in this browser and nowhere else.', 'anchor: the row');
   assert.strictEqual(r.states['Backup'], 'bad');
   const lines = r.copied[0].split('\n');
-  assert.strictEqual(lines[6], 'Backup: ' + r.rows['Backup']);
+  assert.strictEqual(lines[7], 'Backup: ' + r.rows['Backup']);
   assert.ok(lines.some(l => l === 'Storage: ' + r.rows['Storage']), 'the Storage line too');
 });
 
@@ -129,7 +131,7 @@ test('BL-229 sabotage: with the Backup line dropped, criteria 1 and 3 fail', asy
   const site = "    `Backup: ${diagDetail(backup)}`,\n";
   if(SRC.split(site).length !== 2) throw new Error('anchor: the Backup line, once');
   const r = await tap(SRC.replace(site, ''), {installed: true, lastBackup: null});
-  assert.notStrictEqual(r.copied[0].split('\n')[6], 'Backup: ' + r.rows['Backup'], 'criterion 1 and 3\'s check fails on the sabotaged block');
+  assert.notStrictEqual(r.copied[0].split('\n')[7], 'Backup: ' + r.rows['Backup'], 'criterion 1 and 3\'s check fails on the sabotaged block');
 });
 
 test('UX-147 sabotage: with the report\'s old inline expression back, the iPhone tab case disagrees with its row', async assert => {
@@ -137,7 +139,7 @@ test('UX-147 sabotage: with the report\'s old inline expression back, the iPhone
   if(SRC.split(site).length !== 2) throw new Error('anchor: the Install mode line, once');
   const old = "    `Install mode: ${typeof isStoreApp === 'function' && isStoreApp() ? 'store app' : typeof runningInstalled === 'function' && runningInstalled() ? 'Home Screen app' : 'browser'}`,\n";
   const r = await tap(SRC.replace(site, old), {apple: true});
-  assert.notStrictEqual(r.copied[0].split('\n')[4], 'Install mode: ' + r.rows['Opened as'], 'criterion 2 would fail');
+  assert.notStrictEqual(r.copied[0].split('\n')[5], 'Install mode: ' + r.rows['Opened as'], 'criterion 2 would fail');
 });
 
 test('sabotage: with the profile name added to the block, criterion 2 catches it', async assert => {
