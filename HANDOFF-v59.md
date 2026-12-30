@@ -2345,3 +2345,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **BL-234 (PR #661, on #660; test only):** checked: no style program layout has an added row; pinned. Next: BL-230.
 - **BL-230: not shipped.** A position-only design was tried; review found it ambiguous, with new regressions. The card now records the findings and needs a design decision (a copiedFrom marker, and who wins at builtins+j). The same review found a BL-228 TDZ bug: fixed on #657's branch, merged forward through #661 (502/502 at the tip).
 - **UX-148 (PR #662, on #661; test only):** pinned the body class observer re-sync. Next: BL-233, then BL-232.
+- **BL-233: closed after the check, no change.** Named history keys carry no day count, so the card's fallback would regress every focus or custom row on a non-default day count. The card records why.
