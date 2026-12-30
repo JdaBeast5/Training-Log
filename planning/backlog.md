@@ -11223,7 +11223,21 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, the test.
 - **Stored data:** yes (the copy writes a marker): §4a; it only runs where v18 has not yet run, or reads the marker when present.
 - **Also (BL-227's review, 2026-12-30):** a third case of the same kind. `exOverrideSlotIn`'s fallback (BL-214) reads an added row's numbered entry at its own index when the name matches. After a goal change removes the focus rows, that entry can be the focus row's own removal, and the editor moves it into the `f-<slug>` slot. Fix it with the same marker or position check.
-- **Status:** ready (low priority; the two cases need a goal change between the two rows).
+- **Tried 2026-12-30, not shipped (builder):** a position-only design, with no stored marker:
+  - stop `exOverrideSlotIn`'s fallback once v18 has run;
+  - have the reset skip any goal's same-named focus places (`focusSlotsNamed`);
+  - leave the copy as it is.
+
+  The review showed that a position alone can't tell the two rows apart (the added row's 3.966 place, builtins+own+j, often equals a focus place, builtins+j), and it found new regressions:
+  1. Undo or Reset kept the copy's source entry, which then hid the focus row under V-Taper.
+  2. Dropping the fallback ignored added-row entries the copy had deliberately skipped (own or focus name today, other focus counts), so a removed row could come back.
+  3. The keep set covered only today's day-count layout.
+  4. A restored pre-stamp backup at stamp 18 would never be copied.
+  5. Criterion 2 (an earlier goal's focus removal) can't be met by name or position without also undoing BL-224's main case, since V-Taper's Lateral Raise sits exactly where the added row sat under a no-focus goal.
+
+  The patch is kept in the builder's scratchpad for reference only.
+- **What it needs:** the marker this card names (`copiedFrom` on the f-slot entries the v18 copy makes), so the reset clears exactly its source. And a decision, since the history isn't stored: who should win in the one ambiguous place (builtins+j under a goal change), the focus row or the added row? That decision needs the coordinator, or the owner if it changes what a user sees.
+- **Status:** needs a design decision (above). Low priority.
 
 ### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S — **built (v3.987, PR #660)**
 - **Why:** in `copyAddedRowOverrides`, a failed read of `custom-ex:<program>:<day>` or of `user-profile` is swallowed, so the day counts as having no own rows (or no body goal). The copy can then place an added row at the wrong position and copy an own row's sets or removal onto `f-<slug>`. The stamp still moves to 18, so nothing retries. The ex-override read already calls `failed()`.
