@@ -8950,7 +8950,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.979';
+const APP_VERSION = '3.980';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11756,6 +11756,9 @@ const WHATS_NEW = {
   '3.979': { headline: 'What\'s New shows every change in an update', points: [
     'When an update brings more than five changes, What\'s New now lists them all: the five newest first, and the rest under "And more".',
   ]},
+  '3.980': { headline: 'Bring your log into the Home Screen app', points: [
+    'On iPhone and iPad, the app you add to your Home Screen starts empty, because it keeps its own storage. Its first screen now offers "Bring your log from Safari": export your data in Safari first, then choose the file here.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -13293,9 +13296,15 @@ function renderQuickStartStep(i){
     // v3.903 (BL-171): in the store app (its own storage, so a web-app log doesn't carry over), the
     // first run offers the web app's backup, through the existing import (same checks, same restore).
     // Its messages land in Settings' status line, so this screen shows them too.
-    if(typeof isStoreApp === 'function' && isStoreApp()){
-      box.insertAdjacentHTML('beforeend', `<button type="button" class="user-pick-btn quick-start-own" id="quickStartBringData"><span class="quick-start-own-text"><span>Bring your data from the web app</span>`
-        + `<span class="quick-start-own-sub">In the web app, Settings, Export my data, then choose the file here</span></span>${RB_CHEVRON}</button>`
+    // v3.980 (BL-225): an iPhone or iPad Home Screen copy keeps its own storage too, so it offers
+    // the Safari backup the same way (bringDataSource picks the labels; one block for both).
+    const bringFrom = typeof bringDataSource === 'function' ? bringDataSource() : null;
+    if(bringFrom){
+      const labels = bringFrom === 'homescreen'
+        ? ['Bring your log from Safari', 'In Safari: Settings, Export my data. Then choose the file here.']
+        : ['Bring your data from the web app', 'In the web app, Settings, Export my data, then choose the file here'];
+      box.insertAdjacentHTML('beforeend', `<button type="button" class="user-pick-btn quick-start-own" id="quickStartBringData"><span class="quick-start-own-text"><span>${labels[0]}</span>`
+        + `<span class="quick-start-own-sub">${labels[1]}</span></span>${RB_CHEVRON}</button>`
         + `<div class="status-msg" id="quickStartImportStatus" role="status"></div>`);
       // Only with no history yet: nothing logged, and no Strong or Hevy history imported (a restore
       // replaces everything, so it isn't offered over either).
@@ -18586,6 +18595,14 @@ function isAppleTouchDevice(){
 function isStoreApp(){
   const cap = window.Capacitor;
   return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+}
+// v3.980 (BL-225): where the first run offers a backup to bring in: the store app ('store'), or
+// an iPhone or iPad Home Screen copy ('homescreen'; its storage is separate from Safari's).
+// Android installs share Chrome's storage, so none there (as the install hint reasons).
+function bringDataSource(){
+  if(typeof isStoreApp === 'function' && isStoreApp()) return 'store';
+  if(typeof runningInstalled === 'function' && runningInstalled() && typeof isAppleTouchDevice === 'function' && isAppleTouchDevice()) return 'homescreen';
+  return null;
 }
 function runningInstalled(){
   if(isStoreApp()) return true;
