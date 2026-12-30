@@ -117,12 +117,12 @@ test('criterion 4: only its own program: the other stored program is byte-identi
 // 2026-11-30 (v3.711, BL-38): v13 is BL-38's.
 // 2026-12-07 (v3.758, BL-39; v3.759, BL-40): v14 and v15 are those items' moves, not this item's.
 // 2026-12-07 (v3.778, BL-119): v16 is BL-119's.
-// 2026-12-08 (v3.788, BL-126): v17 is BL-126's.
-test('criterion 5: no migration of its own: SCHEMA_VERSION is 17 (BL-126) and runMigrations has no step past v17', (assert)=>{
-  assert.match(extractConst(html, 'SCHEMA_VERSION'), /= 17;/);
+// 2026-12-08 (v3.788, BL-126): v17 is BL-126's. 2026-12-30 (v3.978, BL-224): v18 is BL-224's (the added rows' override copy).
+test('criterion 5: no migration of its own: SCHEMA_VERSION is 18 (BL-224) and runMigrations has no step past v18', (assert)=>{
+  assert.match(extractConst(html, 'SCHEMA_VERSION'), /= 18;/);
   const rm = extractFunction(html, 'runMigrations').replace(/\/\/.*$/gm, '');
-  const steps = [...rm.matchAll(/version < (\d+)\)/g)].map(m => Number(m[1]));
-  assert.strictEqual(Math.max(...steps), 17, steps.join(' '));
+  const steps = [...rm.matchAll(/version < (\d+)(?:\)| &&)/g)].map(m => Number(m[1])); // v3.978: v18's step is guarded (version < 18 && …)
+  assert.strictEqual(Math.max(...steps), 18, steps.join(' '));
 });
 
 test('the selector and the selector render both refresh the row (one call each)', (assert)=>{

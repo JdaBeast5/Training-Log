@@ -8949,7 +8949,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.977';
+const APP_VERSION = '3.978';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -8962,7 +8962,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 17; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 18; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -11749,6 +11749,9 @@ const WHATS_NEW = {
   '3.977': { headline: 'Today\'s heads-up counts only what\'s on the day', points: [
     'The session heads-up and the program fit check no longer count an exercise the day doesn\'t show: one added in a recent update that your own exercise of the same name stands in for.',
   ]},
+  '3.978': { headline: 'Exercises you removed earlier stay removed', points: [
+    'An exercise added in a recent update that you removed or changed on a day before version 3.967 now keeps that change when you add exercises of your own to that day. The app copies it once into the newer way it saves your changes; nothing you saved is deleted.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11855,6 +11858,7 @@ let accessoryAppendsMovePending = false; // v3.758 (BL-39): set by runMigrations
 let wallSquatMovePending = false; // v3.759 (BL-40): set by runMigrations, cleared by finishWallSquatMove
 let bodyweightRebuildMovePending = false; // v3.778 (BL-119): set by runMigrations, cleared by finishBodyweightRebuildMove
 let bodyweight7MovePending = false; // v3.788 (BL-126): set by runMigrations, cleared by finishBodyweight7Move
+let addedRowCopyFailed = false; // v3.978 (BL-224): the v18 copy couldn't read or write; the stamp holds at 17 so the next launch retries
 // The stamp a launch may write: held below each move still to run, so the
 // next launch retries it (v9: 8, v11: 10, v12: 11; v3.865: a spilled v3/v4/v7 move too).
 // v3.865 (ENG-2): the earliest v3, v4 or v7 move whose write only reached memory this
@@ -11870,7 +11874,91 @@ function heldSchemaStamp(){
   if(wallSquatMovePending) return Math.min(SCHEMA_VERSION, 14);
   if(bodyweightRebuildMovePending) return Math.min(SCHEMA_VERSION, 15);
   if(bodyweight7MovePending) return Math.min(SCHEMA_VERSION, 16);
+  if(typeof addedRowCopyFailed !== 'undefined' && addedRowCopyFailed) return Math.min(SCHEMA_VERSION, 17); // v3.978 (BL-224)
   return SCHEMA_VERSION;
+}
+// v3.978 (BL-224): v18 copies an added row's pre-3.967 position entry to its name slot and
+// keeps the position entry (3.966 reads it). Once you reset the row, or undo its removal,
+// in the editor, that position entry would apply again (exOverrideSlotIn falls back to
+// it at the row's own index): the reset also clears a same-named entry at the row's
+// position. Your own reset, not a migration's.
+function clearStaleAddedRowEntry(overrides, ex, srcIndex, slot){
+  if(!ex || !ex.keyByName) return;
+  const idx = String(srcIndex);
+  if(idx === slot || overrides[slot]) return;
+  const old = overrides[idx];
+  if(!old || old.name !== ex.name) return;
+  if(old.removed) delete old.removed;
+  delete old.sets; delete old.order;
+  if(Object.keys(old).length <= 1) delete overrides[idx];
+}
+// v3.978 (BL-224): the v18 copy (see runMigrations). Returns the number of entries copied;
+// a read or write that fails sets addedRowCopyFailed, which holds the stamp for a retry.
+async function copyAddedRowOverrides(){
+  const failed = ()=>{ if(typeof addedRowCopyFailed !== 'undefined') addedRowCopyFailed = true; };
+  let keys = [];
+  try{ const res = await window.storage.list('ex-override:'); if(res && res.keys) keys = res.keys; }catch(e){ failed(); return 0; }
+  // The saved body goal (the profile), as renderWorkout's focus rows read it.
+  let bodyGoal = '';
+  try{ const p = await window.storage.get('user-profile'); bodyGoal = (p && p.value && JSON.parse(p.value).bodyGoal) || ''; }catch(e){}
+  let copied = 0;
+  for(const key of keys){
+    const m = /^ex-override:(.+):(d\d+)$/.exec(key);
+    if(!m) continue;
+    const program = m[1], dayId = m[2];
+    // Every layout of this day (today's and each day-count variant's: one override key serves them all).
+    const layouts = [];
+    const base = programs[program] && programs[program].days && programs[program].days[dayId];
+    if(base) layouts.push(base);
+    for(const v of Object.values((typeof PROGRAM_DAY_COUNT_VARIANTS !== 'undefined' && PROGRAM_DAY_COUNT_VARIANTS[program]) || {})){
+      const d = v && v.days && v.days[dayId];
+      if(d) layouts.push(d);
+    }
+    if(!layouts.some(d => (d.exercises || []).some(e => e.keyByName))) continue;
+    let raw = null;
+    try{ const res = await window.storage.get(key); raw = res && res.value; }catch(e){ failed(); continue; }
+    let ovs = null;
+    try{ ovs = raw ? JSON.parse(raw) : null; }catch(e){ continue; } // unreadable, as getExOverrides reads it: nothing to copy (review)
+    if(!ovs || typeof ovs !== 'object') continue;
+    let own = [];
+    try{ const res = await window.storage.get(`custom-ex:${program}:${dayId}`); const l = res && res.value ? JSON.parse(res.value) : []; own = Array.isArray(l) ? l : []; }catch(e){}
+    const ownNames = new Set(own.filter(c => c && typeof c.name === 'string').map(c => canonicalExerciseName(c.name)));
+    // Where each added row sat under 3.966 (renderWorkout then): after the program rows,
+    // then the body-goal focus rows (none, or as many as today's goal gives), then your own
+    // rows (none, or as many as today), numbered among the added rows it showed (it left
+    // out those a focus row or your own row of the name gave). Review: only there.
+    const at = new Map(); // name -> Set of positions
+    const focusNames = new Set();
+    for(const d of layouts){
+      const ex = d.exercises || [];
+      const builtins = ex.filter(e => !e.keyByName).length;
+      let focus = [];
+      try{ focus = typeof getBodyGoalFocusExercises === 'function' ? getBodyGoalFocusExercises(bodyGoal, program, d) || [] : []; }catch(e){ focus = []; }
+      focus.forEach(f => f && focusNames.add(f.name));
+      const shown = ex.filter(e => e.keyByName && !focus.some(f => f && f.name === e.name) && !ownNames.has(canonicalExerciseName(e.name)));
+      shown.forEach((e, j) => {
+        if(!at.has(e.name)) at.set(e.name, new Set());
+        for(const f of [0, focus.length]) for(let o = 0; o <= own.length; o++) at.get(e.name).add(String(builtins + f + o + j)); // any count of your own rows up to today's (review)
+      });
+    }
+    let changed = false;
+    for(const k of Object.keys(ovs)){
+      const ov = ovs[k];
+      // A removal, a set count or an order (review: an edit is stranded too once a row of your own moves the added row first).
+      if(!ov || typeof ov.name !== 'string' || !(ov.removed === true || ov.sets || typeof ov.order === 'number')) continue;
+      if(!at.has(ov.name) || !at.get(ov.name).has(k)) continue;   // not where that added row sat
+      if(ownNames.has(canonicalExerciseName(ov.name))) continue;  // your own row of that name stands in: its entry
+      if(focusNames.has(ov.name)) continue;                        // a focus row of that name stands in today: its entry (review)
+      const slot = 'f-' + slugifyExerciseName(ov.name);
+      if(ovs[slot]) continue;                                      // already there (a later edit, or a re-run)
+      ovs[slot] = {...ov};
+      changed = true; copied++;
+    }
+    if(changed){
+      try{ const r = await window.storage.set(key, JSON.stringify(ovs)); if(r && r.degraded) failed(); }catch(e){ failed(); }
+    }
+  }
+  return copied;
 }
 async function runMigrations(){
   let version = 0;
@@ -12225,6 +12313,25 @@ async function runMigrations(){
   // v17 (v3.788, BL-126, owner 2026-12-08): Bodyweight's 7-day plan becomes the 6-day plan plus an
   // easy day; the same relocation over its v7 keys, after the v16 move (finishBodyweight7Move), backup first.
   if(version < 17) bodyweight7MovePending = true;
+
+  // v18 (v3.978, BL-224; §4a): BL-214 (v3.967) keys an added row's override (keyByName,
+  // BL-185) by its name slot, f-<slug>, and moves one saved at its position on the row's
+  // next edit. A row REMOVED before then is never shown, so never edited; and an edit is
+  // stranded too if a row of your own moves the added row before you edit it again. So
+  // the entry stayed at a position that moves, and the row came back, or lost its sets.
+  // Here, once, each such entry (a removal, a set count or an order) is COPIED to its name
+  // slot: an entry in ex-override:<program>:<day> named for that day's added row (in any
+  // day-count layout), at a position that row held under 3.966 (after the program rows,
+  // with no focus rows or today's, and up to today's count of your own rows, before it),
+  // when none of your own rows or today's focus rows that day has the name (then it's
+  // that row's) and the name slot is empty. A
+  // same-named entry at that position means the exercise was removed from that day, so
+  // it stays removed wherever it shows. Nothing is deleted or overwritten: the
+  // position entry stays (3.966 still reads it; BL-214 reads the name slot first); a
+  // re-run finds the name slot filled and does nothing; a failed read or write holds the
+  // stamp at 17 (heldSchemaStamp), so the next launch tries again. The editor's Reset and
+  // Undo clear the position copy too (clearStaleAddedRowEntry), so they still work.
+  if(version < 18 && typeof copyAddedRowOverrides === 'function'){ try{ await copyAddedRowOverrides(); }catch(e){ addedRowCopyFailed = true; } }
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -62659,6 +62766,7 @@ async function openExerciseEditor(ex, srcIndex){
     const next = await getExOverrides(activeProgram, activeDay);
     const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
     delete next[k];
+    clearStaleAddedRowEntry(next, ex, srcIndex, k); // v3.978 (BL-224): a reset clears v18's position copy too
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
@@ -62681,6 +62789,7 @@ async function openExerciseEditor(ex, srcIndex){
         // showing for an exercise that is already at its default.
         if(Object.keys(back[k]).length <= 1) delete back[k];
       }
+      clearStaleAddedRowEntry(back, ex, srcIndex, k); // v3.978 (BL-224): so the undo isn't undone by v18's position copy
       await saveExOverrides(activeProgram, activeDay, back);
       renderWorkout();
     });
