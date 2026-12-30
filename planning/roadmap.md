@@ -90,6 +90,32 @@ This is the one order every build run follows. It supersedes the "Requested buil
   - **Folded:** the `HOME_POOL_EXTRAS` additions into BL-126.
   - **Count:** net **+2 ready**, 5 needs-owner.
 
+## Next batch (pre-tester, 2026-12-30)
+
+Project manager, against release-next v3.979. The owner's "Plan the next batch" (2026-12-30). Live is v3.966, release 3 (v3.967–v3.979) ships Fri 1 Jan, and the release testers install is **Tue 5 Jan**. Invites go out Mon 4 Jan, testers install Sat 9 – Sun 10 Jan, and the soft launch runs Mon 11 Jan – Sun 7 Feb (`launch-checklist.md`, owner's answers 2026-12-29).
+
+The builder's ready queue was empty. These are the next builds, in this order, at slots **97z1–97z7** (after 97z, before the gated 99). They're one PR each, stacked (`automation.md` §4a). Specs are in `backlog.md` → "Next batch: before the tester release". None needs the owner: there's no medical or legal claim, no money, nothing outside the app, and no open product choice.
+
+| Order | Slot | ID | What a tester sees | Priority | Stored data |
+|---|---|---|---|---|---|
+| 1 | 97z1 | **BL-225** | A new iPhone Home Screen icon's first screen offers "Bring your log from Safari", one tap to the existing import | P1, for the install weekend | none |
+| 2 | 97z2 | **BL-226** | The install hint and the backup reminders on Today have an Export now button | P1, for the install weekend | none |
+| 3 | 97z3 | **UX-147** | App Health Check has an "Opened as" row (Home Screen app, or a browser tab with a separate log) | P1, for the first reports | none |
+| 4 | 97z4 | **BL-229** | Copy report also carries the Storage and Backup rows | P2 | none |
+| 5 | 97z5 | **BL-228** | App Health Check lists the last few errors on this device, with no personal text, and Copy report includes them | P2 | yes: device-only `diag:errors`, outside backups; Undo-safe yes |
+| 6 | 97z6 | **BL-227** | App Health Check says when the app last updated, and from which version | P2 | yes: device-only `diag:last-version` and `diag:last-update`; Undo-safe yes |
+| 7 | 97z7 | **BL-212** | A damaged profile list offers the profiles still on the device, in place of an empty app | P3 (promoted from needs-owner under §4a) | yes: rewrites the root list and keeps the damaged copy; Undo-safe yes |
+
+- **Timing.** Items 1–3 are the ones worth having in the Tue 5 Jan release. Anything not merged by then goes in the first release during the test. There's no Fri 8 Jan release.
+- **Not picked:**
+  - tester-intake option B, because support@ isn't working yet (O-9);
+  - ENG-5 and ENG-9 to ENG-16, which the owner didn't pick (2026-12-22);
+  - BL-211, a settled rule;
+  - UX-141c, which needs a render;
+  - BL-192b and BL-195b, which need the auditor's wording;
+  - BL-168, owner "Later";
+  - UX-138d, Duo only.
+
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
   - branch protection and deny rules;
@@ -540,6 +566,14 @@ This is the one order every build run follows. It supersedes the "Requested buil
        - 97y17. **UX-146:** harness shoots the Duo's outer screen (461×678); real-device labels *(ready; tooling only)*
      - *Needs the owner's own Go in the builder session, with a backup reminder:* **BL-186** (Pull B's repeated row), **BL-189** (wrong-muscle substitutes), **BL-199** (the second leg curl).
    - *Not slotted until the owner answers:* BL-122 (Dip → push), BL-123 (a `grapple` category), BL-124 (Wall Sit → core), BL-125 (Sprawl → grapple, after BL-123) and BL-126 (the 7-day Bodyweight plan, schema 17). Each gets a slot after 97g when approved.
+   - **Next batch, pre-tester (2026-12-30; see "Next batch (pre-tester, 2026-12-30)" above):** after 97z, ahead of the gated 99.
+     - 97z1. **BL-225:** an iPhone Home Screen copy's first run offers your Safari backup *(ready; no stored data)*
+     - 97z2. **BL-226:** the install hint and the backup reminders export in one tap *(ready; no stored data)*
+     - 97z3. **UX-147:** App Health Check says how the app is open *(ready; no stored data)*
+     - 97z4. **BL-229:** the copied report carries the Storage and Backup rows *(ready, after UX-147; no stored data)*
+     - 97z5. **BL-228:** App Health Check lists the last errors on this device *(ready; a device-only diagnostics key, §4a)*
+     - 97z6. **BL-227:** App Health Check says when the app last updated *(ready; device-only diagnostics keys, §4a)*
+     - 97z7. **BL-212:** a damaged profile list can be rebuilt from the profiles' own data *(ready, promoted 2026-12-30; rewrites the root list and keeps the damaged copy, §4a)*
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.**
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
 99b. **BIZ-33: the trial notices and the trial-end screen** (free program, Plus and free membership, at the same size) *(owner "C", 2026-11-30; after 99a. A run also skips it until the owner records `PLUS_LAUNCH_DATE`, announced at least 30 days earlier.)*

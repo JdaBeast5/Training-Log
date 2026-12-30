@@ -10749,14 +10749,33 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** needs-owner (it changes v3.861's settled rule). Not slotted.
 
-### BL-212: A damaged profile list can be rebuilt from the profiles' own data
-- **Why:** found with BL-176 (2026-12-25). If `trainingLog_user-list` is damaged beyond use, BL-176 keeps the app running, but the picker lists no profiles. Every profile's data is still stored under its own `trainingLog_<id>:` keys, so the person sees an empty app and might create a new profile over it.
-- **Change (to design):** when the list is empty or damaged, find the `trainingLog_<id>:` prefixes in localStorage, read each one's stored profile (`user-profile`, for its name), and offer them in the picker ("Found on this device"). Choosing one writes a repaired list.
-- **Acceptance criteria:** with the list set to `{}` and one profile's data present, the picker offers that profile by name; choosing it opens Today with its exercises; the rewritten list holds it.
-- **Test plan:** Chromium boots with a damaged list and the fixture's data.
-- **Files:** `index.html`, a test.
-- **Stored data:** **yes**: it rewrites the root profile list. This needs the owner's own Go, after a backup reminder.
-- **Status:** needs-owner. Not slotted.
+### BL-212: A damaged profile list can be rebuilt from the profiles' own data — S–M — priority P3, batch order 7 (promoted 2026-12-30)
+- **Why:**
+  - Found with BL-176 (2026-12-25). Suppose `trainingLog_user-list` holds something that isn't a list: `{}`, `null`, `"x"`, or `[null]` with no valid entry. BL-176 (v3.918) keeps the app running: `getUserList` (index.html:12931) returns `[]`.
+  - Then the boot guard drops the active pointer (12976–12979), and the picker opens as a first run with no profiles. Every profile's data is still stored under its own `trainingLog_usr<id>:` keys (`buildNamespacedStorage`, 13082). So the person sees an empty app and may create a new profile beside it, which reads as a lost log, tester-intake's S1.
+  - **Promoted 2026-12-30:** it was `needs-owner` only because it rewrites the root list. `automation.md` §4a (owner, 2026-12-28) now builds saved-data changes under its rules. The design is filled in below, with nothing deleted.
+- **Change:**
+  1. **`findOrphanProfiles()`:** read-only. Only when the raw `user-list` value is present, isn't `'[]'`, and yields no valid entry through `getUserList`: list the distinct `<id>` of every `trainingLog_usr<id>:` key that has a `user-profile` key or at least one `ex:` key. For each, the name is the stored `user-profile`'s `name`, else "Profile from <date>" when the id is a `Date.now()` stamp (`createNewUser`, 13170), else "Profile <id>". A valid `[]` is never treated as damaged, so nothing is offered on a new device or after a deliberate reset.
+  2. **`showUserPicker` (13186):** when `findOrphanProfiles()` returns any, the picker isn't a first run. It shows a "Found on this device" label and one button per profile above the create form, with the divider shown.
+  3. **Choosing one:**
+     - first, copy the raw damaged value to `trainingLog_user-list-damaged`, unless that key already exists;
+     - then `setUserList` with every found profile (so none is left orphaned), in id order;
+     - then `switchToUser(<chosen id>)`.
+- **Acceptance criteria:**
+  1. *(jsdom over the real functions)* `user-list` = `'{}'`, plus `usr1700000000000:user-profile` = `{"name":"Lifter A"}` and `usr1700000000000:ex:strength:d1:0`. Then `findOrphanProfiles()` returns that id with the name "Lifter A", and the picker shows "Found on this device" with a "Lifter A" button, without the `is-first-run` class.
+  2. One real click on it:
+     - `trainingLog_user-list-damaged` = `'{}'`;
+     - `getUserList()` holds `{id:'1700000000000', name:'Lifter A'}`;
+     - `active-user` is that id;
+     - the profile's `ex:` key is byte-identical.
+  3. `user-list` = `'[]'` with the same data: nothing offered (a first run, as today). No `user-list` key and no data: a first run, as today.
+  4. A valid list with one profile: the picker is unchanged (snapshot of its HTML).
+  5. Two orphans, one without a `user-profile`: both are offered; the second is named "Profile from …".
+- **Test plan:** new `test-user-list-rebuild.js` (jsdom, the real `getUserList`, `setUserList`, `findOrphanProfiles`, `showUserPicker` and the click handler, with `location.reload` stubbed). Its first case loads a store as v3.979 leaves it and checks every existing key reads the same afterwards (§4a). **Sabotage:** skip the `-damaged` copy, and criterion 2 fails. Then let `'[]'` count as damaged, and criterion 3 fails.
+- **Files:** `index.html` (`getUserList` 12931, a new `findOrphanProfiles` beside it, `showUserPicker` 13186, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-user-list-rebuild.js`.
+- **Risk:** medium-low. It only runs on a damaged list. Guards: `test-user-list-shape.js` (BL-176), `test-first-launch.js`, `test-store-app-bring-data.js`.
+- **Stored data:** **yes.** It writes the root `user-list`, and keeps the damaged value under `trainingLog_user-list-damaged`. It never deletes a key. The PR opens with "Changes saved data: if the profile list on a device is damaged, the app offers the profiles it finds and rewrites the list, keeping the damaged copy." Undo-safe: **yes**, because older builds read the repaired list as an ordinary list.
+- **Status:** ready (promoted 2026-12-30 under `automation.md` §4a). Was: needs-owner, "rewrites the root profile list".
 
 
 ## Foldables: the owner's device findings (2026-12-25, against v3.923)
@@ -11375,3 +11394,160 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
   - `--duo-closed` runs deterministically twice.
   - The README lists the sizes with their source: device readout, inferred, or stress.
 - **Depends:** none. **Render first:** no. **Status:** ready. No app code, no stored data.
+
+## Next batch: before the tester release (project manager, 2026-12-30, against release-next v3.979)
+
+**Why this batch.** Live is v3.966, release 3 (v3.967–v3.979) ships Fri 1 Jan, and the release testers install is Tue 5 Jan. Invites go out Mon 4 Jan, testers install Sat 9 – Sun 10 Jan, and the soft launch runs Mon 11 Jan – Sun 7 Feb (owner's answers, 2026-12-29, `launch-checklist.md`). The builder's ready queue is empty. These seven items are the app-side friction a tester meets first:
+- **The install weekend** (`soft-launch.md` §3.2, §10.3; `release-device-pass.md` I-7 to I-13). On iPhone the Safari tab and the Home Screen icon keep separate logs, so anyone who logs a set before installing has to export, add the icon and import there.
+- **The report loop** (`tester-intake.md` §1, §2 and §4 options C and D). Testers send a Health Check screenshot or a copied report. Today neither one says how the app is open, when it last updated, or whether anything has thrown.
+
+The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if the builder gets to them; items 4–7 can ship in the first release during the test.
+
+**Rules for the whole batch.**
+- Each item is one version, one PR and one test, stacked as in `automation.md` §4a.
+- Line numbers are from release-next v3.979. Re-grep every one before editing.
+- Nothing here is a medical or legal claim, costs money, or depends on anything outside the app.
+- **Stored data:** BL-227 and BL-228 add device-only diagnostics keys, kept outside `window.storage` like `diag:viewport-seen` (v3.938), so a backup never carries them. BL-212 rewrites the root profile list, but only from a value that can't be read as a list, and it keeps the damaged value. All three are built under §4a's saved-data rules (the PR opens with "Changes saved data:"). Each card gives its Undo-safe answer. Nothing bumps `SCHEMA_VERSION`.
+- **Not picked, and why:**
+  - tester-intake option B (Email this report): it waits for support@ to work (O-9, outside the app);
+  - ENG-5 and ENG-9 to ENG-16: the owner didn't pick them (2026-12-22);
+  - BL-211: it changes v3.861's settled rule;
+  - UX-141c: it needs a render;
+  - BL-192b and BL-195b: they need the auditor's wording;
+  - BL-168: owner "Later";
+  - UX-138d: ready, but it only affects the Duo; it stays where it is.
+
+### BL-225: An iPhone Home Screen copy's first run offers your Safari backup — S — priority P1, batch order 1
+- **Why:** on iPhone and iPad, the Home Screen copy keeps its own storage, so a new icon opens empty. The install hint (`getInstallHintInsight`, index.html:18596, owner 2026-11-23) already tells a Safari user to export first and import in the new copy. But the import is four levels deep: create a profile, skip or finish the quick start, then Settings → Data & maintenance → Backup & restore → Import backup. That's release-device-pass I-12, and testers do it on the install weekend (9–10 Jan). BL-171 (v3.903, index.html:13293–13333) already offers exactly this on the quick start's first step, but only in the store app (`isStoreApp()`).
+- **Change:** offer the same "bring your data" choice when `runningInstalled() && isAppleTouchDevice()` (18590, 18578) and it isn't the store app. Labels:
+  - title: "Bring your log from Safari";
+  - sub-line: "In Safari: Settings, Export my data. Then choose the file here."
+
+  The store app keeps its own labels. Make one small helper, `bringDataSource()`, returning `'store' | 'homescreen' | null`. It picks the labels, and BL-171's existing block runs for both values, with its no-history guard, status mirror and choice lock. Don't make a second copy of that block. Android installs share Chrome's storage, so they don't get the choice (same reasoning as the install hint).
+- **Acceptance criteria:**
+  1. *(jsdom)* Real `renderQuickStartStep(0)`:
+     - with `navigator.standalone === true` and an iPhone user agent, the first step has `#quickStartBringData` once, with the Safari labels;
+     - in a Safari tab (not standalone), on Android standalone and on desktop, it doesn't;
+     - in the store app it still has BL-171's labels.
+  2. With `activity-dates` holding one date, or imported history present, the choice isn't offered (BL-171's guard, now for both sources).
+  3. *(Playwright, extending BL-171's case)* A tap opens `#importDataInput`'s picker and stores nothing. A chosen non-JSON file shows the existing import's "valid JSON" message on this screen.
+- **Test plan:** extend `test-store-app-bring-data.js` with the Home Screen cases. **Sabotage:** restore the `isStoreApp()`-only condition; criterion 1's standalone case fails. Visual: harness contact sheet of the first-run quick start at 402×874 in standalone mode (CLAUDE.md, visual changes).
+- **Files:** `index.html` (`renderQuickStartStep` 13276 and the BL-171 block 13293–13333, `APP_VERSION` 8953, `WHATS_NEW` 8977), `sw.js`, `test-store-app-bring-data.js`.
+- **Risk:** low. The import itself is unchanged. Guards: `test-store-app-bring-data.js`, `test-store-app-mode.js`, `test-first-launch.js`, `test-install-hint.js`.
+- **Stored data:** none new (the existing import, unchanged). Undo-safe: yes.
+- **Status:** ready.
+
+### BL-226: The install hint and the backup reminders export in one tap — S — priority P1, batch order 2
+- **Why:**
+  - The install hint and both backup reminders say "Export My Data in your profile". Export lives in the profile card, reached through Settings → Data & maintenance → Backup & restore your data (index.html:7398, 8574). None of these rows has a button.
+  - The tester guide asks for a backup every Sunday (`soft-launch.md` §3.2, step 3).
+  - The install flow starts with an export (release-device-pass I-7, I-10).
+  - The "Storage is full" banner already has an Export now button that clicks `#exportDataBtn` (18453–18457), so the pattern exists.
+- **Change:**
+  - Make one shared function, `startBackupExport()`, that clicks the real `#exportDataBtn`. The storage banner's handler calls it in place of its inline copy.
+  - Append an "Export now" button (`data-backup-export`) to `getInstallHintInsight` (18596) and to both texts of `getBackupReminderInsight` (18540).
+  - `renderTodayInsights` (19148) wires the button the way it wires `data-install-hint-hide`: `stopPropagation`, then call `startBackupExport()`.
+  - The export handler, right after it writes `last-backup` (index.html:47016), calls `renderTodayInsights()` (guarded with `typeof`). The reminder then goes whichever button started the backup. Don't add a timer.
+  - The lead summary strips the button, as it strips Hide (19215).
+  - The row texts are unchanged, so release-device-pass I-10's quoted text still holds.
+- **Acceptance criteria:**
+  1. *(jsdom)* With the install hint showing, the row has one Export now button. One real click calls the `#exportDataBtn` click handler once (stub) and doesn't swipe or hide the row.
+  2. Both backup reminder texts ("Nothing here is backed up yet", and "N sessions since your last backup") carry the button. Their words are unchanged.
+  3. The real export handler, once it has written `last-backup` = today (download stubbed), calls `renderTodayInsights` once, and that render shows no backup reminder.
+  4. The Priorities summary line holds no "Export now" text.
+  5. The storage banner's Export now still clicks `#exportDataBtn` once, through the shared function (one call site each; count real invocations).
+- **Test plan:** extend `test-backup-reminder.js` (criteria 2–3) and `test-install-hint.js` (criteria 1 and 4); `test-app-banners.js` guards criterion 5. **Sabotage:** drop the button's handler; criterion 1's click count is 0. Visual: contact sheet of Today's notes with the install hint open, at 402×874.
+- **Files:** `index.html` (`getInstallHintInsight` 18596, `getBackupReminderInsight` 18540, the storage banner 18453, `renderTodayInsights` 19148, the export handler 46947–47020, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-backup-reminder.js`, `test-install-hint.js`.
+- **Risk:** low. The row HTML changes, so text pins in `test-today-priorities.js` and `test-backup-reminder.js` may need re-pinning to the unchanged words (§4a allows that). Guards: those plus `test-app-banners.js`.
+- **Stored data:** none (`last-backup` is written by the existing export, as today). Undo-safe: yes.
+- **Status:** ready.
+
+### UX-147: App Health Check says how the app is open — S — priority P1, batch order 3
+- **Why:** tester-intake §2's second check before carding is "iPhone in browser mode: ask whether they normally use the icon", because the icon and a Safari tab keep separate logs. The copied report (BL-219) has an "Install mode" line, but the Health Check screen has no such row (`runDiagnostics` 62497 draws Build freshness, Service worker, Manifest, Storage, Backup, First month, Cold start and Screen). Most testers will send a screenshot, not a copied report (tester-intake §1).
+- **Change:**
+  - Add an "Opened as" row after Service worker, from one new function, `describeInstallMode()`:
+    - store app: "Store app";
+    - Home Screen copy: "Home Screen app";
+    - Safari or another browser tab on iPhone or iPad: a warning, "Browser tab. The Home Screen icon keeps a separate log from this tab.";
+    - otherwise: "Browser tab".
+  - `diagReportText` (62466) reads its "Install mode:" line from the same result through `diagDetail`, in place of its own three-way expression. One source, so the row and the report can't disagree (BL-219 criterion 1).
+- **Acceptance criteria:**
+  1. *(jsdom, real `runDiagnostics`)* Each of the four cases draws an "Opened as" row with its text. The iPhone tab case is `diag-warn`; the others are `diag-good`.
+  2. The copied report's "Install mode:" line equals the row's text in each case.
+  3. Row order: Build freshness, Service worker, Opened as, then the rest unchanged.
+- **Test plan:** extend `test-diag-copy-report.js` (it already drives the real `runDiagnostics` with stubbed checks). **Sabotage:** keep the report's old inline expression; criterion 2 fails for the iPhone tab case. Visual: contact sheet of App Health Check after Run check, at 402×874.
+- **Files:** `index.html` (`runDiagnostics` 62497, `diagReportText` 62466, a new `describeInstallMode` beside them, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-copy-report.js`.
+- **Risk:** low. The report's "Install mode:" wording changes from `browser` / `Home Screen app` / `store app` to the row's text, so re-pin `test-diag-copy-report.js`. `release-device-pass.md` doesn't quote that line. Guards: `test-diag-copy-report.js`, `test-diagnostics-screen.js`, `test-store-app-mode.js`.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready.
+
+### BL-229: The copied report carries the Storage and Backup rows — S — priority P2, batch order 4
+- **Why:**
+  - Two of tester-intake's S1 stop-ship causes are a backup that won't restore and lost logs. The rows that bear on them are Storage (storage full, IndexedDB unavailable, eviction protection) and Backup (the last backup's age). Both are on the Health Check screen, but BL-219's copied block leaves them out.
+  - Neither row holds a name, logs or body data. Storage shows MB used and a percentage. Backup shows "Last backup N days ago" (`describeBackupAge`, 62060).
+- **Change:** `diagReportText` takes `storage` and `backup` too, and adds `Storage: <diagDetail(storage)>` and `Backup: <diagDetail(backup)>` after `Service worker:` (after `Install mode:` once UX-147 is in). `runDiagnostics` passes the results it already has. First month and Cold start stay off the block, as in BL-219.
+- **Acceptance criteria:**
+  1. *(jsdom, real `runDiagnostics` and a stubbed clipboard)* The copied block has a Storage line and a Backup line, each equal to its row's text.
+  2. BL-219's criterion 2 still holds: no profile name, API key, set, weight or measurement, with all of them present.
+  3. With no backup ever taken, the Backup line reads "No backup has ever been taken on this device. …", the row's own text.
+- **Test plan:** extend `test-diag-copy-report.js`. **Sabotage:** drop the Backup line; criteria 1 and 3 fail.
+- **Files:** `index.html` (`diagReportText` 62466, `runDiagnostics` 62497, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-copy-report.js`.
+- **Risk:** low. Guards: `test-diag-copy-report.js`, `test-backup-reminder.js`.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready (after UX-147, so they don't conflict on the same lines).
+
+### BL-228: App Health Check lists the last errors on this device (tester intake, option D) — S–M — priority P2, batch order 5
+- **Why:**
+  - Tester-intake S1 includes "a crash or blank screen" on first run, logging, import, own routine, finishing a session or backup and restore.
+  - The app has no global error handler: there's no `window` `error` or `unhandledrejection` listener in index.html (checked on v3.979). So a tester can only say "it froze".
+  - There are no analytics and nothing is sent (`soft-launch.md` §2.3). The answer is a local note the tester can screenshot or copy, kept like `diag:viewport-seen` (62164).
+- **Change:**
+  1. **A new small inline `<script>`** just before the launch script (6662). It's the earliest code on the page, so a syntax error in the main script is caught too. It defines `recordAppError(message, source, line, col)` and adds `window` `error` and `unhandledrejection` listeners that call it. It never calls `preventDefault`, so the browser's own handling is unchanged.
+  2. **One entry per error,** `{at: ISO time, v: APP_VERSION or 'boot', msg, where}`:
+     - `msg`: the message with any quoted text (`"…"`, `'…'`, `` `…` ``) replaced by `"…"`, cut to 140 characters. JSON errors can quote stored text, which could be body data.
+     - `where`: the file's base name plus line and column, for example `index.html:1234:5`.
+  3. **Kept in raw `localStorage` under `diag:errors`,** outside `window.storage`, so backups never carry it and a restore leaves it alone:
+     - at most 5 entries, the newest last;
+     - the same `msg` and `where` as the newest entry adds to its `count` instead of a new entry, and the count stops at 99, so a loop can't keep writing;
+     - a write that fails is ignored.
+  4. **A "Recent errors" row** after Cold start:
+     - none: "None recorded on this device.";
+     - the newest from this version: a warning, "<n> recorded; newest <time> on v<x>: <msg> (<where>)";
+     - only older versions: a plain detail, "None on v<current>; last on v<x>, <date>".
+  5. **The copied report** adds a `Recent errors:` line, then one indented line per entry.
+- **Acceptance criteria:**
+  1. *(jsdom, the real new script's source)* Dispatch an `ErrorEvent` with message `Unexpected token 'a', "172 lb Fixture" is not valid JSON`: `diag:errors` has one entry, whose `msg` contains neither `172 lb` nor `Fixture`, and whose `v` is the stubbed `APP_VERSION`.
+  2. An `unhandledrejection` with `new Error('x')` adds an entry. Seven distinct errors keep the newest 5. The same error three times is one entry with `count` 3.
+  3. `localStorage.setItem` throwing doesn't throw out of the listener.
+  4. *(real `runDiagnostics`)* The three row states read as specified. The copied block lists the entries.
+  5. A real export (the `#exportDataBtn` handler, driven as `test-backup-excludes-keys.js` drives it) doesn't contain `diag:errors`.
+- **Test plan:** new `test-diag-recent-errors.js`. **Sabotage:** remove the quoted-text scrub; criterion 1 fails on `Fixture`. Then remove the de-duplication; criterion 2's count fails.
+- **Files:** `index.html` (a new inline script before 6662, `runDiagnostics` 62497, `diagReportText` 62466, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-recent-errors.js`.
+- **Risk:** medium-low. The listener runs on every page error, so it must never throw (criterion 3). Guards: `test-walkthrough.js` (the robot walk-through still passes), `test-diag-copy-report.js`, `test-viewport-seen.js`, `test-boot-performance.js`.
+- **Stored data:** **yes.** A new device-only key, `diag:errors`, outside backups. It holds no user data (criterion 1). The PR opens with "Changes saved data: the app keeps a note of its last five errors on this device, outside your backups." Undo-safe: **yes**, because no `SCHEMA_VERSION` bump and no existing key changes shape; an older build ignores the key.
+- **Status:** ready.
+
+### BL-227: App Health Check says when the app last updated (tester intake, option C) — S — priority P2, batch order 6
+- **Why:** the bug template asks "Started after an update: yes / no / not sure" (tester-intake §2), and testers mostly won't know. Nothing on the device records an update:
+  - `whats-new-last-seen` is per profile, overwritten on each boot (43776–43811), and has no date;
+  - the "Updated to" banner (43743) shows only after Reload now.
+- **Change:**
+  - At boot, `recordVersionSeen()` compares the raw `localStorage` key `diag:last-version` with `APP_VERSION`:
+    - missing: store the current version, and no update is recorded;
+    - different: write `diag:last-update` = `{from, to: APP_VERSION, at: ISO time}`, then store the new version.
+  - Both keys sit outside `window.storage`, as `diag:viewport-seen` does, so they're per device, not per profile.
+  - A "Last update" row after Build freshness: "v<from> → v<to>, <Mon D, h:mm>", or "No update since this copy first opened". When `to` sorts below `from` (`compareVersions`, as after a quick undo, `automation.md` §4b), it adds "(an earlier version)".
+  - The copied report adds `Last update: <the row's text>`.
+- **Acceptance criteria:**
+  1. *(jsdom)* With no keys: one call stores `diag:last-version` = APP_VERSION and no `diag:last-update`. The row says "No update since this copy first opened".
+  2. With `diag:last-version` = '3.979' and APP_VERSION '3.990': the record is `{from:'3.979', to:'3.990'}` with an ISO time, and the row starts "v3.979 → v3.990". A second boot on 3.990 changes nothing.
+  3. From '3.990' to '3.989.1': the row says "(an earlier version)".
+  4. The copied report's line equals the row's text. A real export doesn't contain either key.
+- **Test plan:** new `test-diag-last-update.js`. **Sabotage:** write `diag:last-update` on first boot too; criterion 1 fails.
+- **Files:** `index.html` (a new `recordVersionSeen` beside `VIEWPORT_SEEN_KEY` 62164, its boot call, `runDiagnostics` 62497, `diagReportText` 62466, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-last-update.js`.
+- **Risk:** low. Guards: `test-diag-copy-report.js`, `test-whats-new.js`, `test-whats-new-bundle.js` (`whats-new-last-seen` is untouched), `test-backup-excludes-keys.js`.
+- **Stored data:** **yes.** Two new device-only keys, outside backups. The PR opens with "Changes saved data: the app notes on this device which version it last ran, to show when it last updated." Undo-safe: **yes**, because no schema bump and no shape change, and an older build ignores the keys.
+- **Status:** ready.
+
+### Batch order 7: BL-212 (promoted in place)
+- BL-212, "A damaged profile list can be rebuilt from the profiles' own data", is the seventh item. Its card, now `ready` with a full spec, stays where it was under "Review fixes, 2026-12-24", so its ID and links don't move.
