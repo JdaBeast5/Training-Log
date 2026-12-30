@@ -118,6 +118,26 @@ test('BL-231 sabotage: with failed() on every throw, criterion 2 fails (the stam
   assert.notDeepStrictEqual(r, {n: 1, failed: false});
 });
 
+// BL-234 (2026-12-30): the copy walks the flat day-count layouts only. The style programs'
+// layouts (style → count) and style tables have no added (keyByName) rows, so none is
+// missed. If this fails, a style program gained one: walk those layouts in the copy too.
+test('BL-234 pin: no style program layout or style table has a keyByName row', async assert => {
+  const r = await scenario({}, `
+    ${extractConst(SRC, 'DAYS_PER_WEEK_STYLE_CONTAINERS')}
+    ${['COMBAT_STYLES', 'CYCLING_STYLES', 'WATERSPORTS_STYLES', 'YOGA_STYLES'].map(c => extractConst(SRC, c)).join('\n')}
+    const hits = [], tables = {combat: COMBAT_STYLES, cycling: CYCLING_STYLES, watersports: WATERSPORTS_STYLES, yoga: YOGA_STYLES};
+    const scan = (label, days) => { for(const [d, day] of Object.entries(days || {})) for(const e of (day && day.exercises) || []) if(e.keyByName) hits.push(label + ' ' + d + ' ' + e.name); };
+    for(const prog of DAYS_PER_WEEK_STYLE_CONTAINERS){
+      for(const [style, counts] of Object.entries(PROGRAM_DAY_COUNT_VARIANTS[prog] || {})) for(const [n, lay] of Object.entries(counts || {})) scan(prog + '/' + style + '/' + n, lay && lay.days);
+      for(const [style, t] of Object.entries(tables[prog] || {})) scan(prog + '/' + style, t && t.days);
+    }
+    const flat = Object.values(PROGRAM_DAY_COUNT_VARIANTS).some(v => Object.values(v).some(l => l && l.days && Object.values(l.days).some(d => (d.exercises || []).some(e => e.keyByName))));
+    __capture.push({containers: DAYS_PER_WEEK_STYLE_CONTAINERS.length, hits, flat});`);
+  assert.strictEqual(r.containers, 4, 'anchor: four style programs');
+  assert.ok(r.flat, 'anchor: the flat layouts do have keyByName rows (the scan works)');
+  assert.deepStrictEqual(r.hits, []);
+});
+
 test('review fixes: an edit is not copied; a removal away from the added row\'s position is not; a failed write is flagged for a retry', async assert => {
   // Review 3: an edit is copied too (a row of your own would strand it before the next edit).
   const edit = await scenario({'ex-override:bodybuilding:d1': JSON.stringify({'4': {name: 'Lateral Raise', sets: '4×12'}})},
