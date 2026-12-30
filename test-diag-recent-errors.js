@@ -86,6 +86,17 @@ test('review: quoted JSON with quotes inside leaves no stored text between pairs
   assert.strictEqual(b.msg, 'SyntaxError: JSON.parse: bad "…" here');
 });
 
+test('review: an error while the main script is still before its const APP_VERSION (the temporal dead zone) is recorded, as "boot"', assert => {
+  const p = page({appVersion: null});
+  const el = p.w.document.createElement('script');
+  el.textContent = `undefinedCallBeforeVersion(); const APP_VERSION = '3.984';`;
+  p.w.document.body.appendChild(el);
+  const list = p.stored();
+  assert.ok(list && list.length === 1, 'recorded: ' + JSON.stringify(list));
+  assert.strictEqual(list[0].v, 'boot');
+  assert.match(list[0].msg, /undefinedCallBeforeVersion/);
+});
+
 test('criterion 2: an unhandled rejection adds an entry; seven distinct keep the newest 5; the same error three times is one entry, count 3; the count stops at 99 and stops writing', assert => {
   const {w, stored} = page();
   reject(w, new w.Error('x'));
@@ -223,6 +234,9 @@ test('criterion 4: the row\'s three states, after Cold start; the copied block l
   ]);
   assert.match(lines[at + 3], /^OS and browser: /);
 
+  const boot = await diagnose([{at: '2026-12-30T14:05:00.000Z', v: 'boot', msg: 'x is not defined', where: 'index.html:9000:1', count: 1}]);
+  assert.strictEqual(boot.state, 'warn', 'review: a boot error reads as this build\'s');
+  assert.strictEqual(boot.text, `1 recorded; newest ${n.date} ${n.time} on vboot: x is not defined (index.html:9000:1)`);
   const older = await diagnose(seed.slice(0, 1));
   assert.strictEqual(older.state, 'good');
   assert.strictEqual(older.text, `None on v3.984; last on v3.983, ${o.date}`);
