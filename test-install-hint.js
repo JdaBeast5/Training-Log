@@ -29,7 +29,7 @@ const IPADOS = {userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Appl
 const MAC = {...IPADOS, maxTouchPoints: 0};
 const ANDROID = {userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', platform: 'Linux armv8l', maxTouchPoints: 5};
 function page({stored = {}, env = {}, withRender = false, summary = false} = {}){
-  const dom = new JSDOM(`<!DOCTYPE html><body>${summary ? '<span id="prioritiesSummaryText"></span>' : ''}<div class="card" id="todayInsightsCard" style="display:none"><div id="todayInsightsList"></div></div></body>`, {runScripts: 'dangerously', url: 'https://platestep.test/'});
+  const dom = new JSDOM(`<!DOCTYPE html><body>${summary ? '<span id="prioritiesSummaryText"></span>' : ''}<button id="exportDataBtn">Export my data</button><div class="card" id="todayInsightsCard" style="display:none"><div id="todayInsightsList"></div></div></body>`, {runScripts: 'dangerously', url: 'https://platestep.test/'});
   const w = dom.window;
   w.matchMedia = q => ({matches: q === '(display-mode: standalone)' ? !!env.standalone : false, media: q, addEventListener(){}, removeEventListener(){}});
   if(env.iosStandalone) Object.defineProperty(w.navigator, 'standalone', {value: true, configurable: true});
@@ -43,14 +43,17 @@ function page({stored = {}, env = {}, withRender = false, summary = false} = {})
     `function bumpExCorpusGen(){} function bumpFoodLogGen(){} function bumpWaterGen(){} function bumpWorkoutGen(){}
      function clearStorageSpill(){} function isQuotaError(){ return false; } function noteStorageDegraded(){}
      function showUndoToast(msg, fn){ window.__toast = msg; window.__undo = fn; }
+     window.__exportClicks = 0;
      ${Object.entries(stored).map(([k, v]) => `localStorage.setItem('trainingLog_usr1:' + ${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n')}`,
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),
     extractConst(src, 'INSTALL_HINT_DISMISSED_KEY'),
     ...['getMilestone', 'isStoreApp' /* v3.900 (BL-170) */, 'runningInstalled', 'isAppleTouchDevice', 'getInstallHintInsight'].map(f => extractFunction(src, f)),
     ...(withRender ? [others, extractFunction(src, 'getTodayKey'), extractConst(src, 'COLLAPSIBLE_LIST_BATCH_SIZE'),
       ...['getHiddenPriorities', 'setHiddenPriorities', 'buildSwipeItem', 'makeSwipeable', 'renderCollapsibleList'].map(f => extractFunction(src, f)), renderSrc] : []),
+    extractFunction(src, 'startBackupExport'),
     `window.storage = buildNamespacedStorage('1');
      window.getInstallHintInsight = getInstallHintInsight;
+     document.getElementById('exportDataBtn').addEventListener('click', ()=>{ window.__exportClicks++; });
      ${withRender ? 'window.renderTodayInsights = renderTodayInsights;' : ''}`].join('\n\n');
   w.document.body.appendChild(el);
   return w;
@@ -63,7 +66,7 @@ test('criterion 1: in Safari on an iPhone, first set logged, not dismissed: the 
   const html = await page({stored: FIRST_SET}).getInstallHintInsight();
   assert.ok(html, 'a row');
   const d = new JSDOM(`<div>${html}</div>`).window.document;
-  assert.strictEqual(d.body.textContent.replace(/\s+/g, ' ').replace(/Hide$/, '').trim(), 'Install it: Export My Data in your profile first, then Share → Add to Home Screen and import the file there. It keeps your log safer and opens full screen.');
+  assert.strictEqual(d.body.textContent.replace(/\s+/g, ' ').replace(/Export nowHide$/, '').trim(), 'Install it: Export My Data in your profile first, then Share → Add to Home Screen and import the file there. It keeps your log safer and opens full screen.');
   assert.strictEqual(d.querySelectorAll('button[data-install-hint-hide]').length, 1);
 });
 
@@ -109,6 +112,37 @@ test('criterion 3, REAL renderTodayInsights: Hide removes the row, stores the fl
   await w.__undo();
   assert.deepStrictEqual(rowIds(w), ['installHint'], 'Undo brings it back');
   assert.strictEqual(w.localStorage.getItem('trainingLog_usr1:install-hint-dismissed'), null);
+});
+
+// v3.981 (BL-226): Export now on the install hint.
+test('BL-226 criterion 1, REAL renderTodayInsights: the install hint has one Export now button; one click runs the export handler once and the row stays', async (assert)=>{
+  const w = page({stored: FIRST_SET, withRender: true, summary: true});
+  await w.renderTodayInsights();
+  assert.deepStrictEqual(rowIds(w), ['installHint']);
+  const btns = w.document.querySelectorAll('#todayInsightsList [data-backup-export]');
+  assert.strictEqual(btns.length, 1, 'one button');
+  assert.strictEqual(btns[0].textContent, 'Export now');
+  let bubbled = 0;
+  w.document.getElementById('todayInsightsList').addEventListener('click', ()=> bubbled++);
+  btns[0].click();
+  await new Promise(r => setTimeout(r, 50));
+  assert.strictEqual(w.__exportClicks, 1, 'the #exportDataBtn handler ran once');
+  assert.strictEqual(bubbled, 0, 'the click stops at the button (no row tap or swipe)');
+  assert.deepStrictEqual(rowIds(w), ['installHint'], 'the row stays');
+  assert.ok(btns[0].disabled && btns[0].textContent === 'Exporting…', 'review fix: the button shows the export is running and takes no second tap');
+  btns[0].click();
+  await new Promise(r => setTimeout(r, 20));
+  assert.strictEqual(w.__exportClicks, 1, 'a second tap starts nothing');
+  assert.strictEqual(w.localStorage.getItem('trainingLog_usr1:install-hint-dismissed'), null, 'not hidden');
+  assert.strictEqual(w.__toast, undefined, 'no Hide toast');
+});
+
+test('BL-226 criterion 4: the Priorities summary line holds no "Export now"', async (assert)=>{
+  const w = page({stored: FIRST_SET, withRender: true, summary: true});
+  await w.renderTodayInsights();
+  const t = w.document.getElementById('prioritiesSummaryText').textContent;
+  assert.ok(t.startsWith('1 note · Install it:'), 'anchor: the summary was written');
+  assert.ok(!/Export now/.test(t), t);
 });
 
 test('REAL source: the row sits just above backup in the Priorities order', (assert)=>{

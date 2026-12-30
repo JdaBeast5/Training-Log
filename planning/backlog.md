@@ -11224,6 +11224,18 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the copy writes a marker): §4a; it only runs where v18 has not yet run, or reads the marker when present.
 - **Status:** ready (low priority; the two cases need a goal change between the two rows).
 
+### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S
+- **Why:** in `copyAddedRowOverrides`, a failed read of `custom-ex:<program>:<day>` or of `user-profile` is swallowed, so the day counts as having no own rows (or no body goal). The copy can then place an added row at the wrong position and copy an own row's sets or removal onto `f-<slug>`. The stamp still moves to 18, so nothing retries. The ex-override read already calls `failed()`.
+- **Careful:** a key that was never written also throws ("not found") in `window.storage`, and most days have no custom rows. So a plain `failed()` in that catch would hold the stamp at 17 for nearly everyone. Only a read error that isn't "not found" should call `failed()` and skip the day.
+- **Change:** in both catches, treat "not found" as empty (as now), and anything else as `failed(); continue;` (for the profile read, `failed(); return 0;`).
+- **Acceptance criteria:**
+  1. *(sandbox)* A custom-ex read that throws a non-"not found" error copies nothing for that day and holds the stamp at 17. The next run, with the read working, copies as BL-224 does.
+  2. A day with no custom-ex key (it throws "not found") still copies, and the stamp moves to 18.
+  3. The same two cases hold for `user-profile`.
+- **Test plan:** extend `test-added-row-override-copy.js`. Sabotage: `failed()` on every throw, and criterion 2 fails.
+- **Stored data:** yes (the migration's writes and its stamp): §4a. Undo-safe: yes (no shape changes).
+- **Status:** ready (low priority: it needs a storage read failure during the one v18 run).
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.

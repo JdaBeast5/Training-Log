@@ -26,7 +26,7 @@ function insight({dates = [], lastBackup = null} = {}){
      ${dates.length ? `localStorage.setItem(__pre + 'activity-dates', ${JSON.stringify(JSON.stringify(dates))});` : ''}
      ${lastBackup ? `localStorage.setItem(__pre + 'last-backup', ${JSON.stringify(lastBackup)});` : ''}`,
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),
-    extractConst(src, 'BACKUP_NUDGE_FIRST'), extractConst(src, 'BACKUP_NUDGE_REPEAT'),
+    extractConst(src, 'BACKUP_NUDGE_FIRST'), extractConst(src, 'BACKUP_NUDGE_REPEAT'), extractConst(src, 'BACKUP_EXPORT_BUTTON'),
     ...['parseDateKey', 'formatDate', 'fmtDayLabel', 'getBackupReminderInsight'].map(f => extractFunction(src, f)),
     `window.storage = buildNamespacedStorage('1');
      window.__go = getBackupReminderInsight();`].join('\n\n');
@@ -58,6 +58,99 @@ test('criterion 3: after a backup, 19 later dates: nothing; 20: the repeat text,
 test('the constants: the first nudge at 3, the repeat still 20', (assert)=>{
   assert.match(extractConst(src, 'BACKUP_NUDGE_FIRST'), /=\s*3;/);
   assert.match(extractConst(src, 'BACKUP_NUDGE_REPEAT'), /=\s*20;/);
+});
+
+// v3.981 (BL-226): both reminder texts carry one Export now button; the words
+// before it are unchanged.
+const textOf = html => new JSDOM(`<div>${html}</div>`).window.document.body;
+test('BL-226 criterion 2: both reminder texts carry one Export now button; their words are unchanged', async (assert)=>{
+  const first = textOf(await insight({dates: days(3)}));
+  assert.strictEqual(first.querySelectorAll('button[data-backup-export]').length, 1, 'first reminder: one button');
+  assert.strictEqual(first.querySelector('button[data-backup-export]').textContent, 'Export now');
+  first.querySelector('.year-recap-actions').remove();
+  assert.strictEqual(first.textContent, 'Nothing here is backed up yet. 3 sessions logged, and all of it lives only in this browser on this device — clearing site data or losing the phone would take it with them. Export My Data in your profile writes a JSON file you can keep anywhere.');
+  const before = days(5, '2026-09-01'), after = days(20, '2026-10-01');
+  const repeat = textOf(await insight({dates: before.concat(after), lastBackup: '2026-09-30'}));
+  assert.strictEqual(repeat.querySelectorAll('button[data-backup-export]').length, 1, 'repeat reminder: one button');
+  repeat.querySelector('.year-recap-actions').remove();
+  assert.match(repeat.textContent, /^20 sessions since your last backup \([^)]+\)\. Worth running Export My Data in your profile again — it takes a second and it is the only copy that isn't in this browser\.$/);
+});
+
+// Criterion 3: the REAL export handler (download stubbed at Blob / URL), over
+// the real storage, then the real reminder.
+function exportHandlerBody(){
+  const start = "document.getElementById('exportDataBtn').addEventListener('click', async ()=>{";
+  const i = src.indexOf(start);
+  assert1(src.indexOf(start, i + 1) === -1, 'one export handler');
+  const e = src.indexOf('\n});', i);
+  return src.slice(i + start.length, e);
+}
+function assert1(ok, msg){ if(!ok) throw new Error(msg); }
+test('BL-226 criterion 3: the real export handler writes last-backup = today, calls renderTodayInsights once, and that render shows no backup reminder', async (assert)=>{
+  const dom = new JSDOM('<!DOCTYPE html><body><button id="exportDataBtn">Export my data</button></body>', {runScripts: 'dangerously', url: 'https://platestep.test/'});
+  const w = dom.window;
+  const el = w.document.createElement('script');
+  el.textContent = [
+    `function bumpExCorpusGen(){} function bumpFoodLogGen(){} function bumpWaterGen(){} function bumpWorkoutGen(){}
+     function clearStorageSpill(){} function isQuotaError(){ return false; } function noteStorageDegraded(){}
+     localStorage.setItem('trainingLog_usr1:activity-dates', ${JSON.stringify(JSON.stringify(days(4)))});
+     var APP_VERSION = '9.999', SCHEMA_VERSION = 18, APP_NAME = 'Platestep', userProfile = {name: 'Jordan'};
+     async function getPhotoIndex(){ return []; }
+     URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
+     HTMLAnchorElement.prototype.click = function(){ window.__downloads = (window.__downloads || 0) + 1; };
+     window.__renders = []; 
+     async function renderTodayInsights(){ window.__renders.push(getBackupReminderInsight()); }`,
+    extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),
+    extractConst(src, 'BACKUP_NUDGE_FIRST'), extractConst(src, 'BACKUP_NUDGE_REPEAT'), extractConst(src, 'BACKUP_EXPORT_BUTTON'),
+    ...['parseDateKey', 'formatDate', 'fmtDayLabel', 'getBackupReminderInsight', 'getTodayKey', 'appSlug', 'isApiKeyStorageKey'].map(f => extractFunction(src, f)),
+    `window.storage = buildNamespacedStorage('1');
+     window.__before = getBackupReminderInsight();
+     document.getElementById('exportDataBtn').addEventListener('click', async ()=>{ ${exportHandlerBody()} });`].join('\n\n');
+  w.document.body.appendChild(el);
+  assert.ok(await w.__before, 'anchor: the reminder shows before the export');
+  w.document.getElementById('exportDataBtn').click();
+  for(let i = 0; i < 50 && !w.__renders.length; i++) await new Promise(r => setTimeout(r, 10));
+  await new Promise(r => setTimeout(r, 30));
+  assert.strictEqual(w.__downloads, 1, 'one download');
+  assert.strictEqual(w.localStorage.getItem('trainingLog_usr1:last-backup'), w.eval('getTodayKey()'), 'last-backup = today');
+  assert.strictEqual(w.__renders.length, 1, 'renderTodayInsights called once');
+  assert.strictEqual(await w.__renders[0], null, 'that render shows no backup reminder');
+});
+
+test('BL-226 review fix: two clicks while the first export runs make one file; a failed export re-renders Today so its button comes back', async (assert)=>{
+  const mk = (failing) => {
+    const dom = new JSDOM('<!DOCTYPE html><body><button id="exportDataBtn">Export my data</button></body>', {runScripts: 'dangerously', url: 'https://platestep.test/'});
+    const w = dom.window, el = w.document.createElement('script');
+    el.textContent = [
+      `function bumpExCorpusGen(){} function bumpFoodLogGen(){} function bumpWaterGen(){} function bumpWorkoutGen(){}
+       function clearStorageSpill(){} function isQuotaError(){ return false; } function noteStorageDegraded(){}
+       var APP_VERSION = '9.999', SCHEMA_VERSION = 18, APP_NAME = 'Platestep', userProfile = {name: 'Jordan'};
+       async function getPhotoIndex(){ return []; }
+       URL.createObjectURL = () => { if(${failing}) throw new Error('no blob'); return 'blob:x'; }; URL.revokeObjectURL = () => {};
+       HTMLAnchorElement.prototype.click = function(){ window.__downloads = (window.__downloads || 0) + 1; };
+       window.__renders = 0; function renderTodayInsights(){ window.__renders++; }`,
+      extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),
+      ...['getTodayKey', 'appSlug', 'isApiKeyStorageKey'].map(f => extractFunction(src, f)),
+      `window.storage = buildNamespacedStorage('1');
+       document.getElementById('exportDataBtn').addEventListener('click', async ()=>{ ${exportHandlerBody()} });`].join('\n\n');
+    w.document.body.appendChild(el);
+    return w;
+  };
+  const w = mk(false), b = w.document.getElementById('exportDataBtn');
+  b.click(); b.click();
+  await new Promise(r => setTimeout(r, 80));
+  assert.strictEqual(w.__downloads, 1, 'one file');
+  assert.strictEqual(w.__renders, 1);
+  b.click();
+  await new Promise(r => setTimeout(r, 80));
+  assert.strictEqual(w.__downloads, 2, 'the guard lets the next export through once the first ends');
+  const f = mk(true);
+  f.document.getElementById('exportDataBtn').click();
+  await new Promise(r => setTimeout(r, 80));
+  assert.strictEqual(f.__downloads, undefined, 'no file');
+  assert.strictEqual(f.__renders, 1, 'Today re-rendered after the failure');
+  assert.strictEqual(f.document.getElementById('exportDataBtn').textContent, 'Export failed — try again');
+  assert.strictEqual(f.localStorage.getItem('trainingLog_usr1:last-backup'), null, 'a failed export moves no date');
 });
 
 run();
