@@ -11527,7 +11527,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready.
 
-### BL-229: The copied report carries the Storage and Backup rows — S — priority P2, batch order 4
+### BL-229: The copied report carries the Storage and Backup rows — S — priority P2, batch order 4 — **built (v3.983, PR #656)**
 - **Why:**
   - Two of tester-intake's S1 stop-ship causes are a backup that won't restore and lost logs. The rows that bear on them are Storage (storage full, IndexedDB unavailable, eviction protection) and Backup (the last backup's age). Both are on the Health Check screen, but BL-219's copied block leaves them out.
   - Neither row holds a name, logs or body data. Storage shows MB used and a percentage. Backup shows "Last backup N days ago" (`describeBackupAge`, 62060).
