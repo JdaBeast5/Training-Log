@@ -83,6 +83,41 @@ test('4: not copied: your own row of that name, a program row\'s position, a fil
   assert.deepStrictEqual(filled, {n: 0, slot: {name: 'Lateral Raise', sets: '4×12'}}, 'a later edit wins; nothing overwritten');
 });
 
+// v3.987 (BL-231): a read that fails for another reason than "not found" holds the stamp
+// (as the device's storage throws 'not found' for a key never written).
+const realGet = `const __get = window.storage.get; window.storage.get = async k => { if(__failKeys.has(k)) throw new Error('SecurityError'); if(!(k in __store)) throw new Error('not found'); return __get(k); };`;
+test('BL-231 1: a custom-ex read that fails (not "not found") copies nothing for that day and holds the stamp; the next run copies as before', async assert => {
+  const r = await scenario({...STORE_3966}, `const __failKeys = new Set(['custom-ex:bodybuilding:d1']); ${realGet}
+    const n1 = await copyAddedRowOverrides(); const held = addedRowCopyFailed; const slot1 = JSON.parse(__store['ex-override:bodybuilding:d1'])['f-lateral-raise'];
+    __failKeys.clear(); addedRowCopyFailed = false;
+    const n2 = await copyAddedRowOverrides();
+    __capture.push({n1, held, slot1: slot1 || null, n2, failed2: addedRowCopyFailed, slot2: JSON.parse(__store['ex-override:bodybuilding:d1'])['f-lateral-raise']});`);
+  assert.deepStrictEqual(r, {n1: 0, held: true, slot1: null, n2: 1, failed2: false, slot2: {name: 'Lateral Raise', removed: true}});
+});
+
+test('BL-231 2: a day with no custom-ex key (it throws "not found") still copies, and the stamp moves', async assert => {
+  const r = await scenario({...STORE_3966}, `const __failKeys = new Set(); ${realGet}
+    const n = await copyAddedRowOverrides(); __capture.push({n, failed: addedRowCopyFailed});`);
+  assert.deepStrictEqual(r, {n: 1, failed: false});
+});
+
+test('BL-231 3: the same for user-profile: a failed read copies nothing and holds the stamp; "not found" copies', async assert => {
+  const r = await scenario({...STORE_3966}, `const __failKeys = new Set(['user-profile']); ${realGet}
+    const n = await copyAddedRowOverrides(); __capture.push({n, failed: addedRowCopyFailed, slot: JSON.parse(__store['ex-override:bodybuilding:d1'])['f-lateral-raise'] || null});`);
+  assert.deepStrictEqual(r, {n: 0, failed: true, slot: null});
+  const ok = await scenario({...STORE_3966, 'user-profile': '{not json'}, `const __failKeys = new Set(); ${realGet}
+    const n = await copyAddedRowOverrides(); __capture.push({n, failed: addedRowCopyFailed});`);
+  assert.deepStrictEqual(ok, {n: 1, failed: false}, 'an unreadable profile reads as no goal, as before');
+});
+
+test('BL-231 sabotage: with failed() on every throw, criterion 2 fails (the stamp would hold for nearly everyone)', async assert => {
+  const site = "const readFailed = e => !(e && e.message === 'not found');";
+  if(SRC.split(site).length !== 2) throw new Error('anchor: readFailed, once');
+  const r = await scenario({...STORE_3966}, `const __failKeys = new Set(); ${realGet}
+    const n = await copyAddedRowOverrides(); __capture.push({n, failed: addedRowCopyFailed});`, SRC.replace(site, 'const readFailed = e => true;'));
+  assert.notDeepStrictEqual(r, {n: 1, failed: false});
+});
+
 test('review fixes: an edit is not copied; a removal away from the added row\'s position is not; a failed write is flagged for a retry', async assert => {
   // Review 3: an edit is copied too (a row of your own would strand it before the next edit).
   const edit = await scenario({'ex-override:bodybuilding:d1': JSON.stringify({'4': {name: 'Lateral Raise', sets: '4×12'}})},

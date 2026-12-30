@@ -9013,7 +9013,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.986';
+const APP_VERSION = '3.987';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11840,6 +11840,9 @@ const WHATS_NEW = {
   '3.986': { headline: 'A damaged profile list no longer hides your profiles', points: [
     'If the list of profiles on a device is ever damaged, the app used to open as if it were new, though your data was still there. It now shows the profiles it finds under "Found on this device". Choosing one rebuilds the list and keeps a copy of the damaged one. Nothing is deleted.',
   ]},
+  '3.987': { headline: 'A safer one-time update of edited rows', points: [
+    'The one-time update that moves your edits to rows added to a day later now waits and tries again on the next open if part of your data can\'t be read at that moment, instead of guessing.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11992,8 +11995,14 @@ async function copyAddedRowOverrides(){
   let keys = [];
   try{ const res = await window.storage.list('ex-override:'); if(res && res.keys) keys = res.keys; }catch(e){ failed(); return 0; }
   // The saved body goal (the profile), as renderWorkout's focus rows read it.
-  let bodyGoal = '';
-  try{ const p = await window.storage.get('user-profile'); bodyGoal = (p && p.value && JSON.parse(p.value).bodyGoal) || ''; }catch(e){}
+  // v3.987 (BL-231): a read that fails for any reason but "not found" (a key never written)
+  // holds the stamp at 17, as a failed ex-override read does: reading it as "none" could
+  // place an added row at the wrong position for good. An unreadable value still reads as
+  // none, as the app reads it.
+  const readFailed = e => !(e && e.message === 'not found');
+  let bodyGoal = '', profileRaw = null;
+  try{ const p = await window.storage.get('user-profile'); profileRaw = p && p.value; }catch(e){ if(readFailed(e)){ failed(); return 0; } }
+  try{ bodyGoal = (profileRaw && JSON.parse(profileRaw).bodyGoal) || ''; }catch(e){}
   let copied = 0;
   for(const key of keys){
     const m = /^ex-override:(.+):(d\d+)$/.exec(key);
@@ -12013,8 +12022,9 @@ async function copyAddedRowOverrides(){
     let ovs = null;
     try{ ovs = raw ? JSON.parse(raw) : null; }catch(e){ continue; } // unreadable, as getExOverrides reads it: nothing to copy (review)
     if(!ovs || typeof ovs !== 'object') continue;
-    let own = [];
-    try{ const res = await window.storage.get(`custom-ex:${program}:${dayId}`); const l = res && res.value ? JSON.parse(res.value) : []; own = Array.isArray(l) ? l : []; }catch(e){}
+    let own = [], ownRaw = null;
+    try{ const res = await window.storage.get(`custom-ex:${program}:${dayId}`); ownRaw = res && res.value; }catch(e){ if(readFailed(e)){ failed(); continue; } } // v3.987 (BL-231)
+    try{ const l = ownRaw ? JSON.parse(ownRaw) : []; own = Array.isArray(l) ? l : []; }catch(e){}
     const ownNames = new Set(own.filter(c => c && typeof c.name === 'string').map(c => canonicalExerciseName(c.name)));
     // Where each added row sat under 3.966 (renderWorkout then): after the program rows,
     // then the body-goal focus rows (none, or as many as today's goal gives), then your own
