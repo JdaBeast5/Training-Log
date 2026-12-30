@@ -2,7 +2,7 @@
 // Behavioral coverage for the "What's New" feature: a boot-time check that
 // silently records a baseline on a fresh install (nothing to compare a first
 // run against), shows only the entries newer than the last-seen version on a
-// real update (capped at 5), marks it seen the moment it's shown, and a
+// real update (every one since ENG-18), marks it seen the moment it's shown, and a
 // Settings button that reopens the most recent entries on demand without
 // touching the stored last-seen value.
 //
@@ -167,7 +167,8 @@ test('THE GATE, never-set variant: a never-set pending-confirm key (the real sto
   assert.strictEqual(confirmShown, null);
 });
 
-test('caps at the 5 most recent entries when returning after a long gap', async (assert)=>{
+// v3.979 (ENG-18): no cap any more: every unseen entry, newest first (the sheet folds those past five; test-whats-new-bundle.js).
+test('shows every unseen entry, most recent first, when returning after a long gap (no cap since ENG-18)', async (assert)=>{
   const bigChangelog = JSON.stringify({
     '3.90':{headline:'a',points:['x']}, '3.91':{headline:'b',points:['x']}, '3.92':{headline:'c',points:['x']},
     '3.93':{headline:'d',points:['x']}, '3.94':{headline:'e',points:['x']}, '3.95':{headline:'f',points:['x']},
@@ -180,8 +181,8 @@ test('caps at the 5 most recent entries when returning after a long gap', async 
     await checkWhatsNew();
     __capture.push(__confirmShown);
   `);
-  assert.strictEqual(confirmShown.length, 5, 'must cap at 5 even though 9 versions are unseen');
-  assert.deepStrictEqual(confirmShown.map(e=> e[0]), ['3.98','3.97','3.96','3.95','3.94'], 'must show the 5 MOST RECENT, most recent first');
+  assert.strictEqual(confirmShown.length, 9, 'all 9 unseen versions');
+  assert.deepStrictEqual(confirmShown.map(e=> e[0]), ['3.98','3.97','3.96','3.95','3.94','3.93','3.92','3.91','3.90'], 'most recent first');
 });
 
 test('sabotage: already-seen (stored === current) is a true no-op — no save, no confirmation, regardless of the pending-confirm flag', async (assert)=>{

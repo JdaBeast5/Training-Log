@@ -4868,6 +4868,7 @@
   #exHistoryBody{max-height:62vh; overflow-y:auto; -webkit-overflow-scrolling:touch;}
   #whatsNewBody{max-height:62vh; overflow-y:auto; -webkit-overflow-scrolling:touch;}
   .whats-new-entry{padding:12px 0; border-bottom:1px solid var(--line-soft);}
+  .whats-new-more > summary{padding:12px 0; color:var(--text-2); font-weight:600; cursor:pointer;} /* v3.979 (ENG-18) */
   .whats-new-entry:last-child{border-bottom:none;}
   .whats-new-version{
     font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);
@@ -8949,7 +8950,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.978';
+const APP_VERSION = '3.979';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11752,6 +11753,9 @@ const WHATS_NEW = {
   '3.978': { headline: 'Exercises you removed earlier stay removed', points: [
     'An exercise added in a recent update that you removed or changed on a day before version 3.967 now keeps that change when you add exercises of your own to that day. The app copies it once into the newer way it saves your changes; nothing you saved is deleted.',
   ]},
+  '3.979': { headline: 'What\'s New shows every change in an update', points: [
+    'When an update brings more than five changes, What\'s New now lists them all: the five newest first, and the rest under "And more".',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11879,18 +11883,23 @@ function heldSchemaStamp(){
 }
 // v3.978 (BL-224): v18 copies an added row's pre-3.967 position entry to its name slot and
 // keeps the position entry (3.966 reads it). Once you reset the row, or undo its removal,
-// in the editor, that position entry would apply again (exOverrideSlotIn falls back to
-// it at the row's own index): the reset also clears a same-named entry at the row's
-// position. Your own reset, not a migration's.
-function clearStaleAddedRowEntry(overrides, ex, srcIndex, slot){
+// in the editor, that position entry would apply again whenever the row sits at that
+// index (exOverrideSlotIn falls back to it): the reset also clears every same-named entry
+// after the day's program rows (minIndex), wherever the row sat when it was saved (review:
+// your own row count may have changed since). Your own reset, not a migration's.
+function programRowCount(day){ return ((day && day.exercises) || []).filter(e => !e.keyByName).length; }
+function clearStaleAddedRowEntry(overrides, ex, srcIndex, slot, minIndex){
   if(!ex || !ex.keyByName) return;
-  const idx = String(srcIndex);
-  if(idx === slot || overrides[slot]) return;
-  const old = overrides[idx];
-  if(!old || old.name !== ex.name) return;
-  if(old.removed) delete old.removed;
-  delete old.sets; delete old.order;
-  if(Object.keys(old).length <= 1) delete overrides[idx];
+  if(String(srcIndex) === slot || overrides[slot]) return;
+  const floor = Number.isFinite(minIndex) ? minIndex : Number(srcIndex);
+  for(const k of Object.keys(overrides)){
+    if(!/^\d+$/.test(k) || Number(k) < floor) continue;
+    const old = overrides[k];
+    if(!old || old.name !== ex.name) continue;
+    if(old.removed) delete old.removed;
+    delete old.sets; delete old.order;
+    if(Object.keys(old).length <= 1) delete overrides[k];
+  }
 }
 // v3.978 (BL-224): the v18 copy (see runMigrations). Returns the number of entries copied;
 // a read or write that fails sets addedRowCopyFailed, which holds the stamp for a retry.
@@ -43686,14 +43695,20 @@ function compareVersions(a, b){
   return 0;
 }
 
+// v3.979 (ENG-18): a release bundle can hold more than five changes. The five newest show;
+// the rest, older, sit under "And <n> more" in the same sheet (newest first throughout).
 function renderWhatsNewEntries(entries){
-  return entries.map(([version, entry])=> `
+  const SHOWN = 5;
+  const one = ([version, entry])=> `
     <div class="whats-new-entry">
       <div class="whats-new-version">v${escapeHtml(version)}</div>
       <div class="whats-new-headline">${escapeHtml(entry.headline)}</div>
       <ul class="whats-new-points">${entry.points.map(p=> `<li>${escapeHtml(p)}</li>`).join('')}</ul>
     </div>
-  `).join('');
+  `;
+  const first = entries.slice(0, SHOWN).map(one).join('');
+  const rest = entries.slice(SHOWN);
+  return first + (rest.length ? `<details class="whats-new-more"><summary>And ${rest.length} more</summary>${rest.map(one).join('')}</details>` : '');
 }
 
 function openWhatsNew(entries){
@@ -43747,7 +43762,8 @@ function showWhatsNewConfirm(entries){
 // silently records the current version as "seen" rather than announcing
 // changes to someone who has never used any prior version. Every subsequent
 // boot after a real update shows only the entries newer than what was last
-// seen (capped at 5, so returning after months doesn't dump a wall of text).
+// seen: v3.979 (ENG-18) every one, so a release bundle shows whole; the sheet shows the five
+// newest and folds the rest under "And <n> more" (so months away isn't a wall of text).
 //
 // Gated on whats-new-pending-confirm, set only by the update banner's own
 // Reload Now button (see showUpdateBanner) right before it triggers the
@@ -43791,7 +43807,7 @@ async function checkWhatsNew(){
     try{ await window.storage.set('whats-new-last-seen', APP_VERSION); }catch(e){}
     return;
   }
-  const shown = unseen.slice(-5).reverse().map(v=> [v, WHATS_NEW[v]]);
+  const shown = unseen.slice().reverse().map(v=> [v, WHATS_NEW[v]]); // v3.979 (ENG-18): every unseen entry; the sheet folds those past five
   try{ await window.storage.set('whats-new-last-seen', APP_VERSION); }catch(e){}
   showWhatsNewConfirm(shown);
 }
@@ -62766,7 +62782,7 @@ async function openExerciseEditor(ex, srcIndex){
     const next = await getExOverrides(activeProgram, activeDay);
     const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
     delete next[k];
-    clearStaleAddedRowEntry(next, ex, srcIndex, k); // v3.978 (BL-224): a reset clears v18's position copy too
+    clearStaleAddedRowEntry(next, ex, srcIndex, k, programRowCount(dayDefs[activeDay])); // v3.978 (BL-224): a reset clears v18's position copy too
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
@@ -62789,7 +62805,7 @@ async function openExerciseEditor(ex, srcIndex){
         // showing for an exercise that is already at its default.
         if(Object.keys(back[k]).length <= 1) delete back[k];
       }
-      clearStaleAddedRowEntry(back, ex, srcIndex, k); // v3.978 (BL-224): so the undo isn't undone by v18's position copy
+      clearStaleAddedRowEntry(back, ex, srcIndex, k, programRowCount(dayDefs[activeDay])); // v3.978 (BL-224): so the undo isn't undone by v18's position copy
       await saveExOverrides(activeProgram, activeDay, back);
       renderWorkout();
     });
