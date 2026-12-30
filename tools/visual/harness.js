@@ -978,6 +978,23 @@ async function settle(page){
     const cap = setTimeout(done, 8000);
   }));
   await page.evaluate(() => document.fonts.ready);
+  // TOOL-04: and until the celebrate banner's and the undo pill's clearances (body's
+  // --celebrate-clear and --toast-clear, set from their measured heights) hold for two
+  // frames, at most 3 s. A late DOM change (a launch reading, the milestone banner) can
+  // restart the quiet timer at a different point on each path, and the banner's clearance
+  // then wasn't final when one side was shot (today-dark-402-rm, about 6% apart).
+  await page.evaluate(() => new Promise(resolve => {
+    const read = () => { const st = document.body && document.body.style; return st ? st.getPropertyValue('--celebrate-clear') + '|' + st.getPropertyValue('--toast-clear') : ''; };
+    let last = read(), same = 0;
+    const end = performance.now() + 3000;
+    const tick = () => {
+      const v = read();
+      if(v === last) same++; else { same = 0; last = v; }
+      if(same >= 2 || performance.now() > end) resolve(); else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }));
+  await page.evaluate(() => document.fonts.ready);
   // Finish what can finish; park what loops at its start.
   await page.evaluate(() => {
     for(const a of document.getAnimations()){
