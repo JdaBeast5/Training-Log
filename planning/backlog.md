@@ -11332,7 +11332,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Built:** the card reads "Prop your phone up and film one full set from one fixed side-on angle, under 40 seconds, at 1080p not 4K…"; the prompt adds "The camera may not have stayed still: … judge each frame from its own view, don't read a change of view as a change in form, and say if the angle makes something hard to judge." The frame count stays at 8; scaling it to clip length is left as the owner's option above.
 
-### BL-240: The before/after photo comparison has room for its answer (found building BL-237; numbered BL-238 at first, renumbered since the owner's notes took BL-238 and BL-239) — S — priority P2 — **built (v3.994, PR #PENDING)**
+### BL-240: The before/after photo comparison has room for its answer (found building BL-237; numbered BL-238 at first, renumbered since the owner's notes took BL-238 and BL-239) — S — priority P2 — **built (v3.994, PR #669)**
 - **Why:** the progress-photo comparison calls `callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 400)`. That's the same budget bug as BL-237: 400 tokens covering thinking and the answer, with no effort set, so its reply can be cut off and shown as complete.
 - **Change:** as BL-237: a budget of 3000 or more with an effort set, and `{wholeAnswer:true}`.
 - **Acceptance:** *(stubbed fetch)* the comparison's request carries the new budget and effort, and a `max_tokens` reply with text gives the stopped-early message.
