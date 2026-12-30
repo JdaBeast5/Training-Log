@@ -6660,6 +6660,73 @@
   </div>
 </div>
 <script>
+// v3.984 (BL-228, tester intake option D): the last errors on this device. There is
+// no analytics and nothing is sent, so a tester who hits a crash or a blank screen
+// could only say "it froze". This is the page's earliest script, so an error in the
+// main script is caught too. It only records: it never calls preventDefault, so the
+// browser handles every error as before. A diagnostics note, not user data: its own
+// raw localStorage key (like diag:viewport-seen), outside window.storage, so a backup
+// never carries it and a restore leaves it alone. Quoted text in a message is
+// replaced, because a JSON error can quote stored text (which could be body data).
+var DIAG_ERRORS_KEY = 'diag:errors', DIAG_ERRORS_MAX = 5, DIAG_ERRORS_COUNT_CAP = 99;
+// At most this many writes per page load, so errors that take turns in a loop can't keep writing.
+var DIAG_ERRORS_WRITE_BUDGET = 20, diagErrorWrites = 0;
+function scrubErrorText(text){
+  // "…", `…`, and '…' unless the ' is inside a word (Safari's "Can't find variable"). Each
+  // runs from its first quote mark to the LAST of that kind (or the end), so quotes nested
+  // in quoted JSON (x{"name":"…"}) can't leave stored text between pairs (review).
+  return String(text == null ? '' : text)
+    .replace(/\x22(?:[\s\S]*\x22|[\s\S]*$)|\x60(?:[\s\S]*\x60|[\s\S]*$)|(^|[^A-Za-z0-9])\x27(?:[\s\S]*\x27|[\s\S]*$)/g, function(m, pre){ return (pre || '') + '"…"'; }) // quote marks as \x22 \x60 \x27, so no tool misreads a quote in the pattern as a string
+    .slice(0, 140);
+}
+function readAppErrors(){
+  try{ var v = JSON.parse(localStorage.getItem(DIAG_ERRORS_KEY) || '[]'); return Array.isArray(v) ? v.filter(function(e){ return e && typeof e === 'object'; }) : []; }catch(e){ return []; }
+}
+function recordAppError(message, source, line, col){
+  try{
+    // Not faults: the browser's ResizeObserver loop notice, and a cross-origin error with no detail.
+    if(/^ResizeObserver loop/.test(String(message || '')) || (message === 'Script error.' && !source)) return;
+    if(diagErrorWrites >= DIAG_ERRORS_WRITE_BUDGET) return;
+    var where = '';
+    if(source){
+      where = String(source).split(/[?#]/)[0].split('/').pop() || '';
+      if(where && line) where += ':' + line + (col ? ':' + col : '');
+    }
+    var msg = scrubErrorText(message || 'Unknown error');
+    var at = new Date().toISOString();
+    // Its own try: while the main script runs up to its const APP_VERSION, even typeof
+    // throws (the temporal dead zone), and that error must still be recorded (review).
+    var v = 'boot';
+    try{ if(typeof APP_VERSION !== 'undefined') v = APP_VERSION; }catch(e){}
+    var list = readAppErrors(), same = -1;
+    for(var i = 0; i < list.length; i++) if(list[i].msg === msg && list[i].where === where) same = i;
+    if(same >= 0){
+      // The same error again (anywhere in the list): one entry with a count, which stops at 99,
+      // moved to the end as the newest, so two errors taking turns don't push out the first crash.
+      var hit = list.splice(same, 1)[0];
+      if((hit.count || 1) >= DIAG_ERRORS_COUNT_CAP && same === list.length) return;
+      hit.count = Math.min(DIAG_ERRORS_COUNT_CAP, (hit.count || 1) + 1); hit.at = at; hit.v = v;
+      list.push(hit);
+    } else {
+      list.push({at: at, v: v, msg: msg, where: where, count: 1});
+    }
+    diagErrorWrites++;
+    try{ localStorage.setItem(DIAG_ERRORS_KEY, JSON.stringify(list.slice(-DIAG_ERRORS_MAX))); }catch(e){}
+  }catch(e){}
+}
+window.addEventListener('error', function(e){
+  try{ recordAppError(e.message || (e.error && e.error.message), e.filename, e.lineno, e.colno); }catch(err){}
+});
+window.addEventListener('unhandledrejection', function(e){
+  try{
+    var r = e.reason;
+    var msg = r && r.message ? r.message : typeof r === 'string' ? r : 'Unhandled promise rejection';
+    var m = r && typeof r.stack === 'string' ? r.stack.match(/([^\s()@]+):(\d+):(\d+)/) : null;
+    recordAppError(msg, m ? m[1] : '', m ? m[2] : 0, m ? m[3] : 0);
+  }catch(err){}
+});
+</script>
+<script>
 (function launch(){
   var el = document.getElementById('launch');
   if(!el) return;
@@ -8950,7 +9017,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.983';
+const APP_VERSION = '3.984';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11767,6 +11834,9 @@ const WHATS_NEW = {
   ]},
   '3.983': { headline: 'Copy report includes storage and backup', points: [
     'App Health Check\'s Copy report now includes the Storage and Backup lines, as the screen shows them, so a report about lost data has what it needs. It still holds no name, logs or body data.',
+  ]},
+  '3.984': { headline: 'App Health Check lists recent errors', points: [
+    'If something goes wrong in the app, it now keeps a short note of the last five errors on this device. App Health Check shows them in a "Recent errors" row, and Copy report includes them. The note stays on this device, is never sent anywhere and isn\'t part of your backups. Quoted text is removed from each message, so it holds none of your data.',
   ]},
 };
 
@@ -62500,6 +62570,34 @@ function icon(name, opts){
   return svg.replace('<svg ', `<svg width="${size}" height="${size}" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true"${cls} `);
 }
 
+// v3.984 (BL-228): the "Recent errors" row, from the errors the page's first script
+// keeps (readAppErrors). Times are this device's local time.
+function diagLocalTime(iso){
+  const d = new Date(iso);
+  if(isNaN(d)) return {date: '?', time: '?'};
+  const p = n => String(n).padStart(2, '0');
+  return {date: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`, time: `${p(d.getHours())}:${p(d.getMinutes())}`};
+}
+function describeRecentErrors(list){
+  if(!list.length) return {ok:true, detail:'None recorded on this device.'};
+  const newest = list[list.length - 1];
+  const when = diagLocalTime(newest.at);
+  // 'boot': before the main script set its version; most likely this build's (review).
+  if(newest.v === APP_VERSION || newest.v === 'boot'){
+    const n = list.reduce((sum, e) => sum + (e.count || 1), 0);
+    return {ok:true, warn:`${n} recorded; newest ${when.date} ${when.time} on v${newest.v}: ${newest.msg}${newest.where ? ` (${newest.where})` : ''}`};
+  }
+  return {ok:true, detail:`None on v${APP_VERSION}; last on v${newest.v}, ${when.date}`};
+}
+// The copied report's lines for them: a heading, then one indented line per entry.
+function recentErrorsReportLines(list){
+  if(!list.length) return ['Recent errors: none'];
+  return ['Recent errors:'].concat(list.map(e => {
+    const when = diagLocalTime(e.at);
+    return `  ${when.date} ${when.time} v${e.v}${(e.count || 1) > 1 ? ` ×${e.count}` : ''}: ${e.msg}${e.where ? ` (${e.where})` : ''}`;
+  }));
+}
+
 // A check's one line of text, as its row shows it (and the copied report, BL-219).
 function diagDetail(result){ return (result && (result.reason || result.warn || result.detail)) || ''; }
 function diagRow(label, result){
@@ -62523,7 +62621,7 @@ function describeInstallMode(){
   if(typeof isAppleTouchDevice === 'function' && isAppleTouchDevice()) return {ok:true, warn:'Browser tab. The Home Screen icon keeps a separate log from this tab.'};
   return {ok:true, detail:'Browser tab'};
 }
-function diagReportText({build, sw, install, storage, backup, screen}){
+function diagReportText({build, sw, install, storage, backup, screen, errors}){
   return [
     `${APP_NAME} report`,
     `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`,
@@ -62533,6 +62631,7 @@ function diagReportText({build, sw, install, storage, backup, screen}){
     `Storage: ${diagDetail(storage)}`, // v3.983 (BL-229): storage and the last backup, as their rows show them
     `Backup: ${diagDetail(backup)}`,
     `Screen: ${diagDetail(screen)}`,
+    ...recentErrorsReportLines(errors || (typeof readAppErrors === 'function' ? readAppErrors() : [])), // v3.984 (BL-228)
     `OS and browser: ${(window.navigator && window.navigator.userAgent) || 'n/a'}`,
     `Date: ${new Date().toISOString()}`,
     '',
@@ -62587,6 +62686,7 @@ async function runDiagnostics(){
   }
   const screen = checkScreen(); // v3.717 (UX-92)
   const install = describeInstallMode(); // v3.982 (UX-147): one result, for its row and the copied report
+  const errors = typeof readAppErrors === 'function' ? readAppErrors() : []; // v3.984 (BL-228): one read, for its row and the copied report
 
   el.innerHTML = diagRow('Build freshness', buildResult)
     + diagRow('Service worker', sw)
@@ -62596,12 +62696,13 @@ async function runDiagnostics(){
     + diagRow('Backup', backup)
     + diagRow('First month', firstMonth)
     + diagRow('Cold start', checkBootPerformance())
+    + diagRow('Recent errors', describeRecentErrors(errors)) // v3.984 (BL-228)
     + diagRow('Screen', screen)
     + `<div class="history-hint field-note">App v${APP_VERSION} · schema v${SCHEMA_VERSION}. "Force refresh" reloads the app from the server; your data is untouched.</div>`
     + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
   const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
   if(copyBtn) copyBtn.addEventListener('click', async ()=>{
-    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen}));
+    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen, errors}));
     copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
     setTimeout(()=>{ copyBtn.textContent = 'Copy report'; }, 2000);
   });
