@@ -11223,7 +11223,21 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, the test.
 - **Stored data:** yes (the copy writes a marker): §4a; it only runs where v18 has not yet run, or reads the marker when present.
 - **Also (BL-227's review, 2026-12-30):** a third case of the same kind. `exOverrideSlotIn`'s fallback (BL-214) reads an added row's numbered entry at its own index when the name matches. After a goal change removes the focus rows, that entry can be the focus row's own removal, and the editor moves it into the `f-<slug>` slot. Fix it with the same marker or position check.
-- **Status:** ready (low priority; the two cases need a goal change between the two rows).
+- **Tried 2026-12-30, not shipped (builder):** a position-only design, with no stored marker:
+  - stop `exOverrideSlotIn`'s fallback once v18 has run;
+  - have the reset skip any goal's same-named focus places (`focusSlotsNamed`);
+  - leave the copy as it is.
+
+  The review showed that a position alone can't tell the two rows apart (the added row's 3.966 place, builtins+own+j, often equals a focus place, builtins+j), and it found new regressions:
+  1. Undo or Reset kept the copy's source entry, which then hid the focus row under V-Taper.
+  2. Dropping the fallback ignored added-row entries the copy had deliberately skipped (own or focus name today, other focus counts), so a removed row could come back.
+  3. The keep set covered only today's day-count layout.
+  4. A restored pre-stamp backup at stamp 18 would never be copied.
+  5. Criterion 2 (an earlier goal's focus removal) can't be met by name or position without also undoing BL-224's main case, since V-Taper's Lateral Raise sits exactly where the added row sat under a no-focus goal.
+
+  The patch is kept in the builder's scratchpad for reference only.
+- **What it needs:** the marker this card names (`copiedFrom` on the f-slot entries the v18 copy makes), so the reset clears exactly its source. And a decision, since the history isn't stored: who should win in the one ambiguous place (builtins+j under a goal change), the focus row or the added row? That decision needs the coordinator, or the owner if it changes what a user sees.
+- **Status:** needs a design decision (above). Low priority.
 
 ### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S — **built (v3.987, PR #660)**
 - **Why:** in `copyAddedRowOverrides`, a failed read of `custom-ex:<program>:<day>` or of `user-profile` is swallowed, so the day counts as having no own rows (or no body goal). The copy can then place an added row at the wrong position and copy an own row's sets or removal onto `f-<slug>`. The stamp still moves to 18, so nothing retries. The ex-override read already calls `failed()`.
@@ -11237,7 +11251,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the migration's writes and its stamp): §4a. Undo-safe: yes (no shape changes).
 - **Status:** ready (low priority: it needs a storage read failure during the one v18 run).
 
-### BL-232: Video frames: a seek with one in-seek timeupdate and no `seeked` (from UX-147's review) — S
+### BL-232: Video frames: a seek with one in-seek timeupdate and no `seeked` (from UX-147's review) — S — **built (v3.988, PR #663; device check needed)**
 - **Why:** BL-221 (v3.975) made `extractVideoFrames` ignore a `timeupdate` while `video.seeking` is true. It starts the 1.5 s fallback only from a second such tick, so it can skip the stale tick that `pause()` queues. On an iOS build without `requestVideoFrameCallback` (before 15.4) that fires exactly one `timeupdate` during the seek, leaves `seeking` stuck and never fires `seeked`, nothing takes the frame, and the 6 s timeout fails the check. Before v3.975, the first `timeupdate` took the frame. It's unconfirmed whether any build does this. Video frame extraction is a known fragile area (CLAUDE.md).
 - **Change:** when `rvfc` is false, start `staleWait` on the first in-seek tick too. (The stale `pause()` tick matters most for the rVFC path, where a frame callback is pending.) Keep `done` as the single winner.
 - **Acceptance criteria:**
@@ -11247,7 +11261,9 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready (low priority; worth a device check on an older iPhone first, if one is to hand).
 
-### BL-233: The ±1 set suggestion reads a past variant's rows against today's day layout (from BL-229's review) — S
+### BL-233: The ±1 set suggestion reads a past variant's rows against today's day layout (from BL-229's review) — S — **closed after the check (no change)**
+- **Checked 2026-12-30 (builder):** history keys record the day count (`v<N>`) only for numbered rows (`exKeyBase` stamps it only when `idx` is a number), and those are program rows. The rows this card is about (focus `f-<slug>`, custom `c-<slug>`, added `f-<slug>`) use one key across every day count, so the day count they were logged under can't be known. Reading them against today's layout is the best available, and it matches what `renderWorkout` shows. A program row from another day count reads its own index, and `loadMuscleSetAdjust` uses that override only when its name matches, so a different exercise at that index is already ignored.
+- **Tried and discarded:** treating a row as "not in the active layout" when its key has no `v<N>` while a variant is active. The review showed this drops every focus or custom row's saved sets for anyone on a non-default day count, even for this week's rows. The patch is kept in the builder's scratchpad for reference.
 - **Why:** `exOverrideForCorpusRow` (BL-216) and its layout in `loadMuscleSetAdjust` read `programs[p.program].days[p.dayId]`. At runtime that is the *active* day-count variant (`programs[key].days` is swapped at 33165/33173). So history logged under a different day count is counted against today's builtins, focus rows and added rows. Its focus-row and pre-3.967 position overrides can then read the wrong slot, or none. The review called this a base-vs-variant mismatch. Checked: it only affects rows from a day count that isn't active now.
 - **Change:** look the row's day up from the day count it was logged under, if the corpus row carries it. If it doesn't, read no position-based override for a row whose day layout isn't known, as styled programs already do (BL-216 review).
 - **Acceptance criteria:**
@@ -11257,7 +11273,8 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read only). Undo-safe: yes.
 - **Status:** ready (low priority; needs a day-count change with saved overrides on the same day). First check whether corpus rows record their day count.
 
-### BL-234: The v18 copy walks the style programs' day-count layouts too (from BL-227's review) — S
+### BL-234: The v18 copy walks the style programs' day-count layouts too (from BL-227's review) — S — **closed after the check (test pin, PR #661)**
+- **Checked 2026-12-30:** no style program's day-count layout (style → count) or style table (COMBAT, CYCLING, WATERSPORTS, YOGA) has a `keyByName` row, so the v18 copy misses nothing. `test-added-row-override-copy.js` pins it (it fails if one is ever added, which is when the copy must walk those layouts). No app change.
 - **Why:** `copyAddedRowOverrides` (BL-224) reads `Object.values(PROGRAM_DAY_COUNT_VARIANTS[program])` as day-count layouts. For the style programs (cycling, combat, watersports, yoga), that map is keyed by style first and then by count, so those values have no `.days`, and their layouts are skipped. The ±1 set code already handles the nesting (`addVariants(prog, variants[styleKey], styleKey)`, about 35096).
 - **First check:** whether any style program's day has a `keyByName` row. If none does, add a comment saying so and close this card.
 - **Change, if one does:** when `DAYS_PER_WEEK_STYLE_CONTAINERS` includes the program, go one level deeper.
@@ -11265,13 +11282,27 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the migration's writes): §4a. It runs only where v18 hasn't run yet, so a fix here reaches only devices still on 3.977 or older.
 - **Status:** ready (low priority; check first).
 
-### UX-148: The fold sync re-runs when the lvh-untrusted class changes (from BL-227's review) — S
+### UX-148: The fold sync re-runs when the lvh-untrusted class changes (from BL-227's review) — S — **built as a test pin (PR #662)**
 - **Foldable session's design check (2026-12-30): no app change needed.** `watchFoldAcross` already observes `body`'s class (a `MutationObserver` with `attributeFilter:['class']`) and re-runs `syncFoldAcross` in the next frame, so a flip of `lvh-untrusted` already re-syncs the fold. Build it as a **test-only pin**: render the cover under fold-across with a trusted fold of 475.5, flip the class after a fold pass, and check `--fold-push` matches the trusted fold by the next frame; flip back and it re-measures. Sabotage: remove the body observer. No version bump. Mark "built as a test pin" when done.
 - **Why:** `lvhTrusted()` (UX-145) toggles `body.lvh-untrusted` inside resize, load and visibility handlers. The JS that reads `foldY()` (the cover's `--fold-push` and fold-fits sync) isn't re-run when the class flips. If the flip lands after that event's fold pass, `--fold-push` keeps the bad fold until the next resize. Seen only in review; not observed on the Duo.
 - **Change:** when the class actually changes, call the fold sync once, in a `requestAnimationFrame`.
 - **Acceptance criteria:** *(jsdom or Chromium with the Duo harness)* a bad 100lvh reading that flips the class after the fold pass leaves `--fold-push` matching the trusted fold by the next frame.
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready (low priority; ask the foldable session for a design check first).
+
+### BL-235: A damaged custom-exercise list can't break Today's render through the weekly set check (from BL-232's review) — S — priority P2 — **built (v3.989, PR #664; fix commit 0f83a6b cherry-picks onto release-3.979)**
+- **Why:** `loadMuscleSetAdjust` (BL-216) reads each logged day's custom list with `getCustomExercises`, which returns a non-array value as it is and keeps `null` entries. `exOverrideForCorpusRow` then calls `custom.map(x => canonicalExerciseName(x.name))` and `custom.findIndex(...)`, which throw on `{}` or `[null]`. `renderWorkout` awaits `loadMuscleSetAdjust` with no catch, so on an accumulation week the day's workout list fails to render: logging is broken for that user. It needs damaged stored data, which is how BL-176's root-list case was found too.
+- **Change:** in `loadMuscleSetAdjust`, use the list only if `Array.isArray`, and keep only entries with a string `name`. Optionally also guard the `loadMuscleSetAdjust` call site in `renderWorkout`, so a failure there leaves the day unadjusted instead of blank.
+- **Acceptance criteria:** *(sandbox, the real loader)* with `custom-ex:<program>:<day>` stored as `'{}'` and as `'[null]'`, and a logged added or custom row on that day, `loadMuscleSetAdjust` returns without throwing, and the row reads no custom-position override.
+- **Stored data:** none (read only). Undo-safe: yes.
+- **Status:** ready. Ask the coordinator whether this rides Jan 5: it's in shipped code and can break logging, but only with damaged data.
+
+### BL-236: getCustomExercises returns a damaged list as it is (from BL-235) — S — priority P3
+- **Why:** `getCustomExercises` returns a non-array stored value as it is (`{}`, `"x"`) and keeps `null` entries. BL-235 hardened the weekly set check's read, but other callers call `.map` / `.forEach` / `.some` on the result directly. One is `renderWorkout` itself (`(await getCustomExercises(activeProgram, activeDay)).map(...)`), so a damaged list for the active day still breaks that day's render. It needs damaged stored data.
+- **Change:** have `getCustomExercises` return `[]` for a non-array value and leave out entries without a string `name`. **Saved-data note:** callers read, edit and then save the list, so the next save would rewrite a damaged value with the cleaned list. Keep the raw damaged value first, as BL-212 keeps a damaged profile list (for example under `custom-ex-damaged:<program>:<day>`, never overwritten), then let the save proceed.
+- **Acceptance:** with the list stored as `{}`, `[null]` or `"x"`, `renderWorkout` renders the day, the custom rows are empty, and the damaged value is kept on the first save. A sound list is unchanged.
+- **Stored data:** yes (the kept copy, and the save after it): §4a. Undo-safe: yes.
+- **Status:** ready (low priority).
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).

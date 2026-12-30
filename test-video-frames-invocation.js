@@ -100,6 +100,31 @@ test('2b: a build that fires timeupdate but never clears seeking still gets its 
   assert.ok(slow.result && slow.draws.length === 1 && slow.draws[0].seeking === false, 'a 2.2 s seek is drawn when it settles (review): ' + slow.error);
 });
 
+// v3.988 (BL-232): without requestVideoFrameCallback (iOS before 15.4), a build that fires
+// ONE timeupdate during the seek, never clears seeking and never fires seeked gets its frame
+// after 3 s, not the 6 s timeout. (2b's slow seek, settled at 2.2 s, is still drawn settled.)
+const SINGLE_TICK = ({ el, w }) => { setTimeout(() => el.dispatchEvent(new w.Event('timeupdate')), 250); }; // the playhead moving, after the pause's stale tick would have come
+test('BL-232: no frame callback, one in-seek timeupdate and no seeked: the frame is taken after 3 s, not the timeout', async assert => {
+  const t0 = Date.now();
+  const r = await runCase({ frames: 1, onSeek: SINGLE_TICK });
+  const ms = Date.now() - t0;
+  assert.ok(r.result && r.draws.length === 1, 'a frame, not an error: ' + r.error);
+  assert.ok(ms >= 3100 && ms < 5500, 'taken about 3 s after the tick: ' + ms + ' ms');
+  // Review: the pause's stale tick (in the seek's first 100 ms) before a 4 s seek starts no wait: the seek's own seeked draws it, settled.
+  const slow = await runCase({ frames: 1, onSeek: ({ el, w, settle }) => { setTimeout(() => el.dispatchEvent(new w.Event('timeupdate')), 2); setTimeout(() => { settle(); el.dispatchEvent(new w.Event('seeked')); }, 4000); } });
+  assert.ok(slow.result && slow.draws.length === 1 && slow.draws[0].seeking === false, 'a 4 s seek after a stale tick is drawn settled: ' + slow.error);
+  // With the frame callback, one tick alone still starts nothing (BL-221): the frame callback draws.
+  const cb = await runCase({ frames: 1, rvfc: true, onSeek: ({ el, w, settle }) => { setTimeout(() => el.dispatchEvent(new w.Event('timeupdate')), 2); setTimeout(() => { settle(); el.__rvfc(0, {}); }, 400); } });
+  assert.ok(cb.result && cb.draws.length === 1 && cb.draws[0].seeking === false, 'rVFC path unchanged: ' + cb.error);
+});
+
+test('BL-232 sabotage: with the two-tick rule for both paths again, the single-tick seek times out', async assert => {
+  const site = "              else if(seekingTicks === 1 && !rvfc && !staleWait && Date.now() - seekStartedAt > 100){ staleWaitLong = true; takeLater(3000); }\n";
+  if(SRC.split(site).length !== 2) throw new Error('anchor: the one-tick wait, once');
+  const r = await runCase({ frames: 1, onSeek: SINGLE_TICK, src: SRC.replace(site, '') });
+  assert.ok(!r.result && /Got stuck reading frame 1/.test(String(r.error)), 'the 6 s timeout: ' + r.error);
+});
+
 test('4: with requestVideoFrameCallback, the frame it presents is drawn (before seeked)', async assert => {
   const r = await runCase({ frames: 1, rvfc: true, onSeek: ({ el, w, settle }) => setTimeout(() => { settle(); el.__rvfc(0, {}); setTimeout(() => el.dispatchEvent(new w.Event('seeked')), 100); }, 5) });
   assert.ok(r.result, r.error);
