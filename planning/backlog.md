@@ -10749,7 +10749,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** needs-owner (it changes v3.861's settled rule). Not slotted.
 
-### BL-212: A damaged profile list can be rebuilt from the profiles' own data — S–M — priority P3, batch order 7 (promoted 2026-12-30)
+### BL-212: A damaged profile list can be rebuilt from the profiles' own data — S–M — priority P3, batch order 7 (promoted 2026-12-30) — **built (v3.986, PR #659)**
 - **Why:**
   - Found with BL-176 (2026-12-25). Suppose `trainingLog_user-list` holds something that isn't a list: `{}`, `null`, `"x"`, or `[null]` with no valid entry. BL-176 (v3.918) keeps the app running: `getUserList` (index.html:12931) returns `[]`.
   - Then the boot guard drops the active pointer (12976–12979), and the picker opens as a first run with no profiles. Every profile's data is still stored under its own `trainingLog_usr<id>:` keys (`buildNamespacedStorage`, 13082). So the person sees an empty app and may create a new profile beside it, which reads as a lost log, tester-intake's S1.

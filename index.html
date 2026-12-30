@@ -6759,6 +6759,7 @@ window.addEventListener('unhandledrejection', function(e){
          business.md §1 promise, the same words as the page metadata, BIZ-07).
          showUserPicker shows it only when there are no profiles yet. -->
     <p class="user-picker-promise" id="userPickerPromise" hidden>Programs built on published research that tell you what to lift next, one tap per set. Free to log and to start, with no ads and no account, and your logs stay on your phone.</p>
+    <div class="care-label" id="userPickerFoundLabel" hidden>Found on this device</div><!-- v3.986 (BL-212): a damaged profile list's profiles -->
     <div id="userPickerList" class="user-picker-list"></div>
     <div class="user-picker-divider">— or —</div>
     <label class="care-label" for="newUserNameInput">Create a new profile</label>
@@ -9017,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.985';
+const APP_VERSION = '3.986';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11841,6 +11842,9 @@ const WHATS_NEW = {
   '3.985': { headline: 'App Health Check says when the app last updated', points: [
     'App Health Check has a new "Last update" row: which version the app updated from and to on this device, and when. Copy report includes it, so a bug report can say whether it started after an update.',
   ]},
+  '3.986': { headline: 'A damaged profile list no longer hides your profiles', points: [
+    'If the list of profiles on a device is ever damaged, the app used to open as if it were new, though your data was still there. It now shows the profiles it finds under "Found on this device". Choosing one rebuilds the list and keeps a copy of the damaged one. Nothing is deleted.',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -13019,6 +13023,55 @@ function getUserList(){
   return Array.isArray(v) ? v.filter(u => u && typeof u === 'object' && u.id) : [];
 }
 function setUserList(list){ rawSet('user-list', JSON.stringify(list)); }
+// v3.986 (BL-212): a damaged root list ({}, null, "x", [null]) reads as no profiles, so
+// the picker used to open as a first run though every profile's data is still stored
+// under its own trainingLog_usr<id>: keys. This finds them, read only. Only for a list
+// that is present and damaged: a valid [] (a new device, a deliberate reset) is never
+// damaged, so nothing is offered there. A profile is an id with a user-profile or any
+// logged data (sets, food, water, weight, sleep, measurements, photos) or a routine built
+// (custom-programs, custom-ex), not
+// just preferences; its name is the stored profile's, else when it was made.
+const ORPHAN_DATA_KEY = /^usr(\d+):(?:user-profile$|custom-programs$|ex:|custom-ex:|foodlog|workout|water|weight-log|sleep-log|measurements-log|activity-dates|progress-photo|has-logged-first-|glucose-log|bp-log|injury-log|cycle-data|coach-log|custom-foods|my-supplements)/; // review: the medical and other logs too
+function userListDamaged(){
+  const raw = rawGet('user-list');
+  if(raw === null || getUserList().length) return false;
+  try{ const v = JSON.parse(raw); if(Array.isArray(v) && v.length === 0) return false; }catch(e){}
+  return true;
+}
+function findOrphanProfiles(){
+  if(!userListDamaged()) return [];
+  const ids = new Set();
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const m = ORPHAN_DATA_KEY.exec(String(localStorage.key(i) || '').slice(RAW_PREFIX.length));
+      if(m && String(localStorage.key(i)).startsWith(RAW_PREFIX)) ids.add(m[1]);
+    }
+  }catch(e){ return []; }
+  return [...ids].sort((a, b) => Number(a) - Number(b)).map(id => {
+    let name = '';
+    try{ const p = JSON.parse(localStorage.getItem(RAW_PREFIX + 'usr' + id + ':user-profile') || 'null'); if(p && typeof p.name === 'string') name = p.name.trim(); }catch(e){}
+    if(!name){
+      const t = Number(id); // createNewUser's ids are Date.now() stamps
+      name = id.length >= 12 && t > Date.UTC(2015, 0, 1) && t < Date.UTC(2100, 0, 1) ? `Profile from ${new Date(t).toISOString().slice(0, 10)}` : `Profile ${id}`;
+    }
+    return {id, name};
+  });
+}
+// Choosing a found profile: keep the damaged value first (never overwritten once kept),
+// then list every found profile so none stays hidden, then open the chosen one. Nothing
+// is deleted. If the copy can't be written (storage full), the list is left alone.
+function keepDamagedUserList(){
+  const raw = rawGet('user-list');
+  if(rawGet('user-list-damaged') === null) rawSet('user-list-damaged', raw === null ? '' : raw);
+  return rawGet('user-list-damaged') !== null;
+}
+function restoreOrphanProfiles(found, chosenId){
+  if(!keepDamagedUserList()) return false;
+  setUserList(found.map(u => ({id: u.id, name: u.name})));
+  if(!getUserList().some(u => u.id === chosenId)) return false;
+  switchToUser(chosenId);
+  return true;
+}
 
 function migrateLegacyDataIfNeeded(){
   if(rawGet('multiuser-migrated')) return;
@@ -13253,7 +13306,11 @@ function switchToUser(userId){
 }
 
 function createNewUser(name){
-  const users = getUserList();
+  let users = getUserList();
+  // v3.986 (BL-212, review): creating a profile beside a damaged list keeps the damaged
+  // copy and lists the found profiles too, so they aren't hidden for good.
+  const found = !users.length && typeof findOrphanProfiles === 'function' ? findOrphanProfiles() : [];
+  if(found.length){ keepDamagedUserList(); users = found.map(u => ({id: u.id, name: u.name})); }
   const newId = String(Date.now());
   users.push({id:newId, name: name || 'New User'});
   setUserList(users);
@@ -13273,19 +13330,32 @@ function showUserPicker(){
   document.getElementById('userPickerCancelBtn').style.display = activeUserId ? '' : 'none';
   const listEl = document.getElementById('userPickerList');
   const users = getUserList();
+  // v3.986 (BL-212): with a damaged list, the profiles found on the device are offered,
+  // so this isn't a first run.
+  const found = users.length ? [] : findOrphanProfiles();
+  const firstRun = users.length === 0 && found.length === 0;
+  const foundLabel = document.getElementById('userPickerFoundLabel');
+  if(foundLabel) foundLabel.hidden = !found.length;
   // v3.467: on a first launch there is nothing to pick, so neither the list
   // nor the "— or —" between it and the create form shows; it read as a
   // choice with one side missing.
-  document.querySelector('#userPickerOverlay .user-picker-divider').hidden = users.length === 0;
+  document.querySelector('#userPickerOverlay .user-picker-divider').hidden = firstRun;
   // v3.630 (BIZ-17): the promise line is for a stranger's first screen only;
   // switching between profiles stays as it was.
-  document.getElementById('userPickerPromise').hidden = users.length !== 0;
+  document.getElementById('userPickerPromise').hidden = !firstRun;
   const pickerOverlay = document.getElementById('userPickerOverlay');
   // v3.698 (UX-58): first run is a full screen on the ground; switching is a sheet.
-  pickerOverlay.classList.toggle('is-first-run', users.length === 0);
-  if(users.length === 0) pickerOverlay.setAttribute('aria-describedby', 'userPickerPromise'); // read out with the title
+  pickerOverlay.classList.toggle('is-first-run', firstRun);
+  if(firstRun) pickerOverlay.setAttribute('aria-describedby', 'userPickerPromise'); // read out with the title
   else pickerOverlay.removeAttribute('aria-describedby');
-  if(users.length === 0){
+  if(found.length){
+    listEl.innerHTML = found.map(u=>`<button class="user-pick-btn" data-found-id="${escapeHtml(u.id)}">${escapeHtml(u.name)}</button>`).join('');
+    listEl.querySelectorAll('.user-pick-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(!restoreOrphanProfiles(found, btn.dataset.foundId)) btn.textContent = 'Couldn\u2019t save: storage is full';
+      });
+    });
+  }else if(users.length === 0){
     listEl.innerHTML = '';
   }else{
     listEl.innerHTML = users.map(u=>`<button class="user-pick-btn" data-id="${escapeHtml(u.id)}">${escapeHtml(u.name)}</button>`).join('');

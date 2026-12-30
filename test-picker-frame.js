@@ -24,6 +24,7 @@ function picker(users){
   const { window } = runJsdom(extractElementById(src, 'userPickerOverlay'), `
     var activeUserId = ${users.length ? "'u1'" : 'null'};
     function getUserList(){ return ${JSON.stringify(users)}; }
+    function findOrphanProfiles(){ return []; } // v3.986 (BL-212): no damaged list here (test-user-list-rebuild.js)
     function escapeHtml(s){ return String(s); } function switchToUser(){}`,
     [extractFunction(src, 'showUserPicker'), 'showUserPicker();']);
   return window.document;
