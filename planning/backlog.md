@@ -11237,6 +11237,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 
   The patch is kept in the builder's scratchpad for reference only.
 - **What it needs:** the marker this card names (`copiedFrom` on the f-slot entries the v18 copy makes), so the reset clears exactly its source. And a decision, since the history isn't stored: who should win in the one ambiguous place (builtins+j under a goal change), the focus row or the added row? That decision needs the coordinator, or the owner if it changes what a user sees.
+- **Also (BL-243's review, 2026-12-30):** a fourth case. `clearStaleAddedRowEntry` clears same-named position entries only from the *active* layout's program-row count up, while the v18 copy placed them using every day-count layout's own count. A 3.966 entry at a lower index (from a layout with fewer program rows) survives a Reset, and the fallback re-applies it after a switch to that layout. The `copiedFrom` marker fixes this too: clear exactly the copy's source.
 - **Status:** needs a design decision (above). Low priority.
 
 ### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S — **built (v3.987, PR #660)**
@@ -11345,11 +11346,18 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test:** `test-coach-video-limits.js` (the real handler): a message holding `<img onerror>` shows as text and makes no element; a note whose size is markup shows no size and makes no element. Sabotage: unescaped, it makes one.
 - **Stored data:** none. Undo-safe: yes.
 
-### BL-243: The other AI error banners show their message as text (found building BL-241) — S — priority P3
+### BL-243: The other AI error banners show their message as text (found building BL-241) — S — priority P3 — **built (v3.995, PR #PENDING)**
 - **Why:** five more AI features put `err.message` into `innerHTML` unescaped: recipes ("Couldn't find recipes"), the AI estimate ("Couldn't estimate that"), the photo comparison ("Couldn't run that comparison"), meal-photo analysis ("Couldn't analyze that photo") and supplement recommendations ("Couldn't get recommendations"). Same cause as BL-241. The label reader uses `textContent` and is fine. Coach chat's notice (`content:` of a chat entry) depends on how the chat renders notices: check it.
 - **Change:** `escapeHtml(err.message)` at each, as BL-241.
 - **Acceptance:** for each, a message holding markup shows as text (jsdom over the real handler, or one shared test that finds every `innerHTML` banner with `${err.message}` and asserts none is left unescaped, counting real code, not comments).
 - **Stored data:** none. Undo-safe: yes.
+- **Status:** ready.
+
+### BL-244: Creating a profile beside a damaged list keeps the damaged copy or leaves the list alone (from BL-243's review) — XS — priority P2
+- **Why:** `createNewUser` (BL-212) calls `keepDamagedUserList()` but ignores its result, then writes the list. When storage is too full to keep the copy, the damaged value is replaced with no copy kept, which breaks BL-212's "nothing is deleted". `restoreOrphanProfiles` already checks the result and leaves the list alone.
+- **Change:** if `keepDamagedUserList()` returns false, don't write the list. Show the same "Couldn't save: storage is full" on the create button, as the found-profile button does.
+- **Acceptance:** *(jsdom, `test-user-list-rebuild.js`)* with the `-damaged` write failing, creating a profile leaves `user-list` as it was and says so; with it working, as now.
+- **Stored data:** yes (the root list): §4a. Undo-safe: yes.
 - **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**

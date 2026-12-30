@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.994';
+const APP_VERSION = '3.995';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11868,6 +11868,9 @@ const WHATS_NEW = {
   ]},
   '3.994': { headline: 'Photo comparisons come back whole', points: [
     'The before-and-after photo comparison could stop partway through its answer. It now has room for the whole answer, and if one still stops early, the app says so instead of showing half of it.',
+  ]},
+  '3.995': { headline: 'Safer error messages across the AI features', points: [
+    'When recipes, an AI estimate, a photo comparison, a meal photo or supplement suggestions fail, the error message is now shown as plain text, never as part of the page.',
   ]},
 };
 
@@ -48680,7 +48683,7 @@ If what they're in the mood for is fundamentally incompatible with their dietary
       });
     });
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't find recipes: ${err.message}. Try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't find recipes: ${escapeHtml(err.message)}. Try again.</div>`;
   }
 }
 
@@ -49753,7 +49756,7 @@ async function submitFoodDescription(){
 
     renderDescribeResult(resultEl, input);
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't estimate that: ${err.message}. Check your API key or try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't estimate that: ${escapeHtml(err.message)}. Check your API key or try again.</div>`;
   }
 }
 
@@ -52325,7 +52328,7 @@ async function runPhotoComparison(beforeId, afterId){
     const raw = await callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 4000, AI_MODEL_DEFAULT, 'medium', undefined, 90000, {wholeAnswer: true});
     resultEl.innerHTML = `<div class="photo-result-card"><div class="photo-result-title">AI Comparison</div><div class="care-log-detail">${escapeHtml(raw.trim())}</div></div>`;
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't run that comparison: ${err.message}. Try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't run that comparison: ${escapeHtml(err.message)}. Try again.</div>`;
   }
 }
 
@@ -56915,7 +56918,7 @@ Respond with ONLY valid JSON, no other text, no markdown fences, in this exact s
 
     renderPhotoLogResult(resultEl, previewUrls, failedCount);
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that photo: ${err.message}. Check your API key or try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that photo: ${escapeHtml(err.message)}. Check your API key or try again.</div>`;
   }
 }
 
@@ -58083,7 +58086,7 @@ async function submitSupplementRequest(){
     `;
     wireSupplementAddButtons(resultEl, recs);
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't get recommendations: ${err.message}. Try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't get recommendations: ${escapeHtml(err.message)}. Try again.</div>`;
   }
   btn.disabled = false;
 }
