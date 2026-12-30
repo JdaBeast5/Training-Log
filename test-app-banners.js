@@ -41,7 +41,7 @@ function mount(bodyClass = ''){
     var storageHealth = {degraded: true, spilled: new Set(['a', 'b'])};
     window.storage = {set: async () => {}};
     function exportData(){} function showView(){} function openWhatsNew(){}
-    ${['escapeHtml', 'renderStorageBanner', 'showWhatsNewConfirm'].map(f => extractFunction(src, f)).join('\n')}
+    ${['escapeHtml', 'renderStorageBanner', 'showWhatsNewConfirm', 'startBackupExport'].map(f => extractFunction(src, f)).join('\n')}
     ${extractFunction(src, 'waitingWorkerVersion')}
     ${extractFunction(src, 'showUpdateBanner')}
     window.__show = { update: () => showUpdateBanner({postMessage(){}}), whatsNew: () => showWhatsNewConfirm([['3.644', {headline: 'x', points: ['y']}]]), storage: () => renderStorageBanner() };`);
@@ -58,6 +58,23 @@ test('criterion 1: the real writers keep their markup: the same buttons and ids'
   const ui3 = mount(); ui3.window.__show.storage();
   assert.ok(ui3.doc.getElementById('storageBannerExport') && ui3.doc.getElementById('storageBannerPhotos'), 'Export now and Manage photos');
   assert.ok(ui3.doc.querySelector('.app-banner-urgent[role="alert"]'), 'the storage banner is still urgent and an alert');
+});
+
+// v3.981 (BL-226): the banner's Export now goes through the shared startBackupExport.
+test('BL-226 criterion 5: the storage banner\'s Export now clicks #exportDataBtn once, through startBackupExport', async (assert)=>{
+  const ui = mount();
+  const real = ui.doc.createElement('button'); real.id = 'exportDataBtn'; ui.doc.body.appendChild(real);
+  let clicks = 0; real.addEventListener('click', ()=> clicks++);
+  ui.window.__show.storage();
+  ui.doc.getElementById('storageBannerExport').click();
+  assert.strictEqual(clicks, 1, 'one export click');
+  const banner = extractFunction(src, 'renderStorageBanner');
+  assert.strictEqual((banner.match(/\bstartBackupExport\(\)/g) || []).length, 1, 'one call site in the banner');
+  assert.ok(!/getElementById\('exportDataBtn'\)/.test(banner), 'no inline copy left in the banner');
+  const code = src.replace(/\/\/[^\n]*/g, '');
+  assert.strictEqual((code.match(/getElementById\('exportDataBtn'\)\.click\(\)|\breal\.click\(\)/g) || []).length, 1, 'one place clicks the real button');
+  const render = extractFunction(src, 'renderTodayInsights');
+  assert.strictEqual((render.match(/\bstartBackupExport\(\)/g) || []).length, 1, 'one call site in Today\'s notes');
 });
 
 test('criterion 2: no .app-banner* rule has a plate-ink shadow or an rgba(var(--plate-*-rgb)) fill; the banner is flat; the primary is the app\'s main-action ink; every banner button is >= 44 px', async (assert)=>{

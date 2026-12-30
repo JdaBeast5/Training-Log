@@ -69,7 +69,7 @@ test('criterion 1: a real export over a store holding API keys writes JSON with 
     var __blobText = null;
     function Blob(parts){ __blobText = parts.join(''); }
     var URL = { createObjectURL: ()=> 'blob:x', revokeObjectURL: ()=>{} };
-    var __btn = {textContent: 'Export my data'};
+    var __btn = {textContent: 'Export my data', dataset: {}}; // v3.981 (BL-226): the handler's one-at-a-time flag
     var document = {
       getElementById: ()=> __btn,
       createElement: ()=> ({ click(){}, set href(v){}, set download(v){} }),
@@ -99,7 +99,7 @@ test('BL-134: a real export carries senior-ack and clinical-ack', async (assert)
     var __blobText = null;
     function Blob(parts){ __blobText = parts.join(''); }
     var URL = { createObjectURL: ()=> 'blob:x', revokeObjectURL: ()=>{} };
-    var __btn = {textContent: 'Export my data'};
+    var __btn = {textContent: 'Export my data', dataset: {}}; // v3.981 (BL-226): the handler's one-at-a-time flag
     var document = {
       getElementById: ()=> __btn,
       createElement: ()=> ({ click(){}, set href(v){}, set download(v){} }),
