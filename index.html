@@ -6694,7 +6694,10 @@ function recordAppError(message, source, line, col){
     }
     var msg = scrubErrorText(message || 'Unknown error');
     var at = new Date().toISOString();
-    var v = typeof APP_VERSION !== 'undefined' ? APP_VERSION : 'boot';
+    // Its own try: while the main script runs up to its const APP_VERSION, even typeof
+    // throws (the temporal dead zone), and that error must still be recorded (review).
+    var v = 'boot';
+    try{ if(typeof APP_VERSION !== 'undefined') v = APP_VERSION; }catch(e){}
     var list = readAppErrors(), same = -1;
     for(var i = 0; i < list.length; i++) if(list[i].msg === msg && list[i].where === where) same = i;
     if(same >= 0){
@@ -62695,7 +62698,8 @@ function describeRecentErrors(list){
   if(!list.length) return {ok:true, detail:'None recorded on this device.'};
   const newest = list[list.length - 1];
   const when = diagLocalTime(newest.at);
-  if(newest.v === APP_VERSION){
+  // 'boot': before the main script set its version; most likely this build's (review).
+  if(newest.v === APP_VERSION || newest.v === 'boot'){
     const n = list.reduce((sum, e) => sum + (e.count || 1), 0);
     return {ok:true, warn:`${n} recorded; newest ${when.date} ${when.time} on v${newest.v}: ${newest.msg}${newest.where ? ` (${newest.where})` : ''}`};
   }
