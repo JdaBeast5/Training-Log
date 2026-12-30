@@ -11210,6 +11210,20 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (a migration that copies, never deletes): §4a rules (opens with "Changes saved data:", a test that loads 3.966's data, Undo-safe: no).
 - **Status:** ready.
 
+### BL-230: BL-224's copy and reset leave a same-named focus row's own edit alone (from BL-225's review) — S
+- **Why:** two narrow cases where a body-goal focus row and an added row share a name (V-Taper's Lateral Raise):
+  1. `clearStaleAddedRowEntry` (the editor's Reset and Undo on an added row) clears every same-named numbered entry past the program rows, which includes the focus row's own edit (stored by position) from another goal;
+  2. the v18 copy (`copyAddedRowOverrides`) excludes only today's goal's focus names, so a removal the focus row got under an earlier goal can be copied to the added row.
+- **Change:** mark the entries the v18 copy made (for example `copiedFrom: '<index>'` on the f-slot entry), and have the reset clear only the position that copy came from; and skip, in the copy, names that any body-goal focus gives that program and day (not just today's).
+- **Acceptance criteria:**
+  1. A focus row's 4×15 under V-Taper survives a Reset of the added Lateral Raise under another goal.
+  2. A removal of the focus Lateral Raise under V-Taper isn't copied to the added row after a goal change.
+  3. BL-224's cases still pass.
+- **Test plan:** extend `test-added-row-override-copy.js`; sabotage: the name-only clear.
+- **Files:** `index.html`, the test.
+- **Stored data:** yes (the copy writes a marker): §4a; it only runs where v18 has not yet run, or reads the marker when present.
+- **Status:** ready (low priority; the two cases need a goal change between the two rows).
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
@@ -11417,7 +11431,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
   - BL-168: owner "Later";
   - UX-138d: ready, but it only affects the Duo; it stays where it is.
 
-### BL-225: An iPhone Home Screen copy's first run offers your Safari backup — S — priority P1, batch order 1
+### BL-225: An iPhone Home Screen copy's first run offers your Safari backup — S — priority P1, batch order 1 — **built (v3.980, PR #653)**
 - **Why:** on iPhone and iPad, the Home Screen copy keeps its own storage, so a new icon opens empty. The install hint (`getInstallHintInsight`, index.html:18596, owner 2026-11-23) already tells a Safari user to export first and import in the new copy. But the import is four levels deep: create a profile, skip or finish the quick start, then Settings → Data & maintenance → Backup & restore → Import backup. That's release-device-pass I-12, and testers do it on the install weekend (9–10 Jan). BL-171 (v3.903, index.html:13293–13333) already offers exactly this on the quick start's first step, but only in the store app (`isStoreApp()`).
 - **Change:** offer the same "bring your data" choice when `runningInstalled() && isAppleTouchDevice()` (18590, 18578) and it isn't the store app. Labels:
   - title: "Bring your log from Safari";

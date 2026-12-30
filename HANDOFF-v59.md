@@ -2334,3 +2334,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.978 BL-224 (PR #649; changes saved data, SCHEMA_VERSION 18):** v18 copies pre-3.967 added-row overrides (removals, sets, order) at their 3.966 position to f-<slug>; deletes nothing; holds the stamp on failure; the editor's Reset/Undo clear the position copy. Release 3 is Undo-safe: no.
 - **v3.979 ENG-18 (PR #650, on #649):** What's New lists every unseen entry (five shown, the rest under 'And n more'). BL-224's Reset/Undo fix also landed on #649. Next: TOOL-04.
 - **TOOL-04 (PR #651, on #650; tooling only):** the harness also waits for the celebrate/toast clearances to settle. Ready queue now empty apart from owner-gated items.
+- **v3.980 BL-225 (PR #653):** bringDataSource(); the Home Screen copy's first run offers the Safari backup. Carded BL-230. Next: BL-226.
