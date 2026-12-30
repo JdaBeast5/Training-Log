@@ -11236,6 +11236,16 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the migration's writes and its stamp): §4a. Undo-safe: yes (no shape changes).
 - **Status:** ready (low priority: it needs a storage read failure during the one v18 run).
 
+### BL-232: Video frames: a seek with one in-seek timeupdate and no `seeked` (from UX-147's review) — S
+- **Why:** BL-221 (v3.975) made `extractVideoFrames` ignore a `timeupdate` while `video.seeking` is true. It starts the 1.5 s fallback only from a second such tick, so it can skip the stale tick that `pause()` queues. On an iOS build without `requestVideoFrameCallback` (before 15.4) that fires exactly one `timeupdate` during the seek, leaves `seeking` stuck and never fires `seeked`, nothing takes the frame, and the 6 s timeout fails the check. Before v3.975, the first `timeupdate` took the frame. It's unconfirmed whether any build does this. Video frame extraction is a known fragile area (CLAUDE.md).
+- **Change:** when `rvfc` is false, start `staleWait` on the first in-seek tick too. (The stale `pause()` tick matters most for the rVFC path, where a frame callback is pending.) Keep `done` as the single winner.
+- **Acceptance criteria:**
+  1. *(source-level, as `test-video-frame-extraction-ios-fix.js`)* Without rVFC, one in-seek `timeupdate` and no `seeked` takes the frame about 1.5 s later.
+  2. With rVFC, BL-221's cases are unchanged (a single stale tick still doesn't take a frame early).
+- **Test plan:** extend `test-video-frame-extraction-ios-fix.js` or BL-221's test. Sabotage: the two-tick rule for both paths, and criterion 1 fails.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready (low priority; worth a device check on an older iPhone first, if one is to hand).
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.

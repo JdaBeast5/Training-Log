@@ -328,6 +328,7 @@ test('REAL invocation: the Settings "What\'s New" button opens the most recent e
     window.checkBootPerformance = ()=> ({ok:true});
     window.checkScreen = ()=> ({ok:true}); window.showCreaseGuide = ()=> {}; window.showPaintTest = ()=> {}; /* v3.919 (UX-127) */ // 2026-12-01 (v3.717, UX-92): the Screen row (test-diagnostics-screen.js)
     window.diagRow = ()=> '';
+    window.describeInstallMode = ()=> ({ok:true}); // v3.982 (UX-147): the Opened as row (test-diag-copy-report.js)
   `;
   const { document, window: win } = runJsdom(bodyHtml, globals, [
     escapeHtmlSrc, whatsNewConstSrc, compareVersionsSrc, renderWhatsNewEntriesSrc, openWhatsNewSrc,

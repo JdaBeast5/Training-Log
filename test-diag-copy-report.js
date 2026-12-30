@@ -14,9 +14,10 @@ const { readIndexSource, extractFunction, makeRunner } = require('./testHelpers.
 
 const SRC = readIndexSource();
 const { test, run } = makeRunner('test-diag-copy-report.js');
-const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'diagReportText', 'copyText', 'runDiagnostics'];
+const FNS = ['escapeHtml', 'diagDetail', 'diagRow', 'describeInstallMode' /* v3.982 (UX-147) */, 'diagReportText', 'copyText', 'runDiagnostics'];
 
-async function tap(source = SRC){
+// env (v3.982, UX-147): how the app is open: store, installed (Home Screen), apple (iPhone or iPad).
+async function tap(source = SRC, env = {installed: true}){
   const dom = new JSDOM('<!DOCTYPE html><body><div id="diagResults"></div></body>', {runScripts: 'outside-only', url: 'https://platestep.test/'});
   const w = dom.window;
   const copied = [], fetched = [], stored = [];
@@ -32,8 +33,9 @@ async function tap(source = SRC){
     window.storage = {get: async () => null, set: async k => { __stored.push(k); }, delete: async k => { __stored.push(k); }};
     var WHATS_NEW = {};
     function icon(n){ return '<i>' + n + '</i>'; }
-    function isStoreApp(){ return false; }
-    function runningInstalled(){ return true; }
+    function isStoreApp(){ return ${!!env.store}; }
+    function runningInstalled(){ return ${!!(env.store || env.installed)}; }
+    function isAppleTouchDevice(){ return ${!!env.apple}; }
     async function checkBuildFreshness(){ return {ok: true, stale: false, running: '3.972', served: '3.972'}; }
     async function checkManifest(){ return {ok: true, detail: 'ok'}; }
     async function checkServiceWorker(){ return {ok: true, detail: 'active · cache v3.972'}; }
@@ -46,11 +48,13 @@ async function tap(source = SRC){
     ${FNS.map(f => extractFunction(source, f)).join('\n')}
   `);
   await w.runDiagnostics();
+  const order = [...w.document.querySelectorAll('.diag-row b')].map(b => b.textContent);
+  const states = Object.fromEntries([...w.document.querySelectorAll('.diag-row')].map(r => [r.querySelector('b').textContent, (r.className.match(/diag-(good|warn|bad)/) || [])[1]]));
   const rows = Object.fromEntries([...w.document.querySelectorAll('.diag-row')].map(r => [r.querySelector('b').textContent, (r.querySelector('.diag-detail') || {}).textContent || '']));
   const btn = w.document.getElementById('diagCopyReport');
   btn.click();
   await new Promise(r => setTimeout(r, 20));
-  return {copied, fetched, stored, rows, label: btn.textContent, ua: w.navigator.userAgent};
+  return {copied, fetched, stored, rows, order, states, label: btn.textContent, ua: w.navigator.userAgent};
 }
 
 test('1: Copy report copies every field, each as its row shows it', async assert => {
@@ -62,7 +66,8 @@ test('1: Copy report copies every field, each as its row shows it', async assert
   assert.strictEqual(lines[2], 'Build freshness: ' + r.rows['Build freshness']);
   assert.strictEqual(r.rows['Build freshness'], 'Up to date (v3.972)', 'anchor: the row');
   assert.strictEqual(lines[3], 'Service worker: ' + r.rows['Service worker']);
-  assert.strictEqual(lines[4], 'Install mode: Home Screen app');
+  assert.strictEqual(lines[4], 'Install mode: ' + r.rows['Opened as']);
+  assert.strictEqual(r.rows['Opened as'], 'Home Screen app', 'anchor: the row (v3.982, UX-147)');
   assert.strictEqual(lines[5], 'Screen: ' + r.rows['Screen']);
   assert.strictEqual(lines[6], 'OS and browser: ' + r.ua);
   assert.match(lines[7], /^Date: \d{4}-\d{2}-\d{2}T/);
@@ -80,6 +85,36 @@ test('3: offline it still copies; nothing is fetched or stored', async assert =>
   assert.strictEqual(r.copied.length, 1);
   assert.deepStrictEqual(r.fetched, []);
   assert.deepStrictEqual(r.stored, []);
+});
+
+// v3.982 (UX-147): an "Opened as" row, from describeInstallMode, which the report's
+// "Install mode:" line reads too.
+const CASES = [
+  ['store app', {store: true}, 'Store app', 'good'],
+  ['Home Screen copy', {installed: true, apple: true}, 'Home Screen app', 'good'],
+  ['iPhone or iPad browser tab', {apple: true}, 'Browser tab. The Home Screen icon keeps a separate log from this tab.', 'warn'],
+  ['other browser tab', {}, 'Browser tab', 'good'],
+];
+test('UX-147 criteria 1-2: each case draws its "Opened as" row (the iPhone tab a warning), and the report line equals it', async assert => {
+  for(const [name, env, text, state] of CASES){
+    const r = await tap(SRC, env);
+    assert.strictEqual(r.rows['Opened as'], text, name + ': row text');
+    assert.strictEqual(r.states['Opened as'], state, name + ': diag-' + state);
+    assert.strictEqual(r.copied[0].split('\n')[4], 'Install mode: ' + text, name + ': report line');
+  }
+});
+
+test('UX-147 criterion 3: row order is Build freshness, Service worker, Opened as, then the rest unchanged', async assert => {
+  const r = await tap();
+  assert.deepStrictEqual(r.order, ['Build freshness', 'Service worker', 'Opened as', 'Manifest', 'Storage', 'Backup', 'First month', 'Cold start', 'Screen']);
+});
+
+test('UX-147 sabotage: with the report\'s old inline expression back, the iPhone tab case disagrees with its row', async assert => {
+  const site = "    `Install mode: ${diagDetail(install || describeInstallMode())}`,\n";
+  if(SRC.split(site).length !== 2) throw new Error('anchor: the Install mode line, once');
+  const old = "    `Install mode: ${typeof isStoreApp === 'function' && isStoreApp() ? 'store app' : typeof runningInstalled === 'function' && runningInstalled() ? 'Home Screen app' : 'browser'}`,\n";
+  const r = await tap(SRC.replace(site, old), {apple: true});
+  assert.notStrictEqual(r.copied[0].split('\n')[4], 'Install mode: ' + r.rows['Opened as'], 'criterion 2 would fail');
 });
 
 test('sabotage: with the profile name added to the block, criterion 2 catches it', async assert => {
