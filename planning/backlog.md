@@ -11339,6 +11339,19 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready.
 
+### BL-241: The Coach video error banner shows the message as text (from BL-237's review) — XS — priority P2 — **built (v3.993, PR #PENDING)**
+- **Why:** the banner put `err.message` into `innerHTML` unescaped, and the API's own error text reaches it, so markup in that text would render as part of the page.
+- **Change:** `escapeHtml(err.message)`. Also, from review: the neighbouring reload note (BL-238) shows its stored size only when it's a finite number.
+- **Test:** `test-coach-video-limits.js` (the real handler): a message holding `<img onerror>` shows as text and makes no element; a note whose size is markup shows no size and makes no element. Sabotage: unescaped, it makes one.
+- **Stored data:** none. Undo-safe: yes.
+
+### BL-243: The other AI error banners show their message as text (found building BL-241) — S — priority P3
+- **Why:** five more AI features put `err.message` into `innerHTML` unescaped: recipes ("Couldn't find recipes"), the AI estimate ("Couldn't estimate that"), the photo comparison ("Couldn't run that comparison"), meal-photo analysis ("Couldn't analyze that photo") and supplement recommendations ("Couldn't get recommendations"). Same cause as BL-241. The label reader uses `textContent` and is fine. Coach chat's notice (`content:` of a chat entry) depends on how the chat renders notices: check it.
+- **Change:** `escapeHtml(err.message)` at each, as BL-241.
+- **Acceptance:** for each, a message holding markup shows as text (jsdom over the real handler, or one shared test that finds every `innerHTML` banner with `${err.message}` and asserts none is left unescaped, counting real code, not comments).
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready.
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.

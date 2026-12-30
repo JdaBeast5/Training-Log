@@ -27,7 +27,7 @@ function page({src = SRC, extract = 'ok', stored = {}} = {}){
   for(const [k, v] of Object.entries(stored)) w.localStorage.setItem(k, v);
   w.eval(`
     window.__extracts = []; window.__saved = [];
-    function canonicalExerciseName(n){ return n; } function escapeHtml(s){ return String(s); } function aiKeySetupPrompt(){ return 'key'; }
+    function canonicalExerciseName(n){ return n; } ${extractFunction(src, 'escapeHtml')} function aiKeySetupPrompt(){ return 'key'; }
     async function getApiKey(){ return 'k'; } function getCoachPersona(){ return 'a coach'; } async function getCoachLog(){ return []; } async function getRestingRegions(){ return []; }
     function getTodayKey(){ return '2026-12-30'; } var programs = {strength: {label: 'Strength'}}, activeProgram = 'strength';
     async function saveCoachEntry(e){ window.__saved.push(e); } function renderCoach(){}
@@ -35,7 +35,7 @@ function page({src = SRC, extract = 'ok', stored = {}} = {}){
     window.__prompts = []; async function callClaudeVision(k, frames, prompt){ window.__prompts.push(prompt); return 'Good depth.'; }
     function extractVideoFrames(file){
       window.__extracts.push({mb: Math.round(file.size / 1048576), noteDuring: localStorage.getItem('diag:coach-video-reading')});
-      ${extract === 'ok' ? "return Promise.resolve(['f1', 'f2']);" : extract === 'fail' ? "return Promise.reject(new Error('Got stuck reading frame 1 of 8'));" : 'return new Promise(() => {});'}
+      ${extract === 'ok' ? "return Promise.resolve(['f1', 'f2']);" : extract === 'fail' ? "return Promise.reject(new Error('Got stuck reading frame 1 of 8'));" : extract === 'html' ? "return Promise.reject(new Error('<img src=x onerror=window.__pwned=1>'));" : 'return new Promise(() => {});'}
     }
     ${HELPERS(src)}
     ${HANDLER(src)}
@@ -115,6 +115,30 @@ test('BL-239: the prompt the real handler sends tells the coach the angle may ch
   assert.strictEqual(w.__prompts.length, 1, 'anchor: one review sent');
   assert.match(w.__prompts[0], /The camera may not have stayed still: if the angle or framing changes between frames, judge each frame from its own view, don't read a change of view as a change in form/);
   assert.match(w.__prompts[0], /sequential stills spread evenly across a video/, 'the rest of the prompt as before');
+});
+
+// v3.993 (BL-241): the error banner shows the message as text.
+test('BL-241: an error message holding markup shows as text in the banner, not as an element', async assert => {
+  const w = page({extract: 'html'}); w.__pick(30); await settle();
+  const el = w.document.getElementById('coachResult');
+  assert.strictEqual(el.querySelectorAll('img').length, 0, 'no element made from the message');
+  assert.match(el.textContent, /Couldn't analyze that video: <img src=x onerror=window.__pwned=1>\. Check your API key/);
+  assert.strictEqual(w.__pwned, undefined);
+});
+
+test('BL-241: the reload note shows its size only as a number (a damaged note can\'t put markup in the card)', assert => {
+  const w = page({stored: {[NOTE]: JSON.stringify({at: Date.now(), mb: '<img src=x onerror=window.__pwned=1>'})}});
+  assert.strictEqual(w.noteInterruptedCoachVideo(), true);
+  const el = w.document.getElementById('coachResult');
+  assert.strictEqual(el.querySelectorAll('img').length, 0);
+  assert.match(el.textContent, /^The last clip stopped the app/, 'no size shown');
+});
+
+test('BL-241 sabotage: unescaped, the message becomes an element', async assert => {
+  const site = "Couldn't analyze that video: ${escapeHtml(err.message)}.";
+  assert.strictEqual(SRC.split(site).length, 2, 'anchor: the banner, once');
+  const w = page({src: SRC.replace(site, "Couldn't analyze that video: ${err.message}."), extract: 'html'}); w.__pick(30); await settle();
+  assert.strictEqual(w.document.getElementById('coachResult').querySelectorAll('img').length, 1);
 });
 
 test('sabotage: without the note, a reload mid-read says nothing', async assert => {

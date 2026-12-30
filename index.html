@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.992';
+const APP_VERSION = '3.993';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11862,6 +11862,9 @@ const WHATS_NEW = {
   ]},
   '3.992': { headline: 'Coach asks for one steady side-on view', points: [
     'The form check now asks you to prop your phone up and film one set from one fixed side-on angle. If the view still moves, the coach allows for it instead of reading a change of angle as a change in your form.',
+  ]},
+  '3.993': { headline: 'Safer error messages in Coach', points: [
+    'When a video form check fails, the error message from the service is now shown as plain text, never as part of the page.',
   ]},
 };
 
@@ -58587,7 +58590,7 @@ function noteInterruptedCoachVideo(){
   if(!rec || typeof rec.at !== 'number' || Date.now() - rec.at > COACH_VIDEO_INTERRUPTED_MS) return false;
   const el = document.getElementById('coachResult');
   if(!el) return false;
-  el.innerHTML = `<div class="care-banner care-banner-caution">The last clip${rec.mb ? ` (${rec.mb} MB)` : ''} stopped the app while it was being read: it was likely too much for this iPhone's memory. Try a shorter clip, under 40 seconds at 1080p, not 4K (Settings, Camera, Record Video).</div>`;
+  el.innerHTML = `<div class="care-banner care-banner-caution">The last clip${Number.isFinite(rec.mb) && rec.mb > 0 ? ` (${Math.round(rec.mb)} MB)` : ''} stopped the app while it was being read: it was likely too much for this iPhone's memory. Try a shorter clip, under 40 seconds at 1080p, not 4K (Settings, Camera, Record Video).</div>`;
   return true;
 }
 
@@ -58699,7 +58702,7 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
     renderCoach();
   }catch(err){
     if(tickInterval) clearInterval(tickInterval);
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that video: ${err.message}. Check your API key, try a shorter clip, or try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that video: ${escapeHtml(err.message)}. Check your API key, try a shorter clip, or try again.</div>`; // v3.993 (BL-241): API error text is escaped
   }
 });
 
