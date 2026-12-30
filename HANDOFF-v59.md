@@ -2328,3 +2328,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **UX-146 (PR #642, on #641; tooling only):** harness --duo-closed (461×678 @3, insets inferred). Ask the owner for a folded Diagnostics photo to replace the insets in DUO_CLOSED.
 - **v3.974 BL-220 (PR #643, on #642):** schema calls that stop early say so before parsing.
 - **v3.975 BL-221 (PR #644, on #643):** extractVideoFrames: refused play() at readyState 1 says so; seeking-gated timeupdate with a 1.5 s fallback; rVFC for a settled frame; probe timeout. **Unverified on an iPhone**; the CLAUDE.md fragile note stays. Next: ENG-17b, BL-222, BL-223.
+- **ENG-17b (PR #646, test only):** the update banner test retries a relaunch whose GET_VERSION answer missed the app's 1.5 s window. Next: BL-222, BL-223.
