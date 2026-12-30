@@ -11237,6 +11237,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 
   The patch is kept in the builder's scratchpad for reference only.
 - **What it needs:** the marker this card names (`copiedFrom` on the f-slot entries the v18 copy makes), so the reset clears exactly its source. And a decision, since the history isn't stored: who should win in the one ambiguous place (builtins+j under a goal change), the focus row or the added row? That decision needs the coordinator, or the owner if it changes what a user sees.
+- **Also (BL-243's review, 2026-12-30):** a fourth case. `clearStaleAddedRowEntry` clears same-named position entries only from the *active* layout's program-row count up, while the v18 copy placed them using every day-count layout's own count. A 3.966 entry at a lower index (from a layout with fewer program rows) survives a Reset, and the fallback re-applies it after a switch to that layout. The `copiedFrom` marker fixes this too: clear exactly the copy's source.
 - **Status:** needs a design decision (above). Low priority.
 
 ### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S — **built (v3.987, PR #660)**
@@ -11303,6 +11304,61 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Acceptance:** with the list stored as `{}`, `[null]` or `"x"`, `renderWorkout` renders the day, the custom rows are empty, and the damaged value is kept on the first save. A sound list is unchanged.
 - **Stored data:** yes (the kept copy, and the save after it): §4a. Undo-safe: yes.
 - **Status:** ready (low priority).
+
+### BL-237: Coach's video form feedback comes back whole (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.990, PR #665)**
+- **Why:** on the owner's own iPhone test, form-feedback replies in Coach were cut off partway through (relayed by the coordinator; the owner's "Send the notes" is server-verified). The Coach video handler called `callClaudeVision(apiKey, frames, prompt, 700)`. On the current models, `max_tokens` covers thinking as well as the answer, and no effort was set. `anthropicRequest` throws only when there is no text at all, so a reply that stopped at `max_tokens` was shown, and saved to the coach log, as if complete.
+- **Change:**
+  - The call uses 5000 tokens, effort `'medium'` (as Cross-Metric Insights does, HANDOFF v30), `AI_MODEL_DEFAULT` and 90 s.
+  - A new opt-in, `{wholeAnswer:true}`, passed through `callClaudeVision` to `anthropicRequest`: a reply whose `stop_reason` isn't `end_turn` (`max_tokens`, or one the app doesn't know) throws BL-220's "No answer came back — the reply stopped early (max_tokens)." The handler then shows its error and saves nothing.
+  - Other callers are unchanged.
+- **Test:** `test-ai-form-feedback-whole.js` runs the handler's own call expression against a stubbed network: the payload has 5000 tokens and effort medium; a stubbed `max_tokens` reply with text gives the stopped-early message; other callers are unchanged. Sabotage: removing the check returns the cut-off text.
+- **Stored data:** none. Undo-safe: yes.
+- **Device check:** run a form check in Coach on the iPhone; the reply should end with a full sentence and the "one cue" the prompt asks for.
+
+### BL-238: A long clip in Coach no longer closes the app without a word (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.991, PR #666)**
+- **Why:** on the owner's iPhone, a long clip in Coach dropped the app back to before the video was picked, with no message (relayed by the coordinator; the owner's "Send the notes" is server-verified). Most likely, iOS reloaded the page under memory pressure while decoding the clip. The 80 MB cap sat in front of the video element, but a big 1080p or 4K clip under 80 MB could still exhaust memory, and the 60 s check only runs after metadata loads. The crashing clip's length and size aren't known.
+- **Change:**
+  1. The cap is now `MAX_VIDEO_MB` = 40, still checked before any video element exists. 1080p at 30 fps is about 60 MB a minute, so 40 MB is about 40 s; 4K is about three times that.
+  2. The card says "under 40 seconds, at 1080p not 4K" before picking. `test-concise-copy.js`'s fact is re-pinned from "60 seconds" to "40 seconds" and "1080p".
+  3. A note is kept while a clip is read: raw `localStorage` `diag:coach-video-reading`, `{at, mb}`, outside backups. It's cleared once reading ends, done or failed. If the app reloads mid-read, the note is explained once in the Coach card the next time Coach is shown (`VIEW_RENDERERS.coach`; only when under 10 minutes old), then removed. It's never cleared unseen behind another view.
+  - Frames were already read at 640 px (`VIDEO_FRAME_MAX_DIM`), so the frame resolution is unchanged.
+- **Test:** `test-coach-video-limits.js` (the real handler in jsdom). Sabotage: without the note, a reload mid-read says nothing.
+- **Stored data:** yes (one device-only diagnostics key, removed after use): §4a. Undo-safe: yes.
+- **Device check:** a 30 s 1080p set reads as before; a 4K or 2-minute clip is turned away with the message.
+
+### BL-239: Coach asks for one fixed side-on angle, and the prompt allows for a moving camera (the owner's iPhone test, 2026-12-30) — S — priority P2 — **built (v3.992, PR #667)**
+- **Why:** `extractVideoFrames(file, 8, …)` takes 8 stills spread across up to 60 s. The prompt calls them sequential and says nothing about the camera moving, and the card doesn't ask for a fixed angle.
+- **Change:** the card copy says to film one set from a single fixed side-on angle, phone propped up. The prompt tells the coach the angle may vary between frames, so a change of view isn't read as a change of form. The copy part is wanted before the testers start (Jan 9–10).
+- **Option for the owner (not built):** scaling the frame count to clip length would read more of a long set, but it raises API cost per review.
+- **Stored data:** none. Undo-safe: yes.
+- **Built:** the card reads "Prop your phone up and film one full set from one fixed side-on angle, under 40 seconds, at 1080p not 4K…"; the prompt adds "The camera may not have stayed still: … judge each frame from its own view, don't read a change of view as a change in form, and say if the angle makes something hard to judge." The frame count stays at 8; scaling it to clip length is left as the owner's option above.
+
+### BL-240: The before/after photo comparison has room for its answer (found building BL-237; numbered BL-238 at first, renumbered since the owner's notes took BL-238 and BL-239) — S — priority P2 — **built (v3.994, PR #669)**
+- **Why:** the progress-photo comparison calls `callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 400)`. That's the same budget bug as BL-237: 400 tokens covering thinking and the answer, with no effort set, so its reply can be cut off and shown as complete.
+- **Change:** as BL-237: a budget of 3000 or more with an effort set, and `{wholeAnswer:true}`.
+- **Acceptance:** *(stubbed fetch)* the comparison's request carries the new budget and effort, and a `max_tokens` reply with text gives the stopped-early message.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready.
+
+### BL-241: The Coach video error banner shows the message as text (from BL-237's review) — XS — priority P2 — **built (v3.993, PR #668)**
+- **Why:** the banner put `err.message` into `innerHTML` unescaped, and the API's own error text reaches it, so markup in that text would render as part of the page.
+- **Change:** `escapeHtml(err.message)`. Also, from review: the neighbouring reload note (BL-238) shows its stored size only when it's a finite number.
+- **Test:** `test-coach-video-limits.js` (the real handler): a message holding `<img onerror>` shows as text and makes no element; a note whose size is markup shows no size and makes no element. Sabotage: unescaped, it makes one.
+- **Stored data:** none. Undo-safe: yes.
+
+### BL-243: The other AI error banners show their message as text (found building BL-241) — S — priority P3 — **built (v3.995, PR #670)**
+- **Why:** five more AI features put `err.message` into `innerHTML` unescaped: recipes ("Couldn't find recipes"), the AI estimate ("Couldn't estimate that"), the photo comparison ("Couldn't run that comparison"), meal-photo analysis ("Couldn't analyze that photo") and supplement recommendations ("Couldn't get recommendations"). Same cause as BL-241. The label reader uses `textContent` and is fine. Coach chat's notice (`content:` of a chat entry) depends on how the chat renders notices: check it.
+- **Change:** `escapeHtml(err.message)` at each, as BL-241.
+- **Acceptance:** for each, a message holding markup shows as text (jsdom over the real handler, or one shared test that finds every `innerHTML` banner with `${err.message}` and asserts none is left unescaped, counting real code, not comments).
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready.
+
+### BL-244: Creating a profile beside a damaged list keeps the damaged copy or leaves the list alone (from BL-243's review) — XS — priority P2
+- **Why:** `createNewUser` (BL-212) calls `keepDamagedUserList()` but ignores its result, then writes the list. When storage is too full to keep the copy, the damaged value is replaced with no copy kept, which breaks BL-212's "nothing is deleted". `restoreOrphanProfiles` already checks the result and leaves the list alone.
+- **Change:** if `keepDamagedUserList()` returns false, don't write the list. Show the same "Couldn't save: storage is full" on the create button, as the found-profile button does.
+- **Acceptance:** *(jsdom, `test-user-list-rebuild.js`)* with the `-damaged` write failing, creating a profile leaves `user-list` as it was and says so; with it working, as now.
+- **Stored data:** yes (the root list): §4a. Undo-safe: yes.
+- **Status:** ready.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).

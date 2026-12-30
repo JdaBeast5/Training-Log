@@ -8241,7 +8241,7 @@ window.addEventListener('unhandledrejection', function(e){
          are. -->
     <div class="card">
       <div class="card-title"><span class="card-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5.2" width="10.8" height="9.6" rx="1.5"/><path d="M12.8 8.4 17.8 6v8l-5-2.4Z"/></svg></span>Get Form Feedback</div>
-      <div class="history-hint">Coaching for your <b id="coachPersonaLabel">Strength & Size</b> style. Record a full working set from the side or a 3/4 angle; the coach checks whether your form holds up across the set. Keep it under 60 seconds — longer clips fail on iPhone.</div>
+      <div class="history-hint">Coaching for your <b id="coachPersonaLabel">Strength & Size</b> style. Prop your phone up and film one full set from one fixed side-on angle, under 40 seconds, at 1080p not 4K: longer or bigger clips can close the app on iPhone.</div>
       <div class="privacy-note">Your clip goes straight to Anthropic with your own key — no other server. Only the written feedback is saved; the video never is.</div>
       <label class="care-label" for="coachExerciseInput">What exercise/movement is this?</label>
       <input type="text" id="coachExerciseInput" class="care-input" placeholder="e.g. Back Squat, Jab-Cross Combo, Front Double Biceps" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coachExerciseSuggest">
@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.989';
+const APP_VERSION = '3.995';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11853,6 +11853,24 @@ const WHATS_NEW = {
   ]},
   '3.989': { headline: 'Today\'s workout can\'t be blocked by a damaged custom list', points: [
     'If the saved list of your own exercises for one day was ever damaged, the weekly one-set-more-or-less check could stop Today\'s workout from showing. It now skips that list instead.',
+  ]},
+  '3.990': { headline: 'Form feedback in Coach comes back whole', points: [
+    'Video form feedback in Coach was sometimes cut off partway through. It now has room for the whole answer, and if a reply still stops early, the app says so instead of showing half of it.',
+  ]},
+  '3.991': { headline: 'Long clips in Coach no longer close the app without a word', points: [
+    'A long or 4K clip could close the app while Coach read it. Clips over 40 MB (about 40 seconds at 1080p) are now turned away before reading, with how to shorten them, and the card says so up front. If a clip ever does close the app, Coach says what happened when you come back.',
+  ]},
+  '3.992': { headline: 'Coach asks for one steady side-on view', points: [
+    'The form check now asks you to prop your phone up and film one set from one fixed side-on angle. If the view still moves, the coach allows for it instead of reading a change of angle as a change in your form.',
+  ]},
+  '3.993': { headline: 'Safer error messages in Coach', points: [
+    'When a video form check fails, the error message from the service is now shown as plain text, never as part of the page.',
+  ]},
+  '3.994': { headline: 'Photo comparisons come back whole', points: [
+    'The before-and-after photo comparison could stop partway through its answer. It now has room for the whole answer, and if one still stops early, the app says so instead of showing half of it.',
+  ]},
+  '3.995': { headline: 'Safer error messages across the AI features', points: [
+    'When recipes, an AI estimate, a photo comparison, a meal photo or supplement suggestions fail, the error message is now shown as plain text, never as part of the page.',
   ]},
 };
 
@@ -48665,7 +48683,7 @@ If what they're in the mood for is fundamentally incompatible with their dietary
       });
     });
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't find recipes: ${err.message}. Try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't find recipes: ${escapeHtml(err.message)}. Try again.</div>`;
   }
 }
 
@@ -49738,7 +49756,7 @@ async function submitFoodDescription(){
 
     renderDescribeResult(resultEl, input);
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't estimate that: ${err.message}. Check your API key or try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't estimate that: ${escapeHtml(err.message)}. Check your API key or try again.</div>`;
   }
 }
 
@@ -52304,10 +52322,13 @@ async function runPhotoComparison(beforeId, afterId){
       blobToBase64(afterBlob),
     ]);
     const prompt = `These are two progress photos of the same person, taken at different times, for a fitness tracking app. Describe ONLY genuinely visible, objective physical changes relevant to training — muscle definition, visible body composition shifts, posture, or muscular development in specific areas. Do not estimate weight or body fat percentage (photos alone can't support that), do not make attractiveness judgments, and don't lean flattering or critical — stay descriptive and neutral, the way a coach noting training-relevant changes would. If the angle, lighting, or pose make it hard to say anything meaningful, say that plainly instead of guessing. End with a brief reminder that a two-photo comparison is one data point — lighting and pose affect how visible changes look, and the weight/measurement trends already tracked in this app are a more reliable read on actual progress over time. Keep the whole response to about 4-6 sentences.`;
-    const raw = await callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 400);
+    // v3.994 (BL-240): 400 tokens covered thinking as well as the answer, so the comparison
+    // could stop partway and show as complete. As BL-237's form feedback: room for the whole
+    // answer, effort 'medium', and only a whole answer is shown.
+    const raw = await callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 4000, AI_MODEL_DEFAULT, 'medium', undefined, 90000, {wholeAnswer: true});
     resultEl.innerHTML = `<div class="photo-result-card"><div class="photo-result-title">AI Comparison</div><div class="care-log-detail">${escapeHtml(raw.trim())}</div></div>`;
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't run that comparison: ${err.message}. Try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't run that comparison: ${escapeHtml(err.message)}. Try again.</div>`;
   }
 }
 
@@ -54085,7 +54106,7 @@ const VIEW_RENDERERS = {
   analysis: ()=>{ renderAnalysis(); },
   history: ()=>{ renderHistory(); renderSavedWeeks(); renderPrTimeline(); renderYearRecapHistory(); }, // v3.567 (MKT-06b)
   care:    (intent)=>{ renderCare(); populateCareLibrarySelector(intent && intent.careArea); },
-  coach:   ()=>{ renderCoach(); },
+  coach:   ()=>{ renderCoach(); if(typeof noteInterruptedCoachVideo === 'function') noteInterruptedCoachVideo(); }, // v3.991 (BL-238): said where it's seen
   learn:   ()=>{
     // The index has to re-render on entry so the "In your program" marker
     // follows a program switch.
@@ -56550,7 +56571,8 @@ const AI_MAX_ATTEMPTS = 3;
 
 function aiSleep(ms){ return new Promise(r=> setTimeout(r, ms)); }
 
-async function anthropicRequest(apiKey, payload, timeoutMs){
+// opts (v3.990, BL-237): {wholeAnswer:true} for a reply shown as a finished answer (see below).
+async function anthropicRequest(apiKey, payload, timeoutMs, opts){
   let lastErr = null;
 
   for(let attempt = 1; attempt <= AI_MAX_ATTEMPTS; attempt++){
@@ -56624,6 +56646,13 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
       if(payload.output_config && payload.output_config.format && data.stop_reason && data.stop_reason !== 'end_turn'){
         throw new Error(`No answer came back — the reply stopped early (${data.stop_reason}).`);
       }
+      // v3.990 (BL-237): a caller that shows the reply as a finished answer (Coach's form
+      // feedback) asks for the whole one: a reply that stopped for any reason but end_turn
+      // (max_tokens, or a reason this app doesn't know, as BL-220) isn't shown, or saved,
+      // as if it were complete.
+      if(opts && opts.wholeAnswer && data.stop_reason && data.stop_reason !== 'end_turn'){
+        throw new Error(`No answer came back — the reply stopped early (${data.stop_reason}).`);
+      }
       return text;
     }
 
@@ -56666,7 +56695,7 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
 }
 
 // v3.824 (BL-142): timeoutMs is optional (60 s); a whole routine's transcription takes longer.
-async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema, timeoutMs){
+async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, model, effort, schema, timeoutMs, opts){
   const content = [
     ...imageBase64List.map(b64=>({ type:'image', source:{ type:'base64', media_type:'image/jpeg', data: b64 } })),
     { type:'text', text: promptText },
@@ -56683,7 +56712,7 @@ async function callClaudeVision(apiKey, imageBase64List, promptText, maxTokens, 
     max_tokens: maxTokens || 3000,
     messages: [{ role:'user', content }],
     ...(aiOutputConfig(effort, schema) ? { output_config: aiOutputConfig(effort, schema) } : {}),
-  }), timeoutMs || 60000);
+  }), timeoutMs || 60000, opts);
 }
 
 
@@ -56889,7 +56918,7 @@ Respond with ONLY valid JSON, no other text, no markdown fences, in this exact s
 
     renderPhotoLogResult(resultEl, previewUrls, failedCount);
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that photo: ${err.message}. Check your API key or try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that photo: ${escapeHtml(err.message)}. Check your API key or try again.</div>`;
   }
 }
 
@@ -58057,7 +58086,7 @@ async function submitSupplementRequest(){
     `;
     wireSupplementAddButtons(resultEl, recs);
   }catch(err){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't get recommendations: ${err.message}. Try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't get recommendations: ${escapeHtml(err.message)}. Try again.</div>`;
   }
   btn.disabled = false;
 }
@@ -58542,6 +58571,38 @@ document.getElementById('floatingChatInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){ e.preventDefault(); sendCoachChatMessage('floatingChatInput'); }
 });
 
+// v3.991 (BL-238, the owner's iPhone test): a long clip dropped the app back to before the
+// video was picked, with no message: iOS reloads the page when decoding a big clip runs it
+// out of memory, before the duration check can run. So: a lower size cap, checked before
+// any video element exists (1080p at 30 fps is about 60 MB a minute, so 40 MB is about
+// 40 s; 4K is about three times that), the limit shown on the card, and a note kept while a
+// clip is being read, so a reload in the middle can say what happened. The note is a
+// diagnostics key in raw localStorage (outside window.storage: never in a backup),
+// removed once reading ends or once read after a reload.
+const MAX_VIDEO_MB = 40;
+const COACH_VIDEO_READING_KEY = 'diag:coach-video-reading';
+const COACH_VIDEO_INTERRUPTED_MS = 10 * 60 * 1000;
+let coachVideoReadingNow = false; // a read running in this page: its own note isn't a reload's (review)
+function markCoachVideoReading(file){
+  coachVideoReadingNow = true;
+  try{ localStorage.setItem(COACH_VIDEO_READING_KEY, JSON.stringify({at: Date.now(), mb: Math.round(file.size / 1024 / 1024)})); }catch(e){}
+}
+function clearCoachVideoReading(){ coachVideoReadingNow = false; try{ localStorage.removeItem(COACH_VIDEO_READING_KEY); }catch(e){} }
+// When Coach is shown (VIEW_RENDERERS.coach): a note left behind means the app reloaded while
+// reading a clip. Said once, in the Coach card, when it was recent; removed either way. Kept
+// until Coach is opened, so it's never cleared unseen behind another view (review).
+function noteInterruptedCoachVideo(){
+  if(coachVideoReadingNow) return false; // Coach shown again mid-read: the note is this read's, left alone
+  let rec = null;
+  try{ rec = JSON.parse(localStorage.getItem(COACH_VIDEO_READING_KEY) || 'null'); }catch(e){}
+  clearCoachVideoReading();
+  if(!rec || typeof rec.at !== 'number' || Date.now() - rec.at > COACH_VIDEO_INTERRUPTED_MS) return false;
+  const el = document.getElementById('coachResult');
+  if(!el) return false;
+  el.innerHTML = `<div class="care-banner care-banner-caution">The last clip${Number.isFinite(rec.mb) && rec.mb > 0 ? ` (${Math.round(rec.mb)} MB)` : ''} stopped the app while it was being read: it was likely too much for this iPhone's memory. Try a shorter clip, under 40 seconds at 1080p, not 4K (Settings, Camera, Record Video).</div>`;
+  return true;
+}
+
 document.getElementById('coachVideoBtn').addEventListener('click', ()=> document.getElementById('coachVideoInput').click());
 
 document.getElementById('coachVideoInput').addEventListener('change', async (e)=>{
@@ -58559,9 +58620,9 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
   // upfront, with a specific size to aim for, is far more useful than
   // letting the same file silently attempt extraction and fail a minute
   // later with a much less specific "got stuck reading frame" error.
-  const MAX_VIDEO_MB = 80;
+  // v3.991 (BL-238): MAX_VIDEO_MB (40, above), before any video element is made.
   if(file.size > MAX_VIDEO_MB * 1024 * 1024){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">That clip is ${(file.size/1024/1024).toFixed(0)}MB — large video files are unreliable in Safari specifically, not just slow. Trim it to under 60 seconds (usually well under ${MAX_VIDEO_MB}MB) and try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">That clip is ${(file.size/1024/1024).toFixed(0)} MB, over the ${MAX_VIDEO_MB} MB this check can read on iPhone. Keep it to one set of about 40 seconds at 1080p, not 4K (Settings, Camera, Record Video), and try again.</div>`;
     e.target.value = '';
     return;
   }
@@ -58582,13 +58643,17 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
 
   let tickInterval = null;
   try{
-    const frames = await extractVideoFrames(file, 8, (done, total)=>{
+    markCoachVideoReading(file); // v3.991 (BL-238): cleared once reading ends, either way
+    let frames;
+    try{
+    frames = await extractVideoFrames(file, 8, (done, total)=>{
       const fill = document.getElementById('coachProgressFill');
       const label = document.getElementById('coachProgressLabel');
       if(!fill || !label) return;
       fill.style.width = Math.round((done/total)*50) + '%';
       label.textContent = `Reading frame ${done} of ${total}…`;
     });
+    }finally{ clearCoachVideoReading(); }
 
     const fillEl = document.getElementById('coachProgressFill');
     const labelEl = document.getElementById('coachProgressLabel');
@@ -58627,9 +58692,12 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
       const resting = await getRestingRegions();
       if(resting.length) restingRegionLine = ` They've currently marked ${resting.join(', ')} as resting/recovering in their injury log — if you see anything in the frames that looks like it could be a compensation pattern connected to that, mention it, but don't assume it's related if the frames don't actually show anything relevant.`;
     }catch(e){}
-    const prompt = `You are ${persona}. These ${frames.length} frames are sequential stills spread evenly across a video of someone performing a full set of "${exercise}" — early frames show the start of the set, later frames show how it progressed, likely across multiple reps. ${focus ? `They specifically want you to check: ${focus}.` : ''}${priorReviewLine}${restingRegionLine} Give direct, specific feedback on their form based only on what's visible across these frames. Since these frames span the whole set, specifically address whether form holds up consistently from the early frames to the later ones or breaks down as the set goes on (a common sign of fatigue or the weight being too heavy for that rep range) — don't just describe one moment as if it were the whole set. Cover what looks correct, what to fix, whether it's consistent or degrading rep to rep, and one clear cue to focus on next time. Keep it to 5-8 short sentences, no headers or markdown, plain conversational coaching tone. If the frames don't clearly show the movement, say so plainly instead of guessing.`;
+    const prompt = `You are ${persona}. These ${frames.length} frames are sequential stills spread evenly across a video of someone performing a full set of "${exercise}" — early frames show the start of the set, later frames show how it progressed, likely across multiple reps. ${focus ? `They specifically want you to check: ${focus}.` : ''}${priorReviewLine}${restingRegionLine} Give direct, specific feedback on their form based only on what's visible across these frames. Since these frames span the whole set, specifically address whether form holds up consistently from the early frames to the later ones or breaks down as the set goes on (a common sign of fatigue or the weight being too heavy for that rep range) — don't just describe one moment as if it were the whole set. Cover what looks correct, what to fix, whether it's consistent or degrading rep to rep, and one clear cue to focus on next time. Keep it to 5-8 short sentences, no headers or markdown, plain conversational coaching tone. If the frames don't clearly show the movement, say so plainly instead of guessing. The camera may not have stayed still: if the angle or framing changes between frames, judge each frame from its own view, don't read a change of view as a change in form, and say if the angle makes something hard to judge.`; // v3.992 (BL-239): the angle may vary
 
-    const feedback = await callClaudeVision(apiKey, frames, prompt, 700);
+    // v3.990 (BL-237, the owner's iPhone test): 700 tokens cut replies off partway, since the
+    // limit covers thinking as well as the answer. 5000 with effort 'medium', as Cross-Metric
+    // Insights has (HANDOFF v30), 90 s for eight frames, and only a whole answer is shown.
+    const feedback = await callClaudeVision(apiKey, frames, prompt, 5000, AI_MODEL_DEFAULT, 'medium', undefined, 90000, {wholeAnswer: true});
     clearInterval(tickInterval);
 
     resultEl.innerHTML = `
@@ -58643,7 +58711,7 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
     renderCoach();
   }catch(err){
     if(tickInterval) clearInterval(tickInterval);
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that video: ${err.message}. Check your API key, try a shorter clip, or try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze that video: ${escapeHtml(err.message)}. Check your API key, try a shorter clip, or try again.</div>`; // v3.993 (BL-241): API error text is escaped
   }
 });
 

@@ -81,7 +81,7 @@ const NOTES = [
   ["This isn't a diagnosis", 46, [/doctor or physical therapist/, /flag symptoms/, /quiet exercises/]],
   ['Uses your Anthropic API key', 24, [/AI Features Setup/, /Not medical advice/, /coach or doctor/]],
   ['Supplements can interact', 50, [/doctor or pharmacist/, /pregnant, breastfeeding/, /not a prescription/, /FDA/]],
-  ['Record a full working set', 42, [/side or a 3\/4 angle/, /60 seconds/]],
+  ['Prop your phone up', 42, [/one fixed side-on angle/, /40 seconds/, /1080p/]], // 2026-12-30 (v3.991, BL-238): 40 s at 1080p is the 40 MB the check can read (was 60 seconds); (v3.992, BL-239): one fixed side-on angle, phone propped up (was "Record a full working set from the side or a 3/4 angle")
   ['Your clip goes straight to Anthropic', 26, [/no other server/, /video never is/]],
   ['Plain text: your check-ins', 24, [/nothing is sent/]],
   ['Research-informed starting points', 22, [/not a treatment plan/]],
