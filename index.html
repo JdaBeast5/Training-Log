@@ -34706,7 +34706,8 @@ async function loadMuscleSetAdjust(mesoWeek, program){
         // v3.968 (BL-216): the day's focus and custom rows, which come before added rows.
         const day = ((programs[c.parsed.program] || {}).days || {})[c.parsed.dayId];
         let custom = [];
-        try{ custom = (await getCustomExercises(c.parsed.program, c.parsed.dayId)) || []; }catch(e){}
+        // BL-235: a damaged stored list ({}, [null]) reads as no custom rows here, so it can't throw below.
+        try{ const got = await getCustomExercises(c.parsed.program, c.parsed.dayId); custom = Array.isArray(got) ? got.filter(x => x && typeof x.name === 'string') : []; }catch(e){}
         layouts[pk] = {focus: day && typeof getBodyGoalFocusExercises === 'function' ? getBodyGoalFocusExercises(focusBodyGoalFor(c.parsed.program), c.parsed.program, day) : [], custom};
       }
       const ov = pk ? exOverrideForCorpusRow(c, ovs[pk] || {}, layouts[pk]) : null; // v3.968 (BL-216)
@@ -37999,7 +38000,9 @@ async function renderWorkout(){
     // a "lighter" week with more sets than the one before it.
     fullExercises = applyAccumulation(fullExercises, mesoWeek, activeProgram);
     // v3.620 (BL-31): then last week's per-muscle ±1 set, with its reason on the row.
-    const muscleAdj = await loadMuscleSetAdjust(mesoWeek, activeProgram);
+    // BL-235: a failure in last week's check leaves the day unadjusted, never unrendered.
+    let muscleAdj = {adj: {}, why: {}};
+    try{ muscleAdj = await loadMuscleSetAdjust(mesoWeek, activeProgram); }catch(e){}
     fullExercises = applyMuscleSetAdjust(fullExercises, muscleAdj.adj, activeProgram, muscleAdj.why);
     fullExercises = applyAccumulationAccessory(fullExercises, mesoWeek, activeProgram, activeDay);
   }
