@@ -8241,7 +8241,7 @@ window.addEventListener('unhandledrejection', function(e){
          are. -->
     <div class="card">
       <div class="card-title"><span class="card-icon"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5.2" width="10.8" height="9.6" rx="1.5"/><path d="M12.8 8.4 17.8 6v8l-5-2.4Z"/></svg></span>Get Form Feedback</div>
-      <div class="history-hint">Coaching for your <b id="coachPersonaLabel">Strength & Size</b> style. Record a full working set from the side or a 3/4 angle; the coach checks whether your form holds up across the set. Keep it under 60 seconds — longer clips fail on iPhone.</div>
+      <div class="history-hint">Coaching for your <b id="coachPersonaLabel">Strength & Size</b> style. Record a full working set from the side or a 3/4 angle, under 40 seconds, at 1080p not 4K: longer or bigger clips can close the app on iPhone.</div>
       <div class="privacy-note">Your clip goes straight to Anthropic with your own key — no other server. Only the written feedback is saved; the video never is.</div>
       <label class="care-label" for="coachExerciseInput">What exercise/movement is this?</label>
       <input type="text" id="coachExerciseInput" class="care-input" placeholder="e.g. Back Squat, Jab-Cross Combo, Front Double Biceps" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="coachExerciseSuggest">
@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.990';
+const APP_VERSION = '3.991';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11856,6 +11856,9 @@ const WHATS_NEW = {
   ]},
   '3.990': { headline: 'Form feedback in Coach comes back whole', points: [
     'Video form feedback in Coach was sometimes cut off partway through. It now has room for the whole answer, and if a reply still stops early, the app says so instead of showing half of it.',
+  ]},
+  '3.991': { headline: 'Long clips in Coach no longer close the app without a word', points: [
+    'A long or 4K clip could close the app while Coach read it. Clips over 40 MB (about 40 seconds at 1080p) are now turned away before reading, with how to shorten them, and the card says so up front. If a clip ever does close the app, Coach says what happened when you come back.',
   ]},
 };
 
@@ -54088,7 +54091,7 @@ const VIEW_RENDERERS = {
   analysis: ()=>{ renderAnalysis(); },
   history: ()=>{ renderHistory(); renderSavedWeeks(); renderPrTimeline(); renderYearRecapHistory(); }, // v3.567 (MKT-06b)
   care:    (intent)=>{ renderCare(); populateCareLibrarySelector(intent && intent.careArea); },
-  coach:   ()=>{ renderCoach(); },
+  coach:   ()=>{ renderCoach(); if(typeof noteInterruptedCoachVideo === 'function') noteInterruptedCoachVideo(); }, // v3.991 (BL-238): said where it's seen
   learn:   ()=>{
     // The index has to re-render on entry so the "In your program" marker
     // follows a program switch.
@@ -58553,6 +58556,35 @@ document.getElementById('floatingChatInput').addEventListener('keydown', (e)=>{
   if(e.key === 'Enter'){ e.preventDefault(); sendCoachChatMessage('floatingChatInput'); }
 });
 
+// v3.991 (BL-238, the owner's iPhone test): a long clip dropped the app back to before the
+// video was picked, with no message: iOS reloads the page when decoding a big clip runs it
+// out of memory, before the duration check can run. So: a lower size cap, checked before
+// any video element exists (1080p at 30 fps is about 60 MB a minute, so 40 MB is about
+// 40 s; 4K is about three times that), the limit shown on the card, and a note kept while a
+// clip is being read, so a reload in the middle can say what happened. The note is a
+// diagnostics key in raw localStorage (outside window.storage: never in a backup),
+// removed once reading ends or once read after a reload.
+const MAX_VIDEO_MB = 40;
+const COACH_VIDEO_READING_KEY = 'diag:coach-video-reading';
+const COACH_VIDEO_INTERRUPTED_MS = 10 * 60 * 1000;
+function markCoachVideoReading(file){
+  try{ localStorage.setItem(COACH_VIDEO_READING_KEY, JSON.stringify({at: Date.now(), mb: Math.round(file.size / 1024 / 1024)})); }catch(e){}
+}
+function clearCoachVideoReading(){ try{ localStorage.removeItem(COACH_VIDEO_READING_KEY); }catch(e){} }
+// When Coach is shown (VIEW_RENDERERS.coach): a note left behind means the app reloaded while
+// reading a clip. Said once, in the Coach card, when it was recent; removed either way. Kept
+// until Coach is opened, so it's never cleared unseen behind another view (review).
+function noteInterruptedCoachVideo(){
+  let rec = null;
+  try{ rec = JSON.parse(localStorage.getItem(COACH_VIDEO_READING_KEY) || 'null'); }catch(e){}
+  clearCoachVideoReading();
+  if(!rec || typeof rec.at !== 'number' || Date.now() - rec.at > COACH_VIDEO_INTERRUPTED_MS) return false;
+  const el = document.getElementById('coachResult');
+  if(!el) return false;
+  el.innerHTML = `<div class="care-banner care-banner-caution">The last clip${rec.mb ? ` (${rec.mb} MB)` : ''} stopped the app while it was being read: it was likely too much for this iPhone's memory. Try a shorter clip, under 40 seconds at 1080p, not 4K (Settings, Camera, Record Video).</div>`;
+  return true;
+}
+
 document.getElementById('coachVideoBtn').addEventListener('click', ()=> document.getElementById('coachVideoInput').click());
 
 document.getElementById('coachVideoInput').addEventListener('change', async (e)=>{
@@ -58570,9 +58602,9 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
   // upfront, with a specific size to aim for, is far more useful than
   // letting the same file silently attempt extraction and fail a minute
   // later with a much less specific "got stuck reading frame" error.
-  const MAX_VIDEO_MB = 80;
+  // v3.991 (BL-238): MAX_VIDEO_MB (40, above), before any video element is made.
   if(file.size > MAX_VIDEO_MB * 1024 * 1024){
-    resultEl.innerHTML = `<div class="care-banner care-banner-caution">That clip is ${(file.size/1024/1024).toFixed(0)}MB — large video files are unreliable in Safari specifically, not just slow. Trim it to under 60 seconds (usually well under ${MAX_VIDEO_MB}MB) and try again.</div>`;
+    resultEl.innerHTML = `<div class="care-banner care-banner-caution">That clip is ${(file.size/1024/1024).toFixed(0)} MB, over the ${MAX_VIDEO_MB} MB this check can read on iPhone. Keep it to one set of about 40 seconds at 1080p, not 4K (Settings, Camera, Record Video), and try again.</div>`;
     e.target.value = '';
     return;
   }
@@ -58593,13 +58625,17 @@ document.getElementById('coachVideoInput').addEventListener('change', async (e)=
 
   let tickInterval = null;
   try{
-    const frames = await extractVideoFrames(file, 8, (done, total)=>{
+    markCoachVideoReading(file); // v3.991 (BL-238): cleared once reading ends, either way
+    let frames;
+    try{
+    frames = await extractVideoFrames(file, 8, (done, total)=>{
       const fill = document.getElementById('coachProgressFill');
       const label = document.getElementById('coachProgressLabel');
       if(!fill || !label) return;
       fill.style.width = Math.round((done/total)*50) + '%';
       label.textContent = `Reading frame ${done} of ${total}…`;
     });
+    }finally{ clearCoachVideoReading(); }
 
     const fillEl = document.getElementById('coachProgressFill');
     const labelEl = document.getElementById('coachProgressLabel');

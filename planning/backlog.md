@@ -11314,6 +11314,24 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Device check:** run a form check in Coach on the iPhone; the reply should end with a full sentence and the "one cue" the prompt asks for.
 
+### BL-238: A long clip in Coach no longer closes the app without a word (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.991, PR #PENDING)**
+- **Why:** on the owner's iPhone, a long clip in Coach dropped the app back to before the video was picked, with no message (relayed by the coordinator; the owner's "Send the notes" is server-verified). Most likely, iOS reloaded the page under memory pressure while decoding the clip. The 80 MB cap sat in front of the video element, but a big 1080p or 4K clip under 80 MB could still exhaust memory, and the 60 s check only runs after metadata loads. The crashing clip's length and size aren't known.
+- **Change:**
+  1. The cap is now `MAX_VIDEO_MB` = 40, still checked before any video element exists. 1080p at 30 fps is about 60 MB a minute, so 40 MB is about 40 s; 4K is about three times that.
+  2. The card says "under 40 seconds, at 1080p not 4K" before picking. `test-concise-copy.js`'s fact is re-pinned from "60 seconds" to "40 seconds" and "1080p".
+  3. A note is kept while a clip is read: raw `localStorage` `diag:coach-video-reading`, `{at, mb}`, outside backups. It's cleared once reading ends, done or failed. If the app reloads mid-read, the note is explained once in the Coach card the next time Coach is shown (`VIEW_RENDERERS.coach`; only when under 10 minutes old), then removed. It's never cleared unseen behind another view.
+  - Frames were already read at 640 px (`VIDEO_FRAME_MAX_DIM`), so the frame resolution is unchanged.
+- **Test:** `test-coach-video-limits.js` (the real handler in jsdom). Sabotage: without the note, a reload mid-read says nothing.
+- **Stored data:** yes (one device-only diagnostics key, removed after use): §4a. Undo-safe: yes.
+- **Device check:** a 30 s 1080p set reads as before; a 4K or 2-minute clip is turned away with the message.
+
+### BL-239: Coach asks for one fixed side-on angle, and the prompt allows for a moving camera (the owner's iPhone test, 2026-12-30) — S — priority P2
+- **Why:** `extractVideoFrames(file, 8, …)` takes 8 stills spread across up to 60 s. The prompt calls them sequential and says nothing about the camera moving, and the card doesn't ask for a fixed angle.
+- **Change:** the card copy says to film one set from a single fixed side-on angle, phone propped up. The prompt tells the coach the angle may vary between frames, so a change of view isn't read as a change of form. The copy part is wanted before the testers start (Jan 9–10).
+- **Option for the owner (not built):** scaling the frame count to clip length would read more of a long set, but it raises API cost per review.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready (after BL-238).
+
 ### BL-240: The before/after photo comparison has room for its answer (found building BL-237; numbered BL-238 at first, renumbered since the owner's notes took BL-238 and BL-239) — S — priority P2
 - **Why:** the progress-photo comparison calls `callClaudeVision(apiKey, [beforeB64, afterB64], prompt, 400)`. That's the same budget bug as BL-237: 400 tokens covering thinking and the answer, with no effort set, so its reply can be cut off and shown as complete.
 - **Change:** as BL-237: a budget of 3000 or more with an effort set, and `{wholeAnswer:true}`.
