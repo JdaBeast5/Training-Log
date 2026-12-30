@@ -11304,7 +11304,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the kept copy, and the save after it): §4a. Undo-safe: yes.
 - **Status:** ready (low priority).
 
-### BL-237: Coach's video form feedback comes back whole (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.990, PR #PENDING)**
+### BL-237: Coach's video form feedback comes back whole (the owner's iPhone test, 2026-12-30) — S — priority P1 — **built (v3.990, PR #665)**
 - **Why:** on the owner's own iPhone test, form-feedback replies in Coach were cut off partway through (relayed by the coordinator; the owner's "Send the notes" is server-verified). The Coach video handler called `callClaudeVision(apiKey, frames, prompt, 700)`. On the current models, `max_tokens` covers thinking as well as the answer, and no effort was set. `anthropicRequest` throws only when there is no text at all, so a reply that stopped at `max_tokens` was shown, and saved to the coach log, as if complete.
 - **Change:**
   - The call uses 5000 tokens, effort `'medium'` (as Cross-Metric Insights does, HANDOFF v30), `AI_MODEL_DEFAULT` and 90 s.
