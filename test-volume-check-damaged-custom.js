@@ -14,7 +14,12 @@ const src = readIndexSource();
 const { test, run } = makeRunner('test-volume-check-damaged-custom.js');
 const SITE = "        try{ const got = await getCustomExercises(c.parsed.program, c.parsed.dayId); custom = Array.isArray(got) ? got.filter(x => x && typeof x.name === 'string') : []; }catch(e){}\n";
 if(src.split(SITE).length !== 2) throw new Error('anchor: the BL-235 read, once');
-const OLD = src.replace(SITE, "        try{ custom = (await getCustomExercises(c.parsed.program, c.parsed.dayId)) || []; }catch(e){}\n");
+// 2026-12-30 (v3.996, BL-236): getCustomExercises itself now cleans a damaged list, so the
+// sabotage undoes both layers (the reader as it was too) to show the check's own guard.
+const READER = "return Array.isArray(list) ? list.filter(ex => ex && typeof ex.name === 'string').map(ex => ({...ex, name: canonicalExerciseName(ex.name)})) : [];";
+if(src.split(READER).length !== 2) throw new Error('anchor: the BL-236 reader, once');
+const OLD = src.replace(SITE, "        try{ custom = (await getCustomExercises(c.parsed.program, c.parsed.dayId)) || []; }catch(e){}\n")
+  .replace(READER, 'return list;');
 
 const chunks = s => [
   ...['exerciseInfo', 'programs', 'PROGRAM_DAY_COUNT_VARIANTS', 'MEDICAL_STYLES', 'CUSTOM_PROGRAM_PREFIX', 'DELOAD_CYCLE_WEEKS', 'ACCUMULATION_ADDS', 'COMPOUND_CATEGORIES',

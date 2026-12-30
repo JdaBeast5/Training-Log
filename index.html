@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.995';
+const APP_VERSION = '3.996';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11871,6 +11871,9 @@ const WHATS_NEW = {
   ]},
   '3.995': { headline: 'Safer error messages across the AI features', points: [
     'When recipes, an AI estimate, a photo comparison, a meal photo or supplement suggestions fail, the error message is now shown as plain text, never as part of the page.',
+  ]},
+  '3.996': { headline: 'A damaged list of your own exercises can\'t block a day', points: [
+    'If the saved list of your own exercises for a day was ever damaged, that day could fail to show. The app now reads the exercises it can, and keeps a copy of the damaged list before saving over it.',
   ]},
 };
 
@@ -44906,20 +44909,46 @@ function customExStorageKey(program, dayId, style){
   if(program === 'medical') return `custom-ex:${program}:${activeMedicalStyle}:${dayId}`;
   return `custom-ex:${program}:${dayId}`;
 }
+// v3.996 (BL-236): a damaged stored list ({}, "x", [null], unreadable JSON) reads as the rows
+// it does hold: never a non-array, never an entry without a name, so no caller's .map or
+// .forEach throws (renderWorkout's own read included). Reading writes nothing.
+function customExListOk(list){ return Array.isArray(list) && list.every(ex => ex && typeof ex.name === 'string'); }
 async function getCustomExercises(program, dayId){
   try{
     const res = await window.storage.get(customExStorageKey(program, dayId));
     if(res && res.value){
       const list = JSON.parse(res.value);
       // v3.706 (BL-90): read with the library's spelling; the stored list is left as typed.
-      return Array.isArray(list) ? list.map(ex => (ex && typeof ex.name === 'string') ? {...ex, name: canonicalExerciseName(ex.name)} : ex) : list;
+      return Array.isArray(list) ? list.filter(ex => ex && typeof ex.name === 'string').map(ex => ({...ex, name: canonicalExerciseName(ex.name)})) : [];
     }
   }catch(e){}
   return [];
 }
+// v3.996 (BL-236): the first save over a damaged list keeps the damaged value first, under
+// custom-ex-damaged:<the same key>, never overwritten once kept (as BL-212 keeps a damaged
+// profile list). If that copy can't be written, the save is skipped: the damaged value is
+// never replaced without a copy.
 async function saveCustomExercises(program, dayId, list){
-  try{ await window.storage.set(customExStorageKey(program, dayId), JSON.stringify(list)); }catch(e){}
+  const key = customExStorageKey(program, dayId);
+  // A read that fails for any reason but "not found" (a key never written) skips the save, as
+  // BL-231 does: it can't be told apart from a damaged value that has no copy yet (review).
+  const readFailed = e => !(e && e.message === 'not found');
+  let raw = null;
+  try{ const res = await window.storage.get(key); raw = res && res.value != null ? res.value : null; }catch(e){ if(readFailed(e)){ exerciseLocationIndex = null; return false; } }
+  let damaged = false;
+  if(raw != null){ try{ damaged = !customExListOk(JSON.parse(raw)); }catch(e){ damaged = true; } }
+  if(damaged){
+    const copyKey = key.replace(/^custom-ex:/, 'custom-ex-damaged:');
+    let kept = false;
+    try{ const had = await window.storage.get(copyKey); kept = !!(had && had.value != null); }catch(e){ if(readFailed(e)){ exerciseLocationIndex = null; return false; } }
+    if(!kept){
+      try{ const r = await window.storage.set(copyKey, raw); kept = !(r && r.degraded); }catch(e){ kept = false; }
+    }
+    if(!kept){ exerciseLocationIndex = null; return false; }
+  }
+  try{ await window.storage.set(key, JSON.stringify(list)); }catch(e){}
   exerciseLocationIndex = null; // v3.729 (BL-96): the by-name index lists custom rows
+  return true;
 }
 
 function getBodyGoalFocusExercises(bodyGoal, program, day){
@@ -51276,7 +51305,11 @@ document.getElementById('addCustomExerciseSubmit').addEventListener('click', asy
 
   const list = await getCustomExercises(activeProgram, activeDay);
   list.push({name, sets, noWeight});
-  await saveCustomExercises(activeProgram, activeDay, list);
+  // v3.996 (BL-236, review): a save skipped to protect a damaged list says so, and keeps the form.
+  if(await saveCustomExercises(activeProgram, activeDay, list) === false){
+    statusEl.textContent = 'Couldn\u2019t save: storage is full. Free some space (Settings, Backup & restore), then try again.';
+    return;
+  }
 
   nameInput.value = '';
   document.getElementById('customExNameNote').hidden = true;
@@ -56907,7 +56940,7 @@ Respond with ONLY valid JSON, no other text, no markdown fences, in this exact s
     photoLogQtys = photoLogParsedItems.map(()=> 1);
 
     if(failedCount === files.length){
-      resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze ${files.length===1?'that photo':'those photos'}: ${results[0].reason && results[0].reason.message}. Check your API key or try again.</div>`;
+      resultEl.innerHTML = `<div class="care-banner care-banner-caution">Couldn't analyze ${files.length===1?'that photo':'those photos'}: ${escapeHtml((results[0].reason && results[0].reason.message) || '')}. Check your API key or try again.</div>`; // v3.996 (BL-243 follow-up, review): escaped
       return;
     }
 
