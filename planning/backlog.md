@@ -11542,7 +11542,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready (after UX-147, so they don't conflict on the same lines).
 
-### BL-228: App Health Check lists the last errors on this device (tester intake, option D) — S–M — priority P2, batch order 5
+### BL-228: App Health Check lists the last errors on this device (tester intake, option D) — S–M — priority P2, batch order 5 — **built (v3.984, PR #657)**
 - **Why:**
   - Tester-intake S1 includes "a crash or blank screen" on first run, logging, import, own routine, finishing a session or backup and restore.
   - The app has no global error handler: there's no `window` `error` or `unhandledrejection` listener in index.html (checked on v3.979). So a tester can only say "it froze".
