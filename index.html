@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.988';
+const APP_VERSION = '3.989';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11850,6 +11850,9 @@ const WHATS_NEW = {
   ]},
   '3.988': { headline: 'Video form check on older iPhones', points: [
     'On iPhones with iOS older than 15.4, the video form check could get stuck reading a frame. It now takes the frame after a short wait instead.',
+  ]},
+  '3.989': { headline: 'Today\'s workout can\'t be blocked by a damaged custom list', points: [
+    'If the saved list of your own exercises for one day was ever damaged, the weekly one-set-more-or-less check could stop Today\'s workout from showing. It now skips that list instead.',
   ]},
 };
 

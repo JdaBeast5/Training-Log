@@ -11290,12 +11290,19 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none. Undo-safe: yes.
 - **Status:** ready (low priority; ask the foldable session for a design check first).
 
-### BL-235: A damaged custom-exercise list can't break Today's render through the weekly set check (from BL-232's review) — S — priority P2
+### BL-235: A damaged custom-exercise list can't break Today's render through the weekly set check (from BL-232's review) — S — priority P2 — **built (v3.989, PR #PENDING)**
 - **Why:** `loadMuscleSetAdjust` (BL-216) reads each logged day's custom list with `getCustomExercises`, which returns a non-array value as it is and keeps `null` entries. `exOverrideForCorpusRow` then calls `custom.map(x => canonicalExerciseName(x.name))` and `custom.findIndex(...)`, which throw on `{}` or `[null]`. `renderWorkout` awaits `loadMuscleSetAdjust` with no catch, so on an accumulation week the day's workout list fails to render: logging is broken for that user. It needs damaged stored data, which is how BL-176's root-list case was found too.
 - **Change:** in `loadMuscleSetAdjust`, use the list only if `Array.isArray`, and keep only entries with a string `name`. Optionally also guard the `loadMuscleSetAdjust` call site in `renderWorkout`, so a failure there leaves the day unadjusted instead of blank.
 - **Acceptance criteria:** *(sandbox, the real loader)* with `custom-ex:<program>:<day>` stored as `'{}'` and as `'[null]'`, and a logged added or custom row on that day, `loadMuscleSetAdjust` returns without throwing, and the row reads no custom-position override.
 - **Stored data:** none (read only). Undo-safe: yes.
 - **Status:** ready. Ask the coordinator whether this rides Jan 5: it's in shipped code and can break logging, but only with damaged data.
+
+### BL-236: getCustomExercises returns a damaged list as it is (from BL-235) — S — priority P3
+- **Why:** `getCustomExercises` returns a non-array stored value as it is (`{}`, `"x"`) and keeps `null` entries. BL-235 hardened the weekly set check's read, but other callers call `.map` / `.forEach` / `.some` on the result directly. One is `renderWorkout` itself (`(await getCustomExercises(activeProgram, activeDay)).map(...)`), so a damaged list for the active day still breaks that day's render. It needs damaged stored data.
+- **Change:** have `getCustomExercises` return `[]` for a non-array value and leave out entries without a string `name`. **Saved-data note:** callers read, edit and then save the list, so the next save would rewrite a damaged value with the cleaned list. Keep the raw damaged value first, as BL-212 keeps a damaged profile list (for example under `custom-ex-damaged:<program>:<day>`, never overwritten), then let the save proceed.
+- **Acceptance:** with the list stored as `{}`, `[null]` or `"x"`, `renderWorkout` renders the day, the custom rows are empty, and the damaged value is kept on the first save. A sound list is unchanged.
+- **Stored data:** yes (the kept copy, and the save after it): §4a. Undo-safe: yes.
+- **Status:** ready (low priority).
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
