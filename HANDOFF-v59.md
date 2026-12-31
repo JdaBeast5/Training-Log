@@ -2359,3 +2359,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.998 UX-138d (PR #674, on release-next):** Progress's place kept across the lead's appear/hide, upright; reuses wirePostureContinuity's lines and restoreAcross. Device line for the release PR is no-regression.
 - **ENG-23 (PR #677, test only):** quick-start walk added. Carded BL-252, BL-253. Next: BL-245 (saved data).
 - **v3.999 BL-245 (PR #679, on release-next, saved data, Undo-safe: yes):** the import handler snapshots the profile first, writes back the old values when any write fails (no reload), and moves photos only after every data write succeeded. Next: BL-246.
+- **v4.000 BL-252 (PR #682, on #679, saved data, Undo-safe: yes):** saveCustomExercises does not count a copy held only in the spill as kept (the ENG-2 spill check). Next: BL-246.

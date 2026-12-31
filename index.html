@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.999';
+const APP_VERSION = '4.000';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11883,6 +11883,9 @@ const WHATS_NEW = {
   ]},
   '3.999': { headline: 'A restore that can\'t finish puts your log back', points: [
     'If restoring a backup fails part-way (for example, when this device\'s storage is full), the app now puts back everything that was there and says nothing was changed, instead of leaving you with part of the backup.',
+  ]},
+  '4.000': { headline: 'A damaged exercise list stays safe on a full device', points: [
+    'If a day\'s exercise list was damaged and this device\'s storage is full, saving over it now keeps waiting until a copy of the damaged list is really saved, even if you try again.',
   ]},
 };
 
@@ -44968,7 +44971,10 @@ async function saveCustomExercises(program, dayId, list){
   if(damaged){
     const copyKey = key.replace(/^custom-ex:/, 'custom-ex-damaged:');
     let kept = false;
-    try{ const had = await window.storage.get(copyKey); kept = !!(had && had.value != null); }catch(e){ if(readFailed(e)){ exerciseLocationIndex = null; return false; } }
+    // v4.000 (BL-252): a copy held only in memory (a write that degraded) isn't kept: a reload
+    // would lose it. It's written again, and the save waits until that write reaches disk
+    // (as ENG-2's migration backups check the spill).
+    try{ const had = await window.storage.get(copyKey); kept = !!(had && had.value != null) && !(typeof storageHealth !== 'undefined' && storageHealth.spilled.has(copyKey)); }catch(e){ if(readFailed(e)){ exerciseLocationIndex = null; return false; } }
     if(!kept){
       try{ const r = await window.storage.set(copyKey, raw); kept = !(r && r.degraded); }catch(e){ kept = false; }
     }
@@ -47403,15 +47409,19 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   try{ beforePhotos = (await getPhotoIndex()) || []; }catch(e){}
   const before = [];
   let existingKeys = [];
-  try{ const existingRes = await window.storage.list(''); existingKeys = (existingRes && existingRes.keys) || []; }catch(e){}
+  const cantKeepCopy = () => {
+    statusEl.classList.add('warn');
+    statusEl.textContent = 'Nothing was changed: this device\'s data couldn\'t be read to keep a copy first. Try again.';
+  };
+  // review: a list that fails stops too. With no copy, a failed write would delete what the
+  // file wrote over the device's own entries and have nothing to put back.
+  try{ const existingRes = await window.storage.list(''); existingKeys = (existingRes && existingRes.keys) || []; }catch(e){ cantKeepCopy(); return; }
   for(const key of existingKeys){
     if(isApiKeyStorageKey(key)) continue; // v3.520 (BL-68): keys stay on the device
     try{ const res = await window.storage.get(key); if(res && res.value != null) before.push([key, res.value]); }
     catch(err){
       if(err && err.message === 'not found') continue;
-      statusEl.classList.add('warn');
-      statusEl.textContent = 'Nothing was changed: this device\'s data couldn\'t be read to keep a copy first. Try again.';
-      return;
+      cantKeepCopy(); return;
     }
   }
   for(const [key] of before){
