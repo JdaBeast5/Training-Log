@@ -116,6 +116,63 @@ The builder's ready queue was empty. These are the next builds, in this order, a
   - BL-168, owner "Later";
   - UX-138d, Duo only.
 
+## Post-tester batch and the tester lane (2026-12-31)
+
+Project manager, against release-next v3.997. The owner asked for two things together ("Both"): plan the batch after the Tue 5 Jan tester release, and build in a way to fold tester feedback in once testers start.
+
+**The dates, all fixed by the owner:**
+- release 3 on Fri 1 Jan, and the tester release (release 4) on Tue 5 Jan;
+- testers install Sat 9 – Sun 10 Jan;
+- the soft launch runs Mon 11 Jan – Sun 7 Feb, with the exit review on Mon 8 Feb and go or no-go on Tue 9 Feb;
+- the freeze runs from the Fri 12 Feb release;
+- the public web launch is **Wed 17 Feb 2027**, with Wed 24 Feb as the fallback;
+- bundles go out Tuesday and Friday at most, with no Fri 8 Jan release;
+- native apps come no sooner than 2027-02-01.
+
+**The aim is launch readiness:** reliability, the first run, and what testers meet in week 1. The yardsticks are the soft launch's stop-ship list and its ready-when counts (`soft-launch.md` §4). Specs are in `backlog.md` → "Post-tester batch: launch readiness". The tester lane's process is in `tester-intake.md` §5.
+
+| Order | Slot | ID | What a tester sees | Priority | Stored data | Aim for |
+|---|---|---|---|---|---|---|
+| — | 97zA… | **tester S1 (not hotfixed) and S2 cards** | as reported | above the batch | per card | the next bundle |
+| 1 | 97z8 | **ENG-23** | nothing (the robot walk-through takes the quick-start path and pins its tap count) | P1 | none (test only) | before Tue 12 Jan |
+| 2 | 97z9 | **BL-245** | a restore that fails part-way leaves the log as it was | P1 | **yes**, only on failure, values that were there (§4a); Undo-safe yes | Tue 12 Jan |
+| 3 | 97z10 | **BL-246** | the restore question says how many sessions on this device are newer than the file | P1 | none | Tue 12 Jan |
+| — | 97zB… | **tester S3 cards** (and S4 one-liners) | as reported | after the batch's P1 cards | per card | within two bundles |
+| 4 | 97z11 | **BL-247** | the copied report has a "Use so far" line (first set, sessions, last backup; no program name) | P2 | none | Fri 15 Jan, before the Sun 17 Jan check-in |
+| 5 | 97z12 | **BL-248** | the install hint says why: Safari can clear a website's saved data | P2 | none | Fri 15 Jan |
+| 6 | 97z13 | **UX-149** | the first-steps card asks for a first backup once a set is logged | P2 | none | Tue 19 Jan |
+| 7 | 97z14 | **BL-249** | on an iPhone, interval and rest-alert notes say the silent switch mutes tones | P3 | none | Tue 19 Jan |
+| — | 97z15 | **BL-250** | Email this report | P2 | none | **blocked** on O-9 |
+| — | 97z16 | **BL-230** | the v18 copy edge cases | low | yes (a marker), Undo-safe no | **needs-owner**; after Jan 5 |
+| — | 97z17 | **BL-251** | Coach reads more frames from a longer clip | — | none | **needs-owner** |
+
+- **The tester lane** (`tester-intake.md` §5):
+  - triage on Sunday and Wednesday evenings, one step ahead of the Tuesday and Friday bundles;
+  - an S1 is a hotfix candidate that needs the owner's own yes; S2 goes in the next bundle, S3 within two;
+  - from Mon 11 Jan to Thu 11 Feb, nothing new is planned outside the lane, this batch and the launch builds, and at least half of every bundle goes to tester cards when any are ready;
+  - the last regular triage is Sun 7 Feb, only stop-ship work comes after the exit review, and the last merge for the launch release is Thu 11 Feb.
+- **The launch builds stay first when they're unblocked.** BIZ-16, MKT-14 and BIZ-18 keep their Phase 5 slots (90–92), which come before 97 in this sequence, and must merge by Thu 11 Feb. BIZ-18 still waits for the reworked "What's free" wording (owner decision 6 below).
+- **Watch: 99a after Feb 1.** BIZ-34 (99a) becomes buildable on 2027-02-01. It ships inert (`PLUS_LAUNCH_DATE` stays null), so a bundle in the soft launch's last week can carry it without changing what testers see. If the owner would rather keep the last two bundles to fixes, he says "hold 99a until after launch".
+- **Not picked:**
+  - a pre-migration copy kept on the device, since it doubles storage on a full phone and no migration is planned before launch;
+  - telemetry of any kind;
+  - the items the pre-tester batch left out, for the same reasons.
+
+**Owner decisions this plan needs**, each with a recommendation:
+1. **BL-230, who wins at the shared place after a goal change:** (a) the focus row or (b) the added row? **Recommend (b),** which keeps BL-224's main case. The other three cases are fixed exactly by the `copiedFrom` marker.
+2. **BL-251, Coach frame count scaled to clip length** (up to 16 frames, more API cost per review on the user's own key)? **Recommend no** during the soft launch. Revisit if testers report missed reps.
+3. **Hotfixes on a tester's device:** does §4b's "a device the owner uses" also cover a tester's device during the soft launch? **Recommend yes** for data at risk and logging broken. For "unusable", only when two or more testers' devices of a kind are affected.
+4. **The tester lane's capacity rule:** no new planned cards from Mon 11 Jan to Thu 11 Feb outside the lane, this batch and the launch builds, and tester cards take at least half of each bundle when ready? **Recommend yes.**
+5. **Triage days:** Sunday and Wednesday evenings, one PR each? **Recommend yes.** Sunday is already the habit (`soft-launch.md` §2.3).
+6. **The "What's free" wording** (blocks BIZ-18 and the copy sweep): fix a date for the final text. **Recommend by Fri 29 Jan,** so counsel's read (O-7a) can finish by Fri 5 Feb and BIZ-18 merges by Thu 11 Feb.
+7. **Still open from `launch-checklist.md` (re-date §4, decisions 5–8),** with the recommendations already there, repeated here only so nothing waits:
+   - the Plus day (O-14): **Tue 23 Mar**;
+   - Play no earlier than **Tue 16 Mar**, and for iOS, the 2026-12-23 line ("after Play, once the LLC exists");
+   - the O-task by-dates: **O-9b Fri 29 Jan, O-7a Fri 5 Feb, O-11 Wed 10 Feb**;
+   - the clinical programs and a second reviewer: decide by **Mon 25 Jan**, because a held-back state would be a new build inside the tester window.
+8. **BL-182** (Depth Jumps' landing drill) still waits on the owner, unchanged.
+9. **Two options inside ready cards, neither built:** UX-149 could replace the meal row instead of adding a backup row (**recommend keeping the meal row**); BL-249 could make tones sound on silent (`audioSession` playback, which can stop the user's music; **recommend not before launch**).
+
 **Before slot 1** (see `consensus.md` (f)):
 - The owner's actions:
   - branch protection and deny rules;
@@ -574,6 +631,19 @@ The builder's ready queue was empty. These are the next builds, in this order, a
      - 97z5. **BL-228:** App Health Check lists the last errors on this device *(ready; a device-only diagnostics key, §4a)*
      - 97z6. **BL-227:** App Health Check says when the app last updated *(ready; device-only diagnostics keys, §4a)*
      - 97z7. **BL-212:** a damaged profile list can be rebuilt from the profiles' own data *(ready, promoted 2026-12-30; rewrites the root list and keeps the damaged copy, §4a)*
+   - **Post-tester batch and the tester lane (2026-12-31; see "Post-tester batch and the tester lane" above; process in `tester-intake.md` §5):** after 97z7, ahead of the gated 99. Taken in this order:
+     - 97zA. **The tester lane, band A:** tester S1 cards the owner didn't hotfix, then S2 cards, in triage order. Each is added here by a triage PR as 97zA1, 97zA2, and so on.
+     - 97z8. **ENG-23:** the robot walk-through takes the quick-start path and pins its tap count *(ready; test only)*
+     - 97z9. **BL-245:** a restore that fails part-way puts back what was there *(ready; §4a, values that were there, only on failure)*
+     - 97z10. **BL-246:** the restore question says what you would lose *(ready, after BL-245; no stored data)*
+     - 97zB. **The tester lane, band B:** S3 cards, then S4 one-liners, as 97zB1, 97zB2, and so on.
+     - 97z11. **BL-247:** the copied report's "Use so far" line *(ready; no stored data)*
+     - 97z12. **BL-248:** the install hint says why the Home Screen copy is safer *(ready; no stored data)*
+     - 97z13. **UX-149:** the first-steps card asks for a first backup *(ready; no stored data)*
+     - 97z14. **BL-249:** the silent switch note on an iPhone *(ready; no stored data)*
+     - 97z15. **BL-250:** Email this report *(blocked: O-9)*
+     - 97z16. **BL-230:** the v18 copy edge cases *(needs-owner: who wins at the shared place; after Jan 5)*
+     - 97z17. **BL-251:** Coach frames scaled to clip length *(needs-owner)*
 99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.**
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
 99b. **BIZ-33: the trial notices and the trial-end screen** (free program, Plus and free membership, at the same size) *(owner "C", 2026-11-30; after 99a. A run also skips it until the owner records `PLUS_LAUNCH_DATE`, announced at least 30 days earlier.)*
