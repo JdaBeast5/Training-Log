@@ -11823,7 +11823,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Files:** `index.html`, `sw.js` (version), the test.
 - **Risk:** `test-concise-copy.js` and `test-install-hint.js` pin this copy; re-pin in the same PR (a count moved by the item's own change, §4a).
 - **Stored data:** none.
-- **Status:** ready. — **built (v4.004, PR #NNN)**
+- **Status:** ready. — **built (v4.004, PR #686)**
 
 ### UX-149: The first-steps card asks for a first backup — S — priority P2, batch order 6
 - **Why:** the onboarding card (`renderOnboardingCard`, index.html:46789) lists "Set up your profile", "Log your first set" and "Log your first meal". The soft launch needs at least 5 testers to export a backup (`soft-launch.md` §4), and the first backup reminder waits 3 sessions (`BACKUP_NUDGE_FIRST`, index.html:18745). A first-week tester who only lifts sees a checklist about food and nothing about the one thing that protects the log.
