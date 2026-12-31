@@ -11751,7 +11751,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Tester cards outrank this batch** from Mon 11 Jan (`tester-intake.md` §5).
 - **Not picked, and why:** BL-211 (settled rule), UX-141c (needs a render), BL-192b and BL-195b (need the auditor's wording), BL-168 (owner "Later"), ENG-5 and ENG-9 to ENG-16 (not picked, 2026-12-22); a pre-migration copy kept on the device (it doubles storage on a full phone, and no migration is planned before launch); telemetry of any kind (the privacy promise).
 
-### ENG-23: The robot walk-through takes the quick-start path a tester takes — S (test only) — priority P1, batch order 1 — **built (test only, PR #PENDING)**
+### ENG-23: The robot walk-through takes the quick-start path a tester takes — S (test only) — priority P1, batch order 1 — **built (test only, PR #677)**
 - **Why:** `test-walkthrough.js` (ENG-20) creates a profile and then picks Strength & Size from Settings' program menu (its step 2). Testers don't: a new profile on a fresh device gets the quick start (`maybeStartQuickStart`, index.html:13590; `finishQuickStart`, 13567, which reloads into the chosen program). Nothing runs that path end to end before a release, yet a blank screen there is stop-ship 2 and "logged a first set without help" is the exit review's first count.
 - **Change:** a second walk in the same suite, on the phone viewport: fresh device → create a profile → answer the three quick-start questions (first option each) → Start → Today → log one set from the cover → the onboarding card's "Log your first set" row shows done. It counts the robot's taps from "Create" to the logged set and pins that number.
 - **Acceptance criteria:**
