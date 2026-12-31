@@ -11860,7 +11860,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Risk:** low; copy pins in `test-concise-copy.js`.
 - **Owner option (not built):** set `navigator.audioSession.type = 'playback'` during an interval countdown so tones sound on silent. It can stop the user's own music (playback sessions don't mix), and the WebKit reports show gaps when backgrounded. Recommendation: not before launch.
 - **Stored data:** none.
-- **Status:** ready. — **built (v4.006, PR #NNN)**
+- **Status:** ready. — **built (v4.006, PR #688)**
 
 ### BL-250: Email this report (tester intake, option B) — S — priority P2
 - **Why:** tester-intake §4 option B. Copy report (BL-219) needs the tester to paste the text somewhere; a mailto with the version in the subject is one tap.
