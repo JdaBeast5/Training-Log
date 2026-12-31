@@ -11399,6 +11399,14 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the program map): §4a. Undo-safe: yes.
 - **Status:** ready (low priority: needs storage full during the first save).
 
+### BL-255: Reset and Undo on an added row clear only the positions v18 wrote (from UX-149's review) — S — priority P2, tied to BL-230
+- **Why:** `clearStaleAddedRowEntry` (index.html:12038, BL-224) runs on an added row's Reset (63495) and its Undo (63518). It removes `removed`, `sets` and `order` from every numeric override from `programRowCount(dayDefs[activeDay])` upwards whose name matches the row. The `ex-override:<program>:<day>` key is shared by every day-count layout. A day with more program rows in another layout (for example 3 rows in the 3-day variant and 5 in the base) can therefore hold a same-named row's legitimate override at an index past the current layout's floor, and the Reset clears that edit too.
+- **Change:** limit the cleanup to the positions `copyAddedRowOverrides` (the v18 copy) actually wrote, recomputed from its own placement (the `at` set), not every index from the floor up. No new key.
+- **Acceptance:** *(jsdom, the real functions)* a day with 3 program rows in the active layout and 5 in another, a same-named row's override at index 4: Reset on the added row in the 3-row layout leaves index 4's `sets` and `order` as they were, and still clears the v18 copy it made. Undo the same. Sabotage: the floor-up loop and the first case fails.
+- **Tie:** BL-230 (built after the Jan 5 release, copiedFrom marker) changes the same copy and reset code. Build BL-255 with it or right after, so the two don't collide. With BL-230's copiedFrom marker, the cleanup can match on the marker instead of recomputing the placement.
+- **Stored data:** yes (`ex-override:` entries): §4a, no shape change. Undo-safe: yes.
+- **Status:** ready, after BL-230.
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
