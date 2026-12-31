@@ -52,11 +52,15 @@ async function restore(backup, {quota = true, read = null} = {}){
     await page.clock.setFixedTime(Date.parse('2026-11-03T14:00:00Z'));
     await page.goto(origin + '/index.html', {waitUntil: 'load'});
     await page.waitForFunction(() => typeof BOOT_MARKS !== 'undefined' && BOOT_MARKS.initEnd, null, {timeout: 30000});
+    const seedBefore = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)])));
     await page.setInputFiles('#importDataInput', {name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup))});
-    await page.waitForFunction(() => /Restored|failed|couldn/.test(document.getElementById('importDataStatus').textContent), null, {timeout: 20000});
+    await page.waitForFunction(() => /Restored|failed|couldn|Nothing was changed/.test(document.getElementById('importDataStatus').textContent), null, {timeout: 20000});
     await page.waitForTimeout(1600); // past the 900 ms reload
-    const out = await page.evaluate(() => ({status: document.getElementById('importDataStatus').textContent, loads: window.__loads,
-      spilled: typeof storageHealth !== 'undefined' ? storageHealth.spilled.size : null}))
+    const out = await page.evaluate(seedNow => ({status: document.getElementById('importDataStatus').textContent, loads: window.__loads,
+      spilled: typeof storageHealth !== 'undefined' ? storageHealth.spilled.size : null,
+      // v3.999 (BL-245): the profile's saved keys that differ from what was there before the restore
+      changed: Object.keys(localStorage).filter(k => k.startsWith('trainingLog_usr1:') && localStorage.getItem(k) !== seedNow[k])
+        .concat(Object.keys(seedNow).filter(k => k.startsWith('trainingLog_usr1:') && localStorage.getItem(k) === null))}), seedBefore)
       .catch(() => ({reloaded: true}));
     const loadsAfter = await page.evaluate(() => Number(sessionStorage.getItem('__loads'))).catch(() => null);
     const readV = read ? await page.evaluate(async k => { const r = await window.storage.get(k); return r && r.value; }, read).catch(() => null) : null;
@@ -65,12 +69,13 @@ async function restore(backup, {quota = true, read = null} = {}){
 }
 const BIG = 'x'.repeat(300000);
 
-test('a restore whose big value only reaches memory says storage is full and does not reload', async (assert)=>{
+test('a restore whose big value only reaches memory says storage is full, does not reload, and (v3.999, BL-245) puts the profile back as it was', async (assert)=>{
   const r = await restore({exportedAt: '2026-11-01T12:00:00Z', schemaVersion: 1, data: {'progress-photo:legacy1': BIG, 'grocery-list': '[]', 'weekly-recap-seen': '2026-11-02'}});
-  assert.match(r.status, /couldn't be saved because this device's storage is full/, r.status);
+  assert.match(r.status, /^Nothing was changed: this device's storage is full\. Your log is as it was\./, r.status);
   assert.doesNotMatch(r.status, /reloading/);
-  assert.strictEqual(r.loadsAfter, 1, 'the page did not reload (the spilled value is still in memory)');
-  assert.ok(r.spilled >= 1, 'anchor: the big value spilled (' + r.spilled + ')');
+  assert.strictEqual(r.loadsAfter, 1, 'the page did not reload');
+  assert.deepStrictEqual(r.changed, [], 'every saved key of the v' + APP_VERSION + ' fixture profile reads as before; nothing from the file is left');
+  assert.strictEqual(r.spilled, 0, 'the spilled big value is gone from memory too (deleted with the rest of the file)');
 });
 
 test('a non-string value is skipped and counted; a non-integer schema version is stamped with the backup\'s own, never left empty', async (assert)=>{
@@ -87,10 +92,11 @@ test('review fix: a number or true/false is kept as text, so a numeric schema ve
   assert.strictEqual(r.read, '15', 'stored as the text "15"');
 });
 
-test('storage full and other failures are counted apart, and it says not to log until restored again', async (assert)=>{
+test('storage full beside another failure: (v3.999, BL-245) nothing was changed, and it names the full storage', async (assert)=>{
   const r = await restore({exportedAt: '2026-11-01T12:00:00Z', data: {'progress-photo:legacy1': BIG, 'grocery-list': {not: 'a string'}, 'weekly-recap-seen': '2026-11-02'}});
-  assert.match(r.status, /1 couldn't be saved because this device's storage is full and 1 more failed/, r.status);
-  assert.match(r.status, /Don't log or change anything yet/);
+  assert.match(r.status, /^Nothing was changed: this device's storage is full\. Your log is as it was\./, r.status);
+  assert.deepStrictEqual(r.changed, []);
+  assert.strictEqual(r.loadsAfter, 1);
 });
 
 test('a restore that fits still reloads, as before', async (assert)=>{

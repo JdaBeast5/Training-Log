@@ -74,9 +74,10 @@ const QUOTA_BACKUP = {exportedAt: '2026-11-01T12:00:00Z', schemaVersion: 1, data
 for(const width of [320, 390]){
   test(`criterion 1 at ${width} px: the quota failure's whole message sits above the next button, in the warning colour`, async (assert)=>{
     const m = await restoreAndMeasure({width, height: 693, quota: true}, QUOTA_BACKUP);
-    assert.match(m.text, /storage is full.*Don't log or change anything yet: free some space/, 'anchor: the ENG-1 failure: ' + m.text.slice(0, 80));
+    // v3.999 (BL-245): the quota failure now puts the log back and says so.
+    assert.match(m.text, /^Nothing was changed: this device's storage is full\. Your log is as it was\./, 'anchor: the ENG-1 failure: ' + m.text.slice(0, 80));
     assert.ok(m.shown, 'anchor: both on screen');
-    assert.ok(m.lines >= 3, 'anchor: the message wraps (' + m.lines + ' lines)');
+    assert.ok(m.lines >= 2, 'anchor: the message wraps (' + m.lines + ' lines)');
     assert.ok(m.textBottom <= m.buttonTop + 0.5, `the text ends at ${m.textBottom.toFixed(1)}, the button starts at ${m.buttonTop.toFixed(1)}`);
     assert.strictEqual(m.warn, true, 'criterion 2: .warn');
     assert.notStrictEqual(m.color, 'rgb(24, 122, 51)', 'not the success green');

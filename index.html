@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.998';
+const APP_VERSION = '3.999';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11880,6 +11880,9 @@ const WHATS_NEW = {
   ]},
   '3.998': { headline: 'Progress keeps your place on the Duo', points: [
     'Upright on the Surface Duo, Progress keeps your place when its top chart appears or goes while you read, instead of jumping back to the top.',
+  ]},
+  '3.999': { headline: 'A restore that can\'t finish puts your log back', points: [
+    'If restoring a backup fails part-way (for example, when this device\'s storage is full), the app now puts back everything that was there and says nothing was changed, instead of leaving you with part of the backup.',
   ]},
 };
 
@@ -47390,21 +47393,30 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   // surviving the "restore" untouched. Clearing this profile's storage first
   // makes the actual behavior match what the dialog just told the user would
   // happen.
+  // v3.999 (BL-245): a restore that fails part-way puts back what was there. The profile's
+  // current entries are read into memory first (API keys skipped, as below); if any write
+  // of the backup fails, the keys this restore wrote are removed and these are written back.
+  // A read that fails (not "not found") stops here, before anything is cleared: a copy that
+  // can't be read can't be put back.
   statusEl.textContent = 'Clearing existing data…';
-  try{
-    const existingPhotoIndex = await getPhotoIndex();
-    for(const entry of existingPhotoIndex){
-      try{ await photoDelete(entry.id); }catch(e){}
+  let beforePhotos = [];
+  try{ beforePhotos = (await getPhotoIndex()) || []; }catch(e){}
+  const before = [];
+  let existingKeys = [];
+  try{ const existingRes = await window.storage.list(''); existingKeys = (existingRes && existingRes.keys) || []; }catch(e){}
+  for(const key of existingKeys){
+    if(isApiKeyStorageKey(key)) continue; // v3.520 (BL-68): keys stay on the device
+    try{ const res = await window.storage.get(key); if(res && res.value != null) before.push([key, res.value]); }
+    catch(err){
+      if(err && err.message === 'not found') continue;
+      statusEl.classList.add('warn');
+      statusEl.textContent = 'Nothing was changed: this device\'s data couldn\'t be read to keep a copy first. Try again.';
+      return;
     }
-  }catch(e){}
-  try{
-    const existingRes = await window.storage.list('');
-    const existingKeys = (existingRes && existingRes.keys) || [];
-    for(const key of existingKeys){
-      if(isApiKeyStorageKey(key)) continue; // v3.520 (BL-68): keys stay on the device
-      try{ await window.storage.delete(key); }catch(e){}
-    }
-  }catch(e){}
+  }
+  for(const [key] of before){
+    try{ await window.storage.delete(key); }catch(e){}
+  }
 
   statusEl.textContent = 'Restoring…';
   // v3.857 (ENG-1): a write that only reached memory (storage full: set() returns
@@ -47415,18 +47427,37 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   // schema version that isn't a whole number would stop every migration (NaN), and
   // leaving none would re-run them all, so it's stamped with the backup's own
   // whole-number schemaVersion, else this app's.
-  let restored = 0, failed = 0, full = 0;
+  let restored = 0, failed = 0, full = 0, writeFailed = 0;
+  const written = [];
   for(let [key, value] of restoreEntries){
     if(typeof value === 'number' && isFinite(value) || typeof value === 'boolean') value = String(value);
     if(key === 'meta:schemaVersion' && !/^\d+$/.test(String(value))) value = String(Number.isInteger(parsed.schemaVersion) ? parsed.schemaVersion : SCHEMA_VERSION);
     if(typeof value !== 'string'){ failed++; continue; }
+    written.push(key);
     try{
       const res = await window.storage.set(key, value);
-      if(res && res.degraded){ failed++; full++; continue; }
+      if(res && res.degraded){ failed++; full++; writeFailed++; continue; }
       restored++;
     }catch(err){
-      failed++;
+      failed++; writeFailed++;
     }
+  }
+
+  // v3.999 (BL-245): a write failed: put back what was there. Nothing of the backup stays,
+  // the photos are left as they were, and there's no reload.
+  if(writeFailed > 0){
+    statusEl.textContent = 'Putting your log back…';
+    for(const key of written){ try{ await window.storage.delete(key); }catch(e){} }
+    let notBack = 0;
+    for(const [key, value] of before){
+      try{ const res = await window.storage.set(key, value); if(res && res.degraded) notBack++; }catch(e){ notBack++; }
+    }
+    statusEl.classList.add('warn');
+    statusEl.textContent = notBack
+      ? `The restore stopped part-way, and ${notBack} item${notBack===1?'':'s'} of your log couldn't be written back yet. Don't close the app: free some space (Settings, Storage), then restore again.`
+      : `Nothing was changed: ${full ? 'this device\'s storage is full' : `${writeFailed} item${writeFailed===1?'':'s'} couldn't be saved`}. Your log is as it was.`;
+    if(typeof renderStorageBanner === 'function') try{ renderStorageBanner(); }catch(e){} // v3.857 (ENG-1): keep the storage warning up
+    return;
   }
 
   // Photos, if the file has them. A pre-v6 backup has no `photos` key and its
@@ -47434,10 +47465,21 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   // restore into localStorage above and then the v6 migration moves them across
   // on the reload below, which is exactly the path it was written for. So both
   // old and new backup files end up in the same place, by different routes.
-  if(parsed.photos && typeof parsed.photos === 'object'){
-    const ids = Object.keys(parsed.photos);
-    if(ids.length) statusEl.textContent = `Restoring ${ids.length} photo${ids.length===1?'':'s'}…`;
-    for(const id of ids){
+  // v3.999 (BL-245): photos move only after every data write succeeded. Then the old photos
+  // whose ids aren't in the backup are deleted first (the restored index no longer lists them,
+  // and deleting first frees the space the new ones need), and the backup's photos are put
+  // (the same id replaces it in place, so a photo in the backup is never deleted).
+  const backupPhotoIds = parsed.photos && typeof parsed.photos === 'object' ? Object.keys(parsed.photos) : [];
+  try{
+    const keep = new Set(backupPhotoIds);
+    for(const entry of (beforePhotos || [])){
+      if(keep.has(entry.id)) continue;
+      try{ await photoDelete(entry.id); }catch(e){}
+    }
+  }catch(e){}
+  if(backupPhotoIds.length){
+    statusEl.textContent = `Restoring ${backupPhotoIds.length} photo${backupPhotoIds.length===1?'':'s'}…`;
+    for(const id of backupPhotoIds){
       try{
         const blob = dataUrlToBlob('data:image/jpeg;base64,' + parsed.photos[id]);
         if(blob) await photoPut(id, blob);
