@@ -9534,7 +9534,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It's a one-condition fix that makes the deload week say one thing.
 - **Stored data:** none.
-- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 1 of 7, one PR each, stacked in this order).
+- **Status:** done (see the heading). Was: ready (owner "Build all 7", 2026-12-22, relayed; build 1 of 7, one PR each, stacked in this order).
 
 ### UX-125: The set sheet counts seconds on a hold — **done (v3.870, PR #512)**
 - **Why:**
@@ -9557,7 +9557,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It's a daily logging speed-up for every plank, hang and loaded hold.
 - **Stored data:** none.
-- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 2 of 7, one PR each, stacked in this order).
+- **Status:** done (see the heading). Was: ready (owner "Build all 7", 2026-12-22, relayed; build 2 of 7, one PR each, stacked in this order).
 
 ### BL-163: Typing "ohp" or "rdl" finds the lift — **done (v3.871, PR #513)**
 - **Why:**
@@ -9577,7 +9577,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It makes adding a lift faster, and the table already exists.
 - **Stored data:** none.
-- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 3 of 7, one PR each, stacked in this order).
+- **Status:** done (see the heading). Was: ready (owner "Build all 7", 2026-12-22, relayed; build 3 of 7, one PR each, stacked in this order).
 
 ### BL-164: Weekly set changes leave speed and technique work alone — **done (v3.872, PR #514)**
 - **Why:**
@@ -9595,7 +9595,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It keeps dynamic-effort work at its prescribed dose, as the rest of the engine already does.
 - **Stored data:** none.
-- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 4 of 7, one PR each, stacked in this order).
+- **Status:** done (see the heading). Was: ready (owner "Build all 7", 2026-12-22, relayed; build 4 of 7, one PR each, stacked in this order).
 
 ### BL-165: The week's record count matches its list — **done (v3.873, PR #515)**
 - **Why:**
@@ -9616,7 +9616,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it, with (a). A shared number that disagrees with the screen beside it costs trust.
 - **Stored data:** none.
-- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 5 of 7, one PR each, stacked in this order). Answer: "Yes, count them", option (a): first-ever logged weights count as records.
+- **Status:** done (see the heading). Was: ready (owner "Build all 7", 2026-12-22, relayed; build 5 of 7, one PR each, stacked in this order). Answer: "Yes, count them", option (a): first-ever logged weights count as records.
 
 ### BL-166: A share card's lead lift is a set you made — **done (v3.874, PR #516)**
 - **Why:**
@@ -9635,7 +9635,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. The card people share should never show a miss as their best.
 - **Stored data:** none.
-- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 6 of 7, one PR each, stacked in this order).
+- **Status:** done (see the heading). Was: ready (owner "Build all 7", 2026-12-22, relayed; build 6 of 7, one PR each, stacked in this order).
 
 ### BL-167: Start saves your routine once — **done (v3.875, PR #517)** · follow-up v3.877 (PR #519: a redrawn Start, the review Start)
 - **Why:**
@@ -9653,7 +9653,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Effort:** S.
 - **Recommendation:** build it. It stops a routine vanishing after a quick double tap.
 - **Stored data:** none. It prevents a bad write but changes no shape.
-- **Status:** ready (owner "Build all 7", 2026-12-22, relayed; build 7 of 7, one PR each, stacked in this order).
+- **Status:** done (see the heading). Was: ready (owner "Build all 7", 2026-12-22, relayed; build 7 of 7, one PR each, stacked in this order).
 
 ### BL-168: Carries in your own routine count as carries
 - **Why:**
@@ -9697,7 +9697,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Acceptance criteria:** under a quota stub, every move leaves the source in place when its destination or backup spills, and after a simulated reload, no entry is lost. Moves that fit behave as now.
 - **Test plan:** a new test of the real storage layer and moves over a byte-quota localStorage (the `spill-move.js` pattern), with sabotage: remove the degraded check and entries are lost.
 - **Effort:** S. **Stored data:** no new key, field or shape, but it edits existing migration steps. Because migrations are stored-data code, **the owner's own "Go" in the builder session is asked for before building it**.
-- **Status:** ready (owner "Before the 7 fixes", 2026-12-22; build 2, after his Go in the builder session).
+- **Status:** done (see the heading). Was: ready (owner "Before the 7 fixes", 2026-12-22; build 2, after his Go in the builder session).
 
 ### ENG-4: The content files are precached, so the app starts offline after an update — **done (v3.858, PR #497)**
 - **Why:** report ENG-4. The `content-*.js` files aren't precached, and `activate` deletes the old cache. An offline launch after an update fails (`POSE_DETAILS is not defined`). Online, the shell and content can come from different builds.
@@ -9708,7 +9708,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Acceptance criteria:** a real service worker (Chromium, workers not blocked): after an update and going offline, the app boots and Today renders. Online, the content always matches the shell's build.
 - **Test plan:** a new real-service-worker Playwright test (the `sw-skew.js` pattern), with sabotage: take the files out of the precache list and the offline boot fails.
 - **Effort:** S. **Stored data:** none.
-- **Status:** ready (owner "Save them", 2026-12-22; build 3).
+- **Status:** done (see the heading). Was: ready (owner "Save them", 2026-12-22; build 3).
 
 ### ENG-3: Resuming the next day moves Today to today — **done (v3.859, PR #499)** · follow-up v3.861 (PR #502: short resume past midnight, focus, schedule)
 - **Why:** report ENG-3. `refreshOnResume` re-renders on a day rollover but leaves `selectedLogDate` on yesterday. Sets then log to yesterday under a "Today" label, and the rest timer is suppressed.
@@ -9716,7 +9716,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Acceptance criteria:** Playwright clock: open at 23:00, then resume at 18:00 the next day. `selectedLogDate` is today, nothing is backdated, and the rest timer runs. A deliberate backdate survives a resume.
 - **Test plan:** a new Playwright clock test, with sabotage.
 - **Effort:** S. **Stored data:** none.
-- **Status:** ready (owner, 2026-12-22; build 4).
+- **Status:** done (see the heading). Was: ready (owner, 2026-12-22; build 4).
 
 ### ENG-6: Day counts across daylight saving are rounded, not floored — **done (v3.860, PR #501)**
 - **Why:** report ENG-6. Four sites floor `(today - start) / 86400000` on local midnights (`getMesocycleWeek`'s `daysSince`, `computeCyclePhase`, and two reminders). From March to November, the block week and cycle day are one day behind.
@@ -9724,7 +9724,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Acceptance criteria:** `getMesocycleWeek` with the cycle starting on 2 March 2026, run under `TZ=America/New_York` across 8 March, gives week 2 on 9 March and week 3 on 16 March. The cycle-phase day matches the calendar.
 - **Test plan:** a new test run under a `TZ` override (child_process), with sabotage: restore the floor and it fails.
 - **Effort:** S. **Stored data:** none.
-- **Status:** ready (owner, 2026-12-22; build 5).
+- **Status:** done (see the heading). Was: ready (owner, 2026-12-22; build 5).
 
 ### ENG-7/8: Wrong-shaped stored values can't stop boot — **done (v3.862, PR #503)**
 - **Why:** report ENG-7 and ENG-8.
@@ -9736,7 +9736,7 @@ The loop never picks these: they aren't in the roadmap's numbered sequence, and 
 - **Acceptance criteria:** with `null` or the opposite container written into each of the report's 29 key families, boot reaches `initEnd`, Today renders its exercises, and each tab opens without an error.
 - **Test plan:** a new corrupt-value fuzz test (the `corrupt-fuzz.js` pattern), with sabotage.
 - **Effort:** M (one PR: the loaders and the boot boundary). **Stored data:** none (reads only).
-- **Status:** ready (owner, 2026-12-22; build 6).
+- **Status:** done (see the heading). Was: ready (owner, 2026-12-22; build 6).
 
 ### ENG-5: Week keys in local time, so the trends work east of Greenwich
 - **Why:** report ENG-5. `computeWeeklyRpeAvg`, `computeWeeklyCardio` and the Week-over-Week table key weeks with `toISOString()`, in UTC. In UTC+1 and further east, the RPE trend is all empty and the cardio trend is all zero.
@@ -9798,7 +9798,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Files:** `index.html` (cover markup, `exLoggerHtml`, `fillSetLogger`, the distance-unit change handler, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet of the Running logger.
 - **Stored data:** none (a label; the stored metres are unchanged).
-- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 1 of 4).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 4", 2026-12-22, relayed; QA major 1 of 4).
 
 ### QA-2: A hold or tempo inside brackets doesn't turn reps into seconds — **done (v3.864, PR #505)**
 - **Why:** QA-2, re-verified.
@@ -9818,7 +9818,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Risk:** medium: every row's unit goes through this function. The sweep is the guard, along with `test-hold-steppers.js` and `test-carry-strength.js`.
 - **Effort:** S.
 - **Stored data:** none (reps were already stored as `reps`).
-- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 2 of 4).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 4", 2026-12-22, relayed; QA major 2 of 4).
 
 ### QA-3: The cover's big number is the count, not the whole qualifier — **done (v3.866, PR #507)**
 - **Why:** QA-3, re-verified.
@@ -9835,7 +9835,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Files:** `index.html` (the numeral's reps text in the cover render, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet of Obesity day 2 and Hypertension day 2 at 390 and 402.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 3 of 4).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 4", 2026-12-22, relayed; QA major 3 of 4).
 
 ### QA-4: No body-goal rows until a body goal is chosen — **done (v3.867, PR #508)** · follow-up v3.869 (PR #510: a form Save for other fields doesn't store the default)
 - **Why:** QA-4, re-verified.
@@ -9855,7 +9855,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Files:** `index.html` (`focusBodyGoalFor`, `finishQuickStart` or `saveProfile`'s body-goal line, `APP_VERSION`, `WHATS_NEW`), `sw.js`, the test.
 - **Risk:** low. **Effort:** S.
 - **Stored data:** no new key or shape. The quick start stops writing an unchosen value. Existing saved defaults stay (QA-R: owner "Leave them").
-- **Status:** ready (owner "Fix all 4", 2026-12-22, relayed; QA major 4 of 4).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 4", 2026-12-22, relayed; QA major 4 of 4).
 
 ### QA-R: Repair what QA-1 and QA-4 already stored wrong?
 - **Question:** should a migration repair distances logged under the old "m" label, or clear "Lean & Toned" saved by a quick start?
@@ -9882,7 +9882,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-qa-today-minors.js`. **Sabotage:** one per criterion.
 - **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all, after majors", 2026-12-22, relayed).
 
 ### QA-5b: The sled's distance box counts in the prescription's unit — **done (v3.881, PR #523)**
 - **Why:** found building QA-MIN-A. A sled row ("Sled Push 4×20yd", "5×20m") has its own distance box, but that box counts in your distance unit (mi or km) and stores metres. So the prescription's 20 can't simply be prefilled: 20 there is 20 miles. Today the Reps box shows "20yd" as its placeholder, so people type the distance into Reps.
@@ -9891,7 +9891,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - **(b)** Leave the box in mi/km and only fix the Reps placeholder.
 - **Stored data:** none (metres either way). **Effort:** S–M. **Visual:** yes.
 - **Owner's answer (2026-12-23, relayed):** (a), "Count in yd/m".
-- **Status:** ready. Build after QA-MIN-D.
+- **Status:** done (see the heading). Was: ready. Build after QA-MIN-D.
 - **Built (v3.881):**
   - Every row with its own distance box whose prescription names yd or m counts in that unit: the sleds, sprints, swim sets, 400 m repeats and rows. The set row, an added set, the inline logger and cover, the set sheet, the chip and aria labels, Exercise History and the Receipt all follow it.
   - The ghost is the prescription's number, or last time's distance unless that's over 10× the prescription (an entry typed into the old mi box).
@@ -9923,7 +9923,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - **(a) Show a distance under 0.1 mi or km in m (or yd, in miles mode) (recommended).** It's one rule in one shared formatter. No stored data changes.
   - **(b)** Store the unit with each set from now on (a stored-data change: needs the owner's Go).
 - **Owner's answer (2026-12-23, relayed):** (a) "Show in yd/m". Slotted after QA-9b; built after QA-MIBOX.
-- **Status:** ready.
+- **Status:** done (see the heading). Was: ready.
 - **Built (v3.886):** `fmtHistoryDistance(metres)`: under 0.1 mi it reads yd, and under 0.1 km it reads m. It's compact ("40yd", "3.11mi"), as those lines were. History's day card and the print report use it. QA-MIBOX (#527) also gained the review's date cutoff: only entries dated up to 2026-12-23 are re-read.
 
 ### QA-MIN-B: Keyboard and screen-reader reach — **done (v3.878, PR #520), except QA-9 and the swap glyph's hit area (QA-9b)**
@@ -9943,7 +9943,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-a11y-reach.js`. **Sabotage:** one per criterion.
 - **Risk:** medium: the row header's markup is read by several suites. Re-pin readers, don't weaken them. **Effort:** M. **Visual:** a contact sheet, which should look unchanged.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all, after majors", 2026-12-22, relayed).
 - **Built (v3.878):**
   - QA-8 as written. The shared `.food-item-btn .fi-plus` rule also gets `border:0; padding:0`, which removes the default button ring the saved-meal row's + already had.
   - QA-10 uses `visibility:hidden` on the closed form's content (after its .32 s close), not `inert`. The effect on Tab and screen readers is the same, and the CSS stays in one place.
@@ -9962,7 +9962,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
   - **(b)** Keep the row as it is: no swap hit area, and the nested-interactive result stays.
 - **Risk:** medium: several suites read the row header's markup. Re-pin them, don't weaken them. **Effort:** M. **Visual:** yes (the swap glyph moves).
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-23, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-23, relayed).
 - **Built (v3.882):** (a) as described.
   - `.exercise` has no role, tab stop or `aria-expanded`. The `.ex-chevron` `<button>` carries `aria-expanded` and `aria-controls` (`__PANEL__` filled by each of the three assemblers), and `setExerciseBlockOpen` keeps it in step.
   - Swap is a named 44 pt `.ex-swap-btn` in its own grid column before the chevron. `exNameWithSwapHtml` and `.ex-name-tail` are gone.
@@ -9987,7 +9987,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-profile-import-status.js`. **Sabotage:** one per criterion.
 - **Risk:** low. **Effort:** S.
 - **Stored data:** none. Bad input is refused; nothing stored changes.
-- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all, after majors", 2026-12-22, relayed).
 - **Built (v3.879):** as written. A refused age leaves the form open with "Saved, but Age wasn't: enter 13 to 100." A second save now cancels the first one's 900 ms close timer (from the review). Two older suites pinned 0 as a valid age; both were re-pinned (`test-profile-age-validation.js`, `test-profile-save-zero-value.js`).
 
 ### QA-7b: An age already stored outside 13 to 100 — **decided: (a) leave them (owner, 2026-12-23, relayed). Nothing to build.**
@@ -10005,7 +10005,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** in `test-qa-today-minors.js` or its own test. **Sabotage:** remove the rule, and it fails.
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all, after majors", 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all, after majors", 2026-12-22, relayed).
 - **Built (v3.880):** a flex row, but the other way round: `.fl-macro` is inline text, and the chevron follows "fat" with no space. `nowrap` turned out to be unnecessary; a 160–360 px sweep proves it. Noticed: "38g" and "fat" can still split across lines (before and after); not carded.
 
 ### UXR-6: Search and Coach keep one place on every tab — **done (v3.888, PR #530)**
@@ -10015,7 +10015,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** in a new `test-header-order.js`. **Sabotage:** the old append order fails it.
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet (tiny).
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.888):** the order wasn't `syncTodayChrome`. The absolute header's `right` offsets put Coach before Search (search 34px, coach 78px). They're swapped. test-tab-header and test-header-open-inset are re-pinned.
 
 ### UXR-10: Log set without a forced layout — **done (v3.889, PR #531)**
@@ -10027,7 +10027,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** extend the rest-pill test. **Sabotage:** an unconditional measurement fails criterion 1.
 - **Risk:** low. **Effort:** S. **Visual:** none.
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.889):** as written. The width was already cached once measured, so the cost fell on the first log of a session rather than on every log.
 
 ### UXR-1: Tab switches settle in under 200 ms — **done (v3.890, PR #532)**
@@ -10043,7 +10043,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** update `test-view-switch-crossfade.js` deliberately, with a dated note. **Sabotage:** put the exit phase back, and criterion 1 fails.
 - **Risk:** medium: view routing (`VIEW_RENDERERS` / `showView`) must not be fragmented; change only the animation. **Effort:** S. **Visual:** motion only; record the timings in the PR.
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.890):**
   - No exit phase, no reflow. `.view-enter` is a 140 ms opacity fade from 0.4.
   - The card stagger was already inert (`.card.card-stagger{animation:none}` since v3.277), so it was removed outright.
@@ -10065,7 +10065,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** extend the toast clearance test. **Sabotage:** `bottom` back in the transition fails criterion 1; drop the PR branch, and criterion 3 fails.
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet of rest after a PR at 402, 375 and 320.
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed). Build before UXR-8.
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed). Build before UXR-8.
 - **Built (v3.891):**
   - The toast enters with an opacity fade and an 8 px rise, and only its entrance leaves `bottom` out of the transition: once `.placed` it glides out of the cover's way again (UX-99).
   - The record text is "Heaviest yet · …", the card's short form of `bestLabel`, built from the saved values. A record toast may wrap to two lines, is re-measured as it grows, and reverts if the set stops being a record.
@@ -10085,7 +10085,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-motion-tokens.js` (computed style per sheet, not text matching). **Sabotage:** one sheet left on the spring fails it.
 - **Risk:** low–medium: many rules. **Effort:** S–M. **Visual:** motion only; before and after timings in the PR.
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed).
 - **Built (v3.893):**
   - Five sheets now use `--dur-sheet` with `--ease-drawer`. Eight spring uses went to `--ease-out`, and the token is gone.
   - The four sheet overlays hide after `--dur-sheet`.
@@ -10103,7 +10103,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-milestone-clear.js`. **Sabotage:** the old position fails criterion 1.
 - **Risk:** low. **Effort:** S. **Visual:** a contact sheet at 402 and on the Duo.
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed).
 
 ### UXR-4: Swap the lift from the cover — **done (v3.895, PR #537)**
 - **Why:** the cover has no swap. Swapping its lift takes a scroll of about 880 px and the list's 20×28 glyph.
@@ -10117,7 +10117,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** `test-tap-counts.js` plus a new case in the swap tests. **Sabotage:** a name without the handler fails criterion 1.
 - **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet of the cover.
 - **Stored data:** none (the existing swap write).
-- **Status:** ready (owner pick, 2026-12-22, relayed). Build after QA-MIN-B.
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed). Build after QA-MIN-B.
 
 ### UXR-3: On the phone, "Add a food" sits right under the day's numbers — **done (v3.897, PR #539)**
 - **Why:** at 402 wide, `#foodSearchInput` sits partly under the tab bar, and the recents chips fully under it. The results land below the fold, and the keyboard covers them. Each eaten item pushes the field lower. The Duo already puts search first.
@@ -10129,7 +10129,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-food-search-position.js`. **Sabotage:** the old order fails criterion 1.
 - **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet of Food at 402, light and dark.
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed).
 
 ### UXR-7: Weekly Volume doesn't alarm on a Monday — **done (v3.898, PR #540)**
 - **Why:** `volumeStatus` (about 58402) says "0 sets/wk — below the typical 10-20 range for growth" in amber on every group from Monday, and the change shows as −87% or −100%. The week has only just started.
@@ -10143,7 +10143,7 @@ The design order is the owner's groups, with three small changes. UXR-2 goes bef
 - **Test plan:** a new `test-volume-week-progress.js`. **Sabotage:** the old text fails criterion 1.
 - **Risk:** low. **Effort:** S–M. **Visual:** a contact sheet of Progress.
 - **Stored data:** none.
-- **Status:** ready (owner pick, 2026-12-22, relayed).
+- **Status:** done (see the heading). Was: ready (owner pick, 2026-12-22, relayed).
 - **Owner's answer (2026-12-23, relayed from the coordinator session):** "Show last week's". On a Monday, last week's finished shortfall stays amber ("Last week: … below …"), and this week's lines stay neutral. Criterion 1 covers this week's lines. Built that way in v3.898; no code change.
 
 ### UXR-9: "Last time" on the phone cover — **dropped**
@@ -10205,7 +10205,7 @@ The owner's answers after reading the coordinator's Android and iOS plan: **Andr
 - **Files:** `index.html`, `sw.js` (only if criterion 4 needs it), the test.
 - **Risk:** low. The limit above is a platform fact; the item must not promise more than the platform gives.
 - **Stored data:** none (the permission belongs to the browser).
-- **Status:** ready (owner 2026-12-23, relayed). Roadmap slot 97r, after the launch pages.
+- **Status:** done (see the heading). Was: ready (owner 2026-12-23, relayed). Roadmap slot 97r, after the launch pages.
 
 ### BL-170: Store-app mode: the web app knows when it runs inside the store app — **done (v3.900, PR #544)**
 - **Why:** inside the native shell, a service worker, the update banner and the "Add to Home Screen" hint are all wrong or pointless: the shell bundles the files and updates through the store. The install hint already checks `window.Capacitor` (`runningInstalled`, about 17832), but only as "the global exists", and nothing else does.
@@ -10222,7 +10222,7 @@ The owner's answers after reading the coordinator's Android and iOS plan: **Andr
 - **Files:** `index.html`, the test.
 - **Risk:** low. In the browser, the check is false and every path is today's.
 - **Stored data:** none.
-- **Status:** ready (owner 2026-12-23, relayed). Roadmap slot 97s. Build before BL-169's criterion 5, or build BL-169 with its sink check written against this item's function.
+- **Status:** done (see the heading). Was: ready (owner 2026-12-23, relayed). Roadmap slot 97s. Build before BL-169's criterion 5, or build BL-169 with its sink check written against this item's function.
 
 ### BL-171: Bring your data: the store app's first screen offers the web app's backup — **done (v3.903, PR #547)**
 - **Why:** the store app runs on its own origin, so a log kept in the web app doesn't carry over by itself. The backup already moves it (Export my data, then Import backup), but a new store-app user wouldn't know to look for it.
@@ -10238,7 +10238,7 @@ The owner's answers after reading the coordinator's Android and iOS plan: **Andr
 - **Files:** `index.html`, the test.
 - **Risk:** low. It's an entry point to the existing import.
 - **Stored data:** none new. A chosen backup writes what Import backup writes today.
-- **Status:** ready (after BL-170) (owner 2026-12-23, relayed). Roadmap slot 97t.
+- **Status:** done (see the heading). Was: ready (after BL-170) (owner 2026-12-23, relayed). Roadmap slot 97t.
 
 ---
 
@@ -10254,7 +10254,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** Chromium, the real import with a quota stub; sabotage: drop the height rule and criterion 1 fails. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 1.
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed). Build order 1.
 - **Built v3.907 (PR #554):** re-verified against v3.906 first. `#importDataStatus` and the store app's mirror (`#quickStartImportStatus`, BL-171, which showed the same clipped message) grow to fit. The import handler clears `.warn` at the start and sets it on the quota or failed-items branch and on the three file errors (not JSON, not a backup, no data). The mirror copies the class. "Nothing was changed." stays neutral. Test: `test-restore-status-layout.js` (5, Chromium at 320 and 390 px with test-restore-quota.js's quota stub).
 
 ### BL-173: While resting, +30 s and Skip rest sit above the tab bar at every height (QA F2) — **done (v3.908, PR #555)**
@@ -10266,7 +10266,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** Chromium height sweep with the real cover; sabotage: restore the 700 px condition and criterion 1 fails at 812. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed). Build order 2. Visual: contact sheet.
 - **Built v3.908 (PR #555):** re-verified on v3.907. UX-112's rule (the next set's steppers after +30 s and Skip rest while resting) now applies up to 900 px tall instead of 700. Two review findings shaped this. First, dropping the condition entirely would have moved the rest buttons off Log's place on tall phones, against UX-67. Second, the report's 860 px misses the iPhone safe area: the tab bar grows and the cover shrinks by about 34 px, so the overflow starts near 880 px (a 402 × 874 iPhone 16 Pro). Chromium can't emulate the inset, so 874 and 900 are in the sweep. A third review finding: the set chips and a Care caution also move after the rest buttons in that range, so a caution of a few lines can't push them down. In Chromium, which has no safe area, the buttons fitted even without that change; the test guards the order. Test: `test-rest-actions-above-tabbar.js` (13, Chromium: a height sweep, 932/956 unchanged, and a caution at 812/844/900).
 
 ### BL-174: A session past midnight keeps its rest timer, and the date bar says so (QA F3) — **done (v3.914, PR #558)**
@@ -10279,7 +10279,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** Playwright clock across midnight; sabotage: remove the live-session check and criterion 1 fails. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.914 (PR #558):** re-verified on v3.909.
   - `isLiveSessionDay()` is `!isBackdating() || (logDateFollowsToday && selectedLogDate === yesterday)`: the timer is off on a date picked on purpose, which is what the old backdating gate was for. Two time-window versions came first (a 04:00 cut-off, then a 2 h chain of sets); each review pass found new edge cases (mid-session cut-off, a session begun after midnight, an iOS reload dropping in-memory state, edits extending the chain), and this rule needs no window and no state.
   - Five gates use it instead of `isBackdating()`: interval start, the cover's rest and drop offer, the set row's rest, `saveExSet`'s rest recording, and the PR celebration (a review fix; the finish sheet reads `selectedLogDate`, so a live session's records belong there).
@@ -10295,7 +10295,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** Chromium at 320/360/390; sabotage: restore the old rule and criterion 1 fails. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed). Visual: contact sheet.
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed). Visual: contact sheet.
 - **Built v3.917 (PR #563):** re-verified on v3.914. At 369 px and narrower a done chip drops its check (`display:none !important`, since `icon()` sets display inline), and every chip gets 3 px sides and a 14 px value (scoped to the value span, so the PR tag keeps its 11 px: second review). At 339 px and narrower the chips take three columns. A first version used three columns from 369 px; review: that pushes Log down a row on 4–5 set lifts at 360. The rules sit after the base chip rules so they win. Test: `test-cover-chips-narrow.js` (4, Chromium at 320, 360 and 390: real values, the 182.5×10 worst case, and a record chip with its PR tag). Contact sheet: before and after at 320 and 360, after at 390.
 
 ### BL-176: A wrong-shaped root user list no longer stops the app (QA F5) — **done (v3.918, PR #564)**
@@ -10306,7 +10306,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** Chromium boots with each value; sabotage: drop the array check and criterion 1 fails. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none (reads only; nothing is rewritten).
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.918 (PR #564):** re-verified on v3.917. `getUserList()` returns `[]` unless the stored value is an array, and keeps only objects with an `id`. Reads only: the stored value is untouched until the app next writes the list. With every entry bad, boot's stale-pointer net clears the active profile and opens the profile picker (no page error; the main script runs). A partly damaged list keeps its good profiles. Test: `test-user-list-shape.js` (6, Chromium boots). **Follow-up, BL-212:** a fully damaged list hides the profile's data from the picker, though the data is still stored.
 
 ### BL-177: The streak banner steps aside when a sheet opens (QA F6) — **done (v3.921, PR #565)**
@@ -10317,7 +10317,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** Chromium on a milestone week; sabotage: skip the dismissal and criterion 1 fails. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.921 (PR #565):** re-verified on v3.918. Built with the report's second option (below the sheets), so no sheet code is touched (the Duo session owns Settings).
   - `#celebrateBanner` moves from z-index 150 to 110: under every sheet (120), over the tab bar and content.
   - Review passes then shaped the queue so nothing is lost:
@@ -10338,7 +10338,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** jsdom, the real `renderProfileSummary`; sabotage: the old markup fails. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed).
 - **Built v3.922 (PR #566):** re-verified on v3.921. `renderProfileSummary` now writes the name as `<b>` and the other facts as one `<span>` joined by " · "; with no other facts there is no `<span>`. Test: `test-profile-summary-dot.js` (3, jsdom, the real function); `test-label-fixes.js` reads the new markup.
 
 ### BL-179: The update banner says what Reload now still does (QA F8) — **done (v3.924, PR #568)**
@@ -10350,7 +10350,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** Chromium with a real waiting worker (as test-sw-* do); sabotage: the old copy fails criterion 1. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
-- **Status:** ready (owner "Fix all 8", 2026-12-24, relayed).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 8", 2026-12-24, relayed).
 
 - **Built v3.924 (PR #568):** re-verified on v3.923.
   - `sw.js` answers `{type:'GET_VERSION'}` on the message port with its `VERSION`.
@@ -10380,7 +10380,7 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Test plan:** jsdom, the real flag function; sabotage: remove one entry and its case fails. Re-verify the finding against the current code before building it.
 - **Files:** `index.html`, a test.
 - **Stored data:** none (render-time).
-- **Status:** ready (owner "Fix all 23", 2026-12-24, relayed). Build order 3 (safety).
+- **Status:** done (see the heading). Was: ready (owner "Fix all 23", 2026-12-24, relayed). Build order 3 (safety).
 - **Built v3.909 (PR #556):** re-verified on v3.908. The audit's 12 moves, plus Elevated Pike Push-up (Pike's next rung, found in review), get `EXERCISE_REGION_OVERRIDE` entries. An override replaces its category, so each list keeps the category's areas the move still loads: Burpees and the pop-up drill keep Shins, and Battle Ropes keeps the legs. Calf Stretch and Heel-to-Toe Walk drop the lower back, as the audit found. Review findings changed the swaps from `null`:
   - each move keeps its category's alternatives, in order, as a list limited to the resting areas each fits (`SUB_WALKING`, `SUB_SHOULDER_HOLD`, the pop-up drill's jump list, and `SUB_BIRD_DOG` for a resting lower back);
   - swaps marked `homePool` pass BL-111's home-pool check, so on Bodyweight, Calisthenics and Hybrid nothing is offered that v3.906 didn't offer.
@@ -10849,7 +10849,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 - **Acceptance (jsdom/CSSOM):** the rule exists only inside the two Duo scopes (body classes `open-posture` / `fold-across`), and the 402 base `.nav-pills` box-shadow is unchanged. **Sabotage:** unscoping it fails the test.
 - **Acceptance (Playwright):** the 402 and `duo` states are pixel-identical to the base, since Chromium has lvh = svh and the copy sits under the bar.
 - **Device check:** the owner's paint test shows the band under the bar or rail in `--surface-1`, not magenta.
-- **Depends:** none. **Render first:** no. **Status:** ready.
+- **Depends:** none. **Render first:** no. **Status:** superseded by UX-136 (see above; not built separately).
 
 ### UX-133: Diagnostics "Tap test" for the 82pt band — S
 - **Folded into UX-143 (2026-12-25):** the owner's tab switches with the bar in the band show taps register, so this is a confirmation, not a gate. Don't build UX-133 separately.
@@ -10861,7 +10861,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
   - The layer is removed after the timer (fake timers).
   - **Sabotage:** not binding the listener fails the test.
 - **Acceptance (Playwright, 402):** the button opens and closes the layer, and nothing scrolls sideways.
-- **Depends:** none. **Render first:** no. **Status:** ready. **Then:** the owner runs it upright and sideways and sends the photos.
+- **Depends:** none. **Render first:** no. **Status:** folded into UX-143 (see above; not built separately). **Then:** the owner runs it upright and sideways and sends the photos.
 
 ### UX-134: Resting, the clock's strip is the rest field, not the bright day colour — S — **done (v3.927, PR #576)**
 - **Problem:** the `.status-scrim` keeps `--spot` while the resting cover is `--rest-field` (`--spot-deep`), so a bright band sits over the dark rest field behind the clock. Seen at duo-port (82pt). It should be the same on any iPhone with a top inset, but that's not yet seen on a device.
