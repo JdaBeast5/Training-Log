@@ -22855,6 +22855,13 @@ async function loadMedicalStyle(){
   if(!savedMedicalStyle){
     // loadActiveProgram runs later in init, so the saved value is read here (a read, no write).
     try{ const ap = await window.storage.get('active-program'); medicalOnOldDefault = !!(ap && ap.value === 'medical'); }catch(e){}
+    // review: someone who trained the old obesity default and then moved to another program has
+    // no saved style either; their logged sets or added rows under it say they were on it.
+    if(!medicalOnOldDefault){
+      for(const prefix of ['ex:medical:obesity:', 'custom-ex:medical:obesity:']){
+        try{ const res = await window.storage.list(prefix); if(res && res.keys && res.keys.length){ medicalOnOldDefault = true; break; } }catch(e){}
+      }
+    }
   }
   activeMedicalStyle = savedMedicalStyle || defaultMedicalStyle();
   programs.medical.days = MEDICAL_STYLES[activeMedicalStyle].days;
