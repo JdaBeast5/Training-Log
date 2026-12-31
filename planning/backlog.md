@@ -11811,7 +11811,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Files:** `index.html`, `sw.js` (version), the test.
 - **Risk:** the report's line order is pinned by `test-diag-copy-report.js`, `test-diag-last-update.js` and `test-diag-recent-errors.js`; the new line goes after "Backup:".
 - **Stored data:** none (reads only).
-- **Status:** ready. Wanted before the first Sunday check-in, Sun 17 Jan. — **built (v4.003, PR #NNN)**
+- **Status:** ready. Wanted before the first Sunday check-in, Sun 17 Jan. — **built (v4.003, PR #685)**
 
 ### BL-248: The install hint says why the Home Screen copy is safer — XS — priority P2, batch order 5
 - **Why:** the hint (`getInstallHintInsight`, index.html:18820) says installing "keeps your log safer" without saying why, so a tester has no reason to do the export–add–import dance on the install weekend. WebKit's tracking prevention can delete a website's script-written storage after a stretch of Safari use without a visit, and Home Screen web apps keep their own storage and their own count (secondhand: WebKit Bugzilla [237350](https://bugs.webkit.org/show_bug.cgi?id=237350) and [211775](https://bugs.webkit.org/show_bug.cgi?id=211775), [The Register, 2020](https://www.theregister.com/2020/03/26/apple_relax_were_not_totally/); WebKit's own post was not retrieved, so the copy names no day count).
