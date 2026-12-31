@@ -9019,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.005';
+const APP_VERSION = '4.006';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11902,6 +11902,9 @@ const WHATS_NEW = {
   ]},
   '4.005': { headline: 'Getting Started asks for a first backup', points: [
     'Once you\'ve logged your first set, Getting Started on Today adds "Save a backup", with an Export now button. It ticks itself off when you\'ve exported.',
+  ]},
+  '4.006': { headline: 'On iPhone, the tones say the silent switch mutes them', points: [
+    'On iPhone and iPad, interval groups and the rest-alert note in Settings now say that the silent switch mutes the tones, so a quiet countdown isn\'t a surprise.',
   ]},
 };
 
@@ -38726,12 +38729,16 @@ async function renderWorkout(){
       </div>
     `;
     const actionsHtml = (piece)=> `<div class="set-actions" data-ex-idx="${piece.i}"><span class="set-actions-owner">${escapeHtml(piece.ex.name)}</span>${piece.sameAsLastHtml}</div>`;
+    // v4.006 (BL-249): on an iPhone or iPad, an interval group's line says the silent switch mutes
+    // its tones (Web Audio follows the ring/silent switch there). The cover's data-ready is unchanged.
+    const silentNote = group.kind === 'interval' && typeof isAppleTouchDevice === 'function' && isAppleTouchDevice() ? SILENT_SWITCH_NOTE : '';
+    const readyLine = [group.ready ? group.ready.words : '', silentNote].filter(Boolean).join('. ');
     const rounds = Math.max(...pieces.map(p => p.setRowHtmlArr.length));
     let rowsHtml = '';
     for(let r = 0; r < rounds; r++) pieces.forEach(p => { if(p.setRowHtmlArr[r] != null) rowsHtml += p.setRowHtmlArr[r]; });
     block.innerHTML = `
       <div class="superset-tag round-group-tag"><span class="superset-tag-link" aria-hidden="true"></span>${escapeHtml(roundGroupTagText(group))}</div>
-      ${group.ready ? `<div class="round-group-ready">${escapeHtml(group.ready.words)}</div>` : ''}
+      ${readyLine ? `<div class="round-group-ready">${escapeHtml(readyLine)}</div>` : ''}
       ${pieces.map(memberHtml).join('')}
       <div class="set-chips" role="group"></div>
       <div class="expand-wrap" id="exSetsPanel${first}">
@@ -42010,6 +42017,7 @@ function renderUpNext(){
 // It stops when the day or date changes, and never starts while backdating.
 const CUE_WORK = 880, CUE_REST = 440, CUE_TICK = 660;
 let cueAudio = null;
+const SILENT_SWITCH_NOTE = 'The silent switch mutes the tones.'; // v4.006 (BL-249)
 function playCue(freq, ms){
   try{
     if(!cueAudio){ const Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) return; cueAudio = new Ctx(); }
@@ -64717,16 +64725,18 @@ wireImportRoutineSheet(); // v3.746 (BL-93)
     if(!notifyBtn || !notifyNote) return;
     if(typeof restNotificationsSupported !== 'function' || !restNotificationsSupported()){
       notifyBtn.style.display = 'none';
-      notifyNote.textContent = 'This browser cannot send notifications, so nothing will alert you when rest is over. Keeping the screen awake, above, is the alternative.';
+      notifyNote.textContent = 'This browser cannot send notifications, so nothing will alert you when rest is over. Keeping the screen awake, above, is the alternative.'
+        + (typeof isAppleTouchDevice === 'function' && isAppleTouchDevice() ? ' ' + SILENT_SWITCH_NOTE : ''); // v4.006 (BL-249)
       return;
     }
     const perm = Notification.permission;
     notifyBtn.style.display = perm === 'default' ? '' : 'none';
-    notifyNote.textContent = perm === 'granted'
+    notifyNote.textContent = (perm === 'granted'
       ? 'On. If rest finishes while you are in another app, you will get a banner.'
       : perm === 'denied'
         ? 'Blocked for this app — turn it back on in your device settings. Until then, keeping the screen awake is what stops you losing track between sets.'
-        : 'Off. Without it, nothing tells you rest is over while you are in another app.';
+        : 'Off. Without it, nothing tells you rest is over while you are in another app.')
+      + (typeof isAppleTouchDevice === 'function' && isAppleTouchDevice() ? ' ' + SILENT_SWITCH_NOTE : ''); // v4.006 (BL-249)
   }
   if(notifyBtn) notifyBtn.addEventListener('click', async ()=>{
     if(typeof requestRestNotifications === 'function') await requestRestNotifications();

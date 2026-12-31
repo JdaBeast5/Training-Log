@@ -2365,3 +2365,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v4.003 BL-247 (PR #685, on #684):** describeUseSoFar/checkUseSoFar: a "Use so far" row and report line after Backup (first set, sessions, last 7 days, last backup, own routine/built-in, imported history). Counted from workout-time, as First month. Next: BL-248.
 - **v4.004 BL-248 (PR #686, on #685):** the install hint's last sentence says why (Safari can clear a website's saved data…). Next: UX-149.
 - **v4.005 UX-149 (PR #687, on #686):** renderOnboardingCard adds "Save a backup" (done on last-backup, Export now = startBackupExport) once the first set is in. Meal row kept. Next: BL-249.
+- **v4.006 BL-249 (PR #NNN, on #687):** SILENT_SWITCH_NOTE on Apple touch devices: every interval group's line (after any ready words) and Settings' rest-alert note. Next: BL-253.
