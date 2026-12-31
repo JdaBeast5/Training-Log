@@ -66,6 +66,7 @@ async function open(vp){
   const { browser, origin } = shared;
   const context = await browser.newContext({viewport: vp, deviceScaleFactor: 1, hasTouch: true, colorScheme: 'dark', reducedMotion: 'reduce', timezoneId: 'America/New_York', locale: 'en-US', serviceWorkers: 'block'});
   await context.route('**/*', r => (r.request().url().startsWith(origin) || r.request().url().startsWith('data:') ? r.continue() : r.abort()));
+  // overflow-anchor:none: iOS Safari (and so the Duo's installed app) has no CSS scroll anchoring; Chromium's would quietly hide sabotage (b).
   await context.addInitScript(({s, fold}) => { try{ if(!sessionStorage.getItem('__seeded')){ localStorage.clear(); for(const k of Object.keys(s)) localStorage.setItem(k, s[k]); sessionStorage.setItem('__seeded', '1'); } sessionStorage.setItem('launch-played', '1'); }catch(e){}
     document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = `body.fold-across{--fold-y:${fold}px !important} *{overflow-anchor:none !important}`; document.head.appendChild(st); }); }, {s: seed('analysis'), fold: FOLD});
   const page = await context.newPage();
