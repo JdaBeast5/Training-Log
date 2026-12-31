@@ -160,11 +160,11 @@ Project manager, against release-next v3.997. The owner asked for two things tog
   - the items the pre-tester batch left out, for the same reasons.
 
 **Owner decisions this plan needs**, each with a recommendation:
-1. **BL-230, who wins at the shared place after a goal change:** (a) the focus row or (b) the added row? **Recommend (b),** which keeps BL-224's main case. The other three cases are fixed exactly by the `copiedFrom` marker.
+1. **Decided (owner, 2026-12-31): (b), the added row keeps the edit** at the shared place after a goal change. BL-230 is now build-ready, after the Jan 5 release. Criterion 2 (an earlier goal's focus removal) becomes a stated limit, and the other cases are fixed by the `copiedFrom` marker.
 2. **BL-251, Coach frame count scaled to clip length** (up to 16 frames, more API cost per review on the user's own key)? **Recommend no** during the soft launch. Revisit if testers report missed reps.
-3. **Hotfixes on a tester's device:** does §4b's "a device the owner uses" also cover a tester's device during the soft launch? **Recommend yes** for data at risk and logging broken. For "unusable", only when two or more testers' devices of a kind are affected.
-4. **The tester lane's capacity rule:** no new planned cards from Mon 11 Jan to Thu 11 Feb outside the lane, this batch and the launch builds, and tester cards take at least half of each bundle when ready? **Recommend yes.**
-5. **Triage days:** Sunday and Wednesday evenings, one PR each? **Recommend yes.** Sunday is already the habit (`soft-launch.md` §2.3).
+3. **Decided (owner, 2026-12-31): yes, with a limit.** From Mon 11 Jan to Sun 7 Feb a tester's device counts as "a device the owner uses" for data at risk and logging broken. "Unusable" counts only when two or more testers on the same kind of device hit it. Each hotfix still needs the owner's yes.
+4. **Decided (owner, 2026-12-31): yes,** the capacity rule as written in `tester-intake.md` §5.
+5. **Decided (owner, 2026-12-31): yes,** Sunday and Wednesday evenings, one PR each, ending with the Sun 7 Feb triage.
 6. ~~The "What's free" wording: fix a date for the final text (recommended by Fri 29 Jan).~~ **Decided (owner, 2026-12-31):** the text is final now, as it stands in `launch-copy/whats-free.md`. Counsel's read (O-7a) is due by Fri 5 Feb, and BIZ-18 merges by Thu 11 Feb. Plus v1 is the program library alone; coaching notes and other extras come later and aren't promised for Plus day.
 7. **Decided (owner, 2026-12-31)**, the open items from `launch-checklist.md` (re-date §4, decisions 5–8), recorded in `pitch.md` → Owner's answers:
    - the Plus day (O-14): **Tue 30 Mar 2027**, not the Tue 23 Mar that was suggested, so 30 days' notice still holds if the launch falls back to Wed 24 Feb (23 Mar would be only 27 days after that);

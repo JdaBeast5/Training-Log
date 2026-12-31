@@ -105,7 +105,7 @@ This extends §2 and `soft-launch.md` §2.3; nothing above changes. It runs from
 - **One issue, one card.** A second tester with the same issue raises the card's "testers affected" count; no new card.
 - **"Confusing" reports** need an outcome for the exit review (`soft-launch.md` §4): a card, a card the owner chose to defer, or a one-line "won't change" reason. The triage PR lists the won't-change lines.
 - **Not a bug** (it's how the app is meant to work, or the STALE check fixed it): a reply to the tester, no card. A STALE fix is still carded once, as an update-delivery bug (§2).
-- **Hotfixes on a tester's phone.** §4b's hotfix rule counts "a device the owner uses". Whether a tester's device counts too is an owner decision (`roadmap.md`, the post-tester batch's decisions). Until he answers, a tester-only S1 goes in the next bundle unless he says yes to a hotfix for it.
+- **Hotfixes on a tester's phone (owner, 2026-12-31):** from Mon 11 Jan to Sun 7 Feb a tester's device counts as "a device the owner uses" for data at risk and logging broken. "Unusable" counts only when two or more testers on the same kind of device hit it. Every hotfix still needs the owner's yes. The owner also confirmed the cadence (Sunday and Wednesday evenings) and the capacity rule above.
 
 ### 5.3 What a tester card looks like
 - The next free ID: `BL-` for behaviour, `UX-` for looks.
