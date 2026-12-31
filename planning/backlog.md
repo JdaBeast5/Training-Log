@@ -11918,4 +11918,4 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
   - `whats-free.md` still names every medically modified program as free, which stays true: held, not paid.
   - Guarded by `test-program-recommendation.js`, `test-program-overview.js`, `test-quick-start.js`, `test-membership-licence.js`, `test-free-list-guard.js` and `test-medical-progression-notes.js`. Re-check any of them that pins `obesity` as the default and name the re-pin in the PR.
 - **Merge by:** into `release-next` in time for the Tue 19 Jan bundle, and no later than the Fri 22 Jan bundle, well before the last launch merge on Thu 11 Feb.
-- **Status:** ready (owner, 2026-12-31). — **built (v4.002, PR #NNN)**
+- **Status:** ready (owner, 2026-12-31). — **built (v4.002, PR #684)**
