@@ -11037,7 +11037,7 @@ The "settings shift" fix is its own card, **UX-136**, rather than folding it int
   3. **At the top:** the window is at 0 when the lead appears, so both pages are at scrollTop 0. Also, reading inside the lead (the line in `#progressLead`) when it hides leaves the window at 0.
   4. **The jump rail:** C is read under the stuck `.analysis-index`, and after the flip it's under the rail stuck in the bottom page (both lines rail-aware, ±2).
   5. **Under Settings:** with Settings open, the lead appears. The bottom page and the lock offset are 0 while the sheet is open, as today. Closing Settings puts C at the bottom page's line − 40 (±2).
-  6. **Your scroll wins:** a wheel event between capture and restore means no restore (the page stays where the wheel left it).
+  6. **Your scroll wins:** a gesture on the page (a touch, wheel or key), not on a sheet, between capture and restore means no restore. The page stays where you left it. A sheet's own touches, including the tap that closes Settings, don't count (foldable check on #674, 2026-12-31).
   7. **No change elsewhere:** at 402, and unfolded at 951×587, toggling the lead leaves `scrollY` and every pane's scrollTop as they were before UX-138d (compare to a copy with the change removed). `test-upright-continuity.js`'s existing 10 criteria pass unchanged.
   - **Sabotage:** (a) skip the restore, and criteria 1, 2 and 5 fail; (b) capture after the lead's DOM write, and criterion 1 fails by the lead's height; (c) drop the gesture check, and criterion 6 fails.
 - **Harness:** no visual change at rest, so no contact sheet. The PR states that.
