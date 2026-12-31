@@ -11781,7 +11781,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Files:** `index.html`, `sw.js` (version), the test.
 - **Risk:** the full-replace rule (v3.857 ENG-1 and the stale-key clear) must hold on success: `test-import-backup-full-replace.js` and `test-backup-excludes-keys.js` guard it. Memory: a profile is a few MB of strings at most (localStorage's own cap), so the copy fits.
 - **Stored data:** yes, only on failure, and only values that were already there: §4a. The PR opens with "Changes saved data: a restore that fails part-way now writes back what was on the device." Undo-safe: yes.
-- **Status:** ready. — **built (v3.999, PR #678)**
+- **Status:** ready. — **built (v3.999, PR #679)**
 
 ### BL-246: The restore question says what you would lose — S — priority P1, batch order 3
 - **Why:** the restore confirm (index.html:47377) gives the file's item count and export date, and warns that it replaces everything. It doesn't say whether the device holds sessions the file doesn't. A tester who picks last week's file over this week's log loses a week, and stop-ship 1 counts "a silently changed log". `verifyBackupFile` (index.html:62341) already counts a file's sessions by date, so the numbers exist.
