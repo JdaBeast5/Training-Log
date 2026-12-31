@@ -71,7 +71,7 @@ test('criterion 3: a backup file named the old way (training-log-backup-me-2026-
     window.confirm = () => true; var SCHEMA_VERSION = 9;
     function isApiKeyStorageKey(){ return false; } async function getPhotoIndex(){ return []; } async function photoDelete(){}
     function getTodayKey(){ return '2026-11-16'; }`,
-    [APP_NAME_LINE, IMPORT]);
+    [APP_NAME_LINE, extractFunction(src, 'exLogSessionDates'), extractFunction(src, 'verifyBackupFile'), IMPORT]); // v4.001 (BL-246)
   const backup = {exportedAt: '2026-11-01T12:00:00Z', schemaVersion: 9, profileName: 'me', data: {'workout:2026-10-30:strength:d1': '{"0":true}', 'user-profile': '{"name":"me"}'}};
   const file = {name: 'training-log-backup-me-2026-11-01.json', text: async () => JSON.stringify(backup)};
   const input = window.document.getElementById('importDataInput');

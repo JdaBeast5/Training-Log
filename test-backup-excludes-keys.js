@@ -48,6 +48,7 @@ function storeGlobals(seed){
     var SCHEMA_VERSION = 8; var APP_VERSION = '9.999'; var APP_NAME = 'Platestep';
     async function getPhotoIndex(){ return []; }
     ${HELPER}
+    ${extractFunction(src, 'exLogSessionDates')} ${extractFunction(src, 'verifyBackupFile')} /* v4.001 (BL-246): the restore question reads the file through it */
   `;
 }
 

@@ -301,7 +301,7 @@ test('ENG-23: the quick-start walk on the phone: every step passes, and the taps
 const SRC = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const sabotage = (anchor, broken) => { if(SRC.split(anchor).length !== 2) throw new Error('sabotage anchor not found once: ' + anchor.slice(0, 60)); return s => s.replace(anchor, broken); };
 const LOG_ANCHOR = 'async function saveExSet(dayId, idx, setIdx, weight, reps, rpe, subVariant, distance, note, exName, extra){\n';
-const IMPORT_ANCHOR = "  statusEl.textContent = 'Reading backup file…';\n\n  let parsed;\n  try{\n    const text = await file.text();\n    parsed = JSON.parse(text);\n";
+const IMPORT_ANCHOR = "  statusEl.textContent = 'Reading backup file…';\n\n  let parsed, text;\n  try{\n    text = await file.text();\n    parsed = JSON.parse(text);\n"; // v4.001 (BL-246): the text is kept for verifyBackupFile
 
 test('sabotage: with logging broken, the walk fails at the logging step', async (assert) => {
   const r = await walk('sabotage-log', {width: 402, height: 874}, sabotage(LOG_ANCHOR, LOG_ANCHOR + '  return;\n'));

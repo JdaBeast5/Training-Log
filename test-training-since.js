@@ -58,7 +58,7 @@ function page(stored = {}){
     ...['escapeHtml', 'parseExKey', 'normalizeExEntry', 'readExCorpus', 'entryHasLoggedSet', 'isRealDateKey', 'earliestTrainingDate', 'renderTrainingSince'].map(f => extractFunction(src, f)), ...corpusOwnerChunks(src) /* v3.716 (BL-107) */,
     `window.storage = buildNamespacedStorage('1');
      window.renderTrainingSince = renderTrainingSince;`,
-    IMPORT].join('\n\n');
+    extractFunction(src, 'exLogSessionDates'), extractFunction(src, 'verifyBackupFile') /* v4.001 (BL-246) */, IMPORT].join('\n\n');
   w.document.body.appendChild(el);
   return w;
 }

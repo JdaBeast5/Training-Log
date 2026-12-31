@@ -11797,7 +11797,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Files:** `index.html`, `sw.js` (version), the test.
 - **Risk:** copy pins on the confirm text: grep the suites for "REPLACES everything" before building.
 - **Stored data:** none.
-- **Status:** ready (after BL-245, same handler).
+- **Status:** ready (after BL-245, same handler). — **built (v4.001, PR #683)**
 
 ### BL-247: The copied report says how far the tester has got — S — priority P2, batch order 4
 - **Why:** the exit review's counts (started, logged a first set unaided, still logging in week 4, exported a backup) are "tallied by hand from the replies" (`soft-launch.md` §2.3), with no analytics by design. The copied report (`diagReportText`, index.html:62884) already goes from the tester to the owner only when the tester sends it. One line in it makes those counts checkable instead of remembered, and helps triage ("first set on 10 Jan, 6 sessions").
