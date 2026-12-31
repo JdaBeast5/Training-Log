@@ -26,6 +26,7 @@ async function page(stored, {src = SRC, held = null} = {}){
     `var __store = ${JSON.stringify(stored)}, __writes = [];
      window.storage = {
        get: async k => { if(!(k in __store)) throw new Error('not found'); return {key: k, value: __store[k]}; },
+       list: async prefix => ({keys: Object.keys(__store).filter(k => k.startsWith(prefix))}),
        set: async (k, v) => { __writes.push(k); __store[k] = v; return {key: k, value: v}; },
      };
      var __lsWrites = 0; const __ls = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ __lsWrites++; return __ls.call(this, k, v); };
@@ -113,6 +114,20 @@ test('3: nothing saved, Medically Modified active: they keep obesity (enabled, s
   assert.strictEqual(p.noteShown, false);
 });
 
+test('review: someone who trained the old obesity default, then moved to another program, keeps obesity (their sets or added rows under it say so)', async assert => {
+  for(const key of ['ex:medical:obesity:d1:0', 'custom-ex:medical:obesity:d2']){
+    const p = await page({'active-program': 'strength', [key]: '[]'});
+    assert.strictEqual(p.st.active, 'obesity', key);
+    assert.strictEqual(p.options.find(o => o.value === 'obesity').disabled, false, key + ': open');
+    assert.deepStrictEqual([...p.disabled].sort(), others(['obesity']));
+    assert.deepStrictEqual(p.st.writes, [], 'read only');
+  }
+  // Another style's history doesn't open obesity.
+  const other = await page({'active-program': 'strength', 'ex:medical:osteoporosis:d1:0': '[]'});
+  assert.strictEqual(other.st.active, 'osteoporosis');
+  assert.strictEqual(other.options.find(o => o.value === 'obesity').disabled, true);
+});
+
 test('4: saved bariatricEarly on another program: its option stays enabled (they keep it if they come back)', async assert => {
   const p = await page({'active-program': 'strength', 'medical-style': 'bariatricEarly'});
   assert.strictEqual(p.options.find(o => o.value === 'bariatricEarly').disabled, false);
@@ -174,7 +189,11 @@ test('sabotage: each guard is what makes its criterion pass', async assert => {
   const dflt = "  return Object.keys(MEDICAL_STYLES).find(key=> !CLINICAL_HELD_STYLES.includes(key)) || 'obesity';";
   const rec = "conditions.includes(key) && open(key)";
   const next = " || CLINICAL_NEXT_STAGE[on] === key";
-  for(const site of [open, caseB, dflt, rec, next]) if(SRC.split(site).length !== 2) throw new Error('anchor once: ' + site);
+  const hist = "if(res && res.keys && res.keys.length){ medicalOnOldDefault = true; break; }";
+  for(const site of [open, caseB, dflt, rec, next, hist]) if(SRC.split(site).length !== 2) throw new Error('anchor once: ' + site);
+  // No history check: the old-default user who moved away loses obesity.
+  const h = await page({'active-program': 'strength', 'ex:medical:obesity:d1:0': '[]'}, {src: SRC.replace(hist, 'if(false){ break; }')});
+  assert.strictEqual(h.options.find(o => o.value === 'obesity').disabled, true, 'broken: history');
   // No "saved value is open": criteria 2 and 4 fail.
   const a = await page({'active-program': 'medical', 'medical-style': 'prenatal'}, {src: SRC.replace(open, '  return false;')});
   assert.strictEqual(a.options.find(o => o.value === 'prenatal').disabled, true, 'broken: 2');
