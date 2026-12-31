@@ -28,7 +28,7 @@ const IPHONE = {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS 
 const IPADOS = {userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints: 5};
 const MAC = {...IPADOS, maxTouchPoints: 0};
 const ANDROID = {userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36', platform: 'Linux armv8l', maxTouchPoints: 5};
-function page({stored = {}, env = {}, withRender = false, summary = false} = {}){
+function page({stored = {}, env = {}, withRender = false, summary = false, source = src} = {}){
   const dom = new JSDOM(`<!DOCTYPE html><body>${summary ? '<span id="prioritiesSummaryText"></span>' : ''}<button id="exportDataBtn">Export my data</button><div class="card" id="todayInsightsCard" style="display:none"><div id="todayInsightsList"></div></div></body>`, {runScripts: 'dangerously', url: 'https://platestep.test/'});
   const w = dom.window;
   w.matchMedia = q => ({matches: q === '(display-mode: standalone)' ? !!env.standalone : false, media: q, addEventListener(){}, removeEventListener(){}});
@@ -47,7 +47,7 @@ function page({stored = {}, env = {}, withRender = false, summary = false} = {})
      ${Object.entries(stored).map(([k, v]) => `localStorage.setItem('trainingLog_usr1:' + ${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n')}`,
     extractConst(src, 'RAW_PREFIX'), extractFunction(src, 'buildNamespacedStorage'),
     extractConst(src, 'INSTALL_HINT_DISMISSED_KEY'),
-    ...['getMilestone', 'isStoreApp' /* v3.900 (BL-170) */, 'runningInstalled', 'isAppleTouchDevice', 'getInstallHintInsight'].map(f => extractFunction(src, f)),
+    ...['getMilestone', 'isStoreApp' /* v3.900 (BL-170) */, 'runningInstalled', 'isAppleTouchDevice', 'getInstallHintInsight'].map(f => extractFunction(source, f)), // v4.004 (BL-248): source for the sabotage
     ...(withRender ? [others, extractFunction(src, 'getTodayKey'), extractConst(src, 'COLLAPSIBLE_LIST_BATCH_SIZE'),
       ...['getHiddenPriorities', 'setHiddenPriorities', 'buildSwipeItem', 'makeSwipeable', 'renderCollapsibleList'].map(f => extractFunction(src, f)), renderSrc] : []),
     extractFunction(src, 'startBackupExport'),
@@ -66,7 +66,7 @@ test('criterion 1: in Safari on an iPhone, first set logged, not dismissed: the 
   const html = await page({stored: FIRST_SET}).getInstallHintInsight();
   assert.ok(html, 'a row');
   const d = new JSDOM(`<div>${html}</div>`).window.document;
-  assert.strictEqual(d.body.textContent.replace(/\s+/g, ' ').replace(/Export nowHide$/, '').trim(), 'Install it: Export My Data in your profile first, then Share → Add to Home Screen and import the file there. It keeps your log safer and opens full screen.');
+  assert.strictEqual(d.body.textContent.replace(/\s+/g, ' ').replace(/Export nowHide$/, '').trim(), "Install it: Export My Data in your profile first, then Share → Add to Home Screen and import the file there. Safari can clear a website's saved data if you don't visit it for a while; the Home Screen app keeps its own, and opens full screen." /* v4.004 (BL-248) */);
   assert.strictEqual(d.querySelectorAll('button[data-install-hint-hide]').length, 1);
 });
 
@@ -99,7 +99,7 @@ test('criterion 3, REAL renderTodayInsights: Hide removes the row, stores the fl
   assert.ok(SOURCES.includes('getInstallHintInsight'), 'anchor: the renderer asks for the install hint');
   await w.renderTodayInsights();
   assert.deepStrictEqual(rowIds(w), ['installHint']);
-  assert.strictEqual(w.document.getElementById('prioritiesSummaryText').textContent, '1 note · Install it: Export My Data in your profile first, then Share → Add to Home Screen and import the file there. It keeps your log safer and opens full screen.', 'the summary line leaves out the Hide button');
+  assert.strictEqual(w.document.getElementById('prioritiesSummaryText').textContent, "1 note · Install it: Export My Data in your profile first, then Share → Add to Home Screen and import the file there. Safari can clear a website's saved data if you don't visit it for a while; the Home Screen app keeps its own, and opens full screen." /* v4.004 (BL-248) */, 'the summary line leaves out the Hide button');
   const btns = w.document.querySelectorAll('[data-install-hint-hide]');
   assert.strictEqual(btns.length, 1);
   btns[0].click();
@@ -149,6 +149,27 @@ test('REAL source: the row sits just above backup in the Priorities order', (ass
   const order = renderSrc.match(/const order = \[([^\]]+)\]/)[1].match(/'(\w+)'/g).map(s => s.slice(1, -1));
   assert.strictEqual(order.indexOf('installHint'), order.indexOf('backup') - 1);
   assert.strictEqual(order.filter(x => x === 'installHint').length, 1);
+});
+
+// v4.004 (BL-248): the hint says why the Home Screen copy is safer.
+test('BL-248 1: on an Apple touch device, not installed, after a first set: it says Safari can clear a website\'s saved data, with Export now and Hide', async (assert)=>{
+  const html = await page({stored: FIRST_SET}).getInstallHintInsight();
+  const d = new JSDOM(`<div>${html}</div>`).window.document;
+  assert.match(d.body.textContent, /Safari can clear a website's saved data if you don't visit it for a while; the Home Screen app keeps its own/);
+  assert.doesNotMatch(d.body.textContent, /keeps your log safer/, 'the old sentence is gone');
+  assert.deepStrictEqual([...d.querySelectorAll('button')].map(b => b.textContent), ['Export now', 'Hide']);
+});
+
+test('BL-248 2: installed, or not an Apple touch device: no hint, as now', async (assert)=>{
+  assert.strictEqual(await page({stored: FIRST_SET, env: {standalone: true}}).getInstallHintInsight(), null);
+  assert.strictEqual(await page({stored: FIRST_SET, env: {device: ANDROID}}).getInstallHintInsight(), null);
+});
+
+test('BL-248 sabotage: the old sentence fails criterion 1', async (assert)=>{
+  const site = "Safari can clear a website\\'s saved data if you don\\'t visit it for a while; the Home Screen app keeps its own, and opens full screen.";
+  if(src.split(site).length !== 2) throw new Error('anchor: the sentence, once');
+  const html = await page({stored: FIRST_SET, source: src.replace(site, 'It keeps your log safer and opens full screen.')}).getInstallHintInsight();
+  assert.doesNotMatch(html, /Safari can clear/);
 });
 
 run();

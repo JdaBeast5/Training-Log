@@ -81,4 +81,56 @@ test('renderWorkout passes each exercise\'s group kind and works out each group\
   assert.match(fn, /g\.ready = groupProgression\(g, /);
 });
 
+// v4.006 (BL-249): on an iPhone or iPad, an interval group's line says the silent switch mutes the tones.
+const SILENT = extractConst(src, 'SILENT_SWITCH_NOTE');
+function intervalBlock(apple, {ready = null, kind = 'interval', source = null} = {}){
+  const { mount, piece, list } = require('./test-round-groups.js');
+  const ui = mount([], `${SILENT} function isAppleTouchDevice(){ return ${apple}; }`);
+  if(source) ui.window.eval(extractFunction(source, 'assembleGroup'));
+  const pieces = [piece(0, 'Bike Sprints', '6×30s')];
+  const g = {kind, size: 1, work: 30, roundRest: 30, maxRounds: 10, rounds: 6, start: 0, itemRest: 0};
+  if(ready) g.ready = ready;
+  ui.assemble(pieces, g);
+  const block = list(ui.window).querySelector('.round-group');
+  const line = block.querySelector('.round-group-ready');
+  return {line: line ? line.textContent : null, data: block.dataset.ready || null};
+}
+const READY = {addRound: true, rounds: 7, words: 'Ready for 7 rounds: tap + Add a round'};
+
+test('BL-249 1: on an Apple touch device, an interval group\'s line says "The silent switch mutes the tones." (after the ready words, when there are some)', (assert)=>{
+  assert.strictEqual(intervalBlock(true).line, 'The silent switch mutes the tones.');
+  const r = intervalBlock(true, {ready: READY});
+  assert.strictEqual(r.line, 'Ready for 7 rounds: tap + Add a round. The silent switch mutes the tones.');
+  assert.strictEqual(r.data, 'Ready for 7 rounds: tap + Add a round', 'the cover\'s data-ready is unchanged');
+  assert.strictEqual(intervalBlock(true, {kind: 'circuit'}).line, null, 'a circuit has no tones: no line');
+});
+
+test('BL-249 2: not an Apple touch device: no silent-switch words; the ready line as before', (assert)=>{
+  assert.strictEqual(intervalBlock(false).line, null);
+  assert.strictEqual(intervalBlock(false, {ready: READY}).line, 'Ready for 7 rounds: tap + Add a round');
+});
+
+test('BL-249 sabotage: without the device check, criterion 2 fails', (assert)=>{
+  const site = " && typeof isAppleTouchDevice === 'function' && isAppleTouchDevice() ? SILENT_SWITCH_NOTE : '';";
+  if(src.split(site).length !== 2) throw new Error('anchor: the device check, once');
+  assert.match(intervalBlock(false, {source: src.replace(site, " ? SILENT_SWITCH_NOTE : '';")}).line, /silent switch/);
+});
+
+// Settings' rest-notification note, the real refreshSettingsNotify (nested in the Settings setup).
+function notifyNote(apple, perm){
+  const { runJsdom } = require('./testHelpers.js');
+  const a = src.indexOf('  function refreshSettingsNotify(){'), b = src.indexOf('\n  }\n', a) + 4;
+  const { window } = runJsdom('<button id="settingsNotifyBtn"></button><div id="settingsNotifyNote"></div>', `${SILENT} function isAppleTouchDevice(){ return ${apple}; }
+    function restNotificationsSupported(){ return ${perm !== 'unsupported'}; } window.Notification = {permission: ${JSON.stringify(perm)}};
+    const notifyBtn = document.getElementById('settingsNotifyBtn'), notifyNote = document.getElementById('settingsNotifyNote');`, [src.slice(a, b), 'refreshSettingsNotify();']);
+  return window.document.getElementById('settingsNotifyNote').textContent;
+}
+test('BL-249: Settings\' rest-notification note ends with the silent-switch line on an Apple touch device, in every state; elsewhere it is as before', (assert)=>{
+  for(const perm of ['granted', 'denied', 'default', 'unsupported']){
+    assert.ok(notifyNote(true, perm).endsWith(' The silent switch mutes the tones.'), perm + ': ' + notifyNote(true, perm));
+    assert.doesNotMatch(notifyNote(false, perm), /silent switch/, perm);
+  }
+  assert.strictEqual(notifyNote(false, 'granted'), 'On. If rest finishes while you are in another app, you will get a banner.');
+});
+
 run();

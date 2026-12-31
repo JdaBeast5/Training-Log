@@ -56,7 +56,7 @@ const FNS = ['escapeHtml', 'exerciseCategoryLabel' /* v3.771 (UX-105): the resul
   'routineFmtRest', 'routineSpokenRest', 'routineParseRest', 'routineParseRpe', 'routineEffortText', 'routineSpans', 'routineApplySpans', 'routineSpanOf', 'routineGroupWithNext', 'routineUngroup', 'routineRemoveRow', 'routineMoveUp', 'routineRowLine', 'routineRowHtml',
   'cleanRoutineSchedule', 'customRestDay',
   'openRoutineBuilder', 'closeRoutineBuilder', 'renderRoutineBuilder', 'renderRoutineDay', 'renderRoutineList', 'routineMatchHtml', 'renderRoutineResults',
-  'routineAddExercise', 'routineReadDayName', 'updateCustomProgram', 'startRoutine', 'wireRoutineBuilder',
+  'routineAddExercise', 'routineReadDayName', 'updateCustomProgram', 'startRoutine', 'wireRoutineBuilder', 'adoptCustomDayIds' /* v4.007 (BL-253) */,
   // 2026-12-14 (v3.821, UX-120): the editor reads the routine's dated history.
   'routineHistory', 'routineDoneThisWeek', 'routineInUseLine', 'routineDraftSnapshot', 'isInCurrentCalendarWeek', 'mondayOf', 'dateKeyMinusDays', 'parseDateKey', 'formatDate'];
 
@@ -357,7 +357,7 @@ test('sabotage anchors: a result that opens its sets instead of adding pushes th
   assert.ok(b.taps() > 40, 'the sabotaged path costs ' + b.taps());
   // (2) Without enterProgram the rail keeps the old program's 7 days.
   // v3.820 (UX-118): the line also keeps a clinical program on (keepActive).
-  const enterLine = "if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, d.key && d.mode === 'order' ? activeDay : null);"; // v3.821 (UX-120): an edit in order keeps Today's day
+  const enterLine = "if((isNew && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, !isNew && d.mode === 'order' ? activeDay : null);"; // v3.821 (UX-120): an edit in order keeps Today's day; v4.007 (BL-253): isNew
   assert.strictEqual(html.split(enterLine).length - 1, 1, 'anchor: one patch site');
   const c = boot(src => src.replace(enterLine, ''));
   c.w.eval("openRoutineBuilder('settings')");
@@ -482,6 +482,74 @@ test('UX-117: every row control is at least 44 px (CSS)', (assert)=>{
     const rule = css.slice(css.indexOf(sel), css.indexOf('}', css.indexOf(sel)));
     assert.ok(/min-height:(\d+)px/.test(rule) && Number(/min-height:(\d+)px/.exec(rule)[1]) >= 44, sel + rule);
   }
+});
+
+// v4.007 (BL-253): a retry after one day's exercises couldn't be saved leaves one routine with all its days.
+const withSaveFailed = SRC => SRC + `\n${extractConst(html, 'CUSTOM_EX_SAVE_FAILED')} window.CUSTOM_EX_SAVE_FAILED = CUSTOM_EX_SAVE_FAILED;`;
+async function failThenRetry(patch, {mapFails = false, probe = null} = {}){
+  const b = boot(SRC => withSaveFailed(patch ? patch(SRC) : SRC));
+  // Storage full for day 3's list on the first Start: the write only reaches memory.
+  const set = b.w.storage.set; b.w.__full = true;
+  b.w.storage.set = async (k, v) => {
+    if(b.w.__full && /^custom-ex:.*:d3$/.test(k)) return {key: k, value: v, degraded: true};
+    if(b.w.__full && mapFails && k === 'custom-programs') throw new Error('QuotaExceededError'); // writeCustomPrograms swallows it
+    return set.call(b.w.storage, k, v);
+  };
+  b.w.eval('showQuickStart()');
+  b.tap(b.$('quickStartOwn'));
+  await build4x6(b);
+  b.tap(b.$('rbStart'));
+  await b.settle();
+  const first = {error: b.$('rbError').textContent, keys: Object.keys(JSON.parse(b.store.get('custom-programs') || '{}')), open: !b.$('routineBuilder').hidden};
+  const redraw = probe ? probe(b) : null;
+  b.w.__full = false; // space freed
+  b.tap(b.$('rbStart'));
+  await b.settle();
+  return {b, first, redraw, map: JSON.parse(b.store.get('custom-programs'))};
+}
+
+test('BL-253: one day\'s save fails, storage is freed, and the retry leaves one routine with all its days, entered as a new routine', async (assert)=>{
+  const {b, first, map} = await failThenRetry();
+  assert.strictEqual(first.error, b.w.eval('CUSTOM_EX_SAVE_FAILED'), 'anchor: the first Start says the exercises couldn\'t be saved');
+  assert.strictEqual(first.keys.length, 1, 'anchor: the first try made the routine');
+  const keys = Object.keys(map);
+  assert.strictEqual(keys.length, 1, 'one routine, not two');
+  const key = keys[0];
+  assert.strictEqual(key, first.keys[0], 'the same routine');
+  assert.strictEqual(map[key].label, 'My routine', 'its name, not a second default name');
+  assert.deepStrictEqual(Object.keys(map[key].days), ['d1', 'd2', 'd3', 'd4', 'd5'], 'the same days (no new ids)');
+  assert.deepStrictEqual(map[key].schedule, {mode: 'weekdays', week: ['d1', null, 'd2', null, 'd3', 'd4', null]});
+  for(let i = 1; i <= 4; i++) assert.strictEqual(JSON.parse(b.store.get(`custom-ex:${key}:d${i}`)).length, 6, 'd' + i + ' has its 6 lifts');
+  assert.strictEqual(b.w.eval('activeProgram'), key, 'entered, as a new routine');
+  assert.strictEqual(b.w.calls.filter(c => c === 'celebrate').length, 1, 'the "Routine ready" moment once');
+  const err = b.$('rbError'); assert.ok(!err || err.textContent === '', 'no error left (the builder closed)');
+});
+
+test('BL-253 review: after the failed Start, the builder still reads as a new routine when it redraws (Start, no Delete, Bring it in kept)', async (assert)=>{
+  const {redraw} = await failThenRetry(null, {probe: b => { b.w.eval('renderRoutineBuilder()');
+    return {start: b.$('rbStart').textContent, del: !!b.$('rbDelete'), cancel: !!b.$('rbCancel'), eyebrow: b.w.document.querySelector('#routineBuilder .rb-eyebrow').textContent}; }});
+  assert.deepStrictEqual(redraw, {start: 'Start', del: false, cancel: false, eyebrow: 'Your routine'});
+});
+
+test('BL-253 review: when the routine map write failed too, the retry creates the routine again (not "That routine is gone.")', async (assert)=>{
+  const {b, first, map} = await failThenRetry(null, {mapFails: true});
+  assert.strictEqual(first.keys.length, 0, 'anchor: the map never reached storage');
+  const keys = Object.keys(map);
+  assert.strictEqual(keys.length, 1, 'one routine');
+  assert.strictEqual(map[keys[0]].label, 'My routine', 'its name (the stale install was dropped, so no "already exists")');
+  for(let i = 1; i <= 4; i++) assert.strictEqual(JSON.parse(b.store.get(`custom-ex:${keys[0]}:d${i}`)).length, 6, 'd' + i);
+  assert.strictEqual(b.w.eval('activeProgram'), keys[0]);
+  assert.strictEqual(b.w.eval('Object.keys(programs).filter(isCustomProgramKey).length'), 1, 'no stale install left');
+});
+
+test('BL-253 sabotage: without recording the key, the retry makes a second routine or is stuck on "already exists"', async (assert)=>{
+  const site = "if(!d.key && res.key && res.def && programs[res.key]){ d.key = res.key; d.createdOnFailedSave = true; adoptCustomDayIds(d.days, res.def); }";
+  if(html.split(site).length !== 2) throw new Error('anchor: the record, once');
+  const {b, map} = await failThenRetry(SRC => SRC.replace(site, ''));
+  // Broken: the retry calls createCustomProgram again. Today the name check catches the half-made
+  // routine ("already exists") and the person is stuck; with another name it adds a second routine.
+  assert.ok(Object.keys(map).length === 2 || /already exists/.test(b.$('rbError').textContent), 'broken: ' + b.$('rbError').textContent + ' / ' + Object.keys(map).length);
+  assert.notStrictEqual(b.w.eval('activeProgram'), Object.keys(map)[0], 'broken: never entered');
 });
 
 // test-tap-counts.js drives the same first-run path for its buildRoutine4x6 case.

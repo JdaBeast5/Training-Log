@@ -11397,7 +11397,16 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Change:** on a day-save failure after the program exists, record its key in the draft, so a retry goes through `updateCustomProgram` on the same program. Or return `ok:true` with a warning that the caller shows. Don't delete the half-made program.
 - **Acceptance:** *(jsdom)* with one day's save failing, then storage freed, a retry leaves one routine with all its days.
 - **Stored data:** yes (the program map): §4a. Undo-safe: yes.
-- **Status:** ready (low priority: needs storage full during the first save).
+- **`updateCustomProgram` (from BL-246's review):** it has the same shape: it writes the new def, and deletes dropped days' lists, before saving each day's exercises, then returns `{ok:false}` on a failed save. An edit's retry already goes back through `updateCustomProgram` on the same key, so it doesn't duplicate. The cases that do are a new routine (`startRoutine` with no key, where a retry today hits "A program with that name already exists") and Bring your routine (`makeImportedRoutine`, where each retry would take a new default name).
+- **Status:** ready (low priority: needs storage full during the first save). — **built (v4.007, PR #689)**
+
+### BL-255: Reset and Undo on an added row clear only the positions v18 wrote (from UX-149's review) — S — priority P2, tied to BL-230
+- **Why:** `clearStaleAddedRowEntry` (index.html:12038, BL-224) runs on an added row's Reset (63495) and its Undo (63518). It removes `removed`, `sets` and `order` from every numeric override from `programRowCount(dayDefs[activeDay])` upwards whose name matches the row. The `ex-override:<program>:<day>` key is shared by every day-count layout. A day with more program rows in another layout (for example 3 rows in the 3-day variant and 5 in the base) can therefore hold a same-named row's legitimate override at an index past the current layout's floor, and the Reset clears that edit too.
+- **Change:** limit the cleanup to the positions `copyAddedRowOverrides` (the v18 copy) actually wrote, recomputed from its own placement (the `at` set), not every index from the floor up. No new key.
+- **Acceptance:** *(jsdom, the real functions)* a day with 3 program rows in the active layout and 5 in another, a same-named row's override at index 4: Reset on the added row in the 3-row layout leaves index 4's `sets` and `order` as they were, and still clears the v18 copy it made. Undo the same. Sabotage: the floor-up loop and the first case fails.
+- **Tie:** BL-230 (built after the Jan 5 release, copiedFrom marker) changes the same copy and reset code. Build BL-255 with it or right after, so the two don't collide. With BL-230's copiedFrom marker, the cleanup can match on the marker instead of recomputing the placement.
+- **Stored data:** yes (`ex-override:` entries): §4a, no shape change. Undo-safe: yes.
+- **Status:** ready, after BL-230.
 
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
@@ -11811,7 +11820,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Files:** `index.html`, `sw.js` (version), the test.
 - **Risk:** the report's line order is pinned by `test-diag-copy-report.js`, `test-diag-last-update.js` and `test-diag-recent-errors.js`; the new line goes after "Backup:".
 - **Stored data:** none (reads only).
-- **Status:** ready. Wanted before the first Sunday check-in, Sun 17 Jan.
+- **Status:** ready. Wanted before the first Sunday check-in, Sun 17 Jan. — **built (v4.003, PR #685)**
 
 ### BL-248: The install hint says why the Home Screen copy is safer — XS — priority P2, batch order 5
 - **Why:** the hint (`getInstallHintInsight`, index.html:18820) says installing "keeps your log safer" without saying why, so a tester has no reason to do the export–add–import dance on the install weekend. WebKit's tracking prevention can delete a website's script-written storage after a stretch of Safari use without a visit, and Home Screen web apps keep their own storage and their own count (secondhand: WebKit Bugzilla [237350](https://bugs.webkit.org/show_bug.cgi?id=237350) and [211775](https://bugs.webkit.org/show_bug.cgi?id=211775), [The Register, 2020](https://www.theregister.com/2020/03/26/apple_relax_were_not_totally/); WebKit's own post was not retrieved, so the copy names no day count).
@@ -11823,7 +11832,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Files:** `index.html`, `sw.js` (version), the test.
 - **Risk:** `test-concise-copy.js` and `test-install-hint.js` pin this copy; re-pin in the same PR (a count moved by the item's own change, §4a).
 - **Stored data:** none.
-- **Status:** ready.
+- **Status:** ready. — **built (v4.004, PR #686)**
 
 ### UX-149: The first-steps card asks for a first backup — S — priority P2, batch order 6
 - **Why:** the onboarding card (`renderOnboardingCard`, index.html:46789) lists "Set up your profile", "Log your first set" and "Log your first meal". The soft launch needs at least 5 testers to export a backup (`soft-launch.md` §4), and the first backup reminder waits 3 sessions (`BACKUP_NUDGE_FIRST`, index.html:18745). A first-week tester who only lifts sees a checklist about food and nothing about the one thing that protects the log.
@@ -11838,7 +11847,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Risk:** `test-first-launch.js` and `test-today-then.js` pin the rows. A lifter who never logs food still sees the card until Hide; dropping the meal row is the owner's option below, not built.
 - **Owner option (not built):** replace "Log your first meal" with this row instead of adding it. Recommendation: keep the meal row until after launch; food is the app's second lane.
 - **Stored data:** none (reads `last-backup`).
-- **Status:** ready.
+- **Status:** ready. — **built (v4.005, PR #687)**
 
 ### BL-249: On an iPhone, the tone settings say the silent switch mutes them — XS — priority P3, batch order 7
 - **Why:** `playCue` (index.html:41935) makes the rest-end and interval tones with Web Audio. On iOS, Web Audio follows the ring/silent switch by default (the audio session is "ambient"), per a WebKit engineer in [WebKit bug 237322](https://auto-bugs.webkit.org/show_bug.cgi?id=237322) and [bug 251532](https://bugs.webkit.org/show_bug.cgi?id=251532). The soft launch's rounds check asks for "the tones worked on an iPhone with the switch both ways" (`soft-launch.md` §4), and the tester-intake example (§3) is exactly this report. Nothing in the app says so.
@@ -11852,7 +11861,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Risk:** low; copy pins in `test-concise-copy.js`.
 - **Owner option (not built):** set `navigator.audioSession.type = 'playback'` during an interval countdown so tones sound on silent. It can stop the user's own music (playback sessions don't mix), and the WebKit reports show gaps when backgrounded. Recommendation: not before launch.
 - **Stored data:** none.
-- **Status:** ready.
+- **Status:** ready. — **built (v4.006, PR #688)**
 
 ### BL-250: Email this report (tester intake, option B) — S — priority P2
 - **Why:** tester-intake §4 option B. Copy report (BL-219) needs the tester to paste the text somewhere; a mailto with the version in the subject is one tap.
@@ -11918,4 +11927,4 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
   - `whats-free.md` still names every medically modified program as free, which stays true: held, not paid.
   - Guarded by `test-program-recommendation.js`, `test-program-overview.js`, `test-quick-start.js`, `test-membership-licence.js`, `test-free-list-guard.js` and `test-medical-progression-notes.js`. Re-check any of them that pins `obesity` as the default and name the re-pin in the PR.
 - **Merge by:** into `release-next` in time for the Tue 19 Jan bundle, and no later than the Fri 22 Jan bundle, well before the last launch merge on Thu 11 Feb.
-- **Status:** ready (owner, 2026-12-31).
+- **Status:** ready (owner, 2026-12-31). — **built (v4.002, PR #684)**

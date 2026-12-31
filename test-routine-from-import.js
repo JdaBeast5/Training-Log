@@ -230,4 +230,45 @@ test('criterion 6: no title column, or no title that would be ticked, shows no s
   assert.match(b.document.getElementById('importOtherAppStatus').textContent, /^Imported \d+ sets? from Strong/, 'anchor: the import itself ran');
 });
 
+// v4.007 (BL-253): a retry after one day's exercises couldn't be saved updates the routine the first try made.
+async function importFailThenRetry(source = src){
+  const w = page({}, code => code.replace("var dayDefs = programs.strength.days;",
+    `${extractFunction(source, 'updateCustomProgram')} ${extractConst(source, 'CUSTOM_EX_SAVE_FAILED')}
+     window.__full = true; const __setItem = Storage.prototype.setItem;
+     Storage.prototype.setItem = function(k, v){ if(window.__full && /custom-ex:.*:d2$/.test(k)) throw new Error('QuotaExceededError'); return __setItem.call(this, k, v); };
+     var dayDefs = programs.strength.days;`).replace(extractFunction(src, 'makeImportedRoutine'), extractFunction(source, 'makeImportedRoutine')));
+  w.api.setPending(w.api.parseWorkoutExport(strongCsv()), 'lb');
+  w.document.getElementById('importConfirmBtn').click();
+  await settle(w);
+  w.document.getElementById('irMake').click();
+  await settle(w);
+  const first = {error: w.document.getElementById('irError').textContent, keys: Object.keys(JSON.parse(w.localStorage.getItem('trainingLog_usr1:custom-programs') || '{}'))};
+  w.__full = false;
+  w.document.getElementById('irMake').click();
+  await settle(w);
+  return {w, first, map: JSON.parse(w.localStorage.getItem('trainingLog_usr1:custom-programs'))};
+}
+
+test('BL-253 (Bring your routine): one day\'s save fails, storage is freed, and Make it my program again leaves one routine with both days', async (assert)=>{
+  const {w, first, map} = await importFailThenRetry();
+  assert.match(first.error, /Couldn.t save your exercises/, 'anchor: the first try says so');
+  assert.strictEqual(first.keys.length, 1, 'anchor: the first try made the routine');
+  const keys = Object.keys(map);
+  assert.deepStrictEqual(keys, first.keys, 'one routine, the same one');
+  const def = map[keys[0]];
+  assert.strictEqual(def.label, 'My Strong routine', 'its name, not "My Strong routine 2"');
+  assert.deepStrictEqual(Object.keys(def.days), ['d1', 'd2']);
+  assert.deepStrictEqual(Object.values(def.days).map(d => d.sub), ['Push A', 'Pull A']);
+  for(const id of ['d1', 'd2']) assert.ok(JSON.parse(w.localStorage.getItem(`trainingLog_usr1:custom-ex:${keys[0]}:${id}`)).length > 0, id + ' has its lifts');
+  assert.strictEqual(w.api.active, keys[0], 'entered');
+  assert.strictEqual(w.document.getElementById('importRoutineSheet').hidden, true);
+});
+
+test('BL-253 sabotage (Bring your routine): without recording the key, the retry makes a second routine', async (assert)=>{
+  const site = "if(!r.key && res.key && res.def && programs[res.key]){ r.key = res.key; r.name = res.def.label; r.ids = Object.keys(res.def.days).filter(id => !res.def.days[id].rest); }";
+  if(src.split(site).length !== 2) throw new Error('anchor: the record, once');
+  const {map} = await importFailThenRetry(src.replace(site, ''));
+  assert.strictEqual(Object.keys(map).length, 2, 'broken: two routines');
+});
+
 run();

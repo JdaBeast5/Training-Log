@@ -7243,6 +7243,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="history-hint">Pick what matches your situation. <b><svg class="inline-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5 2 20.5Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17.3" r="0.6" fill="currentColor" stroke="none"/></svg> Use these alongside your doctor, surgical team, PT or OB/midwife's diagnosis and clearance</b>, never instead — this app can't know your medical history or healing timeline.</div>
     <select class="program-select" id="medicalSelector" aria-label="Medical program"></select>
     <div class="program-select-desc" id="medicalDesc"></div>
+    <div class="program-select-desc" id="medicalHeldNote" hidden></div>
     <button type="button" class="program-basis-toggle" aria-expanded="true" aria-controls="medicalOverviewPanel">
       <span class="chev" aria-hidden="true"><svg width="1em" height="1em" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline vector-effect="non-scaling-stroke" points="9 5.5 15.5 12 9 18.5"/></svg></span> Overview
     </button>
@@ -9018,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.001';
+const APP_VERSION = '4.007';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11889,6 +11890,24 @@ const WHATS_NEW = {
   ]},
   '4.001': { headline: 'The restore question says what you would lose', points: [
     'Before restoring a backup, the question now says how many sessions the file has and its newest date, and how many sessions on this device are newer than anything in it, so an old file can\'t quietly replace this week\'s training.',
+  ]},
+  '4.002': { headline: 'Seven clinical programs are coming soon', points: [
+    'Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two bariatric programs are waiting for a second clinician\'s review, so they show as "coming soon" in Medically Modified. If you\'re already on one, you keep it, and Prenatal still leads on to Postpartum, and Early Recovery to Rebuilding Phase.',
+  ]},
+  '4.003': { headline: 'The copied report says how far you\'ve got', points: [
+    'App Health Check (Settings) has a "Use so far" line: your first set, how many sessions in all and in the last week, your last backup, and whether you use your own routine or imported history. It goes in Copy report too. It never names your program, exercises, weights or body data, and it stays on your phone until you send it.',
+  ]},
+  '4.004': { headline: 'The install hint says why', points: [
+    'On iPhone and iPad, the hint to add Platestep to your Home Screen now says why it\'s safer: Safari can clear a website\'s saved data if you don\'t visit it for a while, and the Home Screen app keeps its own.',
+  ]},
+  '4.005': { headline: 'Getting Started asks for a first backup', points: [
+    'Once you\'ve logged your first set, Getting Started on Today adds "Save a backup", with an Export now button. It ticks itself off when you\'ve exported.',
+  ]},
+  '4.006': { headline: 'On iPhone, the tones say the silent switch mutes them', points: [
+    'On iPhone and iPad, interval groups and the rest-alert note in Settings now say that the silent switch mutes the tones, so a quiet countdown isn\'t a surprise.',
+  ]},
+  '4.007': { headline: 'Trying a routine again doesn\'t make a second one', points: [
+    'If a new routine\'s exercises couldn\'t all be saved (storage full), trying again after freeing space now finishes that same routine, instead of saying the name is taken or adding a second copy.',
   ]},
 };
 
@@ -16129,6 +16148,13 @@ const MEDICAL_STYLES = {
     }
   },
 };
+// v4.002 (BL-254, owner 2026-12-31): seven styles wait for a second clinical reviewer. New
+// users see them as "coming soon"; anyone already on one keeps it (medicalStyleOpen). Releasing
+// them is a one-line change: empty this list once the owner records the reviewer's yes.
+const CLINICAL_HELD_STYLES = ['obesity', 'hypertension', 'diabetes', 'bariatricEarly', 'bariatricRebuilding', 'prenatal', 'postpartum'];
+// The owner's answer (2026-12-31, "Yes"): the next stage of the same journey opens with it.
+const CLINICAL_NEXT_STAGE = {prenatal: 'postpartum', bariatricEarly: 'bariatricRebuilding'};
+
 
 const COMBAT_STYLES = {
   kickboxing: {
@@ -18833,7 +18859,7 @@ async function getInstallHintInsight(){
   if(runningInstalled() || !isAppleTouchDevice()) return null;
   if(!await getMilestone('has-logged-first-set')) return null;
   if(await getMilestone(INSTALL_HINT_DISMISSED_KEY)) return null;
-  return '<b>Install it:</b> Export My Data in your profile first, then Share → Add to Home Screen and import the file there. It keeps your log safer and opens full screen.'
+  return '<b>Install it:</b> Export My Data in your profile first, then Share → Add to Home Screen and import the file there. Safari can clear a website\'s saved data if you don\'t visit it for a while; the Home Screen app keeps its own, and opens full screen.' // v4.004 (BL-248): why it's safer
     + '<span class="year-recap-actions"><button type="button" class="year-recap-btn" data-backup-export>Export now</button><button type="button" class="year-recap-btn" data-install-hint-hide>Hide</button></span>';
 }
 
@@ -19788,6 +19814,14 @@ async function createCustomProgram(name, dayCount, days, schedule){
   exerciseLocationIndex = null; // v3.729 (BL-96)
   if(saveFailed) return {ok:false, error: CUSTOM_EX_SAVE_FAILED, key, def};
   return {ok:true, key, def};
+}
+
+// v4.007 (BL-253): after a create whose exercises couldn't all be saved, the draft's days take the
+// new routine's training-day ids, so a retry through updateCustomProgram keeps those days (and
+// the lists that did save) rather than adding new ones.
+function adoptCustomDayIds(draftDays, def){
+  const train = Object.keys((def && def.days) || {}).filter(id => !def.days[id].rest);
+  (draftDays || []).forEach((day, i) => { if(day && !day.id && train[i]) day.id = train[i]; });
 }
 
 async function deleteCustomProgram(key){
@@ -21223,7 +21257,7 @@ function routineInUseLine(h){
   return `In use since ${formatDate(parseDateKey(h.since), {weekday: 'short', month: 'short', day: 'numeric'})} · ${plural(h.sessions, 'session')}`;
 }
 function renderRoutineWeek(){
-  const d = routineDraft, editing = !!d.key, wk = d.mode === 'weekdays';
+  const d = routineDraft, editing = !!d.key && !d.createdOnFailedSave, wk = d.mode === 'weekdays'; // v4.007 (BL-253): a key kept from a failed save is still a new routine
   document.getElementById('rbBarTitle').textContent = 'Your week';
   // v3.821 (UX-120): editing in order, this week's done workouts and the next one. The card reads dated
   // records, not weekProgress: those ticks last until "Clear the Week", so they can carry last week's days.
@@ -21357,7 +21391,7 @@ function routineRemoveDay(i){
 // ids save by position, as before. `schedule` undefined keeps the stored one.
 async function updateCustomProgram(key, name, days, schedule){
   const map = await readCustomPrograms();
-  if(!map[key] || !programs[key]) return {ok:false, error:'That routine is gone.'};
+  if(!map[key] || !programs[key]) return {ok:false, error:'That routine is gone.', gone:true}; // v4.007 (BL-253): gone, for a retry to create again
   const labels = Object.keys(programs).filter(k => k !== key).map(k => programs[k].label);
   const check = validateCustomProgramName(name, labels);
   if(!check.ok) return check;
@@ -21431,10 +21465,23 @@ async function startRoutine(){
   if(nameEl) d.name = nameEl.value;
   err.textContent = '';
   const sched = {mode: d.mode, week: d.week.slice()}; // v3.814 (UX-116): draft indexes, mapped to ids as it saves
-  const res = d.key ? await updateCustomProgram(d.key, d.name, d.days, sched) : await createCustomProgram(d.name, d.days.length, d.days, sched);
-  if(!res.ok){ err.textContent = res.error; return; }
+  // v4.007 (BL-253): a new routine whose exercises couldn't all be saved already exists; a retry
+  // updates that one (d.key, recorded below) and still finishes as a new routine.
+  const isNew = !d.key || !!d.createdOnFailedSave;
+  let res = d.key ? await updateCustomProgram(d.key, d.name, d.days, sched) : await createCustomProgram(d.name, d.days.length, d.days, sched);
+  if(!res.ok && res.gone && d.createdOnFailedSave){
+    // review: the half-made routine never reached the saved map (its write failed too): drop
+    // what was installed for it and create it again.
+    delete programs[d.key]; d.key = null; d.createdOnFailedSave = false;
+    d.days.forEach(day => { if(day) delete day.id; });
+    res = await createCustomProgram(d.name, d.days.length, d.days, sched);
+  }
+  if(!res.ok){
+    if(!d.key && res.key && res.def && programs[res.key]){ d.key = res.key; d.createdOnFailedSave = true; adoptCustomDayIds(d.days, res.def); }
+    err.textContent = res.error; return;
+  }
   const from = d.from;
-  if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, d.key && d.mode === 'order' ? activeDay : null); // v3.820 (UX-118): §4.1 keeps a clinical program on; v3.821 (UX-120): an edit in order keeps Today's day (with weekdays, today's slot decides)
+  if((isNew && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, !isNew && d.mode === 'order' ? activeDay : null); // v3.820 (UX-118): §4.1 keeps a clinical program on; v3.821 (UX-120): an edit in order keeps Today's day (with weekdays, today's slot decides)
   if(from === 'firstrun'){
     // What finishQuickStart does for the days; the goal is left as Skip leaves it.
     await saveDaysPerWeekPref(d.mode === 'weekdays' ? d.week.filter(v => v != null).length : d.days.length); // v3.814 (UX-116): training days, not workouts
@@ -21446,7 +21493,7 @@ async function startRoutine(){
     const settingsClose = document.getElementById('settingsClose');
     if(settingsClose && document.querySelector('#settingsOverlay.active')) settingsClose.click();
   }
-  if(!d.key){
+  if(isNew){
     showView('today');
     if(d.keepActive) triggerCelebration('check', 'Routine saved', `${res.def.label} is saved. ${d.keepActive} stays on; switch in Settings when you're ready.`, false); // v3.820 (UX-118)
     else triggerCelebration('check', 'Routine ready', d.mode === 'weekdays' ? `${res.def.label}: Today follows your week.` : `${res.def.label}: Day 1 is up next.`, false); // v3.814 (UX-116)
@@ -22514,6 +22561,11 @@ async function renderProgramSelector(trendStatus){
                              // provenance note has to be refreshed here too
                              // or it keeps describing the previous program.
     await saveActiveProgram();
+    // v4.002 (BL-254): with no style saved, a program switch keeps the style they're on: someone
+    // picking Medically Modified keeps the open one they're shown (else the next launch reads them
+    // as on the old obesity default, case b), and someone leaving it on the old obesity default
+    // keeps obesity (else it's held the next time they launch on another program).
+    if(typeof savedMedicalStyle !== 'undefined' && !savedMedicalStyle && (activeProgram === 'medical' || medicalOnOldDefault) && CLINICAL_HELD_STYLES.length) await saveMedicalStyle();
     await loadDayOrder();
     await loadWeekProgress();
     renderTabs();
@@ -22812,18 +22864,48 @@ function toggleYogaCard(){
   }
 }
 
-let activeMedicalStyle = 'obesity';
+// v4.002 (BL-254): "already on one" is read from saved state, never written. A held style is
+// open to this profile when it's the saved medical-style (or its next stage), or, with none
+// saved and Medically Modified the active program, it's obesity (the old default they trained).
+let savedMedicalStyle = null, medicalOnOldDefault = false;
+function medicalStyleOpen(key){
+  if(!CLINICAL_HELD_STYLES.includes(key)) return true;
+  const on = savedMedicalStyle || (medicalOnOldDefault ? 'obesity' : null);
+  return !!on && (key === on || CLINICAL_NEXT_STAGE[on] === key);
+}
+// The style a profile starts on with nothing saved: the old default for someone already on
+// Medically Modified, else the first style that isn't held (osteoporosis today; obesity with
+// the list empty, as before).
+function defaultMedicalStyle(){
+  if(medicalOnOldDefault) return 'obesity';
+  return Object.keys(MEDICAL_STYLES).find(key=> !CLINICAL_HELD_STYLES.includes(key)) || 'obesity';
+}
+let activeMedicalStyle = defaultMedicalStyle();
 
 async function loadMedicalStyle(){
+  savedMedicalStyle = null; medicalOnOldDefault = false;
   try{
     const res = await window.storage.get('medical-style');
-    if(res && res.value && MEDICAL_STYLES[res.value]) activeMedicalStyle = res.value;
+    if(res && res.value && MEDICAL_STYLES[res.value]) savedMedicalStyle = res.value;
   }catch(e){}
+  if(!savedMedicalStyle){
+    // loadActiveProgram runs later in init, so the saved value is read here (a read, no write).
+    try{ const ap = await window.storage.get('active-program'); medicalOnOldDefault = !!(ap && ap.value === 'medical'); }catch(e){}
+    // review: someone who trained the old obesity default and then moved to another program has
+    // no saved style either; their logged sets or added rows under it say they were on it.
+    if(!medicalOnOldDefault){
+      for(const prefix of ['ex:medical:obesity:', 'custom-ex:medical:obesity:']){
+        try{ const res = await window.storage.list(prefix); if(res && res.keys && res.keys.length){ medicalOnOldDefault = true; break; } }catch(e){}
+      }
+    }
+  }
+  activeMedicalStyle = savedMedicalStyle || defaultMedicalStyle();
   programs.medical.days = MEDICAL_STYLES[activeMedicalStyle].days;
 }
 
 async function saveMedicalStyle(){
   try{ await window.storage.set('medical-style', activeMedicalStyle); }catch(e){}
+  savedMedicalStyle = activeMedicalStyle; // v4.002 (BL-254): the picked style is the one they're on
 }
 
 // Grouped by category (Metabolic & Cardiac, Bone Health, Bariatric Surgery
@@ -22842,13 +22924,21 @@ function renderMedicalSelector(){
     if(!entry){ entry = {label:g, keys:[]}; groups.push(entry); }
     entry.keys.push(key);
   });
+  // v4.002 (BL-254): a held style that isn't open to this profile is listed but can't be picked.
   el.innerHTML = groups.map(g=>
-    `<optgroup label="${g.label}">${g.keys.map(key=>
-      `<option value="${key}" ${key===activeMedicalStyle?'selected':''}>${MEDICAL_STYLES[key].label}</option>`
+    `<optgroup label="${g.label}">${g.keys.map(key=> medicalStyleOpen(key)
+      ? `<option value="${key}" ${key===activeMedicalStyle?'selected':''}>${MEDICAL_STYLES[key].label}</option>`
+      : `<option value="${key}" disabled>${MEDICAL_STYLES[key].label} (coming soon)</option>`
     ).join('')}</optgroup>`
   ).join('');
   descEl.textContent = MEDICAL_STYLES[activeMedicalStyle].short;
   overviewEl.textContent = MEDICAL_STYLES[activeMedicalStyle].overview;
+  const heldNote = document.getElementById('medicalHeldNote');
+  if(heldNote){
+    const show = CLINICAL_HELD_STYLES.length > 0 && !CLINICAL_HELD_STYLES.includes(activeMedicalStyle);
+    heldNote.textContent = show ? 'Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the bariatric programs are coming soon, after a second clinician\'s review.' : '';
+    heldNote.hidden = !show;
+  }
 
   el.onchange = async ()=>{
     const prev = activeMedicalStyle;
@@ -22882,6 +22972,8 @@ function renderMedicalSelector(){
     } else if(prev.startsWith('rehab') && !activeMedicalStyle.startsWith('rehab')){
       triggerCelebration('check', 'Welcome back!', 'Nice work getting back to full training.', true);
     }
+    // v4.002 (BL-254): the pick changes which held styles are open and whether the line shows.
+    if(CLINICAL_HELD_STYLES.length) renderMedicalSelector();
   };
 }
 
@@ -38661,12 +38753,16 @@ async function renderWorkout(){
       </div>
     `;
     const actionsHtml = (piece)=> `<div class="set-actions" data-ex-idx="${piece.i}"><span class="set-actions-owner">${escapeHtml(piece.ex.name)}</span>${piece.sameAsLastHtml}</div>`;
+    // v4.006 (BL-249): on an iPhone or iPad, an interval group's line says the silent switch mutes
+    // its tones (Web Audio follows the ring/silent switch there). The cover's data-ready is unchanged.
+    const silentNote = group.kind === 'interval' && typeof isAppleTouchDevice === 'function' && isAppleTouchDevice() ? SILENT_SWITCH_NOTE : '';
+    const readyLine = [group.ready ? group.ready.words : '', silentNote].filter(Boolean).join('. ');
     const rounds = Math.max(...pieces.map(p => p.setRowHtmlArr.length));
     let rowsHtml = '';
     for(let r = 0; r < rounds; r++) pieces.forEach(p => { if(p.setRowHtmlArr[r] != null) rowsHtml += p.setRowHtmlArr[r]; });
     block.innerHTML = `
       <div class="superset-tag round-group-tag"><span class="superset-tag-link" aria-hidden="true"></span>${escapeHtml(roundGroupTagText(group))}</div>
-      ${group.ready ? `<div class="round-group-ready">${escapeHtml(group.ready.words)}</div>` : ''}
+      ${readyLine ? `<div class="round-group-ready">${escapeHtml(readyLine)}</div>` : ''}
       ${pieces.map(memberHtml).join('')}
       <div class="set-chips" role="group"></div>
       <div class="expand-wrap" id="exSetsPanel${first}">
@@ -41945,6 +42041,7 @@ function renderUpNext(){
 // It stops when the day or date changes, and never starts while backdating.
 const CUE_WORK = 880, CUE_REST = 440, CUE_TICK = 660;
 let cueAudio = null;
+const SILENT_SWITCH_NOTE = 'The silent switch mutes the tones.'; // v4.006 (BL-249)
 function playCue(freq, ms){
   try{
     if(!cueAudio){ const Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) return; cueAudio = new Ctx(); }
@@ -46548,8 +46645,14 @@ const STYLE_RECOMMENDATIONS = {
     // Most specific/actionable first — more than one condition can be
     // checked at once on the profile, and only one style can be suggested.
     const priority = ['prenatal','postpartum','bariatricRebuilding','osteoporosis','diabetes','hypertension'];
-    const match = priority.find(key=> conditions.includes(key));
-    return match ? {key:match, guess:false} : {key:'obesity', guess:true};
+    // v4.002 (BL-254): a held style is suggested only to someone it's open to. When the only
+    // conditions that match are held, no style is suggested (review: not a bone-health guess
+    // for someone pregnant); with none matching, the default, as a guess.
+    const open = key=> typeof medicalStyleOpen !== 'function' || medicalStyleOpen(key);
+    const match = priority.find(key=> conditions.includes(key) && open(key));
+    if(match) return {key:match, guess:false};
+    if(priority.some(key=> conditions.includes(key))) return null;
+    return {key: typeof defaultMedicalStyle === 'function' ? defaultMedicalStyle() : 'obesity', guess:true};
   },
 };
 
@@ -46818,6 +46921,13 @@ async function renderOnboardingCard(){
     {label: 'Log your first set', done: await getMilestone('has-logged-first-set')},
     {label: 'Log your first meal', done: await getMilestone('has-logged-first-meal')},
   ];
+  // v4.005 (UX-149): once the first set is in, a first backup, done when last-backup is set.
+  // A brand-new profile still sees three rows.
+  if(steps[1].done){
+    let backedUp = false;
+    try{ const res = await window.storage.get('last-backup'); backedUp = !!(res && res.value); }catch(e){}
+    steps.push({label: 'Save a backup', done: backedUp, exportBtn: !backedUp});
+  }
 
   if(steps.every(s=>s.done)){
     if(card.style.display !== 'none'){
@@ -46830,9 +46940,11 @@ async function renderOnboardingCard(){
   document.getElementById('onboardingRows').innerHTML = steps.map(s=>`
     <div class="onboarding-row ${s.done ? 'done' : ''}">
       <span class="onboarding-check">${s.done ? icon('check', {size:'12px'}) : ''}</span>
-      <span>${s.label}</span>
+      <span>${s.label}</span>${s.exportBtn ? BACKUP_EXPORT_BUTTON : ''}
     </div>
   `).join('');
+  // v4.005 (UX-149): BL-226's one export path.
+  document.getElementById('onboardingRows').querySelectorAll('[data-backup-export]').forEach(b => b.addEventListener('click', ()=> startBackupExport()));
   card.style.display = '';
 }
 
@@ -47310,6 +47422,7 @@ document.getElementById('exportDataBtn').addEventListener('click', async ()=>{
     // what it is for.
     try{ await window.storage.set('last-backup', getTodayKey()); }catch(e){}
     try{ if(typeof renderTodayInsights === 'function') renderTodayInsights(); }catch(e){}
+    try{ if(typeof renderOnboardingCard === 'function') await renderOnboardingCard(); }catch(e){} // v4.005 (UX-149): its "Save a backup" row ticks off now
 
     btn.textContent = 'Downloaded';
     setTimeout(()=> btn.textContent = originalText, 2000);
@@ -55800,8 +55913,15 @@ async function makeImportedRoutine(){
   if(!r) return;
   const days = r.candidates.filter(c => c.ticked).slice(0, CUSTOM_PROGRAM_MAX_DAYS).map(c => ({sub: c.title, exercises: c.exercises.map(e => ({name: e.name, sets: e.sets}))}));
   if(!days.length) return;
-  const res = await createCustomProgram(routineDefaultName(`My ${r.source} routine`), days.length, days);
-  if(!res.ok){ document.getElementById('irError').textContent = res.error; return; }
+  // v4.007 (BL-253): a retry after a failed save updates the routine the first try made.
+  let res = r.key
+    ? await updateCustomProgram(r.key, r.name, days.map((day, i) => r.ids && r.ids[i] ? {...day, id: r.ids[i]} : day))
+    : await createCustomProgram(routineDefaultName(`My ${r.source} routine`), days.length, days);
+  if(!res.ok && res.gone && r.key){ delete programs[r.key]; r.key = null; r.ids = null; res = await createCustomProgram(routineDefaultName(`My ${r.source} routine`), days.length, days); }
+  if(!res.ok){
+    if(!r.key && res.key && res.def && programs[res.key]){ r.key = res.key; r.name = res.def.label; r.ids = Object.keys(res.def.days).filter(id => !res.def.days[id].rest); }
+    document.getElementById('irError').textContent = res.error; return;
+  }
   await enterProgram(res.key);
   closeImportRoutineSheet();
   await renderProgramSelector();
@@ -62821,6 +62941,32 @@ async function checkFirstMonth(){
   return describeFirstMonth(days, last, getTodayKey());
 }
 
+// v4.003 (BL-247): how far a tester has got, for the copied report and its row: the first set,
+// sessions in all and in the last 7 days, the last backup, own routine or built-in, and imported
+// history. Sessions are the workout-time:<date> records, as First month counts them (written only
+// when a set is logged live; activity-dates also holds rest days and is pruned). Never a program
+// name, exercise, weight, body data or profile name: a program's name can reveal a condition.
+function describeUseSoFar(days, lastBackupKey, todayKey, ownRoutine, imported){
+  days = [...new Set((Array.isArray(days) ? days : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
+  const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+  const weekStart = todayKey ? dateKeyMinusDays(todayKey, 6) : null;
+  const parts = days.length
+    ? [`first set ${day(days[0])}`, `${days.length} session${days.length===1?'':'s'}`, `${weekStart ? days.filter(d => d >= weekStart && d <= todayKey).length : 0} in the last 7 days`]
+    : ['no sets logged yet'];
+  parts.push(`last backup ${lastBackupKey && /^\d{4}-\d{2}-\d{2}$/.test(lastBackupKey) ? day(lastBackupKey) : 'never'}`);
+  parts.push(ownRoutine ? 'own routine' : 'built-in program');
+  parts.push(`imported history: ${imported ? 'yes' : 'no'}`);
+  return {ok:true, detail: parts.join(' · ')};
+}
+async function checkUseSoFar(){
+  let days = [], last = null, imported = false;
+  try{ const res = await window.storage.list('workout-time:'); if(res && res.keys) days = res.keys.map(k => k.slice('workout-time:'.length)); }catch(e){}
+  try{ const res = await window.storage.get('last-backup'); if(res && res.value) last = res.value; }catch(e){}
+  try{ const res = await window.storage.list(IMPORTED_PREFIX); imported = !!(res && res.keys && res.keys.length); }catch(e){}
+  const own = typeof activeProgram !== 'undefined' && typeof isCustomProgramKey === 'function' && isCustomProgramKey(activeProgram);
+  return describeUseSoFar(days, last, getTodayKey(), own, imported);
+}
+
 async function checkBackupAge(){
   let last = null;
   try{
@@ -63055,7 +63201,7 @@ function describeInstallMode(){
   if(typeof isAppleTouchDevice === 'function' && isAppleTouchDevice()) return {ok:true, warn:'Browser tab. The Home Screen icon keeps a separate log from this tab.'};
   return {ok:true, detail:'Browser tab'};
 }
-function diagReportText({build, sw, install, storage, backup, screen, errors, lastUpdate}){
+function diagReportText({build, sw, install, storage, backup, screen, errors, lastUpdate, useSoFar}){
   return [
     `${APP_NAME} report`,
     `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`,
@@ -63065,6 +63211,7 @@ function diagReportText({build, sw, install, storage, backup, screen, errors, la
     `Install mode: ${diagDetail(install || describeInstallMode())}`,
     `Storage: ${diagDetail(storage)}`, // v3.983 (BL-229): storage and the last backup, as their rows show them
     `Backup: ${diagDetail(backup)}`,
+    `Use so far: ${diagDetail(useSoFar) || 'n/a'}`, // v4.003 (BL-247)
     `Screen: ${diagDetail(screen)}`,
     ...recentErrorsReportLines(errors || (typeof readAppErrors === 'function' ? readAppErrors() : [])), // v3.984 (BL-228)
     `OS and browser: ${(window.navigator && window.navigator.userAgent) || 'n/a'}`,
@@ -63093,8 +63240,9 @@ async function runDiagnostics(){
   if(!el) return;
   el.innerHTML = '<div class="history-hint">Checking…</div>';
 
-  const [build, manifest, sw, storage, backup, firstMonth] = await Promise.all([
+  const [build, manifest, sw, storage, backup, firstMonth, useSoFar] = await Promise.all([
     checkBuildFreshness(), checkManifest(), checkServiceWorker(), checkStorageHealth(), checkBackupAge(), checkFirstMonth(),
+    typeof checkUseSoFar === 'function' ? checkUseSoFar() : null, // v4.003 (BL-247): one result, for its row and the copied report
   ]);
 
   let buildResult; // v3.972 (BL-219): one result, for its row and the copied report
@@ -63131,6 +63279,7 @@ async function runDiagnostics(){
     + diagRow('Manifest', manifest)
     + diagRow('Storage', storage)
     + diagRow('Backup', backup)
+    + (useSoFar ? diagRow('Use so far', useSoFar) : '') // v4.003 (BL-247)
     + diagRow('First month', firstMonth)
     + diagRow('Cold start', checkBootPerformance())
     + diagRow('Recent errors', describeRecentErrors(errors)) // v3.984 (BL-228)
@@ -63139,7 +63288,7 @@ async function runDiagnostics(){
     + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
   const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
   if(copyBtn) copyBtn.addEventListener('click', async ()=>{
-    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen, errors, lastUpdate}));
+    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen, errors, lastUpdate, useSoFar}));
     copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
     setTimeout(()=>{ copyBtn.textContent = 'Copy report'; }, 2000);
   });
@@ -64607,16 +64756,18 @@ wireImportRoutineSheet(); // v3.746 (BL-93)
     if(!notifyBtn || !notifyNote) return;
     if(typeof restNotificationsSupported !== 'function' || !restNotificationsSupported()){
       notifyBtn.style.display = 'none';
-      notifyNote.textContent = 'This browser cannot send notifications, so nothing will alert you when rest is over. Keeping the screen awake, above, is the alternative.';
+      notifyNote.textContent = 'This browser cannot send notifications, so nothing will alert you when rest is over. Keeping the screen awake, above, is the alternative.'
+        + (typeof isAppleTouchDevice === 'function' && isAppleTouchDevice() ? ' ' + SILENT_SWITCH_NOTE : ''); // v4.006 (BL-249)
       return;
     }
     const perm = Notification.permission;
     notifyBtn.style.display = perm === 'default' ? '' : 'none';
-    notifyNote.textContent = perm === 'granted'
+    notifyNote.textContent = (perm === 'granted'
       ? 'On. If rest finishes while you are in another app, you will get a banner.'
       : perm === 'denied'
         ? 'Blocked for this app — turn it back on in your device settings. Until then, keeping the screen awake is what stops you losing track between sets.'
-        : 'Off. Without it, nothing tells you rest is over while you are in another app.';
+        : 'Off. Without it, nothing tells you rest is over while you are in another app.')
+      + (typeof isAppleTouchDevice === 'function' && isAppleTouchDevice() ? ' ' + SILENT_SWITCH_NOTE : ''); // v4.006 (BL-249)
   }
   if(notifyBtn) notifyBtn.addEventListener('click', async ()=>{
     if(typeof requestRestNotifications === 'function') await requestRestNotifications();
