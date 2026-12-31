@@ -276,7 +276,7 @@ test('anchor: the summary is gone; Start passes the week (real calls, not commen
   const code = html.split('\n').map(l => l.replace(/\/\/.*$/, '')).join('\n');
   assert.strictEqual((code.match(/function renderRoutineSummary\b/g) || []).length, 0);
   assert.strictEqual((code.match(/updateCustomProgram\(d\.key, d\.name, d\.days, sched\)/g) || []).length, 1);
-  assert.strictEqual((code.match(/createCustomProgram\(d\.name, d\.days\.length, d\.days, sched\)/g) || []).length, 1);
+  assert.strictEqual((code.match(/createCustomProgram\(d\.name, d\.days\.length, d\.days, sched\)/g) || []).length, 2, 'v4.007 (BL-253): the create, and its retry when a half-made routine never reached the map');
 });
 
 // ---- v3.821 (UX-120): the week view as the editor of a routine in use.

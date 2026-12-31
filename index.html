@@ -9019,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.006';
+const APP_VERSION = '4.007';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11905,6 +11905,9 @@ const WHATS_NEW = {
   ]},
   '4.006': { headline: 'On iPhone, the tones say the silent switch mutes them', points: [
     'On iPhone and iPad, interval groups and the rest-alert note in Settings now say that the silent switch mutes the tones, so a quiet countdown isn\'t a surprise.',
+  ]},
+  '4.007': { headline: 'Trying a routine again doesn\'t make a second one', points: [
+    'If a new routine\'s exercises couldn\'t all be saved (storage full), trying again after freeing space now finishes that same routine, instead of saying the name is taken or adding a second copy.',
   ]},
 };
 
@@ -19813,6 +19816,14 @@ async function createCustomProgram(name, dayCount, days, schedule){
   return {ok:true, key, def};
 }
 
+// v4.007 (BL-253): after a create whose exercises couldn't all be saved, the draft's days take the
+// new routine's training-day ids, so a retry through updateCustomProgram keeps those days (and
+// the lists that did save) rather than adding new ones.
+function adoptCustomDayIds(draftDays, def){
+  const train = Object.keys((def && def.days) || {}).filter(id => !def.days[id].rest);
+  (draftDays || []).forEach((day, i) => { if(day && !day.id && train[i]) day.id = train[i]; });
+}
+
 async function deleteCustomProgram(key){
   if(!isCustomProgramKey(key)) return {ok:false, error:'Only your own programs can be deleted.'};
   const map = await readCustomPrograms();
@@ -21246,7 +21257,7 @@ function routineInUseLine(h){
   return `In use since ${formatDate(parseDateKey(h.since), {weekday: 'short', month: 'short', day: 'numeric'})} · ${plural(h.sessions, 'session')}`;
 }
 function renderRoutineWeek(){
-  const d = routineDraft, editing = !!d.key, wk = d.mode === 'weekdays';
+  const d = routineDraft, editing = !!d.key && !d.createdOnFailedSave, wk = d.mode === 'weekdays'; // v4.007 (BL-253): a key kept from a failed save is still a new routine
   document.getElementById('rbBarTitle').textContent = 'Your week';
   // v3.821 (UX-120): editing in order, this week's done workouts and the next one. The card reads dated
   // records, not weekProgress: those ticks last until "Clear the Week", so they can carry last week's days.
@@ -21380,7 +21391,7 @@ function routineRemoveDay(i){
 // ids save by position, as before. `schedule` undefined keeps the stored one.
 async function updateCustomProgram(key, name, days, schedule){
   const map = await readCustomPrograms();
-  if(!map[key] || !programs[key]) return {ok:false, error:'That routine is gone.'};
+  if(!map[key] || !programs[key]) return {ok:false, error:'That routine is gone.', gone:true}; // v4.007 (BL-253): gone, for a retry to create again
   const labels = Object.keys(programs).filter(k => k !== key).map(k => programs[k].label);
   const check = validateCustomProgramName(name, labels);
   if(!check.ok) return check;
@@ -21454,10 +21465,23 @@ async function startRoutine(){
   if(nameEl) d.name = nameEl.value;
   err.textContent = '';
   const sched = {mode: d.mode, week: d.week.slice()}; // v3.814 (UX-116): draft indexes, mapped to ids as it saves
-  const res = d.key ? await updateCustomProgram(d.key, d.name, d.days, sched) : await createCustomProgram(d.name, d.days.length, d.days, sched);
-  if(!res.ok){ err.textContent = res.error; return; }
+  // v4.007 (BL-253): a new routine whose exercises couldn't all be saved already exists; a retry
+  // updates that one (d.key, recorded below) and still finishes as a new routine.
+  const isNew = !d.key || !!d.createdOnFailedSave;
+  let res = d.key ? await updateCustomProgram(d.key, d.name, d.days, sched) : await createCustomProgram(d.name, d.days.length, d.days, sched);
+  if(!res.ok && res.gone && d.createdOnFailedSave){
+    // review: the half-made routine never reached the saved map (its write failed too): drop
+    // what was installed for it and create it again.
+    delete programs[d.key]; d.key = null; d.createdOnFailedSave = false;
+    d.days.forEach(day => { if(day) delete day.id; });
+    res = await createCustomProgram(d.name, d.days.length, d.days, sched);
+  }
+  if(!res.ok){
+    if(!d.key && res.key && res.def && programs[res.key]){ d.key = res.key; d.createdOnFailedSave = true; adoptCustomDayIds(d.days, res.def); }
+    err.textContent = res.error; return;
+  }
   const from = d.from;
-  if((!d.key && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, d.key && d.mode === 'order' ? activeDay : null); // v3.820 (UX-118): §4.1 keeps a clinical program on; v3.821 (UX-120): an edit in order keeps Today's day (with weekdays, today's slot decides)
+  if((isNew && !d.keepActive) || res.key === activeProgram) await enterProgram(res.key, !isNew && d.mode === 'order' ? activeDay : null); // v3.820 (UX-118): §4.1 keeps a clinical program on; v3.821 (UX-120): an edit in order keeps Today's day (with weekdays, today's slot decides)
   if(from === 'firstrun'){
     // What finishQuickStart does for the days; the goal is left as Skip leaves it.
     await saveDaysPerWeekPref(d.mode === 'weekdays' ? d.week.filter(v => v != null).length : d.days.length); // v3.814 (UX-116): training days, not workouts
@@ -21469,7 +21493,7 @@ async function startRoutine(){
     const settingsClose = document.getElementById('settingsClose');
     if(settingsClose && document.querySelector('#settingsOverlay.active')) settingsClose.click();
   }
-  if(!d.key){
+  if(isNew){
     showView('today');
     if(d.keepActive) triggerCelebration('check', 'Routine saved', `${res.def.label} is saved. ${d.keepActive} stays on; switch in Settings when you're ready.`, false); // v3.820 (UX-118)
     else triggerCelebration('check', 'Routine ready', d.mode === 'weekdays' ? `${res.def.label}: Today follows your week.` : `${res.def.label}: Day 1 is up next.`, false); // v3.814 (UX-116)
@@ -55889,8 +55913,15 @@ async function makeImportedRoutine(){
   if(!r) return;
   const days = r.candidates.filter(c => c.ticked).slice(0, CUSTOM_PROGRAM_MAX_DAYS).map(c => ({sub: c.title, exercises: c.exercises.map(e => ({name: e.name, sets: e.sets}))}));
   if(!days.length) return;
-  const res = await createCustomProgram(routineDefaultName(`My ${r.source} routine`), days.length, days);
-  if(!res.ok){ document.getElementById('irError').textContent = res.error; return; }
+  // v4.007 (BL-253): a retry after a failed save updates the routine the first try made.
+  let res = r.key
+    ? await updateCustomProgram(r.key, r.name, days.map((day, i) => r.ids && r.ids[i] ? {...day, id: r.ids[i]} : day))
+    : await createCustomProgram(routineDefaultName(`My ${r.source} routine`), days.length, days);
+  if(!res.ok && res.gone && r.key){ delete programs[r.key]; r.key = null; r.ids = null; res = await createCustomProgram(routineDefaultName(`My ${r.source} routine`), days.length, days); }
+  if(!res.ok){
+    if(!r.key && res.key && res.def && programs[res.key]){ r.key = res.key; r.name = res.def.label; r.ids = Object.keys(res.def.days).filter(id => !res.def.days[id].rest); }
+    document.getElementById('irError').textContent = res.error; return;
+  }
   await enterProgram(res.key);
   closeImportRoutineSheet();
   await renderProgramSelector();
