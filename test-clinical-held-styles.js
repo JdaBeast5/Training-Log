@@ -33,11 +33,13 @@ async function page(stored, {src = SRC, held = null} = {}){
      var programs = {medical: {days: null}}, activeProgram = ${JSON.stringify(stored['active-program'] || 'strength')};
      var dayDefs, activeDay; function renderProgramSource(){} async function loadDayOrder(){} async function loadWeekProgress(){}
      function renderTabs(){} function renderWorkout(){} function renderTips(){} function renderMedicalNutrientBars(){} function computeTodaysFoodTotals(){} function toggleConditionTrackerCards(){}
-     var __celebrations = []; function triggerCelebration(...a){ __celebrations.push(a[1]); }`,
+     var __celebrations = []; function triggerCelebration(...a){ __celebrations.push(a[1]); }
+     var __confirms = [], __answer = true; window.confirm = msg => { __confirms.push(msg); return __answer; }; // v4.008 (BL-256)`,
     [extractConst(code, 'MEDICAL_STYLES'), extractConst(code, 'CLINICAL_HELD_STYLES'), extractConst(code, 'CLINICAL_NEXT_STAGE'),
-      stateBlock(code), extractFunction(code, 'renderMedicalSelector'), extractConst(code, 'STYLE_RECOMMENDATIONS'),
+      stateBlock(code), extractFunction(code, 'renderMedicalSelector'), extractConst(code, 'STYLE_RECOMMENDATIONS'), extractConst(code, 'STYLE_STATE_SETTERS') /* v4.008 (BL-256) */,
       'window.__stJ = () => JSON.stringify({active: activeMedicalStyle, days: programs.medical.days === MEDICAL_STYLES[activeMedicalStyle].days, writes: __writes.slice(), ls: __lsWrites, store: __store});',
-      'window.__recJ = conditions => JSON.stringify(STYLE_RECOMMENDATIONS.medical({conditions}));']);
+      'window.__recJ = conditions => JSON.stringify(STYLE_RECOMMENDATIONS.medical({conditions}));',
+      'window.__applyRec = key => STYLE_STATE_SETTERS.medical(key);']);
   // Node-realm values (jsdom's arrays and objects fail deepStrictEqual across realms).
   window.__st = () => JSON.parse(window.__stJ());
   window.__rec = c => JSON.parse(window.__recJ(c));
@@ -278,6 +280,74 @@ test('review sabotage (real browser): without the save on the program switch, th
   assert.strictEqual(r.after.style, 'obesity', 'broken: moved onto a held style');
   const away = await switchAndRelaunch(SRC.replace(SWITCH_SAVE, ''), {seedExtra: {'active-program': 'medical'}, to: 'strength'});
   assert.strictEqual(away.after.obesityOpen, false, 'broken: the old-default user loses obesity');
+});
+
+// v4.008 (BL-256, owner "A"): leaving a held style asks first, wherever the person goes.
+const confirms = p => JSON.parse(p.window.eval('JSON.stringify(__confirms)'));
+const selected = p => p.window.document.getElementById('medicalSelector').value;
+test('BL-256: leaving a held style asks first; Confirm switches as today', async assert => {
+  const p = await page({'active-program': 'medical', 'medical-style': 'diabetes'});
+  const after = await p.pick('osteoporosis');
+  assert.deepStrictEqual(confirms(p), ["Switch from Type 2 Diabetes-Modified? Type 2 Diabetes-Modified is on hold for new users, so you can't switch back to it until it's released."]);
+  assert.strictEqual(after.active, 'osteoporosis');
+  assert.deepStrictEqual(after.writes, ['medical-style']);
+});
+
+test('BL-256: Cancel puts the picker back on the held style and saves nothing', async assert => {
+  const p = await page({'active-program': 'medical', 'medical-style': 'diabetes'});
+  p.window.eval('__answer = false');
+  const after = await p.pick('osteoporosis');
+  assert.strictEqual(confirms(p).length, 1);
+  assert.strictEqual(after.active, 'diabetes');
+  assert.strictEqual(selected(p), 'diabetes', 'the picker is back on it');
+  assert.deepStrictEqual(after.writes, [], 'nothing saved');
+  assert.strictEqual(p.options.find(o => o.value === 'diabetes').disabled, false, 'still open');
+});
+
+test('BL-256: leaving a style that isn\'t held doesn\'t ask', async assert => {
+  const p = await page({'active-program': 'medical', 'medical-style': 'osteoporosis'});
+  const after = await p.pick('rehabShoulder');
+  assert.deepStrictEqual(confirms(p), []);
+  assert.strictEqual(after.active, 'rehabShoulder');
+});
+
+test('BL-256: the next-stage move asks too (Prenatal closes after it); the old obesity default asks', async assert => {
+  const p = await page({'active-program': 'medical', 'medical-style': 'prenatal'});
+  const after = await p.pick('postpartum');
+  assert.match(confirms(p)[0] || '', /^Switch from Prenatal\? Prenatal is on hold for new users/);
+  assert.strictEqual(after.active, 'postpartum');
+  const ob = await page({'active-program': 'medical'});
+  ob.window.eval('__answer = false');
+  const back = await ob.pick('osteoporosis');
+  assert.match(confirms(ob)[0] || '', /^Switch from Obesity-Modified\?/);
+  assert.strictEqual(back.active, 'obesity');
+  assert.deepStrictEqual(back.writes, []);
+});
+
+test('BL-256 review: accepting a recommendation that leaves a held style asks too; Cancel keeps it, Confirm applies it', async assert => {
+  const p = await page({'active-program': 'strength', 'medical-style': 'hypertension'});
+  p.window.eval('__answer = false');
+  await p.window.__applyRec('osteoporosis');
+  assert.match(confirms(p)[0] || '', /^Switch from Hypertension \/ Cardiac-Modified\?/);
+  assert.strictEqual(p.window.__st().active, 'hypertension');
+  assert.deepStrictEqual(p.window.__st().writes, []);
+  p.window.eval('__answer = true');
+  await p.window.__applyRec('osteoporosis');
+  assert.strictEqual(p.window.__st().active, 'osteoporosis');
+  assert.deepStrictEqual(p.window.__st().writes, ['medical-style']);
+  const fresh = await page({'active-program': 'strength'});
+  await fresh.window.__applyRec('rehabShoulder');
+  assert.deepStrictEqual(confirms(fresh), [], 'not held: no question');
+});
+
+test('BL-256 sabotage: without the question, Cancel can\'t keep the held style', async assert => {
+  const site = "    if(el.value !== prev && CLINICAL_HELD_STYLES.includes(prev) && !confirmLeaveHeldStyle(prev)){ el.value = prev; return; }\n";
+  if(SRC.split(site).length !== 2) throw new Error('anchor: the question, once');
+  const p = await page({'active-program': 'medical', 'medical-style': 'diabetes'}, {src: SRC.replace(site, '')});
+  p.window.eval('__answer = false');
+  const after = await p.pick('osteoporosis');
+  assert.strictEqual(after.active, 'osteoporosis', 'broken: switched without asking');
+  assert.strictEqual(confirms(p).length, 0);
 });
 
 run();

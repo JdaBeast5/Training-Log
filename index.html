@@ -9019,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.007';
+const APP_VERSION = '4.008';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11908,6 +11908,9 @@ const WHATS_NEW = {
   ]},
   '4.007': { headline: 'Trying a routine again doesn\'t make a second one', points: [
     'If a new routine\'s exercises couldn\'t all be saved (storage full), trying again after freeing space now finishes that same routine, instead of saying the name is taken or adding a second copy.',
+  ]},
+  '4.008': { headline: 'Leaving a held program asks first', points: [
+    'In Medically Modified, if you\'re on one of the programs waiting for a second clinician\'s review and pick another, the app now asks first, since you can\'t switch back until it\'s released. Cancel keeps you where you are.',
   ]},
 };
 
@@ -22903,6 +22906,11 @@ async function loadMedicalStyle(){
   programs.medical.days = MEDICAL_STYLES[activeMedicalStyle].days;
 }
 
+function confirmLeaveHeldStyle(key){ // v4.008 (BL-256)
+  const label = MEDICAL_STYLES[key].label;
+  return confirm(`Switch from ${label}? ${label} is on hold for new users, so you can't switch back to it until it's released.`);
+}
+
 async function saveMedicalStyle(){
   try{ await window.storage.set('medical-style', activeMedicalStyle); }catch(e){}
   savedMedicalStyle = activeMedicalStyle; // v4.002 (BL-254): the picked style is the one they're on
@@ -22942,6 +22950,10 @@ function renderMedicalSelector(){
 
   el.onchange = async ()=>{
     const prev = activeMedicalStyle;
+    // v4.008 (BL-256, owner "A", 2026-12-31): leaving a held style closes it until it's released,
+    // wherever the person goes (its next stage too), so ask first. Cancel puts the picker back and
+    // saves nothing. Leaving a style that isn't held doesn't ask.
+    if(el.value !== prev && CLINICAL_HELD_STYLES.includes(prev) && !confirmLeaveHeldStyle(prev)){ el.value = prev; return; }
     activeMedicalStyle = el.value;
     renderProgramSource();   // style provenance must follow the style, not just the program
     programs.medical.days = MEDICAL_STYLES[activeMedicalStyle].days;
@@ -46972,7 +46984,12 @@ const STYLE_STATE_SETTERS = {
   cycling(key){ activeCyclingStyle = key; programs.cycling.days = CYCLING_STYLES[key].days; return saveCyclingStyle(); },
   watersports(key){ activeWatersportsStyle = key; programs.watersports.days = WATERSPORTS_STYLES[key].days; return saveWatersportsStyle(); },
   yoga(key){ activeYogaStyle = key; programs.yoga.days = YOGA_STYLES[key].days; return saveYogaStyle(); },
-  medical(key){ activeMedicalStyle = key; programs.medical.days = MEDICAL_STYLES[key].days; return saveMedicalStyle(); },
+  medical(key){
+    // v4.008 (BL-256, review): a recommendation that would leave a held style asks first, as the picker does;
+    // Cancel keeps the held style (the program switch the person accepted still goes ahead).
+    if(key !== activeMedicalStyle && typeof CLINICAL_HELD_STYLES !== 'undefined' && CLINICAL_HELD_STYLES.includes(activeMedicalStyle) && !confirmLeaveHeldStyle(activeMedicalStyle)) return Promise.resolve();
+    activeMedicalStyle = key; programs.medical.days = MEDICAL_STYLES[key].days; return saveMedicalStyle();
+  },
 };
 
 // v3.755 (BL-86, exercise-auditor's rules): a profile with `experience` (the

@@ -2367,3 +2367,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v4.005 UX-149 (PR #687, on #686):** renderOnboardingCard adds "Save a backup" (done on last-backup, Export now = startBackupExport) once the first set is in. Meal row kept. Next: BL-249.
 - **v4.006 BL-249 (PR #688, on #687):** SILENT_SWITCH_NOTE on Apple touch devices: every interval group's line (after any ready words) and Settings' rest-alert note. Next: BL-253.
 - **v4.007 BL-253 (PR #689, on #688, saved data, Undo-safe: yes):** startRoutine and makeImportedRoutine record a failed create's key (adoptCustomDayIds gives the draft the new day ids) so the retry goes through updateCustomProgram. Next: queue empty of ready non-owner items except BL-255 (after BL-230) and BL-230 (after Jan 5).
+- **v4.008 BL-256 (PR #NNN, on release-next):** confirmLeaveHeldStyle asks before leaving any held style (next stage included). Next: wait (BL-230/BL-255 after Jan 5).
