@@ -67,7 +67,7 @@ test('criterion 2: the real share path names the card <appSlug>-<kind>-<date>.pn
 test('criterion 3: a backup file named the old way (training-log-backup-me-2026-11-01.json) still restores through the real import handler', async (assert)=>{
   const { window } = runJsdom('<input type="file" id="importDataInput"><div id="importDataStatus"></div>', `
     window.__store = {'stale': '1'};
-    window.storage = {list: async () => ({keys: Object.keys(window.__store)}), set: async (k, v) => { window.__store[k] = v; }, delete: async k => { delete window.__store[k]; }};
+    window.storage = {list: async () => ({keys: Object.keys(window.__store)}), get: async k => { if(!(k in window.__store)) throw new Error('not found'); return {value: window.__store[k]}; }, set: async (k, v) => { window.__store[k] = v; }, delete: async k => { delete window.__store[k]; }};
     window.confirm = () => true; var SCHEMA_VERSION = 9;
     function isApiKeyStorageKey(){ return false; } async function getPhotoIndex(){ return []; } async function photoDelete(){}
     function getTodayKey(){ return '2026-11-16'; }`,

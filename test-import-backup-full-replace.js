@@ -161,4 +161,96 @@ test('regression guard: an invalid (non-JSON) file still bails out before ever t
   assert.match(captured[0].statusText, /valid JSON/, 'must surface the existing invalid-file message unchanged');
 });
 
+// v3.999 (BL-245): a restore that fails part-way puts back what was there.
+// A set that fails (degraded, as storage full: the value held in memory; or a throw) on the
+// backup's own values from the 3rd one on; the write-back of the old values goes through.
+const FIX = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'tools/visual/fixture.json'), 'utf8'));
+const FIXTURE = Object.fromEntries(Object.entries(FIX).filter(([k]) => k.startsWith('trainingLog_usr1:')).map(([k, v]) => [k.slice('trainingLog_usr1:'.length), v === '__APP_VERSION__' ? '3.997' : v]));
+const BACKUP = {schemaVersion: 7, exportedAt: '2026-06-01T00:00:00.000Z', profileName: 'Test', data: {'weight-log': '[{"new":true}]', 'new-key-a': 'A', 'new-key-b': 'B', 'new-key-c': 'C', 'new-key-d': 'D'}, photos: {'p-keep': 'YmFzZTY0'}};
+const failing = mode => `
+  var __fileWrites = 0; var __file = ${JSON.stringify(BACKUP.data)};
+  const __set = window.storage.set;
+  window.storage.set = async (k, v) => { if(__file[k] === v && ++__fileWrites >= 3){ ${mode === 'throw' ? "throw new Error('QuotaExceededError');" : "__store[k] = v; return {key: k, value: v, degraded: true};"} } return __set(k, v); };`;
+async function failedRestore(seed, mode, src2){
+  const body = src2 ? src2.slice(src2.indexOf(HANDLER_START) + HANDLER_START.length, src2.indexOf('\n});', src2.indexOf(HANDLER_START) + HANDLER_START.length)) : null;
+  const [r] = await runSandboxAsync([], `
+    ${baseGlobals(seed, ['p-keep', 'p-old']).replace(HANDLER_BODY, body || HANDLER_BODY)}
+    ${failing(mode)}
+    var __fakeFile = { text: async ()=> ${JSON.stringify(JSON.stringify(BACKUP))} };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push({store: __store, status: __statusEl.textContent, reloaded: __reloaded, deletedPhotoIds: __deletedPhotoIds, putPhotos: Object.keys(__putPhotos)});`);
+  return r;
+}
+const SEED = {'weight-log': '[{"old":true}]', 'workout:2026-05-01': '{"x":1}', 'ai-api-key': 'sk-ant-KEEP'};
+
+test('BL-245 1: a write that returns degraded from the 3rd one on: every old key has its old value, nothing from the file is left, "Nothing was changed"', async (assert)=>{
+  const r = await failedRestore(SEED, 'degraded');
+  assert.deepStrictEqual(r.store, SEED, 'the profile exactly as it was (the API key untouched)');
+  assert.match(r.status, /^Nothing was changed: this device's storage is full\. Your log is as it was\./);
+  assert.strictEqual(r.reloaded, false, 'no reload');
+  assert.deepStrictEqual(r.deletedPhotoIds, [], 'no photo deleted');
+  assert.deepStrictEqual(r.putPhotos, [], 'no photo written');
+});
+
+test('BL-245 2: the same with a write that throws', async (assert)=>{
+  const r = await failedRestore(SEED, 'throw');
+  assert.deepStrictEqual(r.store, SEED);
+  assert.match(r.status, /^Nothing was changed: \d+ items? couldn't be saved\. Your log is as it was\./);
+  assert.strictEqual(r.reloaded, false);
+});
+
+test('BL-245 5 (§4a): a profile saved by v3.997 (the fixture\'s keys) reads the same after a failed restore', async (assert)=>{
+  const r = await failedRestore(FIXTURE, 'degraded');
+  assert.ok(Object.keys(FIXTURE).length > 20, 'anchor: the fixture holds a real profile (' + Object.keys(FIXTURE).length + ' keys)');
+  for(const [k, v] of Object.entries(FIXTURE)) assert.strictEqual(r.store[k], v, k);
+  assert.deepStrictEqual(Object.keys(r.store).sort(), Object.keys(FIXTURE).sort(), 'no key added, none lost');
+});
+
+test('BL-245 3 and 4: a restore with no failure ends as today (the file\'s keys, last-backup from exportedAt, reload); a photo in the backup is replaced, an old one not in it is deleted after', async (assert)=>{
+  const [r] = await runSandboxAsync([], `
+    ${baseGlobals(SEED, ['p-keep', 'p-old'])}
+    var __order = []; const __pd = photoDelete, __pp = photoPut;
+    photoDelete = async id => { __order.push('delete ' + id + ' after ' + Object.keys(__store).filter(k => k.startsWith('new-key')).length + ' data keys'); return __pd(id); };
+    photoPut = async (id, b) => { __order.push('put ' + id); return __pp(id, b); };
+    var __fakeFile = { text: async ()=> ${JSON.stringify(JSON.stringify(BACKUP))} };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push({store: __store, reloaded: __reloaded, order: __order});`);
+  const want = {...BACKUP.data, 'ai-api-key': 'sk-ant-KEEP', 'last-backup': '2026-06-01'};
+  assert.deepStrictEqual(r.store, want, 'the file\'s keys only (plus the kept API key and last-backup)');
+  assert.strictEqual(r.reloaded, true);
+  assert.deepStrictEqual(r.order, ['delete p-old after 4 data keys', 'put p-keep'], 'after every data write, only the old photo not in the backup is deleted (first, freeing space), then the backup\'s photo is put, replacing p-keep in place');
+});
+
+test('BL-245 4: a photo put that fails: the backup\'s photo is never deleted, only the old one no longer listed; today\'s warning stays', async (assert)=>{
+  const [r] = await runSandboxAsync([], `
+    ${baseGlobals(SEED, ['p-keep', 'p-old'])}
+    photoPut = async () => { throw new Error('IndexedDB'); };
+    var __fakeFile = { text: async ()=> ${JSON.stringify(JSON.stringify(BACKUP))} };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push({deleted: __deletedPhotoIds, status: __statusEl.textContent, reloaded: __reloaded});`);
+  assert.deepStrictEqual(r.deleted, ['p-old'], 'p-keep (in the backup) is not deleted; p-old (not listed by the restored index) is, so it is not left orphaned');
+  assert.match(r.status, /failed/, 'the warning as today');
+  assert.strictEqual(r.reloaded, false);
+});
+
+test('BL-245: a read that fails (not "not found") stops before anything is cleared', async (assert)=>{
+  const [r] = await runSandboxAsync([], `
+    ${baseGlobals(SEED, ['p-old'])}
+    const __get = window.storage.get; window.storage.get = async k => { if(k === 'workout:2026-05-01') throw new Error('SecurityError'); return __get(k); };
+    var __fakeFile = { text: async ()=> ${JSON.stringify(JSON.stringify(BACKUP))} };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push({store: __store, status: __statusEl.textContent, deleted: __deletedPhotoIds});`);
+  assert.deepStrictEqual(r.store, SEED);
+  assert.match(r.status, /^Nothing was changed: this device's data couldn't be read/);
+  assert.deepStrictEqual(r.deleted, []);
+});
+
+test('BL-245 sabotage: without the write-back, criteria 1, 2 and 5 fail', async (assert)=>{
+  const site = "    for(const [key, value] of before){\n      try{ const res = await window.storage.set(key, value); if(res && res.degraded) notBack++; }catch(e){ notBack++; }\n    }\n";
+  if(src.split(site).length !== 2) throw new Error('anchor: the write-back, once');
+  const broken = src.replace(site, '');
+  const a = await failedRestore(SEED, 'degraded', broken), b = await failedRestore(SEED, 'throw', broken), c = await failedRestore(FIXTURE, 'degraded', broken);
+  assert.notDeepStrictEqual(a.store, SEED); assert.notDeepStrictEqual(b.store, SEED); assert.notDeepStrictEqual(c.store, FIXTURE);
+});
+
 run();
