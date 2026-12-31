@@ -18,13 +18,17 @@ const SRC = readIndexSource();
 const { test, run } = makeRunner('test-custom-ex-damaged.js');
 const NS = 'trainingLog_usr1:', KEY = 'custom-ex:strength:d1', COPY = 'custom-ex-damaged:strength:d1';
 
-function page({stored, src = SRC, failCopy = false, failRead = null} = {}){
+function page({stored, src = SRC, failCopy = false, failRead = null, realSpill = false} = {}){
   const dom = new JSDOM('<!DOCTYPE html><body></body>', {runScripts: 'outside-only', url: 'https://platestep.test/'});
   const w = dom.window;
   if(stored !== undefined) w.localStorage.setItem(NS + KEY, stored);
-  if(failCopy){ const set = w.Storage.prototype.setItem; w.Storage.prototype.setItem = function(k, v){ if(/custom-ex-damaged/.test(k)) throw new Error('QuotaExceededError'); return set.call(this, k, v); }; }
+  // failCopy: the copy's write throws a quota error while w.__full is true (true from the start).
+  w.__full = true;
+  if(failCopy){ const set = w.Storage.prototype.setItem; w.Storage.prototype.setItem = function(k, v){ if(/custom-ex-damaged/.test(k) && w.__full) throw new Error('QuotaExceededError'); return set.call(this, k, v); }; }
+  // realSpill (v4.000, BL-252): the app's own spill bookkeeping, so a degraded write is held in memory and tracked.
   w.eval(`function bumpExCorpusGen(){} function bumpFoodLogGen(){} function bumpWaterGen(){} function bumpWorkoutGen(){}
-    function clearStorageSpill(){} function isQuotaError(e){ return /Quota/.test(String(e && e.message)); } function noteStorageDegraded(){}
+    function isQuotaError(e){ return /Quota/.test(String(e && e.message)); }
+    ${realSpill ? `${extractConst(src, 'storageHealth')} window.storageHealth = storageHealth; function renderStorageBanner(){} ${extractFunction(src, 'noteStorageDegraded')} ${extractFunction(src, 'clearStorageSpill')}` : 'function clearStorageSpill(){} function noteStorageDegraded(){}'}
     var exerciseLocationIndex = 'built', activeMartialArt = 'boxing', activeCyclingStyle = 'road', activeWatersportsStyle = 'surf', activeMedicalStyle = 'rehab';
     function canonicalExerciseName(n){ return n === 'db curl' ? 'Dumbbell Curl' : n; }
     ${extractConst(src, 'RAW_PREFIX')} ${extractFunction(src, 'buildNamespacedStorage')}
@@ -115,6 +119,30 @@ test('review: every caller acts on a skipped save (the add form, the delete butt
   assert.strictEqual(calls, 5, 'anchor: five callers');
   assert.strictEqual(checked, 5, 'each checks === false');
   for(const f of ['createCustomProgram', 'updateCustomProgram']) assert.match(extractFunction(SRC, f), /if\(saveFailed\) return \{ok:false, error: CUSTOM_EX_SAVE_FAILED/, f + ' returns the error its caller shows');
+});
+
+test('BL-252: with the copy\'s write held only in memory, a first and a second save both return false and leave the damaged list; once there\'s room, the copy goes to disk and the save goes through', async assert => {
+  const p = page({stored: 'not json', failCopy: true, realSpill: true});
+  assert.strictEqual(await p.save([{name: 'Row'}]), false, 'first save refused');
+  assert.ok(p.w.storageHealth.spilled.has(COPY), 'anchor: the copy is held in memory (spilled)');
+  assert.strictEqual(p.raw(COPY), null, 'anchor: not on disk');
+  assert.strictEqual(await p.save([{name: 'Row'}]), false, 'second save in the same session also refused (the spilled copy is not counted as kept)');
+  assert.strictEqual(p.raw(KEY), 'not json', 'the damaged list is as it was');
+  p.w.__full = false;
+  assert.strictEqual(await p.save([{name: 'Row'}]), true, 'with room, the save goes through');
+  assert.strictEqual(p.raw(COPY), 'not json', 'the damaged value is on disk under the copy key');
+  assert.strictEqual(p.w.storageHealth.spilled.has(COPY), false, 'no longer only in memory');
+  assert.deepStrictEqual(JSON.parse(p.raw(KEY)), [{name: 'Row'}]);
+});
+
+test('BL-252 sabotage: counting a spilled copy as kept lets the second save overwrite the damaged list', async assert => {
+  const site = " && !(typeof storageHealth !== 'undefined' && storageHealth.spilled.has(copyKey))";
+  if(SRC.split(site).length !== 2) throw new Error('anchor: the spill check, once');
+  const p = page({stored: 'not json', failCopy: true, realSpill: true, src: SRC.replace(site, '')});
+  assert.strictEqual(await p.save([{name: 'Row'}]), false);
+  assert.strictEqual(await p.save([{name: 'Row'}]), true, 'broken: the second save goes through');
+  assert.notStrictEqual(p.raw(KEY), 'not json', 'broken: the damaged list is overwritten');
+  assert.strictEqual(p.raw(COPY), null, 'broken: and its copy is nowhere on disk');
 });
 
 test('sabotage: without the kept copy, the first save loses the damaged value', async assert => {

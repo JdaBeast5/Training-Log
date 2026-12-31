@@ -11388,7 +11388,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Change:** count the copy as kept only when it's in `localStorage` (read the raw namespaced key directly, or keep a "copy degraded" flag for the session and keep refusing until it's written to disk).
 - **Acceptance:** *(jsdom, `test-custom-ex-damaged.js`)* with the copy write degraded, a first and a second save both return false and leave the damaged list as it was; once storage has room, the save keeps the copy on disk and goes through.
 - **Stored data:** yes (§4a). Undo-safe: yes.
-- **Status:** ready.
+- **Status:** ready. — **built (v4.000, PR #680)**
 
 ### BL-253: Retrying a routine whose exercises couldn't be saved doesn't make a second routine (from ENG-23's review) — S — priority P3
 - **Why:** `createCustomProgram` writes and installs the program before saving each day's exercises. Since BL-236, it returns `{ok:false}` if one of those saves fails (storage full). `startRoutine` and the importer show the error and keep the sheet open with no key recorded, so trying again calls `createCustomProgram` under a new key, and a second routine appears beside the first one, which has empty days.
