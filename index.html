@@ -9019,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.003';
+const APP_VERSION = '4.004';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11896,6 +11896,9 @@ const WHATS_NEW = {
   ]},
   '4.003': { headline: 'The copied report says how far you\'ve got', points: [
     'App Health Check (Settings) has a "Use so far" line: your first set, how many sessions in all and in the last week, your last backup, and whether you use your own routine or imported history. It goes in Copy report too. It never names your program, exercises, weights or body data, and it stays on your phone until you send it.',
+  ]},
+  '4.004': { headline: 'The install hint says why', points: [
+    'On iPhone and iPad, the hint to add Platestep to your Home Screen now says why it\'s safer: Safari can clear a website\'s saved data if you don\'t visit it for a while, and the Home Screen app keeps its own.',
   ]},
 };
 
@@ -18847,7 +18850,7 @@ async function getInstallHintInsight(){
   if(runningInstalled() || !isAppleTouchDevice()) return null;
   if(!await getMilestone('has-logged-first-set')) return null;
   if(await getMilestone(INSTALL_HINT_DISMISSED_KEY)) return null;
-  return '<b>Install it:</b> Export My Data in your profile first, then Share → Add to Home Screen and import the file there. It keeps your log safer and opens full screen.'
+  return '<b>Install it:</b> Export My Data in your profile first, then Share → Add to Home Screen and import the file there. Safari can clear a website\'s saved data if you don\'t visit it for a while; the Home Screen app keeps its own, and opens full screen.' // v4.004 (BL-248): why it's safer
     + '<span class="year-recap-actions"><button type="button" class="year-recap-btn" data-backup-export>Export now</button><button type="button" class="year-recap-btn" data-install-hint-hide>Hide</button></span>';
 }
 
