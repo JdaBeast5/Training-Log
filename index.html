@@ -9019,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.002';
+const APP_VERSION = '4.003';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11893,6 +11893,9 @@ const WHATS_NEW = {
   ]},
   '4.002': { headline: 'Seven clinical programs are coming soon', points: [
     'Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two bariatric programs are waiting for a second clinician\'s review, so they show as "coming soon" in Medically Modified. If you\'re already on one, you keep it, and Prenatal still leads on to Postpartum, and Early Recovery to Rebuilding Phase.',
+  ]},
+  '4.003': { headline: 'The copied report says how far you\'ve got', points: [
+    'App Health Check (Settings) has a "Use so far" line: your first set, how many sessions in all and in the last week, your last backup, and whether you use your own routine or imported history. It goes in Copy report too. It never names your program, exercises, weights or body data, and it stays on your phone until you send it.',
   ]},
 };
 
@@ -62876,6 +62879,32 @@ async function checkFirstMonth(){
   return describeFirstMonth(days, last, getTodayKey());
 }
 
+// v4.003 (BL-247): how far a tester has got, for the copied report and its row: the first set,
+// sessions in all and in the last 7 days, the last backup, own routine or built-in, and imported
+// history. Sessions are the workout-time:<date> records, as First month counts them (written only
+// when a set is logged live; activity-dates also holds rest days and is pruned). Never a program
+// name, exercise, weight, body data or profile name: a program's name can reveal a condition.
+function describeUseSoFar(days, lastBackupKey, todayKey, ownRoutine, imported){
+  days = [...new Set((Array.isArray(days) ? days : []).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)))].sort();
+  const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', {day:'numeric', month:'short', year:'numeric'});
+  const weekStart = todayKey ? dateKeyMinusDays(todayKey, 6) : null;
+  const parts = days.length
+    ? [`first set ${day(days[0])}`, `${days.length} session${days.length===1?'':'s'}`, `${weekStart ? days.filter(d => d >= weekStart && d <= todayKey).length : 0} in the last 7 days`]
+    : ['no sets logged yet'];
+  parts.push(`last backup ${lastBackupKey && /^\d{4}-\d{2}-\d{2}$/.test(lastBackupKey) ? day(lastBackupKey) : 'never'}`);
+  parts.push(ownRoutine ? 'own routine' : 'built-in program');
+  parts.push(`imported history: ${imported ? 'yes' : 'no'}`);
+  return {ok:true, detail: parts.join(' · ')};
+}
+async function checkUseSoFar(){
+  let days = [], last = null, imported = false;
+  try{ const res = await window.storage.list('workout-time:'); if(res && res.keys) days = res.keys.map(k => k.slice('workout-time:'.length)); }catch(e){}
+  try{ const res = await window.storage.get('last-backup'); if(res && res.value) last = res.value; }catch(e){}
+  try{ const res = await window.storage.list(IMPORTED_PREFIX); imported = !!(res && res.keys && res.keys.length); }catch(e){}
+  const own = typeof activeProgram !== 'undefined' && typeof isCustomProgramKey === 'function' && isCustomProgramKey(activeProgram);
+  return describeUseSoFar(days, last, getTodayKey(), own, imported);
+}
+
 async function checkBackupAge(){
   let last = null;
   try{
@@ -63110,7 +63139,7 @@ function describeInstallMode(){
   if(typeof isAppleTouchDevice === 'function' && isAppleTouchDevice()) return {ok:true, warn:'Browser tab. The Home Screen icon keeps a separate log from this tab.'};
   return {ok:true, detail:'Browser tab'};
 }
-function diagReportText({build, sw, install, storage, backup, screen, errors, lastUpdate}){
+function diagReportText({build, sw, install, storage, backup, screen, errors, lastUpdate, useSoFar}){
   return [
     `${APP_NAME} report`,
     `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`,
@@ -63120,6 +63149,7 @@ function diagReportText({build, sw, install, storage, backup, screen, errors, la
     `Install mode: ${diagDetail(install || describeInstallMode())}`,
     `Storage: ${diagDetail(storage)}`, // v3.983 (BL-229): storage and the last backup, as their rows show them
     `Backup: ${diagDetail(backup)}`,
+    `Use so far: ${diagDetail(useSoFar) || 'n/a'}`, // v4.003 (BL-247)
     `Screen: ${diagDetail(screen)}`,
     ...recentErrorsReportLines(errors || (typeof readAppErrors === 'function' ? readAppErrors() : [])), // v3.984 (BL-228)
     `OS and browser: ${(window.navigator && window.navigator.userAgent) || 'n/a'}`,
@@ -63148,8 +63178,9 @@ async function runDiagnostics(){
   if(!el) return;
   el.innerHTML = '<div class="history-hint">Checking…</div>';
 
-  const [build, manifest, sw, storage, backup, firstMonth] = await Promise.all([
+  const [build, manifest, sw, storage, backup, firstMonth, useSoFar] = await Promise.all([
     checkBuildFreshness(), checkManifest(), checkServiceWorker(), checkStorageHealth(), checkBackupAge(), checkFirstMonth(),
+    typeof checkUseSoFar === 'function' ? checkUseSoFar() : null, // v4.003 (BL-247): one result, for its row and the copied report
   ]);
 
   let buildResult; // v3.972 (BL-219): one result, for its row and the copied report
@@ -63186,6 +63217,7 @@ async function runDiagnostics(){
     + diagRow('Manifest', manifest)
     + diagRow('Storage', storage)
     + diagRow('Backup', backup)
+    + (useSoFar ? diagRow('Use so far', useSoFar) : '') // v4.003 (BL-247)
     + diagRow('First month', firstMonth)
     + diagRow('Cold start', checkBootPerformance())
     + diagRow('Recent errors', describeRecentErrors(errors)) // v3.984 (BL-228)
@@ -63194,7 +63226,7 @@ async function runDiagnostics(){
     + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
   const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
   if(copyBtn) copyBtn.addEventListener('click', async ()=>{
-    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen, errors, lastUpdate}));
+    const ok = await copyText(diagReportText({build: buildResult, sw, install, storage, backup, screen, errors, lastUpdate, useSoFar}));
     copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
     setTimeout(()=>{ copyBtn.textContent = 'Copy report'; }, 2000);
   });
