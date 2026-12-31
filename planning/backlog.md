@@ -11256,7 +11256,11 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   The patch is kept in the builder's scratchpad for reference only.
 - **What it needs:** the marker this card names (`copiedFrom` on the f-slot entries the v18 copy makes), so the reset clears exactly its source. And a decision, since the history isn't stored: who should win in the one ambiguous place (builtins+j under a goal change), the focus row or the added row? That decision needs the coordinator, or the owner if it changes what a user sees.
 - **Also (BL-243's review, 2026-12-30):** a fourth case. `clearStaleAddedRowEntry` clears same-named position entries only from the *active* layout's program-row count up, while the v18 copy placed them using every day-count layout's own count. A 3.966 entry at a lower index (from a layout with fewer program rows) survives a Reset, and the fallback re-applies it after a switch to that layout. The `copiedFrom` marker fixes this too: clear exactly the copy's source.
-- **Status:** needs a design decision (above). Low priority.
+- **Owner's choice (2026-12-30): after Jan 5.** It is not built before the tester release. It uses the `copiedFrom` marker above.
+- **Status:** needs-owner (planned for the post-tester batch, `roadmap.md` → "Post-tester batch and the tester lane"; not build-ready until the owner answers). Low priority: the cases need a body-goal focus row and an added row with the same name, plus a goal change.
+- **Question for the owner:** after a goal change, one stored edit can sit at the place both rows share (builtins+j) and nothing records which row it was made for. Which row should keep it: **(a)** the body-goal focus row, or **(b)** the row you added yourself?
+- **Recommendation: (b), the added row.** That's BL-224's main case (an edit made before v3.967 on an added row, under a goal with no focus rows), which the v18 copy exists to protect. Criterion 2 then becomes a stated limit, kept as a test of today's behaviour: a focus-row removal made under an earlier goal can follow the added row. With `copiedFrom`, every entry written after the fix is unambiguous, so the limit only covers edits made before it.
+- **Once answered:** criteria 1, 3 and 4 (the marker-exact Reset, BL-224's cases, the lower-index entry), plus criterion 2 as (a) or (b) says. §4a's saved-data rules apply (the marker is a new field on f-slot entries; old entries without it read as now). Undo-safe: no (a new field on stored entries changes a stored shape, §4b), so the release that carries it says so and reminds the owner to export a backup.
 
 ### BL-231: The v18 copy holds its stamp when a custom-row or profile read fails (from BL-226's review) — S — **built (v3.987, PR #660)**
 - **Why:** in `copyAddedRowOverrides`, a failed read of `custom-ex:<program>:<day>` or of `user-profile` is swallowed, so the day counts as having no own rows (or no body goal). The copy can then place an added row at the wrong position and copy an own row's sets or removal onto `f-<slug>`. The stamp still moves to 18, so nothing retries. The ex-override read already calls `failed()`.
@@ -11720,3 +11724,134 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 
 ### Batch order 7: BL-212 (promoted in place)
 - BL-212, "A damaged profile list can be rebuilt from the profiles' own data", is the seventh item. Its card, now `ready` with a full spec, stays where it was under "Review fixes, 2026-12-24", so its ID and links don't move.
+
+## Post-tester batch: launch readiness (project manager, 2026-12-31, against release-next v3.997)
+
+**Why this batch.** Release 3 ships Fri 1 Jan and the tester release (release 4) Tue 5 Jan. Testers install Sat 9 – Sun 10 Jan, the soft launch runs Mon 11 Jan – Sun 7 Feb, the exit review is Mon 8 Feb, the freeze starts with the Fri 12 Feb release, and the public web launch is Wed 17 Feb (fallback Wed 24 Feb). Bundles go out Tuesday and Friday at most (`automation.md` §4b). These cards are what a tester is most likely to hit in week 1, measured against the soft launch's stop-ship list (`soft-launch.md` §4: "a backup that doesn't restore", "a crash or blank screen on the first run") and its ready-when counts ("80% logged a first set without help", "at least 5 testers exported a backup"). Slots and order are in `roadmap.md` → "Post-tester batch and the tester lane".
+
+**Rules for the whole batch.**
+- One item, one version, one PR, one test, stacked as in `automation.md` §4a. ENG-23 is test-only (no version bump), as BL-234 was.
+- Line numbers are from release-next v3.997. Re-grep every one before editing.
+- Nothing here is a medical or legal claim, costs money, or depends on anything outside the app, apart from BL-250 (O-9) and the two `needs-owner` cards.
+- **Stored data:** only BL-245 writes saved data differently (on a failed restore it writes back the values that were there). It is built under §4a's saved-data rules: the PR opens with "Changes saved data:", and its test loads data saved by v3.997 and checks it reads the same. No card adds a key, changes a shape or bumps `SCHEMA_VERSION`, so every release carrying only these cards is Undo-safe: yes.
+- **Tester cards outrank this batch** from Mon 11 Jan (`tester-intake.md` §5).
+- **Not picked, and why:** BL-211 (settled rule), UX-141c (needs a render), BL-192b and BL-195b (need the auditor's wording), BL-168 (owner "Later"), ENG-5 and ENG-9 to ENG-16 (not picked, 2026-12-22); a pre-migration copy kept on the device (it doubles storage on a full phone, and no migration is planned before launch); telemetry of any kind (the privacy promise).
+
+### ENG-23: The robot walk-through takes the quick-start path a tester takes — S (test only) — priority P1, batch order 1
+- **Why:** `test-walkthrough.js` (ENG-20) creates a profile and then picks Strength & Size from Settings' program menu (its step 2). Testers don't: a new profile on a fresh device gets the quick start (`maybeStartQuickStart`, index.html:13590; `finishQuickStart`, 13567, which reloads into the chosen program). Nothing runs that path end to end before a release, yet a blank screen there is stop-ship 2 and "logged a first set without help" is the exit review's first count.
+- **Change:** a second walk in the same suite, on the phone viewport: fresh device → create a profile → answer the three quick-start questions (first option each) → Start → Today → log one set from the cover → the onboarding card's "Log your first set" row shows done. It counts the robot's taps from "Create" to the logged set and pins that number.
+- **Acceptance criteria:**
+  1. After Start, Today renders the quick start's program (the program `quickStartProgram` returns for those answers), with no uncaught page error or console error.
+  2. One set logged from the cover appears in History and sets `has-logged-first-set`.
+  3. The tap count from Create to the logged set equals the pinned number (measured when built and written in the test). A change that adds a required tap fails it.
+- **Test plan:** extend `test-walkthrough.js`. Sabotage: make `finishQuickStart` skip `saveActiveProgram()` (criterion 1 fails), and add a confirm step before Start (criterion 3 fails).
+- **Files:** `test-walkthrough.js`.
+- **Risk:** walk time. ENG-17 made the Chromium suites wait on real states; this walk must wait the same way (no fixed delays). Guarded by `check.sh` itself.
+- **Stored data:** none.
+- **Status:** ready.
+
+### BL-245: A restore that fails part-way puts back what was there — S–M — priority P1, batch order 2
+- **Why:** the import handler (index.html:47335) deletes every key of the profile and every photo *before* it writes the backup's keys. When a write fails (the storage-full path, `res.degraded`, or a throw), the status says "Restored n items, but m couldn't be saved… restore this backup again", and the profile's own data is already gone. The confirm says it "can't be undone", but a failed restore isn't what the user agreed to. That's stop-ship 1 ("a backup that doesn't restore") turning into a lost log. Testers restore on the install weekend (`release-device-pass.md` I-12) and again in week 4's backup check (`soft-launch.md` §4).
+- **Change:**
+  1. Before clearing, read the profile's current entries (`window.storage.list('')` and `get`, API keys skipped as now) into memory.
+  2. Clear and write as now.
+  3. If any write fails: delete the keys this restore wrote, write the saved entries back, and say "Nothing was changed: this device's storage is full (or: n items couldn't be saved). Your log is as it was." No reload. The storage banner stays as now.
+  4. Photos move after the data step succeeds: put the backup's photos first (a put with the same id replaces it), then delete only the old photos whose ids aren't in the backup. A failed photo put keeps today's warning and deletes no old photo.
+- **Acceptance criteria:**
+  1. With a stub `window.storage.set` that returns `{degraded:true}` from the 3rd write, every key the profile had before has its old value afterwards, no key from the file that the profile didn't have is left, and the status starts "Nothing was changed".
+  2. The same with a `set` that throws.
+  3. A restore with no failure ends exactly as today: the file's keys only, `last-backup` from the file's `exportedAt`, then the reload.
+  4. A photo whose id is in the backup is replaced, not deleted; an old photo not in the backup is deleted only after every data write succeeded.
+  5. **Old data:** a profile saved by v3.997 (fixture keys from the current release) reads the same after a failed restore (`get` on every key equals the fixture).
+- **Test plan:** extend `test-import-backup-full-replace.js` (the real handler in jsdom, storage and photo store stubbed at their boundary). Sabotage: remove the write-back and criteria 1, 2 and 5 fail.
+- **Files:** `index.html`, `sw.js` (version), the test.
+- **Risk:** the full-replace rule (v3.857 ENG-1 and the stale-key clear) must hold on success: `test-import-backup-full-replace.js` and `test-backup-excludes-keys.js` guard it. Memory: a profile is a few MB of strings at most (localStorage's own cap), so the copy fits.
+- **Stored data:** yes, only on failure, and only values that were already there: §4a. The PR opens with "Changes saved data: a restore that fails part-way now writes back what was on the device." Undo-safe: yes.
+- **Status:** ready.
+
+### BL-246: The restore question says what you would lose — S — priority P1, batch order 3
+- **Why:** the restore confirm (index.html:47377) gives the file's item count and export date, and warns that it replaces everything. It doesn't say whether the device holds sessions the file doesn't. A tester who picks last week's file over this week's log loses a week, and stop-ship 1 counts "a silently changed log". `verifyBackupFile` (index.html:62341) already counts a file's sessions by date, so the numbers exist.
+- **Change:** the confirm reads the file through `verifyBackupFile` (one parse, not a second counter) and adds one line: "This file has N sessions, the newest on <date>. This device has M; K of them are newer than anything in the file and will be replaced." When K is 0: "Nothing on this device is newer than this file." A file from a newer schema takes `verifyBackupFile`'s warning text in place of today's schema note.
+- **Acceptance criteria:**
+  1. Device sessions on 2 Jan and 9 Jan, a file whose newest session is 2 Jan: the confirm (stubbed `window.confirm`, message captured) names 1 newer session.
+  2. A file newer than every device session: the "Nothing on this device is newer" line.
+  3. A file with a higher `schemaVersion`: the newer-version warning, the same words Check a backup shows.
+  4. Cancel still says "Nothing was changed." and writes nothing.
+- **Test plan:** extend `test-import-backup-full-replace.js` (or a new `test-import-confirm-loss.js`) with the real handler and `verifyBackupFile`. Sabotage: drop the line and criteria 1–2 fail.
+- **Files:** `index.html`, `sw.js` (version), the test.
+- **Risk:** copy pins on the confirm text: grep the suites for "REPLACES everything" before building.
+- **Stored data:** none.
+- **Status:** ready (after BL-245, same handler).
+
+### BL-247: The copied report says how far the tester has got — S — priority P2, batch order 4
+- **Why:** the exit review's counts (started, logged a first set unaided, still logging in week 4, exported a backup) are "tallied by hand from the replies" (`soft-launch.md` §2.3), with no analytics by design. The copied report (`diagReportText`, index.html:62884) already goes from the tester to the owner only when the tester sends it. One line in it makes those counts checkable instead of remembered, and helps triage ("first set on 10 Jan, 6 sessions").
+- **Change:** a "Use so far" line in `diagReportText` and a matching App Health Check row: first logged set date (from `activity-dates`), total sessions, sessions in the last 7 days, the last backup date (as the Backup row has it), "own routine" or "built-in program", and "imported history: yes/no" (any `imported:` key, `IMPORTED_PREFIX`). Never a program name, exercise, weight, body data or profile name: a program's name can reveal a health condition (Medically Modified).
+- **Acceptance criteria:**
+  1. With `activity-dates` of 10, 12 and 14 Jan and a clock of 15 Jan, the line reads first set 10 Jan, 3 sessions, 3 in the last 7 days.
+  2. A fresh profile reads "no sets logged yet".
+  3. With a medical program active, the report contains no program or style name (assert against every `MEDICAL_STYLES` label).
+  4. The rest of the report is unchanged (the BL-219, BL-227, BL-228 and BL-229 lines in order).
+- **Test plan:** extend `test-diag-copy-report.js` (real `diagReportText` and the row renderer). Sabotage: put the program name in and criterion 3 fails.
+- **Files:** `index.html`, `sw.js` (version), the test.
+- **Risk:** the report's line order is pinned by `test-diag-copy-report.js`, `test-diag-last-update.js` and `test-diag-recent-errors.js`; the new line goes after "Backup:".
+- **Stored data:** none (reads only).
+- **Status:** ready. Wanted before the first Sunday check-in, Sun 17 Jan.
+
+### BL-248: The install hint says why the Home Screen copy is safer — XS — priority P2, batch order 5
+- **Why:** the hint (`getInstallHintInsight`, index.html:18820) says installing "keeps your log safer" without saying why, so a tester has no reason to do the export–add–import dance on the install weekend. WebKit's tracking prevention can delete a website's script-written storage after a stretch of Safari use without a visit, and Home Screen web apps keep their own storage and their own count (secondhand: WebKit Bugzilla [237350](https://bugs.webkit.org/show_bug.cgi?id=237350) and [211775](https://bugs.webkit.org/show_bug.cgi?id=211775), [The Register, 2020](https://www.theregister.com/2020/03/26/apple_relax_were_not_totally/); WebKit's own post was not retrieved, so the copy names no day count).
+- **Change:** the hint's last sentence becomes "Safari can clear a website's saved data if you don't visit it for a while; the Home Screen app keeps its own, and opens full screen." UX-147's browser-tab row is unchanged.
+- **Acceptance criteria:**
+  1. On an Apple touch device, not installed, after a first set: the hint contains "Safari can clear a website's saved data" and still has Export now and Hide.
+  2. Installed, or not an Apple touch device: no hint, as now.
+- **Test plan:** extend `test-install-hint.js`. Sabotage: the old sentence fails criterion 1.
+- **Files:** `index.html`, `sw.js` (version), the test.
+- **Risk:** `test-concise-copy.js` and `test-install-hint.js` pin this copy; re-pin in the same PR (a count moved by the item's own change, §4a).
+- **Stored data:** none.
+- **Status:** ready.
+
+### UX-149: The first-steps card asks for a first backup — S — priority P2, batch order 6
+- **Why:** the onboarding card (`renderOnboardingCard`, index.html:46789) lists "Set up your profile", "Log your first set" and "Log your first meal". The soft launch needs at least 5 testers to export a backup (`soft-launch.md` §4), and the first backup reminder waits 3 sessions (`BACKUP_NUDGE_FIRST`, index.html:18745). A first-week tester who only lifts sees a checklist about food and nothing about the one thing that protects the log.
+- **Change:** a fourth row, "Save a backup", done when `last-backup` is set, with an Export now button that calls `startBackupExport()` (BL-226's one path). The row shows only once "Log your first set" is done, so a brand-new profile still sees three rows.
+- **Acceptance criteria:**
+  1. Before a first set: three rows, as now.
+  2. After a first set with no `last-backup`: four rows, the fourth not done, with an Export now button that clicks `#exportDataBtn` (counted with a stub).
+  3. With `last-backup` set and every other step done, the card hides as today.
+  4. "Hide this" still hides it for good (`onboarding-dismissed`).
+- **Test plan:** extend `test-first-launch.js` (the real `renderOnboardingCard`). Sabotage: drop the row and criterion 2 fails.
+- **Files:** `index.html`, `sw.js` (version), the test.
+- **Risk:** `test-first-launch.js` and `test-today-then.js` pin the rows. A lifter who never logs food still sees the card until Hide; dropping the meal row is the owner's option below, not built.
+- **Owner option (not built):** replace "Log your first meal" with this row instead of adding it. Recommendation: keep the meal row until after launch; food is the app's second lane.
+- **Stored data:** none (reads `last-backup`).
+- **Status:** ready.
+
+### BL-249: On an iPhone, the tone settings say the silent switch mutes them — XS — priority P3, batch order 7
+- **Why:** `playCue` (index.html:41935) makes the rest-end and interval tones with Web Audio. On iOS, Web Audio follows the ring/silent switch by default (the audio session is "ambient"), per a WebKit engineer in [WebKit bug 237322](https://auto-bugs.webkit.org/show_bug.cgi?id=237322) and [bug 251532](https://bugs.webkit.org/show_bug.cgi?id=251532). The soft launch's rounds check asks for "the tones worked on an iPhone with the switch both ways" (`soft-launch.md` §4), and the tester-intake example (§3) is exactly this report. Nothing in the app says so.
+- **Change:** on an Apple touch device, an interval group's ready line (`round-group-ready`, index.html:38656) ends with "The silent switch mutes the tones.", and Settings' rest-notification note (`#settingsNotifyNote`, index.html:8608) says the same. Elsewhere, nothing changes.
+- **Acceptance criteria:**
+  1. `isAppleTouchDevice()` true: an interval group's ready line contains "silent switch".
+  2. False: it doesn't.
+  3. Tones still play exactly as before (`playCue` call count unchanged in `test-interval-countdown.js`).
+- **Test plan:** extend `test-interval-countdown.js`. Sabotage: drop the device check and criterion 2 fails.
+- **Files:** `index.html`, `sw.js` (version), the test.
+- **Risk:** low; copy pins in `test-concise-copy.js`.
+- **Owner option (not built):** set `navigator.audioSession.type = 'playback'` during an interval countdown so tones sound on silent. It can stop the user's own music (playback sessions don't mix), and the WebKit reports show gaps when backgrounded. Recommendation: not before launch.
+- **Stored data:** none.
+- **Status:** ready.
+
+### BL-250: Email this report (tester intake, option B) — S — priority P2
+- **Why:** tester-intake §4 option B. Copy report (BL-219) needs the tester to paste the text somewhere; a mailto with the version in the subject is one tap.
+- **Change:** an "Email this report" button beside Copy report: `mailto:support@platestep.com` with subject "<APP_NAME> report v<APP_VERSION>" and the same `diagReportText` body (URL-encoded). It sends nothing itself.
+- **Acceptance criteria:** the button's `href` decodes to exactly `diagReportText()`'s text and that subject; the address appears once, as a constant.
+- **Test plan:** extend `test-diag-copy-report.js`. Sabotage: a different body fails it.
+- **Files:** `index.html`, `sw.js` (version), the test.
+- **Stored data:** none.
+- **Status:** blocked (O-9: support@ must work and be checked first; it prints an address in the app).
+
+### BL-251: Coach reads more frames from a longer clip (the owner's option from BL-239) — S
+- **Why:** `extractVideoFrames(file, 8, …)` takes 8 stills across a clip of up to 40 s (BL-238's cap). A long set gets one frame every 5 s, which can miss a rep.
+- **Change, if approved:** 8 frames up to 20 s, then one more per 2.5 s, at most 16. Frame size stays 640 px (`VIDEO_FRAME_MAX_DIM`).
+- **Cost:** about 8 more images per long review, on the user's own API key (BYO key). Roughly double the image input for a 40 s clip; not priced here.
+- **Acceptance criteria (if approved):** a 15 s clip asks for 8 frames, a 40 s clip for 16; the request carries that many images (stubbed fetch); BL-237's `wholeAnswer` budget still holds.
+- **Test plan:** extend `test-coach-video-limits.js`.
+- **Stored data:** none.
+- **Status:** needs-owner. **Question:** scale Coach's frame count to clip length (up to 16 frames, more API cost per review on the user's key)? **Recommendation:** not during the soft launch; keep 8, and revisit if testers report missed reps.
