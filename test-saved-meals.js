@@ -48,7 +48,7 @@ function page(stored = {}){
      window.api = {saveLogAsMeal, loadSavedMeals, addSavedMealToLog, deleteSavedMeal, buildSavedMealBtn,
        savedMealHidden, hide: list => { __hide = list; },
        getLog: () => todaysFoodLog, setLog: l => { todaysFoodLog = l; }, meals: () => savedMeals};`,
-    EXPORT, IMPORT].join('\n\n');
+    EXPORT, extractFunction(src, 'exLogSessionDates'), extractFunction(src, 'verifyBackupFile') /* v4.001 (BL-246) */, IMPORT].join('\n\n');
   w.document.body.appendChild(el);
   return w;
 }

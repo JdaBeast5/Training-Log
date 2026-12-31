@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.000';
+const APP_VERSION = '4.001';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11886,6 +11886,9 @@ const WHATS_NEW = {
   ]},
   '4.000': { headline: 'A damaged exercise list stays safe on a full device', points: [
     'If a day\'s exercise list was damaged and this device\'s storage is full, saving over it now keeps waiting until a copy of the damaged list is really saved, even if you try again.',
+  ]},
+  '4.001': { headline: 'The restore question says what you would lose', points: [
+    'Before restoring a backup, the question now says how many sessions the file has and its newest date, and how many sessions on this device are newer than anything in it, so an old file can\'t quietly replace this week\'s training.',
   ]},
 };
 
@@ -47353,9 +47356,9 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   statusEl.classList.remove('warn'); // v3.907 (BL-172): set again on a failure below
   statusEl.textContent = 'Reading backup file…';
 
-  let parsed;
+  let parsed, text;
   try{
-    const text = await file.text();
+    text = await file.text();
     parsed = JSON.parse(text);
   }catch(err){
     statusEl.classList.add('warn');
@@ -47383,13 +47386,43 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   // it's exactly the kind of thing worth surfacing before overwriting
   // everything currently on this device — better to ask than to silently
   // restore data shaped for a different version of the app.
-  const schemaNote = (parsed.schemaVersion !== undefined && parsed.schemaVersion !== SCHEMA_VERSION)
+  // v4.001 (BL-246): the file is read through Check a backup's own reader. A file from a newer
+  // schema gets its warning, in the same words.
+  const report = verifyBackupFile(text);
+  const newerWarning = report.ok ? report.warnings.find(w=> /from a NEWER version of the app/.test(w)) : null;
+  const schemaNote = newerWarning ? `\n\n${newerWarning}`
+    : (parsed.schemaVersion !== undefined && parsed.schemaVersion !== SCHEMA_VERSION)
     ? `\n\nNote: this backup is from schema v${parsed.schemaVersion}, and this app is on v${SCHEMA_VERSION}. It'll likely still work, but double-check your data afterward.`
     : '';
+  // v4.001 (BL-246): what this device holds that the file doesn't. Sessions are counted as Check
+  // a backup counts them (the dates in ex: logs). A device session is lost if the file doesn't
+  // hold every one of its entries: a later date, a missing date, or more sets on the same day.
+  let lossNote = '';
+  if(report.ok){
+    try{
+      const res = await window.storage.list('ex:');
+      const deviceEntries = [];
+      for(const key of (res && res.keys) || []){
+        try{ const r = await window.storage.get(key); if(r && r.value != null) deviceEntries.push([key, r.value]); }catch(e){}
+      }
+      const device = exLogSessionDates(deviceEntries);
+      const inFile = exLogSessionDates(Object.entries(parsed.data).filter(([k])=> k.startsWith('ex:'))).byDate;
+      const deviceDates = [...device.dates];
+      const newest = report.newestSession;
+      const newer = deviceDates.filter(d=> [...device.byDate.get(d)].some(x=> !(inFile.get(d) && inFile.get(d).has(x)))).length;
+      const day = d => new Date(d + 'T00:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+      const filePart = report.sessionCount
+        ? `This file has ${report.sessionCount} session${report.sessionCount===1?'':'s'}, the newest on ${day(newest)}.`
+        : 'This file has no sessions.';
+      lossNote = `\n\n${filePart} This device has ${deviceDates.length}` + (newer
+        ? `; ${newer} of them ${newer===1?'has':'have'} training the file doesn't and will be replaced.`
+        : '. Nothing on this device is newer than this file.');
+    }catch(e){}
+  }
   const profileNote = parsed.profileName ? ` for "${parsed.profileName}"` : '';
   const confirmed = confirm(
     `Restore backup${profileNote} (${keyCount} item${keyCount===1?'':'s'}, exported ${parsed.exportedAt ? new Date(parsed.exportedAt).toLocaleDateString() : 'unknown date'})?\n\n`+
-    `This REPLACES everything currently stored on this device for this profile — training log, nutrition, measurements, everything. This can't be undone. Saved API keys on this device are kept; any keys in the file are ignored.${schemaNote}`
+    `This REPLACES everything currently stored on this device for this profile — training log, nutrition, measurements, everything. This can't be undone. Saved API keys on this device are kept; any keys in the file are ignored.${lossNote}${schemaNote}`
   );
   if(!confirmed){ statusEl.textContent = 'Nothing was changed.'; return; } // v3.879 (QA-6): not "Reading backup file…" forever
 
@@ -62463,6 +62496,26 @@ async function checkServiceWorker(){
 // unverified backup is a verification step that can damage the thing it was
 // asked to check, or that moves the reminder date and suppresses the nudge to
 // take a real backup.
+// v4.001 (BL-246): the session dates in a set of ex: logs ([key, raw JSON] pairs), shared by
+// Check a backup and the restore question so a file and this device are counted the same way.
+// byDate holds each date's entries as "key|entry" text, so the restore question can tell a
+// session the file holds exactly from one it lacks or holds only part of (review: a session
+// logged later on the day a backup was taken).
+function exLogSessionDates(entries){
+  const dates = new Set(), unreadable = [], byDate = new Map();
+  for(const [k, raw] of entries){
+    try{
+      const log = JSON.parse(raw);
+      if(Array.isArray(log)) log.forEach(e=>{
+        if(!(e && typeof e.date === 'string')) return;
+        dates.add(e.date);
+        if(!byDate.has(e.date)) byDate.set(e.date, new Set());
+        byDate.get(e.date).add(k + '|' + JSON.stringify(e));
+      });
+    }catch(e){ unreadable.push(k); }
+  }
+  return {dates, unreadable, byDate};
+}
 function verifyBackupFile(text){
   const warnings = [];
   let parsed;
@@ -62484,13 +62537,8 @@ function verifyBackupFile(text){
 
   // Sessions, not keys, is the number that means something to a person: "412
   // items" is unreadable, "94 logged sessions" is checkable against memory.
-  const dates = new Set();
-  exKeys.forEach(k=>{
-    try{
-      const log = JSON.parse(parsed.data[k]);
-      if(Array.isArray(log)) log.forEach(e=>{ if(e && e.date) dates.add(e.date); });
-    }catch(e){ warnings.push('One exercise log could not be read: ' + k); }
-  });
+  const {dates, unreadable} = exLogSessionDates(exKeys.map(k=> [k, parsed.data[k]]));
+  unreadable.forEach(k=> warnings.push('One exercise log could not be read: ' + k));
 
   if(keys.length === 0) warnings.push('The data section is empty — this backup contains nothing to restore.');
   if(exKeys.length === 0) warnings.push('No exercise logs in this file. Weight, food and settings may still be here, but no training history is.');
@@ -62507,6 +62555,7 @@ function verifyBackupFile(text){
     keyCount: keys.length,
     exerciseLogCount: exKeys.length,
     sessionCount: dates.size,
+    newestSession: dates.size ? [...dates].sort().pop() : null, // v4.001 (BL-246)
     photoCount,
     warnings,
   };

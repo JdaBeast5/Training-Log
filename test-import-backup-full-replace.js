@@ -56,7 +56,8 @@ function baseGlobals(seedStore, seedPhotoIds){
     async function photoDelete(id){ __deletedPhotoIds.push(id); }
     async function photoPut(id, blob){ __putPhotos[id] = blob; }
     function dataUrlToBlob(url){ return {url}; }
-    function confirm(msg){ __confirmMsg = msg; return true; }
+    var __confirmAnswer = true; /* v4.001 (BL-246): a test can cancel */
+    function confirm(msg){ __confirmMsg = msg; return __confirmAnswer; }
     var __confirmMsg = null;
     function setTimeout(fn){ fn(); }
     var SCHEMA_VERSION = 7;
@@ -67,6 +68,7 @@ function baseGlobals(seedStore, seedPhotoIds){
     var document = { getElementById: (id)=> __statusEl };
 
     ${extractFunction(src, 'isApiKeyStorageKey')}
+    ${extractFunction(src, 'exLogSessionDates')} ${extractFunction(src, 'verifyBackupFile')} /* v4.001 (BL-246): the restore question reads the file through it */
 
     async function runImportHandler(e){
       ${HANDLER_BODY}
@@ -256,6 +258,72 @@ test('BL-245 review: a list that fails stops before anything is written (no copy
   assert.match(r.status, /^Nothing was changed: this device's data couldn't be read/);
   assert.deepStrictEqual(r.deleted, []);
   assert.strictEqual(r.reloaded, false);
+});
+
+// v4.001 (BL-246): the restore question says what you would lose.
+async function askOnly(seed, backup, {cancel = false, src2 = null} = {}){
+  const body = src2 ? src2.slice(src2.indexOf(HANDLER_START) + HANDLER_START.length, src2.indexOf('\n});', src2.indexOf(HANDLER_START) + HANDLER_START.length)) : null;
+  const [r] = await runSandboxAsync([], `
+    ${baseGlobals(seed, []).replace(HANDLER_BODY, body || HANDLER_BODY)}
+    __confirmAnswer = ${!cancel};
+    var __fakeFile = { text: async ()=> ${JSON.stringify(JSON.stringify(backup))} };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push({msg: __confirmMsg, store: __store, status: __statusEl.textContent, reloaded: __reloaded});`);
+  return r;
+}
+const EX = 'ex:strength:d1:0';
+const DEVICE = {[EX]: JSON.stringify([{date: '2027-01-02', sets: []}, {date: '2027-01-09', sets: []}]), 'weight-log': '[]'};
+const fileWith = (dates, extra = {}) => ({schemaVersion: 7, exportedAt: '2027-01-03T00:00:00.000Z', data: {[EX]: JSON.stringify(dates.map(date => ({date, sets: []}))), 'weight-log': '[]'}, ...extra});
+
+test('BL-246 1: device sessions on 2 and 9 Jan, a file whose newest is 2 Jan: the question names 1 newer session', async (assert)=>{
+  const r = await askOnly(DEVICE, fileWith(['2026-12-28', '2027-01-02']));
+  assert.match(r.msg, /This file has 2 sessions, the newest on Jan 2, 2027\. This device has 2; 1 of them has training the file doesn't and will be replaced\./, r.msg);
+  assert.match(r.msg, /This REPLACES everything/, 'today\'s warning stays');
+});
+
+test('BL-246 2: a file newer than every device session: "Nothing on this device is newer"', async (assert)=>{
+  const r = await askOnly(DEVICE, fileWith(['2027-01-02', '2027-01-09', '2027-01-12']));
+  assert.match(r.msg, /This file has 3 sessions, the newest on Jan 12, 2027\. This device has 2\. Nothing on this device is newer than this file\./, r.msg);
+  const none = await askOnly(DEVICE, fileWith([]));
+  assert.match(none.msg, /This file has no sessions\. This device has 2; 2 of them have training the file doesn't and will be replaced\./, none.msg);
+});
+
+test('BL-246 review: a session logged later on the day the backup was taken, and a missing day within the file\'s range, both count', async (assert)=>{
+  const device = {[EX]: JSON.stringify([{date: '2027-01-02', sets: [1]}, {date: '2027-01-05', sets: [1]}, {date: '2027-01-09', sets: [1]}, {date: '2027-01-09', sets: [2]}])};
+  const file = {schemaVersion: 7, exportedAt: '2027-01-09T08:00:00.000Z', data: {[EX]: JSON.stringify([{date: '2027-01-02', sets: [1]}, {date: '2027-01-09', sets: [1]}])}};
+  const r = await askOnly(device, file);
+  assert.match(r.msg, /This device has 3; 2 of them have training the file doesn't and will be replaced\./, r.msg);
+  const same = await askOnly(device, {...file, data: {[EX]: device[EX]}});
+  assert.match(same.msg, /This device has 3\. Nothing on this device is newer than this file\./, 'the same log: nothing lost');
+});
+
+test('BL-246 3: a file from a newer schema: the newer-version warning, in the words Check a backup shows', async (assert)=>{
+  const backup = fileWith(['2027-01-09'], {schemaVersion: 9});
+  const r = await askOnly(DEVICE, backup);
+  // The words Check a backup shows: the real verifyBackupFile run on the same file.
+  const [check] = await runSandboxAsync([], `var SCHEMA_VERSION = 7, APP_NAME = 'Platestep'; ${extractFunction(src, 'exLogSessionDates')} ${extractFunction(src, 'verifyBackupFile')}
+    __capture.push(verifyBackupFile(${JSON.stringify(JSON.stringify(backup))}).warnings.filter(w => /NEWER/.test(w)));`);
+  assert.strictEqual(check.length, 1, 'anchor: Check a backup warns');
+  assert.ok(r.msg.includes(check[0]), r.msg);
+  assert.doesNotMatch(r.msg, /It'll likely still work/, 'in place of today\'s schema note');
+  const older = await askOnly(DEVICE, fileWith(['2027-01-09'], {schemaVersion: 5}));
+  assert.match(older.msg, /this backup is from schema v5, and this app is on v7\. It'll likely still work/, 'an older schema keeps today\'s note');
+});
+
+test('BL-246 4: Cancel still says "Nothing was changed." and writes nothing', async (assert)=>{
+  const r = await askOnly(DEVICE, fileWith(['2027-01-02']), {cancel: true});
+  assert.ok(r.msg, 'anchor: the question was asked');
+  assert.strictEqual(r.status, 'Nothing was changed.');
+  assert.deepStrictEqual(r.store, DEVICE);
+  assert.strictEqual(r.reloaded, false);
+});
+
+test('BL-246 sabotage: without the line, criteria 1 and 2 fail', async (assert)=>{
+  const site = '${lossNote}';
+  if(src.split(site).length !== 2) throw new Error('anchor: the line goes in the question once');
+  const broken = src.replace(site, '');
+  const a = await askOnly(DEVICE, fileWith(['2027-01-02']), {src2: broken}), b = await askOnly(DEVICE, fileWith(['2027-01-12']), {src2: broken});
+  assert.doesNotMatch(a.msg, /training the file doesn't/); assert.doesNotMatch(b.msg, /Nothing on this device is newer/);
 });
 
 test('BL-245 sabotage: without the write-back, criteria 1, 2 and 5 fail', async (assert)=>{
