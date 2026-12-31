@@ -113,7 +113,7 @@ Voice as `marketing.md` §2.3: specific, short, a little dry, no exclamation mar
 > Want in? I'll send the link and a one-minute install guide on Friday. No pressure if the timing's bad.
 
 **Why it's worded this way:**
-- **The founding line** is the plan of record's grandfathering (`pitch.md`, hybrid C: "anyone who logs a set before Plus launches keeps every built-in program free, for good"). The week isn't promised, because O-14 hasn't picked the exact Plus day. The line says "planned for March", never a date.
+- **The founding line** is the plan of record's grandfathering (`pitch.md`, hybrid C: "anyone who logs a set before Plus launches keeps every built-in program free, for good"). The line says "planned for March", never a date. *(The Plus day is now Tue 30 Mar 2027, owner 2026-12-31 (O-14); the invite still names only the month.)*
 - **No price and no "limited time".** It's a thank-you, not a pitch.
 - **The founding price** on Plus's extras (BIZ-20) is in the guide's FAQ, not the invite.
 
