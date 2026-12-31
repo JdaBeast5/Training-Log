@@ -47403,15 +47403,19 @@ document.getElementById('importDataInput').addEventListener('change', async (e)=
   try{ beforePhotos = (await getPhotoIndex()) || []; }catch(e){}
   const before = [];
   let existingKeys = [];
-  try{ const existingRes = await window.storage.list(''); existingKeys = (existingRes && existingRes.keys) || []; }catch(e){}
+  const cantKeepCopy = () => {
+    statusEl.classList.add('warn');
+    statusEl.textContent = 'Nothing was changed: this device\'s data couldn\'t be read to keep a copy first. Try again.';
+  };
+  // review: a list that fails stops too. With no copy, a failed write would delete what the
+  // file wrote over the device's own entries and have nothing to put back.
+  try{ const existingRes = await window.storage.list(''); existingKeys = (existingRes && existingRes.keys) || []; }catch(e){ cantKeepCopy(); return; }
   for(const key of existingKeys){
     if(isApiKeyStorageKey(key)) continue; // v3.520 (BL-68): keys stay on the device
     try{ const res = await window.storage.get(key); if(res && res.value != null) before.push([key, res.value]); }
     catch(err){
       if(err && err.message === 'not found') continue;
-      statusEl.classList.add('warn');
-      statusEl.textContent = 'Nothing was changed: this device\'s data couldn\'t be read to keep a copy first. Try again.';
-      return;
+      cantKeepCopy(); return;
     }
   }
   for(const [key] of before){
