@@ -2356,3 +2356,4 @@ This covers what the builder's per-version addenda (43–53) don't: how the proj
 - **v3.995 BL-243 (PR #670, on #669):** five more AI banners escaped (all seven now). Carded BL-244 (P2). Next: BL-236.
 - **v3.996 BL-236 (PR #671, on #670):** cleaned reads, a kept copy (custom-ex-damaged:<key>) before the first save, the save skipped when the copy or a read fails. Queue: BL-244 (P2), BL-230 (after Jan 5).
 - **v3.997 BL-244 (PR #672, on #671):** createNewUser guards the damaged copy (only stops when profiles were found). #671 got caller-wide failure reporting. Queue: BL-230 (after Jan 5). Nothing else ready from this batch.
+- **v3.998 UX-138d (PR #674, on release-next):** Progress's place kept across the lead's appear/hide, upright; reuses wirePostureContinuity's lines and restoreAcross. Device line for the release PR is no-regression.

@@ -9018,7 +9018,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.997';
+const APP_VERSION = '3.998';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11877,6 +11877,9 @@ const WHATS_NEW = {
   ]},
   '3.997': { headline: 'A new profile never replaces a damaged list without a copy', points: [
     'If the profile list on a device is damaged and storage is too full to keep a copy of it, creating a new profile now stops and says so, instead of saving over the damaged list.',
+  ]},
+  '3.998': { headline: 'Progress keeps your place on the Duo', points: [
+    'Upright on the Surface Duo, Progress keeps your place when its top chart appears or goes while you read, instead of jumping back to the top.',
   ]},
 };
 
@@ -20361,7 +20364,8 @@ function syncAnalysisPages(){
       if(!document.body.classList.contains('scroll-locked')){ if(typeof scrollAppToTop === 'function') scrollAppToTop('instant'); }
       else { try{ scrollLockY = 0; document.body.style.top = '0px'; }catch(e){} }
     }
-  }
+    if(syncAnalysisPages.restorePlace) syncAnalysisPages.restorePlace(view); // v3.998 (UX-138d): the place taken before the lead changed
+  } else if(syncAnalysisPages.dropPlace) syncAnalysisPages.dropPlace();
 }
 // Where Progress's cards, group headers and rows are: its bottom page while it is
 // two pages, else the view itself.
@@ -53269,6 +53273,7 @@ function syncScrollLock(){
     // asked to travel, they just closed a sheet.
     try{ window.scrollTo({top:scrollLockY, left:0, behavior:'instant'}); }
     catch(e){ window.scrollTo(0, scrollLockY); }
+    if(typeof syncAnalysisPages === 'function' && syncAnalysisPages.applyHeldPlace) syncAnalysisPages.applyHeldPlace(); // v3.998 (UX-138d): Progress's place, held under the sheet
   }
 }
 
@@ -53860,8 +53865,11 @@ function uprightPaged(){
   // Only your own scrolling counts (a touch, wheel or key just before, not the app's
   // scrollIntoView or resets), and only away from a page's top; a tap on a page at its
   // top never takes the place from the page you are reading.
-  let activePage = null, touching = false, lastGesture = -1e9;
-  const gesture = () => { lastGesture = performance.now(); };
+  let activePage = null, touching = false, lastGesture = -1e9, freeGestures = 0;
+  // v3.998 (UX-138d): freeGestures counts your gestures, leaving out those made while a sheet
+  // holds the page (the tap that closes Settings), which can't scroll it. A count, not a
+  // time: the clock is coarse, and a gesture in the same tick must still be told apart.
+  const gesture = () => { lastGesture = performance.now(); if(!document.body.classList.contains('scroll-locked')) freeGestures++; };
   document.addEventListener('touchstart', () => { touching = true; gesture(); }, {passive:true, capture:true});
   document.addEventListener('touchend', () => { touching = false; gesture(); }, {passive:true, capture:true});
   document.addEventListener('touchcancel', () => { touching = false; gesture(); }, {passive:true, capture:true});
@@ -53976,6 +53984,71 @@ function uprightPaged(){
     try{ scroller.scrollBy({top:by, left:0, behavior:'instant'}); }
     catch(e){ scroller.scrollBy(0, by); }
   }
+  // v3.998 (UX-138d): Progress turns one page into two (or back) when its lead appears or
+  // hides while you're on it, upright. The place (a dashboard card at the current line:
+  // the phone's reading line as one page, the bottom page's own line as two) is taken
+  // just before renderProgressLead writes the lead, and put back by syncAnalysisPages
+  // once the pages have changed, with restoreAcross; under a sheet, once it frees the
+  // page. A scroll of yours in between wins: nothing is moved. Exposed as function
+  // properties, as syncFoldAcross.fold is; no new observer.
+  let progressPlace = null, progressPlaceHeld = null;
+  function progressPlaceNow(){
+    const view = document.getElementById('analysisView'), lead = document.getElementById('progressLead');
+    if(!view || !lead || view.style.display === 'none') return null;
+    if(!document.body.classList.contains('fold-across') || (typeof isOpenPosture === 'function' && isOpenPosture())) return null;
+    const paged = view.classList.contains('posture-split');
+    const root = analysisCardsRoot(view);
+    const locked = document.body.classList.contains('scroll-locked');
+    const at = performance.now(), gestures = freeGestures;
+    const scrolled = paged ? root.scrollTop : (locked ? (-parseFloat(document.body.style.top) || 0) : window.scrollY);
+    if(scrolled <= 0) return {atTop:true, at, gestures};
+    const line = paged ? pageLine(root) : readingLine(view);
+    const cards = [...root.querySelectorAll(POSTURE_ANCHOR_SELECTOR)]
+      .filter(el => !lead.contains(el)).map(el => ({el, r:el.getBoundingClientRect()})).filter(c => c.r.height > 0);
+    if(!cards.length) return {atTop:true, at, gestures};
+    const crossing = cards.filter(c => c.r.top <= line && c.r.bottom > line);
+    const inner = crossing.filter(c => !crossing.some(d => d !== c && c.el.contains(d.el)));
+    if(inner.length) return {el:inner[0].el, offset:line - inner[0].r.top, at, gestures};
+    const first = cards.reduce((a, b) => (b.r.top < a.r.top ? b : a));
+    if(line < first.r.top) return {atTop:true, at, gestures}; // on the lead, or above the first card: the tab's top
+    // In the gap between two cards: the card below, as findPostureAnchor (review); past the last: the last.
+    const below = cards.filter(c => c.r.top > line).sort((a, b) => a.r.top - b.r.top)[0];
+    if(below) return {el:below.el, offset:line - below.r.top, at, gestures};
+    const above = cards.filter(c => c.r.top <= line).sort((a, b) => a.r.top - b.r.top).pop();
+    return above ? {el:above.el, offset:line - above.r.top, at, gestures} : {atTop:true, at, gestures};
+  }
+  function applyProgressPlace(place, view){
+    if(!place || freeGestures !== place.gestures) return; // your scroll since the capture wins (not a tap on a sheet)
+    if(!view || view.style.display === 'none') return;
+    if(!document.body.classList.contains('fold-across') || (typeof isOpenPosture === 'function' && isOpenPosture())) return; // turned since (review): the posture restore has it
+    if(place.atTop){
+      for(const p of view.querySelectorAll(':scope > .split-primary, :scope > .split-secondary')) p.scrollTop = 0;
+      if(typeof scrollAppToTop === 'function') scrollAppToTop('instant');
+      return;
+    }
+    restoreAcross({el:place.el, offset:place.offset}, view);
+    // Into the window, the jump rail may only stick once it has scrolled, which moves the
+    // reading line by the rail's height: measure again and settle (no move if already right).
+    restoreAcross({el:place.el, offset:place.offset}, view);
+  }
+  if(typeof syncAnalysisPages === 'function'){ // a page without Progress's pages (tests that load this alone) skips only this
+  syncAnalysisPages.capturePlace = () => { progressPlace = progressPlaceNow(); };
+  // Called when the pages have changed: put the place back now, or hold it for the unlock.
+  // Under one sheet the first place held stands: a second change there would only capture
+  // the zeroed page (review).
+  syncAnalysisPages.restorePlace = view => {
+    const place = progressPlace; progressPlace = null;
+    if(document.body.classList.contains('scroll-locked')){ if(place && !progressPlaceHeld) progressPlaceHeld = place; return; }
+    progressPlaceHeld = null;
+    if(place) applyProgressPlace(place, view);
+  };
+  syncAnalysisPages.dropPlace = () => { progressPlace = null; }; // the pages didn't change
+  syncAnalysisPages.applyHeldPlace = () => { // after a sheet frees the page (syncScrollLock)
+    const place = progressPlaceHeld; progressPlaceHeld = null;
+    if(place) applyProgressPlace(place, document.getElementById('analysisView'));
+  };
+  }
+
   // Settled positions only: after scrolling stops, and after a tap's
   // expand/collapse animation has had time to land.
   function scheduleCapture(delay){
@@ -63979,7 +64052,7 @@ async function renderProgressLead(){
   try{ corpus = await readExCorpus(); }catch(e){}
   const lifts = progressLeadLifts(corpus);
   const ledger = renderMuscleLedgerHtml(computeWeeklyMuscleSets(corpus, mondayOf(getTodayKey())));
-  if(!lifts.length && !ledger){ el.hidden = true; el.innerHTML = ''; if(typeof syncAnalysisPages === 'function') syncAnalysisPages(); return; } // v3.933 (UX-138b): one page again
+  if(!lifts.length && !ledger){ if(typeof syncAnalysisPages === 'function' && syncAnalysisPages.capturePlace) syncAnalysisPages.capturePlace(); el.hidden = true; el.innerHTML = ''; if(typeof syncAnalysisPages === 'function') syncAnalysisPages(); return; } // v3.933 (UX-138b): one page again; v3.998 (UX-138d): the place first
   if(!lifts.some(x => x.g.name === progressLeadLift)) progressLeadLift = lifts.length ? lifts[0].g.name : null;
   let answer = '';
   const sel = lifts.find(x => x.g.name === progressLeadLift);
@@ -64006,6 +64079,7 @@ async function renderProgressLead(){
       ${e1rmChartSvg(win.map(p => ({date: p.date, v: p.v})), ink)}
       ${rateLine || next ? `<p class="pl-next">${rateLine}${escapeHtml(next)}</p>` : ''}`;
   }
+  if(typeof syncAnalysisPages === 'function' && syncAnalysisPages.capturePlace) syncAnalysisPages.capturePlace(); // v3.998 (UX-138d): after the awaits, just before the lead is written
   el.innerHTML = (lifts.length ? `<div class="pl-lifts" role="group" aria-label="Lift">${lifts.map(x => `<button type="button" class="pl-lift" data-lift="${escapeHtml(x.g.name)}" aria-pressed="${x.g.name === progressLeadLift}">${escapeHtml(x.g.name)}</button>`).join('')}</div>` : '')
     + answer + ledger;
   el.hidden = false;
