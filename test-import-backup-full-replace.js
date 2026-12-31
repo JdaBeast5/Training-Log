@@ -245,6 +245,19 @@ test('BL-245: a read that fails (not "not found") stops before anything is clear
   assert.deepStrictEqual(r.deleted, []);
 });
 
+test('BL-245 review: a list that fails stops before anything is written (no copy, nothing to put back)', async (assert)=>{
+  const [r] = await runSandboxAsync([], `
+    ${baseGlobals(SEED, ['p-old'])}
+    window.storage.list = async () => { throw new Error('SecurityError'); };
+    var __fakeFile = { text: async ()=> ${JSON.stringify(JSON.stringify(BACKUP))} };
+    await runImportHandler({target:{files:[__fakeFile], value:''}});
+    __capture.push({store: __store, status: __statusEl.textContent, deleted: __deletedPhotoIds, reloaded: __reloaded});`);
+  assert.deepStrictEqual(r.store, SEED, 'nothing of the file written');
+  assert.match(r.status, /^Nothing was changed: this device's data couldn't be read/);
+  assert.deepStrictEqual(r.deleted, []);
+  assert.strictEqual(r.reloaded, false);
+});
+
 test('BL-245 sabotage: without the write-back, criteria 1, 2 and 5 fail', async (assert)=>{
   const site = "    for(const [key, value] of before){\n      try{ const res = await window.storage.set(key, value); if(res && res.degraded) notBack++; }catch(e){ notBack++; }\n    }\n";
   if(src.split(site).length !== 2) throw new Error('anchor: the write-back, once');
