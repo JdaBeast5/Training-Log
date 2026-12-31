@@ -244,7 +244,7 @@ Nothing public may still say "the whole app is free" at launch.
 9. **The soft launch starts Mon 21 Dec and runs three weeks, to Sun 10 Jan.** It replaces the 14 Dec start above. The tester guide and invite messages are ready, and the owner sends them. Testers' names stay off the repo.
 10. **support@ stays free forwarding** for now (unchanged from 3).
 11. **The parent LLC's name is "JdaBeast Ventures LLC"**, replacing Ironwright/Plumbstone in O-1 and O-2. The owner checks the name on Sunbiz himself, because Sunbiz blocks automated lookups. The trademark process starts after the LLC exists. **O-1 done (owner, 2026-12-13):** Sunbiz shows no entity named "JdaBeast" or "JdaBeast Ventures", and no fictitious name "Platestep". Next: O-2 (file the LLC), then O-3 (EIN).
-12. **The clinician's review:** the medical and Senior programs wait for the orthopedic clinician's sign-off, with **no BIZ-36 fallback**. The clinical fixes BL-129 to BL-137 ship first, then the review document is regenerated and sent. A second reviewer (a physician, plus a pelvic-health physiotherapist or OB) is sought for Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs. The clinicians' names stay off the repo.
+12. **The clinician's review:** the medical and Senior programs wait for the orthopedic clinician's sign-off, with **no BIZ-36 fallback**. The clinical fixes BL-129 to BL-137 ship first, then the review document is regenerated and sent. A second reviewer (a physician, plus a pelvic-health physiotherapist or OB) is sought for Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs. **Those seven are held until that reviewer signs off** (owner, 2026-12-31): new users see them as "coming soon", and anyone already on one keeps it (BL-254, before the Fri 12 Feb freeze). The clinicians' names stay off the repo.
 
 The costs come from the plan's sources. "Not costed" means the plan has no figure.
 
@@ -256,19 +256,19 @@ The costs come from the plan's sources. "Not costed" means the plan has no figur
 | ☐ | O-4 | **Fictitious name "Platestep"** under the LLC: newspaper notice, then the filing | about $50 (unverified) plus the notice | Dec–Jan | Selling as "Platestep" |
 | ☐ | O-5 | **Business bank account** in the LLC's name | usually free | 12 Dec | Stripe payouts |
 | ☐ | O-6 | **Stripe** in the LLC's name, plus the Founding Supporter Payment Link. **Record the URL and the BIZ-32 done-dates in BIZ-28** | 2.9% + 30¢ a sale (Stripe's US list price, unverified); Stripe Tax +0.5%, or a merchant of record at 5% + 50¢, before any non-US sale | 15 Dec | BIZ-28 (92a) |
-| ☐ | O-7a | **Generate the privacy page and general terms of use with a reputable template service** (for example Termly, iubenda or TermsFeed; prices unverified). Hand the output to the BM, who merges it with `launch-copy/privacy.md`'s host facts. Then book counsel's **flat-fee review, about 1–2 hours**, of the privacy page and the "What's free" copy | template plan plus a flat fee (not costed) | by about 4 Jan | BIZ-16, BIZ-18 |
+| ☐ | O-7a | **Generate the privacy page and general terms of use with a reputable template service** (for example Termly, iubenda or TermsFeed; prices unverified). Hand the output to the BM, who merges it with `launch-copy/privacy.md`'s host facts. Then book counsel's **flat-fee review, about 1–2 hours**, of the privacy page and the "What's free" copy (final, owner 2026-12-31) | template plan plus a flat fee (not costed) | **by Fri 5 Feb** (owner, 2026-12-31; was about 4 Jan) | BIZ-16, BIZ-18 |
 | ☐ | O-7 | **Terms of sale, refund policy and the supporter terms** ("refundable until Plus v1 ships"). Counsel reads them **before Plus charges in March 2027** (owner, 2026-11-30). See §6 for BIZ-28 | counsel's fee | before BIZ-28 merges | BIZ-28 |
 | ☐ | O-8 | **A CPA** on estimated tax; check whether your county needs a local business tax receipt | not costed | Jan | — |
-| ☐ | O-9b | **Sign up for Buttondown** (chosen 2026-11-30). **Check two things on sign-up:** that double opt-in is on, and the free-tier limits. Leave open and click tracking off, then record the form endpoint in BIZ-16. BIZ-16 and MKT-14 wait for the endpoint | free tier for small lists (unverified; check its pricing) | by about 14 Dec | BIZ-16, MKT-14 |
+| ☐ | O-9b | **Sign up for Buttondown** (chosen 2026-11-30). **Check two things on sign-up:** that double opt-in is on, and the free-tier limits. Leave open and click tracking off, then record the form endpoint in BIZ-16. BIZ-16 and MKT-14 wait for the endpoint | free tier for small lists (unverified; check its pricing) | **by Fri 29 Jan** (owner, 2026-12-31; was about 14 Dec) | BIZ-16, MKT-14 |
 | ☐ | O-9 | **The support@platestep.com mailbox,** working and checked. Apple organisation enrolment also needs a company-domain email **Decided 2026-12-06 (`soft-launch.md` §8.3): free registrar forwarding for the soft launch; decide on a paid mailbox that can reply as support@ before BIZ-16 merges.** | not costed (registrar forwarding is often free) | **before BIZ-16 merges** (the privacy page prints it) | BIZ-16, the stores, posts, free-membership requests (BIZ-31) |
 | ☐ | O-10 | **Social handles:** reserve `platestep` (or the closest) on Instagram, Threads, X, TikTok and YouTube, plus a Reddit account for the posts. `marketing.md` §2.1 says they're **not checked** yet **Decided 2026-12-06 (`soft-launch.md` §8.4): reserve them now, private and empty until the public-copy gate.** | free | **this week** (before any public mention) | Bios, posts, videos |
-| ☐ | O-11 | **Trademark:** re-run the USPTO knockout for PLATESTEP the week before launch (the 2026-11-08 knockout was clear). Decide whether to file intent-to-use in class 9 (and 41/42) **in the LLC's name** before the first launch post. Filing early fixes your priority date | USPTO fee per class; check the current fee schedule (unverified) | decide by about 8 Jan | — |
+| ☐ | O-11 | **Trademark:** re-run the USPTO knockout for PLATESTEP the week before launch (the 2026-11-08 knockout was clear). Decide whether to file intent-to-use in class 9 (and 41/42) **in the LLC's name** before the first launch post. Filing early fixes your priority date | USPTO fee per class; check the current fee schedule (unverified) | knockout in the week of Mon 8 Feb; **decide by Wed 10 Feb** (owner, 2026-12-31; was about 8 Jan) | — |
 | ☐ | O-12 | **Move the domain registrations** to a registrar account the LLC owns (`llc-naming.md` §5 step 10) | transfer fees vary | Jan | — |
 | ☐ | O-13 | **Forward platestep.app and platestep.com** with an HTTPS 301 to the app's current address. **Never as a Pages custom domain** (that would strand every log). Do it **after BIZ-18 merges**, then record it in BIZ-08 | free at most registrars | after slot 92 | BIZ-08 (93), the posts |
-| ☐ | O-14 | **The Plus month is March 2027** (owner, 2026-11-30); **the exact day is still to pick.** Record `PLUS_LAUNCH_DATE` in BIZ-33 (not before 2027-02-01). Announce it **at least 30 days ahead**: simplest is at launch, in What's New and on the landing page ("from March, new users get a 14-day trial; anyone who trained before keeps every program") | — | before launch day | BIZ-33, `{PLUS_MONTH}` in posts |
+| ☐ | O-14 | **The Plus day is Tue 30 Mar 2027** (owner, 2026-12-31; the month, March 2027, was set 2026-11-30). Why that day: 30 days' notice still holds if the launch falls back to Wed 24 Feb (Tue 23 Mar would be only 27 days after that). Plus v1 is the program library alone; coaching notes and other extras come later and aren't promised for Plus day. Free once Plus starts: Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified program and Senior Strength & Balance; the other 21 programs are in Plus. Record `PLUS_LAUNCH_DATE` in BIZ-33 (not before 2027-02-01). Announce it **at least 30 days ahead**: simplest is at launch, in What's New and on the landing page ("from March, new users get a free trial; anyone who trained before keeps every program"; the trial is thirty days since 2026-12-24) | — | before launch day (Wed 17 Feb) | BIZ-33, `{PLUS_MONTH}` in posts |
 | ☐ | O-15 | **D-U-N-S number** for the LLC. Only needed for organisation store accounts | free; takes days | before an org store account | Org Play or Apple |
 | ☐ | O-16 | **Google Play Console**, personal for now (D9(f)), moving to the LLC later. It needs 12 opted-in testers for 14 days (founding members). **Not needed for the web launch**; it comes when the Capacitor track is ready | $25 one-time | after the web launch | Play |
-| ☐ | O-17 | **Apple Developer Program.** **Not needed:** there's no iOS build (iPhone users run the PWA); the plan puts it in 2028 | $99 a year | — | — |
+| ☐ | O-17 | **Apple Developer Program.** Not needed for the web launch (iPhone users run the PWA). **iOS comes after Google Play, once the LLC exists, and is undated** (owner, 2026-12-31; it replaces the old "2028" line). Play production is no earlier than Tue 16 Mar | $99 a year | after Play and the LLC; not dated | iOS |
 | ☐ | O-18 | **Coaching insurance,** only if you open coaching (income plan S1, unanswered) | about $132–500 a year (`income-plan-2026-12.md` §2.3) | before the first client | Coaching |
 
 Also yours, already on the plan:
@@ -368,7 +368,7 @@ Why this date (the reasoning he approved):
 ## 6. Risks and open questions for you
 
 **Your answers (2026-11-30), as relayed: "1 yes, 2 yes, 3 working on it, 4 softer, 5 yes, 6 no wait"** (recorded in `pitch.md` → Owner's answers):
-- ☑ **The launch window:** yes. Tue 19 Jan 2027, with Platestep Plus in March 2027, announced on launch day. The exact Plus day is still to pick (O-14).
+- ☑ **The launch window:** yes. Tue 19 Jan 2027, with Platestep Plus in March 2027, announced on launch day. The exact Plus day is still to pick (O-14). *(Since decided: the public launch is Wed 17 Feb 2027 (owner, 2026-12-29) and the Plus day is Tue 30 Mar 2027 (owner, 2026-12-31).)*
 - ☑ **BIZ-35 ahead of the gate:** yes. It's at **72f1**, the next build after the bug batch. Nothing blocks it.
 - ◐ **The clinician and counsel:** "working on it". Since 2026-11-30 ("As you recommend") both reviews are slimmer, and neither can move 19 Jan: the clinician has a BIZ-36 fallback, and counsel is a flat-fee review. See §3.
 - ☑ **"Proven programs":** softer. The promise now opens "Programs built on published research…" until the clinician's review passes. It can return after that, as its own item.
@@ -378,7 +378,7 @@ Why this date (the reasoning he approved):
 **Still open:**
 - **BIZ-28 and the terms of sale.** The supporter link takes money ($19.99) from launch, but the terms of sale are now reviewed before March. **Recommend:** hold BIZ-28 until counsel's step (b), so the first sale also comes in February or March. The alternative is to take supporter payments on the template terms without a review.
 - **"Proven".** The slimmer clinical review no longer covers it, so the softer wording stays unless you ask a reviewer about it.
-- the exact Plus day (O-14);
+- ~~the exact Plus day (O-14)~~ **decided: Tue 30 Mar 2027** (owner, 2026-12-31);
 - coaching (income plan S1);
 - MM's check of the bio's "free strength tracker" line (§1d).
 
@@ -406,15 +406,15 @@ Why this date (the reasoning he approved):
 | Testers install | Sat 12 – Sun 13 Dec | `soft-launch.md` §2 | not started | **yes** |
 | Soft-launch start, week 1 | Mon 14 Dec, 4 weeks (§4, `soft-launch.md` title and §2); replaced by **Mon 21 Dec, 3 weeks to Sun 10 Jan** (§2, decision 9, owner 2026-12-13) | here, `soft-launch.md`, `roadmap.md` | "Planned, not started" | **yes**, both |
 | Clinician's review | **Fri 8 Jan 2027** | `backlog.md` BIZ-36 status; `roadmap.md` 97y0 | booked (BIZ-36 dropped on that basis, 2026-12-22); BL-129 to BL-137 and BL-209 done | no |
-| Second clinical reviewer (Prenatal, Postpartum, Hypertension, Diabetes, Obesity, Bariatric) | none | §2, decision 12 | being sought | not dated |
+| Second clinical reviewer (Prenatal, Postpartum, Hypertension, Diabetes, Obesity, Bariatric) | none | §2, decision 12 | being sought; **the seven programs are held until that reviewer signs off** (owner, 2026-12-31; BL-254) | not dated |
 | Exit review | Mon 11 Jan | `soft-launch.md` §2, §4 | not reached | **yes** (no test to review) |
 | Go/no-go; last stop-ship fix | Tue 12 Jan; Fri 15 Jan | `soft-launch.md` §2 | not reached | **yes** |
 | Public web launch | **Tue 19 Jan 2027** | At a glance, §5; `roadmap.md` Phase 5; `pitch.md` | approved 2026-11-30 | **yes**: needs the soft launch first, and the public-copy gate isn't met (§3 below) |
-| Plus on sale | March 2027, exact day open (O-14), at least 30 days after it's announced on launch day | §2 O-14; `roadmap.md` 99–99b | open | moves with the launch day |
+| Plus on sale | **Tue 30 Mar 2027** (O-14, owner 2026-12-31), at least 30 days after it's announced on launch day | §2 O-14; `roadmap.md` 99–99b | decided | holds for the Wed 24 Feb fallback too |
 | Google Play | "after the web launch", once the store-app track is ready; 12 opted-in testers for 14 days (O-16) | §2 O-16; `roadmap.md` 97r–97t; `marketing.md` §4 | not dated | not dated |
-| iOS (App Store) | "2028" (O-17), but "Android first, then iOS", with the Apple account after the LLC (`roadmap.md`, owner 2026-12-23, relayed) | §2 O-17; `roadmap.md` | not dated; the two lines disagree | not dated |
+| iOS (App Store) | after Play, once the LLC exists (owner, 2026-12-31; O-17's "2028" line removed, matching "Android first, then iOS", 2026-12-23) | §2 O-17; `roadmap.md` | not dated; resolved, the lines now agree | not dated |
 
-**Owner tasks whose dates have passed** (all still ☐ in §2; the files may lag what's actually done): O-2 the LLC (12 Dec), O-5 the bank account (12 Dec), O-9b Buttondown (about 14 Dec), O-6 Stripe (15 Dec) and O-10 the handles ("this week", 6 Dec). O-7a (about 4 Jan) and O-11 (about 8 Jan) can't hold either.
+**Owner tasks whose dates have passed** (all still ☐ in §2; the files may lag what's actually done): O-2 the LLC (12 Dec), O-5 the bank account (12 Dec), O-9b Buttondown (about 14 Dec), O-6 Stripe (15 Dec) and O-10 the handles ("this week", 6 Dec). O-7a (about 4 Jan) and O-11 (about 8 Jan) can't hold either. *(Owner, 2026-12-31: O-9b by Fri 29 Jan, O-7a by Fri 5 Feb, O-11 by Wed 10 Feb. Whether O-2, O-5, O-6 and O-10 are done wasn't answered.)*
 
 **A date check:** in 2027, Martin Luther King Jr. Day is **Mon 18 Jan** and Washington's Birthday (Presidents' Day) is **Mon 15 Feb**. Both are federal holidays on Mondays ([fedpayscale.org, 2027 federal holidays](https://fedpayscale.org/holidays/2027/); [fedratecalc.com](https://fedratecalc.com/federal-holidays-2027/); both follow OPM's list, [opm.gov](https://www.opm.gov/Operating_Status_Schedules/fedhol), which didn't show its 2027 table when this was written). Tue 19 Jan itself isn't a holiday, as §5 already says.
 
@@ -438,22 +438,22 @@ The rules used: about 4 weeks of testing; public steps only on a Tuesday, Wednes
 | Day −1 steps (domains forward, handles go public) | **Tue 16 Feb** | Not Mon 15 Feb, which is Presidents' Day. These are owner steps, not merges. |
 | **Public web launch** | **Wed 17 Feb 2027** | The first Tuesday-to-Thursday day after a full phone check of the launch release. It avoids the Presidents' Day weekend and the Tuesday right after it. |
 | Fallback launch day | **Wed 24 Feb** | Used if go/no-go says "fix first": the fixes go in the Fri 19 Feb release and get checked over that weekend. |
-| Plus announced; earliest Plus day | Announced Wed 17 Feb, so the earliest day is **Fri 19 Mar**. Suggest **Tue 23 Mar** for O-14 | 30 days' notice (O-14). That keeps the owner's "March". |
+| Plus announced; earliest Plus day | Announced Wed 17 Feb, so the earliest day is **Fri 19 Mar**. ~~Suggest Tue 23 Mar for O-14~~ **Decided: Tue 30 Mar 2027** (owner, 2026-12-31) | 30 days' notice (O-14), which still holds if the launch falls back to Wed 24 Feb (23 Mar would be only 27 days after that). That keeps the owner's "March". |
 | Play closed test | **Thu 18 Feb – Thu 4 Mar** at the earliest (14 days, 12 or more opted-in testers recruited in week 4) | A public test track counts as a public step (`roadmap.md` Phase 5 gate), so it starts after the web launch. This also depends on the store-app track, which this plan doesn't assess. |
-| Play production listing | **No earlier than Tue 16 Mar** (Tue–Thu) | Allows for Google's review of production access after the 14 days. That review time is unverified. Play's fold-state rule applies from April 2027 (UX-85, slot 86a), so UX-85 should be merged before this. |
-| iOS | **Not dated** | It waits for the LLC, a D-U-N-S number (O-15) and the Apple organisation account. Re-date it once Play is live. |
-| O-9b Buttondown endpoint | **by Fri 29 Jan** | MKT-14b needs time to build and merge before the Fri 12 Feb release. |
-| O-7a counsel's read (privacy page, "What's free") | **by Fri 5 Feb** | BIZ-16 and BIZ-18 must merge into `release-next` by Thu 11 Feb. |
-| O-11 trademark knockout re-run; intent-to-use decision | knockout in the week of **Mon 8 Feb**; decide by **Wed 10 Feb** | "The week before launch", as O-11 already says. |
+| Play production listing | **No earlier than Tue 16 Mar** (Tue–Thu; confirmed by the owner, 2026-12-31) | Allows for Google's review of production access after the 14 days. That review time is unverified. Play's fold-state rule applies from April 2027 (UX-85, slot 86a), so UX-85 should be merged before this. |
+| iOS | **Not dated** (owner, 2026-12-31: after Play, once the LLC exists) | It waits for the LLC, a D-U-N-S number (O-15) and the Apple organisation account. Re-date it once Play is live. |
+| O-9b Buttondown endpoint | **by Fri 29 Jan** (confirmed, owner 2026-12-31) | MKT-14b needs time to build and merge before the Fri 12 Feb release. |
+| O-7a counsel's read (privacy page, "What's free") | **by Fri 5 Feb** (confirmed, owner 2026-12-31) | BIZ-16 and BIZ-18 must merge into `release-next` by Thu 11 Feb. |
+| O-11 trademark knockout re-run; intent-to-use decision | knockout in the week of **Mon 8 Feb**; decide by **Wed 10 Feb** (confirmed, owner 2026-12-31) | "The week before launch", as O-11 already says. |
 
 **The 3-week alternative** (the owner's 2026-12-13 length): weeks Mon 11 – Sun 31 Jan, exit review Mon 1 Feb, go/no-go Tue 2 Feb, launch release Fri 5 Feb, **public launch Wed 10 Feb**. It's one week sooner, with one fewer Sunday of feedback. The 4-week plan is recommended, because the first week starts right after the holidays and week 4's stranger test and backup check need a quiet week.
 
 ### 3. What blocks the 17 Feb date, as the files stand
 
-- **BIZ-18 now waits for Platestep Plus** (owner 2026-12-24, `backlog.md` BIZ-18), but the public-copy gate (`roadmap.md` Phase 5, item 2) allows no public step until BIZ-18 is merged. BIZ-29 is built (v3.906) and stays inert until the key is pasted, and BIZ-34 and BIZ-33 wait for 2027-02-01. A February web launch needs either the reworked "What's free" text frozen and BIZ-18 merged by Thu 11 Feb, or a changed gate.
+- *(Answered 2026-12-29 and 2026-12-31: BIZ-18 ships before launch, and the "What's free" text is final.)* **BIZ-18 now waits for Platestep Plus** (owner 2026-12-24, `backlog.md` BIZ-18), but the public-copy gate (`roadmap.md` Phase 5, item 2) allows no public step until BIZ-18 is merged. BIZ-29 is built (v3.906) and stays inert until the key is pasted, and BIZ-34 and BIZ-33 wait for 2027-02-01. A February web launch needs either the reworked "What's free" text frozen and BIZ-18 merged by Thu 11 Feb, or a changed gate.
 - **MKT-14b** needs the Buttondown endpoint (O-9b).
 - **BIZ-16's wording** waits for the owner and counsel (O-7a).
-- **The second clinical reviewer** isn't booked. Without BIZ-36, nothing yet says whether those seven programs launch on the first review alone.
+- **The second clinical reviewer** isn't booked. *Answered 2026-12-31:* the seven programs don't launch on the first review alone. They're held as "coming soon" for new users, and anyone already on one keeps it, built as **BL-254** before the Fri 12 Feb freeze.
 
 ### 4. Decisions only the owner can make
 
@@ -461,13 +461,22 @@ The rules used: about 4 weeks of testing; public steps only on a Tuesday, Wednes
 2. **The public web launch:** Wed 17 Feb (recommended; Wed 10 Feb on the 3-week plan), replacing Tue 19 Jan. Fallback Wed 24 Feb.
 3. **The release calendar around the test:** Tue 5 Jan as the release testers install, with no Fri 8 Jan release; and a launch freeze from the Fri 12 Feb release to launch day.
 4. **BIZ-18 and the gate:** does "waits for Plus" mean BIZ-18 ships once the reworked "What's free" is final and Plus is built (as v3.906 is), so the web launch can be in February? Or does the web launch move to after Plus goes on sale in March?
-5. **The Plus day (O-14):** Tue 23 Mar suggested; the earliest is Fri 19 Mar, if it's announced on 17 Feb.
-6. **The second clinical reviewer:** do Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs launch on the 8 Jan review alone, or wait for the second reviewer? Waiting would need a held-back state like BIZ-36, which was dropped.
-7. **Play and iOS:** confirm Play's production target as no earlier than Tue 16 Mar (it depends on the store-app track). Decide which iOS line stands: O-17's "2028", or "after Play, once the LLC exists" (2026-12-23).
-8. **The owner's task dates:** confirm the new by-dates for O-9b (Fri 29 Jan), O-7a (Fri 5 Feb) and O-11 (Wed 10 Feb), and mark any of O-2, O-5, O-6 and O-10 that are already done.
+5. **The Plus day (O-14):** Tue 23 Mar suggested; the earliest is Fri 19 Mar, if it's announced on 17 Feb. **Decided 2026-12-31: Tue 30 Mar 2027** (see the answers below).
+6. **The second clinical reviewer:** do Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs launch on the 8 Jan review alone, or wait for the second reviewer? Waiting would need a held-back state like BIZ-36, which was dropped. **Decided 2026-12-31: they wait for the second reviewer,** held as "coming soon" for new users (BL-254).
+7. **Play and iOS:** confirm Play's production target as no earlier than Tue 16 Mar (it depends on the store-app track). Decide which iOS line stands: O-17's "2028", or "after Play, once the LLC exists" (2026-12-23). **Decided 2026-12-31:** Play no earlier than Tue 16 Mar; iOS after Play, once the LLC exists, undated; the "2028" line is removed.
+8. **The owner's task dates:** confirm the new by-dates for O-9b (Fri 29 Jan), O-7a (Fri 5 Feb) and O-11 (Wed 10 Feb), and mark any of O-2, O-5, O-6 and O-10 that are already done. **Decided 2026-12-31:** the three by-dates are confirmed. O-2, O-5, O-6 and O-10 weren't answered.
 
 ### Owner's answers (2026-12-29)
 - **Soft-launch length:** "4 weeks (Recommended)". Mon 11 Jan – Sun 7 Feb 2027, exit review Mon 8 Feb, go/no-go Tue 9 Feb, public web launch **Wed 17 Feb 2027** (fallback Wed 24 Feb). These dates are now decided, not proposed.
 - **BIZ-18 and the public-copy gate:** "Ship it before launch (Recommended)". BIZ-18 ships once the reworked "What's free" wording is final (Plus is already built), so a February launch is possible.
 - **Release calendar:** "Yes (Recommended)". Tue 5 Jan is the release testers install, there's no Fri 8 Jan release, and a launch freeze runs from Fri 12 Feb to launch day.
-- **Still open:** decisions 5–8 above (the Plus day, the clinical programs and the second reviewer, Play and iOS, and the O-task by-dates). A follow-up planning PR carries the decided dates into `soft-launch.md`, `roadmap.md`, `pitch.md` and `marketing.md`.
+- **Still open:** decisions 5–8 above (the Plus day, the clinical programs and the second reviewer, Play and iOS, and the O-task by-dates). A follow-up planning PR carries the decided dates into `soft-launch.md`, `roadmap.md`, `pitch.md` and `marketing.md`. *(Answered 2026-12-31, below.)*
+
+### Owner's answers (2026-12-31)
+Recorded in `pitch.md` → Owner's answers, 2026-12-31.
+- **Decision 5, the Plus day (O-14):** **Tue 30 Mar 2027**, not the Tue 23 Mar suggested. Why: 30 days' notice still holds if the launch falls back to Wed 24 Feb (Tue 23 Mar would be only 27 days after that).
+- **Decision 6, the second clinical reviewer:** seven programs are held until a second clinical reviewer signs off: Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs. New users see them as "coming soon", and anyone already on one keeps it. The held-back state is **BL-254** (`roadmap.md` 97z10a), merged before the Fri 12 Feb freeze.
+- **Decision 7, Play and iOS:** Google Play production no earlier than **Tue 16 Mar**. iOS comes after Play, once the LLC exists, and is undated. O-17's "2028" line is removed, so the two lines no longer disagree.
+- **Decision 8, the owner's task dates:** confirmed, O-9b **Fri 29 Jan**, O-7a **Fri 5 Feb**, O-11 **Wed 10 Feb**.
+- **Also decided the same day:** free once Plus starts are Strength & Size, Bodyweight, Mobility & Flexibility, every Medically Modified program and Senior Strength & Balance, and the other 21 programs are in Plus. Plus v1 is the program library alone; coaching notes and other extras come later and aren't promised for Plus day. The "What's free" text is final (`launch-copy/whats-free.md`).
+- **Not answered, left as they are:** whether O-2, O-5, O-6 and O-10 (the LLC, the bank account, Stripe and the handles) are done; they stay ☐ in §2.

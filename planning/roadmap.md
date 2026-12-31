@@ -137,6 +137,7 @@ Project manager, against release-next v3.997. The owner asked for two things tog
 | 1 | 97z8 | **ENG-23** | nothing (the robot walk-through takes the quick-start path and pins its tap count) | P1 | none (test only) | before Tue 12 Jan |
 | 2 | 97z9 | **BL-245** | a restore that fails part-way leaves the log as it was | P1 | **yes**, only on failure, values that were there (§4a); Undo-safe yes | Tue 12 Jan |
 | 3 | 97z10 | **BL-246** | the restore question says how many sessions on this device are newer than the file | P1 | none | Tue 12 Jan |
+| 3a | 97z10a | **BL-254** | seven clinical programs show "coming soon" to new users; anyone already on one keeps it (owner, 2026-12-31) | P1 (a launch build) | none (reads the saved style; Undo-safe yes) | Tue 19 Jan bundle; no later than Fri 22 Jan |
 | — | 97zB… | **tester S3 cards** (and S4 one-liners) | as reported | after the batch's P1 cards | per card | within two bundles |
 | 4 | 97z11 | **BL-247** | the copied report has a "Use so far" line (first set, sessions, last backup; no program name) | P2 | none | Fri 15 Jan, before the Sun 17 Jan check-in |
 | 5 | 97z12 | **BL-248** | the install hint says why: Safari can clear a website's saved data | P2 | none | Fri 15 Jan |
@@ -151,7 +152,7 @@ Project manager, against release-next v3.997. The owner asked for two things tog
   - an S1 is a hotfix candidate that needs the owner's own yes; S2 goes in the next bundle, S3 within two;
   - from Mon 11 Jan to Thu 11 Feb, nothing new is planned outside the lane, this batch and the launch builds, and at least half of every bundle goes to tester cards when any are ready;
   - the last regular triage is Sun 7 Feb, only stop-ship work comes after the exit review, and the last merge for the launch release is Thu 11 Feb.
-- **The launch builds stay first when they're unblocked.** BIZ-16, MKT-14 and BIZ-18 keep their Phase 5 slots (90–92), which come before 97 in this sequence, and must merge by Thu 11 Feb. BIZ-18 still waits for the reworked "What's free" wording (owner decision 6 below).
+- **The launch builds stay first when they're unblocked.** BIZ-16, MKT-14 and BIZ-18 keep their Phase 5 slots (90–92), which come before 97 in this sequence, and must merge by Thu 11 Feb. BIZ-18's "What's free" wording is final (owner, 2026-12-31; decision 6 below), so it waits only for counsel's read (O-7a, by Fri 5 Feb). **BL-254** (97z10a), the held clinical programs, is a launch build too, and merges in time for the Tue 19 Jan bundle.
 - **Watch: 99a after Feb 1.** BIZ-34 (99a) becomes buildable on 2027-02-01. It ships inert (`PLUS_LAUNCH_DATE` stays null), so a bundle in the soft launch's last week can carry it without changing what testers see. If the owner would rather keep the last two bundles to fixes, he says "hold 99a until after launch".
 - **Not picked:**
   - a pre-migration copy kept on the device, since it doubles storage on a full phone and no migration is planned before launch;
@@ -159,17 +160,18 @@ Project manager, against release-next v3.997. The owner asked for two things tog
   - the items the pre-tester batch left out, for the same reasons.
 
 **Owner decisions this plan needs**, each with a recommendation:
-1. **BL-230, who wins at the shared place after a goal change:** (a) the focus row or (b) the added row? **Recommend (b),** which keeps BL-224's main case. The other three cases are fixed exactly by the `copiedFrom` marker.
+1. **Decided (owner, 2026-12-31): (b), the added row keeps the edit** at the shared place after a goal change. BL-230 is now build-ready, after the Jan 5 release. Criterion 2 (an earlier goal's focus removal) becomes a stated limit, and the other cases are fixed by the `copiedFrom` marker.
 2. **BL-251, Coach frame count scaled to clip length** (up to 16 frames, more API cost per review on the user's own key)? **Recommend no** during the soft launch. Revisit if testers report missed reps.
-3. **Hotfixes on a tester's device:** does §4b's "a device the owner uses" also cover a tester's device during the soft launch? **Recommend yes** for data at risk and logging broken. For "unusable", only when two or more testers' devices of a kind are affected.
-4. **The tester lane's capacity rule:** no new planned cards from Mon 11 Jan to Thu 11 Feb outside the lane, this batch and the launch builds, and tester cards take at least half of each bundle when ready? **Recommend yes.**
-5. **Triage days:** Sunday and Wednesday evenings, one PR each? **Recommend yes.** Sunday is already the habit (`soft-launch.md` §2.3).
-6. **The "What's free" wording** (blocks BIZ-18 and the copy sweep): fix a date for the final text. **Recommend by Fri 29 Jan,** so counsel's read (O-7a) can finish by Fri 5 Feb and BIZ-18 merges by Thu 11 Feb.
-7. **Still open from `launch-checklist.md` (re-date §4, decisions 5–8),** with the recommendations already there, repeated here only so nothing waits:
-   - the Plus day (O-14): **Tue 23 Mar**;
-   - Play no earlier than **Tue 16 Mar**, and for iOS, the 2026-12-23 line ("after Play, once the LLC exists");
-   - the O-task by-dates: **O-9b Fri 29 Jan, O-7a Fri 5 Feb, O-11 Wed 10 Feb**;
-   - the clinical programs and a second reviewer: decide by **Mon 25 Jan**, because a held-back state would be a new build inside the tester window.
+3. **Decided (owner, 2026-12-31): yes, with a limit.** From Mon 11 Jan to Sun 7 Feb a tester's device counts as "a device the owner uses" for data at risk and logging broken. "Unusable" counts only when two or more testers on the same kind of device hit it. Each hotfix still needs the owner's yes.
+4. **Decided (owner, 2026-12-31): yes,** the capacity rule as written in `tester-intake.md` §5.
+5. **Decided (owner, 2026-12-31): yes,** Sunday and Wednesday evenings, one PR each, ending with the Sun 7 Feb triage.
+6. ~~The "What's free" wording: fix a date for the final text (recommended by Fri 29 Jan).~~ **Decided (owner, 2026-12-31):** the text is final now, as it stands in `launch-copy/whats-free.md`. Counsel's read (O-7a) is due by Fri 5 Feb, and BIZ-18 merges by Thu 11 Feb. Plus v1 is the program library alone; coaching notes and other extras come later and aren't promised for Plus day.
+7. **Decided (owner, 2026-12-31)**, the open items from `launch-checklist.md` (re-date §4, decisions 5–8), recorded in `pitch.md` → Owner's answers:
+   - the Plus day (O-14): **Tue 30 Mar 2027**, not the Tue 23 Mar that was suggested, so 30 days' notice still holds if the launch falls back to Wed 24 Feb (23 Mar would be only 27 days after that);
+   - Google Play production no earlier than **Tue 16 Mar**; iOS comes after Play, once the LLC exists, and is undated (O-17's "2028" line is removed);
+   - the O-task by-dates: **O-9b Fri 29 Jan, O-7a Fri 5 Feb, O-11 Wed 10 Feb**, confirmed;
+   - the clinical programs: Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two Bariatric programs are **held until a second clinical reviewer signs off**. New users see them as "coming soon", and anyone already on one keeps it. Built as **BL-254** (97z10a) before the Fri 12 Feb freeze.
+   - **Not answered, left as they are:** whether O-2, O-5, O-6 and O-10 (the LLC, the bank account, Stripe and the handles) are done; and decisions 1, 3, 4 and 5 above (BL-230's "who wins", hotfixes on testers' phones, and the tester lane's cadence and capacity).
 8. **BL-182** (Depth Jumps' landing drill) still waits on the owner, unchanged.
 9. **Two options inside ready cards, neither built:** UX-149 could replace the meal row instead of adding a backup row (**recommend keeping the meal row**); BL-249 could make tones sound on silent (`audioSession` playback, which can stop the user's music; **recommend not before launch**).
 
@@ -513,7 +515,7 @@ Project manager, against release-next v3.997. The owner asked for two things tog
     - **The free list is fixed at launch.**
   - **Answered 2026-11-30 (owner's launch answers, on `launch-checklist.md` §6):**
     - **The public web launch is Tue 19 Jan 2027.**
-    - **Platestep Plus goes on sale in March 2027,** announced on launch day. The exact day is still open, and it needs at least 30 days' notice (BIZ-33).
+    - **Platestep Plus goes on sale in March 2027,** announced on launch day. The exact day is still open, and it needs at least 30 days' notice (BIZ-33). *(Updated 2026-12-31: the day is **Tue 30 Mar 2027** (owner, O-14), and the public launch moved to Wed 17 Feb on 2026-12-29.)*
     - **BIZ-35 ships early,** at 72f1.
     - **"Proven programs" becomes research-based wording** until the clinician's review passes.
     - **The email list is a yes,** on the landing page only. The provider is the owner's choice; Buttondown is recommended (BIZ-16).
@@ -636,6 +638,7 @@ Project manager, against release-next v3.997. The owner asked for two things tog
      - 97z8. **ENG-23:** the robot walk-through takes the quick-start path and pins its tap count *(ready; test only)*
      - 97z9. **BL-245:** a restore that fails part-way puts back what was there *(ready; §4a, values that were there, only on failure)*
      - 97z10. **BL-246:** the restore question says what you would lose *(ready, after BL-245; no stored data)*
+     - 97z10a. **BL-254:** seven clinical programs wait for a second reviewer ("coming soon"); anyone already on one keeps it *(ready, owner 2026-12-31; a launch build, merged in time for the Tue 19 Jan bundle; no stored data change)*
      - 97zB. **The tester lane, band B:** S3 cards, then S4 one-liners, as 97zB1, 97zB2, and so on.
      - 97z11. **BL-247:** the copied report's "Use so far" line *(ready; no stored data)*
      - 97z12. **BL-248:** the install hint says why the Home Screen copy is safer *(ready; no stored data)*
@@ -644,7 +647,7 @@ Project manager, against release-next v3.997. The owner asked for two things tog
      - 97z15. **BL-250:** Email this report *(blocked: O-9)*
      - 97z16. **BL-230:** the v18 copy edge cases *(needs-owner: who wins at the shared place; after Jan 5)*
      - 97z17. **BL-251:** Coach frames scaled to clip length *(needs-owner)*
-99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.**
+99. **BIZ-29: Platestep Plus v1** (an offline signed licence, the Plus section, early-access programs, then coaching notes) *(owner yes 2026-11-23; after slots 89–92a are merged, and no sooner than 2027-02-01, so it ships around March 2027. A run also skips it until the owner records the public key.)* **Built early, v3.906 (PR #552; owner 2026-12-24: "Build it now", with no key yet and no notes): the licence check, the hidden Plus section, early access and the empty notes path. It is switched on when the owner pastes the public key.** *(Owner, 2026-12-31: Plus v1 is the program library alone. Coaching notes and other extras come later and aren't promised for Plus day, Tue 30 Mar 2027.)*
 99a. **BIZ-34: the program gate and the trial clock, read from the log** *(owner "C", 2026-11-30; right after BIZ-29, no sooner than 2027-02-01. It ships inert: `PLUS_LAUNCH_DATE` stays `null`, so nothing is gated until 99b. It stores nothing new.)*
 99b. **BIZ-33: the trial notices and the trial-end screen** (free program, Plus and free membership, at the same size) *(owner "C", 2026-11-30; after 99a. A run also skips it until the owner records `PLUS_LAUNCH_DATE`, announced at least 30 days earlier.)*
 
