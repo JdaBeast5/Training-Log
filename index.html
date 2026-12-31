@@ -9019,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.004';
+const APP_VERSION = '4.005';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11899,6 +11899,9 @@ const WHATS_NEW = {
   ]},
   '4.004': { headline: 'The install hint says why', points: [
     'On iPhone and iPad, the hint to add Platestep to your Home Screen now says why it\'s safer: Safari can clear a website\'s saved data if you don\'t visit it for a while, and the Home Screen app keeps its own.',
+  ]},
+  '4.005': { headline: 'Getting Started asks for a first backup', points: [
+    'Once you\'ve logged your first set, Getting Started on Today adds "Save a backup", with an Export now button. It ticks itself off when you\'ve exported.',
   ]},
 };
 
@@ -46886,6 +46889,13 @@ async function renderOnboardingCard(){
     {label: 'Log your first set', done: await getMilestone('has-logged-first-set')},
     {label: 'Log your first meal', done: await getMilestone('has-logged-first-meal')},
   ];
+  // v4.005 (UX-149): once the first set is in, a first backup, done when last-backup is set.
+  // A brand-new profile still sees three rows.
+  if(steps[1].done){
+    let backedUp = false;
+    try{ const res = await window.storage.get('last-backup'); backedUp = !!(res && res.value); }catch(e){}
+    steps.push({label: 'Save a backup', done: backedUp, exportBtn: !backedUp});
+  }
 
   if(steps.every(s=>s.done)){
     if(card.style.display !== 'none'){
@@ -46898,9 +46908,11 @@ async function renderOnboardingCard(){
   document.getElementById('onboardingRows').innerHTML = steps.map(s=>`
     <div class="onboarding-row ${s.done ? 'done' : ''}">
       <span class="onboarding-check">${s.done ? icon('check', {size:'12px'}) : ''}</span>
-      <span>${s.label}</span>
+      <span>${s.label}</span>${s.exportBtn ? BACKUP_EXPORT_BUTTON : ''}
     </div>
   `).join('');
+  // v4.005 (UX-149): BL-226's one export path.
+  document.getElementById('onboardingRows').querySelectorAll('[data-backup-export]').forEach(b => b.addEventListener('click', ()=> startBackupExport()));
   card.style.display = '';
 }
 
@@ -47378,6 +47390,7 @@ document.getElementById('exportDataBtn').addEventListener('click', async ()=>{
     // what it is for.
     try{ await window.storage.set('last-backup', getTodayKey()); }catch(e){}
     try{ if(typeof renderTodayInsights === 'function') renderTodayInsights(); }catch(e){}
+    try{ if(typeof renderOnboardingCard === 'function') await renderOnboardingCard(); }catch(e){} // v4.005 (UX-149): its "Save a backup" row ticks off now
 
     btn.textContent = 'Downloaded';
     setTimeout(()=> btn.textContent = originalText, 2000);

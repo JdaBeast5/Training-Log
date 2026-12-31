@@ -11838,7 +11838,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Risk:** `test-first-launch.js` and `test-today-then.js` pin the rows. A lifter who never logs food still sees the card until Hide; dropping the meal row is the owner's option below, not built.
 - **Owner option (not built):** replace "Log your first meal" with this row instead of adding it. Recommendation: keep the meal row until after launch; food is the app's second lane.
 - **Stored data:** none (reads `last-backup`).
-- **Status:** ready.
+- **Status:** ready. — **built (v4.005, PR #NNN)**
 
 ### BL-249: On an iPhone, the tone settings say the silent switch mutes them — XS — priority P3, batch order 7
 - **Why:** `playCue` (index.html:41935) makes the rest-end and interval tones with Web Audio. On iOS, Web Audio follows the ring/silent switch by default (the audio session is "ambient"), per a WebKit engineer in [WebKit bug 237322](https://auto-bugs.webkit.org/show_bug.cgi?id=237322) and [bug 251532](https://bugs.webkit.org/show_bug.cgi?id=251532). The soft launch's rounds check asks for "the tones worked on an iPhone with the switch both ways" (`soft-launch.md` §4), and the tester-intake example (§3) is exactly this report. Nothing in the app says so.

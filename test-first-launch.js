@@ -187,4 +187,101 @@ test('BIZ-02: on a shared device, each profile takes its own name (the active en
   assert.strictEqual(w.eval('userProfile.name'), 'Sam');
 });
 
+// v4.005 (UX-149): the first-steps card asks for a first backup, once the first set is in.
+const DISMISS = (() => { const a = src.indexOf("document.getElementById('onboardingDismiss').addEventListener('click'"); return src.slice(a, src.indexOf('\n});', a) + 4); })();
+async function card(stored, {source = src, name = 'Alex', realExport = false} = {}){
+  const { JSDOM } = require('jsdom');
+  const dom = new JSDOM(`<!DOCTYPE html><body><button id="exportDataBtn">Export my data</button>${extractElementById(src, 'onboardingCard')}</body>`, {runScripts: 'dangerously', url: 'https://platestep.test/'});
+  const el = dom.window.document.createElement('script');
+  el.textContent = [`var __store = ${JSON.stringify(stored)}, __exports = 0;
+    window.storage = {get: async k => { if(!(k in __store)) throw new Error('not found'); return {key: k, value: __store[k]}; }, set: async (k, v) => { __store[k] = v; return {key: k, value: v}; },
+      list: async p => ({keys: Object.keys(__store).filter(k => k.startsWith(p || ''))})};
+    // realExport: the real Export listener, its file and download at the browser edge.
+    window.URL.createObjectURL = () => 'blob:x'; window.URL.revokeObjectURL = () => {}; window.HTMLAnchorElement.prototype.click = function(){};
+    var APP_VERSION = '4.005', SCHEMA_VERSION = 22, APP_NAME = 'Platestep'; function getTodayKey(){ return '2027-01-04'; }
+    function isApiKeyStorageKey(){ return false; } async function getPhotoIndex(){ return []; } async function photoGet(){ return null; } function renderTodayInsights(){}
+    document.getElementById('exportDataBtn').addEventListener('click', () => { __exports++; });
+    function icon(){ return '<svg></svg>'; }
+    var userProfile = {name: ${JSON.stringify(name)}};`,
+    extractConst(source, 'BACKUP_EXPORT_BUTTON'), ...['startBackupExport', 'getMilestone', 'renderOnboardingCard'].map(f => extractFunction(source, f)), DISMISS,
+    realExport ? extractFunction(source, 'appSlug') + '\n' + (() => { const a = source.indexOf("document.getElementById('exportDataBtn').addEventListener('click'"); return source.slice(a, source.indexOf('\n});', a) + 4); })() : '',
+    'window.__render = renderOnboardingCard; window.__state = () => ({store: JSON.stringify(__store), exports: __exports});'].join('\n\n');
+  dom.window.document.body.appendChild(el);
+  await dom.window.__render();
+  const d = dom.window.document;
+  return {w: dom.window, d, shown: d.getElementById('onboardingCard').style.display !== 'none',
+    rows: [...d.querySelectorAll('#onboardingRows .onboarding-row')].map(r => ({text: r.textContent.replace(/\s+/g, ' ').trim(), done: r.classList.contains('done')}))};
+}
+const FIRST_SET = {'has-logged-first-set': '1'};
+
+test('UX-149 1: before a first set, three rows, as now', async (assert)=>{
+  const c = await card({});
+  assert.strictEqual(c.shown, true);
+  assert.deepStrictEqual(c.rows.map(r => r.text), ['Set up your profile', 'Log your first set', 'Log your first meal']);
+});
+
+test('UX-149 2: after a first set with no last-backup, a fourth row, not done, whose Export now clicks #exportDataBtn', async (assert)=>{
+  const c = await card(FIRST_SET);
+  assert.deepStrictEqual(c.rows.map(r => r.text), ['Set up your profile', 'Log your first set', 'Log your first meal', 'Save a backupExport now']);
+  assert.deepStrictEqual(c.rows.map(r => r.done), [true, true, false, false]);
+  const btns = c.d.querySelectorAll('#onboardingRows [data-backup-export]');
+  assert.strictEqual(btns.length, 1);
+  btns[0].click();
+  assert.strictEqual(JSON.parse(JSON.stringify(c.w.__state())).exports, 1, 'one click of the real export button');
+  // With last-backup set the row is done and its button gone.
+  const done = await card({...FIRST_SET, 'last-backup': '2027-01-04'});
+  assert.deepStrictEqual(done.rows[3], {text: 'Save a backup', done: true});
+  assert.strictEqual(done.d.querySelectorAll('[data-backup-export]').length, 0);
+});
+
+test('UX-149 review: Export now through the real export ticks the row off at once, and the card fades when it was the last step', async (assert)=>{
+  const c = await card({...FIRST_SET, 'has-logged-first-meal': '1'}, {realExport: true});
+  assert.strictEqual(c.shown, true, 'anchor: the backup is the one step left');
+  c.d.querySelector('#onboardingRows [data-backup-export]').click();
+  await new Promise(r => setTimeout(r, 400));
+  assert.strictEqual(JSON.parse(c.w.__state().store)['last-backup'], '2027-01-04', 'anchor: the real export wrote last-backup');
+  assert.strictEqual(c.d.getElementById('onboardingCard').style.display, 'none', 'no relaunch needed');
+  const open = await card(FIRST_SET, {realExport: true});
+  open.d.querySelector('#onboardingRows [data-backup-export]').click();
+  await new Promise(r => setTimeout(r, 100));
+  const row = [...open.d.querySelectorAll('#onboardingRows .onboarding-row')][3];
+  assert.ok(row.classList.contains('done'), 'the row is ticked');
+  assert.strictEqual(open.d.querySelectorAll('[data-backup-export]').length, 0, 'and its button gone');
+});
+
+test('UX-149 3: with last-backup set and every other step done, the card hides as today; without it, it stays', async (assert)=>{
+  const all = await card({...FIRST_SET, 'has-logged-first-meal': '1', 'last-backup': '2027-01-04'});
+  await new Promise(r => setTimeout(r, 350));
+  assert.strictEqual(all.d.getElementById('onboardingCard').style.display, 'none');
+  const noBackup = await card({...FIRST_SET, 'has-logged-first-meal': '1'});
+  assert.strictEqual(noBackup.shown, true, 'the backup is the one step left');
+  assert.deepStrictEqual(noBackup.rows.filter(r => !r.done).map(r => r.text), ['Save a backupExport now']);
+});
+
+test('UX-149 4: "Hide this" still hides it for good (onboarding-dismissed)', async (assert)=>{
+  const c = await card(FIRST_SET);
+  c.d.getElementById('onboardingDismiss').click();
+  await new Promise(r => setTimeout(r, 350));
+  assert.strictEqual(c.d.getElementById('onboardingCard').style.display, 'none');
+  assert.strictEqual(JSON.parse(c.w.__state().store)['onboarding-dismissed'], '1');
+  const again = await card({...FIRST_SET, 'onboarding-dismissed': '1'});
+  assert.strictEqual(again.shown, false, 'stays hidden on the next render');
+});
+
+test('UX-149 review sabotage: without the re-render after an export, the row stays open', async (assert)=>{
+  const site = "    try{ if(typeof renderOnboardingCard === 'function') await renderOnboardingCard(); }catch(e){} // v4.005 (UX-149): its \"Save a backup\" row ticks off now\n";
+  if(src.split(site).length !== 2) throw new Error('anchor: the re-render, once');
+  const c = await card(FIRST_SET, {realExport: true, source: src.replace(site, '')});
+  c.d.querySelector('#onboardingRows [data-backup-export]').click();
+  await new Promise(r => setTimeout(r, 100));
+  assert.strictEqual([...c.d.querySelectorAll('#onboardingRows .onboarding-row')][3].classList.contains('done'), false);
+});
+
+test('UX-149 sabotage: without the row, criterion 2 fails', async (assert)=>{
+  const site = "    steps.push({label: 'Save a backup', done: backedUp, exportBtn: !backedUp});\n";
+  if(src.split(site).length !== 2) throw new Error('anchor: the row, once');
+  const c = await card(FIRST_SET, {source: src.replace(site, '')});
+  assert.strictEqual(c.rows.length, 3);
+});
+
 run();
