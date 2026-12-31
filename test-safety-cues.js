@@ -80,7 +80,7 @@ test('BL-05 criteria 2-3: every Depth Jump slot (programs, styles, day-count var
 });
 
 test('the slot walk covers every *_STYLES table in the source', (assert)=>{
-  const tables = [...src.matchAll(/^const ([A-Z_]+_STYLES)\s*=/gm)].map(m => m[1]).sort();
+  const tables = [...src.matchAll(/^const ([A-Z_]+_STYLES)\s*=\s*\{/gm)].map(m => m[1]).sort();
   assert.deepStrictEqual(tables, ['COMBAT_STYLES', 'CYCLING_STYLES', 'MEDICAL_STYLES', 'WATERSPORTS_STYLES', 'YOGA_STYLES']);
 });
 

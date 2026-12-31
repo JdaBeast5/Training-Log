@@ -7243,6 +7243,7 @@ window.addEventListener('unhandledrejection', function(e){
     <div class="history-hint">Pick what matches your situation. <b><svg class="inline-warning" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5 2 20.5Z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17.3" r="0.6" fill="currentColor" stroke="none"/></svg> Use these alongside your doctor, surgical team, PT or OB/midwife's diagnosis and clearance</b>, never instead — this app can't know your medical history or healing timeline.</div>
     <select class="program-select" id="medicalSelector" aria-label="Medical program"></select>
     <div class="program-select-desc" id="medicalDesc"></div>
+    <div class="program-select-desc" id="medicalHeldNote" hidden></div>
     <button type="button" class="program-basis-toggle" aria-expanded="true" aria-controls="medicalOverviewPanel">
       <span class="chev" aria-hidden="true"><svg width="1em" height="1em" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline vector-effect="non-scaling-stroke" points="9 5.5 15.5 12 9 18.5"/></svg></span> Overview
     </button>
@@ -9018,7 +9019,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '4.001';
+const APP_VERSION = '4.002';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -11889,6 +11890,9 @@ const WHATS_NEW = {
   ]},
   '4.001': { headline: 'The restore question says what you would lose', points: [
     'Before restoring a backup, the question now says how many sessions the file has and its newest date, and how many sessions on this device are newer than anything in it, so an old file can\'t quietly replace this week\'s training.',
+  ]},
+  '4.002': { headline: 'Seven clinical programs are coming soon', points: [
+    'Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the two bariatric programs are waiting for a second clinician\'s review, so they show as "coming soon" in Medically Modified. If you\'re already on one, you keep it, and Prenatal still leads on to Postpartum, and Early Recovery to Rebuilding Phase.',
   ]},
 };
 
@@ -16129,6 +16133,13 @@ const MEDICAL_STYLES = {
     }
   },
 };
+// v4.002 (BL-254, owner 2026-12-31): seven styles wait for a second clinical reviewer. New
+// users see them as "coming soon"; anyone already on one keeps it (medicalStyleOpen). Releasing
+// them is a one-line change: empty this list once the owner records the reviewer's yes.
+const CLINICAL_HELD_STYLES = ['obesity', 'hypertension', 'diabetes', 'bariatricEarly', 'bariatricRebuilding', 'prenatal', 'postpartum'];
+// The owner's answer (2026-12-31, "Yes"): the next stage of the same journey opens with it.
+const CLINICAL_NEXT_STAGE = {prenatal: 'postpartum', bariatricEarly: 'bariatricRebuilding'};
+
 
 const COMBAT_STYLES = {
   kickboxing: {
@@ -22514,6 +22525,11 @@ async function renderProgramSelector(trendStatus){
                              // provenance note has to be refreshed here too
                              // or it keeps describing the previous program.
     await saveActiveProgram();
+    // v4.002 (BL-254): with no style saved, a program switch keeps the style they're on: someone
+    // picking Medically Modified keeps the open one they're shown (else the next launch reads them
+    // as on the old obesity default, case b), and someone leaving it on the old obesity default
+    // keeps obesity (else it's held the next time they launch on another program).
+    if(typeof savedMedicalStyle !== 'undefined' && !savedMedicalStyle && (activeProgram === 'medical' || medicalOnOldDefault) && CLINICAL_HELD_STYLES.length) await saveMedicalStyle();
     await loadDayOrder();
     await loadWeekProgress();
     renderTabs();
@@ -22812,18 +22828,41 @@ function toggleYogaCard(){
   }
 }
 
-let activeMedicalStyle = 'obesity';
+// v4.002 (BL-254): "already on one" is read from saved state, never written. A held style is
+// open to this profile when it's the saved medical-style (or its next stage), or, with none
+// saved and Medically Modified the active program, it's obesity (the old default they trained).
+let savedMedicalStyle = null, medicalOnOldDefault = false;
+function medicalStyleOpen(key){
+  if(!CLINICAL_HELD_STYLES.includes(key)) return true;
+  const on = savedMedicalStyle || (medicalOnOldDefault ? 'obesity' : null);
+  return !!on && (key === on || CLINICAL_NEXT_STAGE[on] === key);
+}
+// The style a profile starts on with nothing saved: the old default for someone already on
+// Medically Modified, else the first style that isn't held (osteoporosis today; obesity with
+// the list empty, as before).
+function defaultMedicalStyle(){
+  if(medicalOnOldDefault) return 'obesity';
+  return Object.keys(MEDICAL_STYLES).find(key=> !CLINICAL_HELD_STYLES.includes(key)) || 'obesity';
+}
+let activeMedicalStyle = defaultMedicalStyle();
 
 async function loadMedicalStyle(){
+  savedMedicalStyle = null; medicalOnOldDefault = false;
   try{
     const res = await window.storage.get('medical-style');
-    if(res && res.value && MEDICAL_STYLES[res.value]) activeMedicalStyle = res.value;
+    if(res && res.value && MEDICAL_STYLES[res.value]) savedMedicalStyle = res.value;
   }catch(e){}
+  if(!savedMedicalStyle){
+    // loadActiveProgram runs later in init, so the saved value is read here (a read, no write).
+    try{ const ap = await window.storage.get('active-program'); medicalOnOldDefault = !!(ap && ap.value === 'medical'); }catch(e){}
+  }
+  activeMedicalStyle = savedMedicalStyle || defaultMedicalStyle();
   programs.medical.days = MEDICAL_STYLES[activeMedicalStyle].days;
 }
 
 async function saveMedicalStyle(){
   try{ await window.storage.set('medical-style', activeMedicalStyle); }catch(e){}
+  savedMedicalStyle = activeMedicalStyle; // v4.002 (BL-254): the picked style is the one they're on
 }
 
 // Grouped by category (Metabolic & Cardiac, Bone Health, Bariatric Surgery
@@ -22842,13 +22881,21 @@ function renderMedicalSelector(){
     if(!entry){ entry = {label:g, keys:[]}; groups.push(entry); }
     entry.keys.push(key);
   });
+  // v4.002 (BL-254): a held style that isn't open to this profile is listed but can't be picked.
   el.innerHTML = groups.map(g=>
-    `<optgroup label="${g.label}">${g.keys.map(key=>
-      `<option value="${key}" ${key===activeMedicalStyle?'selected':''}>${MEDICAL_STYLES[key].label}</option>`
+    `<optgroup label="${g.label}">${g.keys.map(key=> medicalStyleOpen(key)
+      ? `<option value="${key}" ${key===activeMedicalStyle?'selected':''}>${MEDICAL_STYLES[key].label}</option>`
+      : `<option value="${key}" disabled>${MEDICAL_STYLES[key].label} (coming soon)</option>`
     ).join('')}</optgroup>`
   ).join('');
   descEl.textContent = MEDICAL_STYLES[activeMedicalStyle].short;
   overviewEl.textContent = MEDICAL_STYLES[activeMedicalStyle].overview;
+  const heldNote = document.getElementById('medicalHeldNote');
+  if(heldNote){
+    const show = CLINICAL_HELD_STYLES.length > 0 && !CLINICAL_HELD_STYLES.includes(activeMedicalStyle);
+    heldNote.textContent = show ? 'Prenatal, Postpartum, Hypertension, Diabetes, Obesity and the bariatric programs are coming soon, after a second clinician\'s review.' : '';
+    heldNote.hidden = !show;
+  }
 
   el.onchange = async ()=>{
     const prev = activeMedicalStyle;
@@ -22882,6 +22929,8 @@ function renderMedicalSelector(){
     } else if(prev.startsWith('rehab') && !activeMedicalStyle.startsWith('rehab')){
       triggerCelebration('check', 'Welcome back!', 'Nice work getting back to full training.', true);
     }
+    // v4.002 (BL-254): the pick changes which held styles are open and whether the line shows.
+    if(CLINICAL_HELD_STYLES.length) renderMedicalSelector();
   };
 }
 
@@ -46548,8 +46597,14 @@ const STYLE_RECOMMENDATIONS = {
     // Most specific/actionable first — more than one condition can be
     // checked at once on the profile, and only one style can be suggested.
     const priority = ['prenatal','postpartum','bariatricRebuilding','osteoporosis','diabetes','hypertension'];
-    const match = priority.find(key=> conditions.includes(key));
-    return match ? {key:match, guess:false} : {key:'obesity', guess:true};
+    // v4.002 (BL-254): a held style is suggested only to someone it's open to. When the only
+    // conditions that match are held, no style is suggested (review: not a bone-health guess
+    // for someone pregnant); with none matching, the default, as a guess.
+    const open = key=> typeof medicalStyleOpen !== 'function' || medicalStyleOpen(key);
+    const match = priority.find(key=> conditions.includes(key) && open(key));
+    if(match) return {key:match, guess:false};
+    if(priority.some(key=> conditions.includes(key))) return null;
+    return {key: typeof defaultMedicalStyle === 'function' ? defaultMedicalStyle() : 'obesity', guess:true};
   },
 };
 
