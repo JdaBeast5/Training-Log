@@ -40,13 +40,14 @@ function serve(transform){
   return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
 }
 
-async function walk(label, viewport, transform){
+// stepsOf (ENG-23): which walk; the default is the ENG-20 walk below.
+async function walk(label, viewport, transform, stepsOf){
   const { chromium } = require('playwright');
   const dir = path.join(OUT, label);
   fs.mkdirSync(dir, {recursive: true});
   const steps = [];
   const problems = [];
-  let server = null, browser = null;
+  let server = null, browser = null, tapCount = null;
   try{
     server = await serve(transform);
     browser = await chromium.launch();
@@ -76,8 +77,12 @@ async function walk(label, viewport, transform){
     const text = sel => page.evaluate(s => { const e = document.querySelector(s); return e ? e.innerText : ''; }, sel);
     let backupFile = null;
     let lastSeen = 0;
+    // ENG-23: the robot's taps (clicks), counted from Create to the logged set on the quick-start walk.
+    const taps = {n: 0, on: false};
+    const tap = async (sel, opts) => { if(taps.on) taps.n++; await page.click(sel, opts); };
+    const ctx = {page, origin, dir, booted, text, tap, taps, problems};
 
-    const STEPS = [
+    const STEPS = stepsOf ? stepsOf(ctx) : [
       ['open on a fresh device and make a profile', async () => {
         await page.goto(origin + '/index.html', {waitUntil: 'load'});
         await newProfile('Robot');
@@ -190,10 +195,11 @@ async function walk(label, viewport, transform){
     await page.waitForTimeout(500);
     const late = problems.slice(lastSeen);
     if(late.length && steps.length){ const last = steps[steps.length - 1]; last.ok = false; last.why = [last.why, 'after the step: ' + late.join(' | ')].filter(Boolean).join(' | '); }
+    tapCount = taps.n;
   }finally{ if(browser) await browser.close(); if(server) server.close(); }
   const report = steps.map((s, i) => `${s.ok ? 'PASS' : 'FAIL'}  ${i + 1}. ${s.name}${s.ok ? '' : '  — ' + s.why}`).join('\n');
   fs.writeFileSync(path.join(dir, 'report.txt'), report + '\n');
-  return {steps, report};
+  return {steps, report, taps: tapCount};
 }
 
 for(const [label, viewport] of [['phone', {width: 402, height: 874}], ['duo', {width: 951, height: 669}]]){
@@ -206,6 +212,91 @@ for(const [label, viewport] of [['phone', {width: 402, height: 874}], ['duo', {w
     assert.ok(Date.now() - t0 < 90000, 'under 90 s: ' + (Date.now() - t0) + ' ms');
   });
 }
+
+// ENG-23: the path a tester takes. A new profile on a fresh device gets the quick start
+// (maybeStartQuickStart): the robot answers every question with its first option, except
+// "At home, bodyweight" for where you train, so the program it routes to (Bodyweight) isn't the
+// default (Strength & Size) and a quick start that saved nothing would show (the last answer
+// starts the program: finishQuickStart saves it and reloads). It lands on Today, logs one
+// set from the cover, and sees it done: History shows it and has-logged-first-set is set.
+// It counts its taps from Create to the logged set; QUICK_START_TAPS pins that number (measured
+// when built), so a change that adds a required tap fails it. The card said "three questions,
+// then Start"; the quick start has had four since v3.755 (experience), and no separate Start.
+const QUICK_START_TAPS = 6; // Create, the four answers, Log set (measured 2026-12-31)
+const quickStartWalk = ({page, origin, booted, text, tap, taps}) => {
+  let expected = null, firstLift = null;
+  return [
+    ['open on a fresh device, make a profile and answer the quick start', async () => {
+      await page.goto(origin + '/index.html', {waitUntil: 'load'});
+      await page.waitForSelector('#newUserNameInput', {state: 'visible', timeout: 30000});
+      await page.fill('#newUserNameInput', 'Tester');
+      taps.on = true;
+      await tap('#newUserCreateBtn');
+      await page.waitForSelector('#quickStart:not([hidden]) .quick-start-option', {timeout: 30000});
+      // The program the quick start's own routing gives for the first option of each question.
+      expected = await page.evaluate(async () => { const st = quickStartSteps(); const a = Object.fromEntries(st.map(x => [x.key, x.options[x.key === 'where' ? 1 : 0].value]));
+        if(a.where !== 'home') throw new Error('the second place is no longer "At home"');
+        return quickStartProgram(userProfile, quickStartDays(a.days, a.experience), a.where, a.experience); });
+      if(expected === 'strength') throw new Error('the routed program is the default; the walk could not tell a skipped save');
+      for(let k = 0; k < 10; k++){
+        const opt = page.locator('#quickStart:not([hidden]) .quick-start-option').first();
+        if(!(await opt.isVisible().catch(() => false))) break;
+        const nav = page.waitForEvent('load', {timeout: 3000}).catch(() => null);
+        const where = /Where do you train/.test(await text('#quickStartTitle'));
+        await tap(`#quickStart:not([hidden]) .quick-start-option >> nth=${where ? 1 : 0}`);
+        await Promise.race([nav, page.waitForTimeout(400)]);
+      }
+      await booted();
+    }],
+    ['Today shows the quick start\'s program', async () => {
+      await page.waitForFunction(p => typeof activeProgram !== 'undefined' && activeProgram === p && document.querySelectorAll('#exerciseList .ex-name[data-name]').length > 0, expected, {timeout: 15000});
+      firstLift = await page.evaluate(() => (document.getElementById('upNextLift') || {}).textContent || '');
+      if(!firstLift.trim()) throw new Error('the cover names no lift');
+    }],
+    ['log one set from the cover', async () => {
+      let logged = false;
+      for(let k = 0; k < 14 && !logged; k++){
+        const skip = page.getByRole('button', {name: 'Skip rest', exact: true});
+        if(await skip.isVisible().catch(() => false)){ if(taps.on) taps.n++; await skip.click(); await page.waitForTimeout(150); continue; }
+        const label = await text('#upNextLog');
+        if(/Enter weight/.test(label)) await page.fill('#upNextWeight', '45');
+        else if(/Warm-up done/.test(label)) await tap('#upNextLog');
+        else if(/Enter reps/.test(label)) await page.fill('#upNextReps', '5');
+        else if(/Log set/.test(label)){
+          if(await page.inputValue('#upNextReps').catch(() => '') === '') await page.fill('#upNextReps', '5');
+          await tap('#upNextLog'); logged = true;
+        }
+        else throw new Error('the cover offers neither a weight, a warm-up nor Log set: ' + label);
+        await page.waitForTimeout(150);
+      }
+      taps.on = false;
+      if(!logged) throw new Error('never reached Log set');
+      await page.waitForFunction(() => { const k = Object.keys(localStorage).find(x => /:has-logged-first-set$/.test(x)); return k && localStorage.getItem(k) === '1'; }, null, {timeout: 10000});
+    }],
+    ['the set is in History', async () => {
+      if(await page.isVisible('#restTimerClose')) await page.click('#restTimerClose');
+      await page.click('#navHistory');
+      const lift = firstLift.trim();
+      // One set doesn't finish a session, so History shows the calendar: tap today, as a person does.
+      const day = await page.evaluate(() => getTodayKey());
+      const cell = page.locator(`#historyView [data-date="${day}"], #historyView [data-jump-date="${day}"], #historyView button[aria-label*="${day}"]`).first();
+      await cell.click({timeout: 10000});
+      const ok = await page.waitForFunction(n => ((document.getElementById('historyView') || {}).innerText || '').includes(n), lift, {timeout: 10000}).then(() => true, () => false);
+      if(!ok) throw new Error('History does not show ' + JSON.stringify(lift) + '; it reads: ' + JSON.stringify(((await text('#historyView')) || '').slice(0, 300)));
+    }],
+  ];
+};
+async function quickWalk(label, transform){ return walk(label, {width: 402, height: 874}, transform, quickStartWalk); }
+
+test('ENG-23: the quick-start walk on the phone: every step passes, and the taps from Create to the logged set are the pinned number', async (assert) => {
+  const t0 = Date.now();
+  const r = await quickWalk('quick-start');
+  console.log(r.report.split('\n').map(l => '    ' + l).join('\n'));
+  assert.strictEqual(r.steps.length, 4, 'every step ran');
+  assert.deepStrictEqual(r.steps.filter(s => !s.ok).map(s => s.name + ': ' + s.why), []);
+  assert.strictEqual(r.taps, QUICK_START_TAPS, 'taps from Create to the logged set');
+  assert.ok(Date.now() - t0 < 90000, 'under 90 s: ' + (Date.now() - t0) + ' ms');
+});
 
 const SRC = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const sabotage = (anchor, broken) => { if(SRC.split(anchor).length !== 2) throw new Error('sabotage anchor not found once: ' + anchor.slice(0, 60)); return s => s.replace(anchor, broken); };
@@ -233,6 +324,25 @@ test('sabotage: with the backup import broken, the walk fails at the import step
   assert.ok(failed, 'it fails');
   assert.strictEqual(failed.name, "clear the site's data, import the backup, see the same History", r.report);
   assert.ok(r.steps.slice(0, 7).every(s => s.ok), 'every step before it passes');
+});
+
+test('ENG-23 sabotage: with finishQuickStart not saving the program, Today shows another program and the walk fails there', async (assert) => {
+  const fn = SRC.slice(SRC.indexOf('async function finishQuickStart(){'), SRC.indexOf('async function maybeStartQuickStart(){'));
+  const calls = fn.match(/await saveActiveProgram\([^)]*\);/g) || [];
+  assert.strictEqual(calls.length, 1, 'anchor: one saveActiveProgram call in finishQuickStart');
+  const r = await quickWalk('sabotage-quick-program', s => s.replace(fn, fn.replace(calls[0], '/* skipped */')));
+  const failed = r.steps.find(x => !x.ok);
+  assert.ok(failed, 'it fails');
+  assert.strictEqual(failed.name, "Today shows the quick start's program", r.report);
+});
+
+test('ENG-23 sabotage: with a confirm step before the program starts, the tap count is off', async (assert) => {
+  const site = '    if(i + 1 < steps.length) renderQuickStartStep(i + 1);\n    else finishQuickStart();\n';
+  if(SRC.split(site).length !== 2) throw new Error('anchor: the last answer starts the program, once');
+  const confirm = "    if(i + 1 < steps.length) renderQuickStartStep(i + 1);\n    else { box.innerHTML = '<button type=\"button\" class=\"user-pick-btn quick-start-option\">Start</button>'; box.querySelector('button').addEventListener('click', () => finishQuickStart()); }\n";
+  const r = await quickWalk('sabotage-quick-confirm', s => s.replace(site, confirm));
+  assert.deepStrictEqual(r.steps.filter(x => !x.ok).map(x => x.name), [], 'the walk itself still passes');
+  assert.notStrictEqual(r.taps, QUICK_START_TAPS, 'one more tap: ' + r.taps);
 });
 
 run();

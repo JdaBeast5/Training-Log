@@ -11383,6 +11383,20 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** yes (the root list): §4a. Undo-safe: yes.
 - **Status:** ready.
 
+### BL-252: A damaged list's copy counts as kept only once it's on disk (from ENG-23's review) — XS — priority P2
+- **Why:** `saveCustomExercises` (BL-236) treats the `custom-ex-damaged:` copy as kept if a read finds it. On a full device, the copy's write returns `{degraded:true}` and is held only in the in-memory spill. The first save is refused, as intended. On a second try in the same session, the read finds the spilled copy, takes it as kept, and saves over the damaged list. After a reload the copy is gone, so the damaged original exists nowhere.
+- **Change:** count the copy as kept only when it's in `localStorage` (read the raw namespaced key directly, or keep a "copy degraded" flag for the session and keep refusing until it's written to disk).
+- **Acceptance:** *(jsdom, `test-custom-ex-damaged.js`)* with the copy write degraded, a first and a second save both return false and leave the damaged list as it was; once storage has room, the save keeps the copy on disk and goes through.
+- **Stored data:** yes (§4a). Undo-safe: yes.
+- **Status:** ready.
+
+### BL-253: Retrying a routine whose exercises couldn't be saved doesn't make a second routine (from ENG-23's review) — S — priority P3
+- **Why:** `createCustomProgram` writes and installs the program before saving each day's exercises. Since BL-236, it returns `{ok:false}` if one of those saves fails (storage full). `startRoutine` and the importer show the error and keep the sheet open with no key recorded, so trying again calls `createCustomProgram` under a new key, and a second routine appears beside the first one, which has empty days.
+- **Change:** on a day-save failure after the program exists, record its key in the draft, so a retry goes through `updateCustomProgram` on the same program. Or return `ok:true` with a warning that the caller shows. Don't delete the half-made program.
+- **Acceptance:** *(jsdom)* with one day's save failing, then storage freed, a retry leaves one routine with all its days.
+- **Stored data:** yes (the program map): §4a. Undo-safe: yes.
+- **Status:** ready (low priority: needs storage full during the first save).
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
@@ -11737,7 +11751,7 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
 - **Tester cards outrank this batch** from Mon 11 Jan (`tester-intake.md` §5).
 - **Not picked, and why:** BL-211 (settled rule), UX-141c (needs a render), BL-192b and BL-195b (need the auditor's wording), BL-168 (owner "Later"), ENG-5 and ENG-9 to ENG-16 (not picked, 2026-12-22); a pre-migration copy kept on the device (it doubles storage on a full phone, and no migration is planned before launch); telemetry of any kind (the privacy promise).
 
-### ENG-23: The robot walk-through takes the quick-start path a tester takes — S (test only) — priority P1, batch order 1
+### ENG-23: The robot walk-through takes the quick-start path a tester takes — S (test only) — priority P1, batch order 1 — **built (test only, PR #PENDING)**
 - **Why:** `test-walkthrough.js` (ENG-20) creates a profile and then picks Strength & Size from Settings' program menu (its step 2). Testers don't: a new profile on a fresh device gets the quick start (`maybeStartQuickStart`, index.html:13590; `finishQuickStart`, 13567, which reloads into the chosen program). Nothing runs that path end to end before a release, yet a blank screen there is stop-ship 2 and "logged a first set without help" is the exit review's first count.
 - **Change:** a second walk in the same suite, on the phone viewport: fresh device → create a profile → answer the three quick-start questions (first option each) → Start → Today → log one set from the cover → the onboarding card's "Log your first set" row shows done. It counts the robot's taps from "Create" to the logged set and pins that number.
 - **Acceptance criteria:**
