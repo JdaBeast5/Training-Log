@@ -11928,3 +11928,10 @@ The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if t
   - Guarded by `test-program-recommendation.js`, `test-program-overview.js`, `test-quick-start.js`, `test-membership-licence.js`, `test-free-list-guard.js` and `test-medical-progression-notes.js`. Re-check any of them that pins `obesity` as the default and name the re-pin in the PR.
 - **Merge by:** into `release-next` in time for the Tue 19 Jan bundle, and no later than the Fri 22 Jan bundle, well before the last launch merge on Thu 11 Feb.
 - **Status:** ready (owner, 2026-12-31). — **built (v4.002, PR #684)**
+
+### BL-256: Leaving a held clinical program asks first (follow-up to BL-254) — XS — priority P1
+- **Why:** BL-254 closes a held style as soon as the person picks another, wherever they go (forward-only next stages included), so one mis-tap loses it until the second reviewer's yes. The owner's answer, 2026-12-31: "A", ask first (relayed by the coordinator, with the next-stage move included).
+- **Change:** in the medical picker's `onchange`, when the style being left is in `CLINICAL_HELD_STYLES`, the app's existing `confirm()` asks: "Switch from <label>? <label> is on hold for new users, so you can't switch back to it until it's released." Cancel puts the picker back and saves nothing; Confirm switches as today. Leaving a style that isn't held doesn't ask. Review: accepting a program recommendation that would leave a held style (`STYLE_STATE_SETTERS.medical`) asks the same.
+- **Acceptance:** *(jsdom, `test-clinical-held-styles.js`)* confirm switches; cancel keeps the held style with no write; a non-held style doesn't ask; the next-stage move (Prenatal → Postpartum) asks; a recommendation asks. Sabotage: drop the question.
+- **Stored data:** none (fewer writes: a cancelled pick writes nothing).
+- **Status:** ready (owner "A", 2026-12-31). — **built (v4.008, PR #691)**
