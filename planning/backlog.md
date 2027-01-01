@@ -10749,14 +10749,33 @@ Reports, verbatim: `planning/reviews/qa-eng-check-2026-12-24.md` (QA, F1–F8 an
 - **Stored data:** none.
 - **Status:** needs-owner (it changes v3.861's settled rule). Not slotted.
 
-### BL-212: A damaged profile list can be rebuilt from the profiles' own data
-- **Why:** found with BL-176 (2026-12-25). If `trainingLog_user-list` is damaged beyond use, BL-176 keeps the app running, but the picker lists no profiles. Every profile's data is still stored under its own `trainingLog_<id>:` keys, so the person sees an empty app and might create a new profile over it.
-- **Change (to design):** when the list is empty or damaged, find the `trainingLog_<id>:` prefixes in localStorage, read each one's stored profile (`user-profile`, for its name), and offer them in the picker ("Found on this device"). Choosing one writes a repaired list.
-- **Acceptance criteria:** with the list set to `{}` and one profile's data present, the picker offers that profile by name; choosing it opens Today with its exercises; the rewritten list holds it.
-- **Test plan:** Chromium boots with a damaged list and the fixture's data.
-- **Files:** `index.html`, a test.
-- **Stored data:** **yes**: it rewrites the root profile list. This needs the owner's own Go, after a backup reminder.
-- **Status:** needs-owner. Not slotted.
+### BL-212: A damaged profile list can be rebuilt from the profiles' own data — S–M — priority P3, batch order 7 (promoted 2026-12-30)
+- **Why:**
+  - Found with BL-176 (2026-12-25). Suppose `trainingLog_user-list` holds something that isn't a list: `{}`, `null`, `"x"`, or `[null]` with no valid entry. BL-176 (v3.918) keeps the app running: `getUserList` (index.html:12931) returns `[]`.
+  - Then the boot guard drops the active pointer (12976–12979), and the picker opens as a first run with no profiles. Every profile's data is still stored under its own `trainingLog_usr<id>:` keys (`buildNamespacedStorage`, 13082). So the person sees an empty app and may create a new profile beside it, which reads as a lost log, tester-intake's S1.
+  - **Promoted 2026-12-30:** it was `needs-owner` only because it rewrites the root list. `automation.md` §4a (owner, 2026-12-28) now builds saved-data changes under its rules. The design is filled in below, with nothing deleted.
+- **Change:**
+  1. **`findOrphanProfiles()`:** read-only. Only when the raw `user-list` value is present, isn't `'[]'`, and yields no valid entry through `getUserList`: list the distinct `<id>` of every `trainingLog_usr<id>:` key that has a `user-profile` key or at least one `ex:` key. For each, the name is the stored `user-profile`'s `name`, else "Profile from <date>" when the id is a `Date.now()` stamp (`createNewUser`, 13170), else "Profile <id>". A valid `[]` is never treated as damaged, so nothing is offered on a new device or after a deliberate reset.
+  2. **`showUserPicker` (13186):** when `findOrphanProfiles()` returns any, the picker isn't a first run. It shows a "Found on this device" label and one button per profile above the create form, with the divider shown.
+  3. **Choosing one:**
+     - first, copy the raw damaged value to `trainingLog_user-list-damaged`, unless that key already exists;
+     - then `setUserList` with every found profile (so none is left orphaned), in id order;
+     - then `switchToUser(<chosen id>)`.
+- **Acceptance criteria:**
+  1. *(jsdom over the real functions)* `user-list` = `'{}'`, plus `usr1700000000000:user-profile` = `{"name":"Lifter A"}` and `usr1700000000000:ex:strength:d1:0`. Then `findOrphanProfiles()` returns that id with the name "Lifter A", and the picker shows "Found on this device" with a "Lifter A" button, without the `is-first-run` class.
+  2. One real click on it:
+     - `trainingLog_user-list-damaged` = `'{}'`;
+     - `getUserList()` holds `{id:'1700000000000', name:'Lifter A'}`;
+     - `active-user` is that id;
+     - the profile's `ex:` key is byte-identical.
+  3. `user-list` = `'[]'` with the same data: nothing offered (a first run, as today). No `user-list` key and no data: a first run, as today.
+  4. A valid list with one profile: the picker is unchanged (snapshot of its HTML).
+  5. Two orphans, one without a `user-profile`: both are offered; the second is named "Profile from …".
+- **Test plan:** new `test-user-list-rebuild.js` (jsdom, the real `getUserList`, `setUserList`, `findOrphanProfiles`, `showUserPicker` and the click handler, with `location.reload` stubbed). Its first case loads a store as v3.979 leaves it and checks every existing key reads the same afterwards (§4a). **Sabotage:** skip the `-damaged` copy, and criterion 2 fails. Then let `'[]'` count as damaged, and criterion 3 fails.
+- **Files:** `index.html` (`getUserList` 12931, a new `findOrphanProfiles` beside it, `showUserPicker` 13186, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-user-list-rebuild.js`.
+- **Risk:** medium-low. It only runs on a damaged list. Guards: `test-user-list-shape.js` (BL-176), `test-first-launch.js`, `test-store-app-bring-data.js`.
+- **Stored data:** **yes.** It writes the root `user-list`, and keeps the damaged value under `trainingLog_user-list-damaged`. It never deletes a key. The PR opens with "Changes saved data: if the profile list on a device is damaged, the app offers the profiles it finds and rewrites the list, keeping the damaged copy." Undo-safe: **yes**, because older builds read the repaired list as an ordinary list.
+- **Status:** ready (promoted 2026-12-30 under `automation.md` §4a). Was: needs-owner, "rewrites the root profile list".
 
 
 ## Foldables: the owner's device findings (2026-12-25, against v3.923)
@@ -10771,7 +10790,7 @@ The owner's paint-test photos (UX-127, v3.919) on the Duo, upright and sideways,
 
 ### UX-130: The upright fold is where the glass folds (50lvh), for the cover, the crease guide and Settings — S — **done (v3.925, PR #574)**
 - **Problem:** upright, the code puts the fold at `innerHeight/2` (434.5 on the device) while the crease is at 475.5 = 50lvh. Settings' bottom sheet is `calc(50% − 12px)` of an 869pt overlay, so its top lands at about 446.5, across the crease. The crease guide draws 41pt too high. The harness's `duo-port` is 669x951, so it can't see the error.
-- **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951, screen 669x951.
+- **Owner's words:** (photos, 2026-12-25) the paint-test readout: innerHeight 869, 100lvh 951. (Corrected 2026-12-29: "screen 669x951" was inferred, not read. The device reports `window.screen` as 461×678, the outer screen, even when open.)
 - **Spec:** the review's §C. `--fold-y` (50vh then 50lvh) on `body.fold-across`, and a `foldY()` probe reader used by `syncFoldAcross` and `showCreaseGuide`. The Settings panel upright is `position:fixed; top:calc(var(--fold-y) + 12px); bottom:0; height:auto`. The Screen readout adds the fold line. Harness: `DUO_PORT` 669x869, `--fold-y:475.5px` injected, crease check at 475.5.
 - **Acceptance (jsdom):**
   - With `matchMedia` stubbed to match `FOLD_ACROSS_QUERY`, `innerHeight` 869 and the probe's rect stubbed to height 475.5, `syncFoldAcross` writes `--fold-at` from 475.5, not 434.5.
@@ -11094,7 +11113,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only). It changes what History, PRs and volume show: sets already logged on those rows appear for the first time, so a PR or a volume adjustment can change. Worth one What's New line.
 - **Status:** ready (no stored-data change). Owner may want to know first that past sets will start to count (coordinator, 2026-12-27).
 
-### BL-214: Added rows keep their saved edits when custom or focus rows change (from #621 review)
+### BL-214: Added rows keep their saved edits when custom or focus rows change (from #621 review) — **built (v3.967, PR #631)**
 - **Why:** `renderWorkout` puts the added built-in rows (`keyByName`, BL-185/BL-191, v3.947) after the custom and focus rows, and `applyExOverrides` keys overrides by list position (`overrides[String(i)]`). Adding or deleting a custom exercise, or a body-goal focus row appearing or going, shifts every added row's index; the saved override then fails its name check and is dropped as stale. Example: remove Bodybuilding Day 2's Lateral Raise, then add a custom exercise to Day 2: the Lateral Raise comes back. Custom rows already shift the same way when focus rows change (pre-existing).
 - **Change:** key overrides for `keyByName` rows by name (as `slotIdOf` already does with `f-<slug>`), reading the old index-keyed override once when it still matches by name.
 - **Acceptance criteria:**
@@ -11103,7 +11122,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Test plan:** jsdom with the real `renderWorkout`/`applyExOverrides` and stored overrides; sabotage: key by index again and criterion 1 fails.
 - **Files:** `index.html`, a test.
 - **Stored data:** likely yes (where an override is saved): needs the owner's Go and a backup reminder.
-- **Status:** needs-owner (stored data).
+- **Status:** built under §4a's saved-data rules (owner "Yes, build it", 2026-12-28; #623). An index-keyed override still applies at its index; the next edit of that row carries it to the name key, contents kept.
 
 ### BL-215: Peak-week bonus accessories' sets reach History, PRs and volume (from #622) — **built (v3.964, PR #624)**
 - **Why:** in the peak weeks of a block, `applyAccumulationAccessory` adds a bonus row from `ACCUMULATION_ACCESSORY_POOL`, for example Leg Press on powerbuilding's d1. It keys as `a-<slug>` (BL-72, `slotIdOf`). `parseExKey` resolves `c-` and `f-` keys (v3.963, BL-213) but not `a-` keys, so `readExCorpus` drops them, and those sets never reach History, PR detection, Progress, weekly volume or the CSV.
@@ -11117,7 +11136,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only). Past bonus sets appear for the first time, so a record or a volume suggestion can change. That's worth a What's New line.
 - **Status:** ready, after #622 merges (it builds on `namedSlotExDef`).
 
-### BL-216: The weekly volume check reads an added row's own override (from BL-214 review)
+### BL-216: The weekly volume check reads an added row's own override (from BL-214 review) — **built (v3.968, PR #635)**
 - **Why:** `loadMuscleSetAdjust` judges each row against your saved rep-range override, looked up as `overrides[String(parsed.idx)]`. For an added row (`keyByName`, BL-185), `parseExKey` gives `idx` as the row's place in `day.exercises`, but its override sits at its render index, after the focus and custom rows (and, once BL-214 lands, at its name slot `f-<slug>`). So an added row's changed sets are missed whenever the day has a focus or custom row, and the check uses the authored prescription. A focus row and an added row of the same name share one history key (`f-<slug>`), so the lookup must also tell which one was trained.
 - **Change:** after BL-214, look an added row's override up by its name slot, and only when the added row (not a focus row of that name) was the one on the day; otherwise the focus row's own override.
 - **Acceptance criteria:**
@@ -11128,7 +11147,8 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (it reads overrides; `muscle-volume-adj` is recomputed as always).
 - **Status:** ready after BL-214 merges.
 
-### BL-217: Named-slot history survives a days-per-week change (from #626 review)
+### BL-217: Named-slot history survives a days-per-week change (from #626 review) — **closed: not a bug (verified 2026-12-29)**
+- **Verified:** every layout of every program with day-count variants (`programs[p].days` and each `PROGRAM_DAY_COUNT_VARIANTS` entry, styled ones included) has all seven day ids, d1 to d7. A day a layout doesn't train is a rest day still labelled "Day N", so `parseExKey` always finds `dayDef` for a named key and nothing drops out after a days-per-week change. Nothing to build. (Swept in a sandbox over the real tables while starting the build.)
 - **Why:** `parseExKey` resolves a named key (`c-`, `f-`, `a-`; BL-213, BL-215) only against today's `programs[program].days`, which `applyDaysPerWeekProgramData` swaps to the active day-count variant. Named keys carry no `v<N>` (exKeyBase), so a custom, focus or bonus row logged on a day the current layout doesn't have (a 6-day d6 after switching to 4 days) resolves to nothing, and its sets drop out of History, PRs and volume. Only the keyByName `f-` branch already falls back to the other variants' days.
 - **Change:** when `dayDef` is missing for a named key, look the day up in `PROGRAM_DAY_COUNT_VARIANTS[program]` (as the keyByName branch does) for its label; the name still comes from `namedSlotExDef`.
 - **Acceptance criteria:**
@@ -11139,6 +11159,57 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none (read-only).
 - **Status:** ready.
 
+### BL-218: Long interval repeats' estimate follows the timer (from #635 review) — **built (v3.969, PR #636)**
+- **Why:** `parseEstimatedMinutes`' rounds branch counts `REST_BY_UNIT.intervalLong` (3 min) between long repeats (BL-201), not `getDefaultRestSeconds(ex)`, so a rest set on the row (`rowRestSeconds`, BL-139) or a clinical rest isn't counted. A custom 6×5 min row with a 60 s rest estimates 15 min of rest instead of 5. The seconds branch already reads the timer (BL-202, BL-207, BL-207c).
+- **Change:** read `getDefaultRestSeconds(ex) / 60` when `restUnitKind(ex) === 'intervalLong'`.
+- **Acceptance criteria:**
+  1. A 6×5 min row with its own 60 s rest estimates 5 rests of 1 min; FTP 3×10 min still estimates 2 rests of 3 min.
+- **Test plan:** the real `parseEstimatedMinutes` with a row rest; sabotage: the fixed 3 min.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready.
+
+### ENG-17b: The same-build update banner test waits on a state, not a race (ENG-17 follow-up) — S — **built (PR #646)**
+- **Why:** `test-update-banner-same-build.js` ("a real waiting worker … Reload now still applies it") failed once in a full `check.sh` run on #635's head and passed 3/3 alone, on that head and on release-next; the next full run was green (coordinator, 2026-12-29). A flake under load hides real failures and costs reruns.
+- **Spec:** find the fixed wait or the event it races (the worker reaching `installed`/`waiting`, the banner appearing, the reload), and wait on that state instead, as ENG-17 did. Keep every assertion and threshold.
+- **Acceptance:** passes 10 runs in a row while `check.sh` runs alongside; its sabotage checks still fail as before.
+- **Files:** `test-update-banner-same-build.js`.
+- **Stored data:** none (test only; no version bump).
+- **Status:** ready.
+
+### BL-222: A volume row stays a volume row after you edit its sets (from #639 review) — S — **built (v3.976, PR #647)**
+- **Why:** Powerlifting 3-day's Deadlift (Day 3) and Squat (Day 5) are volume rows (BL-184's "(about 75%)" in the prescription). `isVolumeRow` reads that text from `ex.sets`, and `applyExOverrides` replaces `ex.sets` with your edited string ("3×4"), so the row loses the marker and becomes a top-single row again: its RPE 8.5–9 single comes back 48 h before Day 5's heavy single, the double that BL-184 stopped.
+- **Change:** mark the authored rows with a flag (for example `volumeRow:true`) that survives an override, and have `isVolumeRow` read the flag; keep the "(about 75%)" label in the prescription.
+- **Acceptance criteria:**
+  1. With Day 3's Deadlift edited to 3×4, it is still a volume row (no top single, the volume RPE).
+  2. Every other row's top-single and volume status is unchanged.
+- **Test plan:** sandbox with the real `isVolumeRow`, `isTopSingleRow` and `applyExOverrides`; sabotage: read the text again.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready.
+
+### BL-223: The session heads-up and program-fit counts skip added rows the day hides (from #639 review) — S — **built (v3.977, PR #648)**
+- **Why:** `getSessionHeadsUpInsight` and `computeProgramFitTrend` loop over the raw `day.exercises`, which includes rows added later (`keyByName`, BL-185). `renderWorkout` hides such a row when a body-goal focus row or one of your own rows has its name, but these checks still read its `f-<slug>` log (which can hold that focus row's history) and can count it ("N exercises flagged today").
+- **Change:** build their list as `renderWorkout` does: skip a `keyByName` row that a focus row or custom row of that name stands in for.
+- **Acceptance criteria:**
+  1. With a custom "Lateral Raise" on 6-day Bodybuilding Push A, the added Lateral Raise isn't counted by either check.
+  2. Without one, it is counted as before.
+- **Test plan:** sandbox with the real functions and a stored decrease signal; sabotage: the raw list.
+- **Files:** `index.html`, a test.
+- **Stored data:** none.
+- **Status:** ready.
+
+### BL-224: A removal saved before v3.967 on an added row moves to its name key (from BL-223's review) — S — **built (v3.978, PR #649)**
+- **Why:** BL-214 (v3.967) keys an added row's override (`keyByName`, BL-185) by its name slot `f-<slug>`, and an override saved at the row's position before then is read while it still sits at that position, and moved to the name key on the row's next edit. A **removed** added row is never shown, so it can never be edited, so its old position override never moves. Then adding one of your own exercises shifts the row's position, the old override no longer matches, and the removed exercise comes back: the bug BL-214 fixed, for anyone who removed one before updating.
+- **Change:** a one-time migration (`SCHEMA_VERSION` / `runMigrations`): for each `ex-override:<program>:<day>`, an entry at a numeric key whose `name` is that day's `keyByName` row and whose key is the position that row had before any custom row was added (its place after the program rows and focus rows of that time) is copied to `f-<slug>`. Nothing is deleted (the copy wins; BL-214's read ignores the old one once the name key exists).
+- **Acceptance criteria:**
+  1. A store saved by 3.966 with the added Lateral Raise removed at its old index: after the migration, adding a custom exercise keeps it removed.
+  2. No other override moves; running it twice changes nothing.
+- **Test plan:** jsdom with the real migration over a 3.966-shaped store; sabotage: skip the copy.
+- **Files:** `index.html`, a test.
+- **Stored data:** yes (a migration that copies, never deletes): §4a rules (opens with "Changes saved data:", a test that loads 3.966's data, Undo-safe: no).
+- **Status:** ready.
+
 ### ENG-17: Three Chromium tests wait on real conditions, not fixed delays — S — **built (PR #620)**
 - **Why:** under full-suite load, three Playwright tests have each failed once this week and passed on rerun: `test-supplement-ink.js` ("two supplements added 1 !== 2"), `test-view-switch-crossfade.js` (the 200 ms Chromium criterion) and `test-rest-actions-above-tabbar.js` (criterion 3, UX-67, 375x932 and 956). Each waits a fixed time (`waitForTimeout`) where it means a state. A flaky test hides real failures and costs reruns (coordinator, 2026-12-26).
 - **Spec:** in each, replace the fixed waits that stand for a state with `waitForFunction` or `waitForSelector` on that state (the second supplement row present, the view's animations finished, the steppers laid out after the rest starts). Keep every assertion and its threshold. The 200 ms criterion stays a measured budget, but measured from the tap's own frame, not from a wall-clock start that a busy machine delays.
@@ -11146,7 +11217,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Acceptance:** each file passes 10 runs in a row while `check.sh` runs alongside (a loaded machine), and its existing sabotage checks still fail as they did.
 - **Depends:** none. **Status:** ready (tests only; no app change, no version bump beyond the run's own).
 
-### ENG-18: What's New shows a whole release bundle
+### ENG-18: What's New shows a whole release bundle — **built (v3.979, PR #650)**
 - **Status:** ready. Coordinator, 2026-12-26, found in review of the release-bundle rule (§4b).
 - **What:** `showWhatsNew` shows only the last five unseen entries (`unseen.slice(-5)`). A bundle of more than five changes hides the oldest. Show every unseen entry, newest first, in the existing sheet, scrolling, or collapse those past five under "And <n> more".
 - **Acceptance:** with eight unseen entries, all eight are reachable in the sheet. With three, nothing changes. A jsdom test calls the real `showWhatsNew`, with a sabotage check (restore `slice(-5)`, and the test fails).
@@ -11157,7 +11228,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Spec (needs a render):** whichever group comes first and shows takes the right column's top (its header, intro and cards), or the collapsed header's room goes to the next group. Grid placement; the jump rail stays first.
 - **Depends:** UX-141 part 2. **Render first:** yes. **Status:** needs-owner (the render).
 
-### TOOL-04: The harness's --base/--rev shot settles like the worktree's — S (tooling, low priority)
+### TOOL-04: The harness's --base/--rev shot settles like the worktree's — S (tooling, low priority) — **built (PR #651)**
 - **Why:** coordinator, 2026-12-27, in the release check for v3.938. `today-dark-402-rm` differs by about 6.2% between the worktree shot and the `--base`/`--rev` shot of the same commit, and between runs. The milestone banner hasn't settled when the base shot is taken (see UXR-5c), and the settle rule ("the DOM quiet for 400 ms") lands at different points, because a late DOM change (such as v3.938's launch reading) restarts it.
 - **Spec:** before a shot, also wait for the celebrate banner's and the undo pill's clearance to stop changing (`--celebrate-clear`, `--toast-clear` stable over two frames), and for `document.fonts.ready`, in both paths. Keep TOOL-01's determinism rule.
 - **Acceptance:** `today-dark-402-rm`, run three times with `--base` set to the same commit, gives byte-identical shots on both sides.
@@ -11186,7 +11257,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
   - A broken label edit stops the deploy.
 - **Depends:** none in the app. It doesn't touch stored data in the real app.
 
-### BL-217: A "Copy report" button in App Health Check (tester intake, option A) — S
+### BL-219: A "Copy report" button in App Health Check (tester intake, option A) — S (renumbered from a duplicate BL-217) — **built (v3.972, PR #640)**
 - **Why:** test users are coming, and the owner doesn't want an update that broke something to be found by them first. A fixed report shape is what lets a report be acted on (planning/tester-intake.md, from the Duet assistant, 2026-12-28).
 - **Change:** a button in App Health Check that copies a plain-text block to the clipboard: the footer stamp, build freshness, service-worker state, install mode, screen size, OS and browser, the date, then the empty lines "What I was doing:" and "What happened:". It sends nothing, stores nothing, and never includes a profile name, logs, body data or API keys.
 - **Acceptance criteria:**
@@ -11198,7 +11269,7 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Stored data:** none.
 - **Status:** ready.
 
-### BL-218: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S
+### BL-220: Treat unexpected stop reasons on schema calls as a failure (before any model switch) — S (renumbered from a duplicate BL-218) — **built (v3.974, PR #643)**
 - **Why:** the app pins claude-sonnet-5-5 and claude-haiku-5-5. Newer models can return stop reasons the app doesn't know. A schema-constrained reply that stops for any reason other than end_turn, but still has text, goes to the JSON parser and fails there with a generic error (Duet watch note, 2026-12-28; checked by the coordinator against index.html ~56100).
 - **Change:** on calls that pass a schema, a stop_reason other than end_turn throws a clear "No answer came back — the reply stopped early (<reason>)" before parsing. Calls without a schema are unchanged.
 - **Acceptance criteria:**
@@ -11208,6 +11279,30 @@ None of these drops a feature, changes stored user data, or adds a dependency or
 - **Files:** `index.html`, a test.
 - **Stored data:** none.
 - **Status:** ready (low priority). Before any switch of the model IDs, every AI feature is also tested by hand on the new model.
+
+### BL-221: iPhone form video review: no stall on frame 1 and no wrong first frame — M (bug, from a Claude chat review, 2026-12-29) — **built (v3.975, PR #644; device check pending)**
+- **What the user sees:** in Coach, "Upload or record a clip" can stop at "Got stuck reading frame 1 of 8" on a short, good clip, or stay on "Reading video frames…" for good. Frame 1 can come from the very start of the clip instead of its seek time.
+- **Why (checked by the coordinator against `extractVideoFrames` on release-next, v3.969):**
+  1. The decoder wake `try{ await video.play(); video.pause(); }catch(e){}` swallows a rejected play(). Low Power Mode rejects muted play() with NotAllowedError (WebKit bug 216887), so seeking then runs at readyState 1, which is the original iOS failure. play() also runs after `await getApiKey()`, outside the user's tap.
+  2. The frame seek accepts `timeupdate` as well as `seeked` without checking `video.seeking`; the pause() just before can queue a timeupdate that resolves the first seek early (from reading the code against the spec).
+  3. The Infinity/NaN-duration probe waits for `timeupdate` with no timeout of its own.
+  4. No `requestVideoFrameCallback` (iOS 15.4+), which WebKit recommends for capturing a frame after a seek (WebKit bug 236604).
+- **Change:**
+  - check whether play() succeeded; if it was blocked, show a clear message (for example, "Your phone blocked video playback — turn off Low Power Mode and try again"), or start capture from the tap;
+  - accept `timeupdate` only once `video.seeking` is false, and prefer `requestVideoFrameCallback` where it exists;
+  - give the duration probe its own timeout with a clear error.
+  Keep the existing "Fixed by:" mechanics (element in the DOM, readyState≥2 wait, per-stage timeouts) and update that comment.
+- **Acceptance criteria:**
+  1. A fake video whose play() rejects gives the clear message (or the tap-started fallback), never a seek at readyState 1.
+  2. A fake video that fires a stale timeupdate while `seeking` is true does not resolve the seek.
+  3. A fake video that never fires timeupdate during the duration probe fails with the clear error within the timeout.
+  4. When `requestVideoFrameCallback` exists it is used for the capture.
+- **Test plan:** real invocation of `extractVideoFrames` in jsdom with a fake HTMLVideoElement (the existing test only matches source text). Sabotage: restore the empty catch, and criterion 1 fails; drop the seeking check, and criterion 2 fails.
+- **Device check (not run yet):** a 10–20 s iPhone clip in Coach on the test copy, with Low Power Mode off and then on.
+- **Files:** `index.html`, a test; the CLAUDE.md fragile-area note stays as is until checked on a device.
+- **Stored data:** none.
+- **Status:** ready (medium). If the Low Power Mode run fails on the device, it goes in before the tester release (Tue 5 Jan).
+- **Sources:** https://bugs.webkit.org/show_bug.cgi?id=216887 · https://bugs.webkit.org/show_bug.cgi?id=236604 · https://web-platform-dx.github.io/web-features-explorer/features/request-video-frame-callback
 
 ### ENG-22: A release QA pass before each release PR — S (from the team setup review, 2026-12-28)
 - **Why:** nobody owned release testing (planning/reviews/team-setup-review-2026-12-28.md).
@@ -11254,7 +11349,7 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
 - the re-add-the-icon step. Removing a Home Screen app can delete its data, so it's never a routine step. If ever needed, it goes on the test copy only, after "export a backup in Settings first".
 - Filing a WebKit bug is the owner's call.
 
-### UX-144: Treat a broken visualViewport reading as missing — S
+### UX-144: Treat a broken visualViewport reading as missing — S — **built (v3.971, PR #639)**
 - **Problem:** two places trust `visualViewport.height` as given:
   - `syncCoachViewportHeight` writes it into `--coach-vvh` unchecked. A reading of 0 makes the Coach pane `min(…, -24px)`, which collapses it.
   - `adjustFabPanelForKeyboard` computes the keyboard as `innerHeight − vv.height − vv.offsetTop`. At 0, it lifts the coach panel by a whole screen.
@@ -11266,19 +11361,193 @@ Duet (research helper) collected WebKit bugs on Home Screen apps (313800, 336512
   - **Sabotage:** removing the guard fails each case.
 - **Depends:** none. **Render first:** no. **Status:** ready. No stored data.
 
-### UX-145: If 100lvh can't be trusted, fall back safely — S
+### UX-145: If 100lvh can't be trusted, fall back safely — S — **built (v3.973, PR #641)**
+- **Corrected 2026-12-29, before any build:** the first version bounded `100lvh` by `window.screen`. The owner's Diagnostics readout (v3.910, open sideways) is "951×587 @3x · screen 461×678 · orientation landscape-secondary". So on the Duo, `window.screen` reports the folded outer screen even when the phone is open, and that version would have marked every open session untrusted. Nothing here uses `window.screen`.
 - **Problem:** the foldable fixes (UX-130's fold at 50lvh, UX-136's bar and overlays anchored to 100lvh, both standalone only) rely on `100lvh` being the glass's height. Under the WebKit bugs above, it can be wrong for a session. The fold line and the tab bar would then sit in the wrong place until a relaunch.
 - **Spec:**
   - A check, `lvhTrusted()`, runs on launch, `resize`, `visibilitychange` (visible) and `orientationchange`. It is skipped while `body.scroll-locked`, so the lock doesn't count as a fault.
-  - It measures a hidden `position:fixed; height:100lvh` probe (reuse UX-130's probe pattern) against two bounds: not less than `innerHeight − 1`, and not more than the screen's height for the current orientation (`screen.height`/`screen.width` by `innerWidth > innerHeight`) + 1.
-  - Outside the bounds: set `body.lvh-untrusted`. Under it, the standalone lvh rules from UX-130 and UX-136 don't apply, and `foldY()` uses half the orientation's screen height (not `innerHeight/2`, which is the old 41pt bug). Back inside the bounds, the class is removed.
+  - It measures a hidden `position:fixed; height:100lvh` probe (reuse UX-130's probe pattern) and checks the gap `lvh − innerHeight`. Trusted when −1 ≤ gap ≤ 100. Every reading so far is 0 or 82: upright 951/869, sideways 669/587 while locked and 669/669 unlocked.
+  - Outside that range: set `body.lvh-untrusted`. Under it, the standalone lvh rules from UX-130 and UX-136 don't apply, and `foldY()` returns the last trusted fold seen in the same orientation this session (kept in memory, not stored). If there's none, it returns `innerHeight/2`, the pre-UX-130 behaviour: imperfect upright, but never broken. Back in range, the class is removed.
   - Diagnostics' "viewport seen" entries (UX-143) add `lvh untrusted` when it's set.
 - **Acceptance (jsdom):**
-  - With the probe stubbed at 951, `innerHeight` 869 and screen 669×951: trusted.
-  - Probe at 700: untrusted, `body.lvh-untrusted` set, and `foldY()` returns 475.5.
-  - Probe at 1200: untrusted.
+  - With `innerHeight` 869: the probe at 951 is trusted. At 700 it's untrusted: `body.lvh-untrusted` is set and `foldY()` returns the last trusted 475.5, or 434.5 when none was seen. At 1200 it's untrusted.
+  - With `innerHeight` 587 and the probe at 669 (sideways, locked readings): trusted.
+  - With `window.screen` stubbed at 461×678 and the probe at 951 / `innerHeight` 869: still trusted. This pins that `screen` is not consulted.
   - With `scroll-locked` set and the probe at 700: no change.
-  - **Sabotage:** dropping the upper bound fails the 1200 case.
+  - **Sabotage:** dropping the upper bound fails the 1200 case; reading `screen` fails the 461×678 case.
   - CSSOM: every standalone `100lvh` rule from UX-130 and UX-136 is under `body:not(.lvh-untrusted)`.
 - **Acceptance (Playwright):** the 402 and `--duo` states are pixel-identical. In Chromium the probe equals `innerHeight`, which counts as trusted.
 - **Depends:** UX-143 (the Diagnostics note). **Render first:** no. **Status:** ready. No stored data.
+
+### UX-146: The harness shoots the Duo's outer screen, and its labels match real devices — S (tooling only) — **built (PR #642)**
+- **Problem:**
+  - The Duo's folded outer screen is what the owner uses folded (era 1's front-screen work), and no harness mode shoots it. The device's own readout gives its size as 461×678 @3x (`window.screen`, read while open). Duet's developer-measured figure is 466×678; the readout wins.
+  - The harness and its README label 904×678 "Duo unfolded", a size no iPhone has; it's the generic 4:3 foldable kept for comparability.
+  - The 320×693 toast size matches no current iPhone, and the phone and walkthrough states run without safe areas or standalone.
+- **Spec:**
+  - A `--duo-closed` set at 461×678 @3, portrait, for Today ready and resting, the set sheet, Settings and the tab bar.
+  - Its insets aren't measured yet. Use 59/0/34/0, the usual Pro-class portrait values, labelled "inferred" on the sheet, and ask the owner for one folded Diagnostics photo (via the coordinator) to replace them.
+  - Relabel 904×678 everywhere as "generic 4:3 foldable (not an iPhone)". Note 320×693 as "small-phone stress size (no current iPhone)".
+  - No change to existing state ids or PNG bytes.
+- **Acceptance:**
+  - A default run gives the same state list and bytes as before.
+  - `--duo-closed` runs deterministically twice.
+  - The README lists the sizes with their source: device readout, inferred, or stress.
+- **Depends:** none. **Render first:** no. **Status:** ready. No app code, no stored data.
+
+## Next batch: before the tester release (project manager, 2026-12-30, against release-next v3.979)
+
+**Why this batch.** Live is v3.966, release 3 (v3.967–v3.979) ships Fri 1 Jan, and the release testers install is Tue 5 Jan. Invites go out Mon 4 Jan, testers install Sat 9 – Sun 10 Jan, and the soft launch runs Mon 11 Jan – Sun 7 Feb (owner's answers, 2026-12-29, `launch-checklist.md`). The builder's ready queue is empty. These seven items are the app-side friction a tester meets first:
+- **The install weekend** (`soft-launch.md` §3.2, §10.3; `release-device-pass.md` I-7 to I-13). On iPhone the Safari tab and the Home Screen icon keep separate logs, so anyone who logs a set before installing has to export, add the icon and import there.
+- **The report loop** (`tester-intake.md` §1, §2 and §4 options C and D). Testers send a Health Check screenshot or a copied report. Today neither one says how the app is open, when it last updated, or whether anything has thrown.
+
+The order follows the dates. Items 1–3 should be in the Tue 5 Jan release if the builder gets to them; items 4–7 can ship in the first release during the test.
+
+**Rules for the whole batch.**
+- Each item is one version, one PR and one test, stacked as in `automation.md` §4a.
+- Line numbers are from release-next v3.979. Re-grep every one before editing.
+- Nothing here is a medical or legal claim, costs money, or depends on anything outside the app.
+- **Stored data:** BL-227 and BL-228 add device-only diagnostics keys, kept outside `window.storage` like `diag:viewport-seen` (v3.938), so a backup never carries them. BL-212 rewrites the root profile list, but only from a value that can't be read as a list, and it keeps the damaged value. All three are built under §4a's saved-data rules (the PR opens with "Changes saved data:"). Each card gives its Undo-safe answer. Nothing bumps `SCHEMA_VERSION`.
+- **Not picked, and why:**
+  - tester-intake option B (Email this report): it waits for support@ to work (O-9, outside the app);
+  - ENG-5 and ENG-9 to ENG-16: the owner didn't pick them (2026-12-22);
+  - BL-211: it changes v3.861's settled rule;
+  - UX-141c: it needs a render;
+  - BL-192b and BL-195b: they need the auditor's wording;
+  - BL-168: owner "Later";
+  - UX-138d: ready, but it only affects the Duo; it stays where it is.
+
+### BL-225: An iPhone Home Screen copy's first run offers your Safari backup — S — priority P1, batch order 1
+- **Why:** on iPhone and iPad, the Home Screen copy keeps its own storage, so a new icon opens empty. The install hint (`getInstallHintInsight`, index.html:18596, owner 2026-11-23) already tells a Safari user to export first and import in the new copy. But the import is four levels deep: create a profile, skip or finish the quick start, then Settings → Data & maintenance → Backup & restore → Import backup. That's release-device-pass I-12, and testers do it on the install weekend (9–10 Jan). BL-171 (v3.903, index.html:13293–13333) already offers exactly this on the quick start's first step, but only in the store app (`isStoreApp()`).
+- **Change:** offer the same "bring your data" choice when `runningInstalled() && isAppleTouchDevice()` (18590, 18578) and it isn't the store app. Labels:
+  - title: "Bring your log from Safari";
+  - sub-line: "In Safari: Settings, Export my data. Then choose the file here."
+
+  The store app keeps its own labels. Make one small helper, `bringDataSource()`, returning `'store' | 'homescreen' | null`. It picks the labels, and BL-171's existing block runs for both values, with its no-history guard, status mirror and choice lock. Don't make a second copy of that block. Android installs share Chrome's storage, so they don't get the choice (same reasoning as the install hint).
+- **Acceptance criteria:**
+  1. *(jsdom)* Real `renderQuickStartStep(0)`:
+     - with `navigator.standalone === true` and an iPhone user agent, the first step has `#quickStartBringData` once, with the Safari labels;
+     - in a Safari tab (not standalone), on Android standalone and on desktop, it doesn't;
+     - in the store app it still has BL-171's labels.
+  2. With `activity-dates` holding one date, or imported history present, the choice isn't offered (BL-171's guard, now for both sources).
+  3. *(Playwright, extending BL-171's case)* A tap opens `#importDataInput`'s picker and stores nothing. A chosen non-JSON file shows the existing import's "valid JSON" message on this screen.
+- **Test plan:** extend `test-store-app-bring-data.js` with the Home Screen cases. **Sabotage:** restore the `isStoreApp()`-only condition; criterion 1's standalone case fails. Visual: harness contact sheet of the first-run quick start at 402×874 in standalone mode (CLAUDE.md, visual changes).
+- **Files:** `index.html` (`renderQuickStartStep` 13276 and the BL-171 block 13293–13333, `APP_VERSION` 8953, `WHATS_NEW` 8977), `sw.js`, `test-store-app-bring-data.js`.
+- **Risk:** low. The import itself is unchanged. Guards: `test-store-app-bring-data.js`, `test-store-app-mode.js`, `test-first-launch.js`, `test-install-hint.js`.
+- **Stored data:** none new (the existing import, unchanged). Undo-safe: yes.
+- **Status:** ready.
+
+### BL-226: The install hint and the backup reminders export in one tap — S — priority P1, batch order 2
+- **Why:**
+  - The install hint and both backup reminders say "Export My Data in your profile". Export lives in the profile card, reached through Settings → Data & maintenance → Backup & restore your data (index.html:7398, 8574). None of these rows has a button.
+  - The tester guide asks for a backup every Sunday (`soft-launch.md` §3.2, step 3).
+  - The install flow starts with an export (release-device-pass I-7, I-10).
+  - The "Storage is full" banner already has an Export now button that clicks `#exportDataBtn` (18453–18457), so the pattern exists.
+- **Change:**
+  - Make one shared function, `startBackupExport()`, that clicks the real `#exportDataBtn`. The storage banner's handler calls it in place of its inline copy.
+  - Append an "Export now" button (`data-backup-export`) to `getInstallHintInsight` (18596) and to both texts of `getBackupReminderInsight` (18540).
+  - `renderTodayInsights` (19148) wires the button the way it wires `data-install-hint-hide`: `stopPropagation`, then call `startBackupExport()`.
+  - The export handler, right after it writes `last-backup` (index.html:47016), calls `renderTodayInsights()` (guarded with `typeof`). The reminder then goes whichever button started the backup. Don't add a timer.
+  - The lead summary strips the button, as it strips Hide (19215).
+  - The row texts are unchanged, so release-device-pass I-10's quoted text still holds.
+- **Acceptance criteria:**
+  1. *(jsdom)* With the install hint showing, the row has one Export now button. One real click calls the `#exportDataBtn` click handler once (stub) and doesn't swipe or hide the row.
+  2. Both backup reminder texts ("Nothing here is backed up yet", and "N sessions since your last backup") carry the button. Their words are unchanged.
+  3. The real export handler, once it has written `last-backup` = today (download stubbed), calls `renderTodayInsights` once, and that render shows no backup reminder.
+  4. The Priorities summary line holds no "Export now" text.
+  5. The storage banner's Export now still clicks `#exportDataBtn` once, through the shared function (one call site each; count real invocations).
+- **Test plan:** extend `test-backup-reminder.js` (criteria 2–3) and `test-install-hint.js` (criteria 1 and 4); `test-app-banners.js` guards criterion 5. **Sabotage:** drop the button's handler; criterion 1's click count is 0. Visual: contact sheet of Today's notes with the install hint open, at 402×874.
+- **Files:** `index.html` (`getInstallHintInsight` 18596, `getBackupReminderInsight` 18540, the storage banner 18453, `renderTodayInsights` 19148, the export handler 46947–47020, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-backup-reminder.js`, `test-install-hint.js`.
+- **Risk:** low. The row HTML changes, so text pins in `test-today-priorities.js` and `test-backup-reminder.js` may need re-pinning to the unchanged words (§4a allows that). Guards: those plus `test-app-banners.js`.
+- **Stored data:** none (`last-backup` is written by the existing export, as today). Undo-safe: yes.
+- **Status:** ready.
+
+### UX-147: App Health Check says how the app is open — S — priority P1, batch order 3
+- **Why:** tester-intake §2's second check before carding is "iPhone in browser mode: ask whether they normally use the icon", because the icon and a Safari tab keep separate logs. The copied report (BL-219) has an "Install mode" line, but the Health Check screen has no such row (`runDiagnostics` 62497 draws Build freshness, Service worker, Manifest, Storage, Backup, First month, Cold start and Screen). Most testers will send a screenshot, not a copied report (tester-intake §1).
+- **Change:**
+  - Add an "Opened as" row after Service worker, from one new function, `describeInstallMode()`:
+    - store app: "Store app";
+    - Home Screen copy: "Home Screen app";
+    - Safari or another browser tab on iPhone or iPad: a warning, "Browser tab. The Home Screen icon keeps a separate log from this tab.";
+    - otherwise: "Browser tab".
+  - `diagReportText` (62466) reads its "Install mode:" line from the same result through `diagDetail`, in place of its own three-way expression. One source, so the row and the report can't disagree (BL-219 criterion 1).
+- **Acceptance criteria:**
+  1. *(jsdom, real `runDiagnostics`)* Each of the four cases draws an "Opened as" row with its text. The iPhone tab case is `diag-warn`; the others are `diag-good`.
+  2. The copied report's "Install mode:" line equals the row's text in each case.
+  3. Row order: Build freshness, Service worker, Opened as, then the rest unchanged.
+- **Test plan:** extend `test-diag-copy-report.js` (it already drives the real `runDiagnostics` with stubbed checks). **Sabotage:** keep the report's old inline expression; criterion 2 fails for the iPhone tab case. Visual: contact sheet of App Health Check after Run check, at 402×874.
+- **Files:** `index.html` (`runDiagnostics` 62497, `diagReportText` 62466, a new `describeInstallMode` beside them, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-copy-report.js`.
+- **Risk:** low. The report's "Install mode:" wording changes from `browser` / `Home Screen app` / `store app` to the row's text, so re-pin `test-diag-copy-report.js`. `release-device-pass.md` doesn't quote that line. Guards: `test-diag-copy-report.js`, `test-diagnostics-screen.js`, `test-store-app-mode.js`.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready.
+
+### BL-229: The copied report carries the Storage and Backup rows — S — priority P2, batch order 4
+- **Why:**
+  - Two of tester-intake's S1 stop-ship causes are a backup that won't restore and lost logs. The rows that bear on them are Storage (storage full, IndexedDB unavailable, eviction protection) and Backup (the last backup's age). Both are on the Health Check screen, but BL-219's copied block leaves them out.
+  - Neither row holds a name, logs or body data. Storage shows MB used and a percentage. Backup shows "Last backup N days ago" (`describeBackupAge`, 62060).
+- **Change:** `diagReportText` takes `storage` and `backup` too, and adds `Storage: <diagDetail(storage)>` and `Backup: <diagDetail(backup)>` after `Service worker:` (after `Install mode:` once UX-147 is in). `runDiagnostics` passes the results it already has. First month and Cold start stay off the block, as in BL-219.
+- **Acceptance criteria:**
+  1. *(jsdom, real `runDiagnostics` and a stubbed clipboard)* The copied block has a Storage line and a Backup line, each equal to its row's text.
+  2. BL-219's criterion 2 still holds: no profile name, API key, set, weight or measurement, with all of them present.
+  3. With no backup ever taken, the Backup line reads "No backup has ever been taken on this device. …", the row's own text.
+- **Test plan:** extend `test-diag-copy-report.js`. **Sabotage:** drop the Backup line; criteria 1 and 3 fail.
+- **Files:** `index.html` (`diagReportText` 62466, `runDiagnostics` 62497, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-copy-report.js`.
+- **Risk:** low. Guards: `test-diag-copy-report.js`, `test-backup-reminder.js`.
+- **Stored data:** none. Undo-safe: yes.
+- **Status:** ready (after UX-147, so they don't conflict on the same lines).
+
+### BL-228: App Health Check lists the last errors on this device (tester intake, option D) — S–M — priority P2, batch order 5
+- **Why:**
+  - Tester-intake S1 includes "a crash or blank screen" on first run, logging, import, own routine, finishing a session or backup and restore.
+  - The app has no global error handler: there's no `window` `error` or `unhandledrejection` listener in index.html (checked on v3.979). So a tester can only say "it froze".
+  - There are no analytics and nothing is sent (`soft-launch.md` §2.3). The answer is a local note the tester can screenshot or copy, kept like `diag:viewport-seen` (62164).
+- **Change:**
+  1. **A new small inline `<script>`** just before the launch script (6662). It's the earliest code on the page, so a syntax error in the main script is caught too. It defines `recordAppError(message, source, line, col)` and adds `window` `error` and `unhandledrejection` listeners that call it. It never calls `preventDefault`, so the browser's own handling is unchanged.
+  2. **One entry per error,** `{at: ISO time, v: APP_VERSION or 'boot', msg, where}`:
+     - `msg`: the message with any quoted text (`"…"`, `'…'`, `` `…` ``) replaced by `"…"`, cut to 140 characters. JSON errors can quote stored text, which could be body data.
+     - `where`: the file's base name plus line and column, for example `index.html:1234:5`.
+  3. **Kept in raw `localStorage` under `diag:errors`,** outside `window.storage`, so backups never carry it and a restore leaves it alone:
+     - at most 5 entries, the newest last;
+     - the same `msg` and `where` as the newest entry adds to its `count` instead of a new entry, and the count stops at 99, so a loop can't keep writing;
+     - a write that fails is ignored.
+  4. **A "Recent errors" row** after Cold start:
+     - none: "None recorded on this device.";
+     - the newest from this version: a warning, "<n> recorded; newest <time> on v<x>: <msg> (<where>)";
+     - only older versions: a plain detail, "None on v<current>; last on v<x>, <date>".
+  5. **The copied report** adds a `Recent errors:` line, then one indented line per entry.
+- **Acceptance criteria:**
+  1. *(jsdom, the real new script's source)* Dispatch an `ErrorEvent` with message `Unexpected token 'a', "172 lb Fixture" is not valid JSON`: `diag:errors` has one entry, whose `msg` contains neither `172 lb` nor `Fixture`, and whose `v` is the stubbed `APP_VERSION`.
+  2. An `unhandledrejection` with `new Error('x')` adds an entry. Seven distinct errors keep the newest 5. The same error three times is one entry with `count` 3.
+  3. `localStorage.setItem` throwing doesn't throw out of the listener.
+  4. *(real `runDiagnostics`)* The three row states read as specified. The copied block lists the entries.
+  5. A real export (the `#exportDataBtn` handler, driven as `test-backup-excludes-keys.js` drives it) doesn't contain `diag:errors`.
+- **Test plan:** new `test-diag-recent-errors.js`. **Sabotage:** remove the quoted-text scrub; criterion 1 fails on `Fixture`. Then remove the de-duplication; criterion 2's count fails.
+- **Files:** `index.html` (a new inline script before 6662, `runDiagnostics` 62497, `diagReportText` 62466, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-recent-errors.js`.
+- **Risk:** medium-low. The listener runs on every page error, so it must never throw (criterion 3). Guards: `test-walkthrough.js` (the robot walk-through still passes), `test-diag-copy-report.js`, `test-viewport-seen.js`, `test-boot-performance.js`.
+- **Stored data:** **yes.** A new device-only key, `diag:errors`, outside backups. It holds no user data (criterion 1). The PR opens with "Changes saved data: the app keeps a note of its last five errors on this device, outside your backups." Undo-safe: **yes**, because no `SCHEMA_VERSION` bump and no existing key changes shape; an older build ignores the key.
+- **Status:** ready.
+
+### BL-227: App Health Check says when the app last updated (tester intake, option C) — S — priority P2, batch order 6
+- **Why:** the bug template asks "Started after an update: yes / no / not sure" (tester-intake §2), and testers mostly won't know. Nothing on the device records an update:
+  - `whats-new-last-seen` is per profile, overwritten on each boot (43776–43811), and has no date;
+  - the "Updated to" banner (43743) shows only after Reload now.
+- **Change:**
+  - At boot, `recordVersionSeen()` compares the raw `localStorage` key `diag:last-version` with `APP_VERSION`:
+    - missing: store the current version, and no update is recorded;
+    - different: write `diag:last-update` = `{from, to: APP_VERSION, at: ISO time}`, then store the new version.
+  - Both keys sit outside `window.storage`, as `diag:viewport-seen` does, so they're per device, not per profile.
+  - A "Last update" row after Build freshness: "v<from> → v<to>, <Mon D, h:mm>", or "No update since this copy first opened". When `to` sorts below `from` (`compareVersions`, as after a quick undo, `automation.md` §4b), it adds "(an earlier version)".
+  - The copied report adds `Last update: <the row's text>`.
+- **Acceptance criteria:**
+  1. *(jsdom)* With no keys: one call stores `diag:last-version` = APP_VERSION and no `diag:last-update`. The row says "No update since this copy first opened".
+  2. With `diag:last-version` = '3.979' and APP_VERSION '3.990': the record is `{from:'3.979', to:'3.990'}` with an ISO time, and the row starts "v3.979 → v3.990". A second boot on 3.990 changes nothing.
+  3. From '3.990' to '3.989.1': the row says "(an earlier version)".
+  4. The copied report's line equals the row's text. A real export doesn't contain either key.
+- **Test plan:** new `test-diag-last-update.js`. **Sabotage:** write `diag:last-update` on first boot too; criterion 1 fails.
+- **Files:** `index.html` (a new `recordVersionSeen` beside `VIEWPORT_SEEN_KEY` 62164, its boot call, `runDiagnostics` 62497, `diagReportText` 62466, `APP_VERSION`, `WHATS_NEW`), `sw.js`, `test-diag-last-update.js`.
+- **Risk:** low. Guards: `test-diag-copy-report.js`, `test-whats-new.js`, `test-whats-new-bundle.js` (`whats-new-last-seen` is untouched), `test-backup-excludes-keys.js`.
+- **Stored data:** **yes.** Two new device-only keys, outside backups. The PR opens with "Changes saved data: the app notes on this device which version it last ran, to show when it last updated." Undo-safe: **yes**, because no schema bump and no shape change, and an older build ignores the keys.
+- **Status:** ready.
+
+### Batch order 7: BL-212 (promoted in place)
+- BL-212, "A damaged profile list can be rebuilt from the profiles' own data", is the seventh item. Its card, now `ready` with a full spec, stays where it was under "Review fixes, 2026-12-24", so its ID and links don't move.

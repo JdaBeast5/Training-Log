@@ -54,7 +54,8 @@ test('sabotage-relevant: extractVideoFrames actually plays and pauses the video 
 
 test('sabotage-relevant: each per-frame seek listens for BOTH seeked and timeupdate, not just seeked alone', (assert)=>{
   assert.match(codeOnly, /video\.addEventListener\('seeked',\s*onSeeked\)/, 'must still listen for the normal seeked event');
-  assert.match(codeOnly, /video\.addEventListener\('timeupdate',\s*onSeeked\)/, 'must ALSO listen for timeupdate — this is the fallback for iOS builds that move the playhead and repaint without ever dispatching seeked, the exact failure this fix exists for');
+  // v3.975 (BL-221): timeupdate goes through onTimeUpdate, which takes it only once video.seeking is false (test-video-frames-invocation.js drives it).
+  assert.match(codeOnly, /video\.addEventListener\('timeupdate',\s*onTimeUpdate\)/, 'must ALSO listen for timeupdate — this is the fallback for iOS builds that move the playhead and repaint without ever dispatching seeked, the exact failure this fix exists for');
 });
 
 test('sabotage-relevant: a real, bounded per-frame timeout produces the specific "Got stuck reading frame" error rather than hanging or failing silently', (assert)=>{
@@ -65,7 +66,7 @@ test('sabotage-relevant: a real, bounded per-frame timeout produces the specific
 });
 
 test('regression guard: only one of {a real frame event, the timeout} can ever resolve a given frame — both are wired through the same done-flag guard', (assert)=>{
-  assert.match(codeOnly, /let done = false;/, 'a real guard flag must exist');
+  assert.match(codeOnly, /let done = false(?:, frameWait = 0)?;/, 'a real guard flag must exist'); // v3.975 (BL-221): beside the frame-callback wait
   assert.match(codeOnly, /const finish = \(fn\)=>\{\s*if\(done\) return; done = true;/, 'the guard must actually gate on itself — without this, a seeked/timeupdate race with the timeout could double-resolve or double-reject the same frame promise');
 });
 

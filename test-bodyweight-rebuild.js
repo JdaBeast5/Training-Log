@@ -28,7 +28,7 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 // annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
 // v3.947 (BL-185, BL-191), v3.953 (BL-198): the snapshots predate the appended Bodybuilding and Strength rows; they are taken out here so the
 // snapshot still guards everything else (test-bodybuilding-ppl-twice.js covers them).
-const src0 = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.9(?:47|53) \(BL-1(?:85|91|98)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
+const src0 = readIndexSource().replace(/ \(about 75%\)'(?:, volumeRow:true)?\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},") /* v3.976 (BL-222): the volumeRow flag undone with the note */.replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.9(?:47|53) \(BL-1(?:85|91|98)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
 // v3.946 (BL-192, audit O1): the endurance overviews no longer say polarized; undone here so the
 // v3.787 hashes still guard everything else (test-endurance-pyramidal.js covers the new copy).
 const BL192_UNDO = [
@@ -196,7 +196,7 @@ const fixture = () => ({
 test('criterion 5: stamped entries move to the slot now holding their exercise; Pull-ups and unstamped entries stay; backup first; the stamp becomes 16 (then 17 with v3.788\'s move)', async (assert)=>{
   const s = fixture(), before = fixture();
   assert.strictEqual(await migrate(s), false, 'the move completed');
-  assert.strictEqual(s['meta:schemaVersion'], '17', 'v16, then v3.788\'s v17 (BL-126)');
+  assert.strictEqual(s['meta:schemaVersion'], '18', 'v16, then v3.788\'s v17 (BL-126), then v3.978\'s v18 (BL-224, a copy with no move of its own)');
   assert.deepStrictEqual(JSON.parse(s['ex:bodyweight:v3:d1:0']).map(e => [e.date, e.n]), [['2026-11-02', 'Push-up']], 'Push-up is still d1:0 in the 3-day');
   assert.deepStrictEqual(JSON.parse(s['ex:bodyweight:v3:d3:1']).map(e => [e.date, e.n]), [['2026-11-06', 'Bodyweight Squat']], 'Bodyweight Squat moved to Full Body B (d3:1)');
   assert.strictEqual(s['ex:bodyweight:v3:d5:0'], J(E('2026-10-20', null, 20)), 'the unstamped entry stays, byte-identical');
@@ -293,7 +293,7 @@ const fixture7 = () => ({
 test('BL-126 criteria 3 and 4: stamped v7 entries move to the slot now holding them; Pull-ups, unstamped and the edge-case Pike stay; backup first; the stamp becomes 17; swaps follow the rule', async (assert)=>{
   const s = fixture7(), before = fixture7();
   assert.strictEqual(await migrate(s), false, 'the move completed');
-  assert.strictEqual(s['meta:schemaVersion'], '17');
+  assert.strictEqual(s['meta:schemaVersion'], '18'); // v3.978 (BL-224): the chain ends at v18
   assert.deepStrictEqual(JSON.parse(s['ex:bodyweight:v7:d5:0']).map(e => e.n), ['Bulgarian Split Squat'], 'old d4:1 -> Lower B d5:0');
   assert.deepStrictEqual(JSON.parse(s['ex:bodyweight:v7:d3:0']).map(e => e.n), ['Hollow Body Hold'], 'old d6:0 -> Core & Mobility d3:0');
   assert.strictEqual(s['ex:bodyweight:v7:d2:0'], before['ex:bodyweight:v7:d2:0'], 'Pull-ups (no longer written) stays');
@@ -313,7 +313,7 @@ test('BL-126 criterion 5: a failed backup moves nothing and holds the stamp at 1
   assert.strictEqual(stamp, '16');
   assert.deepStrictEqual(rest, restBefore, 'nothing moved');
   assert.strictEqual(await migrate(s), false, 'the next launch completes it');
-  assert.strictEqual(s['meta:schemaVersion'], '17');
+  assert.strictEqual(s['meta:schemaVersion'], '18'); // v3.978 (BL-224): the chain ends at v18
   const once = JSON.stringify(s);
   await migrate(s);
   assert.strictEqual(JSON.stringify(s), once, 'a second run is a no-op');

@@ -173,7 +173,8 @@ test('the move waits for its inputs: runMigrations marks it pending and stamps 8
   // 2026-11-30 (v3.711, BL-38): v13 (base Bodybuilding Upper Detail) follows.
   // 2026-12-07 (v3.758, BL-39): v14 (the appended accessories) follows; v3.759 (BL-40): v15 (the wall squat).
   // 2026-12-07 (v3.778, BL-119): v16 (the Bodyweight rebuild). 2026-12-08 (v3.788, BL-126): v17 (its 7-day plan).
-  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 17;/);
+  // 2026-12-30 (v3.978, BL-224): v18 (the added rows' override copy).
+  assert.match(extractConst(src, 'SCHEMA_VERSION'), /= 18;/);
   const rm = extractFunction(src, 'runMigrations');
   assert.match(rm, /if\(version < 9\) trailingSlotsMovePending = true;/);
   assert.match(rm, /const stamp = heldSchemaStamp\(\);/);
@@ -230,7 +231,7 @@ test('criterion 4(d), a real crash: the write to the target fails once; nothing 
 // v3.562 (BL-74, owner (a)): built-in rows key by their authored position.
 // Sabotage: return i instead of __srcIndex → criteria 1-3 fail; drop "?? i" →
 // criterion 4 fails.
-const L74 = [extractFunction(src, 'applyExOverrides'), extractFunction(src, 'applySessionLengthLimit'), extractFunction(src, 'groupIntoUnits'),
+const L74 = [extractFunction(src, 'applyExOverrides'), extractFunction(src, 'exOverrideSlotIn') /* v3.967 (BL-214) */, extractFunction(src, 'applySessionLengthLimit'), extractFunction(src, 'groupIntoUnits'),
   extractFunction(src, 'isWarmupOrCooldownUnit'), extractFunction(src, 'totalMinutesForUnits'), extractFunction(src, 'unitMinutes')];
 async function rendered(store, overrides, minutes){
   return sandbox(store, `

@@ -28,7 +28,8 @@ const CHUNKS = [
     'MUSCLE_ADJ_MIN', 'RIR_BAND_BOTTOM'].map(c => extractConst(src, c)),
   ...['isCustomProgramKey', 'volumeModifiersApply', 'parseSetCount', 'hasNumericSetPrefix', 'replaceSetCount', 'cycleWeekOf', 'applyAccumulation',
     'getRepRangeTier', 'targetRirLabel', 'isMissedSet', 'topSetOf', 'sessionTopOf', 'entriesForExercise', 'entryOwnerName', 'markLegacyOwners', 'legacySlotOwners' /* v3.711 (BL-38) */, 'exerciseNameIndex', 'canonicalExerciseName' /* 2026-11-30 (v3.706, BL-90) */, 'dateKeyMinusDays', 'mondayOf',
-    'muscleRirTier', 'muscleRpeCeiling', 'muscleWeekVerdict', 'computeMuscleSetAdjust', 'applyMuscleSetAdjust', 'loadMuscleSetAdjust'].map(f => extractFunction(src, f)),
+    'muscleRirTier', 'muscleRpeCeiling', 'muscleWeekVerdict', 'computeMuscleSetAdjust', 'applyMuscleSetAdjust', 'loadMuscleSetAdjust',
+    'exOverrideForCorpusRow', 'exOverrideSlotIn', 'slotIdOf', 'slugifyExerciseName' /* v3.968 (BL-216) */].map(f => extractFunction(src, f)),
   // Unstamped (legacy) entries count as this slot's own here; stamped ones must carry the name (BL-51).
   `let _exNameIndex = null; function legacyEntriesUnambiguous(){ return true; }
    var D1 = programs.strength.days.d1.exercises;
@@ -149,7 +150,8 @@ test('criterion 6: renderWorkout (comments stripped) calls applyMuscleSetAdjust(
   assert.strictEqual(calls.length, 1);
   const acc = body.indexOf('applyAccumulation(fullExercises');
   assert.ok(acc > -1 && acc < calls[0].index, 'after applyAccumulation');
-  assert.match(body.slice(acc, calls[0].index + 120), /^applyAccumulation\(fullExercises, mesoWeek, activeProgram\);\s*const muscleAdj = await loadMuscleSetAdjust\(mesoWeek, activeProgram\);\s*fullExercises = applyMuscleSetAdjust\(fullExercises, muscleAdj\.adj, activeProgram, muscleAdj\.why\);/);
+  // BL-235 (2026-12-30): the check is now guarded, so a failure leaves the day unadjusted (test-volume-check-damaged-custom.js).
+  assert.match(body.slice(acc, calls[0].index + 120), /^applyAccumulation\(fullExercises, mesoWeek, activeProgram\);\s*let muscleAdj = \{adj: \{\}, why: \{\}\};\s*try\{ muscleAdj = await loadMuscleSetAdjust\(mesoWeek, activeProgram\); \}catch\(e\)\{\}\s*fullExercises = applyMuscleSetAdjust\(fullExercises, muscleAdj\.adj, activeProgram, muscleAdj\.why\);/);
   const deload = body.lastIndexOf('applyDeloadVolumeReduction(', calls[0].index);
   assert.ok(deload > -1 && /\}\s*else\s*\{/.test(body.slice(deload, calls[0].index)), 'inside the else of the deload branch');
 });

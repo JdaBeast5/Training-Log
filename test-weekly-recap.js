@@ -364,7 +364,11 @@ test('MKT-05 criterion 5: the opened sheet (real openRecapSheet) shows exactly o
   assert.strictEqual(w.__shared.length, 1);
   assert.strictEqual(w.__shared[0].headline, 'BLOCK COMPLETE');
   assert.strictEqual(w.document.getElementById('recapTitle').textContent, 'Block complete');
-  assert.match(w.document.getElementById('recapRange').textContent, /^Oct 12 – Nov 15 · /);
+  // The range uses the real formatShortDate, which adds the year once the fixture's 2026 dates
+  // are no longer this year (the check ran red on 2027-01-01 with a fixed 'Oct 12 – Nov 15').
+  const range = w.document.getElementById('recapRange').textContent;
+  assert.ok(range.startsWith(`${w.formatShortDate('2026-10-12')} – ${w.formatShortDate('2026-11-15')} · `), range);
+  assert.match(range, /^Oct 12\b.* – Nov 15\b/, 'anchor: the block\'s first and last days');
   const totals = [...sheet.querySelectorAll('#recapTotals .finish-total-l')].map(x => x.textContent);
   assert.deepStrictEqual(totals, ['Block', 'Sessions']);
   const rows = [...sheet.querySelectorAll('#recapBests .finish-next-row')];

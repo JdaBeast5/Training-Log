@@ -13,6 +13,8 @@
 //  --fold-y is set to the device's 475.5, as the harness does): Log ends at
 //  445.5 (v3.926, UX-131: 30 above the fold), Settings' top is 487.5, the crease guide at 475.5.
 const fs = require('fs'), path = require('path'), http = require('http');
+// v3.973 (UX-145): the standalone lvh rules sit under body:not(.lvh-untrusted) (checked in test-lvh-trust.js); matched here without it.
+const lvhNorm = sel => String(sel).replace(/:not\(\.lvh-untrusted\)/g, '');
 const { makeRunner, extractFunction, readIndexSource } = require('./testHelpers.js');
 const { JSDOM } = require('jsdom');
 const { test, run } = makeRunner('test-fold-y.js');
@@ -166,11 +168,11 @@ test('CSSOM: --fold-y is 50vh, then 50lvh where supported; the upright Settings 
   const rules = [];
   const walk = list => { for(const r of list){ if(r.cssRules && !r.selectorText) walk(r.cssRules); else rules.push(r); } };
   walk(window.document.styleSheets[0].cssRules);
-  const at = sel => rules.filter(r => r.selectorText === sel);
+  const at = sel => rules.filter(r => lvhNorm(r.selectorText) === sel);
   const fy = at('body.fold-across').map(r => r.style.getPropertyValue('--fold-y').trim());
   assert.deepStrictEqual(fy, ['50vh', '50lvh'], '--fold-y: 50vh, then 50lvh');
-  assert.ok(/@supports \(height: ?1lvh\)\s*\{\s*body\.fold-across\s*\{\s*--fold-y:\s*50lvh/.test(css), 'the 50lvh one is under @supports (height:1lvh)');
-  assert.ok(/@media \(display-mode: standalone\)\s*\{\s*body\.fold-across\s*\{\s*--fold-y:\s*50vh;\s*\}\s*@supports/.test(css), 'both only standalone (a browser tab keeps half the viewport)');
+  assert.ok(/@supports \(height: ?1lvh\)\s*\{\s*body\.fold-across(?::not\(\.lvh-untrusted\))?\s*\{\s*--fold-y:\s*50lvh/.test(css), 'the 50lvh one is under @supports (height:1lvh)');
+  assert.ok(/@media \(display-mode: standalone\)\s*\{\s*body\.fold-across(?::not\(\.lvh-untrusted\))?\s*\{\s*--fold-y:\s*50vh;\s*\}\s*@supports/.test(css), 'both only standalone (a browser tab keeps half the viewport)');
   const panel = at('body.fold-across .settings-panel');
   assert.strictEqual(panel.length, 1, 'anchor: one rule');
   const st = panel[0].style;

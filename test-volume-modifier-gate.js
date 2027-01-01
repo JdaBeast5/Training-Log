@@ -19,7 +19,7 @@ const { readIndexSource, extractFunction, extractConst, runSandbox, makeRunner }
 // annotations are undone here so the snapshot still guards everything else (BL-184's own test covers them).
 // v3.947 (BL-185, BL-191), v3.953 (BL-198): the snapshots predate the appended Bodybuilding and Strength rows (6/7-day and 4-day); those rows are taken out here so the
 // snapshot still guards everything else (BL-185's own test covers them).
-const src = readIndexSource().replace(/ \(about 75%\)'\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},").replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.9(?:47|53) \(BL-1(?:85|91|98)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
+const src = readIndexSource().replace(/ \(about 75%\)'(?:, volumeRow:true)?\}, \/\/ v3\.942 \(BL-184, audit W2\): the day's volume lift,/g, "'},") /* v3.976 (BL-222): the volumeRow flag undone with the note */.replace(/\n\s*\{name:'[^']+', sets:'[^']+', keyByName:true\}, \/\/ v3\.9(?:47|53) \(BL-1(?:85|91|98)[^\n]*/g, '').replace('most muscles twice a week, with different exercises', 'every muscle twice a week, with different exercises');
 const { test, run } = makeRunner('test-volume-modifier-gate.js');
 
 const chunks = [

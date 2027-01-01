@@ -124,6 +124,7 @@ test('review fix: the replaced exercise flags a resting neck in Care (region ove
 test('review fixes: swap-back restores 3×8; parseExKey gives the plain key 3×8; a saved removal of Neck Bridges keeps the slot off the day, and its sets override is not applied', async (assert)=>{
   const r = await sandbox({}, `
     ${extractFunction(src, 'applyExOverrides')}
+    ${extractFunction(src, 'exOverrideSlotIn')} // v3.967 (BL-214)
     const day = programs.grappling.days.d6.exercises.map((ex, idx) => ({...ex, __srcIndex: idx}));
     await window.storage.set(subSelectionKey('grappling', 'd6', 1), 'Neck Bridges');
     const swapped = day.map(e => ({...e})); await applyExerciseSubs(swapped, 'grappling', 'd6');

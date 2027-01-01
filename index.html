@@ -1325,8 +1325,8 @@
      it isn't the glass's half there; without --fold-y, foldY() and the sheet
      keep half the viewport, as before. */
   @media (display-mode: standalone){
-    body.fold-across{--fold-y:50vh;}
-    @supports (height:1lvh){ body.fold-across{--fold-y:50lvh;} }
+    body.fold-across:not(.lvh-untrusted){--fold-y:50vh;}
+    @supports (height:1lvh){ body.fold-across:not(.lvh-untrusted){--fold-y:50lvh;} }
   }
   #foldProbe{position:fixed; top:0; left:0; width:0; height:var(--fold-y, 50vh); visibility:hidden; pointer-events:none;}
   body.fold-across #upNext.fold-fits .cover-log{margin-top:var(--fold-push, 0px);}
@@ -2706,31 +2706,32 @@
      bottom-anchored sheets paint the band under them; and the floating rows that
      sit --above-bar keep their place beside the bar under the lock. Standalone
      only (as --fold-y): in a browser tab lvh leaves out the toolbars. */
+  /* v3.973 (UX-145): none of this applies while body.lvh-untrusted says 100lvh isn't the glass. */
   @media (display-mode: standalone){
-    body.fold-across .nav-pills:not([hidden]){top:calc(100lvh - var(--nav-rail-h, 84px)); bottom:auto;}
-    body.fold-across :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
-    body.fold-across .settings-modal .settings-panel{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1), 0 30px 70px -18px rgba(var(--overlay-black-rgb),0.7), var(--rim);}
-    body.fold-across .set-sheet{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1);}
-    body.fold-across.scroll-locked > :not(.wrap){--above-bar:calc(var(--nav-rail-h, 84px) + 10px - (100lvh - 100svh));} /* v3.932: not .wrap, whose bottom pages size from it (UX-138) */
+    body.fold-across:not(.lvh-untrusted) .nav-pills:not([hidden]){top:calc(100lvh - var(--nav-rail-h, 84px)); bottom:auto;}
+    body.fold-across:not(.lvh-untrusted) :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
+    body.fold-across:not(.lvh-untrusted) .settings-modal .settings-panel{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1), 0 30px 70px -18px rgba(var(--overlay-black-rgb),0.7), var(--rim);}
+    body.fold-across:not(.lvh-untrusted) .set-sheet{box-shadow:0 calc(100lvh - 100svh) 0 0 var(--surface-1);}
+    body.fold-across:not(.lvh-untrusted).scroll-locked > :not(.wrap){--above-bar:calc(var(--nav-rail-h, 84px) + 10px - (100lvh - 100svh));} /* v3.932: not .wrap, whose bottom pages size from it (UX-138) */
     /* v3.930: the open posture too. The owner's sideways photos with Settings open
        read innerHeight 587 under 100lvh 669, the rail ending at 587; unlocked, 669
        to the foot: the same collapse. The rail runs the full lvh from the top, its
        cog is anchored from the top, the sheets' layers are lvh tall, and the
        floating set sheet and rows keep their place under the lock. */
-    body.open-posture .nav-pills:not([hidden]){top:0; bottom:auto; height:100lvh;}
-    body.open-posture .wrap > header .settings-cog{top:calc(100lvh - env(safe-area-inset-bottom, 0px) - 12px - 44px); bottom:auto;}
-    body.open-posture :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
-    body.open-posture.scroll-locked .set-sheet{bottom:calc(12px + env(safe-area-inset-bottom, 0px) - (100lvh - 100svh));}
+    body.open-posture:not(.lvh-untrusted) .nav-pills:not([hidden]){top:0; bottom:auto; height:100lvh;}
+    body.open-posture:not(.lvh-untrusted) .wrap > header .settings-cog{top:calc(100lvh - env(safe-area-inset-bottom, 0px) - 12px - 44px); bottom:auto;}
+    body.open-posture:not(.lvh-untrusted) :is(.sub-modal-overlay, .coach-fab-modal, .settings-modal, .set-sheet-scrim, .calendar-modal-overlay, .photo-lightbox, .barcode-scanner-overlay, .user-picker-overlay, .routine-builder){top:0; bottom:auto; height:100lvh;}
+    body.open-posture:not(.lvh-untrusted).scroll-locked .set-sheet{bottom:calc(12px + env(safe-area-inset-bottom, 0px) - (100lvh - 100svh));}
     /* Open, --above-bar is the inset + 12px (nothing sits at the foot; the rail is at the side). */
     /* v3.932 (UX-138): the upright two-page tab is lvh tall too (dvh shrinks under the lock). */
-    body.fold-across .finish-sheet > .sub-modal-sheet{top:0; bottom:auto; height:100lvh;} /* v3.937 (UX-140): the stacked spread too (the fixed layer is svh under the lock) */
-    body.fold-across:has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap{height:100lvh;}
-    body.open-posture.scroll-locked > :not(.wrap){--above-bar:calc(env(safe-area-inset-bottom, 0px) + 12px - (100lvh - 100svh));} /* not .wrap: its panes size from --above-bar */
+    body.fold-across:not(.lvh-untrusted) .finish-sheet > .sub-modal-sheet{top:0; bottom:auto; height:100lvh;} /* v3.937 (UX-140): the stacked spread too (the fixed layer is svh under the lock) */
+    body.fold-across:not(.lvh-untrusted):has(.wrap > .posture-split:not(#todayView):not([style*="none"]) > .split-secondary) .wrap{height:100lvh;}
+    body.open-posture:not(.lvh-untrusted).scroll-locked > :not(.wrap){--above-bar:calc(env(safe-area-inset-bottom, 0px) + 12px - (100lvh - 100svh));} /* not .wrap: its panes size from --above-bar */
     /* The sheets in those lvh layers are sized in lvh too (dvh follows the locked, shorter viewport). */
-    body.open-posture :is(.sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel){max-height:calc(100lvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));}
-    body.open-posture .finish-sheet > .sub-modal-sheet{height:calc(100lvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));}
+    body.open-posture:not(.lvh-untrusted) :is(.sub-modal-sheet, .calendar-modal-sheet, .coach-fab-panel){max-height:calc(100lvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));}
+    body.open-posture:not(.lvh-untrusted) .finish-sheet > .sub-modal-sheet{height:calc(100lvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));}
     /* And the two-page tab itself (it was 100dvh, which shrinks under the lock). */
-    :root body.open-posture:has(.wrap > .posture-split:not([style*="none"])) .wrap{height:100lvh;}
+    :root body.open-posture:not(.lvh-untrusted):has(.wrap > .posture-split:not([style*="none"])) .wrap{height:100lvh;}
   }
   /* v3.307: settings' on/off rows are iOS switches — label on the left, switch
      on the right, a 44px row. Scoped to Settings; checkboxes elsewhere keep
@@ -4867,6 +4868,7 @@
   #exHistoryBody{max-height:62vh; overflow-y:auto; -webkit-overflow-scrolling:touch;}
   #whatsNewBody{max-height:62vh; overflow-y:auto; -webkit-overflow-scrolling:touch;}
   .whats-new-entry{padding:12px 0; border-bottom:1px solid var(--line-soft);}
+  .whats-new-more > summary{padding:12px 0; color:var(--text-2); font-weight:600; cursor:pointer;} /* v3.979 (ENG-18) */
   .whats-new-entry:last-child{border-bottom:none;}
   .whats-new-version{
     font-family:var(--font-sans); font-variant-numeric:tabular-nums; font-size:11px; color:var(--text-muted);
@@ -8948,7 +8950,7 @@ function bootMark(name){
    ============================================================================ */
 
 // [STORAGE] ------------------------------------------------------------------
-const APP_VERSION = '3.966';
+const APP_VERSION = '3.979';
 // v3.515: the app was renamed Liftnext (Chalklog was picked first and dropped the
 // same day). v3.517: the name is Platestep (owner, 2026-11-07), after "NextLift"
 // turned out to be two live 2026 fitness apps (planning/naming.md). Display name only:
@@ -8961,7 +8963,7 @@ const APP_SLOGAN = 'Plate by plate, step by step.';
 // v3.547 (MKT-03): the name as a file-name stem ('platestep'): lower-cased,
 // spaces as hyphens. Share cards use it; MKT-20 reuses it for the backup.
 function appSlug(){ return APP_NAME.toLowerCase().replace(/\s+/g, '-'); }
-const SCHEMA_VERSION = 17; // bump + add a block below whenever a stored SHAPE changes
+const SCHEMA_VERSION = 18; // bump + add a block below whenever a stored SHAPE changes
 
 // [WHAT'S NEW] -------------------------------------------------------------
 // One short entry per APP_VERSION bump, written for the person USING the
@@ -11718,6 +11720,42 @@ const WHATS_NEW = {
   '3.966': { headline: 'Truer time estimates for strength holds', points: [
     'Days with strength holds, such as Front Lever Hold or Planche Lean, now estimate the 2-minute rest the timer gives between them, instead of 45 seconds. Yoga and stretch holds keep their short rest.',
   ]},
+  '3.967': { headline: 'Edits to added exercises stay put', points: [
+    'Removing, moving or changing the sets of an exercise added to a day in a recent update now sticks when you add or remove your own exercises on that day, or your body-goal focus exercises change. Before, the change could be lost and the exercise came back.',
+  ]},
+  '3.968': { headline: 'The weekly set suggestion reads your edits to more exercises', points: [
+    'The weekly ±1 set suggestion now judges exercises you added to a day, and exercises added in a recent update, against the sets you gave them, instead of their original prescription. A body-goal exercise is judged against its own sets.',
+  ]},
+  '3.969': { headline: 'Long intervals estimate the rest you set', points: [
+    'In a routine of your own, a day\'s estimated time now counts the rest you set on a long interval exercise (repeats of 4 minutes or more), instead of always 3 minutes between repeats.',
+  ]},
+  '3.971': { headline: 'Coach stays open when the screen misreports its size', points: [
+    'If the phone briefly reports a broken screen height, Coach and its chat panel now keep their normal size instead of collapsing or jumping up the screen.',
+  ]},
+  '3.972': { headline: 'Copy a report from App Health Check', points: [
+    'Settings → App Health Check has a Copy report button. It copies the app version, update and offline status, how the app is installed, the screen size, your phone and browser, and the date, with two lines for what you were doing and what happened, ready to paste into a message. Nothing is sent, and no name, workouts or body data are included.',
+  ]},
+  '3.973': { headline: 'A safe fallback for the fold and the tab bar', points: [
+    'On a folding phone used as a Home Screen app, if the phone reports a screen height that can\'t be right, the fold line, the tab bar and the sheets go back to their plain layout until the reading is right again, instead of sitting in the wrong place until the app is reopened.',
+  ]},
+  '3.974': { headline: 'Clearer message when an AI answer stops early', points: [
+    'If an AI feature\'s structured answer stops before it\'s finished, the app now says "No answer came back — the reply stopped early" instead of a generic error from reading a cut-off answer.',
+  ]},
+  '3.975': { headline: 'Steadier video form checks on iPhone', points: [
+    'Coach\'s video form check reads frames more reliably on iPhone, and its first frame comes from the right moment. If the phone blocks video playback, as Low Power Mode can, it now says so and asks you to turn Low Power Mode off, instead of getting stuck on frame 1.',
+  ]},
+  '3.976': { headline: 'Powerlifting 3-day volume days stay volume days', points: [
+    'On the 3-day Powerlifting plan, Day 3\'s Deadlift and Day 5\'s Squat stay lighter volume work after you edit their sets, instead of turning back into a heavy top single two days before the heavy day.',
+  ]},
+  '3.977': { headline: 'Today\'s heads-up counts only what\'s on the day', points: [
+    'The session heads-up and the program fit check no longer count an exercise the day doesn\'t show: one added in a recent update that your own exercise of the same name stands in for.',
+  ]},
+  '3.978': { headline: 'Exercises you removed earlier stay removed', points: [
+    'An exercise added in a recent update that you removed or changed on a day before version 3.967 now keeps that change when you add exercises of your own to that day. The app copies it once into the newer way it saves your changes; nothing you saved is deleted.',
+  ]},
+  '3.979': { headline: 'What\'s New shows every change in an update', points: [
+    'When an update brings more than five changes, What\'s New now lists them all: the five newest first, and the rest under "And more".',
+  ]},
 };
 
 // [PHOTO BLOB STORE] -----------------------------------------------------------
@@ -11824,6 +11862,7 @@ let accessoryAppendsMovePending = false; // v3.758 (BL-39): set by runMigrations
 let wallSquatMovePending = false; // v3.759 (BL-40): set by runMigrations, cleared by finishWallSquatMove
 let bodyweightRebuildMovePending = false; // v3.778 (BL-119): set by runMigrations, cleared by finishBodyweightRebuildMove
 let bodyweight7MovePending = false; // v3.788 (BL-126): set by runMigrations, cleared by finishBodyweight7Move
+let addedRowCopyFailed = false; // v3.978 (BL-224): the v18 copy couldn't read or write; the stamp holds at 17 so the next launch retries
 // The stamp a launch may write: held below each move still to run, so the
 // next launch retries it (v9: 8, v11: 10, v12: 11; v3.865: a spilled v3/v4/v7 move too).
 // v3.865 (ENG-2): the earliest v3, v4 or v7 move whose write only reached memory this
@@ -11839,7 +11878,96 @@ function heldSchemaStamp(){
   if(wallSquatMovePending) return Math.min(SCHEMA_VERSION, 14);
   if(bodyweightRebuildMovePending) return Math.min(SCHEMA_VERSION, 15);
   if(bodyweight7MovePending) return Math.min(SCHEMA_VERSION, 16);
+  if(typeof addedRowCopyFailed !== 'undefined' && addedRowCopyFailed) return Math.min(SCHEMA_VERSION, 17); // v3.978 (BL-224)
   return SCHEMA_VERSION;
+}
+// v3.978 (BL-224): v18 copies an added row's pre-3.967 position entry to its name slot and
+// keeps the position entry (3.966 reads it). Once you reset the row, or undo its removal,
+// in the editor, that position entry would apply again whenever the row sits at that
+// index (exOverrideSlotIn falls back to it): the reset also clears every same-named entry
+// after the day's program rows (minIndex), wherever the row sat when it was saved (review:
+// your own row count may have changed since). Your own reset, not a migration's.
+function programRowCount(day){ return ((day && day.exercises) || []).filter(e => !e.keyByName).length; }
+function clearStaleAddedRowEntry(overrides, ex, srcIndex, slot, minIndex){
+  if(!ex || !ex.keyByName) return;
+  if(String(srcIndex) === slot || overrides[slot]) return;
+  const floor = Number.isFinite(minIndex) ? minIndex : Number(srcIndex);
+  for(const k of Object.keys(overrides)){
+    if(!/^\d+$/.test(k) || Number(k) < floor) continue;
+    const old = overrides[k];
+    if(!old || old.name !== ex.name) continue;
+    if(old.removed) delete old.removed;
+    delete old.sets; delete old.order;
+    if(Object.keys(old).length <= 1) delete overrides[k];
+  }
+}
+// v3.978 (BL-224): the v18 copy (see runMigrations). Returns the number of entries copied;
+// a read or write that fails sets addedRowCopyFailed, which holds the stamp for a retry.
+async function copyAddedRowOverrides(){
+  const failed = ()=>{ if(typeof addedRowCopyFailed !== 'undefined') addedRowCopyFailed = true; };
+  let keys = [];
+  try{ const res = await window.storage.list('ex-override:'); if(res && res.keys) keys = res.keys; }catch(e){ failed(); return 0; }
+  // The saved body goal (the profile), as renderWorkout's focus rows read it.
+  let bodyGoal = '';
+  try{ const p = await window.storage.get('user-profile'); bodyGoal = (p && p.value && JSON.parse(p.value).bodyGoal) || ''; }catch(e){}
+  let copied = 0;
+  for(const key of keys){
+    const m = /^ex-override:(.+):(d\d+)$/.exec(key);
+    if(!m) continue;
+    const program = m[1], dayId = m[2];
+    // Every layout of this day (today's and each day-count variant's: one override key serves them all).
+    const layouts = [];
+    const base = programs[program] && programs[program].days && programs[program].days[dayId];
+    if(base) layouts.push(base);
+    for(const v of Object.values((typeof PROGRAM_DAY_COUNT_VARIANTS !== 'undefined' && PROGRAM_DAY_COUNT_VARIANTS[program]) || {})){
+      const d = v && v.days && v.days[dayId];
+      if(d) layouts.push(d);
+    }
+    if(!layouts.some(d => (d.exercises || []).some(e => e.keyByName))) continue;
+    let raw = null;
+    try{ const res = await window.storage.get(key); raw = res && res.value; }catch(e){ failed(); continue; }
+    let ovs = null;
+    try{ ovs = raw ? JSON.parse(raw) : null; }catch(e){ continue; } // unreadable, as getExOverrides reads it: nothing to copy (review)
+    if(!ovs || typeof ovs !== 'object') continue;
+    let own = [];
+    try{ const res = await window.storage.get(`custom-ex:${program}:${dayId}`); const l = res && res.value ? JSON.parse(res.value) : []; own = Array.isArray(l) ? l : []; }catch(e){}
+    const ownNames = new Set(own.filter(c => c && typeof c.name === 'string').map(c => canonicalExerciseName(c.name)));
+    // Where each added row sat under 3.966 (renderWorkout then): after the program rows,
+    // then the body-goal focus rows (none, or as many as today's goal gives), then your own
+    // rows (none, or as many as today), numbered among the added rows it showed (it left
+    // out those a focus row or your own row of the name gave). Review: only there.
+    const at = new Map(); // name -> Set of positions
+    const focusNames = new Set();
+    for(const d of layouts){
+      const ex = d.exercises || [];
+      const builtins = ex.filter(e => !e.keyByName).length;
+      let focus = [];
+      try{ focus = typeof getBodyGoalFocusExercises === 'function' ? getBodyGoalFocusExercises(bodyGoal, program, d) || [] : []; }catch(e){ focus = []; }
+      focus.forEach(f => f && focusNames.add(f.name));
+      const shown = ex.filter(e => e.keyByName && !focus.some(f => f && f.name === e.name) && !ownNames.has(canonicalExerciseName(e.name)));
+      shown.forEach((e, j) => {
+        if(!at.has(e.name)) at.set(e.name, new Set());
+        for(const f of [0, focus.length]) for(let o = 0; o <= own.length; o++) at.get(e.name).add(String(builtins + f + o + j)); // any count of your own rows up to today's (review)
+      });
+    }
+    let changed = false;
+    for(const k of Object.keys(ovs)){
+      const ov = ovs[k];
+      // A removal, a set count or an order (review: an edit is stranded too once a row of your own moves the added row first).
+      if(!ov || typeof ov.name !== 'string' || !(ov.removed === true || ov.sets || typeof ov.order === 'number')) continue;
+      if(!at.has(ov.name) || !at.get(ov.name).has(k)) continue;   // not where that added row sat
+      if(ownNames.has(canonicalExerciseName(ov.name))) continue;  // your own row of that name stands in: its entry
+      if(focusNames.has(ov.name)) continue;                        // a focus row of that name stands in today: its entry (review)
+      const slot = 'f-' + slugifyExerciseName(ov.name);
+      if(ovs[slot]) continue;                                      // already there (a later edit, or a re-run)
+      ovs[slot] = {...ov};
+      changed = true; copied++;
+    }
+    if(changed){
+      try{ const r = await window.storage.set(key, JSON.stringify(ovs)); if(r && r.degraded) failed(); }catch(e){ failed(); }
+    }
+  }
+  return copied;
 }
 async function runMigrations(){
   let version = 0;
@@ -12194,6 +12322,25 @@ async function runMigrations(){
   // v17 (v3.788, BL-126, owner 2026-12-08): Bodyweight's 7-day plan becomes the 6-day plan plus an
   // easy day; the same relocation over its v7 keys, after the v16 move (finishBodyweight7Move), backup first.
   if(version < 17) bodyweight7MovePending = true;
+
+  // v18 (v3.978, BL-224; §4a): BL-214 (v3.967) keys an added row's override (keyByName,
+  // BL-185) by its name slot, f-<slug>, and moves one saved at its position on the row's
+  // next edit. A row REMOVED before then is never shown, so never edited; and an edit is
+  // stranded too if a row of your own moves the added row before you edit it again. So
+  // the entry stayed at a position that moves, and the row came back, or lost its sets.
+  // Here, once, each such entry (a removal, a set count or an order) is COPIED to its name
+  // slot: an entry in ex-override:<program>:<day> named for that day's added row (in any
+  // day-count layout), at a position that row held under 3.966 (after the program rows,
+  // with no focus rows or today's, and up to today's count of your own rows, before it),
+  // when none of your own rows or today's focus rows that day has the name (then it's
+  // that row's) and the name slot is empty. A
+  // same-named entry at that position means the exercise was removed from that day, so
+  // it stays removed wherever it shows. Nothing is deleted or overwritten: the
+  // position entry stays (3.966 still reads it; BL-214 reads the name slot first); a
+  // re-run finds the name slot filled and does nothing; a failed read or write holds the
+  // stamp at 17 (heldSchemaStamp), so the next launch tries again. The editor's Reset and
+  // Undo clear the position copy too (clearStaleAddedRowEntry), so they still work.
+  if(version < 18 && typeof copyAddedRowOverrides === 'function'){ try{ await copyAddedRowOverrides(); }catch(e){ addedRowCopyFailed = true; } }
 
   // v10 (v3.704, BL-88, owner choice 1 (a), 2026-11-30): a custom program now
   // runs as written unless its blocks field is true. Programs made before this
@@ -18617,6 +18764,17 @@ async function getDeficitGuardrailInsight(){
 // whole list one exercise at a time. Reuses the exact same checks the
 // per-exercise caution/badge logic already runs, so the count can never
 // disagree with what's actually shown below.
+// v3.977 (BL-223): whether a row shows on its day. A row added later (keyByName, BL-185)
+// is left out when a body-goal focus row or one of your own rows of its name stands in for
+// it (renderWorkout); every other row shows. The day's checks pass no focus rows: a focus
+// row that stands in shares the added row's history key (f-<slug>) and shows, so its
+// history still counts once there; only your own row (c-<slug>) takes the place (review).
+function addedRowShown(ex, focusExercises, customExercises){
+  if(!ex || !ex.keyByName) return true;
+  if(Array.isArray(focusExercises) && focusExercises.some(f=> f && f.name === ex.name)) return false;
+  const own = canonicalExerciseName(ex.name);
+  return !(Array.isArray(customExercises) && customExercises.some(c=> c && canonicalExerciseName(c.name) === own));
+}
 async function getSessionHeadsUpInsight(){
   const day = dayDefs[activeDay];
   if(!day || day.rest || !day.exercises || !day.exercises.length) return null;
@@ -18630,9 +18788,12 @@ async function getSessionHeadsUpInsight(){
   // instead of the substitute actually being trained.
   const exercisesForCheck = day.exercises.map(ex=>({...ex}));
   await applyExerciseSubs(exercisesForCheck, activeProgram, activeDay);
+  // v3.977 (BL-223): an added row one of your own rows stands in for isn't counted (skipped in place, so the others keep their slots).
+  const customToday = await getCustomExercises(activeProgram, activeDay);
 
   for(let idx=0; idx<exercisesForCheck.length; idx++){
     const ex = exercisesForCheck[idx];
+    if(!addedRowShown(day.exercises[idx], null, customToday)) continue;
     const info = exerciseInfo[ex.name];
     if(!info) continue;
 
@@ -23663,7 +23824,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d3: { label:'Day 3', sub:'Bench Heavy + Deadlift Volume', plate:'p-blue', plateNum:'20', duration:'~60 min',
           exercises:[
             {name:'Bench Press', sets:'5×5'},
-            {name:'Deadlift', sets:'3×3 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
+            {name:'Deadlift', sets:'3×3 (about 75%)', volumeRow:true}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Barbell Row', sets:'4×6-8'},
             {name:'Triceps Pushdown', sets:'3×10-12'},
           ]
@@ -23673,7 +23834,7 @@ const PROGRAM_DAY_COUNT_VARIANTS = {
         d5: { label:'Day 5', sub:'Deadlift Heavy + Squat Volume', plate:'p-yellow', plateNum:'15', duration:'~65 min',
           exercises:[
             {name:'Deadlift', sets:'5×3'},
-            {name:'Squat', sets:'3×5 (about 75%)'}, // v3.942 (BL-184, audit W2): the day's volume lift,
+            {name:'Squat', sets:'3×5 (about 75%)', volumeRow:true}, // v3.942 (BL-184, audit W2): the day's volume lift,
             {name:'Romanian Deadlift', sets:'3×8'},
             {name:'Hanging Leg Raise', sets:'3×10-12'},
           ]
@@ -33651,7 +33812,7 @@ function parseEstimatedMinutes(ex, setCount){
     const written = typeof writtenRestSeconds === 'function' ? writtenRestSeconds(setsStr) : null;
     // v3.955 (BL-201): long interval repeats rest what the timer gives them (3 min).
     const longRest = written == null && typeof ex === 'object' && typeof restUnitKind === 'function' && typeof REST_BY_UNIT !== 'undefined'
-      && restUnitKind(ex) === 'intervalLong' ? REST_BY_UNIT.intervalLong.sec / 60 : null;
+      && restUnitKind(ex) === 'intervalLong' ? (typeof getDefaultRestSeconds === 'function' ? getDefaultRestSeconds(ex) : REST_BY_UNIT.intervalLong.sec) / 60 : null; // v3.969 (BL-218): the timer's own, with a row's rest and the clinical rest
     return rounds*roundMin + Math.max(0, rounds-1)*(written != null ? written / 60 : longRest != null ? longRest : 1);
   }
   const timeMatch = setsStr.match(/(\d+(?:\.\d+)?)\s*-?\s*(\d+(?:\.\d+)?)?\s*min/);
@@ -34285,6 +34446,38 @@ function applyMuscleSetAdjust(exercises, adj, program, why){
     return {...ex, sets: replaceSetCount(ex.sets, next), muscleAdjusted: {n: d, reason}};
   });
 }
+// v3.968 (BL-216): the saved override a corpus row was trained with, and the
+// prescription it was trained against. Overrides key by a row's place in the day
+// as renderWorkout lays it out: the program's rows, then the body-goal focus rows,
+// then your custom rows, then rows added to the day later (keyByName), which key by
+// name (BL-214; one saved at their place before still reads). `layout` is that
+// day's {focus, custom} lists. An added row shares its history key with a focus row
+// of the same name: while that focus row shows, the history is the focus row's.
+function exOverrideForCorpusRow(c, overrides, layout){
+  const ex = c.exDef, p = c.parsed;
+  const day = ((programs[p.program] || {}).days || {})[p.dayId];
+  if(!ex || !day || !day.exercises) return overrides[String(p.idx)];
+  // A styled program's days and custom lists follow its style, which this day's layout
+  // doesn't know: its named rows read no override, as before (BL-216 review).
+  if(p.style) return p.named ? undefined : overrides[String(p.idx)];
+  const focus = (layout && layout.focus) || [], custom = (layout && layout.custom) || [];
+  const builtins = day.exercises.filter(e => !e.keyByName).length;
+  const fi = focus.findIndex(f => f.name === ex.name);
+  const asFocus = () => { const ov = overrides[String(builtins + fi)]; return {name: ex.name, ...(ov && ov.name === ex.name ? ov : {}), sets: ov && ov.name === ex.name && ov.sets ? ov.sets : focus[fi].sets}; };
+  if(ex.keyByName || p.named === 'f-' + slugifyExerciseName(ex.name)){
+    if(fi >= 0) return asFocus();
+    if(!ex.keyByName) return undefined;
+    const own = new Set(custom.map(x => canonicalExerciseName(x.name)));
+    const added = day.exercises.filter(e => e.keyByName && !focus.some(f => f.name === e.name) && !own.has(canonicalExerciseName(e.name)));
+    const at = added.findIndex(e => e.name === ex.name);
+    return overrides[exOverrideSlotIn(overrides, ex, at < 0 ? -1 : builtins + focus.length + custom.length + at, true)];
+  }
+  if(p.named && p.named[0] === 'c'){
+    const ci = custom.findIndex(x => canonicalExerciseName(x.name) === canonicalExerciseName(ex.name));
+    return ci < 0 ? undefined : overrides[String(builtins + focus.length + ci)];
+  }
+  return overrides[String(p.idx)];
+}
 // The stored map, recomputed once per 7-day window of the block (counted from
 // 'program-cycle-start', as getMesocycleWeek counts). Returns {adj, why}.
 async function loadMuscleSetAdjust(mesoWeek, program){
@@ -34307,12 +34500,20 @@ async function loadMuscleSetAdjust(mesoWeek, program){
     let corpus = [];
     try{ corpus = await readExCorpus(); }catch(e){}
     // Judge against the rep range you ran: your saved override for that slot, if any.
-    const ovs = {};
+    const ovs = {}, layouts = {};
     const resolved = [];
     for(const c of corpus){
       const pk = c.parsed ? c.parsed.program + ':' + c.parsed.dayId : null;
-      if(pk && !(pk in ovs)) ovs[pk] = await getExOverrides(c.parsed.program, c.parsed.dayId);
-      const ov = pk ? (ovs[pk] || {})[String(c.parsed.idx)] : null;
+      if(pk && !(pk in ovs)){
+        ovs[pk] = await getExOverrides(c.parsed.program, c.parsed.dayId);
+        // v3.968 (BL-216): the day's focus and custom rows, which come before added rows.
+        const day = ((programs[c.parsed.program] || {}).days || {})[c.parsed.dayId];
+        let custom = [];
+        // BL-235: a damaged stored list ({}, [null]) reads as no custom rows here, so it can't throw below.
+        try{ const got = await getCustomExercises(c.parsed.program, c.parsed.dayId); custom = Array.isArray(got) ? got.filter(x => x && typeof x.name === 'string') : []; }catch(e){}
+        layouts[pk] = {focus: day && typeof getBodyGoalFocusExercises === 'function' ? getBodyGoalFocusExercises(focusBodyGoalFor(c.parsed.program), c.parsed.program, day) : [], custom};
+      }
+      const ov = pk ? exOverrideForCorpusRow(c, ovs[pk] || {}, layouts[pk]) : null; // v3.968 (BL-216)
       resolved.push(ov && ov.sets && !ov.removed && ov.name === c.exDef.name ? {...c, exDef: {...c.exDef, sets: ov.sets}} : c);
     }
     why = sameBlock ? Object.assign({}, saved.why || {}) : {};
@@ -35301,7 +35502,9 @@ const TOP_SINGLE_WEEKLY_CAP = 1.05; // one mis-rated single can't lift next week
 // at most one single (Deadlift was getting an RPE-8 single on d3 and again 48 h later on d5).
 const VOLUME_ROW_NOTE = /\(about \d+%\)\s*$/;
 const VOLUME_ROW_RPE_CAP = 7;
-function isVolumeRow(ex){ return !!(ex && VOLUME_ROW_NOTE.test(ex.sets || '')); }
+// v3.976 (BL-222): the authored rows carry volumeRow:true, which an edited prescription
+// (an override replaces ex.sets, "3×4") keeps; the note still marks a row written with it.
+function isVolumeRow(ex){ return !!(ex && (ex.volumeRow === true || VOLUME_ROW_NOTE.test(ex.sets || ''))); }
 function isTopSingleRow(ex, program){
   if(program !== 'powerlifting' || typeof loadSuggestionMode === 'undefined' || loadSuggestionMode !== 'rpe') return false;
   if(!ex || !TOP_SINGLE_LIFTS.includes(ex.name) || ex.isCustom || ex.isBodyGoalFocus || ex.__isSubbed) return false;
@@ -35831,8 +36034,11 @@ async function computeProgramFitTrend(){
     if(day.rest || !day.exercises) continue;
     const exercisesForCheck = day.exercises.map(ex=>({...ex}));
     await applyExerciseSubs(exercisesForCheck, activeProgram, dayId);
+    // v3.977 (BL-223): an added row one of your own rows stands in for isn't counted (skipped in place).
+    const customDay = await getCustomExercises(activeProgram, dayId);
     for(let idx=0; idx<exercisesForCheck.length; idx++){
       const ex = exercisesForCheck[idx];
+      if(!addedRowShown(day.exercises[idx], null, customDay)) continue;
       if(ex.noWeight) continue; // no meaningful weight-based progression signal for bodyweight/time-based entries
       const info = exerciseInfo[ex.name];
       if(!info) continue;
@@ -37545,8 +37751,7 @@ async function renderWorkout(){
   // moves; one a focus row already gives (V-Taper's Lateral Raise, same history key) is
   // left out, so that row keeps its place.
   // Likewise one you already added yourself (a custom row of that name keeps its history).
-  const ownNames = new Set(customExercises.map(c=> canonicalExerciseName(c.name)));
-  const addedRows = day.exercises.filter(ex=> ex.keyByName && !focusExercises.some(f=> f.name === ex.name) && !ownNames.has(canonicalExerciseName(ex.name)));
+  const addedRows = day.exercises.filter(ex=> ex.keyByName && addedRowShown(ex, focusExercises, customExercises)); // v3.977 (BL-223): one rule, shared
   let fullExercises = [...day.exercises.filter(ex=> !ex.keyByName), ...focusExercises, ...customExercises, ...addedRows]
     .map((ex, idx)=> ({...ex, __srcIndex: idx}));
 
@@ -37598,7 +37803,9 @@ async function renderWorkout(){
     // a "lighter" week with more sets than the one before it.
     fullExercises = applyAccumulation(fullExercises, mesoWeek, activeProgram);
     // v3.620 (BL-31): then last week's per-muscle ±1 set, with its reason on the row.
-    const muscleAdj = await loadMuscleSetAdjust(mesoWeek, activeProgram);
+    // BL-235: a failure in last week's check leaves the day unadjusted, never unrendered.
+    let muscleAdj = {adj: {}, why: {}};
+    try{ muscleAdj = await loadMuscleSetAdjust(mesoWeek, activeProgram); }catch(e){}
     fullExercises = applyMuscleSetAdjust(fullExercises, muscleAdj.adj, activeProgram, muscleAdj.why);
     fullExercises = applyAccumulationAccessory(fullExercises, mesoWeek, activeProgram, activeDay);
   }
@@ -43491,14 +43698,20 @@ function compareVersions(a, b){
   return 0;
 }
 
+// v3.979 (ENG-18): a release bundle can hold more than five changes. The five newest show;
+// the rest, older, sit under "And <n> more" in the same sheet (newest first throughout).
 function renderWhatsNewEntries(entries){
-  return entries.map(([version, entry])=> `
+  const SHOWN = 5;
+  const one = ([version, entry])=> `
     <div class="whats-new-entry">
       <div class="whats-new-version">v${escapeHtml(version)}</div>
       <div class="whats-new-headline">${escapeHtml(entry.headline)}</div>
       <ul class="whats-new-points">${entry.points.map(p=> `<li>${escapeHtml(p)}</li>`).join('')}</ul>
     </div>
-  `).join('');
+  `;
+  const first = entries.slice(0, SHOWN).map(one).join('');
+  const rest = entries.slice(SHOWN);
+  return first + (rest.length ? `<details class="whats-new-more"><summary>And ${rest.length} more</summary>${rest.map(one).join('')}</details>` : '');
 }
 
 function openWhatsNew(entries){
@@ -43552,7 +43765,8 @@ function showWhatsNewConfirm(entries){
 // silently records the current version as "seen" rather than announcing
 // changes to someone who has never used any prior version. Every subsequent
 // boot after a real update shows only the entries newer than what was last
-// seen (capped at 5, so returning after months doesn't dump a wall of text).
+// seen: v3.979 (ENG-18) every one, so a release bundle shows whole; the sheet shows the five
+// newest and folds the rest under "And <n> more" (so months away isn't a wall of text).
 //
 // Gated on whats-new-pending-confirm, set only by the update banner's own
 // Reload Now button (see showUpdateBanner) right before it triggers the
@@ -43596,7 +43810,7 @@ async function checkWhatsNew(){
     try{ await window.storage.set('whats-new-last-seen', APP_VERSION); }catch(e){}
     return;
   }
-  const shown = unseen.slice(-5).reverse().map(v=> [v, WHATS_NEW[v]]);
+  const shown = unseen.slice().reverse().map(v=> [v, WHATS_NEW[v]]); // v3.979 (ENG-18): every unseen entry; the sheet folds those past five
   try{ await window.storage.set('whats-new-last-seen', APP_VERSION); }catch(e){}
   showWhatsNewConfirm(shown);
 }
@@ -52276,11 +52490,56 @@ function syncTodayChrome(){
 // Log across the crease. Measured, never stored: the band's natural foot
 // (its push taken off) against innerHeight / 2, written as two CSS custom
 // properties on the cover only when they change, so the observer settles.
+// v3.973 (UX-145): can 100lvh be believed as the glass's height this session? The
+// foldable fixes (UX-130's fold at 50lvh, UX-136's bar and layers in lvh) rely on it,
+// and the WebKit bugs in VIEWPORT HEAL can leave it wrong. A hidden fixed probe of
+// 100lvh against innerHeight: trusted when the gap is −1 to 100 (every reading so far
+// is 0 or 82: upright 951/869, sideways 669/587 locked and 669/669). Outside it,
+// body.lvh-untrusted switches those rules off and foldY() keeps the last trusted fold
+// in the same orientation (in memory, never stored), else half the window. Home Screen
+// app only, as those rules are (in a browser tab lvh leaves out the toolbars); never
+// window.screen, which on the Duo reports the outer screen while open; and not while a
+// sheet holds the page (body.scroll-locked), whose own heights aren't a fault, nor
+// while the keyboard is up or innerHeight is stuck short; checked again after the
+// heal and when a sheet frees the page.
+const lvhTrustedFold = {};
+function lvhOrientation(){ return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait'; }
+function lvhTrusted(){
+  const body = document.body;
+  if(!body) return true;
+  const standalone = (window.navigator && window.navigator.standalone === true) || !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if(!standalone){ body.classList.remove('lvh-untrusted'); return true; }
+  if(body.classList.contains('scroll-locked')) return !body.classList.contains('lvh-untrusted');
+  // Nor while the keyboard is up or innerHeight is stuck short (VIEWPORT HEAL): then
+  // innerHeight is the short one and 100lvh is right (review).
+  // A short-looking innerHeight only stops it being set: a wrongly tall reading raises
+  // viewportTallest, which mustn't keep the class on once the reading is right.
+  if((typeof isTextEntry === 'function' && isTextEntry(document.activeElement))
+    || (typeof viewportShort === 'function' && viewportShort() && !body.classList.contains('lvh-untrusted'))) return !body.classList.contains('lvh-untrusted');
+  const probe = document.createElement('div');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = 'position:fixed; top:0; left:0; width:0; height:100lvh; visibility:hidden; pointer-events:none;';
+  let lvh = 0;
+  try{ body.appendChild(probe); lvh = probe.getBoundingClientRect().height; }catch(e){}
+  finally{ probe.remove(); }
+  if(!(lvh > 0)) return !body.classList.contains('lvh-untrusted'); // can't measure: leave it as it was
+  const gap = lvh - window.innerHeight;
+  const ok = gap >= -1 && gap <= 100;
+  body.classList.toggle('lvh-untrusted', !ok);
+  if(ok && body.classList.contains('fold-across')) lvhTrustedFold[lvhOrientation()] = lvh / 2; // a fold only where there is one (review)
+  return ok;
+}
+window.addEventListener('load', lvhTrusted);
+window.addEventListener('resize', lvhTrusted);
+window.addEventListener('orientationchange', lvhTrusted);
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') lvhTrusted(); });
 // v3.925 (UX-130): where the glass folds, upright: --fold-y (50lvh) as CSS
 // resolves it, read from a hidden fixed probe. Where --fold-y isn't set (not the
 // upright Duo, or not standalone), or the probe can't be measured: innerHeight / 2.
 function foldY(){
   const body = document.body;
+  // v3.973 (UX-145): while 100lvh can't be trusted, the last trusted fold in this orientation, else half.
+  if(body && body.classList.contains('lvh-untrusted') && body.classList.contains('fold-across')){ const f = lvhTrustedFold[lvhOrientation()]; return f != null ? f : window.innerHeight / 2; }
   if(!body || !getComputedStyle(body).getPropertyValue('--fold-y').trim()) return window.innerHeight / 2;
   let probe = document.getElementById('foldProbe');
   if(!probe && document.body){
@@ -52315,7 +52574,9 @@ const FOLD_ACROSS_QUERY = '(min-width:560px) and (max-width:759px) and (min-heig
 function syncFoldAcross(){
   const body = document.body, card = document.getElementById('upNext');
   const on = !!(window.matchMedia && window.matchMedia(FOLD_ACROSS_QUERY).matches);
+  const wasOn = body.classList.contains('fold-across');
   body.classList.toggle('fold-across', on);
+  if(on !== wasOn && typeof lvhTrusted === 'function') lvhTrusted(); // v3.973 (UX-145): the fold is kept only folded across, which is set a frame after the resize
   // v3.932 (UX-138): turning upright or back, the split tabs gather or return their pages.
   const was = syncFoldAcross.arranged || false;
   if(was !== on && typeof arrangeSplitsForPosture === 'function'){
@@ -52716,6 +52977,7 @@ function syncScrollLock(){
   } else {
     body.classList.remove('scroll-locked');
     body.style.top = '';
+    if(typeof lvhTrusted === 'function'){ lvhTrusted(); requestAnimationFrame(lvhTrusted); } // v3.973 (UX-145): skipped under the lock; again once the freed page has its size
     if(typeof syncSplitTop === 'function') requestAnimationFrame(syncSplitTop); // v3.932 (UX-138): a header change made under the sheet
     // Restore instantly for the same reason switchView does — the user never
     // asked to travel, they just closed a sheet.
@@ -56146,6 +56408,13 @@ async function anthropicRequest(apiKey, payload, timeoutMs){
           : `the response came back with no text (stop reason: ${data.stop_reason || 'unknown'})`;
         throw new Error(`No answer came back — ${reason}.`);
       }
+      // v3.974 (BL-220): a reply held to a schema that stopped for any reason but
+      // end_turn isn't the whole answer, so it never reaches the JSON parser (whose
+      // error says nothing useful). Newer models can return stop reasons this app
+      // doesn't know. Calls without a schema are unchanged.
+      if(payload.output_config && payload.output_config.format && data.stop_reason && data.stop_reason !== 'end_turn'){
+        throw new Error(`No answer came back — the reply stopped early (${data.stop_reason}).`);
+      }
       return text;
     }
 
@@ -57592,6 +57861,12 @@ async function submitSupplementRequest(){
 // (invisibly) to the page, a timeout at every stage so nothing can hang
 // silently, and a progress callback so the caller can show real progress
 // instead of one static "reading video" message.
+// v3.975 (BL-221): and, since, three gaps closed. A play() the phone refuses (Low
+// Power Mode rejects even muted play: WebKit bug 216887) now stops with a clear
+// message rather than seeking at readyState 1 anyway; a frame's seek takes
+// `timeupdate` only once video.seeking is false (the pause before the first seek
+// can queue a stale one), and uses requestVideoFrameCallback where the browser has
+// it (WebKit bug 236604); and the Infinity-duration probe has its own timeout.
 // Progress photos already get capped to a sane resolution before encoding
 // (see PROGRESS_PHOTO_MAX_DIM) — video frames were never getting the same
 // treatment, so a phone recording at 1080p or 4K sent four full-resolution
@@ -57651,8 +57926,14 @@ function extractVideoFrames(file, frameCount, onProgress){
         // breaks — this is checked for and worked around before anything
         // else runs.
         if(!isFinite(duration) || isNaN(duration)){
-          await new Promise((res)=>{
+          await new Promise((res, rej)=>{
+            // v3.975 (BL-221): a timeout of its own, so a clip that never moves fails clearly.
+            const probeTimeout = setTimeout(()=>{
+              video.removeEventListener('timeupdate', onTimeUpdate);
+              rej(new Error("Could not determine that video's length — try re-exporting or trimming the clip."));
+            }, 5000);
             const onTimeUpdate = ()=>{
+              clearTimeout(probeTimeout);
               video.removeEventListener('timeupdate', onTimeUpdate);
               // Wait for the rewind to actually land before resolving. This
               // used to resolve immediately, leaving a seek in flight while the
@@ -57722,7 +58003,18 @@ function extractVideoFrames(file, frameCount, onProgress){
             setTimeout(()=>{ video.removeEventListener('loadeddata', onData); res(); }, 4000);
           });
         }
-        try{ await video.play(); video.pause(); }catch(e){ /* best effort */ }
+        // v3.975 (BL-221): a refused play() is no longer swallowed. Seeking at readyState 1
+        // from an element that never played is the original stall, so then it stops here
+        // with a reason. With decoded data already there (readyState >= 2), it goes on as
+        // before, and a stalled seek still gets its own message (review).
+        try{ await video.play(); video.pause(); }
+        catch(e){
+          // Blocked by the device (NotAllowedError: Low Power Mode, an autoplay setting) with
+          // nothing decoded yet: stop with the reason. Any other failure tries the seek, as before.
+          if(video.readyState < 2 && e && e.name === 'NotAllowedError'){
+            throw new Error('Video playback was blocked on this device — if Low Power Mode is on, turn it off and try again.');
+          }
+        }
 
         for(let i=0; i<times.length; i++){
           if(settled) return; // a previous iteration already failed/timed out
@@ -57739,24 +58031,47 @@ function extractVideoFrames(file, frameCount, onProgress){
             // round to the same frame.
             if(Math.abs(video.currentTime - times[i]) < 0.01){ grab(); return res(); }
 
-            let done = false;
+            let done = false, frameWait = 0;
             const finish = (fn)=>{
               if(done) return; done = true;
-              clearTimeout(seekTimeout);
+              clearTimeout(seekTimeout); clearTimeout(frameWait); clearTimeout(staleWait);
               video.removeEventListener('seeked', onSeeked);
-              video.removeEventListener('timeupdate', onSeeked);
+              video.removeEventListener('timeupdate', onTimeUpdate);
               fn();
             };
+            const take = ()=> finish(()=>{ grab(); res(); });
+            // v3.975 (BL-221): where the browser has requestVideoFrameCallback (iOS 15.4+),
+            // the frame it presents after the seek is the one drawn. Asked before the seek;
+            // `seeked` then gives it a moment, and takes the frame itself if none comes.
+            const rvfc = typeof video.requestVideoFrameCallback === 'function';
+            // Only a frame from the settled seek, near its target: one still on its way from
+            // the play()/pause() above would be the clip's opening frame (review).
+            const onFrame = (now, meta)=>{
+              const mt = meta && typeof meta.mediaTime === 'number' ? meta.mediaTime : null;
+              if(video.seeking || (mt != null && Math.abs(mt - times[i]) > Math.min(0.2, duration / (frameCount + 1) / 2))){ if(!done) video.requestVideoFrameCallback(onFrame); return; }
+              take();
+            };
+            if(rvfc) video.requestVideoFrameCallback(onFrame);
             // timeupdate as well as seeked: some iOS builds move the playhead
             // and repaint without ever dispatching `seeked`. Either event means
             // there is a frame to draw, and `done` makes sure only one wins.
-            const onSeeked = ()=> finish(()=>{ grab(); res(); });
+            const onSeeked = ()=>{ if(rvfc){ if(!frameWait) frameWait = setTimeout(take, 300); } else take(); };
+            // v3.975 (BL-221): a timeupdate while the seek is still running is stale (the
+            // pause() before the first seek can queue one): only a settled playhead counts.
+            // Some iOS builds never clear `seeking`: from a second timeupdate during the seek
+            // (the playhead really moving, not the one the pause queued), the frame is taken
+            // 1.5 s on, as before (review; unverified on a device).
+            let staleWait = 0, seekingTicks = 0;
+            const onTimeUpdate = ()=>{
+              if(!video.seeking){ onSeeked(); return; }
+              if(++seekingTicks >= 2 && !staleWait) staleWait = setTimeout(()=>{ if(!done) onSeeked(); }, 1500);
+            };
             const seekTimeout = setTimeout(()=> finish(()=> rej(new Error(
               `Got stuck reading frame ${i+1} of ${times.length} at ${times[i].toFixed(1)}s — try a shorter clip, or re-export it from Photos.`
             ))), 6000);
 
             video.addEventListener('seeked', onSeeked);
-            video.addEventListener('timeupdate', onSeeked);
+            video.addEventListener('timeupdate', onTimeUpdate);
             video.currentTime = times[i];
           });
         }
@@ -57823,11 +58138,21 @@ document.getElementById('coachChatSend').addEventListener('click', ()=> sendCoac
 // v3.722 (UX-81): unfolded, the Coach pane's height follows the visual
 // viewport while the keyboard is up, so the composer stays above it. One CSS
 // variable, set only while Coach is the active view; cleared otherwise.
+// v3.971 (UX-144): the visual viewport's height, only when it can be believed:
+// finite, above 0 and no taller than the window (a pixel of rounding allowed).
+// A height shorter than the window is the keyboard, so it counts only while a
+// text field has focus. Anything else reads as the window's own height.
+function visualHeight(){
+  const vv = window.visualViewport, h = vv ? Number(vv.height) : NaN, ih = window.innerHeight;
+  if(!Number.isFinite(h) || h <= 0 || h > ih + 1) return ih;
+  if(h < ih && !isTextEntry(document.activeElement)) return ih;
+  return h;
+}
 function syncCoachViewportHeight(){
   const vv = window.visualViewport, root = document.documentElement;
   const coach = document.getElementById('coachView');
   if(!vv || !coach || coach.style.display === 'none'){ root.style.removeProperty('--coach-vvh'); return; }
-  root.style.setProperty('--coach-vvh', Math.round(vv.height) + 'px');
+  root.style.setProperty('--coach-vvh', Math.round(visualHeight()) + 'px'); // v3.971 (UX-144)
 }
 if(window.visualViewport) window.visualViewport.addEventListener('resize', syncCoachViewportHeight);
 document.getElementById('coachChatInput').addEventListener('keydown', (e)=>{
@@ -57899,14 +58224,22 @@ document.getElementById('coachFab').addEventListener('click', ()=>{
 // is up, so the panel's position is driven by real, current keyboard
 // height rather than trusting any one browser to always get fixed-position
 // + keyboard interaction right on its own.
+function adjustFabPanelForKeyboard(){
+  const panel = document.getElementById('coachFabPanel');
+  const vv = window.visualViewport;
+  if(!panel || !vv) return;
+  const keyboardHeight = Math.max(0, window.innerHeight - visualHeight() - vv.offsetTop); // v3.971 (UX-144)
+  panel.style.marginBottom = keyboardHeight > 60 ? `${keyboardHeight + 14}px` : '90px';
+}
+// v3.971 (UX-144, foldable check): the two readers of visualHeight(), again. A
+// visualViewport reading taller than a stuck-short innerHeight is set aside, so when
+// the heal (or any window resize) puts innerHeight right, nothing on vv fires: re-read.
+function resyncViewportReaders(){
+  syncCoachViewportHeight();
+  adjustFabPanelForKeyboard();
+}
+window.addEventListener('resize', resyncViewportReaders);
 if(window.visualViewport){
-  const adjustFabPanelForKeyboard = ()=>{
-    const panel = document.getElementById('coachFabPanel');
-    if(!panel) return;
-    const vv = window.visualViewport;
-    const keyboardHeight = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    panel.style.marginBottom = keyboardHeight > 60 ? `${keyboardHeight + 14}px` : '90px';
-  };
   window.visualViewport.addEventListener('resize', adjustFabPanelForKeyboard);
   window.visualViewport.addEventListener('scroll', adjustFabPanelForKeyboard);
 }
@@ -57970,7 +58303,7 @@ function healViewport(){
 let viewportHealTimer = null;
 function scheduleViewportHeal(){
   if(viewportHealTimer) clearTimeout(viewportHealTimer);
-  viewportHealTimer = setTimeout(()=>{ viewportHealTimer = null; healViewport(); }, 350); // once the keyboard has settled (each viewport resize restarts it)
+  viewportHealTimer = setTimeout(()=>{ viewportHealTimer = null; if(healViewport()){ resyncViewportReaders(); if(typeof lvhTrusted === 'function') lvhTrusted(); } }, 350); // once the keyboard has settled (each viewport resize restarts it); v3.971 (UX-144): re-read after a heal
 }
 noteViewportSize();
 window.addEventListener('resize', noteViewportSize);
@@ -61844,6 +62177,7 @@ function recordViewportSeen(cause){
     orientation: sc && sc.orientation && sc.orientation.type ? sc.orientation.type : (window.innerHeight > window.innerWidth ? 'portrait' : 'landscape'),
     inner: h.inner, lvh: h.lvh, svh: h.svh,
     locked: !!(document.body && document.body.classList.contains('scroll-locked')),
+    untrusted: !!(document.body && document.body.classList.contains('lvh-untrusted')), // v3.973 (UX-145)
     cause,
   };
   const list = readViewportSeen().concat([entry]).slice(-VIEWPORT_SEEN_MAX);
@@ -61853,7 +62187,7 @@ function recordViewportSeen(cause){
 function describeViewportSeen(list){
   if(!list.length) return 'viewport seen: none yet';
   const v = x => x == null ? 'n/a' : String(x);
-  return 'viewport seen: ' + list.map(e => `${e.at} ${e.orientation} ${v(e.inner)}/${v(e.lvh)}/${v(e.svh)}${e.locked ? ' locked' : ''} after ${e.cause}`).join('; ')
+  return 'viewport seen: ' + list.map(e => `${e.at} ${e.orientation} ${v(e.inner)}/${v(e.lvh)}/${v(e.svh)}${e.locked ? ' locked' : ''}${e.untrusted ? ' lvh untrusted' : ''} after ${e.cause}`).join('; ')
     + ' (innerHeight/100lvh/100svh)';
 }
 (function watchViewportSeen(){
@@ -62119,13 +62453,50 @@ function icon(name, opts){
   return svg.replace('<svg ', `<svg width="${size}" height="${size}" style="display:inline-block;vertical-align:-0.125em;flex:0 0 auto" aria-hidden="true"${cls} `);
 }
 
+// A check's one line of text, as its row shows it (and the copied report, BL-219).
+function diagDetail(result){ return (result && (result.reason || result.warn || result.detail)) || ''; }
 function diagRow(label, result){
   const state = result.ok ? (result.warn ? 'warn' : 'good') : 'bad';
   const iconName = state === 'good' ? 'check' : state === 'warn' ? 'warning' : 'error';
-  const detail = result.reason || result.warn || result.detail || '';
+  const detail = diagDetail(result);
   return `<div class="diag-row diag-${state}"><span class="diag-icon">${icon(iconName)}</span><span><b>${escapeHtml(label)}</b>${detail ? `<span class="diag-detail">${escapeHtml(detail)}</span>` : ''}</span></div>`;
 }
 
+// v3.972 (BL-219, tester intake option A): a plain-text report for a tester to paste
+// into a message: the footer stamp, the build, worker, install mode and screen as the
+// rows show them, the OS and browser, the date, and two lines to fill in. Built only
+// from those checks: never a profile name, logs, body data or keys. Sends nothing.
+function diagReportText({build, sw, screen}){
+  const install = typeof isStoreApp === 'function' && isStoreApp() ? 'store app'
+    : typeof runningInstalled === 'function' && runningInstalled() ? 'Home Screen app' : 'browser';
+  return [
+    `${APP_NAME} report`,
+    `${APP_NAME} v${APP_VERSION} · schema v${SCHEMA_VERSION}`,
+    `Build freshness: ${diagDetail(build)}`,
+    `Service worker: ${diagDetail(sw)}`,
+    `Install mode: ${install}`,
+    `Screen: ${diagDetail(screen)}`,
+    `OS and browser: ${(window.navigator && window.navigator.userAgent) || 'n/a'}`,
+    `Date: ${new Date().toISOString()}`,
+    '',
+    'What I was doing:',
+    '',
+    'What happened:',
+    '',
+  ].join('\n');
+}
+// Copies text: the Clipboard API, else a hidden textarea and execCommand. True when copied.
+async function copyText(text){
+  try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
+  try{
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed; top:0; left:0; opacity:0;';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand && document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  }catch(e){ return false; }
+}
 async function runDiagnostics(){
   const el = document.getElementById('diagResults');
   if(!el) return;
@@ -62135,15 +62506,15 @@ async function runDiagnostics(){
     checkBuildFreshness(), checkManifest(), checkServiceWorker(), checkStorageHealth(), checkBackupAge(), checkFirstMonth(),
   ]);
 
-  let buildRow;
+  let buildResult; // v3.972 (BL-219): one result, for its row and the copied report
   if(build.ok && build.detail){ // v3.900 (BL-170, review): the store app's "not used" says so
-    buildRow = diagRow('Build freshness', {ok:true, detail:`${build.detail} (v${APP_VERSION})`});
+    buildResult = {ok:true, detail:`${build.detail} (v${APP_VERSION})`};
   } else if(!build.ok){
-    buildRow = diagRow('Build freshness', {ok:false, reason:build.reason});
+    buildResult = {ok:false, reason:build.reason};
   } else if(build.stale){
     // The failure this whole panel exists to surface.
-    buildRow = diagRow('Build freshness', {ok:false,
-      reason:`STALE — running v${build.running}, server has v${build.served}. Tap "Force refresh" below.`});
+    buildResult = {ok:false,
+      reason:`STALE — running v${build.running}, server has v${build.served}. Tap "Force refresh" below.`};
   } else if(!sw.ok){
     // Green here is trivially true when nothing is cached: with no service
     // worker every load comes straight from the server, so running and served
@@ -62152,22 +62523,29 @@ async function runDiagnostics(){
     // first run of this panel showed "Up to date" directly above "Service
     // worker: not registered", which reads as two unrelated facts rather than
     // one explaining the other.
-    buildRow = diagRow('Build freshness', {ok:true, warn:
-      `v${build.running} matches the server — but with no service worker nothing is cached, so this will always match. It becomes a real check once offline support is working.`});
+    buildResult = {ok:true, warn:
+      `v${build.running} matches the server — but with no service worker nothing is cached, so this will always match. It becomes a real check once offline support is working.`};
   } else {
-    buildRow = diagRow('Build freshness', {ok:true, detail:`Up to date (v${build.running})`});
+    buildResult = {ok:true, detail:`Up to date (v${build.running})`};
   }
+  const screen = checkScreen(); // v3.717 (UX-92)
 
-  el.innerHTML = buildRow
+  el.innerHTML = diagRow('Build freshness', buildResult)
     + diagRow('Service worker', sw)
     + diagRow('Manifest', manifest)
     + diagRow('Storage', storage)
     + diagRow('Backup', backup)
     + diagRow('First month', firstMonth)
     + diagRow('Cold start', checkBootPerformance())
-    + diagRow('Screen', checkScreen()) // v3.717 (UX-92)
+    + diagRow('Screen', screen)
     + `<div class="history-hint field-note">App v${APP_VERSION} · schema v${SCHEMA_VERSION}. "Force refresh" reloads the app from the server; your data is untouched.</div>`
-    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button></div>`;
+    + `<div class="app-banner-actions"><button type="button" class="app-banner-btn app-banner-btn-danger" id="diagForceRefresh">Force refresh</button><button type="button" class="app-banner-btn" id="diagWhatsNew">What's New</button><button type="button" class="app-banner-btn" id="diagCreaseGuide">Show crease guide</button><button type="button" class="app-banner-btn" id="diagPaintTest">Paint test</button><button type="button" class="app-banner-btn" id="diagCopyReport">Copy report</button></div>`;
+  const copyBtn = document.getElementById('diagCopyReport'); // v3.972 (BL-219)
+  if(copyBtn) copyBtn.addEventListener('click', async ()=>{
+    const ok = await copyText(diagReportText({build: buildResult, sw, screen}));
+    copyBtn.textContent = ok ? 'Copied' : 'Couldn\'t copy';
+    setTimeout(()=>{ copyBtn.textContent = 'Copy report'; }, 2000);
+  });
   const guideBtn = document.getElementById('diagCreaseGuide'); // v3.717 (UX-92)
   if(guideBtn) guideBtn.addEventListener('click', showCreaseGuide);
   const paintBtn = document.getElementById('diagPaintTest'); // v3.919 (UX-127)
@@ -62220,6 +62598,24 @@ async function runDiagnostics(){
 // applied to a different lift — which would be the worst outcome here, quietly
 // prescribing 5×3 of something you never chose.
 function exOverrideKey(program, dayId){ return `ex-override:${program}:${dayId}`; }
+// v3.967 (BL-214): a row added to a day later (keyByName, BL-185) comes after the
+// custom and focus rows, so its index moves when they change. Its override keys by
+// its name slot (f-<slug>, as its history does). One saved at its index before
+// still applies while its name matches, and moves to the name key on the next
+// edit (the editor's own read; readOnly leaves the object as it is).
+function exOverrideSlotIn(overrides, ex, i, readOnly){
+  const idx = String(i);
+  if(!(ex && ex.keyByName)) return idx;
+  const k = String(slotIdOf(ex, i));
+  if(overrides[k]) return k;
+  // Only at the row's own index: a numbered override of that name elsewhere may be
+  // a removed focus or custom row's (BL-214 review).
+  const old = overrides[idx] && overrides[idx].name === ex.name ? idx : null;
+  if(old == null) return k;
+  if(readOnly) return old;
+  overrides[k] = overrides[old]; delete overrides[old];
+  return k;
+}
 
 async function getExOverrides(program, dayId){
   try{
@@ -62254,7 +62650,7 @@ function applyExOverrides(exercises, overrides){
   // array at all.
   const survivors = [];
   exercises.forEach((ex, i)=>{
-    const ov = overrides[String(i)];
+    const ov = overrides[exOverrideSlotIn(overrides, ex, i, true)]; // v3.967 (BL-214)
     // Stale override: the program no longer has this exercise at this index.
     // Dropped silently — the alternative is applying someone's 5×3 to whatever
     // lift moved into the slot.
@@ -62315,7 +62711,7 @@ async function openExerciseEditor(ex, srcIndex){
   title.textContent = ex.name;
 
   const overrides = await getExOverrides(activeProgram, activeDay);
-  const ov = overrides[String(srcIndex)];
+  const ov = overrides[exOverrideSlotIn(overrides, ex, srcIndex)];
   const isOverridden = !!(ov && ov.name === ex.name);
   // The authored prescription, recovered from the program rather than from the
   // rendered row — the row may already show an accumulation set added on top.
@@ -62371,10 +62767,11 @@ async function openExerciseEditor(ex, srcIndex){
     }
     errEl.textContent = '';
     const next = await getExOverrides(activeProgram, activeDay);
-    const existing = next[String(srcIndex)] || {};
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    const existing = next[k] || {};
     // Storing the name alongside is what lets a stale override be detected if a
     // future release changes what sits at this index.
-    next[String(srcIndex)] = {...existing, name: ex.name, sets: check.value};
+    next[k] = {...existing, name: ex.name, sets: check.value};
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
@@ -62386,7 +62783,9 @@ async function openExerciseEditor(ex, srcIndex){
   const resetBtn = document.getElementById('exEditReset');
   if(resetBtn) resetBtn.addEventListener('click', async ()=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    delete next[String(srcIndex)];
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    delete next[k];
+    clearStaleAddedRowEntry(next, ex, srcIndex, k, programRowCount(dayDefs[activeDay])); // v3.978 (BL-224): a reset clears v18's position copy too
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
@@ -62394,19 +62793,22 @@ async function openExerciseEditor(ex, srcIndex){
 
   document.getElementById('exEditRemove').addEventListener('click', async ()=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    next[String(srcIndex)] = {...(next[String(srcIndex)]||{}), name: ex.name, removed: true};
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    next[k] = {...(next[k]||{}), name: ex.name, removed: true};
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
     showUndoToast(`${ex.name} removed from this day`, async ()=>{
       const back = await getExOverrides(activeProgram, activeDay);
-      if(back[String(srcIndex)]){
-        delete back[String(srcIndex)].removed;
+      const k = exOverrideSlotIn(back, ex, srcIndex); // v3.967 (BL-214)
+      if(back[k]){
+        delete back[k].removed;
         // An entry holding nothing but a name is indistinguishable from no
         // override at all, and leaving it would keep the "Reset" button
         // showing for an exercise that is already at its default.
-        if(Object.keys(back[String(srcIndex)]).length <= 1) delete back[String(srcIndex)];
+        if(Object.keys(back[k]).length <= 1) delete back[k];
       }
+      clearStaleAddedRowEntry(back, ex, srcIndex, k, programRowCount(dayDefs[activeDay])); // v3.978 (BL-224): so the undo isn't undone by v18's position copy
       await saveExOverrides(activeProgram, activeDay, back);
       renderWorkout();
     });
@@ -62414,9 +62816,10 @@ async function openExerciseEditor(ex, srcIndex){
 
   const move = async (delta)=>{
     const next = await getExOverrides(activeProgram, activeDay);
-    const current = (next[String(srcIndex)] && typeof next[String(srcIndex)].order === 'number')
-      ? next[String(srcIndex)].order : srcIndex;
-    next[String(srcIndex)] = {...(next[String(srcIndex)]||{}), name: ex.name, order: Math.max(0, current + delta)};
+    const k = exOverrideSlotIn(next, ex, srcIndex); // v3.967 (BL-214)
+    const current = (next[k] && typeof next[k].order === 'number')
+      ? next[k].order : srcIndex;
+    next[k] = {...(next[k]||{}), name: ex.name, order: Math.max(0, current + delta)};
     await saveExOverrides(activeProgram, activeDay, next);
     closeExerciseEditor();
     renderWorkout();
